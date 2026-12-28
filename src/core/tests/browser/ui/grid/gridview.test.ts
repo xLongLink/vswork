@@ -12,6 +12,7 @@ import {
   Sizing,
 } from "../../../../src/browser/ui/grid/gridview.js";
 import { nodesToArrays, TestView } from "./util.js";
+import type { IBoundarySashes } from "../../../../src/browser/ui/sash/sash.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
 
 suite("Gridview", function () {
@@ -28,6 +29,27 @@ suite("Gridview", function () {
 
     return gridview;
   }
+
+  test("swapped views use the resize handles at their new positions", () => {
+    class View extends TestView {
+      sashes: IBoundarySashes = {};
+      setBoundarySashes(sashes: IBoundarySashes) {
+        this.sashes = sashes;
+      }
+    }
+    const grid = createGridView();
+    grid.orientation = Orientation.HORIZONTAL;
+    grid.layout(200, 200);
+    const a = store.add(new View(0, Infinity, 0, Infinity));
+    const b = store.add(new View(0, Infinity, 0, Infinity));
+    grid.addView(a, 100, [0]);
+    grid.addView(b, 100, [1]);
+    grid.swapViews([0], [1]);
+    assert.ok(a.sashes.left);
+    assert.strictEqual(a.sashes.left, b.sashes.right);
+    assert.strictEqual(a.sashes.right, undefined);
+    assert.strictEqual(b.sashes.left, undefined);
+  });
 
   for (const orientation of [Orientation.HORIZONTAL, Orientation.VERTICAL]) {
     for (const participation of ["minimized", "disabled", "proportional"]) {
