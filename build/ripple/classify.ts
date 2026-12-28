@@ -10,6 +10,136 @@ export interface PathConfig {
 	runEveryIntegrationTest?: Record<string, string[]>;
 }
 
+// Bun folds duplicate keys. Give each occurrence a distinct prefix until we know
+// whether it belongs to a fixed schema (reject duplicates) or a map (last wins).
+function parseDocument(text: string): unknown {
+	const tokens = /"(?:[^"\\]|\\[\s\S])*"|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|[ \t\r\n]+|[\w.+-]+|./gu;
+	const parts: string[] = [];
+	let last = -1;
+	let depth = 0;
+	let emptyComma = false;
+	for (const [token] of text.matchAll(tokens)) {
+		if (/^[ \t\r\n]/.test(token) || token.startsWith('//')) {
+			parts.push(token.startsWith('//') ? token.replaceAll('\r', ' ') : token);
+			continue;
+		}
+		if (token.startsWith('/*')) {
+			if (token.slice(2).endsWith('*/')) {
+				parts.push(token);
+			}
+			continue;
+		}
+		// Bun otherwise accepts trailing documents, single quotes and JavaScript escapes.
+		if (last >= 0 && depth === 0) {
+			throw new SyntaxError('trailing characters');
+		}
+		const previous = parts[last];
+		if (token === '{' || token === '[') {
+			depth++;
+		} else if (token === '}' || token === ']') {
+			if (emptyComma) {
+				parts[last] = '';
+			}
+			depth--;
+		} else if (token === ':' && previous?.startsWith('"')) {
+			parts[last] = '"' + last + ':' + previous.slice(1);
+		} else if (token === `'` || token === '"' || !token.trim()) {
+			throw new SyntaxError('Invalid JSON token');
+		} else if (token.startsWith('"') && token.includes('\\') && !JSON.parse(token).isWellFormed()) {
+			throw new SyntaxError('Invalid Unicode escape');
+		}
+		emptyComma = token === ',' && (previous === '[' || previous === '{');
+		last = parts.push(token) - 1;
+	}
+	return Bun.JSONC.parse(parts.join(''));
+}
+
+function entries(value: unknown, name: string): [string, unknown][] {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		throw new TypeError(`${name}: expected a map`);
+	}
+	return Object.entries(value).map(([key, item]) => [key.slice(key.indexOf(':') + 1), item]);
+}
+
+function fields(value: unknown, name: string, keys: string[]) {
+	const result: Record<string, unknown> = Object.create(null);
+	// Serde also accepted structs as positional sequences in field order.
+	if (Array.isArray(value)) {
+		if (value.length > keys.length) {
+			throw new TypeError(`${name}: too many fields`);
+		}
+		for (const [index, item] of value.entries()) {
+			result[keys[index]] = item;
+		}
+		return result;
+	}
+	for (const [key, item] of entries(value, name)) {
+		if (!keys.includes(key)) {
+			throw new TypeError(`unknown field \`${key}\` in ${name}`);
+		}
+		if (Object.hasOwn(result, key)) {
+			throw new TypeError(`duplicate field \`${key}\` in ${name}`);
+		}
+		result[key] = item;
+	}
+	return result;
+}
+
+function strings(value: unknown = [], name: string): string[] {
+	if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
+		throw new TypeError(`${name}: expected an array of strings`);
+	}
+	return value;
+}
+
+export function parseConfig(text: string) {
+	const file = fields(parseDocument(text), 'configuration', [
+		'modules',
+		'pathAliases',
+		'tests',
+		'runEverything',
+		'runEveryIntegrationTest',
+		'packages',
+		'injectedGlobals',
+		'pure',
+		'implicitMethods',
+		'moduleLoaders'
+	]);
+	if (file.modules === undefined) {
+		throw new TypeError('missing field `modules`');
+	}
+	function lists(name: string, keys: string[]) {
+		const values = fields(file[name] === undefined ? {} : file[name], name, keys);
+		return Object.fromEntries(keys.map(key => [key, strings(values[key], `${name}.${key}`)]));
+	}
+	function map<T>(name: string, validate: (value: unknown, path: string) => T): Record<string, T> {
+		const items = entries(file[name] === undefined ? {} : file[name], name);
+		return Object.fromEntries(items.map(([key, value]) => [key, validate(value, `${name}.${key}`)]));
+	}
+	function stringValue(value: unknown, name: string) {
+		if (typeof value !== 'string') {
+			throw new TypeError(`${name}: expected a string`);
+		}
+		return value;
+	}
+	return {
+		modules: strings(file.modules, 'modules'),
+		pathAliases: map('pathAliases', stringValue),
+		tests: lists('tests', ['unit', 'integration', 'runners']),
+		runEverything: map('runEverything', strings),
+		runEveryIntegrationTest: map('runEveryIntegrationTest', strings),
+		packages: lists('packages', ['toolchain', 'testScripts', 'ignoredFields']),
+		injectedGlobals: map('injectedGlobals', stringValue),
+		pure: lists('pure', ['functions', 'objects']),
+		implicitMethods: strings(file.implicitMethods, 'implicitMethods'),
+		moduleLoaders: strings(file.moduleLoaders, 'moduleLoaders')
+	};
+}
+
+function compare(a: string, b: string) {
+	return Buffer.from(a).compare(Buffer.from(b));
+}
+
 // Bun.Glob accepts malformed patterns as non-matches. Reject them before selecting tests.
 function compile(pattern: string) {
 	const source = pattern.startsWith('!') ? pattern.slice(1) : pattern;
@@ -108,7 +238,7 @@ function patterns(globs: string[] = []) {
 
 function triggers(groups: Record<string, string[]> = {}) {
 	const ordered = Object.keys(groups)
-		.sort((a, b) => Buffer.from(a).compare(Buffer.from(b)))
+		.sort(compare)
 		.map(reason => ({ reason, ...patterns(groups[reason]) }));
 	return {
 		reason: (file: string) => ordered.find(group => group.matches(file))?.reason,
@@ -148,13 +278,28 @@ if (import.meta.main) {
 			console.log(JSON.stringify(paths.map(classify)));
 		} else {
 			try {
-				classify = classifier(JSON.parse(line)).classify;
-				console.log('null');
+				const config = parseConfig(JSON.parse(line));
+				classify = classifier(config).classify;
+				const aliases = Object.entries(config.pathAliases).sort(([a], [b]) => Buffer.byteLength(b) - Buffer.byteLength(a) || compare(a, b));
+				const injectedGlobals = Object.entries(config.injectedGlobals).sort(([a], [b]) => compare(a, b));
+				console.log(
+					JSON.stringify({
+						Ok: {
+							aliases,
+							injectedGlobals,
+							...config.packages,
+							pureFunctions: config.pure.functions,
+							pureObjects: config.pure.objects,
+							implicitMethods: config.implicitMethods,
+							moduleLoaders: config.moduleLoaders
+						}
+					})
+				);
 			} catch (error) {
-				if (!(error instanceof Error) || typeof error.cause !== 'string') {
+				if (!(error instanceof Error)) {
 					throw error;
 				}
-				console.log(JSON.stringify([error.message, error.cause]));
+				console.log(JSON.stringify({ Err: [error.message, error.cause] }));
 			}
 		}
 	}

@@ -62,9 +62,9 @@ impl DepImpact {
 	) -> Result<Self> {
 		let input = serde_json::json!({
 			"config": {
-				"testScripts": config.test_scripts,
-				"ignoredFields": config.ignored_fields,
-				"toolchain": config.toolchain,
+				"testScripts": config.settings.test_scripts,
+				"ignoredFields": config.settings.ignored_fields,
+				"toolchain": config.settings.toolchain,
 				"aliases": config.aliases().iter().map(|(prefix, _)| prefix).collect::<Vec<_>>(),
 				"builtins": BUILTINS,
 			},

@@ -8,12 +8,12 @@
 //! depends on, which of the repository's own functions are pure) comes from a JSONC file such as
 //! `vscode.jsonc`.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::HashSet;
 use std::path::Path;
 use std::sync::Mutex;
 
 use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 use crate::worker::Worker;
 
@@ -48,62 +48,6 @@ pub enum Scope {
 	Integration,
 }
 
-/// The configuration file, see `vscode.jsonc` for the meaning of each field.
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields, rename_all = "camelCase")]
-struct File {
-	modules: Vec<String>,
-	#[serde(default)]
-	path_aliases: BTreeMap<String, String>,
-	#[serde(default)]
-	tests: Tests,
-	#[serde(default)]
-	run_everything: BTreeMap<String, Vec<String>>,
-	#[serde(default)]
-	run_every_integration_test: BTreeMap<String, Vec<String>>,
-	#[serde(default)]
-	packages: Packages,
-	#[serde(default)]
-	injected_globals: BTreeMap<String, String>,
-	#[serde(default)]
-	pure: Pure,
-	#[serde(default)]
-	implicit_methods: Vec<String>,
-	#[serde(default)]
-	module_loaders: Vec<String>,
-}
-
-#[derive(Default, Deserialize, Serialize)]
-#[serde(deny_unknown_fields, rename_all = "camelCase")]
-struct Tests {
-	#[serde(default)]
-	unit: Vec<String>,
-	#[serde(default)]
-	integration: Vec<String>,
-	#[serde(default)]
-	runners: Vec<String>,
-}
-
-#[derive(Default, Deserialize)]
-#[serde(deny_unknown_fields, rename_all = "camelCase")]
-struct Packages {
-	#[serde(default)]
-	toolchain: Vec<String>,
-	#[serde(default)]
-	test_scripts: Vec<String>,
-	#[serde(default)]
-	ignored_fields: Vec<String>,
-}
-
-#[derive(Default, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Pure {
-	#[serde(default)]
-	functions: Vec<String>,
-	#[serde(default)]
-	objects: Vec<String>,
-}
-
 #[derive(Clone, Deserialize)]
 pub struct Classification {
 	pub role: Role,
@@ -128,6 +72,12 @@ impl Classification {
 
 pub struct Config {
 	classifier: Mutex<Worker>,
+	pub settings: Settings,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Settings {
 	/// Path aliases as (prefix, replacement), longest prefix first.
 	aliases: Vec<(String, String)>,
 	/// npm packages that build or run every test.
@@ -153,30 +103,15 @@ impl Config {
 	}
 
 	pub fn parse(text: &str) -> Result<Self> {
-		let file: File = serde_json::from_str(&strip_jsonc(text))?;
-		let mut aliases: Vec<(String, String)> = file.path_aliases.into_iter().collect();
-		aliases.sort_by_key(|(prefix, _)| std::cmp::Reverse(prefix.len()));
 		let mut classifier = Worker::start(include_str!("../classify.ts"), &[])?;
-		let error: Option<(String, String)> = classifier.request(serde_json::json!({
-			"modules": file.modules,
-			"tests": file.tests,
-			"runEverything": file.run_everything,
-			"runEveryIntegrationTest": file.run_every_integration_test
-		}))?;
-		if let Some((message, cause)) = error {
-			return Err(anyhow::Error::msg(cause).context(message));
-		}
+		let reply: Result<Settings, (String, Option<String>)> = classifier.request(text)?;
+		let settings = reply.map_err(|(message, cause)| match cause {
+			Some(detail) => anyhow::Error::msg(detail).context(message),
+			None => anyhow::Error::msg(message),
+		})?;
 		Ok(Self {
 			classifier: Mutex::new(classifier),
-			aliases,
-			toolchain: file.packages.toolchain.into_iter().collect(),
-			test_scripts: file.packages.test_scripts.into_iter().collect(),
-			ignored_fields: file.packages.ignored_fields.into_iter().collect(),
-			injected_globals: file.injected_globals.into_iter().collect(),
-			pure_functions: file.pure.functions.into_iter().collect(),
-			pure_objects: file.pure.objects.into_iter().collect(),
-			implicit_methods: file.implicit_methods,
-			module_loaders: file.module_loaders.into_iter().collect(),
+			settings,
 		})
 	}
 
@@ -199,87 +134,35 @@ impl Config {
 
 	/// Path aliases in resolution order, longest prefix first.
 	pub fn aliases(&self) -> &[(String, String)] {
-		&self.aliases
+		&self.settings.aliases
 	}
 
 	pub fn has_alias(&self, s: &str) -> bool {
-		self.aliases
+		self.settings
+			.aliases
 			.iter()
 			.any(|(prefix, _)| s.starts_with(prefix.as_str()))
 	}
 
 	pub fn is_pure_function(&self, name: &str) -> bool {
-		self.pure_functions.contains(name)
+		self.settings.pure_functions.contains(name)
 	}
 
 	pub fn is_pure_object(&self, name: &str) -> bool {
-		self.pure_objects.contains(name)
+		self.settings.pure_objects.contains(name)
 	}
 
 	/// Whether calls of a function load the module or package that their first argument names.
 	pub fn is_module_loader(&self, name: &str) -> bool {
-		self.module_loaders.contains(name)
+		self.settings.module_loaders.contains(name)
 	}
 
 	pub fn is_injected_global(&self, name: &str) -> bool {
-		self.injected_globals.iter().any(|(n, _)| n == name)
+		self.settings
+			.injected_globals
+			.iter()
+			.any(|(n, _)| n == name)
 	}
-}
-
-/// Turns JSONC into JSON: removes comments and trailing commas, keeping line numbers.
-fn strip_jsonc(text: &str) -> String {
-	let mut out = String::with_capacity(text.len());
-	// A comma that may turn out to be trailing, with the whitespace after it.
-	let mut comma: Option<String> = None;
-	let mut chars = text.chars().peekable();
-	while let Some(c) = chars.next() {
-		match c {
-			'/' if chars.peek() == Some(&'/') => {
-				while chars.next_if(|&n| n != '\n').is_some() {}
-				continue;
-			}
-			'/' if chars.peek() == Some(&'*') => {
-				chars.next();
-				let mut previous = ' ';
-				for n in chars.by_ref() {
-					if previous == '*' && n == '/' {
-						break;
-					}
-					if n == '\n' {
-						comma.as_mut().unwrap_or(&mut out).push('\n');
-					}
-					previous = n;
-				}
-				continue;
-			}
-			c if c.is_whitespace() => {
-				comma.as_mut().unwrap_or(&mut out).push(c);
-				continue;
-			}
-			_ => {}
-		}
-		if let Some(pending) = comma.take() {
-			let trailing = c == '}' || c == ']';
-			out.push_str(if trailing { &pending[1..] } else { &pending });
-		}
-		match c {
-			',' => comma = Some(",".to_owned()),
-			'"' => {
-				out.push(c);
-				while let Some(n) = chars.next() {
-					out.push(n);
-					if n == '\\' {
-						out.extend(chars.next());
-					} else if n == '"' {
-						break;
-					}
-				}
-			}
-			_ => out.push(c),
-		}
-	}
-	out.extend(comma);
-	out
 }
 
 /// A small configuration for the engine's own tests.
@@ -310,13 +193,22 @@ mod tests {
 	use super::*;
 
 	#[test]
-	fn jsonc_comments_and_trailing_commas_are_removed() {
-		let text = "{\n\t// a comment\n\t\"a\": \"// not a comment\", /* a\nblock */ \"b\": [1, 2,],\n\t\"c\": \"\\\"/*\",\n}\n";
-		let json = strip_jsonc(text);
-		assert_eq!(json.lines().count(), text.lines().count());
+	fn jsonc_preserves_literal_comment_markers_and_alias_order() {
+		let config = Config::parse(
+			r#"{
+				// A comment
+				"modules": ["src/**/*.ts",], /* block */
+				"pathAliases": {"lib/": "src/", "lib/sub/": "//not a comment/*",},
+			}"#,
+		)
+		.unwrap();
 		assert_eq!(
-			serde_json::from_str::<serde_json::Value>(&json).unwrap(),
-			serde_json::json!({ "a": "// not a comment", "b": [1, 2], "c": "\"/*" })
+			config.aliases()[0],
+			("lib/sub/".into(), "//not a comment/*".into())
+		);
+		assert_eq!(
+			config.classify(&["src/a.ts"]).unwrap()[0].role,
+			Role::Module
 		);
 	}
 
