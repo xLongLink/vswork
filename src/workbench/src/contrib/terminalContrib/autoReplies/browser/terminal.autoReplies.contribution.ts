@@ -53,7 +53,7 @@ export class TerminalAutoRepliesContribution
       this._installListenersOnBackend(backend);
     }
     this._register(
-      terminalInstanceService.onDidRegisterBackend(async (e) =>
+      terminalInstanceService.onDidRegisterBackend((e) =>
         this._installListenersOnBackend(e),
       ),
     );
@@ -81,7 +81,7 @@ export class TerminalAutoRepliesContribution
     }
 
     const configListener = this._register(
-      this._configurationService.onDidChangeConfiguration(async (e) => {
+      this._configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration(TerminalAutoRepliesSettingId.AutoReplies)) {
           backend
             .uninstallAllAutoReplies(this._ownerId)

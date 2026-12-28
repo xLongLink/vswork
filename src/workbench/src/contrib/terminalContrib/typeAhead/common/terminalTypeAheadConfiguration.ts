@@ -25,8 +25,7 @@ export interface ITerminalTypeAheadConfiguration {
   localEchoLatencyThreshold: number;
   localEchoExcludePrograms: ReadonlyArray<string>;
   localEchoEnabled: "auto" | "on" | "off";
-  localEchoStyle:
-    "bold" | "dim" | "italic" | "underlined" | "inverted" | string;
+  localEchoStyle: string;
 }
 
 export const terminalTypeAheadConfiguration: IStringDictionary<IConfigurationPropertySchema> =

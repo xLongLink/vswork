@@ -17,6 +17,11 @@ import type { ITerminalLogService } from "@vswork/platform/terminal/common/termi
 import type { ITerminalInstance } from "../../../../terminal/browser/terminal.js";
 import type { IMarker as IXtermMarker } from "@xterm/xterm";
 
+const SHELL_INTEGRATION_RE = new RegExp(
+  String.raw`(?:\x1b\]|\x9d)[16]33;(?<type>[ACD])(?:;.*)?(?:\x1b\\|\x07|\x9c)`,
+  "g",
+);
+
 export interface ITerminalExecuteStrategy extends IDisposable {
   readonly type: "rich" | "basic" | "none";
   /**
@@ -376,9 +381,7 @@ export async function trackIdleOnPrompt(
       initialFallbackScheduler.cancel();
       // Update state
       // p10k fires C as `133;C;`
-      const matches = e.matchAll(
-        /(?:\x1b\]|\x9d)[16]33;(?<type>[ACD])(?:;.*)?(?:\x1b\\|\x07|\x9c)/g,
-      );
+      const matches = e.matchAll(SHELL_INTEGRATION_RE);
       for (const match of matches) {
         if (match.groups?.type === "A") {
           if (state === TerminalState.Initial) {

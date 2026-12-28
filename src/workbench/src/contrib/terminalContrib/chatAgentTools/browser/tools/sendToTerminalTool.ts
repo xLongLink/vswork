@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -97,7 +97,7 @@ export interface ISendToTerminalInputParams {
  * than completing it, so the model needs an extra nudge that the turn is not done.
  */
 function isCancelSignal(command: string): boolean {
-  return /^[\u0003\u0004\u001c]$/.test(command.trim());
+  return ["\u0003", "\u0004", "\u001c"].includes(command.trim());
 }
 
 const FocusTerminalByIdCommandId =
@@ -142,119 +142,128 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
     super();
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const args = context.parameters as ISendToTerminalInputParams;
-    const isEmptyInput = !args.command || !args.command.trim();
+    return asPromise(() => {
+      const args = context.parameters as ISendToTerminalInputParams;
+      const isEmptyInput = !args.command || !args.command.trim();
 
-    // Resolve a human-friendly terminal label from the instance title
-    const terminalLabel = this._getTerminalLabel(args);
+      // Resolve a human-friendly terminal label from the instance title
+      const terminalLabel = this._getTerminalLabel(args);
 
-    const invocationMessage = new MarkdownString();
-    const pastTenseMessage = new MarkdownString();
+      const invocationMessage = new MarkdownString();
+      const pastTenseMessage = new MarkdownString();
 
-    // Look for the question that prompted this send_to_terminal call
-    const questionText = this._getQuestionContextForTerminal(
-      context.chatSessionResource,
-      args,
-    );
-
-    if (isEmptyInput) {
-      invocationMessage.appendMarkdown(
-        localize("send.progressive.enter", "Pressing `Enter` in terminal"),
+      // Look for the question that prompted this send_to_terminal call
+      const questionText = this._getQuestionContextForTerminal(
+        context.chatSessionResource,
+        args,
       );
-      pastTenseMessage.appendMarkdown(
-        localize("send.past.enter", "Pressed `Enter` in terminal"),
-      );
-    } else {
-      const displayCommand = buildCommandDisplayText(args.command);
-      const safeInlineCode = appendEscapedMarkdownInlineCode(displayCommand);
-      invocationMessage.appendMarkdown(
-        localize("send.progressive", "Sending {0} to terminal", safeInlineCode),
-      );
-      pastTenseMessage.appendMarkdown(
-        localize("send.past", "Sent {0} to terminal", safeInlineCode),
-      );
-    }
 
-    if (questionText) {
-      const replyPrefix = ` (${localize("send.replyingTo", "replying to: ")}`;
-      invocationMessage.appendMarkdown(replyPrefix);
-      invocationMessage.appendText(questionText);
-      invocationMessage.appendMarkdown(")");
-      pastTenseMessage.appendMarkdown(replyPrefix);
-      pastTenseMessage.appendText(questionText);
-      pastTenseMessage.appendMarkdown(")");
-    }
-
-    // Build the confirmation message with a "Focus Terminal" command link
-    const instanceId = this._getTerminalInstanceId(args);
-    const confirmationMessage = new MarkdownString("", {
-      isTrusted: { enabledCommands: [FocusTerminalByIdCommandId] },
-    });
-    const safeTerminalLabel = appendEscapedMarkdownInlineCode(terminalLabel);
-    const baseMessage = isEmptyInput
-      ? localize(
-          "send.confirm.message.enter",
-          "Press `Enter` in terminal {0}",
-          safeTerminalLabel,
-        )
-      : localize(
-          "send.confirm.message",
-          "Run {0} in terminal {1}",
-          appendEscapedMarkdownInlineCode(
-            buildCommandDisplayText(args.command),
-          ),
-          safeTerminalLabel,
+      if (isEmptyInput) {
+        invocationMessage.appendMarkdown(
+          localize("send.progressive.enter", "Pressing `Enter` in terminal"),
         );
-    if (instanceId !== undefined) {
-      const focusUri = createCommandUri(FocusTerminalByIdCommandId, instanceId);
-      confirmationMessage.appendMarkdown(
-        `${baseMessage} — [${localize("focusTerminal", "Focus Terminal")}](${focusUri})`,
-      );
-    } else {
-      confirmationMessage.appendMarkdown(baseMessage);
-    }
+        pastTenseMessage.appendMarkdown(
+          localize("send.past.enter", "Pressed `Enter` in terminal"),
+        );
+      } else {
+        const displayCommand = buildCommandDisplayText(args.command);
+        const safeInlineCode = appendEscapedMarkdownInlineCode(displayCommand);
+        invocationMessage.appendMarkdown(
+          localize(
+            "send.progressive",
+            "Sending {0} to terminal",
+            safeInlineCode,
+          ),
+        );
+        pastTenseMessage.appendMarkdown(
+          localize("send.past", "Sent {0} to terminal", safeInlineCode),
+        );
+      }
 
-    // Determine auto-approval, aligned with runInTerminal
-    const chatSessionResource = context.chatSessionResource;
-    const isSessionAutoApproved =
-      chatSessionResource &&
-      (isSessionAutoApproveLevel(
-        chatSessionResource,
-        this._configurationService,
-        this._chatWidgetService,
-        this._chatService,
-      ) ||
-        this._terminalChatService.hasChatSessionAutoApproval(
+      if (questionText) {
+        const replyPrefix = ` (${localize("send.replyingTo", "replying to: ")}`;
+        invocationMessage.appendMarkdown(replyPrefix);
+        invocationMessage.appendText(questionText);
+        invocationMessage.appendMarkdown(")");
+        pastTenseMessage.appendMarkdown(replyPrefix);
+        pastTenseMessage.appendText(questionText);
+        pastTenseMessage.appendMarkdown(")");
+      }
+
+      // Build the confirmation message with a "Focus Terminal" command link
+      const instanceId = this._getTerminalInstanceId(args);
+      const confirmationMessage = new MarkdownString("", {
+        isTrusted: { enabledCommands: [FocusTerminalByIdCommandId] },
+      });
+      const safeTerminalLabel = appendEscapedMarkdownInlineCode(terminalLabel);
+      const baseMessage = isEmptyInput
+        ? localize(
+            "send.confirm.message.enter",
+            "Press `Enter` in terminal {0}",
+            safeTerminalLabel,
+          )
+        : localize(
+            "send.confirm.message",
+            "Run {0} in terminal {1}",
+            appendEscapedMarkdownInlineCode(
+              buildCommandDisplayText(args.command),
+            ),
+            safeTerminalLabel,
+          );
+      if (instanceId !== undefined) {
+        const focusUri = createCommandUri(
+          FocusTerminalByIdCommandId,
+          instanceId,
+        );
+        confirmationMessage.appendMarkdown(
+          `${baseMessage} — [${localize("focusTerminal", "Focus Terminal")}](${focusUri.toString()})`,
+        );
+      } else {
+        confirmationMessage.appendMarkdown(baseMessage);
+      }
+
+      // Determine auto-approval, aligned with runInTerminal
+      const chatSessionResource = context.chatSessionResource;
+      const isSessionAutoApproved =
+        chatSessionResource &&
+        (isSessionAutoApproveLevel(
           chatSessionResource,
-        ));
+          this._configurationService,
+          this._chatWidgetService,
+          this._chatService,
+        ) ||
+          this._terminalChatService.hasChatSessionAutoApproval(
+            chatSessionResource,
+          ));
 
-    // send_to_terminal normally requires confirmation in default permissions mode
-    // because the text may be arbitrary input (passwords, confirmations, etc.)
-    // that the command-line auto-approve analyzer cannot assess. However, when
-    // the text being sent was just collected via askQuestions for the same
-    // terminal, the user already explicitly provided the answer so a second
-    // confirmation is redundant.
-    const isAnsweringQuestion = questionText !== undefined;
-    const shouldShowConfirmation =
-      (!isSessionAutoApproved && !isAnsweringQuestion) ||
-      context.forceConfirmationReason !== undefined;
-    const confirmationMessages = shouldShowConfirmation
-      ? {
-          title: localize("send.confirm.title", "Send to Terminal"),
-          message: confirmationMessage,
-          allowAutoConfirm: undefined,
-        }
-      : undefined;
+      // send_to_terminal normally requires confirmation in default permissions mode
+      // because the text may be arbitrary input (passwords, confirmations, etc.)
+      // that the command-line auto-approve analyzer cannot assess. However, when
+      // the text being sent was just collected via askQuestions for the same
+      // terminal, the user already explicitly provided the answer so a second
+      // confirmation is redundant.
+      const isAnsweringQuestion = questionText !== undefined;
+      const shouldShowConfirmation =
+        (!isSessionAutoApproved && !isAnsweringQuestion) ||
+        context.forceConfirmationReason !== undefined;
+      const confirmationMessages = shouldShowConfirmation
+        ? {
+            title: localize("send.confirm.title", "Send to Terminal"),
+            message: confirmationMessage,
+            allowAutoConfirm: undefined,
+          }
+        : undefined;
 
-    return {
-      invocationMessage,
-      pastTenseMessage,
-      confirmationMessages,
-    };
+      return {
+        invocationMessage,
+        pastTenseMessage,
+        confirmationMessages,
+      };
+    });
   }
 
   /**

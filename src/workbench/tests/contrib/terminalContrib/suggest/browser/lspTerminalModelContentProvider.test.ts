@@ -36,7 +36,7 @@ suite("LspTerminalModelContentProvider", () => {
   let setValueSpy: sinon.SinonStub;
   let getValueSpy: sinon.SinonStub;
 
-  setup(async () => {
+  setup(() => {
     instantiationService = store.add(new TestInstantiationService());
     capabilityStore = store.add(new TerminalCapabilityStore());
     virtualTerminalDocumentUri = URI.from({

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -137,8 +138,8 @@ export class TerminalLinkDetectorAdapter
       return [];
     }
     for (const link of detectedLinks) {
-      const terminalLink = this._createTerminalLink(link, async (event) =>
-        this._onDidActivateLink.fire({ link, event }),
+      const terminalLink = this._createTerminalLink(link, (event) =>
+        asPromise(() => this._onDidActivateLink.fire({ link, event })),
       );
       links.push(terminalLink);
       this._activeLinksStore.add(terminalLink);

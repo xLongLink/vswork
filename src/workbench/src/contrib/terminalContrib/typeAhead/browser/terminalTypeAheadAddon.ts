@@ -49,11 +49,20 @@ const VT = {
 } as const;
 type VT = (typeof VT)[keyof typeof VT];
 
-const CSI_STYLE_RE = /^\x1b\[[0-9;:]*m/;
-const CSI_MOVE_RE = /^\x1b(?:\[([0-9]*)(;[35])?|O)([DC])/;
+const CSI_STYLE_RE = new RegExp(String.raw`^\x1b\[[0-9;:]*m`);
+const CSI_MOVE_RE = new RegExp(String.raw`^\x1b(?:\[([0-9]*)(;[35])?|O)([DC])`);
+const CSI_STYLE_GLOBAL_RE = new RegExp(String.raw`\x1b\[[0-9;:]*m`, "g");
+const CSI_ERASE_RE = new RegExp(String.raw`^\x1b\[0?K`);
+const CSI_HORIZONTAL_MOVE_RE = new RegExp(
+  String.raw`^\x1b\[(?<amount>[0-9]*)(?<direction>[CD])`,
+);
+const CSI_POSITION_RE = new RegExp(
+  String.raw`^\x1b\[(?<row>[0-9]*)(?:;(?<column>[0-9]*))?H`,
+);
+
 const NOT_WORD_RE = /[^a-z0-9]/i;
 const getStyles = (input: string) =>
-  input.match(/\x1b\[[0-9;:]*m/g)?.join("") ?? "";
+  input.match(CSI_STYLE_GLOBAL_RE)?.join("") ?? "";
 
 const StatsConstants = {
   StatsBufferSize: 24,
@@ -77,11 +86,12 @@ const StatsConstants = {
 /** Bound on fragmented escape sequence data withheld while predictions are pending. */
 const MAX_INCOMPLETE_ESCAPE_LENGTH = 16 * 1024;
 
-const PREDICTION_OMIT_RE =
-  /^(?:(?:\x1b\[|\x9b)(?:\?(?:25|12)[hl]|\??[0-9;]+n))+/;
+const PREDICTION_OMIT_RE = new RegExp(
+  String.raw`^(?:(?:\x1b\[|\x9b)(?:\?(?:25|12)[hl]|\??[0-9;]+n))+`,
+);
 
 /** Carriage returns or absolute positioning indicate that a shell may be repainting the line. */
-const REPAINT_HINT_RE = /\r|\x1b\[[0-9;]*H/;
+const REPAINT_HINT_RE = new RegExp(String.raw`\r|\x1b\[[0-9;]*H`);
 
 /** Input made only of printable ASCII, which a shell echoes one character per key. */
 const PRINTABLE_INPUT_RE = /^[\x20-\x7e]+$/;
@@ -780,7 +790,9 @@ class CharacterPrediction implements IPrediction {
     const startIndex = input.index;
 
     // remove any styling CSI before checking the char
-    while (input.eatRe(CSI_STYLE_RE) || input.eatRe(PREDICTION_OMIT_RE)) {}
+    while (input.eatRe(CSI_STYLE_RE) || input.eatRe(PREDICTION_OMIT_RE)) {
+      // Consume all consecutive style and cursor sequences.
+    }
 
     if (input.eof) {
       return MatchResult.Buffer;
@@ -1207,7 +1219,12 @@ export class PredictionStats extends Disposable {
     return max;
   }
 
-  constructor(timeline: PredictionTimeline) {
+  constructor(
+    timeline: Pick<
+      PredictionTimeline,
+      "onPredictionAdded" | "onPredictionSucceeded" | "onPredictionFailed"
+    >,
+  ) {
     super();
     this._register(
       timeline.onPredictionAdded((p) => this._addedAtTime.set(p, Date.now())),
@@ -1798,7 +1815,7 @@ export class PredictionTimeline extends Disposable {
         x = Math.max(0, x - 1);
         continue;
       }
-      if (input.eatRe(/^\x1b\[0?K/)) {
+      if (input.eatRe(CSI_ERASE_RE)) {
         // Erasing to the right clears fish's autosuggestion; pending predictions there are redrawn.
         for (let column = x; column < cursor.cols; column++) {
           if ((cursor.getCellAt({ ...origin, x: column })?.width ?? 1) !== 1) {
@@ -1808,10 +1825,8 @@ export class PredictionTimeline extends Disposable {
         }
         continue;
       }
-      const move = input.eatRe(/^\x1b\[(?<amount>[0-9]*)(?<direction>[CD])/);
-      const position = input.eatRe(
-        /^\x1b\[(?<row>[0-9]*)(?:;(?<column>[0-9]*))?H/,
-      );
+      const move = input.eatRe(CSI_HORIZONTAL_MOVE_RE);
+      const position = input.eatRe(CSI_POSITION_RE);
       if (move || position) {
         if (position && (Number(position.groups!.row) || 1) - 1 !== origin.y) {
           return fail();

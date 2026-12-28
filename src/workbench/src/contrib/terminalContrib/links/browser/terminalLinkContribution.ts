@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal as RawXtermTerminal } from "@xterm/xterm";
 import { Event } from "@vswork/core/common/event.js";
@@ -129,10 +130,12 @@ export class TerminalLinkContribution
     return this._linkManager.getLinks();
   }
 
-  async openRecentLink(type: "localFile" | "url"): Promise<void> {
-    if (!this._linkManager) {
-      throw new Error("terminal links are not ready, cannot open a link");
-    }
-    this._linkManager.openRecentLink(type)?.catch(onUnexpectedError);
+  openRecentLink(type: "localFile" | "url"): Promise<void> {
+    return asPromise(() => {
+      if (!this._linkManager) {
+        throw new Error("terminal links are not ready, cannot open a link");
+      }
+      this._linkManager.openRecentLink(type)?.catch(onUnexpectedError);
+    });
   }
 }

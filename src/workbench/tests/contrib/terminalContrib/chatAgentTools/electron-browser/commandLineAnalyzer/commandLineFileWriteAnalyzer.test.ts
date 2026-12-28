@@ -989,7 +989,9 @@ suite("CommandLineFileWriteAnalyzer", () => {
         true,
         "Expected at least one disclaimer",
       );
-      const combinedDisclaimers = disclaimers.join(" ");
+      const combinedDisclaimers = disclaimers
+        .map((d) => (typeof d === "string" ? d : d.value))
+        .join(" ");
       strictEqual(
         combinedDisclaimers.includes(expectedContains),
         true,

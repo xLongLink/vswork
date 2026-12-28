@@ -129,7 +129,7 @@ suite("Workbench - Terminal Typeahead", () => {
           onPredictionAdded: add.event,
           onPredictionSucceeded: succeed.event,
           onPredictionFailed: fail.event,
-        } as any),
+        }),
       );
     });
 
@@ -402,7 +402,8 @@ suite("Workbench - Terminal Typeahead", () => {
       addon.activate(t.terminal);
       addon.unlockNavigating();
 
-      const cursorXBefore = addon.physicalCursor(t.terminal.buffer.active)?.x!;
+      const cursorXBefore = addon.physicalCursor(t.terminal.buffer.active)?.x;
+      assert.ok(cursorXBefore !== undefined);
       t.onData(`${CSI}${CursorMoveDirection.Back}`);
       t.expectWritten("");
 
@@ -422,7 +423,8 @@ suite("Workbench - Terminal Typeahead", () => {
       addon.activate(t.terminal);
       addon.unlockNavigating();
 
-      const cursorXBefore = addon.physicalCursor(t.terminal.buffer.active)?.x!;
+      const cursorXBefore = addon.physicalCursor(t.terminal.buffer.active)?.x;
+      assert.ok(cursorXBefore !== undefined);
       t.onData(`${CSI}${CursorMoveDirection.Forwards}`);
       t.expectWritten("");
 
@@ -442,7 +444,8 @@ suite("Workbench - Terminal Typeahead", () => {
       addon.activate(t.terminal);
       addon.unlockNavigating();
 
-      const cursorXBefore = addon.physicalCursor(t.terminal.buffer.active)?.x!;
+      const cursorXBefore = addon.physicalCursor(t.terminal.buffer.active)?.x;
+      assert.ok(cursorXBefore !== undefined);
       t.onData(`${CSI}${CursorMoveDirection.Back}`);
       t.expectWritten("");
       addon.undoAllPredictions();
@@ -630,7 +633,7 @@ suite("Workbench - Terminal Typeahead", () => {
         [
           `${CSI}?25l`, // hide cursor
           "hi", // this greeting characters
-          ...new Array(36).fill(`${CSI}3mh${CSI}23m${CSI}3mi${CSI}23m`), // rest of the greetings that fit on this line
+          ...new Array<string>(36).fill(`${CSI}3mh${CSI}23m${CSI}3mi${CSI}23m`), // rest of the greetings that fit on this line
           `${CSI}0m`,
           `${CSI}?25h`,
         ].join(""),
@@ -3439,7 +3442,7 @@ function createMockTerminal({
   cursorAttrs,
 }: {
   lines: string[];
-  cursorAttrs?: any;
+  cursorAttrs?: Record<string, unknown>;
 }) {
   const ds = new DisposableStore();
   const written: string[] = [];
@@ -3525,7 +3528,7 @@ function mockCell(char: string, attrs: { [key: string]: unknown } = {}) {
     {},
     {
       get(_, prop) {
-        if (isString(prop) && attrs.hasOwnProperty(prop)) {
+        if (isString(prop) && Object.hasOwn(attrs, prop)) {
           return () => attrs[prop];
         }
 

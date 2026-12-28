@@ -308,7 +308,11 @@ export class TerminalLinkManager extends DisposableStore {
             bufferRange: null!,
             uri: URI.parse(text),
           })
-          .catch((error) => notificationService.error(error));
+          .catch((error) =>
+            notificationService.error(
+              error instanceof Error ? error : String(error),
+            ),
+          );
       }),
       hover: (e, text, range) => {
         clearActiveLinkHover();
@@ -426,7 +430,9 @@ export class TerminalLinkManager extends DisposableStore {
     this._logService.debug("Opening link", link);
     const opener = this._openers.get(link.type);
     if (!opener) {
-      throw new Error(`No matching opener for link type "${link.type}"`);
+      throw new Error(
+        `No matching opener for link type "${typeof link.type === "string" ? link.type : link.type.id}"`,
+      );
     }
     this._telemetryService.publicLog2<
       {
@@ -784,7 +790,7 @@ export class TerminalLinkManager extends DisposableStore {
       multiCursorModifier: "ctrlCmd" | "alt";
     }>("editor");
 
-    let clickLabel = "";
+    let clickLabel: string;
     if (editorConf.multiCursorModifier === "ctrlCmd") {
       if (isMacintosh) {
         clickLabel = nls.localize(

@@ -60,7 +60,7 @@ import { importAMDNodeModule } from "@vswork/core/amdX.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { TerminalCommand } from "@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js";
-import type { IMarker } from "@xterm/headless";
+import { Event } from "@vswork/core/common/event.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { TestXtermLogger } from "@vswork/platform/tests/terminal/common/terminalTestHelpers.js";
 import { TestFileService } from "./linkTestUtils.js";
@@ -77,6 +77,16 @@ class TestCommandDetectionCapability extends CommandDetectionCapability {
   }
 }
 
+function createMarker() {
+  return {
+    id: 1,
+    line: 0,
+    isDisposed: false,
+    onDispose: Event.None,
+    dispose: () => {},
+  };
+}
+
 class TestSearchService extends SearchService {
   private _searchResult: ISearchComplete | undefined;
   override fileSearch(_query: IFileQuery): Promise<ISearchComplete> {
@@ -90,8 +100,8 @@ class TestSearchService extends SearchService {
 }
 
 class TestTerminalSearchLinkOpener extends TerminalSearchLinkOpener {
-  setFileQueryBuilder(value: any) {
-    this._fileQueryBuilder = value;
+  setFileQueryBuilder(value: Pick<typeof this._fileQueryBuilder, "file">) {
+    this._fileQueryBuilder.file = value.file;
   }
 }
 
@@ -185,7 +195,7 @@ suite("Workbench - TerminalLinkOpeners", () => {
       openEditor(
         editor: ITextResourceEditorInput,
         group?: PreferredGroup,
-      ): Promise<any> {
+      ): Promise<void> {
         return asPromise(() => {
           openedInGroup = group;
           activationResult = {
@@ -428,9 +438,7 @@ suite("Workbench - TerminalLinkOpeners", () => {
           duration: 0,
           executedX: undefined,
           startX: undefined,
-          marker: {
-            line: 0,
-          } as Partial<IMarker> as any,
+          marker: createMarker(),
           id: generateUuid(),
         }),
       ]);
@@ -654,9 +662,7 @@ suite("Workbench - TerminalLinkOpeners", () => {
             duration: 0,
             executedX: undefined,
             startX: undefined,
-            marker: {
-              line: 0,
-            } as Partial<IMarker> as any,
+            marker: createMarker(),
             exitCode: 0,
             commandStartLineContent: "",
             markProperties: {},
@@ -1057,9 +1063,7 @@ suite("Workbench - TerminalLinkOpeners", () => {
             startX: undefined,
             timestamp: 0,
             duration: 0,
-            marker: {
-              line: 0,
-            } as Partial<IMarker> as any,
+            marker: createMarker(),
             id: generateUuid(),
           }),
         ]);

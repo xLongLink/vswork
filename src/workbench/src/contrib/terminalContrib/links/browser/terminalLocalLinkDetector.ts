@@ -114,7 +114,6 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
       return [];
     }
 
-    let stringIndex = -1;
     let resolvedLinkCount = 0;
 
     const os = this._processManager.os || OS;
@@ -258,7 +257,7 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
         }
 
         // Convert the link text's string index into a wrapped buffer range
-        stringIndex = text.indexOf(link);
+        const stringIndex = text.indexOf(link);
         const bufferRange = linkLine.getBufferRange({
           startColumn: stringIndex + 1,
           startLineNumber: 1,

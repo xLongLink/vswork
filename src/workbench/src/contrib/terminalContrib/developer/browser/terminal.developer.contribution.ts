@@ -272,7 +272,7 @@ registerTerminalAction({
     "Restart Pty Host",
   ),
   category: Categories.Developer,
-  run: async (c, accessor) => {
+  run: (c, accessor) => {
     const logService = accessor.get(ITerminalLogService);
     const backends = Array.from(c.instanceService.getRegisteredBackends());
     const unresponsiveBackends = backends.filter((e) => !e.isResponsive);

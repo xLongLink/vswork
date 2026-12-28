@@ -3028,23 +3028,25 @@ suite("RunInTerminalTool", () => {
       result: IPreparedToolInvocation | undefined,
       items: ActionItemType[],
     ) {
-      const actions = result?.confirmationMessages?.terminalCustomActions!;
+      const actions = result?.confirmationMessages?.terminalCustomActions;
       ok(actions, "Expected custom actions to be defined");
 
       strictEqual(actions.length, items.length);
 
       for (const [i, item] of items.entries()) {
-        const action = actions[i];
+        const action: ToolConfirmationAction = actions[i];
         if (item === "---") {
           ok(isSeparator(action));
         } else {
           ok(!isSeparator(action));
+          const data: unknown = action.data;
+          ok(data && typeof data === "object" && "type" in data);
           if (item === "configure") {
             strictEqual(action.label, "Configure Auto Approve...");
-            strictEqual(action.data.type, "configure");
+            strictEqual(data.type, "configure");
           } else if (item === "sessionApproval") {
             strictEqual(action.label, "Allow All Commands in this Session");
-            strictEqual(action.data.type, "sessionApproval");
+            strictEqual(data.type, "sessionApproval");
           } else if (hasKey(item, { commandLine: true })) {
             const expectedLabel =
               item.scope === "session"
@@ -3053,11 +3055,9 @@ suite("RunInTerminalTool", () => {
                   ? "Allow Exact Command Line in this Workspace"
                   : "Always Allow Exact Command Line";
             strictEqual(action.label, expectedLabel);
-            strictEqual(action.data.type, "newRule");
-            ok(
-              !Array.isArray(action.data.rule),
-              "Expected rule to be an object",
-            );
+            strictEqual(data.type, "newRule");
+            ok("rule" in data);
+            ok(!Array.isArray(data.rule), "Expected rule to be an object");
           } else {
             const subCommandLabel = Array.isArray(item.subCommand)
               ? `Commands ${item.subCommand.map((e) => `\`${e} \u2026\``).join(", ")}`
@@ -3069,8 +3069,9 @@ suite("RunInTerminalTool", () => {
                   ? `Allow ${subCommandLabel} in this Workspace`
                   : `Always Allow ${subCommandLabel}`;
             strictEqual(action.label, expectedLabel);
-            strictEqual(action.data.type, "newRule");
-            ok(Array.isArray(action.data.rule), "Expected rule to be an array");
+            strictEqual(data.type, "newRule");
+            ok("rule" in data);
+            ok(Array.isArray(data.rule), "Expected rule to be an array");
           }
         }
       }

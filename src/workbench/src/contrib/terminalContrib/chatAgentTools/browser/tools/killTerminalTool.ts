@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -47,58 +48,60 @@ export interface IKillTerminalInputParams {
 }
 
 export class KillTerminalTool extends Disposable implements IToolImpl {
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize("kill.progressive", "Killing terminal"),
       pastTenseMessage: localize("kill.past", "Killed terminal"),
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const args = invocation.parameters as IKillTerminalInputParams;
+    return asPromise(() => {
+      const args = invocation.parameters as IKillTerminalInputParams;
 
-    const execution = RunInTerminalTool.getExecution(args.id);
-    if (!execution) {
+      const execution = RunInTerminalTool.getExecution(args.id);
+      if (!execution) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: `Error: No active terminal execution found with ID ${args.id}. The terminal may have already been killed or the ID is invalid.`,
+            },
+          ],
+        };
+      }
+
+      // Get the final output before killing
+      const finalOutput = execution.getOutput();
+
+      // Mark as killed by this tool so the onDisposed handler in
+      // _registerCompletionNotification skips the redundant steering
+      // message (the agent receives output through this tool result).
+      RunInTerminalTool.markKilledByTool(args.id);
+
+      // Dispose the terminal instance (this kills the process)
+      execution.instance.dispose();
+
+      const outputSummary = finalOutput
+        ? `Final output before termination:\n${finalOutput}`
+        : "No output was captured.";
+
       return {
         content: [
           {
             kind: "text",
-            value: `Error: No active terminal execution found with ID ${args.id}. The terminal may have already been killed or the ID is invalid.`,
+            value: `Successfully killed persistent terminal ${args.id}. ${outputSummary}`,
           },
         ],
       };
-    }
-
-    // Get the final output before killing
-    const finalOutput = execution.getOutput();
-
-    // Mark as killed by this tool so the onDisposed handler in
-    // _registerCompletionNotification skips the redundant steering
-    // message (the agent receives output through this tool result).
-    RunInTerminalTool.markKilledByTool(args.id);
-
-    // Dispose the terminal instance (this kills the process)
-    execution.instance.dispose();
-
-    const outputSummary = finalOutput
-      ? `Final output before termination:\n${finalOutput}`
-      : "No output was captured.";
-
-    return {
-      content: [
-        {
-          kind: "text",
-          value: `Successfully killed persistent terminal ${args.id}. ${outputSummary}`,
-        },
-      ],
-    };
+    });
   }
 }

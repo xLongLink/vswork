@@ -241,10 +241,10 @@ export class TerminalFindWidget extends SimpleFindWidget {
     this._instance.xterm?.clearSearchDecorations();
   }
 
-  protected async _getResultCount(): Promise<
+  protected _getResultCount(): Promise<
     { resultIndex: number; resultCount: number } | undefined
   > {
-    return this._instance.xterm?.findResult;
+    return Promise.resolve(this._instance.xterm?.findResult);
   }
 
   protected _onInputChanged() {

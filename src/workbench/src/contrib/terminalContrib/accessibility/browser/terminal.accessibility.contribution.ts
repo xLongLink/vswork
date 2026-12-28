@@ -206,7 +206,7 @@ export class TerminalAccessibleViewContribution
     addon.activate(xterm.raw);
     this._xterm = xterm;
     this._register(
-      this._xterm.raw.onWriteParsed(async () => {
+      this._xterm.raw.onWriteParsed(() => {
         if (this._terminalService.activeInstance !== this._ctx.instance) {
           return;
         }
@@ -523,7 +523,7 @@ registerTerminalAction({
       weight: KeybindingWeight.WorkbenchContrib + 2,
     },
   ],
-  run: async (c) => {
+  run: (c) => {
     const instance = c.service.activeInstance;
     if (!instance) {
       return;
@@ -568,7 +568,7 @@ registerTerminalAction({
       weight: KeybindingWeight.WorkbenchContrib + 2,
     },
   ],
-  run: async (c) => {
+  run: (c) => {
     const instance = c.service.activeInstance;
     if (!instance) {
       return;

@@ -213,21 +213,14 @@ export class TerminalPersistedHistory<T>
   }
 
   private _loadPersistedState(): ISerializedCache<T> | undefined {
-    const raw = this._storageService.get(
-      this._getEntriesStorageKey(),
-      StorageScope.APPLICATION,
-    );
-    if (raw === undefined || raw.length === 0) {
-      return undefined;
-    }
-    let serialized: ISerializedCache<T> | undefined = undefined;
     try {
-      serialized = JSON.parse(raw);
+      return this._storageService.getObject<ISerializedCache<T>>(
+        this._getEntriesStorageKey(),
+        StorageScope.APPLICATION,
+      );
     } catch {
-      // Invalid data
       return undefined;
     }
-    return serialized;
   }
 
   private _saveState() {

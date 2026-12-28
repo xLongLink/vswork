@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { isWindows, OperatingSystem } from "@vswork/core/common/platform.js";
@@ -150,17 +151,19 @@ export class TerminalLocalFolderInWorkspaceLinkOpener implements ITerminalLinkOp
 export class TerminalLocalFolderOutsideWorkspaceLinkOpener implements ITerminalLinkOpener {
   constructor(@IHostService private readonly _hostService: IHostService) {}
 
-  async open(link: ITerminalSimpleLink): Promise<void> {
-    if (!link.uri) {
-      throw new Error(
-        "Tried to open folder in workspace link without a resolved URI",
-      );
-    }
-    this._hostService
-      .openWindow([{ folderUri: link.uri }], {
-        forceNewWindow: true,
-      })
-      ?.catch(onUnexpectedError);
+  open(link: ITerminalSimpleLink): Promise<void> {
+    return asPromise(() => {
+      if (!link.uri) {
+        throw new Error(
+          "Tried to open folder in workspace link without a resolved URI",
+        );
+      }
+      this._hostService
+        .openWindow([{ folderUri: link.uri }], {
+          forceNewWindow: true,
+        })
+        ?.catch(onUnexpectedError);
+    });
   }
 }
 

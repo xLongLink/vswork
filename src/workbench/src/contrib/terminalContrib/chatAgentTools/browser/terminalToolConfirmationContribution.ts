@@ -101,13 +101,15 @@ export class TerminalToolConfirmationContribution implements ILanguageModelToolC
                 "addCommandRulePrompt",
                 "Enter a command prefix to run without approval, e.g. npm test, or a /regex/",
               ),
-              validateInput: async (value) =>
-                value.trim()
-                  ? undefined
-                  : localize(
-                      "commandRuleRequired",
-                      "Enter a command prefix or regular expression.",
-                    ),
+              validateInput: (value) =>
+                Promise.resolve(
+                  value.trim()
+                    ? undefined
+                    : localize(
+                        "commandRuleRequired",
+                        "Enter a command prefix or regular expression.",
+                      ),
+                ),
             })
           )?.trim();
           if (!command) {

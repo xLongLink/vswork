@@ -5,6 +5,7 @@
 
 import type { IMarker as IXtermMarker } from "@xterm/xterm";
 import {
+  asPromise,
   DeferredPromise,
   RunOnceScheduler,
   timeout,
@@ -362,7 +363,7 @@ export function createSandboxLines(
         ? "This grants full filesystem AND network access by removing all sandbox protection, so for network-only needs prefer requestAllowNetwork and use this only when filesystem (or other non-network) access is also blocked."
         : "This grants full filesystem and network access by removing all sandbox protection, so use it only when the command truly needs it.";
       lines.push(
-        `  - Need filesystem or other access the sandbox blocks? Set requestUnsandboxedExecution=true and provide requestUnsandboxedExecutionReason. ${removesAllClause} Do this proactively when it clearly needs it (writing/deleting files outside the workspace and $TMPDIR like $HOME, /usr, /etc; installing to system locations; elevated privileges), or reactively after a sandbox failure (e.g. \'Operation not permitted\').`,
+        `  - Need filesystem or other access the sandbox blocks? Set requestUnsandboxedExecution=true and provide requestUnsandboxedExecutionReason. ${removesAllClause} Do this proactively when it clearly needs it (writing/deleting files outside the workspace and $TMPDIR like $HOME, /usr, /etc; installing to system locations; elevated privileges), or reactively after a sandbox failure (e.g. 'Operation not permitted').`,
       );
     }
   }
@@ -985,7 +986,10 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
    * Gets an active terminal execution by ID. Returns undefined if not found.
    * Can be used to await the completion of a background terminal command.
    */
-  public static getExecution(id: string): IActiveTerminalExecution | undefined {
+  public static getExecution(
+    this: void,
+    id: string,
+  ): IActiveTerminalExecution | undefined {
     return RunInTerminalTool._activeExecutions.get(id);
   }
 
@@ -1320,33 +1324,35 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
     );
   }
 
-  async handleToolStream(
+  handleToolStream(
     context: IToolInvocationStreamContext,
     _token: CancellationToken,
   ): Promise<IStreamedToolInvocation | undefined> {
-    const partialInput = context.rawInput as
-      Partial<IRunInTerminalInputParams> | undefined;
-    if (
-      partialInput &&
-      typeof partialInput === "object" &&
-      partialInput.command
-    ) {
-      const truncatedCommand = buildCommandDisplayText(partialInput.command);
-      const invocationMessage = new MarkdownString(
-        localize(
-          "runInTerminal.streaming",
-          "Running `{0}`",
-          escapeMarkdownSyntaxTokens(truncatedCommand),
+    return asPromise(() => {
+      const partialInput = context.rawInput as
+        Partial<IRunInTerminalInputParams> | undefined;
+      if (
+        partialInput &&
+        typeof partialInput === "object" &&
+        partialInput.command
+      ) {
+        const truncatedCommand = buildCommandDisplayText(partialInput.command);
+        const invocationMessage = new MarkdownString(
+          localize(
+            "runInTerminal.streaming",
+            "Running `{0}`",
+            escapeMarkdownSyntaxTokens(truncatedCommand),
+          ),
+        );
+        return { invocationMessage };
+      }
+      return {
+        invocationMessage: localize(
+          "runInTerminal.streaming.default",
+          "Running command",
         ),
-      );
-      return { invocationMessage };
-    }
-    return {
-      invocationMessage: localize(
-        "runInTerminal.streaming.default",
-        "Running command",
-      ),
-    };
+      };
+    });
   }
 
   async prepareToolInvocation(
@@ -1428,7 +1434,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
     let requestUnsandboxedExecutionReason = explicitUnsandboxRequest
       ? args.requestUnsandboxedExecutionReason
       : undefined;
-    let requiresAllowNetworkConfirmation = explicitAllowNetworkRequest;
+
     let requestAllowNetworkReason = explicitAllowNetworkRequest
       ? args.requestAllowNetworkReason
       : undefined;
@@ -1561,7 +1567,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
     requiresUnsandboxConfirmation = rewriteResult.requiresUnsandboxConfirmation;
     requestUnsandboxedExecutionReason =
       rewriteResult.requestUnsandboxedExecutionReason;
-    requiresAllowNetworkConfirmation =
+    const requiresAllowNetworkConfirmation =
       rewriteResult.requiresAllowNetworkConfirmation;
     requestAllowNetworkReason = rewriteResult.requestAllowNetworkReason;
     const blockedDomains = rewriteResult.blockedDomains;
@@ -2238,16 +2244,18 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
         "",
         localize("allow", "Allow"),
         localize("skip", "Skip"),
-        async () => {
-          resolveOnce(true);
-          part.hide();
-          return ElicitationState.Accepted;
-        },
-        async () => {
-          resolveOnce(false);
-          part.hide();
-          return ElicitationState.Rejected;
-        },
+        () =>
+          asPromise(() => {
+            resolveOnce(true);
+            part.hide();
+            return ElicitationState.Accepted;
+          }),
+        () =>
+          asPromise(() => {
+            resolveOnce(false);
+            part.hide();
+            return ElicitationState.Rejected;
+          }),
         undefined,
         undefined,
         () => resolveOnce(false),
@@ -2367,14 +2375,16 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
                 "",
                 localize("runInTerminal.sensitiveInput.dismiss", "Dismiss"),
                 "",
-                async () => {
-                  infoPart.hide();
-                  return ElicitationState.Accepted;
-                },
-                async () => {
-                  infoPart.hide();
-                  return ElicitationState.Rejected;
-                },
+                () =>
+                  asPromise(() => {
+                    infoPart.hide();
+                    return ElicitationState.Accepted;
+                  }),
+                () =>
+                  asPromise(() => {
+                    infoPart.hide();
+                    return ElicitationState.Rejected;
+                  }),
                 undefined,
                 undefined,
                 undefined,
@@ -2436,12 +2446,13 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
             }
             return ElicitationState.Accepted;
           },
-          async () => {
-            pending = undefined;
-            part.hide();
-            cancelExecution();
-            return ElicitationState.Rejected;
-          },
+          () =>
+            asPromise(() => {
+              pending = undefined;
+              part.hide();
+              cancelExecution();
+              return ElicitationState.Rejected;
+            }),
           undefined,
           undefined,
           () => {
@@ -2995,7 +3006,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
     // Unified terminal initialization
     this._logService.debug(
-      `RunInTerminalTool: Creating ${executionOptions.persistentSession ? "background" : "foreground"} terminal. termId=${termId}, chatSessionResource=${chatSessionResource}`,
+      `RunInTerminalTool: Creating ${executionOptions.persistentSession ? "background" : "foreground"} terminal. termId=${termId}, chatSessionResource=${chatSessionResource.toString()}`,
     );
     const toolTerminal = await this._initTerminal(
       chatSessionResource,
@@ -3110,12 +3121,13 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
         execution.strategy.onDidCreateStartMarker,
       );
       const outputMonitorPollFn = executionOptions.persistentSession
-        ? async (executionForPoll: {
+        ? (executionForPoll: {
             getOutput: () => string;
-          }): Promise<IPollingResult | undefined> => ({
-            output: executionForPoll.getOutput(),
-            state: OutputMonitorState.Idle,
-          })
+          }): Promise<IPollingResult | undefined> =>
+            Promise.resolve({
+              output: executionForPoll.getOutput(),
+              state: OutputMonitorState.Idle,
+            })
         : undefined;
       store.add(
         execution.strategy.onDidCreateStartMarker((startMarker) => {
@@ -4075,7 +4087,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
           this._sessionTerminalAssociations.delete(chatSessionResource);
         } else {
           this._logService.debug(
-            `RunInTerminalTool: Using cached terminal with session resource \`${chatSessionResource}\``,
+            `RunInTerminalTool: Using cached terminal with session resource \`${chatSessionResource.toString()}\``,
           );
           this._terminalToolCreator.refreshShellIntegrationQuality(
             cachedTerminal,
@@ -4142,15 +4154,19 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
   // #region Session management
 
-  private _restoreTerminalAssociations(): void {
-    const storedAssociations = this._storageService.get(
+  private _getTerminalAssociations() {
+    return this._storageService.getObject<
+      Record<number, IStoredTerminalAssociation>
+    >(
       TerminalToolStorageKeysInternal.TerminalSession,
       StorageScope.WORKSPACE,
-      "{}",
+      {},
     );
+  }
+
+  private _restoreTerminalAssociations(): void {
     try {
-      const associations: Record<number, IStoredTerminalAssociation> =
-        JSON.parse(storedAssociations);
+      const associations = this._getTerminalAssociations();
 
       // Find existing terminals and associate them with sessions
       for (const instance of this._terminalService.instances) {
@@ -4240,13 +4256,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
       ]);
 
       if (isNumber(pid)) {
-        const storedAssociations = this._storageService.get(
-          TerminalToolStorageKeysInternal.TerminalSession,
-          StorageScope.WORKSPACE,
-          "{}",
-        );
-        const associations: Record<number, IStoredTerminalAssociation> =
-          JSON.parse(storedAssociations);
+        const associations = this._getTerminalAssociations();
 
         // Convert URI to string ID for storage (backward compatibility)
         const sessionId = chatSessionResourceToId(chatSessionResource);
@@ -4276,33 +4286,29 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
     }
   }
 
-  private async _removeProcessIdAssociation(pid: number): Promise<void> {
-    try {
-      const storedAssociations = this._storageService.get(
-        TerminalToolStorageKeysInternal.TerminalSession,
-        StorageScope.WORKSPACE,
-        "{}",
-      );
-      const associations: Record<number, IStoredTerminalAssociation> =
-        JSON.parse(storedAssociations);
+  private _removeProcessIdAssociation(pid: number): Promise<void> {
+    return asPromise(() => {
+      try {
+        const associations = this._getTerminalAssociations();
 
-      if (associations[pid]) {
-        delete associations[pid];
-        this._storageService.store(
-          TerminalToolStorageKeysInternal.TerminalSession,
-          JSON.stringify(associations),
-          StorageScope.WORKSPACE,
-          StorageTarget.USER,
-        );
+        if (associations[pid]) {
+          delete associations[pid];
+          this._storageService.store(
+            TerminalToolStorageKeysInternal.TerminalSession,
+            JSON.stringify(associations),
+            StorageScope.WORKSPACE,
+            StorageTarget.USER,
+          );
+          this._logService.debug(
+            `RunInTerminalTool: Removed terminal association for PID ${pid}`,
+          );
+        }
+      } catch (error) {
         this._logService.debug(
-          `RunInTerminalTool: Removed terminal association for PID ${pid}`,
+          `RunInTerminalTool: Failed to remove terminal association: ${error}`,
         );
       }
-    } catch (error) {
-      this._logService.debug(
-        `RunInTerminalTool: Failed to remove terminal association: ${error}`,
-      );
-    }
+    });
   }
 
   private _cleanupSessionTerminals(chatSessionResource: URI): void {
@@ -4322,7 +4328,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
       ) === "terminal";
 
     this._logService.debug(
-      `RunInTerminalTool: Cleaning up ${terminalsToDispose.size} terminal(s) for ended chat session ${chatSessionResource}`,
+      `RunInTerminalTool: Cleaning up ${terminalsToDispose.size} terminal(s) for ended chat session ${chatSessionResource.toString()}`,
     );
 
     this._sessionTerminalAssociations.delete(chatSessionResource);
@@ -4340,7 +4346,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
         shouldPreserveTerminalsForOutputLocation
       ) {
         this._logService.debug(
-          `RunInTerminalTool: Skipping disposal of preserved terminal ${terminal.instanceId} for session ${chatSessionResource}`,
+          `RunInTerminalTool: Skipping disposal of preserved terminal ${terminal.instanceId} for session ${chatSessionResource.toString()}`,
         );
         continue;
       }

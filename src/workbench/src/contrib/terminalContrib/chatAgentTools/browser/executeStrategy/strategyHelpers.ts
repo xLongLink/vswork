@@ -243,7 +243,6 @@ function _stripCommandEchoAndPromptOnce(
 
     if (isCompletePrompt) {
       endIndex--;
-      trailingStrippedCount++;
       break; // Complete prompt = nothing above can be prompt wrap
     } else if (isPromptFragment) {
       endIndex--;

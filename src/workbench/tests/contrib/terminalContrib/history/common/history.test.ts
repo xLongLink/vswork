@@ -12,7 +12,10 @@ import { isWindows, OperatingSystem } from "@vswork/core/common/platform.js";
 import { env } from "@vswork/core/common/process.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import {
+  ConfigurationTarget,
+  IConfigurationService,
+} from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
@@ -108,6 +111,19 @@ suite("Terminal history", () => {
     });
 
     test("should limit the number of entries based on config", () => {
+      function setHistoryLimit(limit: number) {
+        void configurationService.setUserConfiguration(
+          "terminal",
+          getConfig(limit).terminal,
+        );
+        configurationService.onDidChangeConfigurationEmitter.fire({
+          source: ConfigurationTarget.USER,
+          affectedKeys: new Set(["terminal"]),
+          change: { keys: ["terminal"], overrides: [] },
+          affectsConfiguration: () => true,
+        });
+      }
+
       history.add("1", 1);
       history.add("2", 2);
       history.add("3", 3);
@@ -116,23 +132,11 @@ suite("Terminal history", () => {
       strictEqual(Array.from(history.entries).length, 5);
       history.add("6", 6);
       strictEqual(Array.from(history.entries).length, 5);
-      void configurationService.setUserConfiguration(
-        "terminal",
-        getConfig(2).terminal,
-      );
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-      } as any);
+      setHistoryLimit(2);
       strictEqual(Array.from(history.entries).length, 2);
       history.add("7", 7);
       strictEqual(Array.from(history.entries).length, 2);
-      void configurationService.setUserConfiguration(
-        "terminal",
-        getConfig(3).terminal,
-      );
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-      } as any);
+      setHistoryLimit(3);
       strictEqual(Array.from(history.entries).length, 2);
       history.add("8", 8);
       strictEqual(Array.from(history.entries).length, 3);

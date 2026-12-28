@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { localize } from "@vswork/core/nls.js";
 import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
@@ -147,7 +147,15 @@ export class CreateAndRunTaskTool implements IToolImpl {
     } else {
       // add to the existing tasks.json file
       const content = await this._fileService.readFile(tasksJsonUri);
-      const tasksJson = JSON.parse(content.value.toString());
+      const tasksJson: unknown = JSON.parse(content.value.toString());
+      if (
+        !tasksJson ||
+        typeof tasksJson !== "object" ||
+        !("tasks" in tasksJson) ||
+        !Array.isArray(tasksJson.tasks)
+      ) {
+        throw new TypeError("Invalid tasks.json: expected a tasks array");
+      }
       tasksJson.tasks.push(newTask);
       await this._fileService.writeFile(
         tasksJsonUri,
@@ -195,8 +203,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 
     const preRunMarkersStore = new DisposableStore();
     let result: ITaskSummary | undefined;
-    let terminalResults: Awaited<ReturnType<typeof collectTerminalResults>> =
-      [];
+    let terminalResults: Awaited<ReturnType<typeof collectTerminalResults>>;
     try {
       const dependencyTasks = await resolveDependencyTasks(
         task,
@@ -379,56 +386,61 @@ export class CreateAndRunTaskTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const args = context.parameters as ICreateAndRunTaskToolInput;
-    const task = args.task;
+    return asPromise(() => {
+      const args = context.parameters as ICreateAndRunTaskToolInput;
+      const task = args.task;
 
-    const workspaceFolder = this._resolveWorkspaceFolder(
-      args.workspaceFolder,
-      context.workingDirectory,
-    );
-    if (!workspaceFolder) {
-      const message = localize(
-        "invalidWorkspaceFolder",
-        "Cannot create a task outside the current workspace folder: {0}",
+      const workspaceFolder = this._resolveWorkspaceFolder(
         args.workspaceFolder,
+        context.workingDirectory,
       );
+      if (!workspaceFolder) {
+        const message = localize(
+          "invalidWorkspaceFolder",
+          "Cannot create a task outside the current workspace folder: {0}",
+          args.workspaceFolder,
+        );
+        return {
+          invocationMessage: message,
+          pastTenseMessage: message,
+        };
+      }
+
+      const confirmationMessage = new MarkdownString()
+        .appendText(
+          localize(
+            "createTaskInWorkspace",
+            "Task '{0}' will be created in '{1}' and run with this command:",
+            task.label,
+            workspaceFolder.fsPath,
+          ),
+        )
+        .appendCodeblock(
+          "shell",
+          [task.command, ...(task.args ?? [])].join(" "),
+        );
+
       return {
-        invocationMessage: message,
-        pastTenseMessage: message,
+        invocationMessage: new MarkdownString(
+          localize("createdTask", "Created task `{0}`", task.label),
+        ),
+        pastTenseMessage: new MarkdownString(
+          localize("createdTaskPast", "Created task `{0}`", task.label),
+        ),
+        confirmationMessages: {
+          title: localize(
+            "allowTaskCreationExecution",
+            "Allow task creation and execution?",
+          ),
+          message: confirmationMessage,
+          allowAutoConfirm: false,
+        },
       };
-    }
-
-    const confirmationMessage = new MarkdownString()
-      .appendText(
-        localize(
-          "createTaskInWorkspace",
-          "Task '{0}' will be created in '{1}' and run with this command:",
-          task.label,
-          workspaceFolder.fsPath,
-        ),
-      )
-      .appendCodeblock("shell", [task.command, ...(task.args ?? [])].join(" "));
-
-    return {
-      invocationMessage: new MarkdownString(
-        localize("createdTask", "Created task `{0}`", task.label),
-      ),
-      pastTenseMessage: new MarkdownString(
-        localize("createdTaskPast", "Created task `{0}`", task.label),
-      ),
-      confirmationMessages: {
-        title: localize(
-          "allowTaskCreationExecution",
-          "Allow task creation and execution?",
-        ),
-        message: confirmationMessage,
-        allowAutoConfirm: false,
-      },
-    };
+    });
   }
 }
 

@@ -166,7 +166,7 @@ registerTerminalAction({
     "Clear Previous Session History",
   ),
   precondition,
-  run: async (c, accessor) => {
+  run: (c, accessor) => {
     getCommandHistory(accessor).clear();
     clearShellFileHistory();
   },

@@ -22,7 +22,7 @@ import {
 import type { ILink } from "@xterm/xterm";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import type { TerminalLink } from "./terminalLink.js";
-import { Sequencer, timeout } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer, timeout } from "@vswork/core/common/async.js";
 import { PickerEditorState } from "../../../../browser/quickaccess.js";
 import { getLinkSuffix } from "./terminalLinkParsing.js";
 import { TerminalBuiltinLinkType } from "./links.js";
@@ -196,7 +196,7 @@ export class TerminalLinkQuickpick extends DisposableStore {
     }
 
     disposables.add(
-      pick.onDidChangeActive(async () => {
+      pick.onDidChangeActive(() => {
         const [item] = pick.activeItems;
         this._previewItem(item);
       }),
@@ -259,66 +259,68 @@ export class TerminalLinkQuickpick extends DisposableStore {
   /**
    * @param ignoreLinks Links with labels to not include in the picks.
    */
-  private async _generatePicks(
+  private _generatePicks(
     links: (ILink | TerminalLink)[],
     ignoreLinks?: ILink[],
   ): Promise<ITerminalLinkQuickPickItem[] | undefined> {
-    if (!links) {
-      return;
-    }
-    const linkTextKeys: Set<string> = new Set();
-    const linkUriKeys: Set<string> = new Set();
-    const picks: ITerminalLinkQuickPickItem[] = [];
-    for (const link of links) {
-      let label = link.text;
-      if (
-        !linkTextKeys.has(label) &&
-        (!ignoreLinks || !ignoreLinks.some((e) => e.text === label))
-      ) {
-        linkTextKeys.add(label);
+    return asPromise(() => {
+      if (!links) {
+        return;
+      }
+      const linkTextKeys: Set<string> = new Set();
+      const linkUriKeys: Set<string> = new Set();
+      const picks: ITerminalLinkQuickPickItem[] = [];
+      for (const link of links) {
+        let label = link.text;
+        if (
+          !linkTextKeys.has(label) &&
+          (!ignoreLinks || !ignoreLinks.some((e) => e.text === label))
+        ) {
+          linkTextKeys.add(label);
 
-        // Add a consistently formatted resolved URI label to the description if applicable
-        let description: string | undefined;
-        if (hasKey(link, { uri: true }) && link.uri) {
-          // For local files and folders, mimic the presentation of go to file
-          if (
-            link.type === TerminalBuiltinLinkType.LocalFile ||
-            link.type === TerminalBuiltinLinkType.LocalFolderInWorkspace ||
-            link.type === TerminalBuiltinLinkType.LocalFolderOutsideWorkspace
-          ) {
-            label = basenameOrAuthority(link.uri);
-            description = this._labelService.getUriLabel(dirname(link.uri), {
-              relative: true,
-            });
-          }
+          // Add a consistently formatted resolved URI label to the description if applicable
+          let description: string | undefined;
+          if (hasKey(link, { uri: true }) && link.uri) {
+            // For local files and folders, mimic the presentation of go to file
+            if (
+              link.type === TerminalBuiltinLinkType.LocalFile ||
+              link.type === TerminalBuiltinLinkType.LocalFolderInWorkspace ||
+              link.type === TerminalBuiltinLinkType.LocalFolderOutsideWorkspace
+            ) {
+              label = basenameOrAuthority(link.uri);
+              description = this._labelService.getUriLabel(dirname(link.uri), {
+                relative: true,
+              });
+            }
 
-          // Add line and column numbers to the label if applicable
-          if (link.type === TerminalBuiltinLinkType.LocalFile) {
-            if (link.parsedLink?.suffix?.row !== undefined) {
-              label += `:${link.parsedLink.suffix.row}`;
-              if (link.parsedLink?.suffix?.rowEnd !== undefined) {
-                label += `-${link.parsedLink.suffix.rowEnd}`;
-              }
-              if (link.parsedLink?.suffix?.col !== undefined) {
-                label += `:${link.parsedLink.suffix.col}`;
-                if (link.parsedLink?.suffix?.colEnd !== undefined) {
-                  label += `-${link.parsedLink.suffix.colEnd}`;
+            // Add line and column numbers to the label if applicable
+            if (link.type === TerminalBuiltinLinkType.LocalFile) {
+              if (link.parsedLink?.suffix?.row !== undefined) {
+                label += `:${link.parsedLink.suffix.row}`;
+                if (link.parsedLink?.suffix?.rowEnd !== undefined) {
+                  label += `-${link.parsedLink.suffix.rowEnd}`;
+                }
+                if (link.parsedLink?.suffix?.col !== undefined) {
+                  label += `:${link.parsedLink.suffix.col}`;
+                  if (link.parsedLink?.suffix?.colEnd !== undefined) {
+                    label += `-${link.parsedLink.suffix.colEnd}`;
+                  }
                 }
               }
             }
+
+            // Skip the link if it's a duplicate URI + line/col
+            if (linkUriKeys.has(label + "|" + (description ?? ""))) {
+              continue;
+            }
+            linkUriKeys.add(label + "|" + (description ?? ""));
           }
 
-          // Skip the link if it's a duplicate URI + line/col
-          if (linkUriKeys.has(label + "|" + (description ?? ""))) {
-            continue;
-          }
-          linkUriKeys.add(label + "|" + (description ?? ""));
+          picks.push({ label, link, description });
         }
-
-        picks.push({ label, link, description });
       }
-    }
-    return picks.length > 0 ? picks : undefined;
+      return picks.length > 0 ? picks : undefined;
+    });
   }
 
   private _previewItem(item: ITerminalLinkQuickPickItem | IQuickPickItem) {

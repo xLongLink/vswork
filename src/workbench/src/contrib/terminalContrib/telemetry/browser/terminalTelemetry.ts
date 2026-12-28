@@ -91,7 +91,9 @@ export class TerminalTelemetryContribution
           isInAuxWindow = !!(
             windowId && isAuxiliaryWindow(getWindowById(windowId, true).window)
           );
-        } catch {}
+        } catch {
+          // The terminal may no longer have an editor input.
+        }
 
         this._logCreateInstance(instance, isInAuxWindow);
         this._store.delete(store);

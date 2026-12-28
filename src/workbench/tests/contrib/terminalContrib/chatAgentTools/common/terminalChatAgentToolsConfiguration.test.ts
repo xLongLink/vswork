@@ -210,6 +210,7 @@ suite("Terminal chat agent tools configuration", () => {
       terminalChatAgentToolsConfiguration[
         AgentSandboxSettingId.AgentSandboxUserConfiguredPaths
       ];
+    const defaultValue: unknown = setting.default;
     assert.deepStrictEqual(
       {
         description: setting.markdownDescription,
@@ -217,7 +218,7 @@ suite("Terminal chat agent tools configuration", () => {
         properties: Object.entries(setting.properties ?? {}).map(
           ([key, schema]) => [key, schema.type, schema.items],
         ),
-        default: setting.default,
+        default: defaultValue,
         restricted: setting.restricted,
         additionalProperties: setting.additionalProperties,
         legacy: [
@@ -391,11 +392,12 @@ suite("Terminal chat agent tools configuration", () => {
     assert.deepStrictEqual(
       settingIds.map((id) => {
         const setting = terminalChatAgentToolsConfiguration[id];
+        const defaultValue: unknown = setting.default;
         return {
           deprecated: setting.deprecated,
           deprecationMessage: setting.markdownDeprecationMessage,
           showInSettings: setting.deprecationMessageShowInSettings,
-          default: setting.default,
+          default: defaultValue,
           restricted: setting.restricted,
         };
       }),

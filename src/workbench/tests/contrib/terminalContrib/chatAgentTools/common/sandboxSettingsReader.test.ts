@@ -41,8 +41,10 @@ suite("sandboxSettingsReader", () => {
 
   test("forwards the network default and explicit network restrictions to the agent host", async () => {
     const settingId = AgentSandboxSettingId.AgentSandboxAllowNetwork;
+    const configuredDefault: unknown =
+      terminalChatAgentToolsConfiguration[settingId].default;
     const cfg = new TestConfigurationService({
-      [settingId]: terminalChatAgentToolsConfiguration[settingId].default,
+      [settingId]: configuredDefault,
     });
     const logService = new NullLogService();
     const values = [readAgentHostSandboxValues(cfg, logService)];
@@ -104,8 +106,10 @@ suite("sandboxSettingsReader", () => {
     ],
   ] as const) {
     test(`forwards ${settingId} default and explicit choices to the agent host`, async () => {
+      const configuredDefault: unknown =
+        terminalChatAgentToolsConfiguration[settingId].default;
       const cfg = new TestConfigurationService({
-        [settingId]: terminalChatAgentToolsConfiguration[settingId].default,
+        [settingId]: configuredDefault,
       });
       const logService = new NullLogService();
       const values = [readAgentHostSandboxValues(cfg, logService)];
