@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
+import { mainWindow } from "@vswork/core/browser/window.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -16,7 +17,12 @@ suite("NativeEditContextUtils", () => {
   test("tracks focus in the DOM node owner document", () => {
     const iframe = document.createElement("iframe");
     document.body.appendChild(iframe);
-    disposables.add(toDisposable(() => iframe.remove()));
+    disposables.add(
+      toDisposable(() => {
+        mainWindow.focus();
+        iframe.remove();
+      }),
+    );
     disposables.add(registerTestIframe(iframe));
 
     const target = iframe.contentDocument!.createElement("div");
