@@ -365,7 +365,7 @@ export class TestService extends Disposable implements ITestService {
         }),
     );
 
-    await Promise.all(requests);
+    await Promise.all(requests.filter((value) => value !== undefined));
   }
 
   /**
@@ -429,7 +429,7 @@ export class TestService extends Disposable implements ITestService {
           }),
       );
       await this.saveAllBeforeTest(req);
-      await Promise.all(requests);
+      await Promise.all(requests.filter((value) => value !== undefined));
       return result;
     } finally {
       this.uiRunningTests.delete(result.id);

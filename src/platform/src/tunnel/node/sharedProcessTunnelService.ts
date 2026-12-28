@@ -150,7 +150,7 @@ export class SharedProcessTunnelService
         `[SharedProcessTunnelService] Disposing tunnel ${id}.`,
       );
       this._tunnels.delete(id);
-      await tunnel.dispose();
+      tunnel.dispose();
       return;
     }
 

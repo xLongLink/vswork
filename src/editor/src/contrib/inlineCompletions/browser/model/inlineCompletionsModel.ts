@@ -1857,7 +1857,7 @@ export class InlineCompletionsModel extends Disposable {
     viewData: InlineCompletionViewData,
     timeWhenShown: number,
   ): Promise<void> {
-    await inlineCompletion.reportInlineEditShown(
+    inlineCompletion.reportInlineEditShown(
       this._commandService,
       viewKind,
       viewData,

@@ -292,7 +292,9 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
       this._ongoingLazyActivations.get() + 1,
       undefined,
     );
-    await Promise.all(toDiscover.map((c) => c.lazy?.load())).finally(() => {
+    await Promise.all(
+      toDiscover.map((c) => Promise.resolve(c.lazy?.load())),
+    ).finally(() => {
       this._ongoingLazyActivations.set(
         this._ongoingLazyActivations.get() - 1,
         undefined,

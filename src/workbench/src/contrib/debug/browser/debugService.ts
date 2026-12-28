@@ -1187,7 +1187,7 @@ export class DebugService implements IDebugService {
         !!this.configurationService.getValue<IGlobalConfig>("launch", {
           resource: session.root.uri,
         });
-      await this.telemetry.logDebugSessionStart(dbgr!, launchJsonExists);
+      this.telemetry.logDebugSessionStart(dbgr!, launchJsonExists);
 
       if (
         forceFocus ||

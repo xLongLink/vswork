@@ -115,7 +115,7 @@ export class InstallRemoteExtensionsContribution implements IWorkbenchContributi
 
     await Promise.allSettled(
       extensionsToInstall.map((ext) => {
-        this.extensionsWorkbenchService.installInServer(
+        return this.extensionsWorkbenchService.installInServer(
           ext,
           this.extensionManagementServerService
             .remoteExtensionManagementServer!,

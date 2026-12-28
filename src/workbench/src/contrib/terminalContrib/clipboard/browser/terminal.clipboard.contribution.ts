@@ -164,7 +164,7 @@ export class TerminalClipboardContribution
     command?: ITerminalCommand,
   ): Promise<void> {
     // TODO: Confirm this is fine that it's no longer awaiting xterm promise
-    this._xterm?.copySelection(asHtml, command);
+    await this._xterm?.copySelection(asHtml, command);
   }
 
   /**

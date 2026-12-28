@@ -6975,12 +6975,16 @@ suite("ActionListWidget", () => {
               {
                 commandId: "copy",
                 label: "Copy URL",
-                run: () => runs.push("copy"),
+                run: () => {
+                  runs.push("copy");
+                },
               },
               {
                 commandId: "remove",
                 label: "Remove",
-                run: () => runs.push("remove"),
+                run: () => {
+                  runs.push("remove");
+                },
               },
             ],
           },
@@ -7057,7 +7061,9 @@ suite("ActionListWidget", () => {
               {
                 commandId: "copyRelativePath",
                 label: "Copy relative path",
-                run: () => runs.push("copy"),
+                run: () => {
+                  runs.push("copy");
+                },
               },
             ],
           },

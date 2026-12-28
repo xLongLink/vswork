@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -98,7 +99,7 @@ const removeToolbarActionId = "actionList.remove";
 
 export interface IActionListDelegate<T> {
   onHide(didCancel?: boolean): void;
-  onSelect(action: T, preview?: boolean): void;
+  onSelect(action: T, preview?: boolean): unknown;
   onFilter?(
     filter: string,
     cancellationToken: CancellationToken,
@@ -3554,10 +3555,12 @@ export class ActionListWidget<T> extends Disposable {
     }
     if (element.item && element.kind === ActionListItemKind.Action) {
       const isPreviewEvent = e.browserEvent instanceof PreviewSelectedEvent;
-      this._delegate.onSelect(
-        element.item,
-        isPreviewEvent && this._supportsPreview,
-      );
+      Promise.resolve(
+        this._delegate.onSelect(
+          element.item,
+          isPreviewEvent && this._supportsPreview,
+        ),
+      ).catch(onUnexpectedError);
     } else {
       this._list.setSelection([]);
     }
@@ -4049,11 +4052,13 @@ export class ActionListWidget<T> extends Disposable {
       const submenuDelegate: IActionListDelegate<IAction> = {
         onHide: () => {},
         onSelect: (action) => {
-          action.run();
+          Promise.resolve(action.run()).catch(onUnexpectedError);
           const parentItem = this._currentSubmenuElement?.item;
           this._hideSubmenu();
           if (parentItem) {
-            this._delegate.onSelect(parentItem);
+            Promise.resolve(this._delegate.onSelect(parentItem)).catch(
+              onUnexpectedError,
+            );
           }
           this.hide();
         },

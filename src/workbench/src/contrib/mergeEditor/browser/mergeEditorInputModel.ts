@@ -204,7 +204,7 @@ class TempFileMergeEditorInputModel
   }
 
   async accept(): Promise<void> {
-    const value = await this.model.resultTextModel.getValue();
+    const value = this.model.resultTextModel.getValue();
     this.result.textEditorModel.setValue(value);
     this.savedAltVersionId.set(
       this.model.resultTextModel.getAlternativeVersionId(),

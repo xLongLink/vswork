@@ -311,7 +311,7 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
   override async clearInput(): Promise<void> {
     this._logger.log("editor clear input");
     this._inputResourceOrder.clear();
-    await super.clearInput();
+    super.clearInput();
     this._contentOverlay.value?.updateResource(undefined);
     this._multiDiffEditorWidget!.setViewModel(undefined);
   }

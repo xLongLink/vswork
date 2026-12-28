@@ -140,7 +140,7 @@ suite("EditorResolverService", () => {
     assert.deepStrictEqual(
       await Promise.all(
         [true, false, "auto", "on", "off", undefined].map((value) =>
-          migration?.migrateFn(value, () => undefined),
+          Promise.resolve(migration?.migrateFn(value, () => undefined)),
         ),
       ),
       [{ value: "on" }, { value: "off" }, [], [], [], []],

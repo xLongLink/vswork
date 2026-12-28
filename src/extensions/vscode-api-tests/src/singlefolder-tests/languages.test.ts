@@ -273,7 +273,7 @@ suite("vscode API - languages", () => {
 		]`;
     const uri = await createRandomFile(content, undefined, ".jsonc");
     await vscode.workspace.openTextDocument(uri);
-    const jsonExtension = await vscode.extensions.getExtension(
+    const jsonExtension = vscode.extensions.getExtension(
       "vscode.json-language-features",
     );
     assert.ok(jsonExtension);

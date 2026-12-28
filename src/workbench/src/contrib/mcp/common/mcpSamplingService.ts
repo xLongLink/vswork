@@ -315,7 +315,7 @@ export class McpSamplingService
           run,
         })),
       });
-      return await result.result;
+      return Promise.resolve(result.result);
     } else {
       return await this._notify(message, buttons);
     }

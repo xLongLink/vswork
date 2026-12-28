@@ -314,7 +314,7 @@ export async function activate(context: vscode.ExtensionContext) {
   await readGlobalsCache();
 
   // Get a machineId for this install (persisted per machine, not synced)
-  const machineId = await vscode.env.machineId;
+  const machineId = vscode.env.machineId;
   const remoteAuthority = vscode.env.remoteName;
 
   context.subscriptions.push(

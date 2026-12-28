@@ -497,7 +497,9 @@ export abstract class ProcessExplorerControl extends Disposable {
     if (event.keyCode === KeyCode.KeyE && event.altKey) {
       const selectionPids = this.getSelectedPids();
       await Promise.all(
-        selectionPids.map((pid) => this.killProcess?.(pid, "SIGTERM")),
+        selectionPids.map((pid) =>
+          Promise.resolve(this.killProcess?.(pid, "SIGTERM")),
+        ),
       );
     }
   }

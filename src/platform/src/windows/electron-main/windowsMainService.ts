@@ -1450,7 +1450,7 @@ export class WindowsMainService
     const folderUris = cli["folder-uri"];
     if (folderUris) {
       const resolvedFolderUris = await Promise.all(
-        folderUris.map((rawFolderUri) => {
+        folderUris.map(async (rawFolderUri) => {
           const folderUri = this.cliArgToUri(rawFolderUri);
           if (!folderUri) {
             return undefined;
@@ -1467,7 +1467,7 @@ export class WindowsMainService
     const fileUris = cli["file-uri"];
     if (fileUris) {
       const resolvedFileUris = await Promise.all(
-        fileUris.map((rawFileUri) => {
+        fileUris.map(async (rawFileUri) => {
           const fileUri = this.cliArgToUri(rawFileUri);
           if (!fileUri) {
             return undefined;
@@ -1487,7 +1487,7 @@ export class WindowsMainService
 
     // folder or file paths
     const resolvedCliPaths = await Promise.all(
-      cli._.map((cliPath) => {
+      cli._.map(async (cliPath) => {
         return pathResolveOptions.remoteAuthority
           ? this.doResolveRemotePath(cliPath, pathResolveOptions)
           : this.doResolveFilePath(cliPath, pathResolveOptions);

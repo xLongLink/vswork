@@ -598,7 +598,9 @@ suite("NativeIssueFormService reporter windows", () => {
             throw new Error("Unexpected final veto");
           },
         });
-        const vetoed = (await Promise.all(vetos)).some(Boolean);
+        const vetoed = (
+          await Promise.all(vetos.map((value) => Promise.resolve(value)))
+        ).some(Boolean);
         if (!vetoed) {
           lifecycle.fireShutdown(reason);
         } else {

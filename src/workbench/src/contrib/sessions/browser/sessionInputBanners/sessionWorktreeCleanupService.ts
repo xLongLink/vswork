@@ -933,29 +933,31 @@ export class SessionWorktreeCleanupService
     let published = cached;
     await Promise.all(
       cached.map((worktree, index) =>
-        (pendingIds.has(getWorktreeCleanupId(worktree)) ||
-          pendingIds.has(worktree.session.sessionId)) &&
-        getWorktreeCleanupSessions(worktree).every((session) =>
-          session.isArchived.get(),
-        )
-          ? limiter.queue(async () => {
-              updated[index] = await this._measureWorktreeGroup(
-                worktree,
-                token,
-              );
-              // Another full scan or refresh may have superseded this snapshot while the request ran.
-              if (this._lastMeasuredWorktrees === published) {
-                published = [...updated];
-                this._lastMeasuredWorktrees = published;
-                onUpdate?.(
-                  this._withUnlinkedWorktrees(
-                    this._withCleanupState(published, minimumAgeDays),
-                  ),
+        Promise.resolve(
+          (pendingIds.has(getWorktreeCleanupId(worktree)) ||
+            pendingIds.has(worktree.session.sessionId)) &&
+            getWorktreeCleanupSessions(worktree).every((session) =>
+              session.isArchived.get(),
+            )
+            ? limiter.queue(async () => {
+                updated[index] = await this._measureWorktreeGroup(
+                  worktree,
+                  token,
                 );
-              }
-              return updated[index];
-            })
-          : worktree,
+                // Another full scan or refresh may have superseded this snapshot while the request ran.
+                if (this._lastMeasuredWorktrees === published) {
+                  published = [...updated];
+                  this._lastMeasuredWorktrees = published;
+                  onUpdate?.(
+                    this._withUnlinkedWorktrees(
+                      this._withCleanupState(published, minimumAgeDays),
+                    ),
+                  );
+                }
+                return updated[index];
+              })
+            : worktree,
+        ),
       ),
     );
     return this._withUnlinkedWorktrees(

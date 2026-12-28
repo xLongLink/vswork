@@ -316,7 +316,7 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
           interface HistoryPick extends vscode.QuickPickItem {
             item: HistoryItem;
           }
-          const entries = await this.getChildren();
+          const entries = this.getChildren();
           const picks = entries.map((item): HistoryPick => ({
             label: item.word,
             description: item.description,
@@ -403,7 +403,7 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
   }
 
   getChildren() {
-    return Promise.all([...this._inputs.values()].reverse());
+    return [...this._inputs.values()].reverse();
   }
 
   getParent() {

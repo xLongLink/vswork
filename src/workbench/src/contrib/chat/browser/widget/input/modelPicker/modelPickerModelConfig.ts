@@ -119,7 +119,9 @@ export function whenModelConfigValuesSaved(
 ): Promise<unknown> | undefined {
   const edits = configurationEdits.get(configurationAccess);
   const pending = edits ? [...edits.keys()].map((key) => edits.peek(key)) : [];
-  return pending.length ? Promise.allSettled(pending) : undefined;
+  return pending.length
+    ? Promise.allSettled(pending.filter((value) => value !== undefined))
+    : undefined;
 }
 
 /** Choice metadata shared by the inline picker and Details. */

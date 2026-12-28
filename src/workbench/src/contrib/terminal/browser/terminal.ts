@@ -1798,7 +1798,10 @@ export interface IXtermTerminal extends IDisposable {
    * Copies the terminal selection.
    * @param copyAsHtml Whether to copy selection as HTML, defaults to false.
    */
-  copySelection(copyAsHtml?: boolean, command?: ITerminalCommand): void;
+  copySelection(
+    copyAsHtml?: boolean,
+    command?: ITerminalCommand,
+  ): Promise<void>;
   /**
    * Focuses the terminal. Warning: {@link ITerminalInstance.focus} should be
    * preferred when dealing with terminal instances in order to get

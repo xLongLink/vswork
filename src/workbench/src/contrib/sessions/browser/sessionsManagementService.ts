@@ -3231,7 +3231,9 @@ export class SessionsManagementService
       this.sessionsProvidersService
         .getProviders({ includeSessionBackends: true })
         .map((provider) =>
-          provider.detachSessionsFromWorkspace?.(workspaceFiles),
+          Promise.resolve(
+            provider.detachSessionsFromWorkspace?.(workspaceFiles),
+          ),
         ),
     );
     const failures = results.filter(

@@ -17,7 +17,7 @@ export class ExtHostCodeMapper
   implements extHostProtocol.ExtHostCodeMapperShape
 {
   private static _providerHandlePool: number = 0;
-  private readonly _proxy: extHostProtocol.MainThreadCodeMapperShape;
+  private readonly _proxy;
   private readonly providers = new Map<number, vscode.MappedEditsProvider2>();
 
   constructor(mainContext: extHostProtocol.IMainContext) {

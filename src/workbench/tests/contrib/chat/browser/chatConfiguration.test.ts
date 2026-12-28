@@ -161,14 +161,18 @@ suite("Chat configuration", () => {
             "auto",
             undefined,
             "invalid",
-          ].map((value) => migration.migrateFn(value, () => undefined)),
+          ].map((value) =>
+            Promise.resolve(migration.migrateFn(value, () => undefined)),
+          ),
         ),
         explicit: await Promise.all(
           [true, false].map((value) =>
-            migration.migrateFn("chatInput", (_key, target) => {
-              assert.strictEqual(target, ConfigurationTarget.APPLICATION);
-              return value;
-            }),
+            Promise.resolve(
+              migration.migrateFn("chatInput", (_key, target) => {
+                assert.strictEqual(target, ConfigurationTarget.APPLICATION);
+                return value;
+              }),
+            ),
           ),
         ),
       },
@@ -649,7 +653,7 @@ suite("Chat configuration", () => {
           includeApplication: migration.includeApplication,
           results: await Promise.all(
             values.map(([value]) =>
-              migration.migrateFn(value, () => undefined),
+              Promise.resolve(migration.migrateFn(value, () => undefined)),
             ),
           ),
         },
@@ -687,7 +691,9 @@ suite("Chat configuration", () => {
     assert.deepStrictEqual(
       await Promise.all(
         ["weave", "orbit", "accordion", "dial", "ribbon"].map((value) =>
-          legacyProgressAnimationMigration?.migrateFn(value, () => undefined),
+          Promise.resolve(
+            legacyProgressAnimationMigration?.migrateFn(value, () => undefined),
+          ),
         ),
       ),
       Array.from({ length: 5 }, () => ({ value: "draw" })),
@@ -705,7 +711,9 @@ suite("Chat configuration", () => {
           undefined,
           "unsupported",
         ].map((value) =>
-          legacyProgressAnimationMigration?.migrateFn(value, () => undefined),
+          Promise.resolve(
+            legacyProgressAnimationMigration?.migrateFn(value, () => undefined),
+          ),
         ),
       ),
       [[], [], [], [], [], []],
@@ -752,7 +760,12 @@ suite("Chat configuration", () => {
       await Promise.all(
         ["verbose", "compact", "conversation", undefined, "unsupported"].map(
           (value) =>
-            legacyProgressVerbosityMigration?.migrateFn(value, () => undefined),
+            Promise.resolve(
+              legacyProgressVerbosityMigration?.migrateFn(
+                value,
+                () => undefined,
+              ),
+            ),
         ),
       ),
       [[], [], [], [], []],

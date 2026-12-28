@@ -1344,7 +1344,7 @@ export abstract class BaseExtHostTerminalService
       terminal: terminal.value,
       line,
     };
-    const promises: vscode.ProviderResult<{
+    const promises: Promise<{
       provider: vscode.TerminalLinkProvider;
       links: vscode.TerminalLink[];
     }>[] = [];

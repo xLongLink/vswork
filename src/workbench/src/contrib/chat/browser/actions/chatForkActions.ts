@@ -643,7 +643,7 @@ export class ForkConversationAction extends Action2 {
       return;
     }
     if (error instanceof ChatSessionForkError) {
-      await instantiationService.invokeFunction((accessor) => {
+      instantiationService.invokeFunction((accessor) => {
         const notificationService = accessor.get(INotificationService);
         notificationService.prompt(
           Severity.Warning,
@@ -679,7 +679,7 @@ export class ForkConversationAction extends Action2 {
       });
       return;
     }
-    await instantiationService.invokeFunction((accessor) => {
+    instantiationService.invokeFunction((accessor) => {
       accessor
         .get(INotificationService)
         .error(

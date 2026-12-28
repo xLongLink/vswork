@@ -204,7 +204,7 @@ class CliMain extends Disposable {
             .fsPath,
         ),
         this.allowWindowsUNCPath(environmentService.extensionsPath),
-      ].map((path) =>
+      ].map(async (path) =>
         path ? fs.promises.mkdir(path, { recursive: true }) : undefined,
       ),
     );

@@ -411,7 +411,7 @@ export interface IHoverAction {
    * The callback to run the action.
    * @param target The action element that was activated.
    */
-  run(target: HTMLElement): void;
+  run(target: HTMLElement): void | Promise<void>;
 }
 
 /**
@@ -506,7 +506,10 @@ export interface IManagedHover extends IDisposable {
   /**
    * Updates the contents of the hover.
    */
-  update(tooltip: IManagedHoverContent, options?: IManagedHoverOptions): void;
+  update(
+    tooltip: IManagedHoverContent,
+    options?: IManagedHoverOptions,
+  ): void | Promise<void>;
 }
 
 // #endregion Managed hover

@@ -510,7 +510,7 @@ export class BrowserView extends Disposable {
                   `Failed to fetch favicon: ${response.status} ${response.statusText}`,
                 );
               }
-              const type = await response.headers.get("content-type");
+              const type = response.headers.get("content-type");
               if (!type?.startsWith("image/")) {
                 throw new Error(`Favicon is not an image: ${type}`);
               }

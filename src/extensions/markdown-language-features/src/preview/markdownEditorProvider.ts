@@ -1889,7 +1889,7 @@ export class MarkdownEditorProvider
         body: comment.body,
         author: comment.author,
       }));
-      await editorWebview.renderer.comments({
+      editorWebview.renderer.comments({
         version,
         comments,
         acceptsComments: commentsProvider.acceptsComments,

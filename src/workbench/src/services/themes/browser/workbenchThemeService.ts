@@ -640,7 +640,7 @@ export class WorkbenchThemeService
             this.currentColorTheme.settingsId ===
               ThemeSettingDefaults.COLOR_THEME_DARK &&
             !types.isUndefined(prevColorId) &&
-            (await this.colorThemeRegistry.findThemeById(prevColorId))
+            this.colorThemeRegistry.findThemeById(prevColorId)
           ) {
             await this.setColorTheme(prevColorId, "auto");
             prevColorId = undefined;

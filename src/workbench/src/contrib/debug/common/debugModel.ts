@@ -310,7 +310,9 @@ export class ExpressionContainer implements IExpressionContainer {
 
       if (this.session!.autoExpandLazyVariables) {
         await Promise.all(
-          vars.map((v) => v.presentationHint?.lazy && v.evaluateLazy()),
+          vars.map((v) =>
+            Promise.resolve(v.presentationHint?.lazy && v.evaluateLazy()),
+          ),
         );
       }
 

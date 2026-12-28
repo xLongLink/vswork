@@ -324,7 +324,7 @@ async function* enumerateDefaultPowerShellInstallations(): AsyncIterable<IPossib
     yield pwshExe;
   }
 
-  pwshExe = await findPSCoreScoopInstallation();
+  pwshExe = findPSCoreScoopInstallation();
   if (pwshExe) {
     yield pwshExe;
   }

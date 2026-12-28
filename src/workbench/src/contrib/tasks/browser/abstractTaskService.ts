@@ -5784,7 +5784,7 @@ export abstract class AbstractTaskService
             .then(async (entry) => {
               if (cancellationToken.isCancellationRequested) {
                 // canceled when there's only one task
-                const task = (await entries)[0];
+                const task = entries[0];
                 if ((task as IQuickPickItem & { task: Task }).task) {
                   entry = <TaskQuickPickEntryType>task;
                 }

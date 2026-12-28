@@ -730,9 +730,12 @@ export function registerContextualInstanceAction(
         }
         instances = [activeInstance];
       }
-      const results: (Promise<unknown> | void)[] = [];
+      const results: Promise<unknown>[] = [];
       for (const instance of instances) {
-        results.push(originalRun(instance, c, accessor, focusedInstanceArgs));
+        const result = originalRun(instance, c, accessor, focusedInstanceArgs);
+        if (result !== undefined) {
+          results.push(result);
+        }
       }
       await Promise.all(results);
       if (options.runAfter) {
