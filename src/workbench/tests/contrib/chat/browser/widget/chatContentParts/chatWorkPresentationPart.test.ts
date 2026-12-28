@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -155,10 +156,11 @@ suite("Work presentation renderer", () => {
     instantiationService.stub(IChatWidgetService, {
       getWidgetBySessionResource: () =>
         upcastPartial<IChatWidget>({
-          acceptInput: async (query) => {
-            sent.push(query);
-            return undefined;
-          },
+          acceptInput: (query) =>
+            asPromise(() => {
+              sent.push(query);
+              return undefined;
+            }),
         }),
     });
     instantiationService.stub(IChatOutputPartStateCache, {

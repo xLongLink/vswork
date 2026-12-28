@@ -5,7 +5,11 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
   mockObject,
@@ -180,11 +184,12 @@ suite("DebugModel", () => {
           getCallStack: () => [frame],
           getStaleCallStack: () => [frame],
           reachedEndOfCallStack: false,
-          fetchCallStack: async (levels: number) => {
-            if (levels > 1) {
-              fakeThread.reachedEndOfCallStack = true;
-            }
-          },
+          fetchCallStack: (levels: number) =>
+            asPromise(() => {
+              if (levels > 1) {
+                fakeThread.reachedEndOfCallStack = true;
+              }
+            }),
           getId: () => "1",
         });
 

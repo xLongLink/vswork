@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   errorHandler,
   setUnexpectedErrorHandler,
@@ -33,10 +33,11 @@ suite("Mobile pull to refresh", () => {
       store.add(
         installPullToRefresh(container, {
           isAtTop: () => true,
-          refresh: async () => {
-            refreshCount++;
-            throw error;
-          },
+          refresh: () =>
+            asPromise(() => {
+              refreshCount++;
+              throw error;
+            }),
         }),
       );
 

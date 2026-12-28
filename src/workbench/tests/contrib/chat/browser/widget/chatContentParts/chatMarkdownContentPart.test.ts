@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { spy, stub, useFakeTimers } from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { IAction, Separator } from "@vswork/core/common/actions.js";
 import {
   decodeBase64,
@@ -386,22 +390,23 @@ suite("ChatMarkdownContentPart", () => {
       renderOutputPart: () => {
         return Promise.reject(new Error("Unexpected output render"));
       },
-      renderCodeBlock: async (identifier, data) => {
-        renderedCodeBlockOutputs.push({
-          identifier,
-          text: new TextDecoder().decode(data),
-        });
-        return {
-          webview: upcastPartial<RenderedOutputPart["webview"]>({
-            focus: () => {},
-            onDidWheel: Event.None,
-            onDidUpdateState: Event.None,
-          }),
-          onDidChangeHeight: Event.None,
-          reinitialize: () => {},
-          dispose: () => {},
-        };
-      },
+      renderCodeBlock: (identifier, data) =>
+        asPromise(() => {
+          renderedCodeBlockOutputs.push({
+            identifier,
+            text: new TextDecoder().decode(data),
+          });
+          return {
+            webview: upcastPartial<RenderedOutputPart["webview"]>({
+              focus: () => {},
+              onDidWheel: Event.None,
+              onDidUpdateState: Event.None,
+            }),
+            onDidChangeHeight: Event.None,
+            reinitialize: () => {},
+            dispose: () => {},
+          };
+        }),
     });
 
     instantiationService.stub(IChatOutputPartStateCache, {
@@ -562,9 +567,11 @@ suite("ChatMarkdownContentPart", () => {
       instantiationService.stub(
         IOpenerService,
         new (class extends mock<IOpenerService>() {
-          override async open(resource: URI | string): Promise<boolean> {
-            opens.push(resource.toString());
-            return true;
+          override open(resource: URI | string): Promise<boolean> {
+            return asPromise(() => {
+              opens.push(resource.toString());
+              return true;
+            });
           }
         })(),
       );
@@ -683,11 +690,13 @@ suite("ChatMarkdownContentPart", () => {
       instantiationService.stub(
         IOpenerService,
         new (class extends mock<IOpenerService>() {
-          override async open(
+          override open(
             ...args: Parameters<IOpenerService["open"]>
           ): Promise<boolean> {
-            void opened.complete(args);
-            return true;
+            return asPromise(() => {
+              void opened.complete(args);
+              return true;
+            });
           }
         })(),
       );
@@ -758,11 +767,13 @@ suite("ChatMarkdownContentPart", () => {
         instantiationService.stub(
           IOpenerService,
           new (class extends mock<IOpenerService>() {
-            override async open(
+            override open(
               ...args: Parameters<IOpenerService["open"]>
             ): Promise<boolean> {
-              void opened.complete(args);
-              return true;
+              return asPromise(() => {
+                void opened.complete(args);
+                return true;
+              });
             }
           })(),
         );
@@ -1105,25 +1116,29 @@ suite("ChatMarkdownContentPart", () => {
         provider.registerAuthority(
           "sandbox",
           new (class extends mock<IRemoteFilesystemConnection>() {
-            override async resourceResolve(
+            override resourceResolve(
               params: ResourceResolveParams,
             ): Promise<ResourceResolveResult> {
-              resolves.push(params.uri);
-              return {
-                uri: params.uri,
-                type: ResourceType.File,
-                size: imageBytes.byteLength,
-              };
+              return asPromise(() => {
+                resolves.push(params.uri);
+                return {
+                  uri: params.uri,
+                  type: ResourceType.File,
+                  size: imageBytes.byteLength,
+                };
+              });
             }
-            override async resourceRead(
+            override resourceRead(
               uri: URI,
               encoding?: ContentEncoding,
             ): Promise<ResourceReadResult> {
-              reads.push({ uri: uri.toString(), encoding });
-              return {
-                data: encodeBase64(imageBytes),
-                encoding: ContentEncoding.Base64,
-              };
+              return asPromise(() => {
+                reads.push({ uri: uri.toString(), encoding });
+                return {
+                  data: encodeBase64(imageBytes),
+                  encoding: ContentEncoding.Base64,
+                };
+              });
             }
           })(),
         ),
@@ -1366,9 +1381,10 @@ suite("ChatMarkdownContentPart", () => {
       instantiationService.stub(
         IChatImageCarouselService,
         upcastPartial<IChatImageCarouselService>({
-          openCarouselAtResource: async (...args) => {
-            opened.push(args);
-          },
+          openCarouselAtResource: (...args) =>
+            asPromise(() => {
+              opened.push(args);
+            }),
         }),
       );
       const part = createMarkdownPart(
@@ -1468,9 +1484,10 @@ suite("ChatMarkdownContentPart", () => {
     instantiationService.stub(
       IChatImageCarouselService,
       upcastPartial<IChatImageCarouselService>({
-        openCarouselAtResource: async (...args) => {
-          opened.push(args);
-        },
+        openCarouselAtResource: (...args) =>
+          asPromise(() => {
+            opened.push(args);
+          }),
       }),
     );
     const relative = new MarkdownString("![Relative](images/relative.png)");
@@ -3345,11 +3362,13 @@ suite("ChatMarkdownContentPart", () => {
       const open = stub(
         instantiationService.get(IEditorService),
         "openEditor",
-      ).callsFake(async (input) => {
-        opened.push(input);
-        store.add(input);
-        return upcastPartial<IEditorPane>({ input });
-      });
+      ).callsFake((input) =>
+        asPromise(() => {
+          opened.push(input);
+          store.add(input);
+          return upcastPartial<IEditorPane>({ input });
+        }),
+      );
       disposables.add(toDisposable(() => open.restore()));
       disposables.add(toDisposable(() => editors.restore()));
       const markdown = fenced(
@@ -3419,8 +3438,10 @@ suite("ChatMarkdownContentPart", () => {
         IEditorService,
         new (class extends mock<IEditorService>() {
           override readonly editors = [];
-          override async openEditor(): Promise<never> {
-            throw failure;
+          override openEditor(): Promise<never> {
+            return asPromise(() => {
+              throw failure;
+            });
           }
         })(),
       );
@@ -3432,7 +3453,7 @@ suite("ChatMarkdownContentPart", () => {
         options,
       );
       await assert.rejects(
-        async () => action(part, "Open Preview").run(),
+        () => asPromise(() => action(part, "Open Preview").run()),
         /Editor unavailable/,
       );
       assert.deepStrictEqual(
@@ -3480,27 +3501,30 @@ suite("ChatMarkdownContentPart", () => {
       instantiationService.stub(IFileService, files);
       const target = URI.file("/html-report.html");
       instantiationService.stub(IFileDialogService, {
-        defaultFilePath: async () => URI.file("/"),
+        defaultFilePath: () => asPromise(() => URI.file("/")),
         showSaveDialog: () => Promise.resolve(target),
       });
       const didOpen = new DeferredPromise<void>();
       let opened: URI | string | undefined;
       let override: IEditorOptions["override"];
       instantiationService.stub(IOpenerService, {
-        open: async (resource, options: OpenOptions | undefined) => {
-          opened = resource;
-          override = options?.editorOptions?.override;
-          void didOpen.complete();
-          return true;
-        },
+        open: (resource, options: OpenOptions | undefined) =>
+          asPromise(() => {
+            opened = resource;
+            override = options?.editorOptions?.override;
+            void didOpen.complete();
+            return true;
+          }),
       });
       instantiationService.stub(
         IEditorService,
         new (class extends mock<IEditorService>() {
-          override async openEditor(): Promise<undefined> {
-            opened = target;
-            void didOpen.complete();
-            return undefined;
+          override openEditor(): Promise<undefined> {
+            return asPromise(() => {
+              opened = target;
+              void didOpen.complete();
+              return undefined;
+            });
           }
         })(),
       );
@@ -3563,13 +3587,14 @@ suite("ChatMarkdownContentPart", () => {
     test("reports an export failure without opening a successful-looking preview", async () => {
       const failure = new Error("Write denied");
       instantiationService.stub(IFileService, {
-        writeFile: async () => {
-          throw failure;
-        },
+        writeFile: () =>
+          asPromise(() => {
+            throw failure;
+          }),
       });
       instantiationService.stub(IFileDialogService, {
-        defaultFilePath: async () => URI.file("/"),
-        showSaveDialog: async () => URI.file("/report.html"),
+        defaultFilePath: () => asPromise(() => URI.file("/")),
+        showSaveDialog: () => asPromise(() => URI.file("/report.html")),
       });
       const opener = spy();
       instantiationService.stub(IOpenerService, { open: opener });
@@ -3581,7 +3606,7 @@ suite("ChatMarkdownContentPart", () => {
         options,
       );
       await assert.rejects(
-        async () => action(part, "Save HTML...").run(),
+        () => asPromise(() => action(part, "Save HTML...").run()),
         /Write denied/,
       );
       assert.deepStrictEqual(

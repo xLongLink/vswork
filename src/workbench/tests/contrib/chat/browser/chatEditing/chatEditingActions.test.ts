@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import { decodeKeybinding } from "@vswork/core/common/keybindings.js";
@@ -178,11 +179,13 @@ suite("Chat editing actions", () => {
       override readonly entries = observableValue<
         readonly IModifiedFileEntry[]
       >("entries", confirmRestore === undefined ? [] : [modifiedEntry]);
-      override async restoreSnapshot(
+      override restoreSnapshot(
         snapshotRequestId: string,
         _stopId: string | undefined,
       ): Promise<void> {
-        restoredSnapshot = snapshotRequestId;
+        return asPromise(() => {
+          restoredSnapshot = snapshotRequestId;
+        });
       }
     })();
     const chatModel = new (class extends mock<IChatModel>() {
@@ -217,10 +220,14 @@ suite("Chat editing actions", () => {
       override setValue(value: string, _transient: boolean): void {
         inputValue = value;
       }
-      override async restoreAttachments(
+      override restoreAttachments(
         attachments: readonly IChatRequestVariableEntry[],
       ): Promise<void> {
-        restoredAttachmentIds = attachments.map((attachment) => attachment.id);
+        return asPromise(() => {
+          restoredAttachmentIds = attachments.map(
+            (attachment) => attachment.id,
+          );
+        });
       }
     })();
     const activeInput = new (class extends mock<ChatInputPart>() {
@@ -264,8 +271,10 @@ suite("Chat editing actions", () => {
     instantiationService.set(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(): Promise<IConfirmationResult> {
-          return { confirmed: confirmRestore ?? true };
+        override confirm(): Promise<IConfirmationResult> {
+          return asPromise(() => {
+            return { confirmed: confirmRestore ?? true };
+          });
         }
       })(),
     );
@@ -416,15 +425,17 @@ suite("Chat editing actions", () => {
               })(),
             ],
       );
-      override async restoreSnapshot(snapshotRequestId: string): Promise<void> {
-        if (options.restoreError) {
-          if (options.restoreErrorAfterWrites) {
-            rollBackFrom(snapshotRequestId);
+      override restoreSnapshot(snapshotRequestId: string): Promise<void> {
+        return asPromise(() => {
+          if (options.restoreError) {
+            if (options.restoreErrorAfterWrites) {
+              rollBackFrom(snapshotRequestId);
+            }
+            throw options.restoreError;
           }
-          throw options.restoreError;
-        }
-        restoredSnapshot = snapshotRequestId;
-        rollBackFrom(snapshotRequestId);
+          restoredSnapshot = snapshotRequestId;
+          rollBackFrom(snapshotRequestId);
+        });
       }
     })();
     const chatModel = new (class extends mock<IChatModel>() {
@@ -463,10 +474,14 @@ suite("Chat editing actions", () => {
       override setValue(value: string): void {
         inputValue = value;
       }
-      override async restoreAttachments(
+      override restoreAttachments(
         attachments: readonly IChatRequestVariableEntry[],
       ): Promise<void> {
-        restoredAttachmentIds = attachments.map((attachment) => attachment.id);
+        return asPromise(() => {
+          restoredAttachmentIds = attachments.map(
+            (attachment) => attachment.id,
+          );
+        });
       }
     })();
     const widget = new (class extends mock<IChatWidget>() {
@@ -487,9 +502,11 @@ suite("Chat editing actions", () => {
         override getWidgetBySessionResource() {
           return widget;
         }
-        override async reveal(): Promise<boolean> {
-          revealed = true;
-          return true;
+        override reveal(): Promise<boolean> {
+          return asPromise(() => {
+            revealed = true;
+            return true;
+          });
         }
       })(),
     );
@@ -512,8 +529,10 @@ suite("Chat editing actions", () => {
     instantiationService.set(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(): Promise<IConfirmationResult> {
-          return { confirmed: options.confirmRestore ?? true };
+        override confirm(): Promise<IConfirmationResult> {
+          return asPromise(() => {
+            return { confirmed: options.confirmRestore ?? true };
+          });
         }
       })(),
     );

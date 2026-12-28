@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -43,9 +43,8 @@ suite("ChatStreamStatsTracker", () => {
     ));
 
   test("large initial chunk uses higher bootstrap minimum", () =>
-    runWithFakedTimers<void>(
-      { startTime: 0, useFakeTimers: true },
-      async () => {
+    runWithFakedTimers<void>({ startTime: 0, useFakeTimers: true }, () =>
+      asPromise(() => {
         const tracker = createTracker();
 
         const data = tracker.update({ totalWordCount: 40 }) as
@@ -53,7 +52,7 @@ suite("ChatStreamStatsTracker", () => {
         assert.ok(data);
         assert.strictEqual(data.bootstrapActive, true);
         assert.strictEqual(data.totalTime, 500);
-      },
+      }),
     ));
 
   test("ignores updates without new words", () =>
@@ -116,9 +115,8 @@ suite("ChatStreamStatsTracker", () => {
     ));
 
   test("records first markdown time but keeps bootstrap active", () =>
-    runWithFakedTimers<void>(
-      { startTime: 0, useFakeTimers: true },
-      async () => {
+    runWithFakedTimers<void>({ startTime: 0, useFakeTimers: true }, () =>
+      asPromise(() => {
         const tracker = createTracker();
 
         const data = tracker.update({ totalWordCount: 12 }) as
@@ -127,7 +125,7 @@ suite("ChatStreamStatsTracker", () => {
         assert.strictEqual(data.bootstrapActive, true);
         assert.strictEqual(data.firstMarkdownTime, 0);
         assert.strictEqual(data.totalTime, 500);
-      },
+      }),
     ));
 
   test("implied rate uses elapsed time after bootstrap drops", () =>

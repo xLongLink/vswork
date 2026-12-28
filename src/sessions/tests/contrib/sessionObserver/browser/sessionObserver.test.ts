@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -35,14 +36,16 @@ suite("Agents session attention opener", () => {
               : undefined,
         }),
         upcastPartial<ISessionsService>({
-          openChat: async (target, resource) => {
-            calls.push(
-              `chat:${target.resource.toString()}:${resource.toString()}`,
-            );
-          },
-          openSession: async (resource) => {
-            calls.push(`session:${resource.toString()}`);
-          },
+          openChat: (target, resource) =>
+            asPromise(() => {
+              calls.push(
+                `chat:${target.resource.toString()}:${resource.toString()}`,
+              );
+            }),
+          openSession: (resource) =>
+            asPromise(() => {
+              calls.push(`session:${resource.toString()}`);
+            }),
         }),
         upcastPartial<IChatSessionAttentionService>({
           registerSessionOpener: (opener) => {

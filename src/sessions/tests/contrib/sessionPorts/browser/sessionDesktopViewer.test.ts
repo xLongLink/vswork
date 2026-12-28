@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -90,17 +91,20 @@ suite("SessionDesktopViewer", () => {
         {
           ports,
           interactive,
-          loadRfb: async () =>
-            class extends TestRfb {
-              constructor(
-                container: HTMLElement,
-                url: string,
-                options: RfbOptions,
-              ) {
-                super(container, url, options);
-                rfb = this;
-              }
-            },
+          loadRfb: () =>
+            asPromise(
+              () =>
+                class extends TestRfb {
+                  constructor(
+                    container: HTMLElement,
+                    url: string,
+                    options: RfbOptions,
+                  ) {
+                    super(container, url, options);
+                    rfb = this;
+                  }
+                },
+            ),
         },
       ),
     );
@@ -336,17 +340,20 @@ suite("SessionDesktopViewer", () => {
         target,
         (state) => states.push(state),
         {
-          loadRfb: async () =>
-            class extends TestRfb {
-              constructor(
-                container: HTMLElement,
-                url: string,
-                options: RfbOptions,
-              ) {
-                super(container, url, options);
-                throw new Error(`Failed to open ${url}`);
-              }
-            },
+          loadRfb: () =>
+            asPromise(
+              () =>
+                class extends TestRfb {
+                  constructor(
+                    container: HTMLElement,
+                    url: string,
+                    options: RfbOptions,
+                  ) {
+                    super(container, url, options);
+                    throw new Error(`Failed to open ${url}`);
+                  }
+                },
+            ),
         },
       ),
     );
@@ -383,16 +390,17 @@ suite("SessionDesktopViewer", () => {
     const { viewer, states, rfb } = createViewer(
       input,
       {
-        openWebSocket: async (target, protocols) => {
-          calls.push({ item: target, protocols });
-          return {
-            kind: "done",
-            value: {
-              url: "ws://127.0.0.1:1234/secret",
-              dispose: () => closed++,
-            },
-          };
-        },
+        openWebSocket: (target, protocols) =>
+          asPromise(() => {
+            calls.push({ item: target, protocols });
+            return {
+              kind: "done",
+              value: {
+                url: "ws://127.0.0.1:1234/secret",
+                dispose: () => closed++,
+              },
+            };
+          }),
       },
       true,
     );

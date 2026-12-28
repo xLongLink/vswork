@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
   LocalTranscriptionService,
@@ -189,8 +189,10 @@ suite("LocalTranscriptionService", () => {
     const replacement: TranscriptionTestSession = {
       getStream: () => session.getStream(),
       async stop() {},
-      async dispose() {
-        disposed = true;
+      dispose() {
+        return asPromise(() => {
+          disposed = true;
+        });
       },
     };
     streamingService._session = replacement;

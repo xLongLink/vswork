@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -52,10 +53,11 @@ suite("AgentSessionsOpener", () => {
     let handledResource: URI | undefined;
     const participant: ISessionOpenerParticipant = {
       handleOpenSession: () => Promise.resolve(false),
-      handleOpenSessionResource: async (_accessor, candidate) => {
-        handledResource = candidate;
-        return true;
-      },
+      handleOpenSessionResource: (_accessor, candidate) =>
+        asPromise(() => {
+          handledResource = candidate;
+          return true;
+        }),
     };
     const registration = sessionOpenerRegistry.registerParticipant(participant);
 
@@ -90,10 +92,11 @@ suite("AgentSessionsOpener", () => {
     );
     let handledSession: IAgentSession | undefined;
     const participant: ISessionOpenerParticipant = {
-      handleOpenSession: async (_accessor, candidate) => {
-        handledSession = candidate;
-        return true;
-      },
+      handleOpenSession: (_accessor, candidate) =>
+        asPromise(() => {
+          handledSession = candidate;
+          return true;
+        }),
     };
     const registration = sessionOpenerRegistry.registerParticipant(participant);
 
@@ -168,10 +171,11 @@ suite("AgentSessionsOpener", () => {
                       ? { viewId: "workbench.panel.chat.view.copilot" }
                       : {},
                 }),
-          openSession: async (_resource, target, options) => {
-            opened = { target, revealIfOpened: options?.revealIfOpened };
-            return undefined;
-          },
+          openSession: (_resource, target, options) =>
+            asPromise(() => {
+              opened = { target, revealIfOpened: options?.revealIfOpened };
+              return undefined;
+            }),
         }),
       );
       await instantiationService.invokeFunction(
@@ -253,10 +257,11 @@ suite("AgentSessionsOpener", () => {
             existing === "none"
               ? undefined
               : upcastPartial<IChatWidget>({ viewContext: {} }),
-          openSession: async (_resource, target, options) => {
-            opened = { target, revealIfOpened: options?.revealIfOpened };
-            return undefined;
-          },
+          openSession: (_resource, target, options) =>
+            asPromise(() => {
+              opened = { target, revealIfOpened: options?.revealIfOpened };
+              return undefined;
+            }),
         }),
       );
       await instantiationService.invokeFunction(

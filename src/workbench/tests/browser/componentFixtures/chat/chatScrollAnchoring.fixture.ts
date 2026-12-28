@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -490,15 +491,17 @@ async function renderBottomProgress(
     },
     {
       label: "Scroll Up",
-      run: async () => {
-        listWidget.scrollTop -= 100;
-      },
+      run: () =>
+        asPromise(() => {
+          listWidget.scrollTop -= 100;
+        }),
     },
     {
       label: "Scroll to Bottom",
-      run: async () => {
-        listWidget.scrollToEnd();
-      },
+      run: () =>
+        asPromise(() => {
+          listWidget.scrollToEnd();
+        }),
     },
   ]) {
     const button = disposableStore.add(

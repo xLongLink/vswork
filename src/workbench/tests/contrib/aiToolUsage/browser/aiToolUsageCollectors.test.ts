@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -72,13 +73,14 @@ suite("AI Tool Usage - ScmCollector", () => {
       historyProvider: constObservable(historyProvider),
     });
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async <R>(id: string, ...args: unknown[]) => {
-        if (id !== "_git.getAuthorEmail") {
-          return undefined;
-        }
-        authorEmailArgs.push(...args);
-        return gitAuthorEmail as R;
-      },
+      executeCommand: <R>(id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          if (id !== "_git.getAuthorEmail") {
+            return undefined;
+          }
+          authorEmailArgs.push(...args);
+          return gitAuthorEmail as R;
+        }),
     });
     return new ScmCollector(
       upcastPartial<ISCMService>({

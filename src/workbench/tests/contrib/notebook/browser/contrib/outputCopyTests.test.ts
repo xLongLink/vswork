@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   ICellOutputViewModel,
   ICellViewModel,
@@ -24,8 +25,10 @@ suite("Cell Output Clipboard Tests", () => {
     public get clipboardContent() {
       return this._clipboardContent;
     }
-    public async writeText(value: string) {
-      this._clipboardContent = value;
+    public writeText(value: string) {
+      return asPromise(() => {
+        this._clipboardContent = value;
+      });
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -58,14 +59,16 @@ class TestPersistentConnection extends PersistentConnection {
     );
   }
 
-  protected async _reconnect(): Promise<void> {
-    this.reconnectAttempts++;
-    if (this.reconnectSucceeds) {
-      return;
-    }
-    throw Object.assign(new Error("connection refused"), {
-      code: "ECONNREFUSED",
-      syscall: "connect",
+  protected _reconnect(): Promise<void> {
+    return asPromise(() => {
+      this.reconnectAttempts++;
+      if (this.reconnectSucceeds) {
+        return;
+      }
+      throw Object.assign(new Error("connection refused"), {
+        code: "ECONNREFUSED",
+        syscall: "connect",
+      });
     });
   }
 }
@@ -105,10 +108,11 @@ suite("RemoteAgentConnection", () => {
             commit: undefined,
             quality: undefined,
             addressProvider: {
-              getAddress: async () => ({
-                connectTo: new WebSocketRemoteConnection("localhost", 0),
-                connectionToken: undefined,
-              }),
+              getAddress: () =>
+                asPromise(() => ({
+                  connectTo: new WebSocketRemoteConnection("localhost", 0),
+                  connectionToken: undefined,
+                })),
             },
             remoteSocketFactoryService: new RemoteSocketFactoryService(),
             signService: new TestSignService(),
@@ -188,10 +192,11 @@ suite("RemoteAgentConnection", () => {
         commit: undefined,
         quality: undefined,
         addressProvider: {
-          getAddress: async () => ({
-            connectTo: new WebSocketRemoteConnection("localhost", 0),
-            connectionToken: undefined,
-          }),
+          getAddress: () =>
+            asPromise(() => ({
+              connectTo: new WebSocketRemoteConnection("localhost", 0),
+              connectionToken: undefined,
+            })),
         },
         remoteSocketFactoryService: new RemoteSocketFactoryService(),
         signService: new TestSignService(),

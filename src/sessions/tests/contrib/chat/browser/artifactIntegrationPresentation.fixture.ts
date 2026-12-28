@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { $, append } from "@vswork/core/browser/dom.js";
 import "@vswork/core/browser/ui/codicons/codiconStyles.js";
 import { Action } from "@vswork/core/common/actions.js";
@@ -155,115 +156,128 @@ class FixtureArtifactModel implements IArtifactModel {
     });
   }
 
-  async configure(
+  configure(
     integrationId: string,
     expectedRevision: number,
     values: Readonly<Record<string, boolean | string>>,
   ): Promise<void> {
-    const snapshot = this.snapshot.get();
-    const contribution = this.getContribution(integrationId);
-    if (contribution.configuration.revision !== expectedRevision) {
-      throw new Error("The preview configuration has changed.");
-    }
-    const generations = { ...contribution.configuration.generations };
-    const disablements = { ...contribution.configuration.disablements };
-    for (const [id, value] of Object.entries(values)) {
-      const option = contribution.options.find((option) => option.id === id);
-      if (
-        !option ||
-        (option.kind === "boolean"
-          ? typeof value !== "boolean"
-          : !option.choices.some((choice) => choice.value === value))
-      ) {
-        throw new Error(`Invalid preview option: ${id}`);
+    return asPromise(() => {
+      const snapshot = this.snapshot.get();
+      const contribution = this.getContribution(integrationId);
+      if (contribution.configuration.revision !== expectedRevision) {
+        throw new Error("The preview configuration has changed.");
       }
-      if (
-        isArtifactOptionEnabled(option, value) &&
-        !isArtifactOptionEnabled(option, contribution.configuration.values[id])
-      ) {
-        generations[id] = (generations[id] ?? 0) + 1;
-        delete disablements[id];
+      const generations = { ...contribution.configuration.generations };
+      const disablements = { ...contribution.configuration.disablements };
+      for (const [id, value] of Object.entries(values)) {
+        const option = contribution.options.find((option) => option.id === id);
+        if (
+          !option ||
+          (option.kind === "boolean"
+            ? typeof value !== "boolean"
+            : !option.choices.some((choice) => choice.value === value))
+        ) {
+          throw new Error(`Invalid preview option: ${id}`);
+        }
+        if (
+          isArtifactOptionEnabled(option, value) &&
+          !isArtifactOptionEnabled(
+            option,
+            contribution.configuration.values[id],
+          )
+        ) {
+          generations[id] = (generations[id] ?? 0) + 1;
+          delete disablements[id];
+        }
       }
-    }
-    this.snapshot.set(
-      {
-        ...snapshot,
-        contributions: [
-          {
-            ...contribution,
-            configuration: {
-              revision: expectedRevision + 1,
-              values: { ...contribution.configuration.values, ...values },
-              generations,
-              disablements,
+      this.snapshot.set(
+        {
+          ...snapshot,
+          contributions: [
+            {
+              ...contribution,
+              configuration: {
+                revision: expectedRevision + 1,
+                values: { ...contribution.configuration.values, ...values },
+                generations,
+                disablements,
+              },
             },
-          },
-        ],
-      },
-      undefined,
-    );
+          ],
+        },
+        undefined,
+      );
+    });
   }
 
-  async requestAuthentication(integrationId: string): Promise<never> {
-    this.getContribution(integrationId);
-    throw new Error("Sign-in is not available in component previews.");
+  requestAuthentication(integrationId: string): Promise<never> {
+    return asPromise(() => {
+      this.getContribution(integrationId);
+      throw new Error("Sign-in is not available in component previews.");
+    });
   }
 
-  async invoke(
+  invoke(
     integrationId: string,
     actionId: string,
     destination: string,
     requestId: string,
   ): Promise<ArtifactRun> {
-    const action = this.getContribution(integrationId).actions.find(
-      (action) => action.id === actionId,
-    );
-    if (!action) {
-      throw new Error(`Unknown preview action: ${actionId}`);
-    }
-    const snapshot = this.snapshot.get();
-    const run: ArtifactRun = {
-      id: requestId,
-      requestId,
-      bindingId: artifactBindingId(
-        snapshot.authority.id,
-        snapshot.session,
-        snapshot.artifact.id,
+    return asPromise(() => {
+      const action = this.getContribution(integrationId).actions.find(
+        (action) => action.id === actionId,
+      );
+      if (!action) {
+        throw new Error(`Unknown preview action: ${actionId}`);
+      }
+      const snapshot = this.snapshot.get();
+      const run: ArtifactRun = {
+        id: requestId,
+        requestId,
+        bindingId: artifactBindingId(
+          snapshot.authority.id,
+          snapshot.session,
+          snapshot.artifact.id,
+          integrationId,
+        ),
         integrationId,
-      ),
-      integrationId,
-      actionId,
-      actionKind: action.kind,
-      actionConsent: "fixture",
-      source: "manual",
-      state: "skipped",
-      createdAt: observedAt,
-      updatedAt: observedAt,
-      reason:
-        "Preview only: no code was executed and no chat message was sent.",
-      chat: destination,
-      dispatched: false,
-    };
-    this.snapshot.set(
-      { ...snapshot, runs: [...snapshot.runs, run] },
-      undefined,
-    );
-    return run;
-  }
-
-  async cancel(runId: string): Promise<void> {
-    this.updateRun(runId, {
-      state: "cancelled",
-      reason: "Cancelled in this preview only.",
-      indeterminate: false,
+        actionId,
+        actionKind: action.kind,
+        actionConsent: "fixture",
+        source: "manual",
+        state: "skipped",
+        createdAt: observedAt,
+        updatedAt: observedAt,
+        reason:
+          "Preview only: no code was executed and no chat message was sent.",
+        chat: destination,
+        dispatched: false,
+      };
+      this.snapshot.set(
+        { ...snapshot, runs: [...snapshot.runs, run] },
+        undefined,
+      );
+      return run;
     });
   }
 
-  async reconcile(runId: string): Promise<void> {
-    this.updateRun(runId, {
-      state: "skipped",
-      reason: "Preview only: there is no remote execution to reconcile.",
-      indeterminate: false,
+  cancel(runId: string): Promise<void> {
+    return asPromise(() => {
+      this.updateRun(runId, {
+        state: "cancelled",
+        reason: "Cancelled in this preview only.",
+        indeterminate: false,
+      });
+    });
+  }
+
+  reconcile(runId: string): Promise<void> {
+    return asPromise(() => {
+      this.updateRun(runId, {
+        state: "skipped",
+        reason: "Preview only: there is no remote execution to reconcile.",
+        indeterminate: false,
+      });
     });
   }
 
@@ -285,16 +299,18 @@ class FixtureArtifactModel implements IArtifactModel {
     };
   }
 
-  async acquireDetails(
+  acquireDetails(
     integrationId: string,
     detailsId: string,
   ): Promise<IArtifactDetailsModel> {
-    this.getContribution(integrationId);
-    const details = this.data.details[detailsId];
-    if (!details) {
-      throw new Error(`Unknown preview details: ${detailsId}`);
-    }
-    return { details: constObservable(details), dispose: () => {} };
+    return asPromise(() => {
+      this.getContribution(integrationId);
+      const details = this.data.details[detailsId];
+      if (!details) {
+        throw new Error(`Unknown preview details: ${detailsId}`);
+      }
+      return { details: constObservable(details), dispose: () => {} };
+    });
   }
 
   private getContribution(integrationId: string): ArtifactContributionSnapshot {
@@ -1334,9 +1350,11 @@ async function render(
       registration.defineInstance(
         IOpenerService,
         new (class extends mock<IOpenerService>() {
-          override async open(): Promise<boolean> {
-            previewOperation("the resource was not opened.");
-            return false;
+          override open(): Promise<boolean> {
+            return asPromise(() => {
+              previewOperation("the resource was not opened.");
+              return false;
+            });
           }
         })(),
       );
@@ -1427,8 +1445,10 @@ async function render(
       "Copy Link",
       ThemeIcon.asClassName(Codicon.copy),
       true,
-      async () =>
-        previewOperation("the link was not copied to your clipboard."),
+      () =>
+        asPromise(() =>
+          previewOperation("the link was not copied to your clipboard."),
+        ),
     ),
   );
   const remove = withChatPillHoverLabel(
@@ -1438,7 +1458,8 @@ async function render(
         `Remove Artifact ${data.artifact.label} from Session`,
         ThemeIcon.asClassName(Codicon.close),
         true,
-        async () => previewOperation("the artifact was not removed."),
+        () =>
+          asPromise(() => previewOperation("the artifact was not removed.")),
       ),
     ),
     "Remove Artifact",
@@ -1459,7 +1480,8 @@ async function render(
           main?.label ?? data.artifact.label,
           ThemeIcon.asClassName(main?.icon ?? Codicon.link),
           true,
-          async () => previewOperation("the resource was not opened."),
+          () =>
+            asPromise(() => previewOperation("the resource was not opened.")),
         ),
       )
     : undefined;
@@ -1571,8 +1593,8 @@ async function renderGroup(
   ) =>
     withChatPillHoverLabel(
       disposableStore.add(
-        new Action(id, label, ThemeIcon.asClassName(icon), true, async () =>
-          previewOperation(operation),
+        new Action(id, label, ThemeIcon.asClassName(icon), true, () =>
+          asPromise(() => previewOperation(operation)),
         ),
       ),
       hoverLabel,

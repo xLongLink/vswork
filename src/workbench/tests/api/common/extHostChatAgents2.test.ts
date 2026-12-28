@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -76,8 +76,10 @@ suite("ExtHostChatAgents2", function () {
       undefined!,
     );
     const languageModels = new (class extends mock<ExtHostLanguageModels>() {
-      override async getLanguageModelForRequest() {
-        return new (mock<vscode.LanguageModelChat>())();
+      override getLanguageModelForRequest() {
+        return asPromise(() => {
+          return new (mock<vscode.LanguageModelChat>())();
+        });
       }
     })();
     const agents = disposables.add(
@@ -345,12 +347,14 @@ suite("ExtHostChatAgents2", function () {
         location: ChatAgentLocation.Chat,
       },
       {
-        async $handleProgressChunk(requestId, chunks) {
-          progress.push({
-            requestId,
-            chunks: chunks.map((chunk) =>
-              Array.isArray(chunk) ? chunk[0] : chunk,
-            ),
+        $handleProgressChunk(requestId, chunks) {
+          return asPromise(() => {
+            progress.push({
+              requestId,
+              chunks: chunks.map((chunk) =>
+                Array.isArray(chunk) ? chunk[0] : chunk,
+              ),
+            });
           });
         },
         $handleAnchorResolve() {},
@@ -404,11 +408,13 @@ suite("ExtHostChatAgents2", function () {
     const progressChunks: IChatProgressDto[] = [];
     let resolvedHandle: string | undefined;
     const proxy: IChatAgentProgressShape = {
-      async $handleProgressChunk(_requestId, chunks) {
-        events.push("progress");
-        for (const chunk of chunks) {
-          progressChunks.push(Array.isArray(chunk) ? chunk[0] : chunk);
-        }
+      $handleProgressChunk(_requestId, chunks) {
+        return asPromise(() => {
+          events.push("progress");
+          for (const chunk of chunks) {
+            progressChunks.push(Array.isArray(chunk) ? chunk[0] : chunk);
+          }
+        });
       },
       $handleAnchorResolve(_requestId, handle) {
         events.push("resolve");

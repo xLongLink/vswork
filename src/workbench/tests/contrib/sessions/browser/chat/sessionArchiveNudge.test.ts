@@ -11,6 +11,7 @@ import {
 } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
+  asPromise,
   DeferredPromise,
   disposableTimeout,
 } from "@vswork/core/common/async.js";
@@ -287,43 +288,48 @@ suite("SessionArchiveNudge", () => {
       override getSessions(): ISession[] {
         return catalog;
       }
-      override async archiveSession(session: ISession): Promise<void> {
-        archiveTargets.push(session);
-        if (archiveError) {
-          throw archiveError;
-        }
-        if (!archiveNoop) {
-          sessions
-            .find((candidate) => candidate.sessionId === session.sessionId)
-            ?.isArchived.set(true, undefined);
-          archived.fire(session);
-        }
+      override archiveSession(session: ISession): Promise<void> {
+        return asPromise(() => {
+          archiveTargets.push(session);
+          if (archiveError) {
+            throw archiveError;
+          }
+          if (!archiveNoop) {
+            sessions
+              .find((candidate) => candidate.sessionId === session.sessionId)
+              ?.isArchived.set(true, undefined);
+            archived.fire(session);
+          }
+        });
       }
-      override async archiveChat(
-        session: ISession,
-        chat: IChat,
-      ): Promise<void> {
-        chatArchiveTargets.push(chat.resource.path);
-        if (archiveError) {
-          throw archiveError;
-        }
+      override archiveChat(session: ISession, chat: IChat): Promise<void> {
+        return asPromise(() => {
+          chatArchiveTargets.push(chat.resource.path);
+          if (archiveError) {
+            throw archiveError;
+          }
+        });
       }
     })();
     const closedChats: string[] = [];
     const sessionsService = new (class extends mock<ISessionsService>() {
-      override async closeChat(session: ISession, chat: IChat): Promise<void> {
-        closedChats.push(chat.resource.path);
+      override closeChat(session: ISession, chat: IChat): Promise<void> {
+        return asPromise(() => {
+          closedChats.push(chat.resource.path);
+        });
       }
     })();
     const requests: string[] = [];
     const commands: { id: string; args: readonly unknown[] }[] = [];
     const commandService = new (class extends mock<ICommandService>() {
-      override async executeCommand<T>(
+      override executeCommand<T>(
         id: string,
         ...args: unknown[]
       ): Promise<T | undefined> {
-        commands.push({ id, args });
-        return undefined;
+        return asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        });
       }
     })();
     let references = 0;
@@ -337,9 +343,10 @@ suite("SessionArchiveNudge", () => {
       );
       const model = upcastPartial<GitHubPullRequestModel>({
         pullRequest,
-        refresh: async () => {
-          refreshes++;
-        },
+        refresh: () =>
+          asPromise(() => {
+            refreshes++;
+          }),
         startPolling: () => {
           polling++;
           return toDisposable(() => {
@@ -398,10 +405,11 @@ suite("SessionArchiveNudge", () => {
     instantiationService.stub(
       IViewsService,
       "openView",
-      async (id: string, focus: boolean) => {
-        onboardingEvents.push(`open:${id}:${focus}`);
-        return viewAvailable ? view : null;
-      },
+      (id: string, focus: boolean) =>
+        asPromise(() => {
+          onboardingEvents.push(`open:${id}:${focus}`);
+          return viewAvailable ? view : null;
+        }),
     );
     const viewsService = instantiationService.get(IViewsService);
     const chatModels = observableValue<readonly IChatModel[]>("chatModels", []);
@@ -1343,27 +1351,29 @@ suite("SessionArchiveNudge", () => {
   });
 
   test("removing the latest request does not suppress the nudge", () =>
-    runWithFakedTimers({ startTime: 100 }, async () => {
-      const session = createSession();
-      const context = setup([session]);
-      context.setChatRequest(session, "turn-2", undefined, 80);
-      context.setPullRequest(1, GitHubPullRequestState.Merged);
-      const nudge = context.createNudge();
-      nudge.markShown();
-      const states = [!!nudge.options.get()];
-      context.setChatRequest(session, "turn-1", undefined, 40);
-      states.push(!!nudge.options.get());
-      context.setChatRequest(session, undefined);
-      states.push(!!nudge.options.get());
-      nudge.dispose();
-      context.reloadService();
-      const reloaded = context.createNudge();
-      states.push(!!reloaded.options.get());
-      context.setChatRequest(session, "turn-3", undefined, 101);
-      states.push(!!reloaded.options.get());
+    runWithFakedTimers({ startTime: 100 }, () =>
+      asPromise(() => {
+        const session = createSession();
+        const context = setup([session]);
+        context.setChatRequest(session, "turn-2", undefined, 80);
+        context.setPullRequest(1, GitHubPullRequestState.Merged);
+        const nudge = context.createNudge();
+        nudge.markShown();
+        const states = [!!nudge.options.get()];
+        context.setChatRequest(session, "turn-1", undefined, 40);
+        states.push(!!nudge.options.get());
+        context.setChatRequest(session, undefined);
+        states.push(!!nudge.options.get());
+        nudge.dispose();
+        context.reloadService();
+        const reloaded = context.createNudge();
+        states.push(!!reloaded.options.get());
+        context.setChatRequest(session, "turn-3", undefined, 101);
+        states.push(!!reloaded.options.get());
 
-      assert.deepStrictEqual(states, [true, true, true, true, false]);
-    }));
+        assert.deepStrictEqual(states, [true, true, true, true, false]);
+      }),
+    ));
 
   test("remembers the shown turn across hidden views and reloads, and observes new turns without a view", () => {
     const session = createSession();

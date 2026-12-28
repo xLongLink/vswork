@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { alert, setARIAContainer } from "@vswork/core/browser/ui/aria/aria.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -357,10 +361,11 @@ suite("ChatMcpAuthenticationContentPart", () => {
     const { part } = createPart(
       [{ id: "mcp", name: "MCP", resource: "https://example.com/mcp" }],
       [server("mcp", "MCP", McpServerStatus.AuthRequired)],
-      async () => {
-        alert("Unable to sign in to MCP.");
-        return false;
-      },
+      () =>
+        asPromise(() => {
+          alert("Unable to sign in to MCP.");
+          return false;
+        }),
     );
     const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
     assert.ok(action);
@@ -574,22 +579,23 @@ suite("ChatMcpAuthenticationContentPart", () => {
           server("azure-exp", "Azure ExP", McpServerStatus.AuthRequired),
           server("slack-gh", "Slack GitHub", McpServerStatus.AuthRequired),
         ],
-        async (serverId) => {
-          if (serverId === "azure-exp") {
-            setLiveServers([
-              server("azure-exp", "Azure ExP", McpServerStatus.Ready),
-              server(
-                "slack-gh",
-                "Slack GitHub",
-                state === "ready"
-                  ? McpServerStatus.Ready
-                  : McpServerStatus.AuthRequired,
-                state !== "disabled",
-              ),
-            ]);
-          }
-          return true;
-        },
+        (serverId) =>
+          asPromise(() => {
+            if (serverId === "azure-exp") {
+              setLiveServers([
+                server("azure-exp", "Azure ExP", McpServerStatus.Ready),
+                server(
+                  "slack-gh",
+                  "Slack GitHub",
+                  state === "ready"
+                    ? McpServerStatus.Ready
+                    : McpServerStatus.AuthRequired,
+                  state !== "disabled",
+                ),
+              ]);
+            }
+            return true;
+          }),
       );
       const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
       assert.ok(action);

@@ -9,7 +9,12 @@ import * as sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { ObjectTree } from "@vswork/core/browser/ui/tree/objectTree.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -1374,17 +1379,18 @@ suite("Sessions - Chat View", () => {
       dom.$("span.prompt-timeline-ruler-bar"),
     );
     await retry(
-      async () => {
-        const targetWindow = dom.getWindow(root);
-        if (
-          targetWindow.getComputedStyle(header).maxWidth !== "950px" ||
-          targetWindow.getComputedStyle(widget).maxWidth !== "none" ||
-          targetWindow.getComputedStyle(banner).boxSizing !== "border-box" ||
-          targetWindow.getComputedStyle(rail).position !== "absolute"
-        ) {
-          throw new Error("Session header and chat styles have not loaded");
-        }
-      },
+      () =>
+        asPromise(() => {
+          const targetWindow = dom.getWindow(root);
+          if (
+            targetWindow.getComputedStyle(header).maxWidth !== "950px" ||
+            targetWindow.getComputedStyle(widget).maxWidth !== "none" ||
+            targetWindow.getComputedStyle(banner).boxSizing !== "border-box" ||
+            targetWindow.getComputedStyle(rail).position !== "absolute"
+          ) {
+            throw new Error("Session header and chat styles have not loaded");
+          }
+        }),
       10,
       100,
     );
@@ -1551,14 +1557,15 @@ suite("Sessions - Chat View", () => {
     const newSession = render(".sessions-chat-widget");
     const nestedSession = render(".sessions-chat-widget.new-chat-in-session");
     await retry(
-      async () => {
-        if (
-          dom.getWindow(root).getComputedStyle(nestedSession.content)
-            .maxWidth !== "800px"
-        ) {
-          throw new Error("New chat styles have not loaded");
-        }
-      },
+      () =>
+        asPromise(() => {
+          if (
+            dom.getWindow(root).getComputedStyle(nestedSession.content)
+              .maxWidth !== "800px"
+          ) {
+            throw new Error("New chat styles have not loaded");
+          }
+        }),
       10,
       100,
     );
@@ -3909,15 +3916,16 @@ suite("Sessions - Chat View", () => {
       registration.value = contentService.registerChatSessionContentProvider(
         resourceA.scheme,
         {
-          provideChatSessionContent: async (sessionResource) => {
-            providerCalls++;
-            return {
-              sessionResource,
-              history: [],
-              onWillDispose: VSCodeEvent.None,
-              dispose: () => {},
-            };
-          },
+          provideChatSessionContent: (sessionResource) =>
+            asPromise(() => {
+              providerCalls++;
+              return {
+                sessionResource,
+                history: [],
+                onWillDispose: VSCodeEvent.None,
+                dispose: () => {},
+              };
+            }),
         },
       );
       const activeLoadToken = loadCts.value?.token;
@@ -8554,9 +8562,10 @@ suite("Sessions - Chat View", () => {
     const widget = {
       isTranscriptProgressActive: true,
       attachmentModel: {
-        addFile: async (uri: URI) => {
-          attached.push(uri);
-        },
+        addFile: (uri: URI) =>
+          asPromise(() => {
+            attached.push(uri);
+          }),
       },
     };
     const view: ChatView = Object.assign(Object.create(ChatView.prototype), {

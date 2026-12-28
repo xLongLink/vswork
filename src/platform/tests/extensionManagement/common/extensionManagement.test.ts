@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -206,12 +207,16 @@ suite("Extension Blocked Message", () => {
         return Promise.resolve({ malicious: [], deprecated: {}, search: [] });
       }
 
-      override async isExtensionCompatible(): Promise<boolean> {
-        return !compatibleExtension;
+      override isExtensionCompatible(): Promise<boolean> {
+        return asPromise(() => {
+          return !compatibleExtension;
+        });
       }
 
-      override async getCompatibleExtension(): Promise<IGalleryExtension | null> {
-        return compatibleExtension ?? null;
+      override getCompatibleExtension(): Promise<IGalleryExtension | null> {
+        return asPromise(() => {
+          return compatibleExtension ?? null;
+        });
       }
 
       override getManifest(): Promise<never> {
@@ -244,7 +249,7 @@ suite("Extension Blocked Message", () => {
       userDataProfilesService:
         new (class extends mock<IUserDataProfilesService>() {})(),
       getCurrentExtensionsManifestLocation: () => URI.file("extensions.json"),
-      getTargetPlatform: async () => TargetPlatform.UNIVERSAL,
+      getTargetPlatform: () => asPromise(() => TargetPlatform.UNIVERSAL),
     });
     return service;
   }

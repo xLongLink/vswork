@@ -6,6 +6,7 @@
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
+  asPromise,
   AsyncIterableObject,
   AsyncIterableSource,
   DeferredPromise,
@@ -165,37 +166,38 @@ suite("LanguageModels", function () {
     store.add(
       languageModels.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => {
-          const modelMetadata = [
-            {
-              extension: nullExtensionDescription.identifier,
-              name: "Pretty Name",
-              vendor: "test-vendor",
-              family: "test-family",
-              version: "test-version",
-              id: "test-id-1",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-            } satisfies ILanguageModelChatMetadata,
-            {
-              extension: nullExtensionDescription.identifier,
-              name: "Pretty Name",
-              vendor: "test-vendor",
-              family: "test2-family",
-              version: "test2-version",
-              id: "test-id-12",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-            } satisfies ILanguageModelChatMetadata,
-          ];
-          const modelMetadataAndIdentifier = modelMetadata.map((m) => ({
-            metadata: m,
-            identifier: m.id,
-          }));
-          return modelMetadataAndIdentifier;
-        },
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => {
+            const modelMetadata = [
+              {
+                extension: nullExtensionDescription.identifier,
+                name: "Pretty Name",
+                vendor: "test-vendor",
+                family: "test-family",
+                version: "test-version",
+                id: "test-id-1",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              } satisfies ILanguageModelChatMetadata,
+              {
+                extension: nullExtensionDescription.identifier,
+                name: "Pretty Name",
+                vendor: "test-vendor",
+                family: "test2-family",
+                version: "test2-version",
+                id: "test-id-12",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              } satisfies ILanguageModelChatMetadata,
+            ];
+            const modelMetadataAndIdentifier = modelMetadata.map((m) => ({
+              metadata: m,
+              identifier: m.id,
+            }));
+            return modelMetadataAndIdentifier;
+          }),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -386,26 +388,27 @@ suite("LanguageModels", function () {
     store.add(
       languageModels.registerLanguageModelProvider("actual-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => {
-          const modelMetadata = [
-            {
-              extension: nullExtensionDescription.identifier,
-              name: "Pretty Name",
-              vendor: "actual-vendor",
-              family: "actual-family",
-              version: "actual-version",
-              id: "actual-lm",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-            } satisfies ILanguageModelChatMetadata,
-          ];
-          const modelMetadataAndIdentifier = modelMetadata.map((m) => ({
-            metadata: m,
-            identifier: m.id,
-          }));
-          return modelMetadataAndIdentifier;
-        },
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => {
+            const modelMetadata = [
+              {
+                extension: nullExtensionDescription.identifier,
+                name: "Pretty Name",
+                vendor: "actual-vendor",
+                family: "actual-family",
+                version: "actual-version",
+                id: "actual-lm",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              } satisfies ILanguageModelChatMetadata,
+            ];
+            const modelMetadataAndIdentifier = modelMetadata.map((m) => ({
+              metadata: m,
+              identifier: m.id,
+            }));
+            return modelMetadataAndIdentifier;
+          }),
         sendChatRequest: async (
           modelId: string,
           messages: IChatMessage[],
@@ -480,7 +483,7 @@ suite("LanguageModels", function () {
     await request.result;
   });
 
-  test("when clause defaults to true when omitted", async function () {
+  test("when clause defaults to true when omitted", function () {
     const vendors = languageModels.getVendors();
     // Both test-vendor and actual-vendor have no when clause, so they should be visible
     assert.ok(vendors.length >= 2);
@@ -715,37 +718,38 @@ suite("LanguageModels", function () {
     store.add(
       languageModels.registerLanguageModelProvider("copilot", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => {
-          const modelMetadata: ILanguageModelChatMetadata[] = [
-            {
-              extension: nullExtensionDescription.identifier,
-              name: "GPT 4o mini",
-              vendor: "copilot",
-              family: "gpt-4o-mini",
-              version: "2024-07-18",
-              id: "gpt-4o-mini",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-            },
-            {
-              extension: nullExtensionDescription.identifier,
-              name: "GPT 4o mini",
-              vendor: "copilot",
-              family: "copilot-utility-small",
-              version: "2024-07-18",
-              id: "copilot-utility-small",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-              isUserSelectable: false,
-            },
-          ];
-          return modelMetadata.map((m) => ({
-            metadata: m,
-            identifier: `${m.vendor}/${m.id}`,
-          }));
-        },
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => {
+            const modelMetadata: ILanguageModelChatMetadata[] = [
+              {
+                extension: nullExtensionDescription.identifier,
+                name: "GPT 4o mini",
+                vendor: "copilot",
+                family: "gpt-4o-mini",
+                version: "2024-07-18",
+                id: "gpt-4o-mini",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              },
+              {
+                extension: nullExtensionDescription.identifier,
+                name: "GPT 4o mini",
+                vendor: "copilot",
+                family: "copilot-utility-small",
+                version: "2024-07-18",
+                id: "copilot-utility-small",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+                isUserSelectable: false,
+              },
+            ];
+            return modelMetadata.map((m) => ({
+              metadata: m,
+              identifier: `${m.vendor}/${m.id}`,
+            }));
+          }),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -956,41 +960,43 @@ suite("LanguageModels", function () {
     store.add(
       languageModels.registerLanguageModelProvider("agent-host-copilotcli", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [
-          {
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Claude Haiku 4.5",
-              vendor: "agent-host-copilotcli",
-              family: "claude-haiku-4.5",
-              version: "1.0",
-              id: "claude-haiku-4.5",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-              targetChatSessionType: "agent-host-copilotcli",
-              modelGroup: { id: "copilotcli" },
-            } satisfies ILanguageModelChatMetadata,
-            identifier: "agent-host-copilotcli:claude-haiku-4.5",
-          },
-          {
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "AionLabs: Aion-3.0",
-              vendor: "agent-host-copilotcli",
-              family: "openrouter/aion-labs/aion-3.0",
-              version: "1.0",
-              id: "openrouter/aion-labs/aion-3.0",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-              targetChatSessionType: "agent-host-copilotcli",
-              modelGroup: { id: "openrouter" },
-              byokModelIdentifier: "openrouter/OpenRouter 2/aion-labs/aion-3.0",
-            } satisfies ILanguageModelChatMetadata,
-            identifier: "agent-host-copilotcli:openrouter/aion-labs/aion-3.0",
-          },
-        ],
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Claude Haiku 4.5",
+                vendor: "agent-host-copilotcli",
+                family: "claude-haiku-4.5",
+                version: "1.0",
+                id: "claude-haiku-4.5",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+                targetChatSessionType: "agent-host-copilotcli",
+                modelGroup: { id: "copilotcli" },
+              } satisfies ILanguageModelChatMetadata,
+              identifier: "agent-host-copilotcli:claude-haiku-4.5",
+            },
+            {
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "AionLabs: Aion-3.0",
+                vendor: "agent-host-copilotcli",
+                family: "openrouter/aion-labs/aion-3.0",
+                version: "1.0",
+                id: "openrouter/aion-labs/aion-3.0",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+                targetChatSessionType: "agent-host-copilotcli",
+                modelGroup: { id: "openrouter" },
+                byokModelIdentifier:
+                  "openrouter/OpenRouter 2/aion-labs/aion-3.0",
+              } satisfies ILanguageModelChatMetadata,
+              identifier: "agent-host-copilotcli:openrouter/aion-labs/aion-3.0",
+            },
+          ]),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -1043,36 +1049,37 @@ suite("LanguageModels", function () {
     store.add(
       languageModels.registerLanguageModelProvider(COPILOT_VENDOR_ID, {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [
-          {
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Auto",
-              vendor: COPILOT_VENDOR_ID,
-              family: "auto",
-              version: "1.0",
-              id: "auto",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-            } satisfies ILanguageModelChatMetadata,
-            identifier: "copilot/auto",
-          },
-          {
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "GPT-5",
-              vendor: COPILOT_VENDOR_ID,
-              family: "gpt-5",
-              version: "1.0",
-              id: "gpt-5",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-            } satisfies ILanguageModelChatMetadata,
-            identifier: "copilot/gpt-5",
-          },
-        ],
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Auto",
+                vendor: COPILOT_VENDOR_ID,
+                family: "auto",
+                version: "1.0",
+                id: "auto",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              } satisfies ILanguageModelChatMetadata,
+              identifier: "copilot/auto",
+            },
+            {
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "GPT-5",
+                vendor: COPILOT_VENDOR_ID,
+                family: "gpt-5",
+                version: "1.0",
+                id: "gpt-5",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              } satisfies ILanguageModelChatMetadata,
+              identifier: "copilot/gpt-5",
+            },
+          ]),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -1135,23 +1142,24 @@ suite("LanguageModels", function () {
     store.add(
       languageModels.registerLanguageModelProvider("copilotcli", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [
-          {
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Auto",
-              vendor: "copilotcli",
-              family: "auto",
-              version: "1.0",
-              id: "auto",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-              targetChatSessionType: "copilotcli",
-            } satisfies ILanguageModelChatMetadata,
-            identifier: "copilotcli/auto",
-          },
-        ],
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Auto",
+                vendor: "copilotcli",
+                family: "auto",
+                version: "1.0",
+                id: "auto",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+                targetChatSessionType: "copilotcli",
+              } satisfies ILanguageModelChatMetadata,
+              identifier: "copilotcli/auto",
+            },
+          ]),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -1460,23 +1468,25 @@ suite("LanguageModels", function () {
       store.add(
         service.registerLanguageModelProvider(vendor, {
           onDidChange: Event.None,
-          provideLanguageModelChatInfo: async () =>
-            models.map(([id, modelGroupId, byokModelIdentifier]) => ({
-              identifier: `${vendor}:${id}`,
-              metadata: {
-                extension: nullExtensionDescription.identifier,
-                name: id,
-                vendor,
-                family: id,
-                version: "1.0",
-                id,
-                maxInputTokens: 100,
-                maxOutputTokens: 100,
-                isDefaultForLocation: {},
-                modelGroup: { id: modelGroupId },
-                byokModelIdentifier,
-              },
-            })),
+          provideLanguageModelChatInfo: () =>
+            asPromise(() =>
+              models.map(([id, modelGroupId, byokModelIdentifier]) => ({
+                identifier: `${vendor}:${id}`,
+                metadata: {
+                  extension: nullExtensionDescription.identifier,
+                  name: id,
+                  vendor,
+                  family: id,
+                  version: "1.0",
+                  id,
+                  maxInputTokens: 100,
+                  maxOutputTokens: 100,
+                  isDefaultForLocation: {},
+                  modelGroup: { id: modelGroupId },
+                  byokModelIdentifier,
+                },
+              })),
+            ),
           sendChatRequest: () => {
             return Promise.reject(new Error());
           },
@@ -1613,7 +1623,7 @@ suite("LanguageModels - When Clause", function () {
 
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("when clause filters vendors correctly", async function () {
+  test("when clause filters vendors correctly", function () {
     const vendors = languageModelsWithWhen.getVendors();
     assert.strictEqual(vendors.length, 2);
     assert.ok(vendors.some((v) => v.vendor === "visible-vendor"));
@@ -1621,7 +1631,7 @@ suite("LanguageModels - When Clause", function () {
     assert.ok(!vendors.some((v) => v.vendor === "hidden-vendor"));
   });
 
-  test("when clause evaluates to true when context key is true", async function () {
+  test("when clause evaluates to true when context key is true", function () {
     const vendors = languageModelsWithWhen.getVendors();
     assert.ok(
       vendors.some((v) => v.vendor === "conditional-vendor"),
@@ -1629,7 +1639,7 @@ suite("LanguageModels - When Clause", function () {
     );
   });
 
-  test("when clause evaluates to false when context key is false", async function () {
+  test("when clause evaluates to false when context key is false", function () {
     const vendors = languageModelsWithWhen.getVendors();
     assert.ok(
       !vendors.some((v) => v.vendor === "hidden-vendor"),
@@ -1643,49 +1653,51 @@ suite("LanguageModels - Model Change Events", function () {
   let storageService: TestStorageService;
   const disposables = new DisposableStore();
 
-  setup(async function () {
-    storageService = new TestStorageService();
+  setup(function () {
+    return asPromise(() => {
+      storageService = new TestStorageService();
 
-    languageModelsService = new LanguageModelsService(
-      new (class extends mock<IExtensionService>() {
-        override activateByEvent(_name: string) {
-          return Promise.resolve();
-        }
-      })(),
-      new NullLogService(),
-      storageService,
-      new MockContextKeyService(),
-      new (class extends mock<ILanguageModelsConfigurationService>() {
-        override onDidChangeLanguageModelGroups = Event.None;
-        override getLanguageModelsProviderGroups() {
-          return [];
-        }
-      })(),
-      new (class extends mock<IQuickInputService>() {})(),
-      new TestSecretStorageService(),
-      new (class extends mock<IProductService>() {
-        override readonly version = "1.100.0";
-      })(),
-      new (class extends mock<IRequestService>() {})(),
-      new TestNotificationService(),
-      NullOpenerService,
-      NullTelemetryService,
-      new TestUserDataProfileService(),
-    );
+      languageModelsService = new LanguageModelsService(
+        new (class extends mock<IExtensionService>() {
+          override activateByEvent(_name: string) {
+            return Promise.resolve();
+          }
+        })(),
+        new NullLogService(),
+        storageService,
+        new MockContextKeyService(),
+        new (class extends mock<ILanguageModelsConfigurationService>() {
+          override onDidChangeLanguageModelGroups = Event.None;
+          override getLanguageModelsProviderGroups() {
+            return [];
+          }
+        })(),
+        new (class extends mock<IQuickInputService>() {})(),
+        new TestSecretStorageService(),
+        new (class extends mock<IProductService>() {
+          override readonly version = "1.100.0";
+        })(),
+        new (class extends mock<IRequestService>() {})(),
+        new TestNotificationService(),
+        NullOpenerService,
+        NullTelemetryService,
+        new TestUserDataProfileService(),
+      );
 
-    // Register the vendor first
-    languageModelsService.deltaLanguageModelChatProviderDescriptors(
-      [
-        {
-          vendor: "test-vendor",
-          displayName: "Test Vendor",
-          configuration: undefined,
-          managementCommand: undefined,
-          when: undefined,
-        },
-      ],
-      [],
-    );
+      // Register the vendor first
+      languageModelsService.deltaLanguageModelChatProviderDescriptors(
+        [
+          {
+            vendor: "test-vendor",
+            displayName: "Test Vendor",
+            configuration: undefined,
+            managementCommand: undefined,
+            when: undefined,
+          },
+        ],
+        [],
+      );
+    });
   });
 
   teardown(function () {
@@ -1699,22 +1711,23 @@ suite("LanguageModels - Model Change Events", function () {
     const registration = disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [
-          {
-            identifier: "test-vendor/model",
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Model",
-              vendor: "test-vendor",
-              family: "family",
-              version: "1",
-              id: "model",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              identifier: "test-vendor/model",
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Model",
+                vendor: "test-vendor",
+                family: "family",
+                version: "1",
+                id: "model",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              },
             },
-          },
-        ],
+          ]),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -1768,22 +1781,23 @@ suite("LanguageModels - Model Change Events", function () {
     registrations.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: emitter.event,
-        provideLanguageModelChatInfo: async () => [
-          {
-            identifier: "test-vendor/model",
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Model",
-              vendor: "test-vendor",
-              family: "family",
-              version: "1",
-              id: "model",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              identifier: "test-vendor/model",
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Model",
+                vendor: "test-vendor",
+                family: "family",
+                version: "1",
+                id: "model",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              },
             },
-          },
-        ],
+          ]),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -1848,22 +1862,23 @@ suite("LanguageModels - Model Change Events", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [
-          {
-            identifier: "test-vendor/replacement-model",
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Replacement Model",
-              vendor: "test-vendor",
-              family: "family",
-              version: "1",
-              id: "replacement-model",
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              identifier: "test-vendor/replacement-model",
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Replacement Model",
+                vendor: "test-vendor",
+                family: "family",
+                version: "1",
+                id: "replacement-model",
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              },
             },
-          },
-        ],
+          ]),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -2076,22 +2091,23 @@ suite("LanguageModels - Model Change Events", function () {
       disposables.add(
         languageModelsService.registerLanguageModelProvider(vendor, {
           onDidChange: Event.None,
-          provideLanguageModelChatInfo: async () => [
-            {
-              identifier: `${vendor}/model`,
-              metadata: {
-                extension: nullExtensionDescription.identifier,
-                name: "Model",
-                vendor,
-                family: "family",
-                version: "1",
-                id: "model",
-                maxInputTokens: 100,
-                maxOutputTokens: 100,
-                isDefaultForLocation: {},
+          provideLanguageModelChatInfo: () =>
+            asPromise(() => [
+              {
+                identifier: `${vendor}/model`,
+                metadata: {
+                  extension: nullExtensionDescription.identifier,
+                  name: "Model",
+                  vendor,
+                  family: "family",
+                  version: "1",
+                  id: "model",
+                  maxInputTokens: 100,
+                  maxOutputTokens: 100,
+                  isDefaultForLocation: {},
+                },
               },
-            },
-          ],
+            ]),
           sendChatRequest: () => {
             return Promise.reject(new Error());
           },
@@ -2135,24 +2151,25 @@ suite("LanguageModels - Model Change Events", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: onDidChangeEmitter.event,
-        provideLanguageModelChatInfo: async () => {
-          return [
-            {
-              metadata: {
-                extension: nullExtensionDescription.identifier,
-                name: "Model 1",
-                vendor: "test-vendor",
-                family: "family1",
-                version: "1.0",
-                id: "model1",
-                maxInputTokens: 100,
-                maxOutputTokens: 100,
-                isDefaultForLocation: {},
-              } satisfies ILanguageModelChatMetadata,
-              identifier: "test-vendor/model1",
-            },
-          ];
-        },
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => {
+            return [
+              {
+                metadata: {
+                  extension: nullExtensionDescription.identifier,
+                  name: "Model 1",
+                  vendor: "test-vendor",
+                  family: "family1",
+                  version: "1.0",
+                  id: "model1",
+                  maxInputTokens: 100,
+                  maxOutputTokens: 100,
+                  isDefaultForLocation: {},
+                } satisfies ILanguageModelChatMetadata,
+                identifier: "test-vendor/model1",
+              },
+            ];
+          }),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -2461,46 +2478,47 @@ suite("LanguageModels - Model Change Events", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None, // Provider doesn't emit change events
-        provideLanguageModelChatInfo: async () => {
-          callCount++;
-          if (callCount === 1) {
-            // First call returns initial model
-            return [
-              {
-                metadata: {
-                  extension: nullExtensionDescription.identifier,
-                  name: "Model 1",
-                  vendor: "test-vendor",
-                  family: "family1",
-                  version: "1.0",
-                  id: "model1",
-                  maxInputTokens: 100,
-                  maxOutputTokens: 100,
-                  isDefaultForLocation: {},
-                } satisfies ILanguageModelChatMetadata,
-                identifier: "test-vendor/model1",
-              },
-            ];
-          } else {
-            // Subsequent calls return different model
-            return [
-              {
-                metadata: {
-                  extension: nullExtensionDescription.identifier,
-                  name: "Model 2",
-                  vendor: "test-vendor",
-                  family: "family2",
-                  version: "2.0",
-                  id: "model2",
-                  maxInputTokens: 200,
-                  maxOutputTokens: 200,
-                  isDefaultForLocation: {},
-                } satisfies ILanguageModelChatMetadata,
-                identifier: "test-vendor/model2",
-              },
-            ];
-          }
-        },
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => {
+            callCount++;
+            if (callCount === 1) {
+              // First call returns initial model
+              return [
+                {
+                  metadata: {
+                    extension: nullExtensionDescription.identifier,
+                    name: "Model 1",
+                    vendor: "test-vendor",
+                    family: "family1",
+                    version: "1.0",
+                    id: "model1",
+                    maxInputTokens: 100,
+                    maxOutputTokens: 100,
+                    isDefaultForLocation: {},
+                  } satisfies ILanguageModelChatMetadata,
+                  identifier: "test-vendor/model1",
+                },
+              ];
+            } else {
+              // Subsequent calls return different model
+              return [
+                {
+                  metadata: {
+                    extension: nullExtensionDescription.identifier,
+                    name: "Model 2",
+                    vendor: "test-vendor",
+                    family: "family2",
+                    version: "2.0",
+                    id: "model2",
+                    maxInputTokens: 200,
+                    maxOutputTokens: 200,
+                    isDefaultForLocation: {},
+                  } satisfies ILanguageModelChatMetadata,
+                  identifier: "test-vendor/model2",
+                },
+              ];
+            }
+          }),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -2697,7 +2715,7 @@ suite("LanguageModels - Vendor Change Events", function () {
     assert.ok(removedVendors.includes("vendor-a"));
   });
 
-  test("does not fire onDidChangeLanguageModelVendors when no vendors are added or removed", async function () {
+  test("does not fire onDidChangeLanguageModelVendors when no vendors are added or removed", function () {
     // Add initial vendor
     languageModelsService.deltaLanguageModelChatProviderDescriptors(
       [
@@ -2791,57 +2809,59 @@ suite("LanguageModels - Per-Model Configuration", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("config-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async (options) => {
-          if (options.group) {
-            return [
-              {
-                metadata: {
-                  extension: nullExtensionDescription.identifier,
-                  name: "Model A",
-                  vendor: "config-vendor",
-                  family: "family-a",
-                  version: "1.0",
-                  id: "model-a",
-                  maxInputTokens: 100,
-                  maxOutputTokens: 100,
-                  isDefaultForLocation: {},
-                  configurationSchema: {
-                    type: "object",
-                    properties: {
-                      temperature: { type: "number", default: 0.5 },
-                      reasoningEffort: { type: "string", default: "medium" },
-                      maxTokens: { type: "number", default: 4096 },
+        provideLanguageModelChatInfo: (options) =>
+          asPromise(() => {
+            if (options.group) {
+              return [
+                {
+                  metadata: {
+                    extension: nullExtensionDescription.identifier,
+                    name: "Model A",
+                    vendor: "config-vendor",
+                    family: "family-a",
+                    version: "1.0",
+                    id: "model-a",
+                    maxInputTokens: 100,
+                    maxOutputTokens: 100,
+                    isDefaultForLocation: {},
+                    configurationSchema: {
+                      type: "object",
+                      properties: {
+                        temperature: { type: "number", default: 0.5 },
+                        reasoningEffort: { type: "string", default: "medium" },
+                        maxTokens: { type: "number", default: 4096 },
+                      },
                     },
-                  },
-                } satisfies ILanguageModelChatMetadata,
-                identifier: "config-vendor/default/model-a",
-              },
-              {
-                metadata: {
-                  extension: nullExtensionDescription.identifier,
-                  name: "Model B",
-                  vendor: "config-vendor",
-                  family: "family-b",
-                  version: "1.0",
-                  id: "model-b",
-                  maxInputTokens: 100,
-                  maxOutputTokens: 100,
-                  isDefaultForLocation: {},
-                } satisfies ILanguageModelChatMetadata,
-                identifier: "config-vendor/default/model-b",
-              },
-            ];
-          }
-          return [];
-        },
-        sendChatRequest: async (_modelId, _messages, _from, options) => {
-          receivedOptions = options;
-          const defer = new DeferredPromise();
-          const stream = new AsyncIterableSource<IChatResponsePart>();
-          stream.resolve();
-          void defer.complete(undefined);
-          return { stream: stream.asyncIterable, result: defer.p };
-        },
+                  } satisfies ILanguageModelChatMetadata,
+                  identifier: "config-vendor/default/model-a",
+                },
+                {
+                  metadata: {
+                    extension: nullExtensionDescription.identifier,
+                    name: "Model B",
+                    vendor: "config-vendor",
+                    family: "family-b",
+                    version: "1.0",
+                    id: "model-b",
+                    maxInputTokens: 100,
+                    maxOutputTokens: 100,
+                    isDefaultForLocation: {},
+                  } satisfies ILanguageModelChatMetadata,
+                  identifier: "config-vendor/default/model-b",
+                },
+              ];
+            }
+            return [];
+          }),
+        sendChatRequest: (_modelId, _messages, _from, options) =>
+          asPromise(() => {
+            receivedOptions = options;
+            const defer = new DeferredPromise();
+            const stream = new AsyncIterableSource<IChatResponsePart>();
+            stream.resolve();
+            void defer.complete(undefined);
+            return { stream: stream.asyncIterable, result: defer.p };
+          }),
         provideTokenCount: () => {
           return Promise.reject(new Error());
         },
@@ -3023,22 +3043,26 @@ suite(
           override getLanguageModelsProviderGroups() {
             return providerGroups;
           }
-          override async updateLanguageModelsProviderGroup(
+          override updateLanguageModelsProviderGroup(
             from: ILanguageModelsProviderGroup,
             to: ILanguageModelsProviderGroup,
           ): Promise<ILanguageModelsProviderGroup> {
-            updateCalls.push({ from, to });
-            providerGroups = providerGroups.map((group) =>
-              group === from ? to : group,
-            );
-            return to;
+            return asPromise(() => {
+              updateCalls.push({ from, to });
+              providerGroups = providerGroups.map((group) =>
+                group === from ? to : group,
+              );
+              return to;
+            });
           }
-          override async addLanguageModelsProviderGroup(
+          override addLanguageModelsProviderGroup(
             group: ILanguageModelsProviderGroup,
           ): Promise<ILanguageModelsProviderGroup> {
-            addCalls.push(group);
-            providerGroups = [...providerGroups, group];
-            return group;
+            return asPromise(() => {
+              addCalls.push(group);
+              providerGroups = [...providerGroups, group];
+              return group;
+            });
           }
         })(),
         new (class extends mock<IQuickInputService>() {})(),
@@ -3075,15 +3099,16 @@ suite(
       disposables.add(
         languageModelsService.registerLanguageModelProvider("customendpoint", {
           onDidChange: Event.None,
-          provideLanguageModelChatInfo: async (options) => {
-            if (options.group === "DeepSeek") {
-              return [makeModel("DeepSeek", "deepseek-v4-pro")];
-            }
-            if (options.group === "MyCustom") {
-              return [makeModel("MyCustom", "gpt-5.5")];
-            }
-            return [];
-          },
+          provideLanguageModelChatInfo: (options) =>
+            asPromise(() => {
+              if (options.group === "DeepSeek") {
+                return [makeModel("DeepSeek", "deepseek-v4-pro")];
+              }
+              if (options.group === "MyCustom") {
+                return [makeModel("MyCustom", "gpt-5.5")];
+              }
+              return [];
+            }),
           sendChatRequest: () => {
             return Promise.reject(new Error());
           },
@@ -3184,19 +3209,23 @@ suite("LanguageModels - Duplicate configuration-only groups", () => {
           override getLanguageModelsProviderGroups() {
             return groups;
           }
-          override async updateLanguageModelsProviderGroup(
+          override updateLanguageModelsProviderGroup(
             from: ILanguageModelsProviderGroup,
             to: ILanguageModelsProviderGroup,
           ): Promise<ILanguageModelsProviderGroup> {
-            groups = groups.map((group) => (group === from ? to : group));
-            onDidChangeGroups.fire([to]);
-            return to;
+            return asPromise(() => {
+              groups = groups.map((group) => (group === from ? to : group));
+              onDidChangeGroups.fire([to]);
+              return to;
+            });
           }
-          override async removeLanguageModelsProviderGroup(
+          override removeLanguageModelsProviderGroup(
             toRemove: ILanguageModelsProviderGroup,
           ): Promise<void> {
-            groups = groups.filter((group) => group !== toRemove);
-            onDidChangeGroups.fire([toRemove]);
+            return asPromise(() => {
+              groups = groups.filter((group) => group !== toRemove);
+              onDidChangeGroups.fire([toRemove]);
+            });
           }
         })(),
         new (class extends mock<IQuickInputService>() {})(),
@@ -3226,33 +3255,34 @@ suite("LanguageModels - Duplicate configuration-only groups", () => {
     disposables.add(
       service.registerLanguageModelProvider(vendor, {
         onDidChange: modelChanges.event,
-        provideLanguageModelChatInfo: async () => [
-          {
-            identifier: modelId,
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Test Model",
-              vendor,
-              id: "test-model",
-              family: "test-model",
-              version: "1.0",
-              maxInputTokens: 272000,
-              maxOutputTokens: 32000,
-              isDefaultForLocation: {},
-              configurationDefaultKeys,
-              configurationSchema: {
-                properties: {
-                  thinkingLevel: {
-                    type: "string",
-                    default: "medium",
-                    ...thinkingLevelPolicy,
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              identifier: modelId,
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Test Model",
+                vendor,
+                id: "test-model",
+                family: "test-model",
+                version: "1.0",
+                maxInputTokens: 272000,
+                maxOutputTokens: 32000,
+                isDefaultForLocation: {},
+                configurationDefaultKeys,
+                configurationSchema: {
+                  properties: {
+                    thinkingLevel: {
+                      type: "string",
+                      default: "medium",
+                      ...thinkingLevelPolicy,
+                    },
+                    contextSize: { type: "number", default: 272000 },
                   },
-                  contextSize: { type: "number", default: 272000 },
                 },
               },
             },
-          },
-        ],
+          ]),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -3460,20 +3490,24 @@ suite("LanguageModels - Provider Group Management", function () {
         override getLanguageModelsProviderGroups() {
           return providerGroups;
         }
-        override async updateLanguageModelsProviderGroup(
+        override updateLanguageModelsProviderGroup(
           from: ILanguageModelsProviderGroup,
           to: ILanguageModelsProviderGroup,
         ): Promise<ILanguageModelsProviderGroup> {
-          updateCalls.push({ from, to });
-          providerGroups = providerGroups.map((group) =>
-            group === from ? to : group,
-          );
-          return to;
+          return asPromise(() => {
+            updateCalls.push({ from, to });
+            providerGroups = providerGroups.map((group) =>
+              group === from ? to : group,
+            );
+            return to;
+          });
         }
-        override async configureLanguageModels(
+        override configureLanguageModels(
           options?: ConfigureLanguageModelsOptions,
         ): Promise<void> {
-          configureCalls.push(options);
+          return asPromise(() => {
+            configureCalls.push(options);
+          });
         }
       })(),
       new (class extends mock<IQuickInputService>() {
@@ -3713,31 +3747,32 @@ suite("LanguageModels - Provider Group Detail Fallback", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("multi-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async (options) => {
-          if (!options.group) {
-            return [];
-          }
-          // Provider returns the same model id for each group, but the
-          // identifier is namespaced by group so they don't collide.
-          // The provider does not set `detail`; the service should fall
-          // back to the per-instance group name.
-          return [
-            {
-              metadata: {
-                extension: nullExtensionDescription.identifier,
-                name: "Shared Model",
-                vendor: "multi-vendor",
-                family: "shared",
-                version: "1.0",
-                id: "shared-model",
-                maxInputTokens: 100,
-                maxOutputTokens: 100,
-                isDefaultForLocation: {},
-              } satisfies ILanguageModelChatMetadata,
-              identifier: `multi-vendor/${options.group}/shared-model`,
-            },
-          ];
-        },
+        provideLanguageModelChatInfo: (options) =>
+          asPromise(() => {
+            if (!options.group) {
+              return [];
+            }
+            // Provider returns the same model id for each group, but the
+            // identifier is namespaced by group so they don't collide.
+            // The provider does not set `detail`; the service should fall
+            // back to the per-instance group name.
+            return [
+              {
+                metadata: {
+                  extension: nullExtensionDescription.identifier,
+                  name: "Shared Model",
+                  vendor: "multi-vendor",
+                  family: "shared",
+                  version: "1.0",
+                  id: "shared-model",
+                  maxInputTokens: 100,
+                  maxOutputTokens: 100,
+                  isDefaultForLocation: {},
+                } satisfies ILanguageModelChatMetadata,
+                identifier: `multi-vendor/${options.group}/shared-model`,
+              },
+            ];
+          }),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -3808,27 +3843,28 @@ suite("LanguageModels - Provider Group Detail Fallback", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("single-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async (options) => {
-          if (!options.group) {
-            return [];
-          }
-          return [
-            {
-              metadata: {
-                extension: nullExtensionDescription.identifier,
-                name: "Solo Model",
-                vendor: "single-vendor",
-                family: "solo",
-                version: "1.0",
-                id: "solo-model",
-                maxInputTokens: 100,
-                maxOutputTokens: 100,
-                isDefaultForLocation: {},
-              } satisfies ILanguageModelChatMetadata,
-              identifier: `single-vendor/${options.group}/solo-model`,
-            },
-          ];
-        },
+        provideLanguageModelChatInfo: (options) =>
+          asPromise(() => {
+            if (!options.group) {
+              return [];
+            }
+            return [
+              {
+                metadata: {
+                  extension: nullExtensionDescription.identifier,
+                  name: "Solo Model",
+                  vendor: "single-vendor",
+                  family: "solo",
+                  version: "1.0",
+                  id: "solo-model",
+                  maxInputTokens: 100,
+                  maxOutputTokens: 100,
+                  isDefaultForLocation: {},
+                } satisfies ILanguageModelChatMetadata,
+                identifier: `single-vendor/${options.group}/solo-model`,
+              },
+            ];
+          }),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -3897,31 +3933,32 @@ suite("LanguageModels - Provider Group Detail Fallback", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("detail-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async (options) => {
-          if (!options.group) {
-            return [];
-          }
-          // Provider supplies its own detail. The service should leave
-          // it untouched and only fall back to the group name when the
-          // provider does not set one.
-          return [
-            {
-              metadata: {
-                extension: nullExtensionDescription.identifier,
-                name: "Detailed Model",
-                vendor: "detail-vendor",
-                family: "detailed",
-                version: "1.0",
-                id: "detailed-model",
-                detail: `Detailed (${options.group})`,
-                maxInputTokens: 100,
-                maxOutputTokens: 100,
-                isDefaultForLocation: {},
-              } satisfies ILanguageModelChatMetadata,
-              identifier: `detail-vendor/${options.group}/detailed-model`,
-            },
-          ];
-        },
+        provideLanguageModelChatInfo: (options) =>
+          asPromise(() => {
+            if (!options.group) {
+              return [];
+            }
+            // Provider supplies its own detail. The service should leave
+            // it untouched and only fall back to the group name when the
+            // provider does not set one.
+            return [
+              {
+                metadata: {
+                  extension: nullExtensionDescription.identifier,
+                  name: "Detailed Model",
+                  vendor: "detail-vendor",
+                  family: "detailed",
+                  version: "1.0",
+                  id: "detailed-model",
+                  detail: `Detailed (${options.group})`,
+                  maxInputTokens: 100,
+                  maxOutputTokens: 100,
+                  isDefaultForLocation: {},
+                } satisfies ILanguageModelChatMetadata,
+                identifier: `detail-vendor/${options.group}/detailed-model`,
+              },
+            ];
+          }),
         sendChatRequest: () => {
           return Promise.reject(new Error());
         },
@@ -4003,9 +4040,11 @@ suite("LanguageModels - Provider Deprecation Notice", function () {
         new (class extends mock<IRequestService>() {})(),
         notifications,
         new (class extends mock<IOpenerService>() {
-          override async open(resource: string | URI) {
-            opened.push(resource.toString());
-            return true;
+          override open(resource: string | URI) {
+            return asPromise(() => {
+              opened.push(resource.toString());
+              return true;
+            });
           }
         })(),
         NullTelemetryService,
@@ -4030,26 +4069,28 @@ suite("LanguageModels - Provider Deprecation Notice", function () {
     disposables.add(
       service.registerLanguageModelProvider(vendor, {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [
-          {
-            metadata: {
-              extension: nullExtensionDescription.identifier,
-              name: "Deprecation Model",
-              vendor,
-              family: "deprecation-family",
-              version: "1.0",
-              id: `${vendor}/deprecation-model`,
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isDefaultForLocation: {},
-            } satisfies ILanguageModelChatMetadata,
-            identifier: `${vendor}/deprecation-model`,
-          },
-        ],
-        sendChatRequest: async () => ({
-          stream: AsyncIterableObject.EMPTY,
-          result: Promise.resolve(undefined),
-        }),
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              metadata: {
+                extension: nullExtensionDescription.identifier,
+                name: "Deprecation Model",
+                vendor,
+                family: "deprecation-family",
+                version: "1.0",
+                id: `${vendor}/deprecation-model`,
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isDefaultForLocation: {},
+              } satisfies ILanguageModelChatMetadata,
+              identifier: `${vendor}/deprecation-model`,
+            },
+          ]),
+        sendChatRequest: () =>
+          asPromise(() => ({
+            stream: AsyncIterableObject.EMPTY,
+            result: Promise.resolve(undefined),
+          })),
         provideTokenCount: () => {
           return Promise.reject(new Error());
         },
@@ -4319,30 +4360,32 @@ suite("LanguageModels - provider usage telemetry", function () {
     disposables.add(
       service.registerLanguageModelProvider(vendor, {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [
-          {
-            metadata: {
-              extension,
-              name: "Model",
-              vendor,
-              family: "family",
-              version: "1.0",
-              id: `${vendor}-model`,
-              maxInputTokens: 100,
-              maxOutputTokens: 100,
-              isBYOK,
-              isDefaultForLocation: {},
-            } satisfies ILanguageModelChatMetadata,
-            identifier: `${vendor}-model`,
-          },
-        ],
-        sendChatRequest: async () => {
-          const defer = new DeferredPromise<void>();
-          const stream = new AsyncIterableSource<IChatResponsePart>();
-          stream.resolve();
-          void defer.complete();
-          return { stream: stream.asyncIterable, result: defer.p };
-        },
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            {
+              metadata: {
+                extension,
+                name: "Model",
+                vendor,
+                family: "family",
+                version: "1.0",
+                id: `${vendor}-model`,
+                maxInputTokens: 100,
+                maxOutputTokens: 100,
+                isBYOK,
+                isDefaultForLocation: {},
+              } satisfies ILanguageModelChatMetadata,
+              identifier: `${vendor}-model`,
+            },
+          ]),
+        sendChatRequest: () =>
+          asPromise(() => {
+            const defer = new DeferredPromise<void>();
+            const stream = new AsyncIterableSource<IChatResponsePart>();
+            stream.resolve();
+            void defer.complete();
+            return { stream: stream.asyncIterable, result: defer.p };
+          }),
         provideTokenCount: () => {
           return Promise.reject(new Error());
         },
@@ -4496,26 +4539,27 @@ suite("LanguageModels - pin telemetry", function () {
       disposables.add(
         service.registerLanguageModelProvider(vendor, {
           onDidChange: Event.None,
-          provideLanguageModelChatInfo: async () => [
-            {
-              identifier: `${vendor}/model`,
-              metadata: {
-                extension: nullExtensionDescription.identifier,
-                name: "Model",
-                vendor,
-                family: "family",
-                version: "1.0",
-                id: "model",
-                maxInputTokens: 100,
-                maxOutputTokens: 100,
-                isDefaultForLocation: {},
-                // Agent-host copies of the built-in models keep the built-in provider's group.
-                ...(vendor === "agent-host-copilotcli"
-                  ? { isBYOK: true, modelGroup: { id: "copilot" } }
-                  : {}),
-              } satisfies ILanguageModelChatMetadata,
-            },
-          ],
+          provideLanguageModelChatInfo: () =>
+            asPromise(() => [
+              {
+                identifier: `${vendor}/model`,
+                metadata: {
+                  extension: nullExtensionDescription.identifier,
+                  name: "Model",
+                  vendor,
+                  family: "family",
+                  version: "1.0",
+                  id: "model",
+                  maxInputTokens: 100,
+                  maxOutputTokens: 100,
+                  isDefaultForLocation: {},
+                  // Agent-host copies of the built-in models keep the built-in provider's group.
+                  ...(vendor === "agent-host-copilotcli"
+                    ? { isBYOK: true, modelGroup: { id: "copilot" } }
+                    : {}),
+                } satisfies ILanguageModelChatMetadata,
+              },
+            ]),
           sendChatRequest: () => {
             return Promise.reject(new Error());
           },

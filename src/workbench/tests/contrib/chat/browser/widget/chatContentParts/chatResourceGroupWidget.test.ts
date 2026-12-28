@@ -6,7 +6,12 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
@@ -85,9 +90,11 @@ suite("ChatResourceGroupWidget", () => {
         override defaultFilePath() {
           return Promise.resolve(destination);
         }
-        override async pickFileToSave(resource: URI) {
-          suggested.push(resource.path);
-          return resource;
+        override pickFileToSave(resource: URI) {
+          return asPromise(() => {
+            suggested.push(resource.path);
+            return resource;
+          });
         }
       })(),
     );
@@ -329,7 +336,7 @@ suite("ChatResourceGroupWidget", () => {
     const image = widget.domNode.querySelector<HTMLImageElement>("img")!;
     await image.decode();
     await retry(
-      async () => assert.strictEqual(snapshot(widget).busy, "false"),
+      () => asPromise(() => assert.strictEqual(snapshot(widget).busy, "false")),
       10,
       50,
     );
@@ -385,11 +392,13 @@ suite("ChatResourceGroupWidget", () => {
     await content.complete(decodeBase64(imageData));
     // WebKit can finish decoding before the load handler updates the widget.
     await retry(
-      async () =>
-        assert.ok(
-          image.complete &&
-            image.naturalWidth > 0 &&
-            snapshot(widget).busy === "false",
+      () =>
+        asPromise(() =>
+          assert.ok(
+            image.complete &&
+              image.naturalWidth > 0 &&
+              snapshot(widget).busy === "false",
+          ),
         ),
       10,
       50,
@@ -445,8 +454,10 @@ suite("ChatResourceGroupWidget", () => {
       );
       const firstImage = first.domNode.querySelector<HTMLImageElement>("img")!;
       await retry(
-        async () =>
-          assert.ok(firstImage.complete && snapshot(first).busy === "false"),
+        () =>
+          asPromise(() =>
+            assert.ok(firstImage.complete && snapshot(first).busy === "false"),
+          ),
         20,
         50,
       );
@@ -480,8 +491,10 @@ suite("ChatResourceGroupWidget", () => {
       };
       await content.complete(decodeBase64(base64Value));
       await retry(
-        async () =>
-          assert.ok(image.complete && snapshot(next).busy === "false"),
+        () =>
+          asPromise(() =>
+            assert.ok(image.complete && snapshot(next).busy === "false"),
+          ),
         20,
         50,
       );
@@ -528,7 +541,7 @@ suite("ChatResourceGroupWidget", () => {
     );
     await content.error(new Error("The image is no longer available."));
     await retry(
-      async () => assert.strictEqual(snapshot(widget).error, true),
+      () => asPromise(() => assert.strictEqual(snapshot(widget).error, true)),
       10,
       50,
     );
@@ -570,7 +583,7 @@ suite("ChatResourceGroupWidget", () => {
     );
     await content.complete(decodeBase64(imageData));
     await retry(
-      async () => assert.strictEqual(snapshot(widget).busy, "false"),
+      () => asPromise(() => assert.strictEqual(snapshot(widget).busy, "false")),
       20,
       50,
     );
@@ -606,7 +619,10 @@ suite("ChatResourceGroupWidget", () => {
       );
       await content.complete(decodeBase64(imageData));
       await retry(
-        async () => assert.ok(images[0].complete && images[0].naturalWidth > 0),
+        () =>
+          asPromise(() =>
+            assert.ok(images[0].complete && images[0].naturalWidth > 0),
+          ),
         10,
         50,
       );
@@ -644,11 +660,13 @@ suite("ChatResourceGroupWidget", () => {
     };
     await content.complete(decodeBase64(imageData));
     await retry(
-      async () =>
-        assert.ok(
-          image.complete &&
-            image.naturalWidth > 0 &&
-            snapshot(widget).busy === "false",
+      () =>
+        asPromise(() =>
+          assert.ok(
+            image.complete &&
+              image.naturalWidth > 0 &&
+              snapshot(widget).busy === "false",
+          ),
         ),
       10,
       50,
@@ -739,7 +757,8 @@ suite("ChatResourceGroupWidget", () => {
         decodeBase64(canvas.toDataURL("image/png").split(",")[1]),
       );
       await retry(
-        async () => assert.ok(reveal.classList.contains("revealing")),
+        () =>
+          asPromise(() => assert.ok(reveal.classList.contains("revealing"))),
         20,
         50,
       );
@@ -818,7 +837,7 @@ suite("ChatResourceGroupWidget", () => {
       decodeBase64(canvas.toDataURL("image/png").split(",")[1]),
     );
     await retry(
-      async () => assert.ok(reveal.classList.contains("revealing")),
+      () => asPromise(() => assert.ok(reveal.classList.contains("revealing"))),
       20,
       50,
     );
@@ -868,7 +887,7 @@ suite("ChatResourceGroupWidget", () => {
     );
     await content.error(new Error("The generated image file is unavailable."));
     await retry(
-      async () => assert.strictEqual(snapshot(widget).error, true),
+      () => asPromise(() => assert.strictEqual(snapshot(widget).error, true)),
       10,
       50,
     );
@@ -941,8 +960,10 @@ suite("ChatResourceGroupWidget", () => {
         { kind: "data", uri: resource, mimeType: "image/png", base64Value },
       ]);
       await retry(
-        async () =>
-          assert.ok(widget.domNode.querySelector(".image-load-error")),
+        () =>
+          asPromise(() =>
+            assert.ok(widget.domNode.querySelector(".image-load-error")),
+          ),
         10,
         50,
       );

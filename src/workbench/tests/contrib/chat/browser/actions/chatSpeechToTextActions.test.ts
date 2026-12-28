@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -180,12 +181,14 @@ suite("Chat Speech to Text Actions", () => {
       override readonly isPreparingModel = false;
       override readonly analyserNode =
         new (class extends mock<AnalyserNode>() {})();
-      override async switchMicrophone(
+      override switchMicrophone(
         _window: Window & typeof globalThis,
         deviceId: string,
       ): Promise<AnalyserNode | undefined> {
-        calls.push(`switchMicrophone:${deviceId}`);
-        return this.analyserNode;
+        return asPromise(() => {
+          calls.push(`switchMicrophone:${deviceId}`);
+          return this.analyserNode;
+        });
       }
     })();
     const keybindingService = new (class extends mock<IKeybindingService>() {
@@ -226,10 +229,11 @@ suite("Chat Speech to Text Actions", () => {
       },
       "test.dictation",
       editor,
-      async () => {
-        calls.push("startDictation");
-        state = ChatSpeechToTextState.Recording;
-      },
+      () =>
+        asPromise(() => {
+          calls.push("startDictation");
+          state = ChatSpeechToTextState.Recording;
+        }),
     );
 
     assert.deepStrictEqual(calls, [

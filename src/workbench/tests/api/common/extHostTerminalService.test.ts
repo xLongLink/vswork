@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import type * as vscode from "vscode";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -117,8 +118,10 @@ suite("ExtHostTerminalService", () => {
       MainContext.MainThreadTerminalService,
       new (class extends mock<MainThreadTerminalServiceShape>() {
         override async $registerProcessSupport(): Promise<void> {}
-        override async $sendProcessExit(): Promise<void> {
-          processExitCalls++;
+        override $sendProcessExit(): Promise<void> {
+          return asPromise(() => {
+            processExitCalls++;
+          });
         }
         override async $sendProcessReady(): Promise<void> {}
       })(),

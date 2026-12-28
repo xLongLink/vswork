@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Position } from "../../../../src/common/core/position.js";
 import { getSecondaryEdits } from "../../../../src/contrib/inlineCompletions/browser/model/inlineCompletionsModel.js";
@@ -36,7 +37,7 @@ suite("getSecondaryEdits", () => {
     );
   });
 
-  test("basic", async function () {
+  test("basic", function () {
     const textModel = createTextModel(
       ["function fib(", "function fib("].join("\n"),
     );
@@ -52,26 +53,32 @@ suite("getSecondaryEdits", () => {
     textModel.dispose();
   });
 
-  test("cursor not on same line as primary edit 1", async function () {
-    const textModel = createTextModel(
-      ["function fib(", "", "function fib(", ""].join("\n"),
-    );
-    const positions = [new Position(2, 1), new Position(4, 1)];
-    const primaryEdit = new TextReplacement(
-      new Range(1, 1, 2, 1),
-      ["function fib() {", "	return 0;", "}"].join("\n"),
-    );
-    const secondaryEdits = getSecondaryEdits(textModel, positions, primaryEdit);
-    assert.deepStrictEqual(
-      TextEdit.fromParallelReplacementsUnsorted(
-        secondaryEdits.filter(isDefined),
-      ).toString(textModel.getValue()),
-      "...ction fib(❰\n↦) {\n\t... 0;\n}❱",
-    );
-    textModel.dispose();
+  test("cursor not on same line as primary edit 1", function () {
+    return asPromise(() => {
+      const textModel = createTextModel(
+        ["function fib(", "", "function fib(", ""].join("\n"),
+      );
+      const positions = [new Position(2, 1), new Position(4, 1)];
+      const primaryEdit = new TextReplacement(
+        new Range(1, 1, 2, 1),
+        ["function fib() {", "	return 0;", "}"].join("\n"),
+      );
+      const secondaryEdits = getSecondaryEdits(
+        textModel,
+        positions,
+        primaryEdit,
+      );
+      assert.deepStrictEqual(
+        TextEdit.fromParallelReplacementsUnsorted(
+          secondaryEdits.filter(isDefined),
+        ).toString(textModel.getValue()),
+        "...ction fib(❰\n↦) {\n\t... 0;\n}❱",
+      );
+      textModel.dispose();
+    });
   });
 
-  test("cursor not on same line as primary edit 2", async function () {
+  test("cursor not on same line as primary edit 2", function () {
     const textModel = createTextModel(
       ["class A {", "", "class B {", "", "function f() {}"].join("\n"),
     );

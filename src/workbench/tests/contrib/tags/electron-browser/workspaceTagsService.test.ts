@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { isEqual } from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -24,15 +25,16 @@ suite("Telemetry - WorkspaceTagsService", () => {
     const folder = URI.parse("test:/workspace");
     const packageJson = URI.joinPath(folder, "package.json");
     const fileService = upcastPartial<IFileService>({
-      exists: async (resource) => isEqual(resource, packageJson),
-      resolveAll: async () => [
-        {
-          success: true,
-          stat: createFileStat(folder, false, false, true, false, [
-            { resource: packageJson },
-          ]),
-        },
-      ],
+      exists: (resource) => asPromise(() => isEqual(resource, packageJson)),
+      resolveAll: () =>
+        asPromise(() => [
+          {
+            success: true,
+            stat: createFileStat(folder, false, false, true, false, [
+              { resource: packageJson },
+            ]),
+          },
+        ]),
     });
     const contextService = upcastPartial<IWorkspaceContextService>({
       getWorkbenchState: () => WorkbenchState.FOLDER,
@@ -42,15 +44,16 @@ suite("Telemetry - WorkspaceTagsService", () => {
       workspaceStorageHome: URI.parse("test:/storage"),
     });
     const textFileService = upcastPartial<ITextFileService>({
-      read: async (resource) => ({
-        ...createFileStat(resource),
-        value: JSON.stringify({
-          dependencies: Object.fromEntries(
-            dependencies.map((dependency) => [dependency, "*"]),
-          ),
-        }),
-        encoding: "utf8",
-      }),
+      read: (resource) =>
+        asPromise(() => ({
+          ...createFileStat(resource),
+          value: JSON.stringify({
+            dependencies: Object.fromEntries(
+              dependencies.map((dependency) => [dependency, "*"]),
+            ),
+          }),
+          encoding: "utf8",
+        })),
     });
     const service = new WorkspaceTagsService(
       fileService,

@@ -12,7 +12,11 @@ import {
 } from "@vswork/core/browser/dom.js";
 import { safeSetInnerHtml } from "@vswork/core/browser/domSanitize.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -157,9 +161,11 @@ suite("Release notes editor Try This integration", () => {
         html.push(value);
       }
       override setTitle(): void {}
-      override async postMessage(message: object): Promise<boolean> {
-        messages.push(message);
-        return true;
+      override postMessage(message: object): Promise<boolean> {
+        return asPromise(() => {
+          messages.push(message);
+          return true;
+        });
       }
       override focus(): void {
         focusCount++;
@@ -291,10 +297,12 @@ suite("Release notes editor Try This integration", () => {
       ...(explicit ? { userValue: enabled } : {}),
     }));
     store.add(toDisposable(() => inspect.restore()));
-    const request = stub().callsFake(async () => ({
-      res: { statusCode: 200, headers: {} },
-      stream: bufferToStream(VSBuffer.fromString(markdown)),
-    }));
+    const request = stub().callsFake(() =>
+      asPromise(() => ({
+        res: { statusCode: 200, headers: {} },
+        stream: bufferToStream(VSBuffer.fromString(markdown)),
+      })),
+    );
     instantiationService.stub(IConfigurationService, configuration);
     instantiationService.stub(ITelemetryService, telemetry);
     instantiationService.stub(IRequestService, { request });

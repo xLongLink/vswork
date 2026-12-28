@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "../../../src/common/async.js";
 import assert from "assert";
 import {
   autorun,
@@ -16,19 +17,21 @@ suite("throttledObservable", () => {
   const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
   test("emits initial value immediately without delay", () =>
-    runWithFakedTimers({}, async () => {
-      const log: string[] = [];
-      const source = observableValue("source", 0);
-      const throttled = throttledObservable(source, 100);
+    runWithFakedTimers({}, () =>
+      asPromise(() => {
+        const log: string[] = [];
+        const source = observableValue("source", 0);
+        const throttled = throttledObservable(source, 100);
 
-      ds.add(
-        autorun((reader) => {
-          log.push(`t=0: ${throttled.read(reader)}`);
-        }),
-      );
+        ds.add(
+          autorun((reader) => {
+            log.push(`t=0: ${throttled.read(reader)}`);
+          }),
+        );
 
-      assert.deepStrictEqual(log, ["t=0: 0"]);
-    }));
+        assert.deepStrictEqual(log, ["t=0: 0"]);
+      }),
+    ));
 
   test("delays first change by throttleMs", () =>
     runWithFakedTimers({}, async () => {

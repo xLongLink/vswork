@@ -8,7 +8,7 @@ import { $, append } from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -102,9 +102,11 @@ suite("Sessions - Account Menu", () => {
       });
       const executedCommands: string[] = [];
       instantiationService.stub(ICommandService, {
-        executeCommand: async (id: string) => {
-          executedCommands.push(id);
-        },
+        executeCommand: (id: string) =>
+          asPromise(() => {
+            executedCommands.push(id);
+            return undefined;
+          }),
       });
       const configurationService = new TestConfigurationService();
       void configurationService.setUserConfiguration(
@@ -668,9 +670,10 @@ suite("Sessions - Account Menu", () => {
     assert.ok(command);
     const accessor = {
       get: () => ({
-        executeCommand: async (commandId: string) => {
-          executedCommands.push(commandId);
-        },
+        executeCommand: (commandId: string) =>
+          asPromise(() => {
+            executedCommands.push(commandId);
+          }),
       }),
     } as ServicesAccessor;
 
@@ -724,15 +727,17 @@ suite("Sessions - Account Menu", () => {
         get currentDefaultAccount() {
           return current;
         },
-        signOut: async () => {
-          signOuts[name]++;
-        },
+        signOut: () =>
+          asPromise(() => {
+            signOuts[name]++;
+          }),
       };
       const dialogService = {
-        confirm: async () => {
-          current = afterDialog;
-          return { confirmed };
-        },
+        confirm: () =>
+          asPromise(() => {
+            current = afterDialog;
+            return { confirmed };
+          }),
       };
       const accessor = {
         get: (id: unknown) =>
@@ -791,15 +796,17 @@ suite("Sessions - Account Menu", () => {
       const defaultAccountService = {
         getDefaultAccount: () => Promise.resolve(account),
         currentDefaultAccount: account,
-        signOut: async () => {
-          outcomes[name].signOuts++;
-        },
+        signOut: () =>
+          asPromise(() => {
+            outcomes[name].signOuts++;
+          }),
       };
       const dialogService = {
-        confirm: async (confirmation: { readonly detail?: string }) => {
-          outcomes[name].detail = confirmation.detail;
-          return { confirmed: true };
-        },
+        confirm: (confirmation: { readonly detail?: string }) =>
+          asPromise(() => {
+            outcomes[name].detail = confirmation.detail;
+            return { confirmed: true };
+          }),
       };
       const accessor = {
         get: (id: unknown) =>

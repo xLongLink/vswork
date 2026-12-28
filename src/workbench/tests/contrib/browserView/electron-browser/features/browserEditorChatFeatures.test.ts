@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -73,10 +74,11 @@ suite("Browser screenshot actions", () => {
     instantiationService.stub(
       IDialogService,
       upcastPartial<IDialogService>({
-        confirm: async (options) => {
-          warnings.push(options.message);
-          return { confirmed: false };
-        },
+        confirm: (options) =>
+          asPromise(() => {
+            warnings.push(options.message);
+            return { confirmed: false };
+          }),
       }),
     );
     const pageCaptures: IBrowserViewCaptureScreenshotOptions[] = [];
@@ -90,14 +92,16 @@ suite("Browser screenshot actions", () => {
       isAreaSelectionActive: false,
       onDidPickArea: onDidPickArea.event,
       // The page's own area picker reports the area that the user dragged, or nothing when cancelled.
-      toggleAreaSelection: async (enabled) => {
-        areaSelections.push(enabled);
-        onDidPickArea.fire(page.pickedArea);
-      },
-      captureScreenshot: async (options) => {
-        pageCaptures.push({ ...options });
-        return createPng(4, 2);
-      },
+      toggleAreaSelection: (enabled) =>
+        asPromise(() => {
+          areaSelections.push(enabled);
+          onDidPickArea.fire(page.pickedArea);
+        }),
+      captureScreenshot: (options) =>
+        asPromise(() => {
+          pageCaptures.push({ ...options });
+          return createPng(4, 2);
+        }),
     });
     const editor = upcastPartial<BrowserEditor>({
       onDidChangeModel: Event.None,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -130,10 +131,11 @@ suite("OpenBrowserTool", () => {
     const input = upcastPartial<BrowserEditorInput>({ id: "page-id" });
     const tool = new OpenBrowserTool(
       upcastPartial<IPlaywrightService>({
-        waitForPageAndGetSummary: async (...args) => {
-          summaryArguments = args;
-          return "Page summary";
-        },
+        waitForPageAndGetSummary: (...args) =>
+          asPromise(() => {
+            summaryArguments = args;
+            return "Page summary";
+          }),
       }),
       upcastPartial<IEditorService>({}),
       upcastPartial<IBrowserViewWorkbenchService>({
@@ -143,11 +145,12 @@ suite("OpenBrowserTool", () => {
           connected: true,
           proxySupported: true,
         }),
-        createBrowserView: async (options, openOptions) => {
-          createOptions = options;
-          editorOpenOptions = openOptions;
-          return input;
-        },
+        createBrowserView: (options, openOptions) =>
+          asPromise(() => {
+            createOptions = options;
+            editorOpenOptions = openOptions;
+            return input;
+          }),
       }),
       upcastPartial<IRemoteExplorerService>({}),
       upcastPartial<AgentNetworkFilterService>({
@@ -241,10 +244,11 @@ suite("OpenBrowserTool", () => {
     let createCount = 0;
     const browserViewService = upcastPartial<IBrowserViewWorkbenchService>({
       resolveNetwork: () => undefined,
-      createBrowserView: async () => {
-        createCount++;
-        return upcastPartial<BrowserEditorInput>({ id: "page-id" });
-      },
+      createBrowserView: () =>
+        asPromise(() => {
+          createCount++;
+          return upcastPartial<BrowserEditorInput>({ id: "page-id" });
+        }),
     });
     const tool = new OpenBrowserTool(
       upcastPartial<IPlaywrightService>({
@@ -314,18 +318,20 @@ suite("OpenBrowserTool", () => {
     const summarizedUrls: string[] = [];
     const tool = new OpenBrowserTool(
       upcastPartial<IPlaywrightService>({
-        waitForPageAndGetSummary: async (_sessionId, _pageId, url) => {
-          summarizedUrls.push(url);
-          return "Allowed page";
-        },
+        waitForPageAndGetSummary: (_sessionId, _pageId, url) =>
+          asPromise(() => {
+            summarizedUrls.push(url);
+            return "Allowed page";
+          }),
       }),
       upcastPartial<IEditorService>({}),
       upcastPartial<IBrowserViewWorkbenchService>({
         resolveNetwork: () => undefined,
-        createBrowserView: async (options) => {
-          openedUrls.push(options.initialUrl);
-          return upcastPartial<BrowserEditorInput>({ id: "page-id" });
-        },
+        createBrowserView: (options) =>
+          asPromise(() => {
+            openedUrls.push(options.initialUrl);
+            return upcastPartial<BrowserEditorInput>({ id: "page-id" });
+          }),
       }),
       upcastPartial<IRemoteExplorerService>({
         tunnelModel: upcastPartial<TunnelModel>({
@@ -387,18 +393,21 @@ suite("OpenBrowserTool", () => {
       url: "http://localhost:3000/",
     });
     const editor = upcastPartial<BrowserEditorInput>({
-      resolve: async () =>
-        upcastPartial<IBrowserViewModel>({
-          sharingState: BrowserViewSharingState.Available,
-          setSharedWithAgent: () => Promise.resolve(sharedModel),
-        }),
+      resolve: () =>
+        asPromise(() =>
+          upcastPartial<IBrowserViewModel>({
+            sharingState: BrowserViewSharingState.Available,
+            setSharedWithAgent: () => Promise.resolve(sharedModel),
+          }),
+        ),
     });
     const tool = new OpenBrowserTool(
       upcastPartial<IPlaywrightService>({
-        waitForPageAndGetSummary: async (...args) => {
-          summaryArguments = args;
-          return "Page summary";
-        },
+        waitForPageAndGetSummary: (...args) =>
+          asPromise(() => {
+            summaryArguments = args;
+            return "Page summary";
+          }),
       }),
       upcastPartial<IEditorService>({}),
       upcastPartial<IBrowserViewWorkbenchService>({}),
@@ -529,10 +538,11 @@ suite("OpenBrowserTool", () => {
           proxySupported: true,
         }),
         getContextualBrowserViews: () => new Map([[page.id, page]]),
-        createBrowserView: async () => {
-          result.created++;
-          return upcastPartial<BrowserEditorInput>({ id: "new-page" });
-        },
+        createBrowserView: () =>
+          asPromise(() => {
+            result.created++;
+            return upcastPartial<BrowserEditorInput>({ id: "new-page" });
+          }),
       }),
       upcastPartial<IRemoteExplorerService>({}),
       upcastPartial<AgentNetworkFilterService>({ isUriAllowed: () => true }),

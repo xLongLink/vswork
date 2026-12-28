@@ -8,7 +8,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -74,33 +74,35 @@ suite("Native workbench GitHub API clients", () => {
       new NativeWorkbenchGitHubService(
         new (class extends mock<IAuthenticationService>() {
           override readonly onDidChangeSessions = Event.None;
-          override async getSessions(
+          override getSessions(
             _provider: string,
             _scopes: readonly string[],
             options?: { silent?: boolean },
           ) {
-            authenticationLookups++;
-            assert.deepStrictEqual(options, { silent: true });
-            return [
-              {
-                id: "default",
-                account: { id: "account", label: "Account" },
-                scopes: ["user:email"],
-                accessToken: "never-forwarded",
-              },
-              {
-                id: "repo",
-                account: { id: "account", label: "Account" },
-                scopes: ["repo"],
-                accessToken: "never-forwarded",
-              },
-              {
-                id: "other",
-                account: { id: "other", label: "Other" },
-                scopes: ["repo"],
-                accessToken: "never-forwarded",
-              },
-            ];
+            return asPromise(() => {
+              authenticationLookups++;
+              assert.deepStrictEqual(options, { silent: true });
+              return [
+                {
+                  id: "default",
+                  account: { id: "account", label: "Account" },
+                  scopes: ["user:email"],
+                  accessToken: "never-forwarded",
+                },
+                {
+                  id: "repo",
+                  account: { id: "account", label: "Account" },
+                  scopes: ["repo"],
+                  accessToken: "never-forwarded",
+                },
+                {
+                  id: "other",
+                  account: { id: "other", label: "Other" },
+                  scopes: ["repo"],
+                  accessToken: "never-forwarded",
+                },
+              ];
+            });
           }
         })(),
         accounts,
@@ -115,12 +117,14 @@ suite("Native workbench GitHub API clients", () => {
           override readonly onDidChangeAccountPreference = Event.None;
         })(),
         new (class extends mock<ISharedProcessGitHubService>() {
-          override async acquireAnonymousClient(
+          override acquireAnonymousClient(
             cancellationToken: CancellationToken,
           ) {
-            CancellationToken.throwIfCanceled(cancellationToken);
-            anonymousSignals.push(cancellationToken);
-            return anonymousClient;
+            return asPromise(() => {
+              CancellationToken.throwIfCanceled(cancellationToken);
+              anonymousSignals.push(cancellationToken);
+              return anonymousClient;
+            });
           }
           override async acquireClient(
             authorization: GitHubAuthorizationContext,

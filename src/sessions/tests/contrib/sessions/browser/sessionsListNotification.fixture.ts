@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { transaction } from "@vswork/core/common/observable.js";
@@ -202,7 +203,7 @@ async function renderNotificationOverSessions(
     notification.show({
       message: "3 marked done",
       help: "",
-      undo: async () => setDone(false),
+      undo: () => asPromise(() => setDone(false)),
     });
   };
   show();

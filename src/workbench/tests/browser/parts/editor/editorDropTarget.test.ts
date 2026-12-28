@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   $,
@@ -292,8 +293,10 @@ suite("EditorDropTarget", () => {
     instantiation.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async error(message: string): Promise<void> {
-          operations.push(`veto: ${message}`);
+        override error(message: string): Promise<void> {
+          return asPromise(() => {
+            operations.push(`veto: ${message}`);
+          });
         }
       })(),
     );

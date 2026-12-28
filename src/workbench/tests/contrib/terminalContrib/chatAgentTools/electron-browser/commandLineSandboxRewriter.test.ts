@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { strictEqual, deepStrictEqual } from "assert";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -44,11 +45,12 @@ suite("CommandLineSandboxRewriter", () => {
         });
       },
       getSandboxConfigPath: () => Promise.resolve("/tmp/sandbox.json"),
-      checkForSandboxingPrereqs: async () => ({
-        enabled: false,
-        sandboxConfigPath: undefined,
-        failedCheck: TerminalSandboxPrerequisiteCheck.Config,
-      }),
+      checkForSandboxingPrereqs: () =>
+        asPromise(() => ({
+          enabled: false,
+          sandboxConfigPath: undefined,
+          failedCheck: TerminalSandboxPrerequisiteCheck.Config,
+        })),
       getTempDir: () => undefined,
       setNeedsForceUpdateConfigFile: () => {},
       ...overrides,
@@ -78,15 +80,17 @@ suite("CommandLineSandboxRewriter", () => {
 
   test("returns undefined when sandbox config is unavailable", async () => {
     stubSandboxService({
-      wrapCommand: async (command) => ({
-        command: `wrapped:${command}`,
-        isSandboxWrapped: true,
-      }),
-      checkForSandboxingPrereqs: async () => ({
-        enabled: false,
-        sandboxConfigPath: undefined,
-        failedCheck: TerminalSandboxPrerequisiteCheck.Config,
-      }),
+      wrapCommand: (command) =>
+        asPromise(() => ({
+          command: `wrapped:${command}`,
+          isSandboxWrapped: true,
+        })),
+      checkForSandboxingPrereqs: () =>
+        asPromise(() => ({
+          enabled: false,
+          sandboxConfigPath: undefined,
+          failedCheck: TerminalSandboxPrerequisiteCheck.Config,
+        })),
     });
 
     const rewriter = store.add(
@@ -101,12 +105,13 @@ suite("CommandLineSandboxRewriter", () => {
 
   test("returns undefined when sandbox dependencies are unavailable", async () => {
     stubSandboxService({
-      checkForSandboxingPrereqs: async () => ({
-        enabled: false,
-        sandboxConfigPath: "/tmp/sandbox.json",
-        failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
-        missingDependencies: ["bubblewrap"],
-      }),
+      checkForSandboxingPrereqs: () =>
+        asPromise(() => ({
+          enabled: false,
+          sandboxConfigPath: "/tmp/sandbox.json",
+          failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
+          missingDependencies: ["bubblewrap"],
+        })),
     });
 
     const rewriter = store.add(
@@ -122,29 +127,31 @@ suite("CommandLineSandboxRewriter", () => {
   test("wraps command when sandbox is enabled and config exists", async () => {
     const calls: string[] = [];
     stubSandboxService({
-      wrapCommand: async (
+      wrapCommand: (
         command,
         _requestUnsandboxedExecution,
         _shell,
         cwd,
         commandDetails,
-      ) => {
-        calls.push(
-          `wrapCommand:${commandDetails?.map((command) => command.keyword).join(",") ?? ""}:${cwd?.path ?? ""}`,
-        );
-        return {
-          command: `wrapped:${command}`,
-          isSandboxWrapped: true,
-        };
-      },
-      checkForSandboxingPrereqs: async () => {
-        calls.push("checkForSandboxingPrereqs");
-        return {
-          enabled: true,
-          sandboxConfigPath: "/tmp/sandbox.json",
-          failedCheck: undefined,
-        };
-      },
+      ) =>
+        asPromise(() => {
+          calls.push(
+            `wrapCommand:${commandDetails?.map((command) => command.keyword).join(",") ?? ""}:${cwd?.path ?? ""}`,
+          );
+          return {
+            command: `wrapped:${command}`,
+            isSandboxWrapped: true,
+          };
+        }),
+      checkForSandboxingPrereqs: () =>
+        asPromise(() => {
+          calls.push("checkForSandboxingPrereqs");
+          return {
+            enabled: true,
+            sandboxConfigPath: "/tmp/sandbox.json",
+            failedCheck: undefined,
+          };
+        }),
     });
 
     const rewriter = store.add(
@@ -168,30 +175,32 @@ suite("CommandLineSandboxRewriter", () => {
   test("wraps command and forwards sandbox bypass flag when explicitly requested", async () => {
     const calls: string[] = [];
     stubSandboxService({
-      wrapCommand: async (
+      wrapCommand: (
         command,
         requestUnsandboxedExecution,
         _shell,
         _cwd,
         commandDetails,
-      ) => {
-        calls.push(`wrap:${command}:${String(requestUnsandboxedExecution)}`);
-        calls.push(
-          `commands:${commandDetails?.map((command) => command.keyword).join(",") ?? ""}`,
-        );
-        return {
-          command: `wrapped:${command}`,
-          isSandboxWrapped: !requestUnsandboxedExecution,
-        };
-      },
-      checkForSandboxingPrereqs: async () => {
-        calls.push("prereqs");
-        return {
-          enabled: true,
-          sandboxConfigPath: "/tmp/sandbox.json",
-          failedCheck: undefined,
-        };
-      },
+      ) =>
+        asPromise(() => {
+          calls.push(`wrap:${command}:${String(requestUnsandboxedExecution)}`);
+          calls.push(
+            `commands:${commandDetails?.map((command) => command.keyword).join(",") ?? ""}`,
+          );
+          return {
+            command: `wrapped:${command}`,
+            isSandboxWrapped: !requestUnsandboxedExecution,
+          };
+        }),
+      checkForSandboxingPrereqs: () =>
+        asPromise(() => {
+          calls.push("prereqs");
+          return {
+            enabled: true,
+            sandboxConfigPath: "/tmp/sandbox.json",
+            failedCheck: undefined,
+          };
+        }),
     });
 
     const rewriter = store.add(
@@ -213,21 +222,22 @@ suite("CommandLineSandboxRewriter", () => {
   test("forwards explicit sandboxed allow-network requests", async () => {
     const calls: string[] = [];
     stubSandboxService({
-      wrapCommand: async (
+      wrapCommand: (
         command,
         _requestUnsandboxedExecution,
         _shell,
         _cwd,
         _commandDetails,
         requestAllowNetwork,
-      ) => {
-        calls.push(`wrap:${command}:${String(requestAllowNetwork)}`);
-        return {
-          command: `network-sandbox:${command}`,
-          isSandboxWrapped: true,
-          requiresAllowNetworkConfirmation: true,
-        };
-      },
+      ) =>
+        asPromise(() => {
+          calls.push(`wrap:${command}:${String(requestAllowNetwork)}`);
+          return {
+            command: `network-sandbox:${command}`,
+            isSandboxWrapped: true,
+            requiresAllowNetworkConfirmation: true,
+          };
+        }),
       checkForSandboxingPrereqs: () =>
         Promise.resolve({
           enabled: true,

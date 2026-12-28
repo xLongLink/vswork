@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer, bufferToStream } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -81,14 +85,16 @@ class StatusRequestService extends mock<IRequestService>() {
     super();
   }
 
-  override async request(options: {
+  override request(options: {
     readonly url?: string;
   }): Promise<IRequestContext> {
-    this.requests.push(options.url ?? "");
-    return {
-      res: { statusCode: this.statusCode, headers: {} },
-      stream: bufferToStream(VSBuffer.fromString(this.body)),
-    };
+    return asPromise(() => {
+      this.requests.push(options.url ?? "");
+      return {
+        res: { statusCode: this.statusCode, headers: {} },
+        stream: bufferToStream(VSBuffer.fromString(this.body)),
+      };
+    });
   }
 }
 
@@ -213,12 +219,13 @@ suite("embeddedAgentPluginDetail", () => {
   /** Shows the detail page while `activeOperations` are the active harness's operations, and reads what the page shows. */
   function createDetail(
     activeOperations: IObservable<ICustomizationHarnessOperations | undefined>,
-    readFile: (uri: URI) => Promise<IFileContent> = async () => {
-      throw new FileOperationError(
-        "Not found",
-        FileOperationResult.FILE_NOT_FOUND,
-      );
-    },
+    readFile: (uri: URI) => Promise<IFileContent> = () =>
+      asPromise(() => {
+        throw new FileOperationError(
+          "Not found",
+          FileOperationResult.FILE_NOT_FOUND,
+        );
+      }),
   ) {
     const instantiationService = disposables.add(
       new TestInstantiationService(),
@@ -363,9 +370,11 @@ suite("embeddedAgentPluginDetail", () => {
       new (class extends mock<ICustomizationPluginOperations>() {
         override readonly plugins = inventory;
         override readonly enablementScopes = ["global"] as const;
-        override async install(source: CustomizationPluginInstallSource) {
-          calls.push(`install ${JSON.stringify(source)}`);
-          return undefined;
+        override install(source: CustomizationPluginInstallSource) {
+          return asPromise(() => {
+            calls.push(`install ${JSON.stringify(source)}`);
+            return undefined;
+          });
         }
       })();
     const marketplaceOperations =
@@ -374,20 +383,19 @@ suite("embeddedAgentPluginDetail", () => {
           resolved: true,
           items: [marketplace],
         });
-        override async resolvePluginContents(
-          marketplaceId: string,
-          plugin: string,
-        ) {
-          calls.push(`resolvePluginContents ${marketplaceId} ${plugin}`);
-          return {
-            agents: [],
-            skills: [{ name: "deploy", description: "Deploys safely" }],
-            commands: [],
-            instructions: [],
-            hooks: [],
-            mcpServers: [],
-            automations: [],
-          };
+        override resolvePluginContents(marketplaceId: string, plugin: string) {
+          return asPromise(() => {
+            calls.push(`resolvePluginContents ${marketplaceId} ${plugin}`);
+            return {
+              agents: [],
+              skills: [{ name: "deploy", description: "Deploys safely" }],
+              commands: [],
+              instructions: [],
+              hooks: [],
+              mcpServers: [],
+              automations: [],
+            };
+          });
         }
       })();
     const harnessOperations = toHarnessOperations({
@@ -497,9 +505,11 @@ suite("embeddedAgentPluginDetail", () => {
           resolved: true,
           items: [],
         });
-        override async install() {
-          calls.push("install");
-          return undefined;
+        override install() {
+          return asPromise(() => {
+            calls.push("install");
+            return undefined;
+          });
         }
       })();
     const harnessOperations = toHarnessOperations({
@@ -582,12 +592,14 @@ suite("embeddedAgentPluginDetail", () => {
     const marketplaceOperations =
       new (class extends mock<ICustomizationMarketplaceOperations>() {
         override readonly marketplaces = marketplaces;
-        override async query(
+        override query(
           marketplaceId: string,
           query: ICustomizationMarketplaceSourceQuery,
         ) {
-          queries.push(`${marketplaceId} ${query.query}`);
-          return { items: listed ? [listed] : [] };
+          return asPromise(() => {
+            queries.push(`${marketplaceId} ${query.query}`);
+            return { items: listed ? [listed] : [] };
+          });
         }
       })();
     const harnessOperations = toHarnessOperations({
@@ -739,26 +751,33 @@ suite("embeddedAgentPluginDetail", () => {
           calls.push(`resolveContentDetails ${pluginId}`);
           return contentDetails.p;
         }
-        override async setEnabled(
+        override setEnabled(
           pluginId: string,
           scope: string,
           enabled: boolean | null,
         ) {
-          calls.push(`setEnabled ${pluginId} ${scope} ${enabled}`);
-          inventory.set(
-            {
-              resolved: true,
-              items: [
-                { ...plugin, enablement: { effective: false, global: false } },
-              ],
-            },
-            undefined,
-          );
+          return asPromise(() => {
+            calls.push(`setEnabled ${pluginId} ${scope} ${enabled}`);
+            inventory.set(
+              {
+                resolved: true,
+                items: [
+                  {
+                    ...plugin,
+                    enablement: { effective: false, global: false },
+                  },
+                ],
+              },
+              undefined,
+            );
+          });
         }
-        override async uninstall(pluginId: string) {
-          calls.push(`uninstall ${pluginId}`);
-          // The harness stops listing the plugin before the uninstall completes.
-          inventory.set({ resolved: true, items: [] }, undefined);
+        override uninstall(pluginId: string) {
+          return asPromise(() => {
+            calls.push(`uninstall ${pluginId}`);
+            // The harness stops listing the plugin before the uninstall completes.
+            inventory.set({ resolved: true, items: [] }, undefined);
+          });
         }
       })();
     const readmeReads: string[] = [];
@@ -768,14 +787,13 @@ suite("embeddedAgentPluginDetail", () => {
       "activeOperations",
       toHarnessOperations({ plugins: constObservable(operations) }),
     );
-    const { detail, snapshot, button } = createDetail(
-      activeOperations,
-      async (uri) => {
+    const { detail, snapshot, button } = createDetail(activeOperations, (uri) =>
+      asPromise(() => {
         readmeReads.push(uri.toString());
         return new (class extends mock<IFileContent>() {
           override readonly value = VSBuffer.fromString("# Docs");
         })();
-      },
+      }),
     );
     let uninstalled = 0;
     disposables.add(detail.onDidUninstall(() => uninstalled++));
@@ -895,13 +913,15 @@ suite("embeddedAgentPluginDetail", () => {
       new (class extends mock<ICustomizationPluginOperations>() {
         override readonly plugins = inventory;
         override readonly enablementScopes = ["global"] as const;
-        override async resolveContentDetails() {
-          const version = inventory.get().items[0].version;
-          reads.push(version);
-          return {
-            hooks: [{ name: `sessionStart ${version}`, commandCount: 1 }],
-            automations: [],
-          };
+        override resolveContentDetails() {
+          return asPromise(() => {
+            const version = inventory.get().items[0].version;
+            reads.push(version);
+            return {
+              hooks: [{ name: `sessionStart ${version}`, commandCount: 1 }],
+              automations: [],
+            };
+          });
         }
       })();
     const { container, detail } = createDetail(
@@ -1102,12 +1122,13 @@ suite("embeddedAgentPluginDetail", () => {
         ),
       },
       {
-        readFile: async () => {
-          throw new FileOperationError(
-            "Not found",
-            FileOperationResult.FILE_NOT_FOUND,
-          );
-        },
+        readFile: () =>
+          asPromise(() => {
+            throw new FileOperationError(
+              "Not found",
+              FileOperationResult.FILE_NOT_FOUND,
+            );
+          }),
       },
       new StatusRequestService(200, ""),
     );

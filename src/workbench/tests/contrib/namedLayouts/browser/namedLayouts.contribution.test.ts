@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Menu, unthemedMenuStyles } from "@vswork/core/browser/ui/menu/menu.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -89,11 +90,12 @@ suite("NamedLayoutsContribution", () => {
       },
       onDidChangeLayouts: onDidChangeLayouts.event,
       onDidChangeActiveLayout: onDidChangeActiveLayout.event,
-      switchLayout: async (layout: INamedLayout) => {
-        state.activeLayout = layout;
-        onDidChangeActiveLayout.fire(layout);
-        return true;
-      },
+      switchLayout: (layout: INamedLayout) =>
+        asPromise(() => {
+          state.activeLayout = layout;
+          onDidChangeActiveLayout.fire(layout);
+          return true;
+        }),
     });
     /** Changes the layouts as another window does, keeping the active layout unless it is gone. */
     const changeLayouts = (layouts: INamedLayout[]) => {

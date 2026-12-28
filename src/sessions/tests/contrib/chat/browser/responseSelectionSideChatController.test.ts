@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { spy, stub } from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -491,17 +492,19 @@ suite("ResponseSelectionSideChatController", () => {
             : undefined,
         createSideChatInSession:
           options?.createSideChatInSession ??
-          (async (_session, _sourceChat, turnId, selection) => {
-            callOrder.push(`create:${turnId}:${selection?.text}`);
-            return sideChat;
-          }),
+          ((_session, _sourceChat, turnId, selection) =>
+            asPromise(() => {
+              callOrder.push(`create:${turnId}:${selection?.text}`);
+              return sideChat;
+            })),
         sendRequest:
           options?.sendRequest ??
-          (async (_session, sentChat, sendOptions) => {
-            callOrder.push(
-              `send:${sentChat.resource.toString()}:${sendOptions.query}`,
-            );
-          }),
+          ((_session, sentChat, sendOptions) =>
+            asPromise(() => {
+              callOrder.push(
+                `send:${sentChat.resource.toString()}:${sendOptions.query}`,
+              );
+            })),
       }),
     );
     instantiationService.stub(
@@ -510,9 +513,10 @@ suite("ResponseSelectionSideChatController", () => {
         gridShown: constObservable([session]),
         activeSession: constObservable(session),
         navigationRequest: constObservable(undefined),
-        openChat: async (_session, chatUri) => {
-          callOrder.push(`open:${chatUri.toString()}`);
-        },
+        openChat: (_session, chatUri) =>
+          asPromise(() => {
+            callOrder.push(`open:${chatUri.toString()}`);
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -527,9 +531,10 @@ suite("ResponseSelectionSideChatController", () => {
     instantiationService.stub(
       IClipboardService,
       upcastPartial<IClipboardService>({
-        writeText: async (text) => {
-          clipboardWrites.push(text);
-        },
+        writeText: (text) =>
+          asPromise(() => {
+            clipboardWrites.push(text);
+          }),
       }),
     );
     instantiationService.stub(IConfigurationService, configurationService);
@@ -839,12 +844,13 @@ suite("ResponseSelectionSideChatController", () => {
         notificationService,
         openFromContextMenu,
       } = setupEditor({
-        createSideChatInSession: async () => {
-          if (++attempts === 1) {
-            throw new Error("Create failed");
-          }
-          return sideChat;
-        },
+        createSideChatInSession: () =>
+          asPromise(() => {
+            if (++attempts === 1) {
+              throw new Error("Create failed");
+            }
+            return sideChat;
+          }),
       });
       setSelection("hello world");
       openFromContextMenu();

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -188,16 +192,17 @@ suite("LocalApiRequestProvider", () => {
     test(`noCache bypasses stored responses without retaining or replacing them (authenticated=${authenticatedRequest})`, async () => {
       const validators: (string | null)[] = [];
       let version = 0;
-      const fetch: RequestFetch = async (_input, init) => {
-        const etag = new Headers(init?.headers).get("If-None-Match");
-        validators.push(etag);
-        return etag
-          ? new Response(null, { status: 304 })
-          : Response.json(
-              { value: ++version },
-              { headers: { etag: `"${version}"` } },
-            );
-      };
+      const fetch: RequestFetch = (_input, init) =>
+        asPromise(() => {
+          const etag = new Headers(init?.headers).get("If-None-Match");
+          validators.push(etag);
+          return etag
+            ? new Response(null, { status: 304 })
+            : Response.json(
+                { value: ++version },
+                { headers: { etag: `"${version}"` } },
+              );
+        });
       const provider = authenticatedRequest
         ? authenticated(fetch)
         : anonymous(fetch);
@@ -348,13 +353,15 @@ suite("LocalApiRequestProvider", () => {
   ]) {
     test(`listForCommit classifies ${scenario.name} without retrying`, async () => {
       let calls = 0;
-      const provider = authenticated(async () => {
-        calls++;
-        return new Response(scenario.body, {
-          status: scenario.status,
-          headers: { "X-GitHub-Request-Id": "commit-lookup" },
-        });
-      });
+      const provider = authenticated(() =>
+        asPromise(() => {
+          calls++;
+          return new Response(scenario.body, {
+            status: scenario.status,
+            headers: { "X-GitHub-Request-Id": "commit-lookup" },
+          });
+        }),
+      );
       const client = new PullRequestsClient(new CoreClient(provider, provider));
       await assert.rejects(
         client.listForCommit(
@@ -392,17 +399,19 @@ suite("LocalApiRequestProvider", () => {
 
   test("listForCommit reports a missing commit on a later page without returning partial results", async () => {
     let calls = 0;
-    const provider = authenticated(async () =>
-      ++calls === 1
-        ? Response.json([], {
-            headers: {
-              Link: '<https://api.github.com/repos/o/r/commits/head/pulls?page=2>; rel="next"',
-            },
-          })
-        : Response.json(
-            { message: "No commit found for SHA: head" },
-            { status: 422 },
-          ),
+    const provider = authenticated(() =>
+      asPromise(() =>
+        ++calls === 1
+          ? Response.json([], {
+              headers: {
+                Link: '<https://api.github.com/repos/o/r/commits/head/pulls?page=2>; rel="next"',
+              },
+            })
+          : Response.json(
+              { message: "No commit found for SHA: head" },
+              { status: 422 },
+            ),
+      ),
     );
     const client = new PullRequestsClient(new CoreClient(provider, provider));
     await assert.rejects(
@@ -423,13 +432,14 @@ suite("LocalApiRequestProvider", () => {
   for (const authenticatedRequest of [false, true]) {
     test(`classifies missing commits across typed domains (authenticated=${authenticatedRequest})`, async () => {
       const requests: string[] = [];
-      const fetch: RequestFetch = async (input) => {
-        requests.push(new URL(String(input)).pathname);
-        return Response.json(
-          { message: "No commit found for SHA: head" },
-          { status: 422 },
-        );
-      };
+      const fetch: RequestFetch = (input) =>
+        asPromise(() => {
+          requests.push(new URL(String(input)).pathname);
+          return Response.json(
+            { message: "No commit found for SHA: head" },
+            { status: 422 },
+          );
+        });
       const provider = authenticatedRequest
         ? authenticated(fetch)
         : anonymous(fetch);
@@ -487,13 +497,15 @@ suite("LocalApiRequestProvider", () => {
 
   test("classifies the shared missing-commit response for writes and gist revisions", async () => {
     const requests: string[] = [];
-    const provider = authenticated(async (input, init) => {
-      requests.push(`${init?.method} ${new URL(String(input)).pathname}`);
-      return Response.json(
-        { message: "No commit found for SHA: head" },
-        { status: 422 },
-      );
-    });
+    const provider = authenticated((input, init) =>
+      asPromise(() => {
+        requests.push(`${init?.method} ${new URL(String(input)).pathname}`);
+        return Response.json(
+          { message: "No commit found for SHA: head" },
+          { status: 422 },
+        );
+      }),
+    );
     await assert.rejects(
       provider.request(
         {
@@ -540,8 +552,10 @@ suite("LocalApiRequestProvider", () => {
       },
     );
     const provider = new (class extends BufferedApiRequestProvider {
-      protected override async execute(): Promise<never> {
-        throw original;
+      protected override execute(): Promise<never> {
+        return asPromise(() => {
+          throw original;
+        });
       }
     })();
     const client = new PullRequestsClient(new CoreClient(provider, provider));
@@ -604,8 +618,10 @@ suite("LocalApiRequestProvider", () => {
       ),
     ]) {
       const provider = new (class extends BufferedApiRequestProvider {
-        protected override async execute(): Promise<never> {
-          throw failure;
+        protected override execute(): Promise<never> {
+          return asPromise(() => {
+            throw failure;
+          });
         }
       })();
       const client = new PullRequestsClient(new CoreClient(provider, provider));
@@ -628,21 +644,23 @@ suite("LocalApiRequestProvider", () => {
       referrerPolicy?: ReferrerPolicy;
     }[] = [];
     const commitSha = "a".repeat(40);
-    const provider = anonymous(async (input, init) => {
-      requests.push({
-        url: String(input),
-        authorization: new Headers(init?.headers).get("Authorization"),
-        credentials: init?.credentials,
-        referrerPolicy: init?.referrerPolicy,
-      });
-      return String(input).includes("/commits/")
-        ? new Response(commitSha)
-        : Response.json({
-            total_count: 0,
-            incomplete_results: false,
-            items: [],
-          });
-    });
+    const provider = anonymous((input, init) =>
+      asPromise(() => {
+        requests.push({
+          url: String(input),
+          authorization: new Headers(init?.headers).get("Authorization"),
+          credentials: init?.credentials,
+          referrerPolicy: init?.referrerPolicy,
+        });
+        return String(input).includes("/commits/")
+          ? new Response(commitSha)
+          : Response.json({
+              total_count: 0,
+              incomplete_results: false,
+              items: [],
+            });
+      }),
+    );
     const content = await new ContentClient(provider).resolveRef(
       { owner: "o", repo: "r" },
       "main",
@@ -679,14 +697,16 @@ suite("LocalApiRequestProvider", () => {
     let serializations = 0;
     let body: RequestInit["body"];
     let authenticatedRequest = false;
-    const provider = authenticated(async (_input, init) => {
-      body = init?.body;
-      authenticatedRequest = new Headers(init?.headers).has("Authorization");
-      return Response.json(
-        { value: 2 },
-        { status: 201, headers: { etag: '"private"' } },
-      );
-    });
+    const provider = authenticated((_input, init) =>
+      asPromise(() => {
+        body = init?.body;
+        authenticatedRequest = new Headers(init?.headers).has("Authorization");
+        return Response.json(
+          { value: 2 },
+          { status: 201, headers: { etag: '"private"' } },
+        );
+      }),
+    );
     const response = await provider.request(
       {
         method: "POST",
@@ -718,10 +738,12 @@ suite("LocalApiRequestProvider", () => {
     const bodyText = ' {\n "description" : "value" \n} ';
     const responseText = " not JSON \r\n";
     let body: RequestInit["body"];
-    const provider = authenticated(async (_input, init) => {
-      body = init?.body;
-      return new Response(responseText, { status: 201 });
-    });
+    const provider = authenticated((_input, init) =>
+      asPromise(() => {
+        body = init?.body;
+        return new Response(responseText, { status: 201 });
+      }),
+    );
     const response = await provider.requestText(
       { method: "POST", path: "/gists", expectedStatus: [201] },
       cancellationToken(),
@@ -734,15 +756,17 @@ suite("LocalApiRequestProvider", () => {
   });
 
   test("projects a validated manual redirect without exposing headers", async () => {
-    const provider = authenticated(async (_input, init) => {
-      assert.strictEqual(init?.redirect, "manual");
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: "https://objects.example.test/job.log?signature=opaque",
-        },
-      });
-    });
+    const provider = authenticated((_input, init) =>
+      asPromise(() => {
+        assert.strictEqual(init?.redirect, "manual");
+        return new Response(null, {
+          status: 302,
+          headers: {
+            location: "https://objects.example.test/job.log?signature=opaque",
+          },
+        });
+      }),
+    );
     const client = new ActionsClient(new CoreClient(provider, provider));
     assert.deepStrictEqual(
       [
@@ -771,12 +795,14 @@ suite("LocalApiRequestProvider", () => {
     "https://[invalid",
   ]) {
     test(`rejects an invalid manual redirect target: ${String(location)}`, async () => {
-      const provider = authenticated(
-        async () =>
-          new Response(null, {
-            status: 302,
-            headers: location === undefined ? undefined : { location },
-          }),
+      const provider = authenticated(() =>
+        asPromise(
+          () =>
+            new Response(null, {
+              status: 302,
+              headers: location === undefined ? undefined : { location },
+            }),
+        ),
       );
       const client = new ActionsClient(new CoreClient(provider, provider));
       for (const method of [
@@ -799,16 +825,18 @@ suite("LocalApiRequestProvider", () => {
 
   test("returns the original success status after conditional revalidation", async () => {
     const validators: (string | null)[] = [];
-    const provider = anonymous(async (_input, init) => {
-      const etag = new Headers(init?.headers).get("If-None-Match");
-      validators.push(etag);
-      return etag
-        ? new Response(null, { status: 304 })
-        : Response.json(
-            { value: 1 },
-            { status: 202, headers: { etag: '"first"' } },
-          );
-    });
+    const provider = anonymous((_input, init) =>
+      asPromise(() => {
+        const etag = new Headers(init?.headers).get("If-None-Match");
+        validators.push(etag);
+        return etag
+          ? new Response(null, { status: 304 })
+          : Response.json(
+              { value: 1 },
+              { status: 202, headers: { etag: '"first"' } },
+            );
+      }),
+    );
     const request = { ...read, expectedStatus: [200, 202] };
     const first = await provider.request(
       request,
@@ -831,7 +859,7 @@ suite("LocalApiRequestProvider", () => {
   });
 
   test("preserves empty text instead of treating it as an absent JSON body", async () => {
-    const provider = anonymous(async () => new Response(""));
+    const provider = anonymous(() => asPromise(() => new Response("")));
     assert.deepStrictEqual(
       await provider.request(
         { ...read, responseBody: "text" },
@@ -851,7 +879,9 @@ suite("LocalApiRequestProvider", () => {
     ["GET", 205],
   ] as const) {
     test(`supports bodyless ${method} responses with status ${status}`, async () => {
-      const provider = anonymous(async () => new Response(null, { status }));
+      const provider = anonymous(() =>
+        asPromise(() => new Response(null, { status })),
+      );
       assert.deepStrictEqual(
         await provider.request(
           {
@@ -877,8 +907,8 @@ suite("LocalApiRequestProvider", () => {
       },
       { highWaterMark: 0 },
     );
-    const provider = authenticated(
-      async () => new Response(stream, { status: 202 }),
+    const provider = authenticated(() =>
+      asPromise(() => new Response(stream, { status: 202 })),
     );
     const response = await provider.request(
       {
@@ -900,7 +930,9 @@ suite("LocalApiRequestProvider", () => {
   });
 
   test("rejects authenticated operations and mutations on an anonymous provider", async () => {
-    const provider = anonymous(async () => assert.fail("No fetch expected"));
+    const provider = anonymous(() =>
+      asPromise(() => assert.fail("No fetch expected")),
+    );
     await assert.rejects(
       provider.request(
         { ...read, authentication: "required" },
@@ -921,7 +953,9 @@ suite("LocalApiRequestProvider", () => {
 
   test("rejects invalid API and raw-content endpoints before dispatch", () => {
     const transport = store.add(
-      new GitHubTransport(async () => assert.fail("No fetch expected")),
+      new GitHubTransport(() =>
+        asPromise(() => assert.fail("No fetch expected")),
+      ),
     );
     for (const endpoint of [
       "",
@@ -948,10 +982,12 @@ suite("LocalApiRequestProvider", () => {
   test("confines requests to the configured Enterprise API base", async () => {
     const requests: string[] = [];
     const transport = store.add(
-      new GitHubTransport(async (input) => {
-        requests.push(String(input));
-        return Response.json({ value: 1 });
-      }),
+      new GitHubTransport((input) =>
+        asPromise(() => {
+          requests.push(String(input));
+          return Response.json({ value: 1 });
+        }),
+      ),
     );
     const provider = new LocalApiRequestProvider(
       "https://enterprise.example.test/api/v3/",
@@ -990,10 +1026,12 @@ suite("LocalApiRequestProvider", () => {
       const baseUri = "https://enterprise.example.test/api/v3";
       const requests: string[] = [];
       const transport = store.add(
-        new GitHubTransport(async (input) => {
-          requests.push(String(input));
-          return new Response(null, { status: 302, headers: { location } });
-        }),
+        new GitHubTransport((input) =>
+          asPromise(() => {
+            requests.push(String(input));
+            return new Response(null, { status: 302, headers: { location } });
+          }),
+        ),
       );
       const provider = new LocalApiRequestProvider(`${baseUri}///`, transport);
       await assert.rejects(
@@ -1024,24 +1062,26 @@ suite("LocalApiRequestProvider", () => {
       credentialless: boolean;
     }[] = [];
     const transport = store.add(
-      new GitHubTransport(async (input, init) => {
-        const headers = new Headers(init?.headers);
-        const etag = headers.get("If-None-Match");
-        requests.push({
-          url: String(input),
-          etag,
-          credentialless:
-            init?.credentials === "omit" && !headers.has("Authorization"),
-        });
-        return String(input) === `${baseUri}/old`
-          ? new Response(null, {
-              status: 301,
-              headers: { location: "renamed" },
-            })
-          : etag
-            ? new Response(null, { status: 304 })
-            : Response.json({ value: 1 }, { headers: { etag: '"public"' } });
-      }),
+      new GitHubTransport((input, init) =>
+        asPromise(() => {
+          const headers = new Headers(init?.headers);
+          const etag = headers.get("If-None-Match");
+          requests.push({
+            url: String(input),
+            etag,
+            credentialless:
+              init?.credentials === "omit" && !headers.has("Authorization"),
+          });
+          return String(input) === `${baseUri}/old`
+            ? new Response(null, {
+                status: 301,
+                headers: { location: "renamed" },
+              })
+            : etag
+              ? new Response(null, { status: 304 })
+              : Response.json({ value: 1 }, { headers: { etag: '"public"' } });
+        }),
+      ),
     );
     const provider = new LocalApiRequestProvider(
       "https://enterprise.example.test/ignored/../api/v3///",
@@ -1074,20 +1114,22 @@ suite("LocalApiRequestProvider", () => {
     const baseUri = "https://enterprise.example.test/api/v3";
     const requests: string[] = [];
     const transport = store.add(
-      new GitHubTransport(async (input) => {
-        requests.push(String(input));
-        return requests.length === 1
-          ? new Response(null, {
-              status: 302,
-              headers: { location: "/api/v3/renamed" },
-            })
-          : requests.length === 2
-            ? Response.json({ value: 1 }, { headers: { etag: '"one"' } })
-            : new Response(null, {
-                status: 307,
-                headers: { location: "/outside" },
-              });
-      }),
+      new GitHubTransport((input) =>
+        asPromise(() => {
+          requests.push(String(input));
+          return requests.length === 1
+            ? new Response(null, {
+                status: 302,
+                headers: { location: "/api/v3/renamed" },
+              })
+            : requests.length === 2
+              ? Response.json({ value: 1 }, { headers: { etag: '"one"' } })
+              : new Response(null, {
+                  status: 307,
+                  headers: { location: "/outside" },
+                });
+        }),
+      ),
     );
     const provider = new LocalApiRequestProvider(baseUri, transport);
     await provider.request(
@@ -1113,10 +1155,12 @@ suite("LocalApiRequestProvider", () => {
   test("normalizes raw-content endpoints while retaining their base paths", async () => {
     const requests: string[] = [];
     const transport = store.add(
-      new GitHubTransport(async (input) => {
-        requests.push(String(input));
-        return new Response("contents");
-      }),
+      new GitHubTransport((input) =>
+        asPromise(() => {
+          requests.push(String(input));
+          return new Response("contents");
+        }),
+      ),
     );
     const path = `/o/r/${"a".repeat(40)}/file.txt`;
     const results: string[] = [];
@@ -1154,7 +1198,7 @@ suite("LocalApiRequestProvider", () => {
 
   test("raw file reads require a raw-content provider", async () => {
     const content = new ContentClient(
-      anonymous(async () => assert.fail("No fetch expected")),
+      anonymous(() => asPromise(() => assert.fail("No fetch expected"))),
     );
     await assert.rejects(
       content.getRawFile(
@@ -1171,12 +1215,14 @@ suite("LocalApiRequestProvider", () => {
     const requests: string[] = [];
     let oversized = false;
     const transport = store.add(
-      new GitHubTransport(async (input) => {
-        requests.push(String(input));
-        return new Response(
-          oversized ? "x".repeat(1024 * 1024 + 1) : "contents",
-        );
-      }),
+      new GitHubTransport((input) =>
+        asPromise(() => {
+          requests.push(String(input));
+          return new Response(
+            oversized ? "x".repeat(1024 * 1024 + 1) : "contents",
+          );
+        }),
+      ),
     );
     const baseUri = "https://raw.githubusercontent.com";
     const path = `/o/r/${"a".repeat(40)}/file.txt`;
@@ -1219,7 +1265,9 @@ suite("LocalApiRequestProvider", () => {
   });
 
   test("rejects GET bodies before fetching", async () => {
-    const provider = anonymous(async () => assert.fail("No fetch expected"));
+    const provider = anonymous(() =>
+      asPromise(() => assert.fail("No fetch expected")),
+    );
     await assert.rejects(
       provider.request({ ...read, body: {} }, cancellationToken(), parseValue),
       { kind: "validation" },
@@ -1232,10 +1280,12 @@ suite("LocalApiRequestProvider", () => {
       () => new Response("{"),
     ]) {
       let attempts = 0;
-      const provider = anonymous(async () => {
-        attempts++;
-        return response();
-      });
+      const provider = anonymous(() =>
+        asPromise(() => {
+          attempts++;
+          return response();
+        }),
+      );
       await assert.rejects(
         provider.request(read, cancellationToken(), parseValue),
         { kind: "malformedResponse" },
@@ -1245,10 +1295,10 @@ suite("LocalApiRequestProvider", () => {
   });
 
   test("surfaces schema failures and enforces bounded text responses", async () => {
-    const invalid = anonymous(async () =>
-      Response.json({ value: "not a number" }),
+    const invalid = anonymous(() =>
+      asPromise(() => Response.json({ value: "not a number" })),
     );
-    const oversized = anonymous(async () => new Response("12345"), {
+    const oversized = anonymous(() => asPromise(() => new Response("12345")), {
       maximumResponseBytes: 4,
     });
     await assert.rejects(
@@ -1271,14 +1321,16 @@ suite("LocalApiRequestProvider", () => {
 
   test("does not replay an authenticated mutation after a body failure", async () => {
     let attempts = 0;
-    const provider = authenticated(async () => {
-      attempts++;
-      return new Response(
-        new ReadableStream<Uint8Array>({
-          start: (controller) => controller.error(new Error("body failed")),
-        }),
-      );
-    });
+    const provider = authenticated(() =>
+      asPromise(() => {
+        attempts++;
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            start: (controller) => controller.error(new Error("body failed")),
+          }),
+        );
+      }),
+    );
     await assert.rejects(
       provider.request(
         { ...read, method: "POST", body: {} },
@@ -1325,7 +1377,7 @@ suite("LocalApiRequestProvider", () => {
   test("honors cancellation and expired deadlines before credential resolution", async () => {
     let credentials = 0;
     const provider = authenticated(
-      async () => assert.fail("No fetch expected"),
+      () => asPromise(() => assert.fail("No fetch expected")),
       () => {
         credentials++;
         return "test-token";
@@ -1356,7 +1408,7 @@ suite("LocalApiRequestProvider", () => {
       const token = new DeferredPromise<string>();
       let credentialSignal: CancellationToken | undefined;
       const provider = authenticated(
-        async () => assert.fail("No fetch expected"),
+        () => asPromise(() => assert.fail("No fetch expected")),
         (_context, cancellationToken) => {
           credentialSignal = cancellationToken;
           return token.p;
@@ -1407,13 +1459,14 @@ suite("LocalApiRequestProvider", () => {
     let token = "first-token";
     const validators: (string | null)[] = [];
     const provider = authenticated(
-      async (_input, init) => {
-        validators.push(new Headers(init?.headers).get("If-None-Match"));
-        return Response.json(
-          { value: validators.length },
-          { headers: { etag: `"${validators.length}"` } },
-        );
-      },
+      (_input, init) =>
+        asPromise(() => {
+          validators.push(new Headers(init?.headers).get("If-None-Match"));
+          return Response.json(
+            { value: validators.length },
+            { headers: { etag: `"${validators.length}"` } },
+          );
+        }),
       () => token,
     );
     const first = await provider.request(read, cancellationToken(), parseValue);
@@ -1437,10 +1490,11 @@ suite("LocalApiRequestProvider", () => {
     let attempts = 0;
     let invalidations = 0;
     const provider = authenticated(
-      async () => {
-        attempts++;
-        return Response.json({ message: "Bad credentials" }, { status: 401 });
-      },
+      () =>
+        asPromise(() => {
+          attempts++;
+          return Response.json({ message: "Bad credentials" }, { status: 401 });
+        }),
       undefined,
       () => {
         invalidations++;
@@ -1462,16 +1516,20 @@ suite("LocalApiRequestProvider", () => {
 
   test("does not send a credential to a different API host", async () => {
     const transport = store.add(
-      new GitHubTransport(async () => assert.fail("No fetch expected")),
+      new GitHubTransport(() =>
+        asPromise(() => assert.fail("No fetch expected")),
+      ),
     );
     const credentials = new (class extends mock<IGitHubCredentials>() {
-      override async getCredential() {
-        return {
-          token: "test-token",
-          account: { host: "other.example.test", accountId: "101" },
-          generation: 1,
-          cancellationToken: cancellationToken(),
-        };
+      override getCredential() {
+        return asPromise(() => {
+          return {
+            token: "test-token",
+            account: { host: "other.example.test", accountId: "101" },
+            generation: 1,
+            cancellationToken: cancellationToken(),
+          };
+        });
       }
     })();
     const provider = new LocalApiRequestProvider(
@@ -1528,15 +1586,22 @@ suite("LocalApiRequestProvider", () => {
         { maxPages: 1, pageLimitBehavior: "returnPartial" },
       ] satisfies PaginationOptions[]) {
         const urls: string[] = [];
-        const provider = authenticated(async (input) => {
-          const url = String(input);
-          urls.push(url);
-          const page = new URL(url).searchParams.get("page");
-          return Response.json([{ ...email, email: `${page}@example.test` }], {
-            headers:
-              page === "3" ? { link: `<?page=4&per_page=1>; rel="next"` } : {},
-          });
-        });
+        const provider = authenticated((input) =>
+          asPromise(() => {
+            const url = String(input);
+            urls.push(url);
+            const page = new URL(url).searchParams.get("page");
+            return Response.json(
+              [{ ...email, email: `${page}@example.test` }],
+              {
+                headers:
+                  page === "3"
+                    ? { link: `<?page=4&per_page=1>; rel="next"` }
+                    : {},
+              },
+            );
+          }),
+        );
         const client = new UsersClient(new CoreClient(provider, provider));
         const request = client.listEmails(cancellationToken(), {
           ...options,
@@ -1578,17 +1643,19 @@ suite("LocalApiRequestProvider", () => {
       };
       const urls: string[] = [];
       const transport = store.add(
-        new GitHubTransport(async (input) => {
-          urls.push(String(input));
-          return Response.json([branch], {
-            headers:
-              urls.length === 1
-                ? {
-                    link: `<${apiBase}/repositories/1/branches?page=2>; rel="next"`,
-                  }
-                : {},
-          });
-        }),
+        new GitHubTransport((input) =>
+          asPromise(() => {
+            urls.push(String(input));
+            return Response.json([branch], {
+              headers:
+                urls.length === 1
+                  ? {
+                      link: `<${apiBase}/repositories/1/branches?page=2>; rel="next"`,
+                    }
+                  : {},
+            });
+          }),
+        ),
       );
       const provider = new LocalApiRequestProvider(apiBase, transport);
       const client = new RepositoriesClient(new CoreClient(provider, provider));
@@ -1623,10 +1690,12 @@ suite("LocalApiRequestProvider", () => {
       ]) {
         let calls = 0;
         const transport = store.add(
-          new GitHubTransport(async () => {
-            calls++;
-            return Response.json([], { headers: { link } });
-          }),
+          new GitHubTransport(() =>
+            asPromise(() => {
+              calls++;
+              return Response.json([], { headers: { link } });
+            }),
+          ),
         );
         const provider = new LocalApiRequestProvider(base, transport);
         const client = new RepositoriesClient(
@@ -1646,8 +1715,8 @@ suite("LocalApiRequestProvider", () => {
     });
 
     test("rejects invalid pagination limits before making requests", async () => {
-      const provider = authenticated(async () =>
-        assert.fail("No request expected"),
+      const provider = authenticated(() =>
+        asPromise(() => assert.fail("No request expected")),
       );
       const client = new UsersClient(new CoreClient(provider, provider));
       for (const maxPages of [
@@ -1671,10 +1740,12 @@ suite("LocalApiRequestProvider", () => {
         `<${apiBaseUri}/user/emails>; rel="next"`,
       ]) {
         let calls = 0;
-        const provider = authenticated(async () => {
-          calls++;
-          return Response.json([], { headers: { link } });
-        });
+        const provider = authenticated(() =>
+          asPromise(() => {
+            calls++;
+            return Response.json([], { headers: { link } });
+          }),
+        );
         const client = new UsersClient(new CoreClient(provider, provider));
         await assert.rejects(
           client.listEmails(cancellationToken(), {
@@ -1692,16 +1763,18 @@ suite("LocalApiRequestProvider", () => {
     test("later-page HTTP and schema failures do not become partial successful results", async () => {
       for (const failure of ["http", "schema"] as const) {
         let calls = 0;
-        const provider = authenticated(async () => {
-          if (++calls === 1) {
-            return Response.json([], {
-              headers: { link: '<?page=2>; rel="next"' },
-            });
-          }
-          return failure === "http"
-            ? Response.json({ message: "Denied" }, { status: 403 })
-            : Response.json([{}]);
-        });
+        const provider = authenticated(() =>
+          asPromise(() => {
+            if (++calls === 1) {
+              return Response.json([], {
+                headers: { link: '<?page=2>; rel="next"' },
+              });
+            }
+            return failure === "http"
+              ? Response.json({ message: "Denied" }, { status: 403 })
+              : Response.json([{}]);
+          }),
+        );
         const client = new UsersClient(new CoreClient(provider, provider));
         await assert.rejects(
           client.listEmails(cancellationToken(), {
@@ -1739,14 +1812,16 @@ suite("LocalApiRequestProvider", () => {
     test("cancellation during collection rejects rather than returning earlier pages", async () => {
       const controller = store.add(new CancellationTokenSource());
       let calls = 0;
-      const provider = authenticated(async () => {
-        if (++calls === 2) {
-          controller.cancel();
-        }
-        return Response.json([], {
-          headers: { link: '<?page=2>; rel="next"' },
-        });
-      });
+      const provider = authenticated(() =>
+        asPromise(() => {
+          if (++calls === 2) {
+            controller.cancel();
+          }
+          return Response.json([], {
+            headers: { link: '<?page=2>; rel="next"' },
+          });
+        }),
+      );
       const client = new UsersClient(new CoreClient(provider, provider));
       await assert.rejects(
         client.listEmails(controller.token, {
@@ -1761,14 +1836,16 @@ suite("LocalApiRequestProvider", () => {
     test("merges search items without summing totals or losing incomplete-result flags", async () => {
       const item = { ...repository, score: 1 };
       let calls = 0;
-      const provider = anonymous(async () =>
-        Response.json(
-          {
-            items: [{ ...item, id: ++calls }],
-            total_count: calls === 1 ? 2 : 3,
-            incomplete_results: calls === 1,
-          },
-          { headers: calls === 1 ? { link: '<?page=2>; rel="next"' } : {} },
+      const provider = anonymous(() =>
+        asPromise(() =>
+          Response.json(
+            {
+              items: [{ ...item, id: ++calls }],
+              total_count: calls === 1 ? 2 : 3,
+              incomplete_results: calls === 1,
+            },
+            { headers: calls === 1 ? { link: '<?page=2>; rel="next"' } : {} },
+          ),
         ),
       );
       const client = new SearchClient(new CoreClient(provider, provider));
@@ -1820,23 +1897,25 @@ suite("LocalApiRequestProvider", () => {
         base_commit: commit,
         merge_base_commit: commit,
       };
-      const provider = anonymous(async (input) => {
-        const url = new URL(String(input));
-        const second = url.searchParams.get("page") === "2";
-        const data = url.pathname.includes("/compare/")
-          ? {
-              ...comparison,
-              commits: [{ ...commit, sha: second ? "second" : "first" }],
-              ...(second ? {} : { files: [file] }),
-            }
-          : {
-              ...commit,
-              files: [{ ...file, filename: second ? "b.ts" : "a.ts" }],
-            };
-        return Response.json(data, {
-          headers: second ? {} : { link: '<?page=2>; rel="next"' },
-        });
-      });
+      const provider = anonymous((input) =>
+        asPromise(() => {
+          const url = new URL(String(input));
+          const second = url.searchParams.get("page") === "2";
+          const data = url.pathname.includes("/compare/")
+            ? {
+                ...comparison,
+                commits: [{ ...commit, sha: second ? "second" : "first" }],
+                ...(second ? {} : { files: [file] }),
+              }
+            : {
+                ...commit,
+                files: [{ ...file, filename: second ? "b.ts" : "a.ts" }],
+              };
+          return Response.json(data, {
+            headers: second ? {} : { link: '<?page=2>; rel="next"' },
+          });
+        }),
+      );
       const client = new RepositoriesClient(new CoreClient(provider, provider));
       assert.deepStrictEqual(
         {
@@ -1866,15 +1945,17 @@ suite("LocalApiRequestProvider", () => {
     });
 
     test("returns repository objects and arrays directly, including accepted fork creation", async () => {
-      const provider = authenticated(async (input, init) =>
-        Response.json(
-          new URL(String(input)).pathname === "/user/repos"
-            ? [repository]
-            : repository,
-          {
-            status: init?.method === "POST" ? 202 : 200,
-            headers: { etag: '"repository"' },
-          },
+      const provider = authenticated((input, init) =>
+        asPromise(() =>
+          Response.json(
+            new URL(String(input)).pathname === "/user/repos"
+              ? [repository]
+              : repository,
+            {
+              status: init?.method === "POST" ? 202 : 200,
+              headers: { etag: '"repository"' },
+            },
+          ),
         ),
       );
       const client = new RepositoriesClient(new CoreClient(provider, provider));
@@ -1890,8 +1971,8 @@ suite("LocalApiRequestProvider", () => {
     });
 
     test("validates HTTP status before returning a direct domain value", async () => {
-      const provider = authenticated(async () =>
-        Response.json(repository, { status: 201 }),
+      const provider = authenticated(() =>
+        asPromise(() => Response.json(repository, { status: 201 })),
       );
       const client = new RepositoriesClient(new CoreClient(provider, provider));
       await assert.rejects(client.get(ref, cancellationToken()), {
@@ -1915,7 +1996,9 @@ suite("LocalApiRequestProvider", () => {
         html_url: "https://github.com/o/r/pull/1#pullrequestreview-1",
       };
       for (const expected of [review, { ...review, submitted_at: null }]) {
-        const provider = authenticated(async () => Response.json([expected]));
+        const provider = authenticated(() =>
+          asPromise(() => Response.json([expected])),
+        );
         const client = new ReviewsClient(new CoreClient(provider, provider));
         assert.deepStrictEqual(await client.list(ref, 1, cancellationToken()), [
           expected,
@@ -1942,11 +2025,13 @@ suite("LocalApiRequestProvider", () => {
         items: [issue],
       };
       let updatedAt: string | number | null | undefined = issue.updated_at;
-      const provider = anonymous(async () =>
-        Response.json({
-          ...page,
-          items: [{ ...issue, updated_at: updatedAt }],
-        }),
+      const provider = anonymous(() =>
+        asPromise(() =>
+          Response.json({
+            ...page,
+            items: [{ ...issue, updated_at: updatedAt }],
+          }),
+        ),
       );
       const client = new SearchClient(new CoreClient(provider, provider));
       assert.deepStrictEqual(
@@ -1975,7 +2060,7 @@ suite("LocalApiRequestProvider", () => {
 
     test("returns diff text directly without JSON parsing or transport metadata", async () => {
       const diff = "diff --git a/a.txt b/a.txt\n+line\n";
-      const provider = authenticated(async () => new Response(diff));
+      const provider = authenticated(() => asPromise(() => new Response(diff)));
       const client = new PullRequestsClient(new CoreClient(provider, provider));
       assert.strictEqual(
         await client.getDiff(ref, 1, "diff", cancellationToken()),
@@ -1985,8 +2070,10 @@ suite("LocalApiRequestProvider", () => {
 
     test("unwraps JSON, text, and bodyless responses while preserving domain fields", async () => {
       const value = { data: ["payload"], status: "domain-status" };
-      const provider = anonymous(async (_input, init) =>
-        init?.method === "HEAD" ? new Response(null) : Response.json(value),
+      const provider = anonymous((_input, init) =>
+        asPromise(() =>
+          init?.method === "HEAD" ? new Response(null) : Response.json(value),
+        ),
       );
       const client = new CoreClient(provider, provider);
       const parser = parse.object({
@@ -2024,8 +2111,8 @@ suite("LocalApiRequestProvider", () => {
           content: "+1",
           created_at: "2026-01-01T00:00:00Z",
         };
-        const provider = authenticated(async () =>
-          Response.json(reaction, { status }),
+        const provider = authenticated(() =>
+          asPromise(() => Response.json(reaction, { status })),
         );
         const client = new IssuesClient(new CoreClient(provider, provider));
         assert.deepStrictEqual(
@@ -2068,15 +2155,17 @@ suite("LocalApiRequestProvider", () => {
         method: string | undefined;
         authorization: boolean;
       }[] = [];
-      const provider = graphql(async (input, init) => {
-        requests.push({
-          url: String(input),
-          body: init?.body,
-          method: init?.method,
-          authorization: new Headers(init?.headers).has("Authorization"),
-        });
-        return Response.json({ data: { viewer: { login: "viewer" } } });
-      });
+      const provider = graphql((input, init) =>
+        asPromise(() => {
+          requests.push({
+            url: String(input),
+            body: init?.body,
+            method: init?.method,
+            authorization: new Headers(init?.headers).has("Authorization"),
+          });
+          return Response.json({ data: { viewer: { login: "viewer" } } });
+        }),
+      );
       const core = new CoreClient(provider, provider);
       const result = await core.graphql(
         "other",
@@ -2115,10 +2204,12 @@ suite("LocalApiRequestProvider", () => {
       const responseText =
         ' {\n "data" : { "viewer" : { "login" : "viewer" } }, "errors" : [] \n} ';
       const bodies: RequestInit["body"][] = [];
-      const provider = graphql(async (_input, init) => {
-        bodies.push(init?.body);
-        return new Response(responseText);
-      });
+      const provider = graphql((_input, init) =>
+        asPromise(() => {
+          bodies.push(init?.body);
+          return new Response(responseText);
+        }),
+      );
       assert.deepStrictEqual(
         {
           result: await provider.requestText(
@@ -2151,12 +2242,14 @@ suite("LocalApiRequestProvider", () => {
         });
         let parses = 0;
         let calls = 0;
-        const provider = graphql(async () => {
-          calls++;
-          return new Response(responseBody, {
-            headers: { "X-GitHub-Request-Id": "graphql-request" },
-          });
-        });
+        const provider = graphql(() =>
+          asPromise(() => {
+            calls++;
+            return new Response(responseBody, {
+              headers: { "X-GitHub-Request-Id": "graphql-request" },
+            });
+          }),
+        );
         await assert.rejects(
           new CoreClient(provider, provider).graphql(
             "other",
@@ -2200,7 +2293,9 @@ suite("LocalApiRequestProvider", () => {
       const errors = [
         { message: "Unknown field", extensions: { code: "undefinedField" } },
       ];
-      const provider = graphql(async () => Response.json({ errors }));
+      const provider = graphql(() =>
+        asPromise(() => Response.json({ errors })),
+      );
       await assert.rejects(
         new CoreClient(provider, provider).graphql(
           "other",
@@ -2218,7 +2313,9 @@ suite("LocalApiRequestProvider", () => {
     });
 
     test("preserves explicitly null data when the domain parser permits it", async () => {
-      const provider = graphql(async () => Response.json({ data: null }));
+      const provider = graphql(() =>
+        asPromise(() => Response.json({ data: null })),
+      );
       assert.deepStrictEqual(
         await new CoreClient(provider, provider).graphql(
           "other",
@@ -2246,10 +2343,12 @@ suite("LocalApiRequestProvider", () => {
     ]) {
       test(`rejects malformed GraphQL envelopes without retry: ${body}`, async () => {
         let calls = 0;
-        const provider = graphql(async () => {
-          calls++;
-          return new Response(body);
-        });
+        const provider = graphql(() =>
+          asPromise(() => {
+            calls++;
+            return new Response(body);
+          }),
+        );
         await assert.rejects(
           new CoreClient(provider, provider).graphql(
             "other",
@@ -2269,8 +2368,10 @@ suite("LocalApiRequestProvider", () => {
 
     test("preserves domain schema failures and actual unexpected success statuses", async () => {
       let calls = 0;
-      const provider = graphql(async () =>
-        Response.json({ data: {} }, { status: ++calls === 1 ? 200 : 202 }),
+      const provider = graphql(() =>
+        asPromise(() =>
+          Response.json({ data: {} }, { status: ++calls === 1 ? 200 : 202 }),
+        ),
       );
       const core = new CoreClient(provider, provider);
       await assert.rejects(
@@ -2289,20 +2390,22 @@ suite("LocalApiRequestProvider", () => {
         test(`only retries read failures (${failure}: ${operation})`, async () => {
           await runWithFakedTimers({}, async () => {
             let calls = 0;
-            const provider = graphql(async () => {
-              if (++calls === 1) {
-                if (failure === "network") {
-                  throw new TypeError("Network failed");
+            const provider = graphql(() =>
+              asPromise(() => {
+                if (++calls === 1) {
+                  if (failure === "network") {
+                    throw new TypeError("Network failed");
+                  }
+                  return new Response(
+                    new ReadableStream<Uint8Array>({
+                      start: (controller) =>
+                        controller.error(new Error("Body failed")),
+                    }),
+                  );
                 }
-                return new Response(
-                  new ReadableStream<Uint8Array>({
-                    start: (controller) =>
-                      controller.error(new Error("Body failed")),
-                  }),
-                );
-              }
-              return Response.json({ data: { viewer: { login: "viewer" } } });
-            });
+                return Response.json({ data: { viewer: { login: "viewer" } } });
+              }),
+            );
             const result = new CoreClient(provider, provider).graphql(
               "other",
               operation,
@@ -2325,10 +2428,12 @@ suite("LocalApiRequestProvider", () => {
 
     test("does not coalesce mutations", async () => {
       let calls = 0;
-      const provider = graphql(async () => {
-        calls++;
-        return Response.json({ data: {} });
-      });
+      const provider = graphql(() =>
+        asPromise(() => {
+          calls++;
+          return Response.json({ data: {} });
+        }),
+      );
       const core = new CoreClient(provider, provider);
       await Promise.all([
         core.graphql(
@@ -2351,10 +2456,12 @@ suite("LocalApiRequestProvider", () => {
 
     test("enforces the fixed GraphQL endpoint and JSON response mode", async () => {
       let calls = 0;
-      const provider = graphql(async () => {
-        calls++;
-        return Response.json({ data: {} });
-      });
+      const provider = graphql(() =>
+        asPromise(() => {
+          calls++;
+          return Response.json({ data: {} });
+        }),
+      );
       for (const override of [
         { path: "/other" },
         { path: "/?query=x" },
@@ -2382,10 +2489,12 @@ suite("LocalApiRequestProvider", () => {
 
     test("refuses operation selectors and other forged body shapes before GraphQL dispatch", async () => {
       let calls = 0;
-      const provider = graphql(async () => {
-        calls++;
-        return Response.json({ data: {} });
-      });
+      const provider = graphql(() =>
+        asPromise(() => {
+          calls++;
+          return Response.json({ data: {} });
+        }),
+      );
       for (const bodyText of [
         "not JSON",
         "null",
@@ -2413,8 +2522,8 @@ suite("LocalApiRequestProvider", () => {
 
     test("requires credentials even when request metadata says authentication is optional", async () => {
       const transport = store.add(
-        new GitHubTransport(async () =>
-          assert.fail("No anonymous GraphQL dispatch"),
+        new GitHubTransport(() =>
+          asPromise(() => assert.fail("No anonymous GraphQL dispatch")),
         ),
       );
       const provider = new LocalApiRequestProvider(

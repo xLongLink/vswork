@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -93,10 +97,11 @@ suite("Chat new actions", () => {
         assert.ok(id === IChatViewHostService || id === IInstantiationService);
         return {
           replaced: constObservable(true),
-          newChat: async () => {
-            started++;
-            return true;
-          },
+          newChat: () =>
+            asPromise(() => {
+              started++;
+              return true;
+            }),
         } as T;
       }) as ServicesAccessor["get"],
     });
@@ -146,10 +151,11 @@ suite("Chat new actions", () => {
               replaced: constObservable(false),
               newChatsOpenInEditor: constObservable(false),
               chatsOpenElsewhere: constObservable(false),
-              newChat: async () => {
-                steps.push("Chat view host asked");
-                return true;
-              },
+              newChat: () =>
+                asPromise(() => {
+                  steps.push("Chat view host asked");
+                  return true;
+                }),
             }
           : {
               invokeFunction: () => {
@@ -172,15 +178,13 @@ suite("Chat new actions", () => {
               replaced: constObservable(false),
               newChatsOpenInEditor: constObservable(false),
               chatsOpenElsewhere: constObservable(true),
-              newChat: async (
-                _target: unknown,
-                options?: { ownChat?: boolean },
-              ) => {
-                steps.push(
-                  `Chat view host asked for ${options?.ownChat ? "its own" : "a"} new chat`,
-                );
-                return true;
-              },
+              newChat: (_target: unknown, options?: { ownChat?: boolean }) =>
+                asPromise(() => {
+                  steps.push(
+                    `Chat view host asked for ${options?.ownChat ? "its own" : "a"} new chat`,
+                  );
+                  return true;
+                }),
             }
           : {
               invokeFunction: () => {
@@ -202,9 +206,10 @@ suite("Chat new actions", () => {
       get: (<T>(id: unknown) => {
         if (id === ICommandService) {
           return {
-            executeCommand: async (command: string) => {
-              commands.push(command);
-            },
+            executeCommand: (command: string) =>
+              asPromise(() => {
+                commands.push(command);
+              }),
           } as T;
         }
         assert.ok(id === IChatViewHostService || id === IInstantiationService);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { IReader, transaction } from "@vswork/core/common/observable.js";
@@ -312,35 +313,39 @@ class MergeModelInterface extends Disposable {
     );
 
     const diffComputer: IMergeDiffComputer = {
-      async computeDiff(
+      computeDiff(
         textModel1: ITextModel,
         textModel2: ITextModel,
         _reader: IReader,
       ): Promise<IMergeDiffComputerResult> {
-        const result = linesDiffComputers
-          .getLegacy()
-          .computeDiff(
-            textModel1.getLinesContent(),
-            textModel2.getLinesContent(),
-            {
-              ignoreTrimWhitespace: false,
-              maxComputationTimeMs: 10000,
-              computeMoves: false,
-            },
+        return asPromise(() => {
+          const result = linesDiffComputers
+            .getLegacy()
+            .computeDiff(
+              textModel1.getLinesContent(),
+              textModel2.getLinesContent(),
+              {
+                ignoreTrimWhitespace: false,
+                maxComputationTimeMs: 10000,
+                computeMoves: false,
+              },
+            );
+          const changes = result.changes.map(
+            (c) =>
+              new DetailedLineRangeMapping(
+                toLineRange(c.original),
+                textModel1,
+                toLineRange(c.modified),
+                textModel2,
+                c.innerChanges
+                  ?.map((ic) => toRangeMapping(ic))
+                  .filter(isDefined),
+              ),
           );
-        const changes = result.changes.map(
-          (c) =>
-            new DetailedLineRangeMapping(
-              toLineRange(c.original),
-              textModel1,
-              toLineRange(c.modified),
-              textModel2,
-              c.innerChanges?.map((ic) => toRangeMapping(ic)).filter(isDefined),
-            ),
-        );
-        return {
-          diffs: changes,
-        };
+          return {
+            diffs: changes,
+          };
+        });
       },
     };
 

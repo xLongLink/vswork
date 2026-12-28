@@ -7,7 +7,11 @@ import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { toAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
@@ -342,8 +346,10 @@ suite("MobileActionWidgetService", () => {
         {
           onHide: (cancelled) => hidden.push(cancelled),
           onSelect: () => {},
-          onFilter: async (query) =>
-            items.filter((item) => item.label?.includes(query)),
+          onFilter: (query) =>
+            asPromise(() =>
+              items.filter((item) => item.label?.includes(query)),
+            ),
         },
         container,
         undefined,

@@ -6,6 +6,7 @@
 import assert from "assert";
 import sinon from "sinon";
 import {
+  asPromise,
   DeferredPromise,
   ThrottledDelayer,
 } from "@vswork/core/common/async.js";
@@ -265,12 +266,12 @@ suite("InputEditorDecorations", () => {
     const parsedInputChanged = store.add(new Emitter<void>());
     const decorations = new Map<string, IDecorationOptions[]>();
     const openedResources: string[] = [];
-    const openEditor = sinon
-      .stub()
-      .callsFake(async (input: IResourceEditorInput) => {
+    const openEditor = sinon.stub().callsFake((input: IResourceEditorInput) =>
+      asPromise(() => {
         openedResources.push(input.resource.toString());
         return undefined;
-      });
+      }),
+    );
     const resolvePromptSlashCommand = sinon.stub().resolves(prompt);
     let updated = new DeferredPromise<void>();
     type GhostState = NonNullable<

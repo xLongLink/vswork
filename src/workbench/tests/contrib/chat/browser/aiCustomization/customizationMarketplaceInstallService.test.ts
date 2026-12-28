@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -322,8 +326,10 @@ suite("CustomizationMarketplaceInstallService", () => {
         readCount = 0;
         availablePlugins: IMarketplaceInstalledPlugin["plugin"][] = [];
         strictMarketplacePolicy = false;
-        override async fetchMarketplacePlugins() {
-          return this.availablePlugins;
+        override fetchMarketplacePlugins() {
+          return asPromise(() => {
+            return this.availablePlugins;
+          });
         }
         override isStrictMarketplacePolicyActive() {
           return this.strictMarketplacePolicy;
@@ -356,11 +362,13 @@ suite("CustomizationMarketplaceInstallService", () => {
       trustResult = true;
       onDirectInstall:
         ((token: CancellationToken | undefined) => Promise<void>) | undefined;
-      override async ensureMarketplaceTrusted(
+      override ensureMarketplaceTrusted(
         reference: IMarketplaceReference,
       ): Promise<boolean> {
-        this.trustChecks.push(reference);
-        return this.trustResult;
+        return asPromise(() => {
+          this.trustChecks.push(reference);
+          return this.trustResult;
+        });
       }
       override async installPlugin(
         plugin: IMarketplaceInstalledPlugin["plugin"],
@@ -370,21 +378,25 @@ suite("CustomizationMarketplaceInstallService", () => {
         await this.onDirectInstall?.(token);
         await this.createInstalledPluginDirectory(plugin);
       }
-      override async uninstallPlugin(pluginUri: URI): Promise<boolean> {
-        this.uninstalls.push(pluginUri);
-        const current = installedPlugins.get();
-        if (
-          !current.some((candidate) => isEqual(candidate.pluginUri, pluginUri))
-        ) {
-          return false;
-        }
-        installedPlugins.set(
-          current.filter(
-            (candidate) => !isEqual(candidate.pluginUri, pluginUri),
-          ),
-          undefined,
-        );
-        return true;
+      override uninstallPlugin(pluginUri: URI): Promise<boolean> {
+        return asPromise(() => {
+          this.uninstalls.push(pluginUri);
+          const current = installedPlugins.get();
+          if (
+            !current.some((candidate) =>
+              isEqual(candidate.pluginUri, pluginUri),
+            )
+          ) {
+            return false;
+          }
+          installedPlugins.set(
+            current.filter(
+              (candidate) => !isEqual(candidate.pluginUri, pluginUri),
+            ),
+            undefined,
+          );
+          return true;
+        });
       }
       override getPluginInstallUri(plugin: IMarketplacePlugin): URI {
         return (
@@ -431,27 +443,31 @@ suite("CustomizationMarketplaceInstallService", () => {
         this.eligibilityChecks.push(server);
         return this.eligibility;
       }
-      override async install(
+      override install(
         server: IWorkbenchMcpServer,
       ): Promise<IWorkbenchMcpServer> {
-        this.installs.push(server);
-        if (this.installError) {
-          throw this.installError;
-        }
-        const installed = mcpServer(
-          server.name,
-          McpServerInstallState.Installed,
-          server.gallery?.name,
-          server.gallery?.galleryUrl,
-        );
-        this.local = [installed];
-        mcpChanges.fire(installed);
-        return installed;
+        return asPromise(() => {
+          this.installs.push(server);
+          if (this.installError) {
+            throw this.installError;
+          }
+          const installed = mcpServer(
+            server.name,
+            McpServerInstallState.Installed,
+            server.gallery?.name,
+            server.gallery?.galleryUrl,
+          );
+          this.local = [installed];
+          mcpChanges.fire(installed);
+          return installed;
+        });
       }
-      override async uninstall(server: IWorkbenchMcpServer): Promise<void> {
-        this.uninstalls.push(server);
-        this.local = this.local.filter((candidate) => candidate !== server);
-        mcpChanges.fire(undefined);
+      override uninstall(server: IWorkbenchMcpServer): Promise<void> {
+        return asPromise(() => {
+          this.uninstalls.push(server);
+          this.local = this.local.filter((candidate) => candidate !== server);
+          mcpChanges.fire(undefined);
+        });
       }
     })();
     const connectorChanges = store.add(new Emitter<void>());
@@ -612,13 +628,17 @@ suite("CustomizationMarketplaceInstallService", () => {
       new (class extends mock<IMcpGalleryManifestService>() {
         customUrl = "https://configured.registry.test";
         defaultUrl: string | undefined = "https://api.mcp.github.com";
-        override async getMcpGalleryManifest() {
-          return { url: this.customUrl, version: "v0.1", resources: [] };
+        override getMcpGalleryManifest() {
+          return asPromise(() => {
+            return { url: this.customUrl, version: "v0.1", resources: [] };
+          });
         }
-        override async getDefaultMcpGalleryManifest() {
-          return this.defaultUrl
-            ? { url: this.defaultUrl, version: "v0.1", resources: [] }
-            : null;
+        override getDefaultMcpGalleryManifest() {
+          return asPromise(() => {
+            return this.defaultUrl
+              ? { url: this.defaultUrl, version: "v0.1", resources: [] }
+              : null;
+          });
         }
       })();
     instantiationService.stub(
@@ -1173,18 +1193,22 @@ suite("CustomizationMarketplaceInstallService", () => {
               : [],
           );
         }
-        async install(): Promise<void> {
-          installed = true;
+        install(): Promise<void> {
+          return asPromise(() => {
+            installed = true;
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
         }
-        async uninstall(
+        uninstall(
           _session: URI,
           installation: IRecordedCustomizationMarketplaceResource,
         ): Promise<void> {
-          uninstalls.push(installation);
-          installed = false;
+          return asPromise(() => {
+            uninstalls.push(installation);
+            installed = false;
+          });
         }
       })();
     const fixture = await createFixture({
@@ -1295,17 +1319,19 @@ suite("CustomizationMarketplaceInstallService", () => {
     const provider =
       new (class implements ICustomizationMarketplaceInstallProvider {
         readonly onDidChange = changes.event;
-        async getInstallations(): Promise<
+        getInstallations(): Promise<
           readonly IRecordedCustomizationMarketplaceResource[]
         > {
-          return resources.map((resource) => ({
-            resource,
-            installationId: resource.identifier,
-            state: {
-              kind: "installed",
-              target: { kind: "plugin", name: "demo" },
-            },
-          }));
+          return asPromise(() => {
+            return resources.map((resource) => ({
+              resource,
+              installationId: resource.identifier,
+              state: {
+                kind: "installed",
+                target: { kind: "plugin", name: "demo" },
+              },
+            }));
+          });
         }
         install(): Promise<void> {
           throw new Error("Unexpected install");
@@ -1313,14 +1339,16 @@ suite("CustomizationMarketplaceInstallService", () => {
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
         }
-        async uninstall(
+        uninstall(
           _session: URI,
           installation: IRecordedCustomizationMarketplaceResource,
         ): Promise<void> {
-          removed.push(installation.installationId!);
-          resources = resources.filter(
-            (resource) => resource.identifier !== installation.installationId,
-          );
+          return asPromise(() => {
+            removed.push(installation.installationId!);
+            resources = resources.filter(
+              (resource) => resource.identifier !== installation.installationId,
+            );
+          });
         }
       })();
     const fixture = await createFixture({
@@ -1468,17 +1496,19 @@ suite("CustomizationMarketplaceInstallService", () => {
           readonly id = "provider";
           readonly name = "Provider";
           override readonly onDidChange = Event.None;
-          override async getInstallations() {
-            return [
-              {
-                installationId: `installed-${testCase.name}`,
-                resource: installedResource,
-                state: {
-                  kind: "installed" as const,
-                  target: { kind: "plugin" as const, name: "demo" },
+          override getInstallations() {
+            return asPromise(() => {
+              return [
+                {
+                  installationId: `installed-${testCase.name}`,
+                  resource: installedResource,
+                  state: {
+                    kind: "installed" as const,
+                    target: { kind: "plugin" as const, name: "demo" },
+                  },
                 },
-              },
-            ];
+              ];
+            });
           }
         })();
       const fixture = await createFixture({ installProvider });
@@ -1697,18 +1727,24 @@ suite("CustomizationMarketplaceInstallService", () => {
               : [],
           );
         }
-        async install(): Promise<void> {
-          calls.push("install");
-          installed = true;
-          state = "installed";
+        install(): Promise<void> {
+          return asPromise(() => {
+            calls.push("install");
+            installed = true;
+            state = "installed";
+          });
         }
-        async repair(): Promise<void> {
-          calls.push("repair");
-          state = "installed";
+        repair(): Promise<void> {
+          return asPromise(() => {
+            calls.push("repair");
+            state = "installed";
+          });
         }
-        async uninstall(): Promise<void> {
-          calls.push("uninstall");
-          installed = false;
+        uninstall(): Promise<void> {
+          return asPromise(() => {
+            calls.push("uninstall");
+            installed = false;
+          });
         }
       })();
     const fixture = await createFixture({
@@ -1780,11 +1816,13 @@ suite("CustomizationMarketplaceInstallService", () => {
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
         }
-        async uninstall(
+        uninstall(
           _session: URI,
           installation: IRecordedCustomizationMarketplaceResource,
         ) {
-          removed.push(installation);
+          return asPromise(() => {
+            removed.push(installation);
+          });
         }
       })();
     const fixture = await createFixture({
@@ -1933,11 +1971,13 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallations() {
           return Promise.resolve([]);
         }
-        async install(
+        install(
           _session: URI,
           resource: ICustomizationMarketplaceResource,
         ): Promise<void> {
-          installs.push(resource);
+          return asPromise(() => {
+            installs.push(resource);
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -1999,11 +2039,13 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallations() {
           return Promise.resolve([]);
         }
-        async install(
+        install(
           _session: URI,
           resource: ICustomizationMarketplaceResource,
         ): Promise<void> {
-          installs.push(resource);
+          return asPromise(() => {
+            installs.push(resource);
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -2052,8 +2094,10 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallations() {
           return Promise.resolve([]);
         }
-        async install(): Promise<void> {
-          providerInstalls++;
+        install(): Promise<void> {
+          return asPromise(() => {
+            providerInstalls++;
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -2110,11 +2154,13 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallations() {
           return Promise.resolve([]);
         }
-        async install(
+        install(
           _session: URI,
           candidate: ICustomizationMarketplaceResource,
         ): Promise<void> {
-          installs.push(candidate);
+          return asPromise(() => {
+            installs.push(candidate);
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -2264,8 +2310,10 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallations() {
           return Promise.resolve([]);
         }
-        async install(): Promise<void> {
-          providerInstalls++;
+        install(): Promise<void> {
+          return asPromise(() => {
+            providerInstalls++;
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -2324,8 +2372,10 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallations() {
           return Promise.resolve([]);
         }
-        async install(): Promise<void> {
-          providerInstalls++;
+        install(): Promise<void> {
+          return asPromise(() => {
+            providerInstalls++;
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -2383,8 +2433,10 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallations() {
           return Promise.resolve([]);
         }
-        async install(): Promise<void> {
-          providerInstalls++;
+        install(): Promise<void> {
+          return asPromise(() => {
+            providerInstalls++;
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -2572,8 +2624,10 @@ suite("CustomizationMarketplaceInstallService", () => {
         getInstallUnavailableMessage() {
           return "Pinned SDK plugin installation is unavailable.";
         }
-        async install(): Promise<void> {
-          installs++;
+        install(): Promise<void> {
+          return asPromise(() => {
+            installs++;
+          });
         }
         repair(): Promise<void> {
           throw new Error("Unexpected repair");
@@ -2658,8 +2712,8 @@ suite("CustomizationMarketplaceInstallService", () => {
         plugin.plugin.marketplaceReference,
       ];
       fixture.marketplaceService.availablePlugins = [plugin.plugin];
-      fixture.pluginService.onDirectInstall = async () =>
-        fixture.installedPlugins.set([plugin], undefined);
+      fixture.pluginService.onDirectInstall = () =>
+        asPromise(() => fixture.installedPlugins.set([plugin], undefined));
       fixture.marketplaceChanges.fire();
       const candidate = resource({
         sourceId: getPluginCustomizationMarketplaceSourceId(
@@ -2715,8 +2769,8 @@ suite("CustomizationMarketplaceInstallService", () => {
         mediaType: CustomizationMarketplaceMediaType.CopilotPlugin,
         installation: { kind: "configuredPlugin" },
       });
-      fixture.pluginService.onDirectInstall = async () =>
-        fixture.installedPlugins.set([plugin], undefined);
+      fixture.pluginService.onDirectInstall = () =>
+        asPromise(() => fixture.installedPlugins.set([plugin], undefined));
       await fixture.configurationService.setUserConfiguration(
         CustomizationMarketplaceConfiguration.MarketplaceEnabled,
         false,
@@ -3123,8 +3177,10 @@ suite("CustomizationMarketplaceInstallService", () => {
           getInstallations() {
             return Promise.resolve([]);
           }
-          async install(): Promise<void> {
-            providerInstalls++;
+          install(): Promise<void> {
+            return asPromise(() => {
+              providerInstalls++;
+            });
           }
           repair(): Promise<void> {
             throw new Error("Unexpected repair");
@@ -3267,11 +3323,12 @@ suite("CustomizationMarketplaceInstallService", () => {
       fixture.connectorsService.statusOverride = "unknown";
       const candidate = connectorResource();
       const state = fixture.service.getInstallState(candidate);
-      fixture.connectorsService.onConnect = async (name) => {
-        fixture.connectorsService.statusOverride = undefined;
-        fixture.connectedConnectors.add(name);
-        fixture.connectorChanges.fire();
-      };
+      fixture.connectorsService.onConnect = (name) =>
+        asPromise(() => {
+          fixture.connectorsService.statusOverride = undefined;
+          fixture.connectedConnectors.add(name);
+          fixture.connectorChanges.fire();
+        });
       await fixture.service.install(candidate);
       assert.deepStrictEqual(
         {
@@ -3723,9 +3780,10 @@ suite("CustomizationMarketplaceInstallService", () => {
       fixture.connectedConnectors.delete("mail");
       fixture.connectorChanges.fire();
       await timeout(0);
-      fixture.connectorsService.onDisconnect = async () => {
-        throw new CopilotConnectorsError("Not found", 404);
-      };
+      fixture.connectorsService.onDisconnect = () =>
+        asPromise(() => {
+          throw new CopilotConnectorsError("Not found", 404);
+        });
 
       await fixture.service.uninstall(candidate);
 

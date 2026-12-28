@@ -6,7 +6,11 @@
 import assert from "assert";
 import { spy } from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -123,10 +127,12 @@ class MediaFileService extends mock<IFileService>() {
   writeGate: DeferredPromise<void> | undefined;
   writeError: Error | undefined;
 
-  override async createFolder(resource: URI): Promise<IFileStatWithMetadata> {
-    return new (class extends mock<IFileStatWithMetadata>() {
-      override readonly resource = resource;
-    })();
+  override createFolder(resource: URI): Promise<IFileStatWithMetadata> {
+    return asPromise(() => {
+      return new (class extends mock<IFileStatWithMetadata>() {
+        override readonly resource = resource;
+      })();
+    });
   }
 
   override async writeFile(
@@ -146,18 +152,22 @@ class MediaFileService extends mock<IFileService>() {
     })();
   }
 
-  override async del(resource: URI): Promise<void> {
-    this.deletions.push(resource);
-    this.files.delete(resource);
+  override del(resource: URI): Promise<void> {
+    return asPromise(() => {
+      this.deletions.push(resource);
+      this.files.delete(resource);
+    });
   }
 
-  override async readFile(resource: URI): Promise<IFileContent> {
-    this.reads.push(resource);
-    const value = this.files.get(resource)!;
-    return new (class extends mock<IFileContent>() {
-      override readonly value = value;
-      override readonly resource = resource;
-    })();
+  override readFile(resource: URI): Promise<IFileContent> {
+    return asPromise(() => {
+      this.reads.push(resource);
+      const value = this.files.get(resource)!;
+      return new (class extends mock<IFileContent>() {
+        override readonly value = value;
+        override readonly resource = resource;
+      })();
+    });
   }
 }
 
@@ -236,8 +246,10 @@ class MediaRecordingService extends mock<IRecordingService>() {
     return this.permission;
   }
 
-  override async requestScreenCapturePermission(): Promise<boolean> {
-    return this.permission === "granted";
+  override requestScreenCapturePermission(): Promise<boolean> {
+    return asPromise(() => {
+      return this.permission === "granted";
+    });
   }
 
   override async startRecording(): Promise<void> {
@@ -254,9 +266,11 @@ class MediaRecordingService extends mock<IRecordingService>() {
     this.state = this.stateAfterStart;
   }
 
-  override async stopRecording(): Promise<IRecordingData | undefined> {
-    this.state = RecordingState.Idle;
-    return this.result;
+  override stopRecording(): Promise<IRecordingData | undefined> {
+    return asPromise(() => {
+      this.state = RecordingState.Idle;
+      return this.result;
+    });
   }
 
   override discardRecording(): void {

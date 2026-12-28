@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -68,20 +69,22 @@ class TestVisualStepPresentation implements IOnboardingSequenceStepPresentation 
     private readonly _actions: Map<string, IOnboardingSequenceStepResult[]>,
   ) {}
 
-  async runStep(
+  runStep(
     step: IOnboardingSequenceStep,
     context: IOnboardingSequenceStepContext,
   ): Promise<IOnboardingSequenceStepResult> {
-    this.contexts.push({
-      id: step.id,
-      index: context.visualStepIndex,
-      count: context.visualStepCount,
-      canGoBack: context.canGoBack,
-      isLast: context.isLastVisualStep,
+    return asPromise(() => {
+      this.contexts.push({
+        id: step.id,
+        index: context.visualStepIndex,
+        count: context.visualStepCount,
+        canGoBack: context.canGoBack,
+        isLast: context.isLastVisualStep,
+      });
+      return (
+        this._actions.get(step.id)?.shift() ?? { action: "next", shown: true }
+      );
     });
-    return (
-      this._actions.get(step.id)?.shift() ?? { action: "next", shown: true }
-    );
   }
 }
 

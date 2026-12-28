@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from "assert";
-import { Barrier, DeferredPromise } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  Barrier,
+  DeferredPromise,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -120,8 +124,10 @@ class TestAccessibilitySignalService implements Partial<IAccessibilitySignalServ
   public signalPlayedCalls: { signal: AccessibilitySignal; options?: any }[] =
     [];
 
-  async playSignal(signal: AccessibilitySignal, options?: any): Promise<void> {
-    this.signalPlayedCalls.push({ signal, options });
+  playSignal(signal: AccessibilitySignal, options?: any): Promise<void> {
+    return asPromise(() => {
+      this.signalPlayedCalls.push({ signal, options });
+    });
   }
 
   reset() {
@@ -182,23 +188,25 @@ class TestChatToolRiskAssessmentService implements IChatToolRiskAssessmentServic
     return undefined;
   }
 
-  async assess(
+  assess(
     tool: IToolData,
     parameters: unknown,
     _token: CancellationToken,
     kind?: ToolRiskPromptKind,
     options?: { ignoreEnablement?: boolean },
   ): Promise<IToolRiskAssessment | undefined> {
-    this.assessCalls.push({ toolId: tool.id, parameters, kind });
-    this.onAssess?.();
-    // Mirror the real service: honor the badge setting unless the caller opts out.
-    if (!options?.ignoreEnablement && !this.enabled) {
-      return undefined;
-    }
-    if (this.assessError) {
-      throw this.assessError;
-    }
-    return this.assessment;
+    return asPromise(() => {
+      this.assessCalls.push({ toolId: tool.id, parameters, kind });
+      this.onAssess?.();
+      // Mirror the real service: honor the badge setting unless the caller opts out.
+      if (!options?.ignoreEnablement && !this.enabled) {
+        return undefined;
+      }
+      if (this.assessError) {
+        throw this.assessError;
+      }
+      return this.assessment;
+    });
   }
 }
 
@@ -459,10 +467,11 @@ function setupRiskGateTool(
           ? { confirmationMessages: { title: "Confirm?", message: "Proceed?" } }
           : {},
       ),
-    invoke: async () => {
-      invoked = true;
-      return { content: [{ kind: "text", value: "ran" }] };
-    },
+    invoke: () =>
+      asPromise(() => {
+        invoked = true;
+        return { content: [{ kind: "text", value: "ran" }] };
+      }),
   });
 
   const sessionId = "riskGateSession";
@@ -729,12 +738,13 @@ suite("LanguageModelToolsService", () => {
     store.add(service.registerToolData(toolData));
 
     const toolImpl: IToolImpl = {
-      invoke: async (invocation) => {
-        assert.strictEqual(invocation.callId, "1");
-        assert.strictEqual(invocation.toolId, "testTool");
-        assert.deepStrictEqual(invocation.parameters, { a: 1 });
-        return { content: [{ kind: "text", value: "result" }] };
-      },
+      invoke: (invocation) =>
+        asPromise(() => {
+          assert.strictEqual(invocation.callId, "1");
+          assert.strictEqual(invocation.toolId, "testTool");
+          assert.deepStrictEqual(invocation.parameters, { a: 1 });
+          return { content: [{ kind: "text", value: "result" }] };
+        }),
     };
 
     store.add(service.registerToolImplementation("testTool", toolImpl));
@@ -767,18 +777,19 @@ suite("LanguageModelToolsService", () => {
 
     const registration = store.add(
       service.registerTool(toolData, {
-        prepareToolInvocation: async () => {
-          registration.dispose();
-          store.add(
-            service.registerTool(toolData, {
-              invoke: () =>
-                Promise.resolve({
-                  content: [{ kind: "text", value: "replacement result" }],
-                }),
-            }),
-          );
-          return undefined;
-        },
+        prepareToolInvocation: () =>
+          asPromise(() => {
+            registration.dispose();
+            store.add(
+              service.registerTool(toolData, {
+                invoke: () =>
+                  Promise.resolve({
+                    content: [{ kind: "text", value: "replacement result" }],
+                  }),
+              }),
+            );
+            return undefined;
+          }),
         invoke: () =>
           Promise.resolve({
             content: [{ kind: "text", value: "stale result" }],
@@ -811,10 +822,11 @@ suite("LanguageModelToolsService", () => {
 
     const registration = store.add(
       service.registerTool(toolData, {
-        prepareToolInvocation: async () => {
-          registration.dispose();
-          return undefined;
-        },
+        prepareToolInvocation: () =>
+          asPromise(() => {
+            registration.dispose();
+            return undefined;
+          }),
         invoke: () =>
           Promise.resolve({
             content: [{ kind: "text", value: "stale result" }],
@@ -841,10 +853,11 @@ suite("LanguageModelToolsService", () => {
   test("passes the invocation request id to prepareToolInvocation", async () => {
     const preparedRequestIds: (string | undefined)[] = [];
     const tool = registerToolForTest(service, store, "invocationRequestTool", {
-      prepareToolInvocation: async (context) => {
-        preparedRequestIds.push(context.invocationRequestId);
-        return undefined;
-      },
+      prepareToolInvocation: (context) =>
+        asPromise(() => {
+          preparedRequestIds.push(context.invocationRequestId);
+          return undefined;
+        }),
       invoke: () =>
         Promise.resolve({ content: [{ kind: "text", value: "ok" }] }),
     });
@@ -882,20 +895,22 @@ suite("LanguageModelToolsService", () => {
     const origin = URI.parse("agent-host-test:/session#peer");
     const observed: { origin?: string; presentation?: string }[] = [];
     const tool = registerToolForTest(service, store, "originatingChatTool", {
-      prepareToolInvocation: async (context) => {
-        observed.push({
-          origin: context.originatingChatResource?.toString(),
-          presentation: context.chatSessionResource?.toString(),
-        });
-        return undefined;
-      },
-      invoke: async (invocation) => {
-        observed.push({
-          origin: invocation.originatingChatResource?.toString(),
-          presentation: invocation.context?.sessionResource.toString(),
-        });
-        return { content: [{ kind: "text", value: "ok" }] };
-      },
+      prepareToolInvocation: (context) =>
+        asPromise(() => {
+          observed.push({
+            origin: context.originatingChatResource?.toString(),
+            presentation: context.chatSessionResource?.toString(),
+          });
+          return undefined;
+        }),
+      invoke: (invocation) =>
+        asPromise(() => {
+          observed.push({
+            origin: invocation.originatingChatResource?.toString(),
+            presentation: invocation.context?.sessionResource.toString(),
+          });
+          return { content: [{ kind: "text", value: "ok" }] };
+        }),
     });
     await service.invokeTool(
       { ...tool.makeDto({}), originatingChatResource: origin },
@@ -911,22 +926,24 @@ suite("LanguageModelToolsService", () => {
   test("invocation parameters are overridden by input toolSpecificData", async () => {
     const rawInput = { b: 2 };
     const tool = registerToolForTest(service, store, "testToolInputOverride", {
-      prepareToolInvocation: async () => ({
-        toolSpecificData: {
-          kind: "input",
-          rawInput,
-        } satisfies IChatToolInputInvocationData,
-        confirmationMessages: {
-          title: "a",
-          message: "b",
-        },
-      }),
-      invoke: async (invocation) => {
-        // The service should replace parameters with rawInput and strip toolSpecificData
-        assert.deepStrictEqual(invocation.parameters, rawInput);
-        assert.strictEqual(invocation.toolSpecificData, undefined);
-        return { content: [{ kind: "text", value: "ok" }] };
-      },
+      prepareToolInvocation: () =>
+        asPromise(() => ({
+          toolSpecificData: {
+            kind: "input",
+            rawInput,
+          } satisfies IChatToolInputInvocationData,
+          confirmationMessages: {
+            title: "a",
+            message: "b",
+          },
+        })),
+      invoke: (invocation) =>
+        asPromise(() => {
+          // The service should replace parameters with rawInput and strip toolSpecificData
+          assert.deepStrictEqual(invocation.parameters, rawInput);
+          assert.strictEqual(invocation.toolSpecificData, undefined);
+          return { content: [{ kind: "text", value: "ok" }] };
+        }),
     });
 
     const sessionId = "sessionId";
@@ -1024,10 +1041,11 @@ suite("LanguageModelToolsService", () => {
           Promise.resolve({
             confirmationMessages: { title: "Confirm", message: "Go?" },
           }),
-        invoke: async () => {
-          invoked = true;
-          return { content: [{ kind: "text", value: "ran" }] };
-        },
+        invoke: () =>
+          asPromise(() => {
+            invoked = true;
+            return { content: [{ kind: "text", value: "ran" }] };
+          }),
       },
       toolData,
     );
@@ -1069,33 +1087,38 @@ suite("LanguageModelToolsService", () => {
   test("selectedCustomButton is passed to tool invoke when user selects a custom button", async () => {
     let receivedInvocation: IToolInvocation | undefined;
     const tool = registerToolForTest(service, store, "testToolCustomButton", {
-      prepareToolInvocation: async () => ({
-        confirmationMessages: {
-          title: "Confirm",
-          message: "Pick an option",
-          customOptions: [
-            {
-              id: "Option A",
-              label: "Option A",
-              kind: ConfirmationOptionKind.Approve,
-            },
-            {
-              id: "Option B",
-              label: "Option B",
-              kind: ConfirmationOptionKind.Deny,
-            },
-          ],
-          allowAutoConfirm: false,
-        },
-      }),
-      invoke: async (invocation) => {
-        receivedInvocation = invocation;
-        return {
-          content: [
-            { kind: "text", value: invocation.selectedCustomButton ?? "none" },
-          ],
-        };
-      },
+      prepareToolInvocation: () =>
+        asPromise(() => ({
+          confirmationMessages: {
+            title: "Confirm",
+            message: "Pick an option",
+            customOptions: [
+              {
+                id: "Option A",
+                label: "Option A",
+                kind: ConfirmationOptionKind.Approve,
+              },
+              {
+                id: "Option B",
+                label: "Option B",
+                kind: ConfirmationOptionKind.Deny,
+              },
+            ],
+            allowAutoConfirm: false,
+          },
+        })),
+      invoke: (invocation) =>
+        asPromise(() => {
+          receivedInvocation = invocation;
+          return {
+            content: [
+              {
+                kind: "text",
+                value: invocation.selectedCustomButton ?? "none",
+              },
+            ],
+          };
+        }),
     });
 
     const sessionId = "sessionId-custom-btn";
@@ -1131,10 +1154,11 @@ suite("LanguageModelToolsService", () => {
         Promise.resolve({
           confirmationMessages: { title: "Confirm", message: "Go?" },
         }),
-      invoke: async (invocation) => {
-        receivedInvocation = invocation;
-        return { content: [{ kind: "text", value: "ok" }] };
-      },
+      invoke: (invocation) =>
+        asPromise(() => {
+          receivedInvocation = invocation;
+          return { content: [{ kind: "text", value: "ok" }] };
+        }),
     });
 
     const sessionId = "sessionId-no-custom-btn";
@@ -1168,17 +1192,22 @@ suite("LanguageModelToolsService", () => {
       store,
       "testToolCustomBtnNoAuto",
       {
-        prepareToolInvocation: async () => ({
-          confirmationMessages: {
-            title: "Confirm",
-            message: "Choose",
-            customOptions: [
-              { id: "Yes", label: "Yes", kind: ConfirmationOptionKind.Approve },
-              { id: "No", label: "No", kind: ConfirmationOptionKind.Deny },
-            ],
-            allowAutoConfirm: false,
-          },
-        }),
+        prepareToolInvocation: () =>
+          asPromise(() => ({
+            confirmationMessages: {
+              title: "Confirm",
+              message: "Choose",
+              customOptions: [
+                {
+                  id: "Yes",
+                  label: "Yes",
+                  kind: ConfirmationOptionKind.Approve,
+                },
+                { id: "No", label: "No", kind: ConfirmationOptionKind.Deny },
+              ],
+              allowAutoConfirm: false,
+            },
+          })),
         invoke: () =>
           Promise.resolve({ content: [{ kind: "text", value: "done" }] }),
       },
@@ -1219,26 +1248,28 @@ suite("LanguageModelToolsService", () => {
       store,
       "testModifiedFilesConfirmationSkip",
       {
-        prepareToolInvocation: async () => ({
-          confirmationMessages: {
-            title: "Confirm",
-            message: "Choose",
-            allowAutoConfirm: false,
-          },
-          toolSpecificData: {
-            kind: "modifiedFilesConfirmation",
-            options: ["Copy Changes", "Move Changes"],
-            modifiedFiles: [
-              {
-                uri: URI.parse("file:///workspace/file1.ts"),
-              },
-            ],
-          },
-        }),
-        invoke: async () => {
-          invoked = true;
-          return { content: [{ kind: "text", value: "should not run" }] };
-        },
+        prepareToolInvocation: () =>
+          asPromise(() => ({
+            confirmationMessages: {
+              title: "Confirm",
+              message: "Choose",
+              allowAutoConfirm: false,
+            },
+            toolSpecificData: {
+              kind: "modifiedFilesConfirmation",
+              options: ["Copy Changes", "Move Changes"],
+              modifiedFiles: [
+                {
+                  uri: URI.parse("file:///workspace/file1.ts"),
+                },
+              ],
+            },
+          })),
+        invoke: () =>
+          asPromise(() => {
+            invoked = true;
+            return { content: [{ kind: "text", value: "should not run" }] };
+          }),
       },
     );
 
@@ -1288,10 +1319,11 @@ suite("LanguageModelToolsService", () => {
           Promise.resolve({
             confirmationMessages: { title: "Confirm", message: "Go?" },
           }),
-        invoke: async (invocation) => {
-          calls.push({ invoked: invocation.callId });
-          return { content: [{ kind: "text", value: "ran" }] };
-        },
+        invoke: (invocation) =>
+          asPromise(() => {
+            calls.push({ invoked: invocation.callId });
+            return { content: [{ kind: "text", value: "ran" }] };
+          }),
         handleConfirmationDenied: (invocation, reason) => {
           calls.push({ declined: invocation.callId, reason });
         },
@@ -1354,9 +1386,11 @@ suite("LanguageModelToolsService", () => {
     const cts = store.add(new CancellationTokenSource());
     const { service } = createTestToolsService(store, {
       dialogService: new (class extends TestDialogService {
-        override async confirm(): Promise<IConfirmationResult> {
-          cts.cancel();
-          return { confirmed: false };
+        override confirm(): Promise<IConfirmationResult> {
+          return asPromise(() => {
+            cts.cancel();
+            return { confirmed: false };
+          });
         }
       })(),
     });
@@ -1425,10 +1459,11 @@ suite("LanguageModelToolsService", () => {
   test("rejects tool invocation for cancelled request id", async () => {
     let invoked = false;
     const tool = registerToolForTest(service, store, "testTool", {
-      invoke: async () => {
-        invoked = true;
-        return { content: [{ kind: "text", value: "done" }] };
-      },
+      invoke: () =>
+        asPromise(() => {
+          invoked = true;
+          return { content: [{ kind: "text", value: "done" }] };
+        }),
     });
 
     const sessionId = "sessionId-cancelled-request";
@@ -3230,13 +3265,14 @@ suite("LanguageModelToolsService", () => {
               allowAutoConfirm: true,
             },
           }),
-        invoke: async (invocation) => {
-          const { urls } = invocation.parameters as { urls: string[] };
-          destinations.push(
-            new URL(URI.parse(urls[0]).toString(true)).hostname,
-          );
-          return { content: [{ kind: "text", value: "Fixture content" }] };
-        },
+        invoke: (invocation) =>
+          asPromise(() => {
+            const { urls } = invocation.parameters as { urls: string[] };
+            destinations.push(
+              new URL(URI.parse(urls[0]).toString(true)).hostname,
+            );
+            return { content: [{ kind: "text", value: "Fixture content" }] };
+          }),
       },
     );
     const cases = [
@@ -3412,19 +3448,20 @@ suite("LanguageModelToolsService", () => {
       });
 
     const tool = registerToolForTest(testService, store, "terminalTool", {
-      prepareToolInvocation: async () => ({
-        confirmationMessages: {
-          title: "Run shell command?",
-          message: "echo hello",
-        },
-        toolSpecificData: {
-          kind: "terminal" as const,
-          terminalToolSessionId: "test",
-          terminalCommandId: "cmd-1",
-          commandLine: { original: "echo hello" },
-          language: "sh",
-        },
-      }),
+      prepareToolInvocation: () =>
+        asPromise(() => ({
+          confirmationMessages: {
+            title: "Run shell command?",
+            message: "echo hello",
+          },
+          toolSpecificData: {
+            kind: "terminal" as const,
+            terminalToolSessionId: "test",
+            terminalCommandId: "cmd-1",
+            commandLine: { original: "echo hello" },
+            language: "sh",
+          },
+        })),
       invoke: () =>
         Promise.resolve({
           content: [{ kind: "text", value: "terminal executed" }],
@@ -3866,19 +3903,20 @@ suite("LanguageModelToolsService", () => {
       });
 
     const tool = registerToolForTest(testService, store, "terminalToolBypass", {
-      prepareToolInvocation: async () => ({
-        confirmationMessages: {
-          title: "Run shell command?",
-          message: "ls -la",
-        },
-        toolSpecificData: {
-          kind: "terminal" as const,
-          terminalToolSessionId: "test",
-          terminalCommandId: "cmd-2",
-          commandLine: { original: "ls -la" },
-          language: "sh",
-        },
-      }),
+      prepareToolInvocation: () =>
+        asPromise(() => ({
+          confirmationMessages: {
+            title: "Run shell command?",
+            message: "ls -la",
+          },
+          toolSpecificData: {
+            kind: "terminal" as const,
+            terminalToolSessionId: "test",
+            terminalCommandId: "cmd-2",
+            commandLine: { original: "ls -la" },
+            language: "sh",
+          },
+        })),
       invoke: () =>
         Promise.resolve({
           content: [{ kind: "text", value: "bypass executed" }],
@@ -4447,18 +4485,19 @@ suite("LanguageModelToolsService", () => {
       toolData.id,
       {
         prepareToolInvocation: () => Promise.resolve({}),
-        invoke: async (_invocation) => ({
-          content: [
-            { kind: "text", value: "Text result" },
-            {
-              kind: "data",
-              value: {
-                data: VSBuffer.fromByteArray([1, 2, 3]),
-                mimeType: "application/octet-stream",
+        invoke: (_invocation) =>
+          asPromise(() => ({
+            content: [
+              { kind: "text", value: "Text result" },
+              {
+                kind: "data",
+                value: {
+                  data: VSBuffer.fromByteArray([1, 2, 3]),
+                  mimeType: "application/octet-stream",
+                },
               },
-            },
-          ],
-        }),
+            ],
+          })),
       },
       toolData,
     );
@@ -4630,9 +4669,10 @@ suite("LanguageModelToolsService", () => {
       store,
       "private_failure",
       {
-        invoke: async () => {
-          throw error;
-        },
+        invoke: () =>
+          asPromise(() => {
+            throw error;
+          }),
       },
       { source },
     );
@@ -4670,7 +4710,7 @@ suite("LanguageModelToolsService", () => {
     );
   });
 
-  test("call tracking and cleanup", async () => {
+  test("call tracking and cleanup", () => {
     // Test that cancelToolCallsForRequest method exists and can be called
     // (The detailed cancellation behavior is already tested in "cancel tool call" test)
     const sessionId = "tracking-session";
@@ -5129,10 +5169,11 @@ suite("LanguageModelToolsService", () => {
 
   test("invokeTool without context (non-chat scenario)", async () => {
     const tool = registerToolForTest(service, store, "nonChatTool", {
-      invoke: async (invocation) => {
-        assert.strictEqual(invocation.context, undefined);
-        return { content: [{ kind: "text", value: "non-chat result" }] };
-      },
+      invoke: (invocation) =>
+        asPromise(() => {
+          assert.strictEqual(invocation.context, undefined);
+          return { content: [{ kind: "text", value: "non-chat result" }] };
+        }),
     });
 
     const dto = tool.makeDto({ test: 1 }); // No context
@@ -6427,11 +6468,12 @@ suite("LanguageModelToolsService", () => {
     const tool = registerToolForTest(service, store, "streamHandlerTool", {
       invoke: () =>
         Promise.resolve({ content: [{ kind: "text", value: "result" }] }),
-      handleToolStream: async (context) => {
-        handleToolStreamCalled = true;
-        receivedRawInput = context.rawInput;
-        return { invocationMessage: "Processing..." };
-      },
+      handleToolStream: (context) =>
+        asPromise(() => {
+          handleToolStreamCalled = true;
+          receivedRawInput = context.rawInput;
+          return { invocationMessage: "Processing..." };
+        }),
     });
 
     const sessionId = "stream-handler-session";
@@ -6643,36 +6685,38 @@ suite("LanguageModelToolsService", () => {
   });
 
   test("observeTools returns tools filtered by context", async () => {
-    return runWithFakedTimers({}, async () => {
-      contextKeyService.createKey("featureEnabled", true);
+    return runWithFakedTimers({}, () =>
+      asPromise(() => {
+        contextKeyService.createKey("featureEnabled", true);
 
-      const enabledTool: IToolData = {
-        id: "enabledObsTool",
-        modelDescription: "Enabled Tool",
-        displayName: "Enabled Tool",
-        source: ToolDataSource.Internal,
-        when: ContextKeyEqualsExpr.create("featureEnabled", true),
-      };
+        const enabledTool: IToolData = {
+          id: "enabledObsTool",
+          modelDescription: "Enabled Tool",
+          displayName: "Enabled Tool",
+          source: ToolDataSource.Internal,
+          when: ContextKeyEqualsExpr.create("featureEnabled", true),
+        };
 
-      const disabledTool: IToolData = {
-        id: "disabledObsTool",
-        modelDescription: "Disabled Tool",
-        displayName: "Disabled Tool",
-        source: ToolDataSource.Internal,
-        when: ContextKeyEqualsExpr.create("featureEnabled", false),
-      };
+        const disabledTool: IToolData = {
+          id: "disabledObsTool",
+          modelDescription: "Disabled Tool",
+          displayName: "Disabled Tool",
+          source: ToolDataSource.Internal,
+          when: ContextKeyEqualsExpr.create("featureEnabled", false),
+        };
 
-      store.add(service.registerToolData(enabledTool));
-      store.add(service.registerToolData(disabledTool));
+        store.add(service.registerToolData(enabledTool));
+        store.add(service.registerToolData(disabledTool));
 
-      const toolsObs = service.observeTools(undefined);
+        const toolsObs = service.observeTools(undefined);
 
-      // Read current value directly
-      const tools = toolsObs.get();
+        // Read current value directly
+        const tools = toolsObs.get();
 
-      assert.strictEqual(tools.length, 1, "should only include enabled tool");
-      assert.strictEqual(tools[0].id, "enabledObsTool");
-    });
+        assert.strictEqual(tools.length, 1, "should only include enabled tool");
+        assert.strictEqual(tools[0].id, "enabledObsTool");
+      }),
+    );
   });
 
   test("invokeTool with chatStreamToolCallId correlates with pending streaming call", async () => {
@@ -7032,10 +7076,11 @@ suite("LanguageModelToolsService", () => {
         const effects: string[] = [];
         const setup = createTestToolsService(store, {
           commandService: {
-            executeCommand: async () => {
-              effects.push("validateInput");
-              return undefined;
-            },
+            executeCommand: () =>
+              asPromise(() => {
+                effects.push("validateInput");
+                return undefined;
+              }),
           },
         });
         stubGetSession(setup.chatService, "tool-owner");
@@ -7047,18 +7092,21 @@ suite("LanguageModelToolsService", () => {
           store,
           "scopedTool",
           {
-            prepareToolInvocation: async () => {
-              effects.push("prepare");
-              return undefined;
-            },
-            invoke: async () => {
-              effects.push("invoke");
-              return { content: [] };
-            },
-            handleToolStream: async () => {
-              effects.push("stream");
-              return undefined;
-            },
+            prepareToolInvocation: () =>
+              asPromise(() => {
+                effects.push("prepare");
+                return undefined;
+              }),
+            invoke: () =>
+              asPromise(() => {
+                effects.push("invoke");
+                return { content: [] };
+              }),
+            handleToolStream: () =>
+              asPromise(() => {
+                effects.push("stream");
+                return undefined;
+              }),
           },
           { sessionResource: owner, inputSchema: { type: "object" } },
         );
@@ -7111,9 +7159,10 @@ suite("LanguageModelToolsService", () => {
       const effects: string[] = [];
       const setup = createTestToolsService(store, {
         extensionService: {
-          activateByEvent: async () => {
-            effects.push("activate");
-          },
+          activateByEvent: () =>
+            asPromise(() => {
+              effects.push("activate");
+            }),
         },
       });
       store.add(
@@ -7191,13 +7240,14 @@ suite("LanguageModelToolsService", () => {
           store,
           "scopedTool",
           {
-            invoke: async (invocation) => {
-              calls.push({
-                scope: invocation.toolSessionResource?.toString(),
-                context: invocation.context?.sessionResource.toString(),
-              });
-              return { content: [{ kind: "text", value: "owned" }] };
-            },
+            invoke: (invocation) =>
+              asPromise(() => {
+                calls.push({
+                  scope: invocation.toolSessionResource?.toString(),
+                  context: invocation.context?.sessionResource.toString(),
+                });
+                return { content: [{ kind: "text", value: "owned" }] };
+              }),
           },
           { sessionResource: owner },
         );
@@ -7237,14 +7287,16 @@ suite("LanguageModelToolsService", () => {
       const effects: string[] = [];
       stubGetSession(chatService, "sibling-chat");
       const tool = registerToolForTest(service, store, "unscopedTool", {
-        invoke: async () => {
-          effects.push("invoke");
-          return { content: [] };
-        },
-        handleToolStream: async () => {
-          effects.push("stream");
-          return undefined;
-        },
+        invoke: () =>
+          asPromise(() => {
+            effects.push("invoke");
+            return { content: [] };
+          }),
+        handleToolStream: () =>
+          asPromise(() => {
+            effects.push("stream");
+            return undefined;
+          }),
       });
       for (const toolSessionResource of [undefined, other]) {
         service.beginToolCall({
@@ -7284,10 +7336,11 @@ suite("LanguageModelToolsService", () => {
       const registration = store.add(
         service.registerTool(data, {
           invoke: () => Promise.resolve({ content: [] }),
-          handleToolStream: async () => {
-            effects.push("ownerStream");
-            return undefined;
-          },
+          handleToolStream: () =>
+            asPromise(() => {
+              effects.push("ownerStream");
+              return undefined;
+            }),
         }),
       );
       stubGetSession(chatService, "sibling-chat");
@@ -7309,10 +7362,11 @@ suite("LanguageModelToolsService", () => {
           { ...data, sessionResource: other },
           {
             invoke: () => Promise.resolve({ content: [] }),
-            handleToolStream: async () => {
-              effects.push("replacementStream");
-              return undefined;
-            },
+            handleToolStream: () =>
+              asPromise(() => {
+                effects.push("replacementStream");
+                return undefined;
+              }),
           },
         ),
       );
@@ -7352,10 +7406,11 @@ suite("LanguageModelToolsService", () => {
           { ...data, sessionResource: owner },
           {
             invoke: () => Promise.resolve({ content: [] }),
-            handleToolStream: async () => {
-              effects.push("stream");
-              return undefined;
-            },
+            handleToolStream: () =>
+              asPromise(() => {
+                effects.push("stream");
+                return undefined;
+              }),
           },
         ),
       );
@@ -7404,14 +7459,16 @@ suite("LanguageModelToolsService", () => {
         setup.service.registerTool(
           { ...data, sessionResource: other },
           {
-            prepareToolInvocation: async () => {
-              effects.push("replacementPrepare");
-              return undefined;
-            },
-            invoke: async () => {
-              effects.push("replacementInvoke");
-              return { content: [] };
-            },
+            prepareToolInvocation: () =>
+              asPromise(() => {
+                effects.push("replacementPrepare");
+                return undefined;
+              }),
+            invoke: () =>
+              asPromise(() => {
+                effects.push("replacementInvoke");
+                return { content: [] };
+              }),
           },
         ),
       );
@@ -7439,10 +7496,11 @@ suite("LanguageModelToolsService", () => {
             await prepared.p;
             return undefined;
           },
-          invoke: async () => {
-            effects.push("ownerInvoke");
-            return { content: [] };
-          },
+          invoke: () =>
+            asPromise(() => {
+              effects.push("ownerInvoke");
+              return { content: [] };
+            }),
         }),
       );
       const result = service.invokeTool(
@@ -7463,10 +7521,11 @@ suite("LanguageModelToolsService", () => {
         service.registerTool(
           { ...data, sessionResource: other },
           {
-            invoke: async () => {
-              effects.push("replacementInvoke");
-              return { content: [] };
-            },
+            invoke: () =>
+              asPromise(() => {
+                effects.push("replacementInvoke");
+                return { content: [] };
+              }),
           },
         ),
       );
@@ -7703,10 +7762,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "extensionTool",
         {
-          handleToolStream: async () => {
-            effects.push("stream");
-            return undefined;
-          },
+          handleToolStream: () =>
+            asPromise(() => {
+              effects.push("stream");
+              return undefined;
+            }),
           invoke: () => Promise.resolve({ content: [] }),
         },
         { source: extensionSource },
@@ -7855,9 +7915,10 @@ suite("LanguageModelToolsService", () => {
       const { service } = createTestToolsService(store, {
         configurationService: config,
         extensionService: {
-          activateByEvent: async () => {
-            effects.push("activate");
-          },
+          activateByEvent: () =>
+            asPromise(() => {
+              effects.push("activate");
+            }),
         },
       });
       store.add(
@@ -7873,26 +7934,30 @@ suite("LanguageModelToolsService", () => {
         store,
         "extensionTool",
         {
-          prepareToolInvocation: async () => {
-            effects.push("prepare");
-            return undefined;
-          },
-          invoke: async () => {
-            effects.push("extensionInvoke");
-            return { content: [] };
-          },
-          handleToolStream: async () => {
-            effects.push("stream");
-            return undefined;
-          },
+          prepareToolInvocation: () =>
+            asPromise(() => {
+              effects.push("prepare");
+              return undefined;
+            }),
+          invoke: () =>
+            asPromise(() => {
+              effects.push("extensionInvoke");
+              return { content: [] };
+            }),
+          handleToolStream: () =>
+            asPromise(() => {
+              effects.push("stream");
+              return undefined;
+            }),
         },
         { source: extensionSource },
       );
       const internalTool = registerToolForTest(service, store, "internalTool", {
-        invoke: async () => {
-          effects.push("internalInvoke");
-          return { content: [] };
-        },
+        invoke: () =>
+          asPromise(() => {
+            effects.push("internalInvoke");
+            return { content: [] };
+          }),
       });
 
       for (const toolId of ["lazyExtensionTool", extensionTool.id]) {
@@ -7957,14 +8022,16 @@ suite("LanguageModelToolsService", () => {
           store,
           "extensionTool",
           {
-            handleToolStream: async () => {
-              effects.push("stream");
-              return undefined;
-            },
-            invoke: async () => {
-              effects.push("invoke");
-              return { content: [] };
-            },
+            handleToolStream: () =>
+              asPromise(() => {
+                effects.push("stream");
+                return undefined;
+              }),
+            invoke: () =>
+              asPromise(() => {
+                effects.push("invoke");
+                return { content: [] };
+              }),
           },
           { source: extensionSource, sessionResource: owner },
         );
@@ -8032,10 +8099,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "extensionTool",
         {
-          handleToolStream: async () => {
-            effects.push("stream");
-            return undefined;
-          },
+          handleToolStream: () =>
+            asPromise(() => {
+              effects.push("stream");
+              return undefined;
+            }),
           invoke: () => Promise.resolve({ content: [] }),
         },
         { source: extensionSource, sessionResource: owner },
@@ -8143,10 +8211,11 @@ suite("LanguageModelToolsService", () => {
             await resume.p;
             return undefined;
           },
-          invoke: async () => {
-            effects.push("invoke");
-            return { content: [] };
-          },
+          invoke: () =>
+            asPromise(() => {
+              effects.push("invoke");
+              return { content: [] };
+            }),
         };
         store.add(service.registerToolData(toolData));
         if (phase === "preparation") {
@@ -9153,10 +9222,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "streamingHookDeny",
         {
-          invoke: async () => {
-            invoked = true;
-            return { content: [] };
-          },
+          invoke: () =>
+            asPromise(() => {
+              invoked = true;
+              return { content: [] };
+            }),
         },
       );
       stubGetSession(hookChatService, "hook-stream", {
@@ -9256,10 +9326,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "hookNeverInvokeTool",
         {
-          invoke: async () => {
-            invokeCalled = true;
-            return { content: [{ kind: "text", value: "should not run" }] };
-          },
+          invoke: () =>
+            asPromise(() => {
+              invokeCalled = true;
+              return { content: [{ kind: "text", value: "should not run" }] };
+            }),
         },
       );
 
@@ -9294,10 +9365,11 @@ suite("LanguageModelToolsService", () => {
     test("when hook returns ask, tool is not auto-approved", async () => {
       let invokeCompleted = false;
       const tool = registerToolForTest(hookService, store, "hookAskTool", {
-        invoke: async () => {
-          invokeCompleted = true;
-          return { content: [{ kind: "text", value: "success" }] };
-        },
+        invoke: () =>
+          asPromise(() => {
+            invokeCompleted = true;
+            return { content: [{ kind: "text", value: "success" }] };
+          }),
         prepareToolInvocation: () =>
           Promise.resolve({
             confirmationMessages: {
@@ -9358,10 +9430,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "hookAutoApproveTool",
         {
-          invoke: async () => {
-            invokeCompleted = true;
-            return { content: [{ kind: "text", value: "success" }] };
-          },
+          invoke: () =>
+            asPromise(() => {
+              invokeCompleted = true;
+              return { content: [{ kind: "text", value: "success" }] };
+            }),
           prepareToolInvocation: () =>
             Promise.resolve({
               confirmationMessages: {
@@ -9412,10 +9485,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "hookUpdatedInputTool",
         {
-          invoke: async (dto) => {
-            receivedParameters = dto.parameters;
-            return { content: [{ kind: "text", value: "done" }] };
-          },
+          invoke: (dto) =>
+            asPromise(() => {
+              receivedParameters = dto.parameters;
+              return { content: [{ kind: "text", value: "done" }] };
+            }),
           prepareToolInvocation: () =>
             Promise.resolve({
               confirmationMessages: {
@@ -9451,21 +9525,22 @@ suite("LanguageModelToolsService", () => {
 
     test("when hook returns updatedInput that fails schema validation, original parameters are kept", async () => {
       const mockCommandService = {
-        executeCommand: async (commandId: string) => {
-          if (commandId === "json.validate") {
-            return [
-              {
-                message: 'Missing required property "command"',
-                range: [
-                  { line: 0, character: 0 },
-                  { line: 0, character: 1 },
-                ],
-                severity: "Error",
-              },
-            ];
-          }
-          return undefined;
-        },
+        executeCommand: (commandId: string) =>
+          asPromise(() => {
+            if (commandId === "json.validate") {
+              return [
+                {
+                  message: 'Missing required property "command"',
+                  range: [
+                    { line: 0, character: 0 },
+                    { line: 0, character: 1 },
+                  ],
+                  severity: "Error",
+                },
+              ];
+            }
+            return undefined;
+          }),
       };
 
       const setup = createTestToolsService(store, {
@@ -9479,10 +9554,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "hookValidationFailTool",
         {
-          invoke: async (dto) => {
-            receivedParameters = dto.parameters;
-            return { content: [{ kind: "text", value: "done" }] };
-          },
+          invoke: (dto) =>
+            asPromise(() => {
+              receivedParameters = dto.parameters;
+              return { content: [{ kind: "text", value: "done" }] };
+            }),
           prepareToolInvocation: () =>
             Promise.resolve({
               confirmationMessages: {
@@ -9526,12 +9602,13 @@ suite("LanguageModelToolsService", () => {
 
     test("when hook returns updatedInput that passes schema validation, parameters are replaced", async () => {
       const mockCommandService = {
-        executeCommand: async (commandId: string) => {
-          if (commandId === "json.validate") {
-            return []; // no diagnostics = valid
-          }
-          return undefined;
-        },
+        executeCommand: (commandId: string) =>
+          asPromise(() => {
+            if (commandId === "json.validate") {
+              return []; // no diagnostics = valid
+            }
+            return undefined;
+          }),
       };
 
       const setup = createTestToolsService(store, {
@@ -9545,10 +9622,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "hookValidationPassTool",
         {
-          invoke: async (dto) => {
-            receivedParameters = dto.parameters;
-            return { content: [{ kind: "text", value: "done" }] };
-          },
+          invoke: (dto) =>
+            asPromise(() => {
+              receivedParameters = dto.parameters;
+              return { content: [{ kind: "text", value: "done" }] };
+            }),
           prepareToolInvocation: () =>
             Promise.resolve({
               confirmationMessages: {
@@ -9608,10 +9686,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "preApprovedTool",
         {
-          invoke: async () => {
-            invokeCompleted = true;
-            return { content: [{ kind: "text", value: "success" }] };
-          },
+          invoke: () =>
+            asPromise(() => {
+              invokeCompleted = true;
+              return { content: [{ kind: "text", value: "success" }] };
+            }),
           prepareToolInvocation: () =>
             Promise.resolve({
               confirmationMessages: {
@@ -9734,10 +9813,11 @@ suite("LanguageModelToolsService", () => {
         store,
         "headlessPreApprovedTool",
         {
-          invoke: async () => {
-            invokeCompleted = true;
-            return { content: [{ kind: "text", value: "success" }] };
-          },
+          invoke: () =>
+            asPromise(() => {
+              invokeCompleted = true;
+              return { content: [{ kind: "text", value: "success" }] };
+            }),
           prepareToolInvocation: () =>
             Promise.resolve({
               confirmationMessages: {

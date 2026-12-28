@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -22,23 +23,27 @@ suite("DebugSession - ThreadStatusScheduler", () => {
   test("cancel base case", async () => {
     const scheduler = ds.add(new ThreadStatusScheduler());
 
-    await scheduler.run(Promise.resolve([1]), async (threadId, token) => {
-      assert.strictEqual(threadId, 1);
-      assert.strictEqual(token.isCancellationRequested, false);
-      scheduler.cancel([1]);
-      assert.strictEqual(token.isCancellationRequested, true);
-    });
+    await scheduler.run(Promise.resolve([1]), (threadId, token) =>
+      asPromise(() => {
+        assert.strictEqual(threadId, 1);
+        assert.strictEqual(token.isCancellationRequested, false);
+        scheduler.cancel([1]);
+        assert.strictEqual(token.isCancellationRequested, true);
+      }),
+    );
   });
 
   test("cancel global", async () => {
     const scheduler = ds.add(new ThreadStatusScheduler());
 
-    await scheduler.run(Promise.resolve([1]), async (threadId, token) => {
-      assert.strictEqual(threadId, 1);
-      assert.strictEqual(token.isCancellationRequested, false);
-      scheduler.cancel(undefined);
-      assert.strictEqual(token.isCancellationRequested, true);
-    });
+    await scheduler.run(Promise.resolve([1]), (threadId, token) =>
+      asPromise(() => {
+        assert.strictEqual(threadId, 1);
+        assert.strictEqual(token.isCancellationRequested, false);
+        scheduler.cancel(undefined);
+        assert.strictEqual(token.isCancellationRequested, true);
+      }),
+    );
   });
 
   test("cancels when new work comes in", async () => {
@@ -48,11 +53,13 @@ suite("DebugSession - ThreadStatusScheduler", () => {
     await scheduler.run(Promise.resolve([1]), async (threadId, token1) => {
       assert.strictEqual(threadId, 1);
       assert.strictEqual(token1.isCancellationRequested, false);
-      await scheduler.run(Promise.resolve([1]), async (_threadId, token2) => {
-        innerCalled = true;
-        assert.strictEqual(token1.isCancellationRequested, true);
-        assert.strictEqual(token2.isCancellationRequested, false);
-      });
+      await scheduler.run(Promise.resolve([1]), (_threadId, token2) =>
+        asPromise(() => {
+          innerCalled = true;
+          assert.strictEqual(token1.isCancellationRequested, true);
+          assert.strictEqual(token2.isCancellationRequested, false);
+        }),
+      );
     });
 
     assert.strictEqual(innerCalled, true);
@@ -68,13 +75,16 @@ suite("DebugSession - ThreadStatusScheduler", () => {
         Promise.resolve()
           .then(() => {})
           .then(() => [1, 3]),
-        async (threadId) => {
-          innerCalled1.push(threadId);
-        },
+        (threadId) =>
+          asPromise(() => {
+            innerCalled1.push(threadId);
+          }),
       ),
-      scheduler.run(Promise.resolve([1, 2]), async (threadId) => {
-        innerCalled2.push(threadId);
-      }),
+      scheduler.run(Promise.resolve([1, 2]), (threadId) =>
+        asPromise(() => {
+          innerCalled2.push(threadId);
+        }),
+      ),
     ]);
 
     assert.deepEqual(innerCalled1, [3]);
@@ -88,11 +98,13 @@ suite("DebugSession - ThreadStatusScheduler", () => {
     await scheduler.run(Promise.resolve([1]), async (threadId, token1) => {
       assert.strictEqual(threadId, 1);
       assert.strictEqual(token1.isCancellationRequested, false);
-      await scheduler.run(Promise.resolve([2]), async (_threadId, token2) => {
-        innerCalled = true;
-        assert.strictEqual(token1.isCancellationRequested, false);
-        assert.strictEqual(token2.isCancellationRequested, false);
-      });
+      await scheduler.run(Promise.resolve([2]), (_threadId, token2) =>
+        asPromise(() => {
+          innerCalled = true;
+          assert.strictEqual(token1.isCancellationRequested, false);
+          assert.strictEqual(token2.isCancellationRequested, false);
+        }),
+      );
     });
 
     assert.strictEqual(innerCalled, true);
@@ -106,9 +118,10 @@ suite("DebugSession - ThreadStatusScheduler", () => {
       Promise.resolve()
         .then(() => scheduler.cancel([1]))
         .then(() => [1]),
-      async () => {
-        innerCalled = true;
-      },
+      () =>
+        asPromise(() => {
+          innerCalled = true;
+        }),
     );
 
     assert.strictEqual(innerCalled, false);
@@ -122,9 +135,10 @@ suite("DebugSession - ThreadStatusScheduler", () => {
       Promise.resolve()
         .then(() => scheduler.cancel(undefined))
         .then(() => [1]),
-      async () => {
-        innerCalled = true;
-      },
+      () =>
+        asPromise(() => {
+          innerCalled = true;
+        }),
     );
 
     assert.strictEqual(innerCalled, false);

@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -136,14 +136,15 @@ suite("ChatMcpAppModel", () => {
       setHtml: (content) => {
         html.push(content);
       },
-      postMessage: async (message: MCP.JSONRPCMessage) => {
-        if (!hasContext) {
-          return false;
-        }
-        messages.push(message);
-        onDidPostMessage.fire(message);
-        return true;
-      },
+      postMessage: (message: MCP.JSONRPCMessage) =>
+        asPromise(() => {
+          if (!hasContext) {
+            return false;
+          }
+          messages.push(message);
+          onDidPostMessage.fire(message);
+          return true;
+        }),
       claim: (claimant, targetWindow) => {
         owner = claimant as object;
         if (hasContext && contextWindow !== targetWindow) {
@@ -228,25 +229,29 @@ suite("ChatMcpAppModel", () => {
           [
             IEditorService,
             upcastPartial<IEditorService>({
-              openEditor: async (input) => {
-                assert.ok(input instanceof ChatMcpAppEditorInput);
-                if (!editorInputs.includes(input)) {
-                  editorAttachment.value = input.model.attach(editorContainer, {
-                    targetWindow: dom.getWindow(editorContainer),
-                    maxHeight: constObservable(700),
-                    currentWidth: constObservable(1000),
-                    clippingContainer: editorContainer,
-                  });
-                  store.add(
-                    input.onWillDispose(() => editorAttachment.clear()),
-                  );
-                  setVisible(true, editorContainer);
-                }
-                editorInputs.push(input);
-                return editorOpenSucceeds
-                  ? upcastPartial<ITextDiffEditorPane>({ input })
-                  : undefined;
-              },
+              openEditor: (input) =>
+                asPromise(() => {
+                  assert.ok(input instanceof ChatMcpAppEditorInput);
+                  if (!editorInputs.includes(input)) {
+                    editorAttachment.value = input.model.attach(
+                      editorContainer,
+                      {
+                        targetWindow: dom.getWindow(editorContainer),
+                        maxHeight: constObservable(700),
+                        currentWidth: constObservable(1000),
+                        clippingContainer: editorContainer,
+                      },
+                    );
+                    store.add(
+                      input.onWillDispose(() => editorAttachment.clear()),
+                    );
+                    setVisible(true, editorContainer);
+                  }
+                  editorInputs.push(input);
+                  return editorOpenSucceeds
+                    ? upcastPartial<ITextDiffEditorPane>({ input })
+                    : undefined;
+                }),
             }),
           ],
           [IStorageService, store.add(new InMemoryStorageService())],
@@ -271,10 +276,11 @@ suite("ChatMcpAppModel", () => {
         reads++;
         return loadResource();
       },
-      callTool: async (params) => {
-        serverToolCalls.push(params);
-        return { content: [] };
-      },
+      callTool: (params) =>
+        asPromise(() => {
+          serverToolCalls.push(params);
+          return { content: [] };
+        }),
       dispose: () => {},
     });
     const data: IMcpAppRenderData = {
@@ -531,12 +537,14 @@ suite("ChatMcpAppModel", () => {
 
   test("retries exactly once when an absent server appears Ready after a failed read", async () => {
     let available = false;
-    const fixture = createFixture(undefined, async () => {
-      if (!available) {
-        throw new Error("MCP server not connected: verification");
-      }
-      return resource;
-    });
+    const fixture = createFixture(undefined, () =>
+      asPromise(() => {
+        if (!available) {
+          throw new Error("MCP server not connected: verification");
+        }
+        return resource;
+      }),
+    );
     await waitForState(
       fixture.model.loadState,
       (state) => state.status === "unavailable",
@@ -568,12 +576,14 @@ suite("ChatMcpAppModel", () => {
 
   test("waits after an AuthRequired failure and retries only when the status changes", async () => {
     let available = false;
-    const fixture = createFixture(McpServerStatus.AuthRequired, async () => {
-      if (!available) {
-        throw new Error("Authentication required");
-      }
-      return resource;
-    });
+    const fixture = createFixture(McpServerStatus.AuthRequired, () =>
+      asPromise(() => {
+        if (!available) {
+          throw new Error("Authentication required");
+        }
+        return resource;
+      }),
+    );
     await waitForState(
       fixture.model.loadState,
       (state) => state.status === "unavailable",
@@ -602,9 +612,10 @@ suite("ChatMcpAppModel", () => {
 
   test("starts a stopped server once after a failed load and leaves failed servers to explicit starts", async () => {
     let starts = 0;
-    const start = async () => {
-      starts++;
-    };
+    const start = () =>
+      asPromise(() => {
+        starts++;
+      });
     const fixture = createFixture(McpServerStatus.Stopped, () => {
       return Promise.reject(
         new Error("MCP server not connected: verification"),
@@ -644,12 +655,14 @@ suite("ChatMcpAppModel", () => {
   test("keeps errors for a Ready server without auto-retrying and supports manual retry", async () => {
     const error = new Error("Resource denied");
     let denied = true;
-    const fixture = createFixture(McpServerStatus.Ready, async () => {
-      if (denied) {
-        throw error;
-      }
-      return resource;
-    });
+    const fixture = createFixture(McpServerStatus.Ready, () =>
+      asPromise(() => {
+        if (denied) {
+          throw error;
+        }
+        return resource;
+      }),
+    );
     await waitForState(
       fixture.model.loadState,
       (state) => state.status === "error",
@@ -678,12 +691,13 @@ suite("ChatMcpAppModel", () => {
     let available = false;
     const fixture = createFixture(
       undefined,
-      async () => {
-        if (!available) {
-          throw error;
-        }
-        return resource;
-      },
+      () =>
+        asPromise(() => {
+          if (!available) {
+            throw error;
+          }
+          return resource;
+        }),
       {},
     );
     await waitForState(
@@ -717,12 +731,14 @@ suite("ChatMcpAppModel", () => {
 
   test("retries when an unavailable server disappears or appears even before Ready", async () => {
     let available = false;
-    const fixture = createFixture(McpServerStatus.AuthRequired, async () => {
-      if (!available) {
-        throw new Error("MCP server not connected: verification");
-      }
-      return resource;
-    });
+    const fixture = createFixture(McpServerStatus.AuthRequired, () =>
+      asPromise(() => {
+        if (!available) {
+          throw new Error("MCP server not connected: verification");
+        }
+        return resource;
+      }),
+    );
     await waitForState(
       fixture.model.loadState,
       (state) => state.status === "unavailable",

@@ -7,7 +7,7 @@ import assert from "assert";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Action, IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -218,12 +218,13 @@ suite("Customizations toolbar", () => {
     instantiationService.stub(
       IEditorService,
       upcastPartial<IEditorService>({
-        openEditor: async (input) => {
-          assert.ok(input instanceof AICustomizationManagementEditorInput);
-          disposables.add(input);
-          descriptions.push(input.getDescription());
-          return undefined;
-        },
+        openEditor: (input) =>
+          asPromise(() => {
+            assert.ok(input instanceof AICustomizationManagementEditorInput);
+            disposables.add(input);
+            descriptions.push(input.getDescription());
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(ICustomizationHarnessService, harnessService);
@@ -353,11 +354,13 @@ suite("Customizations toolbar", () => {
       computeMigrationHint: () => discovery.p,
     });
     const pending = assert.rejects(
-      async () =>
-        instantiationService.invokeFunction((accessor) =>
-          CommandsRegistry.getCommand(
-            "sessions.openCustomizationsAtLocation",
-          )!.handler(accessor),
+      () =>
+        asPromise(() =>
+          instantiationService.invokeFunction((accessor) =>
+            CommandsRegistry.getCommand(
+              "sessions.openCustomizationsAtLocation",
+            )!.handler(accessor),
+          ),
         ),
       /not available in the phone layout/,
     );
@@ -374,9 +377,11 @@ suite("Customizations toolbar", () => {
       skills.id,
     ]) {
       await assert.rejects(
-        async () =>
-          instantiationService.invokeFunction((accessor) =>
-            CommandsRegistry.getCommand(id)!.handler(accessor),
+        () =>
+          asPromise(() =>
+            instantiationService.invokeFunction((accessor) =>
+              CommandsRegistry.getCommand(id)!.handler(accessor),
+            ),
           ),
         /not available in the phone layout/,
       );
@@ -453,20 +458,22 @@ suite("Customizations toolbar", () => {
       getSessionForChatResource: () => undefined,
     });
     instantiationService.stub(IEditorService, {
-      openEditor: async () => {
-        effects.push("editor");
-        return undefined;
-      },
+      openEditor: () =>
+        asPromise(() => {
+          effects.push("editor");
+          return undefined;
+        }),
     });
     instantiationService.stubInstance(ChatCustomizationsHover, {
       getExplicitSessionResource: () => undefined,
       getSessionResource: () => URI.parse("vscode-chat-session://local/stale"),
     });
     instantiationService.stub(ICustomizationMigrationService, {
-      computeMigrationHint: async () => {
-        effects.push("migration");
-        return undefined;
-      },
+      computeMigrationHint: () =>
+        asPromise(() => {
+          effects.push("migration");
+          return undefined;
+        }),
     });
     disposables.add(
       new CustomizationsToolbarContribution(

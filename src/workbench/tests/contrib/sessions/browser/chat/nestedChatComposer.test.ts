@@ -10,7 +10,7 @@ import { IManagedHoverContentOrFactory } from "@vswork/core/browser/ui/hover/hov
 import { IHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate.js";
 import { getBaseLayerHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate2.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   errorHandler,
   setUnexpectedErrorHandler,
@@ -236,7 +236,7 @@ suite("Sessions - New Nested Session composer", () => {
         describeFolder: host.describeFolder ?? (() => undefined),
         sessionWorkspace: host.sessionWorkspace,
         folderExists: host.folderExists ?? (() => Promise.resolve(true)),
-        openLocalFolder: async () => URI.file("/opened"),
+        openLocalFolder: () => asPromise(() => URI.file("/opened")),
       }),
     );
     const row = mainWindow.document.createElement("div");
@@ -573,7 +573,7 @@ suite("Sessions - New Nested Session composer", () => {
 
   test("a session folder that no longer exists is neither preselected nor offered, and the trigger says why", async () => {
     const missing = createControls(constObservable(support(repo)), git, {
-      folderExists: async (folder) => folder.path !== "/repo",
+      folderExists: (folder) => asPromise(() => folder.path !== "/repo"),
     });
     const cannotTell = createControls(constObservable(support(repo)), git, {
       folderExists: () => Promise.resolve(undefined),
@@ -879,10 +879,11 @@ suite("Sessions - New Nested Session composer", () => {
     const controls = store.add(
       instantiationService.createInstance(NestedChatWorkspaceControls, {
         support: value,
-        resolveFolder: async () => {
-          resolves++;
-          return git;
-        },
+        resolveFolder: () =>
+          asPromise(() => {
+            resolves++;
+            return git;
+          }),
         getBranches: () => Promise.resolve([]),
         getFolderSources: () => ({
           recentFolders: [],
@@ -924,10 +925,11 @@ suite("Sessions - New Nested Session composer", () => {
     const controls = store.add(
       instantiationService.createInstance(NestedChatWorkspaceControls, {
         support: value,
-        resolveFolder: async () => {
-          resolves++;
-          return info;
-        },
+        resolveFolder: () =>
+          asPromise(() => {
+            resolves++;
+            return info;
+          }),
         getBranches: () => Promise.resolve([]),
         getFolderSources: () => ({
           recentFolders: [],
@@ -1437,39 +1439,42 @@ suite("Sessions - New Nested Session composer", () => {
           options.supported === false ? undefined : support(repo),
         ),
         _workspaceControls: {
-          resolveWorkspace: async () => {
-            if (options.sessionDuringCheck) {
-              owner._session.set(
-                { ...session, sessionId: options.sessionDuringCheck },
-                undefined,
-              );
-            }
-            return workspace;
-          },
+          resolveWorkspace: () =>
+            asPromise(() => {
+              if (options.sessionDuringCheck) {
+                owner._session.set(
+                  { ...session, sessionId: options.sessionDuringCheck },
+                  undefined,
+                );
+              }
+              return workspace;
+            }),
           reset: () => calls.push("reset"),
         },
         sessionsService: {
-          openNewChatInSession: async () => {
-            calls.push("open composer chat");
-          },
+          openNewChatInSession: () =>
+            asPromise(() => {
+              calls.push("open composer chat");
+            }),
         },
         sessionsManagementService: {
-          applyNestedChatWorkspace: async (
+          applyNestedChatWorkspace: (
             _session: unknown,
             target: IChat,
             applied: INestedChatWorkspace,
-          ) => {
-            calls.push(
-              `apply ${target.resource.path} ${JSON.stringify(applied)}`,
-            );
-            if (options.disposeDuringApply) {
-              owner._store.isDisposed = true;
-            }
-            if (options.refuse) {
-              throw options.refuse;
-            }
-          },
-          sendRequest: async (
+          ) =>
+            asPromise(() => {
+              calls.push(
+                `apply ${target.resource.path} ${JSON.stringify(applied)}`,
+              );
+              if (options.disposeDuringApply) {
+                owner._store.isDisposed = true;
+              }
+              if (options.refuse) {
+                throw options.refuse;
+              }
+            }),
+          sendRequest: (
             _session: unknown,
             target: IChat,
             request: {
@@ -1477,21 +1482,24 @@ suite("Sessions - New Nested Session composer", () => {
               background?: boolean;
               onDidCreateResponse?: unknown;
             },
-          ) => {
-            calls.push(
-              `send ${target.resource.path} ${request.query}${request.background ? " background" : ""}${request.onDidCreateResponse ? " measured" : ""}`,
-            );
-            if (options.failSend?.()) {
-              throw new Error("send failed");
-            }
-          },
-          createNewChatInSession: async () => {
-            calls.push("create");
-          },
-          deleteChat: async () => {
-            calls.push("delete");
-            return true;
-          },
+          ) =>
+            asPromise(() => {
+              calls.push(
+                `send ${target.resource.path} ${request.query}${request.background ? " background" : ""}${request.onDidCreateResponse ? " measured" : ""}`,
+              );
+              if (options.failSend?.()) {
+                throw new Error("send failed");
+              }
+            }),
+          createNewChatInSession: () =>
+            asPromise(() => {
+              calls.push("create");
+            }),
+          deleteChat: () =>
+            asPromise(() => {
+              calls.push("delete");
+              return true;
+            }),
         },
         notificationService: {
           error: (message: string) => calls.push(`error ${message}`),

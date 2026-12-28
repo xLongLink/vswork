@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -53,20 +54,23 @@ suite("CreateAndRunTaskTool", () => {
     const fileOperations: string[] = [];
     let runCount = 0;
     const tasksService = {
-      tasks: async () => options.tasks ?? [],
-      getActiveTasks: async () => options.activeTasks ?? [],
-      run: async () => {
-        runCount++;
-      },
+      tasks: () => asPromise(() => options.tasks ?? []),
+      getActiveTasks: () => asPromise(() => options.activeTasks ?? []),
+      run: () =>
+        asPromise(() => {
+          runCount++;
+        }),
     } as unknown as ITaskService;
     const fileService = {
-      exists: async (resource: URI) => {
-        fileOperations.push(`exists:${resource.toString()}`);
-        return false;
-      },
-      createFile: async (resource: URI) => {
-        fileOperations.push(`createFile:${resource.toString()}`);
-      },
+      exists: (resource: URI) =>
+        asPromise(() => {
+          fileOperations.push(`exists:${resource.toString()}`);
+          return false;
+        }),
+      createFile: (resource: URI) =>
+        asPromise(() => {
+          fileOperations.push(`createFile:${resource.toString()}`);
+        }),
     } as unknown as IFileService;
     const folder = options.workspaceFolder ?? workspaceFolder;
     const tool = new CreateAndRunTaskTool(

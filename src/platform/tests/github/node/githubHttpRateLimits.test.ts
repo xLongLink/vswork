@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { GitHubTransport } from "../../../src/github/common/githubTransport.js";
@@ -35,13 +35,15 @@ suite("GitHub HTTP rate limits", () => {
       const scheduler = store.add(new FakeScheduler());
       const transport = store.add(
         new GitHubTransport(
-          async () =>
-            Response.json(
-              {
-                error_code: "rate_limit_exceeded",
-                limited_resource: limitedResource,
-              },
-              { status: 429, headers: { "Retry-After": "5" } },
+          () =>
+            asPromise(() =>
+              Response.json(
+                {
+                  error_code: "rate_limit_exceeded",
+                  limited_resource: limitedResource,
+                },
+                { status: 429, headers: { "Retry-After": "5" } },
+              ),
             ),
           scheduler,
         ),
@@ -85,12 +87,14 @@ suite("GitHub HTTP rate limits", () => {
       const scheduler = store.add(new FakeScheduler());
       const transport = store.add(
         new GitHubTransport(
-          async () =>
-            Response.json(
-              {
-                error_code: code,
-              },
-              { status: 429, headers: { "Retry-After": "5" } },
+          () =>
+            asPromise(() =>
+              Response.json(
+                {
+                  error_code: code,
+                },
+                { status: 429, headers: { "Retry-After": "5" } },
+              ),
             ),
           scheduler,
         ),
@@ -303,13 +307,17 @@ suite("GitHub HTTP rate limits", () => {
         const scheduler = store.add(new FakeScheduler({ now: 1_000_000 }));
         let calls = 0;
         const transport = store.add(
-          new GitHubTransport(async () => {
-            calls++;
-            return Response.json(
-              { message: entry.message ?? "Rate Limit Exceeded" },
-              { status: entry.status ?? 403, headers: entry.headers },
-            );
-          }, scheduler),
+          new GitHubTransport(
+            () =>
+              asPromise(() => {
+                calls++;
+                return Response.json(
+                  { message: entry.message ?? "Rate Limit Exceeded" },
+                  { status: entry.status ?? 403, headers: entry.headers },
+                );
+              }),
+            scheduler,
+          ),
         );
         const request =
           kind === "download"

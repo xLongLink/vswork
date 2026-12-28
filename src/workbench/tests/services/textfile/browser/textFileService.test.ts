@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   workbenchInstantiationService,
@@ -187,13 +188,14 @@ suite("Files - TextFileService", () => {
 
     disposables.add(
       accessor.workingCopyFileService.addFileOperationParticipant({
-        participate: async (files) => {
-          assert.strictEqual(
-            files[0].target.toString(),
-            model.resource.toString(),
-          );
-          eventCounter++;
-        },
+        participate: (files) =>
+          asPromise(() => {
+            assert.strictEqual(
+              files[0].target.toString(),
+              model.resource.toString(),
+            );
+            eventCounter++;
+          }),
       }),
     );
 

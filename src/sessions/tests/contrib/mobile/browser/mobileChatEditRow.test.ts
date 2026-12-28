@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -75,21 +79,22 @@ suite("MobileChatEditRow", () => {
     instantiationService.stub(
       IEditorWorkerService,
       upcastPartial<IEditorWorkerService>({
-        computeDiff: async (original, modified) => {
-          comparisons.push([original, modified]);
-          return {
-            identical: false,
-            quitEarly: false,
-            changes: [
-              new DetailedLineRangeMapping(
-                new LineRange(1, 2),
-                new LineRange(1, 4),
-                undefined,
-              ),
-            ],
-            moves: [],
-          };
-        },
+        computeDiff: (original, modified) =>
+          asPromise(() => {
+            comparisons.push([original, modified]);
+            return {
+              identical: false,
+              quitEarly: false,
+              changes: [
+                new DetailedLineRangeMapping(
+                  new LineRange(1, 2),
+                  new LineRange(1, 4),
+                  undefined,
+                ),
+              ],
+              moves: [],
+            };
+          }),
       }),
     );
     const opened: IChatEditDiff[] = [];
@@ -103,10 +108,11 @@ suite("MobileChatEditRow", () => {
             edit,
             response,
             factory,
-            async (diff) => {
-              opened.push(diff);
-              return true;
-            },
+            (diff) =>
+              asPromise(() => {
+                opened.push(diff);
+                return true;
+              }),
           ),
         ),
     };
@@ -123,8 +129,10 @@ suite("MobileChatEditRow", () => {
         linesRemoved: removed,
       }),
     );
-    const row = harness.create(async () =>
-      assert.fail("An existing edit snapshot must not resolve the live file"),
+    const row = harness.create(() =>
+      asPromise(() =>
+        assert.fail("An existing edit snapshot must not resolve the live file"),
+      ),
     );
     added.set(7, undefined);
     row.domNode.querySelector<HTMLElement>('[role="button"]')!.click();

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -74,8 +78,10 @@ class TestCanvas extends Disposable implements IWindowCanvas {
   setVisible(visible: boolean): void {
     this.visible = visible;
   }
-  async openNewSession(): Promise<void> {
-    this.sessionsOpened++;
+  openNewSession(): Promise<void> {
+    return asPromise(() => {
+      this.sessionsOpened++;
+    });
   }
 }
 
@@ -203,12 +209,13 @@ suite("WindowCanvasService", () => {
         return active ? pane : undefined;
       },
       findEditors: () => [...editors].map((editor) => ({ editor, groupId: 1 })),
-      closeEditors: async (inputs) => {
-        for (const { editor } of inputs) {
-          assert.ok(editor instanceof WindowCanvasInput);
-          close(editor);
-        }
-      },
+      closeEditors: (inputs) =>
+        asPromise(() => {
+          for (const { editor } of inputs) {
+            assert.ok(editor instanceof WindowCanvasInput);
+            close(editor);
+          }
+        }),
     });
     instantiationService.stub(ICustomViewService, {
       activeCustomView: constObservable(undefined),
@@ -301,10 +308,11 @@ suite("WindowCanvasService", () => {
         getVeto: (target) =>
           getEditorsTransferVeto([input], 1, target, { copy }), // a singleton is asked for a copy too
         showVeto: (veto) => shown.push(veto.message),
-        createPart: async () => {
-          created++;
-          return undefined;
-        },
+        createPart: () =>
+          asPromise(() => {
+            created++;
+            return undefined;
+          }),
         isSourceAlive: () => true,
         transfer: () => {},
       });

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -46,9 +47,10 @@ suite("Open Model Routers Folder", () => {
     instantiationService.stub(
       INativeHostService,
       upcastPartial<INativeHostService>({
-        showItemInFolder: async (path) => {
-          shown.push(path);
-        },
+        showItemInFolder: (path) =>
+          asPromise(() => {
+            shown.push(path);
+          }),
       }),
     );
     const run = () =>

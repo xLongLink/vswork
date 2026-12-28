@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $, append, getActiveElement } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -221,12 +221,14 @@ suite("Sessions - Desktop editor part empty group", () => {
     services.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(id: string): Promise<R | undefined> {
-          ran.push(id);
-          if (id === state.failingCommand) {
-            throw new Error(`${id} failed`);
-          }
-          return undefined;
+        override executeCommand<R>(id: string): Promise<R | undefined> {
+          return asPromise(() => {
+            ran.push(id);
+            if (id === state.failingCommand) {
+              throw new Error(`${id} failed`);
+            }
+            return undefined;
+          });
         }
       })(),
     );

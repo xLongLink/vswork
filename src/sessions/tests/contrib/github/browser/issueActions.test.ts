@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -89,9 +90,11 @@ class TestURLService extends mock<IURLService>() {
     return URI.from({ scheme: "code-oss", ...options });
   }
 
-  override async open(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
-    this.opened.push({ uri, options });
-    return true;
+  override open(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
+    return asPromise(() => {
+      this.opened.push({ uri, options });
+      return true;
+    });
   }
 }
 
@@ -101,12 +104,14 @@ class TestOpenerService extends mock<IOpenerService>() {
     readonly openExternal: boolean | undefined;
   }[] = [];
 
-  override async open(
+  override open(
     resource: URI,
     options?: { readonly openExternal?: boolean },
   ): Promise<boolean> {
-    this.opened.push({ resource, openExternal: options?.openExternal });
-    return true;
+    return asPromise(() => {
+      this.opened.push({ resource, openExternal: options?.openExternal });
+      return true;
+    });
   }
 }
 
@@ -210,10 +215,10 @@ suite("Issue Actions", () => {
     instantiationService.stub(
       IExtensionService,
       new (class extends mock<IExtensionService>() {
-        override async getExtension(): Promise<
-          IExtensionDescription | undefined
-        > {
-          return new (class extends mock<IExtensionDescription>() {})();
+        override getExtension(): Promise<IExtensionDescription | undefined> {
+          return asPromise(() => {
+            return new (class extends mock<IExtensionDescription>() {})();
+          });
         }
       })(),
     );
@@ -269,8 +274,10 @@ suite("Issue Actions", () => {
     const instantiationService = new TestInstantiationService();
     const clipboardService = new (class extends mock<IClipboardService>() {
       readonly writes: string[] = [];
-      override async writeText(text: string): Promise<void> {
-        this.writes.push(text);
+      override writeText(text: string): Promise<void> {
+        return asPromise(() => {
+          this.writes.push(text);
+        });
       }
     })();
     instantiationService.stub(IClipboardService, clipboardService);
@@ -306,8 +313,10 @@ suite("Issue Actions", () => {
     const instantiationService = new TestInstantiationService();
     const clipboardService = new (class extends mock<IClipboardService>() {
       readonly writes: string[] = [];
-      override async writeText(text: string): Promise<void> {
-        this.writes.push(text);
+      override writeText(text: string): Promise<void> {
+        return asPromise(() => {
+          this.writes.push(text);
+        });
       }
     })();
     instantiationService.stub(IClipboardService, clipboardService);

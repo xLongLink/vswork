@@ -8,7 +8,11 @@ import assert from "assert";
 import { setARIAContainer } from "@vswork/core/browser/ui/aria/aria.js";
 import { Orientation } from "@vswork/core/browser/ui/sash/sash.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -295,13 +299,15 @@ class TestChatWidgetService extends mock<IChatWidgetService>() {
   readonly opened: URI[] = [];
   private _widgetSessionResources = new Set<string>();
 
-  override async openSession(
+  override openSession(
     sessionResource: URI,
     _target?: typeof ChatViewPaneTarget | PreferredGroup,
     _options?: IChatEditorOptions,
   ): Promise<IChatWidget | undefined> {
-    this.opened.push(sessionResource);
-    return undefined;
+    return asPromise(() => {
+      this.opened.push(sessionResource);
+      return undefined;
+    });
   }
 
   /** Simulate a session being displayed in a chat widget. */
@@ -342,19 +348,21 @@ class TestChatService extends mock<IChatService>() {
       : undefined;
   }
 
-  override async acquireOrLoadSession(
+  override acquireOrLoadSession(
     sessionResource: URI,
   ): Promise<IChatModelReference | undefined> {
-    this.loadedResources.push(sessionResource);
-    if (!this.modelRefAvailable) {
-      return undefined;
-    }
-    return {
-      object: {} as IChatModel,
-      dispose: () => {
-        this.disposedModelRefs++;
-      },
-    };
+    return asPromise(() => {
+      this.loadedResources.push(sessionResource);
+      if (!this.modelRefAvailable) {
+        return undefined;
+      }
+      return {
+        object: {} as IChatModel,
+        dispose: () => {
+          this.disposedModelRefs++;
+        },
+      };
+    });
   }
 
   submitRequest(event: IChatRequestSubmittedEvent): void {
@@ -365,13 +373,13 @@ class TestChatService extends mock<IChatService>() {
     this._onDidSubmitRequest.dispose();
   }
 
-  override async cancelCurrentRequestForSession(
-    sessionResource: URI,
-  ): Promise<void> {
-    this.cancelledResources.push(sessionResource);
-    if (this.cancelError) {
-      throw this.cancelError;
-    }
+  override cancelCurrentRequestForSession(sessionResource: URI): Promise<void> {
+    return asPromise(() => {
+      this.cancelledResources.push(sessionResource);
+      if (this.cancelError) {
+        throw this.cancelError;
+      }
+    });
   }
 }
 
@@ -379,9 +387,11 @@ class TestWorkspaceTrustManagementService extends mock<IWorkspaceTrustManagement
   trusted = true;
   readonly requestedUris: URI[] = [];
 
-  override async getUriTrustInfo(uri: URI) {
-    this.requestedUris.push(uri);
-    return { uri, trusted: this.trusted };
+  override getUriTrustInfo(uri: URI) {
+    return asPromise(() => {
+      this.requestedUris.push(uri);
+      return { uri, trusted: this.trusted };
+    });
   }
 }
 
@@ -490,15 +500,19 @@ class TestSessionsProvider extends mock<ISessionsProvider>() {
     return Promise.resolve(true);
   }
   override deleteNewSession(_sessionId: string): void {}
-  override async sendRequest(
+  override sendRequest(
     _sessionId: string,
     _chatResource: URI,
     _options: ISendRequestOptions,
   ): Promise<ISession> {
-    return this._session;
+    return asPromise(() => {
+      return this._session;
+    });
   }
-  override async createNewChat(): Promise<IChat> {
-    return this._session.mainChat.get();
+  override createNewChat(): Promise<IChat> {
+    return asPromise(() => {
+      return this._session.mainChat.get();
+    });
   }
   override forkChat(
     _sessionId: string,
@@ -985,8 +999,10 @@ suite("SessionsManagementService", () => {
           override readonly id = id;
           override readonly supportsWorktreeCleanup = id === "first";
           override readonly supportsManagedWorktreeCleanup = id === "second";
-          override async cleanupManagedWorktree(): Promise<void> {
-            calls.push(this.id);
+          override cleanupManagedWorktree(): Promise<void> {
+            return asPromise(() => {
+              calls.push(this.id);
+            });
           }
         })(session),
     );
@@ -2449,10 +2465,11 @@ suite("SessionsManagementService", () => {
         ]);
         const parent = { ...a, chats };
         const { content, view, container } = harness([parent, b], {
-          createChat: async () => {
-            chats.set([...chats.get(), draft], undefined);
-            return draft;
-          },
+          createChat: () =>
+            asPromise(() => {
+              chats.set([...chats.get(), draft], undefined);
+              return draft;
+            }),
         });
         await view.openSessionsInGrid([parent, b]);
         await view.closeChat(slotSessionsOf(view)[0]!, sibling);
@@ -4525,12 +4542,13 @@ suite("SessionsManagementService", () => {
         [];
       for (const leaf of chatViews) {
         Object.assign(leaf, {
-          reopenChat: async (resource: URI) => {
-            reopened.push({
-              selected: leaf.chat?.resource.toString(),
-              requested: resource.toString(),
-            });
-          },
+          reopenChat: (resource: URI) =>
+            asPromise(() => {
+              reopened.push({
+                selected: leaf.chat?.resource.toString(),
+                requested: resource.toString(),
+              });
+            }),
         });
       }
 
@@ -4587,12 +4605,13 @@ suite("SessionsManagementService", () => {
         [];
       for (const leaf of chatViews) {
         Object.assign(leaf, {
-          reopenChat: async (resource: URI) => {
-            reopened.push({
-              selected: leaf.chat?.resource.toString(),
-              requested: resource.toString(),
-            });
-          },
+          reopenChat: (resource: URI) =>
+            asPromise(() => {
+              reopened.push({
+                selected: leaf.chat?.resource.toString(),
+                requested: resource.toString(),
+              });
+            }),
         });
       }
 
@@ -5208,10 +5227,12 @@ suite("SessionsManagementService", () => {
       await storage.flush();
       const second = harness([a, b], {
         storage,
-        resolve: async (resource) =>
-          resource.toString() === c.resource.toString()
-            ? b.resource
-            : undefined,
+        resolve: (resource) =>
+          asPromise(() =>
+            resource.toString() === c.resource.toString()
+              ? b.resource
+              : undefined,
+          ),
       });
       await second.view.restoreVisibleSessions();
       assert.deepStrictEqual(
@@ -5650,19 +5671,26 @@ suite("SessionsManagementService", () => {
               override resolveWorkspace(): ISessionWorkspace {
                 return workspace;
               }
-              override async renameSession(sessionId: string): Promise<void> {
-                renamed.push(sessionId);
+              override renameSession(sessionId: string): Promise<void> {
+                return asPromise(() => {
+                  renamed.push(sessionId);
+                });
               }
-              override async resolveSessionResource(
+              override resolveSessionResource(
                 resource: URI,
               ): Promise<URI | undefined> {
-                if (
-                  extUriBiasedIgnorePathCase.isEqual(resource, session.resource)
-                ) {
-                  resolvedBy.push(this.id);
-                  return resource;
-                }
-                return undefined;
+                return asPromise(() => {
+                  if (
+                    extUriBiasedIgnorePathCase.isEqual(
+                      resource,
+                      session.resource,
+                    )
+                  ) {
+                    resolvedBy.push(this.id);
+                    return resource;
+                  }
+                  return undefined;
+                });
               }
             })(session);
             disposables.add(
@@ -6378,11 +6406,13 @@ suite("SessionsManagementService", () => {
     const calls: string[] = [];
     let fail = false;
     const provider = new (class extends TestSessionsProvider {
-      override async importSession(sessionId: string): Promise<void> {
-        calls.push(sessionId);
-        if (fail) {
-          throw new Error("Import failed");
-        }
+      override importSession(sessionId: string): Promise<void> {
+        return asPromise(() => {
+          calls.push(sessionId);
+          if (fail) {
+            throw new Error("Import failed");
+          }
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -6421,14 +6451,16 @@ suite("SessionsManagementService", () => {
     });
     const calls: string[][] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async removeSessionArtifact(
+      override removeSessionArtifact(
         sessionId: string,
         artifactId: string,
       ): Promise<void> {
-        calls.push([sessionId, artifactId]);
-        if (artifactId === "failure") {
-          throw new Error("Removal failed");
-        }
+        return asPromise(() => {
+          calls.push([sessionId, artifactId]);
+          if (artifactId === "failure") {
+            throw new Error("Removal failed");
+          }
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -6460,24 +6492,28 @@ suite("SessionsManagementService", () => {
     const chat = { ...stubChat, resource: URI.parse("test-chat:/peer") };
     const calls: { sessionId: string; chat: string; archived: boolean }[] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async archiveChat(
+      override archiveChat(
         sessionId: string,
         chatResource: URI,
       ): Promise<void> {
-        calls.push({
-          sessionId,
-          chat: chatResource.toString(),
-          archived: true,
+        return asPromise(() => {
+          calls.push({
+            sessionId,
+            chat: chatResource.toString(),
+            archived: true,
+          });
         });
       }
-      override async unarchiveChat(
+      override unarchiveChat(
         sessionId: string,
         chatResource: URI,
       ): Promise<void> {
-        calls.push({
-          sessionId,
-          chat: chatResource.toString(),
-          archived: false,
+        return asPromise(() => {
+          calls.push({
+            sessionId,
+            chat: chatResource.toString(),
+            archived: false,
+          });
         });
       }
     })(session);
@@ -6592,8 +6628,10 @@ suite("SessionsManagementService", () => {
     });
     const calls: string[] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async archiveSession(): Promise<void> {
-        calls.push("archive");
+      override archiveSession(): Promise<void> {
+        return asPromise(() => {
+          calls.push("archive");
+        });
       }
     })(session);
     const { service, chatService } = createSessionsManagementService(
@@ -6601,9 +6639,10 @@ suite("SessionsManagementService", () => {
       disposables,
       provider,
     );
-    chatService.cancelCurrentRequestForSession = async (resource) => {
-      calls.push(`stop ${resource.path}`);
-    };
+    chatService.cancelCurrentRequestForSession = (resource) =>
+      asPromise(() => {
+        calls.push(`stop ${resource.path}`);
+      });
 
     await service.archiveSession(session);
 
@@ -6624,8 +6663,10 @@ suite("SessionsManagementService", () => {
     });
     const calls: string[] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async archiveSession(): Promise<void> {
-        calls.push("archive");
+      override archiveSession(): Promise<void> {
+        return asPromise(() => {
+          calls.push("archive");
+        });
       }
     })(session);
     const { service, chatService } = createSessionsManagementService(
@@ -6633,9 +6674,10 @@ suite("SessionsManagementService", () => {
       disposables,
       provider,
     );
-    chatService.cancelCurrentRequestForSession = async (resource) => {
-      calls.push(`stop ${resource.path}`);
-    };
+    chatService.cancelCurrentRequestForSession = (resource) =>
+      asPromise(() => {
+        calls.push(`stop ${resource.path}`);
+      });
 
     await service.archiveSession(session);
 
@@ -6675,8 +6717,10 @@ suite("SessionsManagementService", () => {
     });
     const calls: string[] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async archiveSession(): Promise<void> {
-        calls.push("archive");
+      override archiveSession(): Promise<void> {
+        return asPromise(() => {
+          calls.push("archive");
+        });
       }
     })(session);
     const { service, chatService } = createSessionsManagementService(
@@ -6755,24 +6799,30 @@ suite("SessionsManagementService", () => {
     const failure = new Error("cancel failed");
     const batches: string[][] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async archiveSessions(
+      override archiveSessions(
         sessionIds: readonly string[],
       ): Promise<readonly PromiseSettledResult<void>[]> {
-        batches.push([...sessionIds]);
-        return sessionIds.map(() => ({
-          status: "fulfilled",
-          value: undefined,
-        }));
+        return asPromise(() => {
+          batches.push([...sessionIds]);
+          return sessionIds.map(() => ({
+            status: "fulfilled",
+            value: undefined,
+          }));
+        });
       }
-      override async archiveSession(): Promise<void> {
-        assert.fail("Expected the provider bulk archive operation");
+      override archiveSession(): Promise<void> {
+        return asPromise(() => {
+          assert.fail("Expected the provider bulk archive operation");
+        });
       }
     })(running);
     const individuallyArchived: string[] = [];
     const otherProvider = new (class extends TestSessionsProvider {
       override readonly id = "other";
-      override async archiveSession(sessionId: string): Promise<void> {
-        individuallyArchived.push(sessionId);
+      override archiveSession(sessionId: string): Promise<void> {
+        return asPromise(() => {
+          individuallyArchived.push(sessionId);
+        });
       }
     })(other);
     const { service, chatService } = createSessionsManagementService(
@@ -6810,10 +6860,12 @@ suite("SessionsManagementService", () => {
     const second = stubSession({ sessionId: "second", providerId: "other" });
     const failure = new Error("provider disconnected");
     const provider = new (class extends TestSessionsProvider {
-      override async archiveSessions(): Promise<
+      override archiveSessions(): Promise<
         readonly PromiseSettledResult<void>[]
       > {
-        throw failure;
+        return asPromise(() => {
+          throw failure;
+        });
       }
     })(first);
     const otherProvider = new (class extends TestSessionsProvider {
@@ -6927,14 +6979,16 @@ suite("SessionsManagementService", () => {
         override getSessions(): ISession[] {
           return [session, other];
         }
-        override async setSessionReadState(
+        override setSessionReadState(
           sessionId: string,
           read: boolean,
         ): Promise<void> {
-          if (sessionId === session.sessionId) {
-            isRead.set(read, undefined);
-            readChanges.push(read);
-          }
+          return asPromise(() => {
+            if (sessionId === session.sessionId) {
+              isRead.set(read, undefined);
+              readChanges.push(read);
+            }
+          });
         }
       })(session);
       return {
@@ -6979,17 +7033,21 @@ suite("SessionsManagementService", () => {
         override getSessions(): ISession[] {
           return [batched1, batched2];
         }
-        override async setSessionReadState(
+        override setSessionReadState(
           sessionId: string,
           isRead: boolean,
         ): Promise<void> {
-          calls.push(`batched one ${sessionId} ${isRead}`);
+          return asPromise(() => {
+            calls.push(`batched one ${sessionId} ${isRead}`);
+          });
         }
-        override async setSessionsReadState(
+        override setSessionsReadState(
           sessionIds: readonly string[],
           isRead: boolean,
         ): Promise<void> {
-          calls.push(`batched all ${sessionIds.join(",")} ${isRead}`);
+          return asPromise(() => {
+            calls.push(`batched all ${sessionIds.join(",")} ${isRead}`);
+          });
         }
       })(batched1);
       const single = new (class extends TestSessionsProvider {
@@ -6997,11 +7055,13 @@ suite("SessionsManagementService", () => {
         override getSessions(): ISession[] {
           return [single1, single2];
         }
-        override async setSessionReadState(
+        override setSessionReadState(
           sessionId: string,
           isRead: boolean,
         ): Promise<void> {
-          calls.push(`single one ${sessionId} ${isRead}`);
+          return asPromise(() => {
+            calls.push(`single one ${sessionId} ${isRead}`);
+          });
         }
       })(single1);
       const { service } = createSessionsManagementService(
@@ -7037,13 +7097,15 @@ suite("SessionsManagementService", () => {
       const readChanges: { readonly chat: string; readonly isRead: boolean }[] =
         [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           _sessionId: string,
           chatResource: URI,
           isRead: boolean,
         ): Promise<void> {
-          readChanges.push({ chat: chatResource.toString(), isRead });
-          mainIsRead.set(isRead, undefined);
+          return asPromise(() => {
+            readChanges.push({ chat: chatResource.toString(), isRead });
+            mainIsRead.set(isRead, undefined);
+          });
         }
       })(session);
       const { service, view } = createSessionsManagementService(
@@ -7097,19 +7159,21 @@ suite("SessionsManagementService", () => {
         isRead: boolean;
       }[] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           sessionId: string,
           chatResource: URI,
           isRead: boolean,
         ): Promise<void> {
-          if (mainIsRead.get() !== isRead) {
-            mainIsRead.set(isRead, undefined);
-            readChanges.push({
-              sessionId,
-              chat: chatResource.toString(),
-              isRead,
-            });
-          }
+          return asPromise(() => {
+            if (mainIsRead.get() !== isRead) {
+              mainIsRead.set(isRead, undefined);
+              readChanges.push({
+                sessionId,
+                chat: chatResource.toString(),
+                isRead,
+              });
+            }
+          });
         }
       })(session);
       const { view } = createSessionsManagementService(
@@ -7153,15 +7217,17 @@ suite("SessionsManagementService", () => {
       const batches: { sessionId: string; chats: string[]; isRead: boolean }[] =
         [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadStates(
+        override setChatReadStates(
           sessionId: string,
           chatResources: readonly URI[],
           isRead: boolean,
         ): Promise<void> {
-          batches.push({
-            sessionId,
-            chats: chatResources.map((resource) => resource.toString()),
-            isRead,
+          return asPromise(() => {
+            batches.push({
+              sessionId,
+              chats: chatResources.map((resource) => resource.toString()),
+              isRead,
+            });
           });
         }
       })(session);
@@ -7200,13 +7266,15 @@ suite("SessionsManagementService", () => {
       const changes: { sessionId: string; chat: string; isRead: boolean }[] =
         [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           sessionId: string,
           resource: URI,
           isRead: boolean,
         ): Promise<void> {
-          changes.push({ sessionId, chat: resource.toString(), isRead });
-          peerIsRead.set(isRead, undefined);
+          return asPromise(() => {
+            changes.push({ sessionId, chat: resource.toString(), isRead });
+            peerIsRead.set(isRead, undefined);
+          });
         }
       })(session);
       const { service } = createSessionsManagementService(
@@ -7251,12 +7319,14 @@ suite("SessionsManagementService", () => {
       const changes: { sessionId: string; chat: string; isRead: boolean }[] =
         [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           sessionId: string,
           chatResource: URI,
           isRead: boolean,
         ): Promise<void> {
-          changes.push({ sessionId, chat: chatResource.toString(), isRead });
+          return asPromise(() => {
+            changes.push({ sessionId, chat: chatResource.toString(), isRead });
+          });
         }
       })(session);
       const { service } = createSessionsManagementService(
@@ -7291,17 +7361,19 @@ suite("SessionsManagementService", () => {
       const attempts: boolean[] = [];
       let ready = false;
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           _sessionId: string,
           _chatResource: URI,
           isRead: boolean,
         ): Promise<boolean> {
-          attempts.push(ready);
-          if (!ready) {
-            return false;
-          }
-          mainIsRead.set(isRead, undefined);
-          return true;
+          return asPromise(() => {
+            attempts.push(ready);
+            if (!ready) {
+              return false;
+            }
+            mainIsRead.set(isRead, undefined);
+            return true;
+          });
         }
       })(session);
       const { view } = createSessionsManagementService(
@@ -7357,15 +7429,17 @@ suite("SessionsManagementService", () => {
       });
       const readChanges: string[] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           _sessionId: string,
           chatResource: URI,
           read: boolean,
         ): Promise<void> {
-          readChanges.push(`chat:${chatResource.toString()}:${read}`);
-          if (chatResource.toString() === main.resource.toString()) {
-            mainIsRead.set(read, undefined);
-          }
+          return asPromise(() => {
+            readChanges.push(`chat:${chatResource.toString()}:${read}`);
+            if (chatResource.toString() === main.resource.toString()) {
+              mainIsRead.set(read, undefined);
+            }
+          });
         }
       })(session);
       const { view } = createSessionsManagementService(
@@ -7413,14 +7487,16 @@ suite("SessionsManagementService", () => {
       });
       const changes: boolean[] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           _sessionId: string,
           resource: URI,
           isRead: boolean,
         ): Promise<void> {
-          assert.strictEqual(resource.toString(), peer.resource.toString());
-          changes.push(isRead);
-          peerIsRead.set(isRead, undefined);
+          return asPromise(() => {
+            assert.strictEqual(resource.toString(), peer.resource.toString());
+            changes.push(isRead);
+            peerIsRead.set(isRead, undefined);
+          });
         }
       })(session);
       const { service, view } = createSessionsManagementService(
@@ -7480,20 +7556,22 @@ suite("SessionsManagementService", () => {
         isRead: boolean;
       }[] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           sessionId: string,
           chatResource: URI,
           isRead: boolean,
         ): Promise<void> {
-          if (chatResource.toString() === peer.resource.toString()) {
-            peerIsRead.set(isRead, undefined);
-          } else if (chatResource.toString() === main.resource.toString()) {
-            mainIsRead.set(isRead, undefined);
-          }
-          readChanges.push({
-            sessionId,
-            chat: chatResource.toString(),
-            isRead,
+          return asPromise(() => {
+            if (chatResource.toString() === peer.resource.toString()) {
+              peerIsRead.set(isRead, undefined);
+            } else if (chatResource.toString() === main.resource.toString()) {
+              mainIsRead.set(isRead, undefined);
+            }
+            readChanges.push({
+              sessionId,
+              chat: chatResource.toString(),
+              isRead,
+            });
           });
         }
       })(session);
@@ -7564,20 +7642,24 @@ suite("SessionsManagementService", () => {
       const chatReadChanges: boolean[] = [];
       const sessionReadChanges: boolean[] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           _sessionId: string,
           _chatResource: URI,
           isRead: boolean,
         ): Promise<void> {
-          chatReadChanges.push(isRead);
-          mainIsRead.set(isRead, undefined);
+          return asPromise(() => {
+            chatReadChanges.push(isRead);
+            mainIsRead.set(isRead, undefined);
+          });
         }
-        override async setSessionReadState(
+        override setSessionReadState(
           _sessionId: string,
           isRead: boolean,
         ): Promise<void> {
-          sessionReadChanges.push(isRead);
-          sessionIsRead.set(isRead, undefined);
+          return asPromise(() => {
+            sessionReadChanges.push(isRead);
+            sessionIsRead.set(isRead, undefined);
+          });
         }
       })(session);
       const { service } = createSessionsManagementService(
@@ -7624,13 +7706,15 @@ suite("SessionsManagementService", () => {
       });
       const readChanges: boolean[] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async setChatReadState(
+        override setChatReadState(
           _sessionId: string,
           _resource: URI,
           read: boolean,
         ): Promise<void> {
-          isRead.set(read, undefined);
-          readChanges.push(read);
+          return asPromise(() => {
+            isRead.set(read, undefined);
+            readChanges.push(read);
+          });
         }
       })(session);
       const { view, customViewService } = createSessionsManagementService(
@@ -8123,9 +8207,11 @@ suite("SessionsManagementService", () => {
         }
       })(active);
       const trust = new (class extends mock<IWorkspaceTrustRequestService>() {
-        override async requestResourcesTrust(): Promise<boolean> {
-          trustRequests++;
-          return trusted;
+        override requestResourcesTrust(): Promise<boolean> {
+          return asPromise(() => {
+            trustRequests++;
+            return trusted;
+          });
         }
       })();
       const { view, service, customViewService, sessionsPartService } =
@@ -8597,10 +8683,11 @@ suite("SessionsManagementService", () => {
         disposables.add(
           drafts.registerComposer(
             composer,
-            async (draft) => {
-              view.openQuickChat(undefined, true);
-              composer.updateInput(draft.input);
-            },
+            (draft) =>
+              asPromise(() => {
+                view.openQuickChat(undefined, true);
+                composer.updateInput(draft.input);
+              }),
             () => {},
           ),
         );
@@ -10364,12 +10451,14 @@ suite("SessionsManagementService", () => {
       override getSessions(): ISession[] {
         return [];
       }
-      override async sendRequest(): Promise<ISession> {
-        duringRequest = service.getSessionForChatResource(chat.resource);
-        unknownDuringRequest = service.getSessionForChatResource(
-          URI.parse("test:///unknown"),
-        );
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          duringRequest = service.getSessionForChatResource(chat.resource);
+          unknownDuringRequest = service.getSessionForChatResource(
+            URI.parse("test:///unknown"),
+          );
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -10988,26 +11077,30 @@ suite("SessionsManagementService", () => {
     const setUrisTrustCalls: string[][] = [];
     const trustManagement =
       new (class extends TestWorkspaceTrustManagementService {
-        override async getUriTrustInfo(uri: URI) {
-          return { uri, trusted: trusted.has(uri.toString()) };
+        override getUriTrustInfo(uri: URI) {
+          return asPromise(() => {
+            return { uri, trusted: trusted.has(uri.toString()) };
+          });
         }
-        override async setUrisTrust(uris: URI[], isTrusted: boolean) {
-          setUrisTrustCalls.push(uris.map((uri) => uri.toString()));
-          if (isTrusted) {
-            for (const uri of uris) {
-              trusted.add(uri.toString());
+        override setUrisTrust(uris: URI[], isTrusted: boolean) {
+          return asPromise(() => {
+            setUrisTrustCalls.push(uris.map((uri) => uri.toString()));
+            if (isTrusted) {
+              for (const uri of uris) {
+                trusted.add(uri.toString());
+              }
             }
-          }
+          });
         }
       })();
     const resourcesTrustUris: string[] = [];
     const trustRequest =
       new (class extends mock<IWorkspaceTrustRequestService>() {
-        override async requestResourcesTrust(
-          options: ResourceTrustRequestOptions,
-        ) {
-          resourcesTrustUris.push(options.uri.toString());
-          return true;
+        override requestResourcesTrust(options: ResourceTrustRequestOptions) {
+          return asPromise(() => {
+            resourcesTrustUris.push(options.uri.toString());
+            return true;
+          });
         }
       })();
 
@@ -11074,18 +11167,20 @@ suite("SessionsManagementService", () => {
         override getUriTrustInfo(uri: URI) {
           return Promise.resolve({ uri, trusted: false });
         }
-        override async setUrisTrust(uris: URI[]) {
-          setUrisTrustCalls.push(uris.map((uri) => uri.toString()));
+        override setUrisTrust(uris: URI[]) {
+          return asPromise(() => {
+            setUrisTrustCalls.push(uris.map((uri) => uri.toString()));
+          });
         }
       })();
     const resourcesTrustUris: string[] = [];
     const trustRequest =
       new (class extends mock<IWorkspaceTrustRequestService>() {
-        override async requestResourcesTrust(
-          options: ResourceTrustRequestOptions,
-        ) {
-          resourcesTrustUris.push(options.uri.toString());
-          return false;
+        override requestResourcesTrust(options: ResourceTrustRequestOptions) {
+          return asPromise(() => {
+            resourcesTrustUris.push(options.uri.toString());
+            return false;
+          });
         }
       })();
 
@@ -11160,11 +11255,11 @@ suite("SessionsManagementService", () => {
       const requests: ResourceTrustRequestOptions[] = [];
       const trustRequest =
         new (class extends mock<IWorkspaceTrustRequestService>() {
-          override async requestResourcesTrust(
-            options: ResourceTrustRequestOptions,
-          ) {
-            requests.push(options);
-            return false;
+          override requestResourcesTrust(options: ResourceTrustRequestOptions) {
+            return asPromise(() => {
+              requests.push(options);
+              return false;
+            });
           }
         })();
       const { view } = createSessionsManagementService(
@@ -11267,16 +11362,16 @@ suite("SessionsManagementService", () => {
       }[] = [];
       const trustRequest =
         new (class extends mock<IWorkspaceTrustRequestService>() {
-          override async requestResourcesTrust(
-            options: ResourceTrustRequestOptions,
-          ) {
-            // The trust service asks for those not yet trusted, and its dialog says one message or the other for them
-            requests.push({
-              uris: (options.uris ?? [options.uri]).map((uri) => uri.path),
-              workspaceFile: options.workspaceFile?.path,
-              messages: !!options.message && !!options.pluralMessage,
+          override requestResourcesTrust(options: ResourceTrustRequestOptions) {
+            return asPromise(() => {
+              // The trust service asks for those not yet trusted, and its dialog says one message or the other for them
+              requests.push({
+                uris: (options.uris ?? [options.uri]).map((uri) => uri.path),
+                workspaceFile: options.workspaceFile?.path,
+                messages: !!options.message && !!options.pluralMessage,
+              });
+              return answer;
             });
-            return answer;
           }
         })();
       const { view } = createSessionsManagementService(
@@ -11428,15 +11523,15 @@ suite("SessionsManagementService", () => {
     }[] = [];
     const trustRequest =
       new (class extends mock<IWorkspaceTrustRequestService>() {
-        override async requestResourcesTrust(
-          options: ResourceTrustRequestOptions,
-        ) {
-          requests.push({
-            uri: options.uri.path,
-            uris: options.uris?.map((uri) => uri.path),
-            workspaceFile: options.workspaceFile?.path,
+        override requestResourcesTrust(options: ResourceTrustRequestOptions) {
+          return asPromise(() => {
+            requests.push({
+              uri: options.uri.path,
+              uris: options.uris?.map((uri) => uri.path),
+              workspaceFile: options.workspaceFile?.path,
+            });
+            return true;
           });
-          return true;
         }
       })();
     const { view } = createSessionsManagementService(
@@ -11504,16 +11599,20 @@ suite("SessionsManagementService", () => {
       const trustedSet = new Set(trustedUris.map((uri) => uri.toString()));
       const trustManagement =
         new (class extends TestWorkspaceTrustManagementService {
-          override async getUriTrustInfo(uri: URI) {
-            return { uri, trusted: trustedSet.has(uri.toString()) };
+          override getUriTrustInfo(uri: URI) {
+            return asPromise(() => {
+              return { uri, trusted: trustedSet.has(uri.toString()) };
+            });
           }
         })();
       let prompts = 0;
       const trustRequest =
         new (class extends mock<IWorkspaceTrustRequestService>() {
-          override async requestResourcesTrust() {
-            prompts++;
-            return true;
+          override requestResourcesTrust() {
+            return asPromise(() => {
+              prompts++;
+              return true;
+            });
           }
         })();
       const { view } = createSessionsManagementService(
@@ -11889,13 +11988,15 @@ suite("SessionsManagementService", () => {
         override resolveWorkspace(): ISessionWorkspace {
           return workspace;
         }
-        override async sendRequest(
+        override sendRequest(
           sessionId: string,
           chatResource: URI,
           options: ISendRequestOptions,
         ): Promise<ISession> {
-          requests.push({ sessionId, chatResource, query: options.query });
-          return draft;
+          return asPromise(() => {
+            requests.push({ sessionId, chatResource, query: options.query });
+            return draft;
+          });
         }
       })(draft);
       const { service, view } = createSessionsManagementService(
@@ -11957,11 +12058,13 @@ suite("SessionsManagementService", () => {
     });
     const preparations: { sessionId: string; reason: string }[] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async prepareSessionForOpen(
+      override prepareSessionForOpen(
         preparedSession: ISession,
         reason: "open" | "restore",
       ): Promise<void> {
-        preparations.push({ sessionId: preparedSession.sessionId, reason });
+        return asPromise(() => {
+          preparations.push({ sessionId: preparedSession.sessionId, reason });
+        });
       }
     })(session);
 
@@ -12060,12 +12163,13 @@ suite("SessionsManagementService", () => {
       sessionsPartService.sessionViews.set(
         session.sessionId,
         upcastPartial<SessionView>({
-          reopenChat: async (resource) => {
-            reopened.push({
-              resource: resource.toString(),
-              selected: activeChatOf(view)?.resource.toString(),
-            });
-          },
+          reopenChat: (resource) =>
+            asPromise(() => {
+              reopened.push({
+                resource: resource.toString(),
+                selected: activeChatOf(view)?.resource.toString(),
+              });
+            }),
         }),
       );
 
@@ -12188,11 +12292,13 @@ suite("SessionsManagementService", () => {
       override getSessions(): ISession[] {
         return [active, target];
       }
-      override async prepareSessionForOpen(
+      override prepareSessionForOpen(
         session: ISession,
         reason: "open" | "restore",
       ): Promise<void> {
-        preparations.push({ sessionId: session.sessionId, reason });
+        return asPromise(() => {
+          preparations.push({ sessionId: session.sessionId, reason });
+        });
       }
     })(active);
     const { view } = createSessionsManagementService(
@@ -12239,9 +12345,10 @@ suite("SessionsManagementService", () => {
     sessionsPartService.sessionViews.set(
       session.sessionId,
       upcastPartial<SessionView>({
-        openChatToSide: async (resource) => {
-          openedToSide.push(resource.toString());
-        },
+        openChatToSide: (resource) =>
+          asPromise(() => {
+            openedToSide.push(resource.toString());
+          }),
       }),
     );
 
@@ -12288,9 +12395,10 @@ suite("SessionsManagementService", () => {
     sessionsPartService.sessionViews.set(
       session.sessionId,
       upcastPartial<SessionView>({
-        openChatToSide: async (resource) => {
-          openedToSide.push(resource.toString());
-        },
+        openChatToSide: (resource) =>
+          asPromise(() => {
+            openedToSide.push(resource.toString());
+          }),
       }),
     );
 
@@ -12530,13 +12638,15 @@ suite("SessionsManagementService", () => {
     });
     const sent: ISendRequestOptions[] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         options: ISendRequestOptions,
       ): Promise<ISession> {
-        sent.push(options);
-        return session;
+        return asPromise(() => {
+          sent.push(options);
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -12575,13 +12685,15 @@ suite("SessionsManagementService", () => {
       > = () => {};
       const observers: ISendRequestOptions["onDidCreateResponse"][] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async sendRequest(
+        override sendRequest(
           _sessionId: string,
           _chatResource: URI,
           options: ISendRequestOptions,
         ): Promise<ISession> {
-          observers.push(options.onDidCreateResponse);
-          return session;
+          return asPromise(() => {
+            observers.push(options.onDidCreateResponse);
+            return session;
+          });
         }
       })(session);
       const { service } = createSessionsManagementService(
@@ -12636,13 +12748,17 @@ suite("SessionsManagementService", () => {
             await configuration.p;
             return newSessionConfig;
           }
-          override async prepareNewSession() {
-            calls.push("prepare");
-            return { session: { ...session, sessionId: "prepared" } };
+          override prepareNewSession() {
+            return asPromise(() => {
+              calls.push("prepare");
+              return { session: { ...session, sessionId: "prepared" } };
+            });
           }
-          override async sendRequest(): Promise<ISession> {
-            calls.push("send");
-            return committed;
+          override sendRequest(): Promise<ISession> {
+            return asPromise(() => {
+              calls.push("send");
+              return committed;
+            });
           }
         })(session);
         const { service } = createSessionsManagementService(
@@ -12889,13 +13005,17 @@ suite("SessionsManagementService", () => {
           replacementRequestInProgress.set(false, undefined),
         );
       }
-      override async createNewChat(): Promise<IChat> {
-        sent.push("createNewChat");
-        return replacementChat;
+      override createNewChat(): Promise<IChat> {
+        return asPromise(() => {
+          sent.push("createNewChat");
+          return replacementChat;
+        });
       }
-      override async sendRequest(sessionId: string): Promise<ISession> {
-        sent.push(`sendRequest:${sessionId}`);
-        return replacement;
+      override sendRequest(sessionId: string): Promise<ISession> {
+        return asPromise(() => {
+          sent.push(`sendRequest:${sessionId}`);
+          return replacement;
+        });
       }
     })();
     const { service, view } = createSessionsManagementService(
@@ -13217,16 +13337,20 @@ suite("SessionsManagementService", () => {
               isVirtualWorkspace: false,
             };
           }
-          override async prepareNewSession(): Promise<never> {
-            calls.push("prepare");
-            throw new Error("unavailable");
+          override prepareNewSession(): Promise<never> {
+            return asPromise(() => {
+              calls.push("prepare");
+              throw new Error("unavailable");
+            });
           }
           override deleteNewSession() {
             calls.push("delete");
           }
-          override async sendRequest() {
-            calls.push("send");
-            return session;
+          override sendRequest() {
+            return asPromise(() => {
+              calls.push("send");
+              return session;
+            });
           }
         })(session);
         const { service } = createSessionsManagementService(
@@ -13780,13 +13904,15 @@ suite("SessionsManagementService", () => {
           folderUri: URI.parse("test:///folder"),
         } as unknown as ISessionWorkspace;
       }
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         _options: ISendRequestOptions,
       ): Promise<ISession> {
-        sendRequestStarted = true;
-        return session;
+        return asPromise(() => {
+          sendRequestStarted = true;
+          return session;
+        });
       }
     })(session);
     const { service, view } = createSessionsManagementService(
@@ -13842,8 +13968,10 @@ suite("SessionsManagementService", () => {
     })(session);
     const trusted = new Set([main.toString(), docs.toString()]);
     const trust = new (class extends TestWorkspaceTrustManagementService {
-      override async getUriTrustInfo(uri: URI) {
-        return { uri, trusted: trusted.has(uri.toString()) };
+      override getUriTrustInfo(uri: URI) {
+        return asPromise(() => {
+          return { uri, trusted: trusted.has(uri.toString()) };
+        });
       }
     })();
     const { service } = createSessionsManagementService(
@@ -13921,19 +14049,23 @@ suite("SessionsManagementService", () => {
     const untrusted = URI.file("/elsewhere");
     const calls: string[] = [];
     const provider = new (class extends TestSessionsProvider {
-      override async addChatFolder(
+      override addChatFolder(
         sessionId: string,
         _chat: URI,
         added: URI,
       ): Promise<void> {
-        calls.push(`add ${sessionId} ${added.path}`);
+        return asPromise(() => {
+          calls.push(`add ${sessionId} ${added.path}`);
+        });
       }
-      override async removeChatFolder(
+      override removeChatFolder(
         sessionId: string,
         _chat: URI,
         removed: URI,
       ): Promise<void> {
-        calls.push(`remove ${sessionId} ${removed.path}`);
+        return asPromise(() => {
+          calls.push(`remove ${sessionId} ${removed.path}`);
+        });
       }
     })(stubSession({ sessionId: "unused", providerId: "test" }));
     const main = URI.file("/work/vscode");
@@ -13965,8 +14097,10 @@ suite("SessionsManagementService", () => {
       providerId: "test",
     });
     const trust = new (class extends TestWorkspaceTrustManagementService {
-      override async getUriTrustInfo(uri: URI) {
-        return { uri, trusted: uri.toString() !== untrusted.toString() };
+      override getUriTrustInfo(uri: URI) {
+        return asPromise(() => {
+          return { uri, trusted: uri.toString() !== untrusted.toString() };
+        });
       }
     })();
     const { service } = createSessionsManagementService(
@@ -14519,17 +14653,21 @@ suite("SessionsManagementService", () => {
         events.push(`start:${activity}`);
         return { dispose: () => events.push("clear") };
       }
-      override async setWorktreeConfiguration(): Promise<void> {
-        events.push("configure");
-        void configurationCompleted.complete();
+      override setWorktreeConfiguration(): Promise<void> {
+        return asPromise(() => {
+          events.push("configure");
+          void configurationCompleted.complete();
+        });
       }
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         options: ISendRequestOptions,
       ): Promise<ISession> {
-        events.push(`send:${options.query}`);
-        return session;
+        return asPromise(() => {
+          events.push(`send:${options.query}`);
+          return session;
+        });
       }
     })(session);
     const { service, view } = createSessionsManagementService(
@@ -14641,9 +14779,11 @@ suite("SessionsManagementService", () => {
         {
           kind: "deferred",
           activity: "Fetching pull request...",
-          async resolve() {
-            requestOptionsResolved = true;
-            return { query: "prepared" };
+          resolve() {
+            return asPromise(() => {
+              requestOptionsResolved = true;
+              return { query: "prepared" };
+            });
           },
         },
         undefined,
@@ -14750,13 +14890,15 @@ suite("SessionsManagementService", () => {
         createCount++;
         return session;
       }
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         _options: ISendRequestOptions,
       ): Promise<ISession> {
-        sendCount++;
-        return session;
+        return asPromise(() => {
+          sendCount++;
+          return session;
+        });
       }
     })(session);
     const workspaceTrustManagementService =
@@ -15206,9 +15348,11 @@ suite("SessionsManagementService", () => {
       override setBranch(): never {
         throw new Error("branch should not be configured");
       }
-      override async sendRequest(): Promise<ISession> {
-        calls.push("send");
-        return quickChat;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          calls.push("send");
+          return quickChat;
+        });
       }
     })(quickChat);
     const { service, view } = createSessionsManagementService(
@@ -15269,9 +15413,11 @@ suite("SessionsManagementService", () => {
             isVirtualWorkspace: false,
           };
         }
-        override async sendRequest(): Promise<ISession> {
-          calls.push("send");
-          return session;
+        override sendRequest(): Promise<ISession> {
+          return asPromise(() => {
+            calls.push("send");
+            return session;
+          });
         }
       })(session);
       const { service } = createSessionsManagementService(
@@ -15318,9 +15464,11 @@ suite("SessionsManagementService", () => {
       override deleteNewSession(): void {
         calls.push("delete");
       }
-      override async sendRequest(): Promise<ISession> {
-        calls.push("send");
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          calls.push("send");
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -15383,10 +15531,11 @@ suite("SessionsManagementService", () => {
         return {
           sessionId: "canvas-draft",
           canvases: Promise.resolve([plan]),
-          open: async (canvas, instanceId) => {
-            opened.push(`${canvas.canvasId}:${instanceId}`);
-            return canvasSession;
-          },
+          open: (canvas, instanceId) =>
+            asPromise(() => {
+              opened.push(`${canvas.canvasId}:${instanceId}`);
+              return canvasSession;
+            }),
           dispose: () => opened.push("disposed"),
         };
       }
@@ -15643,25 +15792,28 @@ suite("SessionsManagementService", () => {
       override setPermissionLevel(_sessionId: string, _level: string): void {
         calls.push(`setPermissionLevel:${_level}`);
       }
-      override async setIsolationMode(
+      override setIsolationMode(
         _sessionId: string,
         _mode: string,
       ): Promise<void> {
-        calls.push(`setIsolationMode:${_mode}`);
+        return asPromise(() => {
+          calls.push(`setIsolationMode:${_mode}`);
+        });
       }
-      override async setBranch(
-        _sessionId: string,
-        _branch: string,
-      ): Promise<void> {
-        calls.push(`setBranch:${_branch}`);
+      override setBranch(_sessionId: string, _branch: string): Promise<void> {
+        return asPromise(() => {
+          calls.push(`setBranch:${_branch}`);
+        });
       }
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         options: ISendRequestOptions,
       ): Promise<ISession> {
-        sentOptions = options;
-        return session;
+        return asPromise(() => {
+          sentOptions = options;
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -15719,17 +15871,25 @@ suite("SessionsManagementService", () => {
       override getSessions(): ISession[] {
         return [];
       }
-      override async setWorktreeConfiguration(
+      override setWorktreeConfiguration(
         _sessionId: string,
         configuration: ISessionWorktreeConfiguration,
       ): Promise<void> {
-        calls.push(`setWorktreeConfiguration:${JSON.stringify(configuration)}`);
+        return asPromise(() => {
+          calls.push(
+            `setWorktreeConfiguration:${JSON.stringify(configuration)}`,
+          );
+        });
       }
-      override async setIsolationMode(): Promise<void> {
-        calls.push("setIsolationMode");
+      override setIsolationMode(): Promise<void> {
+        return asPromise(() => {
+          calls.push("setIsolationMode");
+        });
       }
-      override async setBranch(): Promise<void> {
-        calls.push("setBranch");
+      override setBranch(): Promise<void> {
+        return asPromise(() => {
+          calls.push("setBranch");
+        });
       }
     })(session);
     const { service, view } = createSessionsManagementService(
@@ -15791,11 +15951,13 @@ suite("SessionsManagementService", () => {
         providerOptions.push(options);
         return session;
       }
-      override async setWorktreeConfiguration(
+      override setWorktreeConfiguration(
         _sessionId: string,
         configuration: ISessionWorktreeConfiguration,
       ): Promise<void> {
-        configurations.push(configuration);
+        return asPromise(() => {
+          configurations.push(configuration);
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -15862,11 +16024,13 @@ suite("SessionsManagementService", () => {
           folderUri: URI.parse("test:///folder"),
         } as unknown as ISessionWorkspace;
       }
-      override async setWorktreeConfiguration(
+      override setWorktreeConfiguration(
         _sessionId: string,
         configuration: ISessionWorktreeConfiguration,
       ): Promise<void> {
-        configuredBranch = configuration.branch;
+        return asPromise(() => {
+          configuredBranch = configuration.branch;
+        });
       }
     })(localSession);
     const { service } = createSessionsManagementService(
@@ -15931,9 +16095,11 @@ suite("SessionsManagementService", () => {
       ): void {
         calls.push(`setModel:${modelId}`);
       }
-      override async sendRequest(): Promise<ISession> {
-        calls.push("send");
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          calls.push("send");
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -15992,9 +16158,11 @@ suite("SessionsManagementService", () => {
       ): void {
         calls.push(`setModel:${modelId}`);
       }
-      override async sendRequest(): Promise<ISession> {
-        calls.push("send");
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          calls.push("send");
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -16180,9 +16348,11 @@ suite("SessionsManagementService", () => {
         await branchDone.p;
         calls.push("branch:end");
       }
-      override async sendRequest(): Promise<ISession> {
-        calls.push("send");
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          calls.push("send");
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -16244,9 +16414,11 @@ suite("SessionsManagementService", () => {
       override deleteNewSession(): void {
         deleted = true;
       }
-      override async sendRequest(): Promise<ISession> {
-        sent = true;
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          sent = true;
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -16346,9 +16518,11 @@ suite("SessionsManagementService", () => {
         created = true;
         return session;
       }
-      override async sendRequest(): Promise<ISession> {
-        sent = true;
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          sent = true;
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -16390,9 +16564,11 @@ suite("SessionsManagementService", () => {
           folderUri: URI.parse("test:///folder"),
         } as unknown as ISessionWorkspace;
       }
-      override async sendRequest(): Promise<ISession> {
-        sent = true;
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          sent = true;
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -16442,9 +16618,11 @@ suite("SessionsManagementService", () => {
         created = true;
         return session;
       }
-      override async sendRequest(): Promise<ISession> {
-        sent = true;
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return asPromise(() => {
+          sent = true;
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -16530,14 +16708,16 @@ suite("SessionsManagementService", () => {
           folderUri: URI.parse("test:///folder"),
         } as unknown as ISessionWorkspace;
       }
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         _options: ISendRequestOptions,
       ): Promise<ISession> {
-        // Dispose the service while the send is in-flight.
-        (serviceRef.current as unknown as { dispose(): void }).dispose();
-        return session;
+        return asPromise(() => {
+          // Dispose the service while the send is in-flight.
+          (serviceRef.current as unknown as { dispose(): void }).dispose();
+          return session;
+        });
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -17284,13 +17464,13 @@ suite("SessionsManagementService", () => {
       ) {
         super(session);
       }
-      override async deleteSessions(
-        sessionIds: readonly string[],
-      ): Promise<void> {
-        this.deleted.push([...sessionIds]);
-        if (this._fail) {
-          throw new Error(`${this.id} failed`);
-        }
+      override deleteSessions(sessionIds: readonly string[]): Promise<void> {
+        return asPromise(() => {
+          this.deleted.push([...sessionIds]);
+          if (this._fail) {
+            throw new Error(`${this.id} failed`);
+          }
+        });
       }
     }
 
@@ -17524,12 +17704,14 @@ suite("SessionsManagementService", () => {
       });
       const providerDeletes: string[] = [];
       const provider = new (class extends TestSessionsProvider {
-        override async deleteChat(
+        override deleteChat(
           _sessionId: string,
           chatUri: URI,
         ): Promise<boolean> {
-          providerDeletes.push(chatUri.toString());
-          return true;
+          return asPromise(() => {
+            providerDeletes.push(chatUri.toString());
+            return true;
+          });
         }
       })(session);
       const { service, chatService } = createSessionsManagementService(
@@ -17590,9 +17772,11 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async createNewChat(): Promise<IChat> {
-          createNewChatCalls++;
-          return stubChat;
+        override createNewChat(): Promise<IChat> {
+          return asPromise(() => {
+            createNewChatCalls++;
+            return stubChat;
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -17637,13 +17821,15 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async createNewChat(
+        override createNewChat(
           _sessionId?: string,
           _prompt?: string,
           options?: ICreateNewChatOptions,
         ): Promise<IChat> {
-          requests.push(options);
-          return createdChat;
+          return asPromise(() => {
+            requests.push(options);
+            return createdChat;
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -17694,13 +17880,15 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async createNewChat(
+        override createNewChat(
           _sessionId?: string,
           _prompt?: string,
           options?: ICreateNewChatOptions,
         ): Promise<IChat> {
-          requests.push(options?.harness);
-          return createdChat;
+          return asPromise(() => {
+            requests.push(options?.harness);
+            return createdChat;
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -17750,9 +17938,11 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async createNewChat(): Promise<IChat> {
-          createNewChatCalls++;
-          return createdChat;
+        override createNewChat(): Promise<IChat> {
+          return asPromise(() => {
+            createNewChatCalls++;
+            return createdChat;
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -17795,9 +17985,11 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async createNewChat(): Promise<IChat> {
-          createNewChatCalls++;
-          return createdChat;
+        override createNewChat(): Promise<IChat> {
+          return asPromise(() => {
+            createNewChatCalls++;
+            return createdChat;
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -17860,18 +18052,20 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async applyNestedChatWorkspace(
+        override applyNestedChatWorkspace(
           sessionId: string,
           chatResource: URI,
           workspace: INestedChatWorkspace,
           prompt: string,
         ): Promise<void> {
-          calls.push(
-            `${sessionId} ${chatResource.toString()} ${workspace.kind} ${prompt}`,
-          );
-          if (refuse) {
-            throw new NestedChatWorkspaceError("refused", "refused by host");
-          }
+          return asPromise(() => {
+            calls.push(
+              `${sessionId} ${chatResource.toString()} ${workspace.kind} ${prompt}`,
+            );
+            if (refuse) {
+              throw new NestedChatWorkspaceError("refused", "refused by host");
+            }
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -17962,14 +18156,16 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async forkChat(
+        override forkChat(
           sessionId: string,
           sourceChat: URI,
           turnId: string,
           options?: IForkChatOptions,
         ): Promise<IChat> {
-          forkChatArgs = [sessionId, sourceChat, turnId, options];
-          return forkedChat;
+          return asPromise(() => {
+            forkChatArgs = [sessionId, sourceChat, turnId, options];
+            return forkedChat;
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -18080,21 +18276,23 @@ suite("SessionsManagementService", () => {
         constructor() {
           super(session);
         }
-        override async createSideChat(
+        override createSideChat(
           sessionId: string,
           sourceChat: URI,
           turnId: string,
           selection?: ISideChatSelection,
           includeSourceContext?: boolean,
         ): Promise<IChat> {
-          createSideChatArgs.push([
-            sessionId,
-            sourceChat,
-            turnId,
-            selection,
-            includeSourceContext,
-          ]);
-          return sideChat;
+          return asPromise(() => {
+            createSideChatArgs.push([
+              sessionId,
+              sourceChat,
+              turnId,
+              selection,
+              includeSourceContext,
+            ]);
+            return sideChat;
+          });
         }
       })();
       const { service } = createSessionsManagementService(
@@ -18300,9 +18498,10 @@ suite("SessionsManagementService", () => {
           claimsChat: (claimed) =>
             sideChatsInSidePane.get(view)!.get() &&
             claimed.toString() === sideA.resource.toString(),
-          reveal: async (shown) => {
-            revealed.push(shown.path);
-          },
+          reveal: (shown) =>
+            asPromise(() => {
+              revealed.push(shown.path);
+            }),
           openBeside: async () => {},
           close: () => Promise.resolve(undefined),
         }),
@@ -18357,9 +18556,10 @@ suite("SessionsManagementService", () => {
           claimsChat: (claimed) =>
             chats.get().includes(sideA) &&
             claimed.toString() === sideA.resource.toString(),
-          reveal: async (shown) => {
-            revealed.push(shown.path);
-          },
+          reveal: (shown) =>
+            asPromise(() => {
+              revealed.push(shown.path);
+            }),
           openBeside: async () => {},
           close: () => Promise.resolve(undefined),
         }),
@@ -18488,7 +18688,7 @@ suite("SessionsManagementService", () => {
           showsChat: (shown) => shown.toString() === mainA.resource.toString(),
           reveal: async () => {},
           openBeside: async () => {},
-          close: async () => ({ restore: async () => {} }),
+          close: () => asPromise(() => ({ restore: async () => {} })),
         }),
       );
       const grid = () => {
@@ -18528,7 +18728,7 @@ suite("SessionsManagementService", () => {
           showsChat: (shown) => shown.toString() === chatB.resource.toString(),
           reveal: async () => {},
           openBeside: async () => {},
-          close: async () => ({ restore: async () => {} }),
+          close: () => asPromise(() => ({ restore: async () => {} })),
         }),
       );
       const grid = () => {
@@ -18569,10 +18769,11 @@ suite("SessionsManagementService", () => {
           showsChat: (shown) => shown.toString() === peerB.resource.toString(),
           reveal: async () => {},
           openBeside: async () => {},
-          close: async (closed) => {
-            closes.push(closed.path);
-            return { restore: async () => {} };
-          },
+          close: (closed) =>
+            asPromise(() => {
+              closes.push(closed.path);
+              return { restore: async () => {} };
+            }),
         }),
       );
       const grid = () => ({
@@ -18608,15 +18809,17 @@ suite("SessionsManagementService", () => {
           chatHostOpeners.get(view)!.register({
             showsChat: (shown) =>
               inWindow && shown.toString() === peerB.resource.toString(),
-            reveal: async (shown) => {
-              calls.push(`reveal ${shown.path}`);
-            },
+            reveal: (shown) =>
+              asPromise(() => {
+                calls.push(`reveal ${shown.path}`);
+              }),
             openBeside: async () => {},
-            close: async (closed) => {
-              calls.push(`close ${closed.path}`);
-              inWindow = vetoed;
-              return vetoed ? undefined : { restore: async () => {} };
-            },
+            close: (closed) =>
+              asPromise(() => {
+                calls.push(`close ${closed.path}`);
+                inWindow = vetoed;
+                return vetoed ? undefined : { restore: async () => {} };
+              }),
           }),
         );
         const visibility = Reflect.get(view, "_visibility") as VisibleSessions;
@@ -18660,14 +18863,16 @@ suite("SessionsManagementService", () => {
       disposables.add(
         chatHostOpeners.get(view)!.register({
           showsChat: (shown) => shown.toString() === peerB.resource.toString(),
-          reveal: async (shown) => {
-            calls.push(`reveal ${shown.path}`);
-          },
+          reveal: (shown) =>
+            asPromise(() => {
+              calls.push(`reveal ${shown.path}`);
+            }),
           openBeside: async () => {},
-          close: async (closed) => {
-            calls.push(`close ${closed.path}`);
-            return { restore: async () => {} };
-          },
+          close: (closed) =>
+            asPromise(() => {
+              calls.push(`close ${closed.path}`);
+              return { restore: async () => {} };
+            }),
         }),
       );
 
@@ -18694,26 +18899,29 @@ suite("SessionsManagementService", () => {
         chatHostOpeners.get(view)!.register({
           showsChat: (shown) =>
             inWindow && shown.toString() === peerB.resource.toString(),
-          reveal: async (shown) => {
-            calls.push(`reveal ${shown.path}`);
-          },
+          reveal: (shown) =>
+            asPromise(() => {
+              calls.push(`reveal ${shown.path}`);
+            }),
           openBeside: async () => {},
-          close: async (closed) => {
-            calls.push(`close ${closed.path}`);
-            inWindow = false;
-            // The pane it is dropped onto goes away meanwhile
-            view.closeSession(
-              slotSessionsOf(view).find(
-                (session) => session?.sessionId === "C",
-              ),
-            );
-            return {
-              restore: async () => {
-                calls.push(`restore ${closed.path}`);
-                inWindow = true;
-              },
-            };
-          },
+          close: (closed) =>
+            asPromise(() => {
+              calls.push(`close ${closed.path}`);
+              inWindow = false;
+              // The pane it is dropped onto goes away meanwhile
+              view.closeSession(
+                slotSessionsOf(view).find(
+                  (session) => session?.sessionId === "C",
+                ),
+              );
+              return {
+                restore: () =>
+                  asPromise(() => {
+                    calls.push(`restore ${closed.path}`);
+                    inWindow = true;
+                  }),
+              };
+            }),
         }),
       );
 
@@ -18754,16 +18962,18 @@ suite("SessionsManagementService", () => {
             inWindow && shown.toString() === mainB.resource.toString(),
           reveal: async () => {},
           openBeside: async () => {},
-          close: async (closed) => {
-            calls.push(`close ${closed.path}`);
-            inWindow = false;
-            return {
-              restore: async () => {
-                calls.push(`restore ${closed.path}`);
-                inWindow = true;
-              },
-            };
-          },
+          close: (closed) =>
+            asPromise(() => {
+              calls.push(`close ${closed.path}`);
+              inWindow = false;
+              return {
+                restore: () =>
+                  asPromise(() => {
+                    calls.push(`restore ${closed.path}`);
+                    inWindow = true;
+                  }),
+              };
+            }),
         }),
       );
       // The pane it is dropped onto goes away as the grid opens the session there, once the chat left its window
@@ -18820,13 +19030,14 @@ suite("SessionsManagementService", () => {
         chatHostOpeners.get(view)!.register({
           showsChat: (shown) =>
             shown.toString() === sessionB.mainChat.get().resource.toString(),
-          reveal: async (shown, options) => {
-            revealed.push(
-              `${shown.path}${options?.preserveFocus ? " preserving focus" : ""}`,
-            );
-          },
+          reveal: (shown, options) =>
+            asPromise(() => {
+              revealed.push(
+                `${shown.path}${options?.preserveFocus ? " preserving focus" : ""}`,
+              );
+            }),
           openBeside: async () => {},
-          close: async () => ({ restore: async () => {} }),
+          close: () => asPromise(() => ({ restore: async () => {} })),
         }),
       );
       const grid = () => ({
@@ -18881,11 +19092,12 @@ suite("SessionsManagementService", () => {
         chatHostOpeners.get(view)!.register({
           showsChat: (shown) =>
             shown.toString() === sessionB.mainChat.get().resource.toString(),
-          reveal: async (shown) => {
-            revealed.push(shown.path);
-          },
+          reveal: (shown) =>
+            asPromise(() => {
+              revealed.push(shown.path);
+            }),
           openBeside: async () => {},
-          close: async () => ({ restore: async () => {} }),
+          close: () => asPromise(() => ({ restore: async () => {} })),
         }),
       );
 
@@ -18938,10 +19150,11 @@ suite("SessionsManagementService", () => {
               showsChat: (shown) =>
                 shown.toString() === mainB.resource.toString(),
               reveal: async () => {},
-              openBeside: async (opened, reference) => {
-                beside.push(`${opened.path} beside ${reference.path}`);
-              },
-              close: async () => ({ restore: async () => {} }),
+              openBeside: (opened, reference) =>
+                asPromise(() => {
+                  beside.push(`${opened.path} beside ${reference.path}`);
+                }),
+              close: () => asPromise(() => ({ restore: async () => {} })),
             }),
           );
           const gridBefore = {
@@ -18992,20 +19205,22 @@ suite("SessionsManagementService", () => {
             windowShowsReference &&
             shown.toString() === mainB.resource.toString(),
           reveal: async () => {},
-          openBeside: async (opened) => {
-            beside.push(`closing window ${opened.path}`);
-          },
-          close: async () => ({ restore: async () => {} }),
+          openBeside: (opened) =>
+            asPromise(() => {
+              beside.push(`closing window ${opened.path}`);
+            }),
+          close: () => asPromise(() => ({ restore: async () => {} })),
         }),
       );
       disposables.add(
         chatHostOpeners.get(view)!.register({
           showsChat: (shown) => shown.toString() === "test:///other",
           reveal: async () => {},
-          openBeside: async (opened) => {
-            beside.push(`other window ${opened.path}`);
-          },
-          close: async () => ({ restore: async () => {} }),
+          openBeside: (opened) =>
+            asPromise(() => {
+              beside.push(`other window ${opened.path}`);
+            }),
+          close: () => asPromise(() => ({ restore: async () => {} })),
         }),
       );
       windowShowsReference = false;
@@ -19034,10 +19249,11 @@ suite("SessionsManagementService", () => {
           showsChat: (shown) => shown.toString() === mainB.resource.toString(),
           opensBeside: () => false,
           reveal: async () => {},
-          openBeside: async (opened) => {
-            beside.push(opened.path);
-          },
-          close: async () => ({ restore: async () => {} }),
+          openBeside: (opened) =>
+            asPromise(() => {
+              beside.push(opened.path);
+            }),
+          close: () => asPromise(() => ({ restore: async () => {} })),
         }),
       );
 
@@ -19995,9 +20211,11 @@ suite("SessionsManagementService", () => {
         override getSessions(): ISession[] {
           return [session];
         }
-        override async createNewChat(): Promise<IChat> {
-          chats.set([main, created], undefined);
-          return created;
+        override createNewChat(): Promise<IChat> {
+          return asPromise(() => {
+            chats.set([main, created], undefined);
+            return created;
+          });
         }
       })();
 
@@ -20116,34 +20334,38 @@ suite("SessionsManagementService", () => {
         override canMoveChat(sessionId: string, chatUri: URI): boolean {
           return chatUri.fragment === "peer";
         }
-        override async moveChat(
+        override moveChat(
           sessionId: string,
           chatUri: URI,
           destination: ISessionChatMoveDestination,
         ): Promise<void> {
-          calls.push([
-            "moveChat",
-            sessionId,
-            chatUri.toString(),
-            destination.kind === "session"
-              ? [destination.sessionId, destination.after?.toString()]
-              : destination.kind,
-          ]);
+          return asPromise(() => {
+            calls.push([
+              "moveChat",
+              sessionId,
+              chatUri.toString(),
+              destination.kind === "session"
+                ? [destination.sessionId, destination.after?.toString()]
+                : destination.kind,
+            ]);
+          });
         }
         override canMoveSessionUnder(sessionId: string): boolean {
           return sessionId === "B";
         }
-        override async moveSessionUnder(
+        override moveSessionUnder(
           sessionId: string,
           destinationSessionId: string,
           after: URI | undefined,
         ): Promise<void> {
-          calls.push([
-            "moveSessionUnder",
-            sessionId,
-            destinationSessionId,
-            after?.toString(),
-          ]);
+          return asPromise(() => {
+            calls.push([
+              "moveSessionUnder",
+              sessionId,
+              destinationSessionId,
+              after?.toString(),
+            ]);
+          });
         }
       })(sessionA);
       const { service } = createSessionsManagementService(
@@ -21181,9 +21403,13 @@ suite("SessionsManagementService", () => {
         this.deleted.push(sessionId);
       }
 
-      override async sendRequest(sessionId: string): Promise<ISession> {
-        this.onSend(sessionId);
-        return this.created.find((session) => session.sessionId === sessionId)!;
+      override sendRequest(sessionId: string): Promise<ISession> {
+        return asPromise(() => {
+          this.onSend(sessionId);
+          return this.created.find(
+            (session) => session.sessionId === sessionId,
+          )!;
+        });
       }
 
       dispose(): void {
@@ -22247,10 +22473,12 @@ suite("SessionsManagementService", () => {
 
       test("does not consult providers for a resource they decline", async () => {
         const seen: string[] = [];
-        const service = serviceWithResolver(async (resource) => {
-          seen.push(resource.toString());
-          return undefined;
-        });
+        const service = serviceWithResolver((resource) =>
+          asPromise(() => {
+            seen.push(resource.toString());
+            return undefined;
+          }),
+        );
         const native = URI.from({
           scheme: COPILOT_CLI_LOCAL_AH_SCHEME,
           path: "/native",

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import { posix, win32 } from "@vswork/core/common/path.js";
@@ -23,12 +24,14 @@ suite("PathService", () => {
     remoteOperatingSystem: OperatingSystem | undefined,
   ): AbstractPathService {
     const remoteAgentService = upcastPartial<IRemoteAgentService>({
-      getEnvironment: async () =>
-        remoteOperatingSystem === undefined
-          ? null
-          : upcastPartial<IRemoteAgentEnvironment>({
-              os: remoteOperatingSystem,
-            }),
+      getEnvironment: () =>
+        asPromise(() =>
+          remoteOperatingSystem === undefined
+            ? null
+            : upcastPartial<IRemoteAgentEnvironment>({
+                os: remoteOperatingSystem,
+              }),
+        ),
     });
     return new (class extends AbstractPathService {
       constructor() {
@@ -66,13 +69,15 @@ suite("PathService", () => {
     const pathService = createPathService(undefined);
     const first = disposables.add(
       pathService.registerPathProvider("test-remote", {
-        getPath: async (resource) =>
-          resource.authority === "windows" ? win32 : undefined,
+        getPath: (resource) =>
+          asPromise(() =>
+            resource.authority === "windows" ? win32 : undefined,
+          ),
       }),
     );
     const second = pathService.registerPathProvider("test-remote", {
-      getPath: async (resource) =>
-        resource.authority === "linux" ? posix : undefined,
+      getPath: (resource) =>
+        asPromise(() => (resource.authority === "linux" ? posix : undefined)),
     });
     const windows = URI.from({
       scheme: "test-remote",

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -80,23 +81,25 @@ class TestTarget extends Disposable implements ICDPTarget {
     super();
   }
 
-  async attach(requesterSessionId?: string): Promise<ICDPConnection> {
-    this.attachCount++;
-    const connection = new TestConnection(
-      `session-${this.targetInfo.targetId}-${this.attachCount}`,
-      this.targetInfo.targetId,
-    );
-    this.lastConnection = connection;
-    this._sessions.set(connection.sessionId, connection);
-    this._register(
-      connection.onClose(() => this._sessions.delete(connection.sessionId)),
-    );
-    this._onSessionCreated.fire({
-      session: connection,
-      waitingForDebugger: false,
-      requesterSessionId,
+  attach(requesterSessionId?: string): Promise<ICDPConnection> {
+    return asPromise(() => {
+      this.attachCount++;
+      const connection = new TestConnection(
+        `session-${this.targetInfo.targetId}-${this.attachCount}`,
+        this.targetInfo.targetId,
+      );
+      this.lastConnection = connection;
+      this._sessions.set(connection.sessionId, connection);
+      this._register(
+        connection.onClose(() => this._sessions.delete(connection.sessionId)),
+      );
+      this._onSessionCreated.fire({
+        session: connection,
+        waitingForDebugger: false,
+        requesterSessionId,
+      });
+      return connection;
     });
-    return connection;
   }
 
   notifySessionCreated(
@@ -164,26 +167,29 @@ class TestBrowserTarget extends TestTarget implements ICDPBrowserTarget {
     };
   }
 
-  async createTarget(
-    url: string,
-    browserContextId?: string,
-  ): Promise<ICDPTarget> {
-    this.createdTarget = new TestTarget({
-      ...createTargetInfo("created", "page"),
-      url,
-      browserContextId,
+  createTarget(url: string, browserContextId?: string): Promise<ICDPTarget> {
+    return asPromise(() => {
+      this.createdTarget = new TestTarget({
+        ...createTargetInfo("created", "page"),
+        url,
+        browserContextId,
+      });
+      return this.createdTarget;
     });
-    return this.createdTarget;
   }
 
-  async activateTarget(target: ICDPTarget): Promise<void> {
-    this.activatedTargets.push(target.targetInfo.targetId);
+  activateTarget(target: ICDPTarget): Promise<void> {
+    return asPromise(() => {
+      this.activatedTargets.push(target.targetInfo.targetId);
+    });
   }
 
-  async closeTarget(target: ICDPTarget): Promise<boolean> {
-    this.closedTargets.push(target.targetInfo.targetId);
-    target.dispose();
-    return true;
+  closeTarget(target: ICDPTarget): Promise<boolean> {
+    return asPromise(() => {
+      this.closedTargets.push(target.targetInfo.targetId);
+      target.dispose();
+      return true;
+    });
   }
 
   getBrowserContexts(): string[] {
@@ -194,8 +200,10 @@ class TestBrowserTarget extends TestTarget implements ICDPBrowserTarget {
     return Promise.resolve("context-created");
   }
 
-  async disposeBrowserContext(browserContextId: string): Promise<void> {
-    this.disposedContexts.push(browserContextId);
+  disposeBrowserContext(browserContextId: string): Promise<void> {
+    return asPromise(() => {
+      this.disposedContexts.push(browserContextId);
+    });
   }
 }
 

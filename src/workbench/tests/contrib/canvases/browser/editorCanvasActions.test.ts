@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -127,13 +131,15 @@ suite("EditorCanvasActions", () => {
       canvases,
       definitionProvider: {
         onDidChangeDefinitions: definitionsChanged.event,
-        listCanvases: async () => {
-          listCalls++;
-          return definitions;
-        },
-        openCanvas: async (canvas, instanceId) => {
-          opened.push({ canvas: canvas.extensionId, instanceId });
-        },
+        listCanvases: () =>
+          asPromise(() => {
+            listCalls++;
+            return definitions;
+          }),
+        openCanvas: (canvas, instanceId) =>
+          asPromise(() => {
+            opened.push({ canvas: canvas.extensionId, instanceId });
+          }),
       },
     };
     const canvasContext = observableValue<ICanvasContext | undefined>(
@@ -162,9 +168,10 @@ suite("EditorCanvasActions", () => {
     const canvasService = upcastPartial<ICanvasService>({
       enabled,
       isOwnerPresentable: (_reference, reader) => enabled.read(reader),
-      revealCanvas: async (reference) => {
-        revealed.push(reference.canvas.toString());
-      },
+      revealCanvas: (reference) =>
+        asPromise(() => {
+          revealed.push(reference.canvas.toString());
+        }),
     });
     const registration = registerEditorCanvasActions(
       canvasService,
@@ -363,9 +370,10 @@ suite("EditorCanvasActions", () => {
           listCalls++;
           return pendingDefinitions.value?.p ?? Promise.resolve([definition]);
         },
-        openCanvas: async (canvas) => {
-          opened.push(canvas.canvasId);
-        },
+        openCanvas: (canvas) =>
+          asPromise(() => {
+            opened.push(canvas.canvasId);
+          }),
       },
     };
     const canvasContext = observableValue<ICanvasContext | undefined>(

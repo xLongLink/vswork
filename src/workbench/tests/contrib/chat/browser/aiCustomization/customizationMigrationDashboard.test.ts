@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -38,9 +39,11 @@ suite("CustomizationMigrationDashboard", () => {
     instantiationService.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(resource: Parameters<IOpenerService["open"]>[0]) {
-          openedLinks.push(resource.toString());
-          return true;
+        override open(resource: Parameters<IOpenerService["open"]>[0]) {
+          return asPromise(() => {
+            openedLinks.push(resource.toString());
+            return true;
+          });
         }
       })(),
     );

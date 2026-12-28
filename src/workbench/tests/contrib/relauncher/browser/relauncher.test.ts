@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
@@ -53,15 +53,17 @@ suite("SettingsChangeRelauncher", () => {
 
     const hostService = {
       hasFocus: true,
-      restart: async () => {
-        restartCount++;
-      },
+      restart: () =>
+        asPromise(() => {
+          restartCount++;
+        }),
     } as Partial<IHostService> as IHostService;
     const dialogService = {
-      confirm: async () => {
-        confirmCount++;
-        return { confirmed: confirmResult };
-      },
+      confirm: () =>
+        asPromise(() => {
+          confirmCount++;
+          return { confirmed: confirmResult };
+        }),
     } as Partial<IDialogService> as IDialogService;
     const userDataSyncService = {
       status: SyncStatus.Idle,
@@ -192,7 +194,7 @@ suite("WorkspaceChangeExtHostRelauncher", () => {
     );
     const workbenchStateChanged = store.add(new Emitter<WorkbenchState>());
     const contextService = {
-      getCompleteWorkspace: async () => state.workspace,
+      getCompleteWorkspace: () => asPromise(() => state.workspace),
       getWorkspace: () => state.workspace,
       getWorkbenchState: () => state.workbenchState,
       getWorkbenchMode: () => state.mode,
@@ -200,9 +202,10 @@ suite("WorkspaceChangeExtHostRelauncher", () => {
       onDidChangeWorkspaceFolders: foldersChanged.event,
     } as Partial<IWorkspaceContextService> as IWorkspaceContextService;
     const hostService = {
-      reload: async () => {
-        state.restarts++;
-      },
+      reload: () =>
+        asPromise(() => {
+          state.restarts++;
+        }),
     } as Partial<IHostService> as IHostService;
     const environmentService = {
       remoteAuthority: "test",

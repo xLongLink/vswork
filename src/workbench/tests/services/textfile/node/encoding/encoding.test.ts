@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as fs from "fs";
 import * as encoding from "../../../../../src/services/textfile/common/encoding.js";
@@ -542,7 +543,8 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 4,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     assert.ok(detected);
@@ -564,7 +566,8 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 64,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     assert.ok(detected);
@@ -583,7 +586,8 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 512,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     assert.ok(detected);
@@ -604,7 +608,8 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 64,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     assert.strictEqual(detected.encoding, "utf16be");
@@ -624,7 +629,8 @@ suite("Encoding", () => {
       acceptTextOnly: true,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     const expected = await readAndDecodeFromDisk(path, detected.encoding);
@@ -647,7 +653,8 @@ suite("Encoding", () => {
         acceptTextOnly: true,
         guessEncoding: true,
         candidateGuessEncodings: ["utf8", "cp950"],
-        overwriteEncoding: async (detected) => detected || encoding.UTF8,
+        overwriteEncoding: (detected) =>
+          asPromise(() => detected || encoding.UTF8),
       });
 
       assert.deepStrictEqual(
@@ -670,7 +677,8 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 2,
       guessEncoding: true,
       candidateGuessEncodings: ["cp950"],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     assert.deepStrictEqual(
@@ -697,7 +705,8 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 4,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     const expected = new TextDecoder().decode(incompleteEmojis);
@@ -768,7 +777,8 @@ suite("Encoding", () => {
         acceptTextOnly: true,
         guessEncoding: false,
         candidateGuessEncodings: [],
-        overwriteEncoding: async (detected) => detected || encoding.UTF8,
+        overwriteEncoding: (detected) =>
+          asPromise(() => detected || encoding.UTF8),
       });
     } catch (e) {
       error = e;
@@ -786,7 +796,8 @@ suite("Encoding", () => {
       acceptTextOnly: false,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async (detected) => detected || encoding.UTF8,
+      overwriteEncoding: (detected) =>
+        asPromise(() => detected || encoding.UTF8),
     });
 
     assert.ok(detected);

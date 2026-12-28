@@ -11,7 +11,7 @@ import {
 import { getAnchorRect } from "@vswork/core/browser/ui/contextview/contextview.js";
 import { Menu } from "@vswork/core/browser/ui/menu/menu.js";
 import { ActionRunner, Separator } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -878,12 +878,16 @@ class FixtureSessionsManagementService extends mock<ISessionsManagementService>(
     return this.find(resource)?.session;
   }
 
-  override async markRead(session: ISession): Promise<void> {
-    this.find(session.resource)?.mainChat.isRead.set(true, undefined);
+  override markRead(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.find(session.resource)?.mainChat.isRead.set(true, undefined);
+    });
   }
 
-  override async markUnread(session: ISession): Promise<void> {
-    this.find(session.resource)?.mainChat.isRead.set(false, undefined);
+  override markUnread(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.find(session.resource)?.mainChat.isRead.set(false, undefined);
+    });
   }
 
   override async markAllRead(sessions: readonly ISession[]): Promise<void> {
@@ -892,41 +896,50 @@ class FixtureSessionsManagementService extends mock<ISessionsManagementService>(
     }
   }
 
-  override async renameSession(
-    session: ISession,
-    title: string,
-  ): Promise<void> {
-    this.find(session.resource)?.title.set(title, undefined);
+  override renameSession(session: ISession, title: string): Promise<void> {
+    return asPromise(() => {
+      this.find(session.resource)?.title.set(title, undefined);
+    });
   }
 
-  override async renameChat(
+  override renameChat(
     session: ISession,
     chatUri: URI,
     title: string,
   ): Promise<void> {
-    this.findChat(session, chatUri)?.title.set(title, undefined);
+    return asPromise(() => {
+      this.findChat(session, chatUri)?.title.set(title, undefined);
+    });
   }
 
-  override async archiveChat(session: ISession, chat: IChat): Promise<void> {
-    this.findChat(session, chat.resource)?.isArchived.set(true, undefined);
-    this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+  override archiveChat(session: ISession, chat: IChat): Promise<void> {
+    return asPromise(() => {
+      this.findChat(session, chat.resource)?.isArchived.set(true, undefined);
+      this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+    });
   }
 
-  override async unarchiveChat(session: ISession, chat: IChat): Promise<void> {
-    this.findChat(session, chat.resource)?.isArchived.set(false, undefined);
-    this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+  override unarchiveChat(session: ISession, chat: IChat): Promise<void> {
+    return asPromise(() => {
+      this.findChat(session, chat.resource)?.isArchived.set(false, undefined);
+      this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+    });
   }
 
-  override async archiveSession(session: ISession): Promise<void> {
-    this.find(session.resource)?.isArchived.set(true, undefined);
-    this.archiveEmitter.fire(session);
-    this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+  override archiveSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.find(session.resource)?.isArchived.set(true, undefined);
+      this.archiveEmitter.fire(session);
+      this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+    });
   }
 
-  override async unarchiveSession(session: ISession): Promise<void> {
-    this.find(session.resource)?.isArchived.set(false, undefined);
-    this.unarchiveEmitter.fire(session);
-    this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+  override unarchiveSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.find(session.resource)?.isArchived.set(false, undefined);
+      this.unarchiveEmitter.fire(session);
+      this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
+    });
   }
 
   override async cancelCurrentRequest(): Promise<void> {}
@@ -1285,12 +1298,14 @@ async function createSessionsListFixtureServices(
         IWorkbenchAssignmentService,
         new (class extends mock<IWorkbenchAssignmentService>() {
           override readonly onDidRefetchAssignments = Event.None;
-          override async getTreatment<T extends string | number | boolean>(
+          override getTreatment<T extends string | number | boolean>(
             name: string,
           ): Promise<T | undefined> {
-            return name === NEW_SESSION_BUTTON_STYLE_TREATMENT
-              ? (header?.newSessionButtonTreatment as T | undefined)
-              : undefined;
+            return asPromise(() => {
+              return name === NEW_SESSION_BUTTON_STYLE_TREATMENT
+                ? (header?.newSessionButtonTreatment as T | undefined)
+                : undefined;
+            });
           }
         })(),
       );

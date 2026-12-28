@@ -5,7 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { Delayer } from "@vswork/core/common/async.js";
+import { asPromise, Delayer } from "@vswork/core/common/async.js";
 import * as platform from "@vswork/core/common/platform.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ICodeEditor } from "../../../../src/browser/editorBrowser.js";
@@ -732,23 +732,25 @@ suite("FindController", () => {
     await withAsyncTestCodeEditor(
       ["ABC", "ABC", "XYZ", "ABC", "ABC"],
       { serviceCollection: serviceCollection },
-      async (editor) => {
-        clipboardState = "";
-        const findController = editor.registerAndInstantiateContribution(
-          TestFindController.ID,
-          TestFindController,
-        );
-        editor.setSelection(new Selection(1, 2, 1, 2));
+      (editor) =>
+        asPromise(() => {
+          clipboardState = "";
+          const findController = editor.registerAndInstantiateContribution(
+            TestFindController.ID,
+            TestFindController,
+          );
+          editor.setSelection(new Selection(1, 2, 1, 2));
 
-        const startFindWithSelectionAction = new StartFindWithSelectionAction();
-        Promise.resolve(editor.runAction(startFindWithSelectionAction)).catch(
-          onUnexpectedError,
-        );
+          const startFindWithSelectionAction =
+            new StartFindWithSelectionAction();
+          Promise.resolve(editor.runAction(startFindWithSelectionAction)).catch(
+            onUnexpectedError,
+          );
 
-        const findState = findController.getState();
-        assert.deepStrictEqual(findState.searchString, "ABC");
-        findController.dispose();
-      },
+          const findState = findController.getState();
+          assert.deepStrictEqual(findState.searchString, "ABC");
+          findController.dispose();
+        }),
     );
   });
 });
@@ -857,20 +859,21 @@ suite("FindController query options persistence", () => {
     await withAsyncTestCodeEditor(
       ["ABC", "AB", "XYZ", "ABC"],
       { serviceCollection: serviceCollection },
-      async (editor) => {
-        // The cursor is at the very top, of the file, at the first ABC
-        const findController = editor.registerAndInstantiateContribution(
-          TestFindController.ID,
-          TestFindController,
-        );
-        findController.toggleRegex();
-        assert.strictEqual(
-          storageService.getBoolean("editor.isRegex", StorageScope.WORKSPACE),
-          true,
-        );
+      (editor) =>
+        asPromise(() => {
+          // The cursor is at the very top, of the file, at the first ABC
+          const findController = editor.registerAndInstantiateContribution(
+            TestFindController.ID,
+            TestFindController,
+          );
+          findController.toggleRegex();
+          assert.strictEqual(
+            storageService.getBoolean("editor.isRegex", StorageScope.WORKSPACE),
+            true,
+          );
 
-        findController.dispose();
-      },
+          findController.dispose();
+        }),
     );
   });
 
@@ -881,45 +884,46 @@ suite("FindController query options persistence", () => {
         serviceCollection: serviceCollection,
         find: { autoFindInSelection: "always", globalFindClipboard: false },
       },
-      async (editor) => {
-        // clipboardState = '';
-        const findController = editor.registerAndInstantiateContribution(
-          TestFindController.ID,
-          TestFindController,
-        );
-        const findConfig: IFindStartOptions = {
-          forceRevealReplace: false,
-          seedSearchStringFromSelection: "none",
-          seedSearchStringFromNonEmptySelection: false,
-          seedSearchStringFromGlobalClipboard: false,
-          shouldFocus: FindStartFocusAction.NoFocusChange,
-          shouldAnimate: false,
-          updateSearchScope: true,
-          loop: true,
-        };
+      (editor) =>
+        asPromise(() => {
+          // clipboardState = '';
+          const findController = editor.registerAndInstantiateContribution(
+            TestFindController.ID,
+            TestFindController,
+          );
+          const findConfig: IFindStartOptions = {
+            forceRevealReplace: false,
+            seedSearchStringFromSelection: "none",
+            seedSearchStringFromNonEmptySelection: false,
+            seedSearchStringFromGlobalClipboard: false,
+            shouldFocus: FindStartFocusAction.NoFocusChange,
+            shouldAnimate: false,
+            updateSearchScope: true,
+            loop: true,
+          };
 
-        editor.setSelection(new Range(1, 1, 2, 1));
-        Promise.resolve(findController.start(findConfig)).catch(
-          onUnexpectedError,
-        );
-        assert.deepStrictEqual(findController.getState().searchScope, [
-          new Selection(1, 1, 2, 1),
-        ]);
+          editor.setSelection(new Range(1, 1, 2, 1));
+          Promise.resolve(findController.start(findConfig)).catch(
+            onUnexpectedError,
+          );
+          assert.deepStrictEqual(findController.getState().searchScope, [
+            new Selection(1, 1, 2, 1),
+          ]);
 
-        findController.closeFindWidget();
+          findController.closeFindWidget();
 
-        editor.setSelections([
-          new Selection(1, 1, 2, 1),
-          new Selection(2, 1, 2, 5),
-        ]);
-        Promise.resolve(findController.start(findConfig)).catch(
-          onUnexpectedError,
-        );
-        assert.deepStrictEqual(findController.getState().searchScope, [
-          new Selection(1, 1, 2, 1),
-          new Selection(2, 1, 2, 5),
-        ]);
-      },
+          editor.setSelections([
+            new Selection(1, 1, 2, 1),
+            new Selection(2, 1, 2, 5),
+          ]);
+          Promise.resolve(findController.start(findConfig)).catch(
+            onUnexpectedError,
+          );
+          assert.deepStrictEqual(findController.getState().searchScope, [
+            new Selection(1, 1, 2, 1),
+            new Selection(2, 1, 2, 5),
+          ]);
+        }),
     );
   });
 

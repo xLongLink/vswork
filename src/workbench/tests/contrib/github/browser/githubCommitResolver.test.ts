@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -34,19 +34,21 @@ suite("GitHubCommitResolver", () => {
       const release = store.add(toDisposable(() => released++));
       const client = upcastPartial<IGitHubClient>({
         credentials: upcastPartial<IGitHubClient["credentials"]>({
-          getCredential: async (cancellationToken) => {
-            credentialCalls++;
-            CancellationToken.throwIfCanceled(cancellationToken);
-            throw new Error("Unexpected credential lookup");
-          },
+          getCredential: (cancellationToken) =>
+            asPromise(() => {
+              credentialCalls++;
+              CancellationToken.throwIfCanceled(cancellationToken);
+              throw new Error("Unexpected credential lookup");
+            }),
         }),
       });
       const service = upcastPartial<IWorkbenchGitHubService>({
         onDidChangeDefaultClient: Event.None,
-        acquireDefaultAccountClient: async () => ({
-          object: client,
-          dispose: () => release.dispose(),
-        }),
+        acquireDefaultAccountClient: () =>
+          asPromise(() => ({
+            object: client,
+            dispose: () => release.dispose(),
+          })),
       });
       const resolver = store.add(
         new GitHubCommitResolver(service, new NullLogService()),
@@ -82,18 +84,19 @@ suite("GitHubCommitResolver", () => {
     const client = upcastPartial<IGitHubClient>({
       credentials: upcastPartial<IGitHubClient["credentials"]>({
         onDidInvalidate: Event.None,
-        getCredential: async (cancellationToken) => {
-          credentialCalls++;
-          if (credentialCalls === 1) {
-            throw new Error("offline");
-          }
-          return {
-            account: { host: "github.com", accountId: "test" },
-            token: "token",
-            generation: 1,
-            cancellationToken,
-          };
-        },
+        getCredential: (cancellationToken) =>
+          asPromise(() => {
+            credentialCalls++;
+            if (credentialCalls === 1) {
+              throw new Error("offline");
+            }
+            return {
+              account: { host: "github.com", accountId: "test" },
+              token: "token",
+              generation: 1,
+              cancellationToken,
+            };
+          }),
       }),
       query: upcastPartial<IGitHubClient["query"]>({
         subscribeCommit: (ref) =>
@@ -114,7 +117,8 @@ suite("GitHubCommitResolver", () => {
     });
     const gitHubService = upcastPartial<IWorkbenchGitHubService>({
       onDidChangeDefaultClient: Event.None,
-      acquireDefaultAccountClient: async () => new ImmortalReference(client),
+      acquireDefaultAccountClient: () =>
+        asPromise(() => new ImmortalReference(client)),
     });
     const warnings: string[] = [];
     const logService = upcastPartial<ILogService>({

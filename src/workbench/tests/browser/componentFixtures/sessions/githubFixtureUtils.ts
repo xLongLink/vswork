@@ -5,7 +5,7 @@
 
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   Disposable,
   IDisposable,
@@ -225,18 +225,20 @@ export function createFixtureGitHubService(
       };
     }
 
-    override async getCommit(
+    override getCommit(
       owner: string,
       repo: string,
       sha: string,
     ): Promise<GitHubCommit> {
-      return {
-        sha,
-        message: `Commit ${sha}`,
-        url: `https://github.com/${owner}/${repo}/commit/${sha}`,
-        author: { login: "octocat" },
-        committedAt: "2026-01-01T00:00:00Z",
-      };
+      return asPromise(() => {
+        return {
+          sha,
+          message: `Commit ${sha}`,
+          url: `https://github.com/${owner}/${repo}/commit/${sha}`,
+          author: { login: "octocat" },
+          committedAt: "2026-01-01T00:00:00Z",
+        };
+      });
     }
 
     private readonly _references =
@@ -452,10 +454,10 @@ export function createFixtureWorkbenchGitHubService(
 
   return new (class extends mock<IWorkbenchGitHubService>() {
     override readonly onDidChangeDefaultClient = Event.None;
-    override async acquireDefaultAccountClient(): Promise<
-      IReference<IGitHubClient>
-    > {
-      return new ImmortalReference(client);
+    override acquireDefaultAccountClient(): Promise<IReference<IGitHubClient>> {
+      return asPromise(() => {
+        return new ImmortalReference(client);
+      });
     }
   })();
 }

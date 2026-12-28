@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -564,43 +565,45 @@ suite("ParameterHintsModel", () => {
             signatureHelpTriggerCharacters = [triggerChar];
             signatureHelpRetriggerCharacters = [];
 
-            async provideSignatureHelp(
+            provideSignatureHelp(
               _model: ITextModel,
               _position: Position,
               _token: CancellationToken,
               context: languages.SignatureHelpContext,
             ): Promise<languages.SignatureHelpResult | undefined> {
-              try {
-                if (!context.isRetrigger) {
-                  // retrigger after delay for widget to show up
-                  setTimeout(
-                    () =>
-                      editor.trigger("keyboard", Handler.Type, {
-                        text: triggerChar,
-                      }),
-                    50,
-                  );
+              return asPromise(() => {
+                try {
+                  if (!context.isRetrigger) {
+                    // retrigger after delay for widget to show up
+                    setTimeout(
+                      () =>
+                        editor.trigger("keyboard", Handler.Type, {
+                          text: triggerChar,
+                        }),
+                      50,
+                    );
 
-                  return {
-                    value: {
-                      activeParameter: 0,
-                      activeSignature: 0,
-                      signatures: [
-                        {
-                          label: firstProviderId,
-                          parameters: [{ label: paramterLabel }],
-                        },
-                      ],
-                    },
-                    dispose: () => {},
-                  };
+                    return {
+                      value: {
+                        activeParameter: 0,
+                        activeSignature: 0,
+                        signatures: [
+                          {
+                            label: firstProviderId,
+                            parameters: [{ label: paramterLabel }],
+                          },
+                        ],
+                      },
+                      dispose: () => {},
+                    };
+                  }
+
+                  return undefined;
+                } catch (err) {
+                  console.error(err);
+                  throw err;
                 }
-
-                return undefined;
-              } catch (err) {
-                console.error(err);
-                throw err;
-              }
+              });
             }
           })(),
         ),
@@ -613,33 +616,36 @@ suite("ParameterHintsModel", () => {
             signatureHelpTriggerCharacters = [triggerChar];
             signatureHelpRetriggerCharacters = [];
 
-            async provideSignatureHelp(
+            provideSignatureHelp(
               _model: ITextModel,
               _position: Position,
               _token: CancellationToken,
               context: languages.SignatureHelpContext,
             ): Promise<languages.SignatureHelpResult | undefined> {
-              if (context.isRetrigger) {
-                return {
-                  value: {
-                    activeParameter: 0,
-                    activeSignature: context.activeSignatureHelp
-                      ? context.activeSignatureHelp.activeSignature + 1
-                      : 0,
-                    signatures: [
-                      {
-                        label: secondProviderId,
-                        parameters: context.activeSignatureHelp
-                          ? context.activeSignatureHelp.signatures[0].parameters
-                          : [],
-                      },
-                    ],
-                  },
-                  dispose: () => {},
-                };
-              }
+              return asPromise(() => {
+                if (context.isRetrigger) {
+                  return {
+                    value: {
+                      activeParameter: 0,
+                      activeSignature: context.activeSignatureHelp
+                        ? context.activeSignatureHelp.activeSignature + 1
+                        : 0,
+                      signatures: [
+                        {
+                          label: secondProviderId,
+                          parameters: context.activeSignatureHelp
+                            ? context.activeSignatureHelp.signatures[0]
+                                .parameters
+                            : [],
+                        },
+                      ],
+                    },
+                    dispose: () => {},
+                  };
+                }
 
-              return undefined;
+                return undefined;
+              });
             }
           })(),
         ),

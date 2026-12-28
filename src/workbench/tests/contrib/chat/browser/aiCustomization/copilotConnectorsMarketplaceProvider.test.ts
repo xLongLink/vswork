@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -59,9 +63,11 @@ suite("CopilotConnectorsMarketplaceProvider", () => {
     const service = new (class extends mock<ICopilotConnectorsService>() {
       override connectors = connectors;
       cacheToken = CancellationToken.None;
-      override async getConnectorsSnapshot(token: CancellationToken) {
-        calls.push(token);
-        return { connectors: this.connectors, cacheToken: this.cacheToken };
+      override getConnectorsSnapshot(token: CancellationToken) {
+        return asPromise(() => {
+          calls.push(token);
+          return { connectors: this.connectors, cacheToken: this.cacheToken };
+        });
       }
     })();
     return {

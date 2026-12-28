@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -84,45 +85,46 @@ suite("MainThreadLanguageModels", function () {
     assert.strictEqual(onChatModelsChangeCount, 3);
   });
 
-  test("does not bridge metadata-only churn that keeps the model id set stable", async () => {
-    const store = disposables.add(new DisposableStore());
-    const onDidChangeLanguageModels = store.add(new Emitter<string>());
-    let onChatModelsChangeCount = 0;
-    // Same identifier set throughout: only metadata (e.g. baseCount) changes between fires.
-    const modelIds = ["copilot/copilot-utility"];
-    const proxy: Partial<ExtHostLanguageModelsShape> = {
-      $onChatModelsChange: () => {
-        onChatModelsChangeCount++;
-      },
-    };
-    const languageModelsService =
-      new (class extends mock<ILanguageModelsService>() {
-        override readonly onDidChangeLanguageModels =
-          onDidChangeLanguageModels.event;
-        override getLanguageModelIds(): string[] {
-          return modelIds;
-        }
-      })();
+  test("does not bridge metadata-only churn that keeps the model id set stable", () =>
+    asPromise(() => {
+      const store = disposables.add(new DisposableStore());
+      const onDidChangeLanguageModels = store.add(new Emitter<string>());
+      let onChatModelsChangeCount = 0;
+      // Same identifier set throughout: only metadata (e.g. baseCount) changes between fires.
+      const modelIds = ["copilot/copilot-utility"];
+      const proxy: Partial<ExtHostLanguageModelsShape> = {
+        $onChatModelsChange: () => {
+          onChatModelsChangeCount++;
+        },
+      };
+      const languageModelsService =
+        new (class extends mock<ILanguageModelsService>() {
+          override readonly onDidChangeLanguageModels =
+            onDidChangeLanguageModels.event;
+          override getLanguageModelIds(): string[] {
+            return modelIds;
+          }
+        })();
 
-    store.add(
-      new MainThreadLanguageModels(
-        SingleProxyRPCProtocol(proxy),
-        languageModelsService,
-        new NullLogService(),
-        TestProductService,
-        new (class extends mock<IAuthenticationService>() {})(),
-        new (class extends mock<IAuthenticationAccessService>() {})(),
-        new TestExtensionService(),
-        new (class extends mock<ILanguageModelIgnoredFilesService>() {})(),
-      ),
-    );
+      store.add(
+        new MainThreadLanguageModels(
+          SingleProxyRPCProtocol(proxy),
+          languageModelsService,
+          new NullLogService(),
+          TestProductService,
+          new (class extends mock<IAuthenticationService>() {})(),
+          new (class extends mock<IAuthenticationAccessService>() {})(),
+          new TestExtensionService(),
+          new (class extends mock<ILanguageModelIgnoredFilesService>() {})(),
+        ),
+      );
 
-    for (let i = 0; i < 10; i++) {
-      onDidChangeLanguageModels.fire("copilot");
-    }
+      for (let i = 0; i < 10; i++) {
+        onDidChangeLanguageModels.fire("copilot");
+      }
 
-    assert.strictEqual(onChatModelsChangeCount, 0);
-  });
+      assert.strictEqual(onChatModelsChangeCount, 0);
+    }));
 
   test("defaults isBYOK in provideLanguageModelChatInfo for built-in and extension-contributed models", async () => {
     const store = disposables.add(new DisposableStore());
@@ -344,9 +346,10 @@ suite("MainThreadLanguageModels", function () {
     let requestId: number | undefined;
     let cancelCount = 0;
     const proxy: Partial<ExtHostLanguageModelsShape> = {
-      $startChatRequest: async (_modelId, id) => {
-        requestId = id;
-      },
+      $startChatRequest: (_modelId, id) =>
+        asPromise(() => {
+          requestId = id;
+        }),
       $cancelLanguageModelChatRequest: () => {
         cancelCount++;
       },

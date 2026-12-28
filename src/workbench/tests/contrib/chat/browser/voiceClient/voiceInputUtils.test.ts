@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -27,10 +28,11 @@ suite("retargetVoiceToInput", () => {
       resolveVoiceTarget: () => undefined,
     });
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async <T>(): Promise<T> => {
-        calls.push("ambient");
-        return "vscode-chat:/focused" as T;
-      },
+      executeCommand: <T>(): Promise<T> =>
+        asPromise(() => {
+          calls.push("ambient");
+          return "vscode-chat:/focused" as T;
+        }),
     });
     const controller = upcastPartial<IVoiceSessionController>({
       setTargetSession: () => calls.push("target"),
@@ -89,12 +91,14 @@ suite("acceptVoiceInput", () => {
         override getInput(): string {
           return "Typed draft";
         }
-        override async acceptInput(
+        override acceptInput(
           text?: string,
           options?: Parameters<IChatWidget["acceptInput"]>[1],
         ) {
-          sent.push({ text, options });
-          return undefined;
+          return asPromise(() => {
+            sent.push({ text, options });
+            return undefined;
+          });
         }
       })();
       await acceptVoiceInput(widget, "spoken request", true);
@@ -126,12 +130,14 @@ suite("acceptVoiceInput", () => {
         override getInput(): string {
           return "Typed draft";
         }
-        override async acceptInput(
+        override acceptInput(
           text?: string,
           options?: Parameters<IChatWidget["acceptInput"]>[1],
         ) {
-          sent.push({ text, options });
-          return undefined;
+          return asPromise(() => {
+            sent.push({ text, options });
+            return undefined;
+          });
         }
       })();
       await acceptVoiceInput(widget, "spoken request", true);

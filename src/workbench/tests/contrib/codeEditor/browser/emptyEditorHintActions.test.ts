@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -100,10 +100,11 @@ suite("EmptyEditorHintActionsWidget", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (...args: unknown[]) => {
-          commands.push(args);
-          return undefined;
-        },
+        executeCommand: (...args: unknown[]) =>
+          asPromise(() => {
+            commands.push(args);
+            return undefined;
+          }),
         onWillExecuteCommand: Event.None,
         onDidExecuteCommand: Event.None,
       }),
@@ -143,9 +144,10 @@ suite("EmptyEditorHintActionsWidget", () => {
         return selectedEditors;
       },
       isSelected: (input) => selectedEditors.includes(input),
-      setSelection: async (active, inactive) => {
-        selectedEditors = [active, ...inactive];
-      },
+      setSelection: (active, inactive) =>
+        asPromise(() => {
+          selectedEditors = [active, ...inactive];
+        }),
       getIndexOfEditor: (input) => (input === thisInput ? 0 : 1),
     });
     instantiationService.stub(
@@ -357,10 +359,11 @@ suite("EmptyTextEditorHint", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (...args: unknown[]) => {
-          commands.push(args);
-          return undefined;
-        },
+        executeCommand: (...args: unknown[]) =>
+          asPromise(() => {
+            commands.push(args);
+            return undefined;
+          }),
         onWillExecuteCommand: Event.None,
         onDidExecuteCommand: Event.None,
       }),

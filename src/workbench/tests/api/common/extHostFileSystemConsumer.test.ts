@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import type * as vscode from "vscode";
 import { URI } from "@vswork/core/common/uri.js";
@@ -43,9 +44,11 @@ suite("ExtHostConsumerFileSystem", () => {
 
   test("activates a scheme of an extension host provider only once", async () => {
     const activations: string[] = [];
-    const fileSystem = createFileSystem(async (scheme) => {
-      activations.push(scheme);
-    });
+    const fileSystem = createFileSystem((scheme) =>
+      asPromise(() => {
+        activations.push(scheme);
+      }),
+    );
     store.add(fileSystem.addFileSystemProvider("test", provider));
 
     await Promise.all([fileSystem.value.stat(uri), fileSystem.value.stat(uri)]);
@@ -56,12 +59,14 @@ suite("ExtHostConsumerFileSystem", () => {
 
   test("retries a failed activation", async () => {
     const activations: string[] = [];
-    const fileSystem = createFileSystem(async (scheme) => {
-      activations.push(scheme);
-      if (activations.length === 1) {
-        throw new Error("activation failed");
-      }
-    });
+    const fileSystem = createFileSystem((scheme) =>
+      asPromise(() => {
+        activations.push(scheme);
+        if (activations.length === 1) {
+          throw new Error("activation failed");
+        }
+      }),
+    );
     store.add(fileSystem.addFileSystemProvider("test", provider));
 
     await assert.rejects(async () => fileSystem.value.stat(uri));
@@ -73,9 +78,11 @@ suite("ExtHostConsumerFileSystem", () => {
 
   test("activates again for a new provider registration", async () => {
     const activations: string[] = [];
-    const fileSystem = createFileSystem(async (scheme) => {
-      activations.push(scheme);
-    });
+    const fileSystem = createFileSystem((scheme) =>
+      asPromise(() => {
+        activations.push(scheme);
+      }),
+    );
 
     const registration = store.add(
       fileSystem.addFileSystemProvider("test", provider),

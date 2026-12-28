@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
@@ -68,12 +68,14 @@ suite("EditorHeaderControl", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           id: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          commands.push([id, ...args]);
-          return undefined;
+          return asPromise(() => {
+            commands.push([id, ...args]);
+            return undefined;
+          });
         }
       })(),
     );

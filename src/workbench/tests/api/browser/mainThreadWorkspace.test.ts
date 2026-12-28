@@ -19,7 +19,7 @@ import {
 import { workbenchInstantiationService } from "../../browser/workbenchTestServices.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   IWorkspaceContextService,
   IWorkspaceFoldersChangeEvent,
@@ -56,9 +56,10 @@ suite("MainThreadWorkspace", () => {
       onDidChangeLocations: Event.None,
       onDidChangeProviders: Event.None,
       getLocations: () => Promise.resolve([]),
-      getFolderLocations: async (folder) => [
-        { uri: folder.uri, label: folder.name, icon: Codicon.folder },
-      ],
+      getFolderLocations: (folder) =>
+        asPromise(() => [
+          { uri: folder.uri, label: folder.name, icon: Codicon.folder },
+        ]),
     });
   });
 
@@ -332,13 +333,14 @@ suite("MainThreadWorkspace", () => {
     );
     const updates: string[][] = [];
     instantiationService.stub(IWorkspaceEditingService, {
-      updateFolders: async (
+      updateFolders: (
         _index: number,
         _deleteCount: number,
         foldersToAdd?: { uri: URI }[],
-      ) => {
-        updates.push((foldersToAdd ?? []).map((f) => f.uri.path));
-      },
+      ) =>
+        asPromise(() => {
+          updates.push((foldersToAdd ?? []).map((f) => f.uri.path));
+        }),
     });
     const mtw = disposables.add(
       instantiationService.createInstance(

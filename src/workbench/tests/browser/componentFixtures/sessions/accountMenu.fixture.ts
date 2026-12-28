@@ -5,7 +5,7 @@
 
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { Event } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -150,18 +150,19 @@ async function renderAccountMenu(
       });
       registry.definePartialInstance(IAuthenticationService, {
         onDidChangeSessions: Event.None,
-        getSessions: async () => [
-          {
-            id: defaultAccount.sessionId,
-            accessToken: "",
-            account: {
-              id: "fixture-account",
-              label: defaultAccount.accountName,
-              icon: fixtureAccount.icon,
+        getSessions: () =>
+          asPromise(() => [
+            {
+              id: defaultAccount.sessionId,
+              accessToken: "",
+              account: {
+                id: "fixture-account",
+                label: defaultAccount.accountName,
+                icon: fixtureAccount.icon,
+              },
+              scopes: [],
             },
-            scopes: [],
-          },
-        ],
+          ]),
       });
       registry.definePartialInstance(IChatEntitlementService, {
         entitlement: fixtureAccount.entitlement,

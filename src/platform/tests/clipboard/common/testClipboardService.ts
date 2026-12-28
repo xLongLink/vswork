@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IClipboardService } from "../../../src/clipboard/common/clipboardService.js";
 
@@ -32,35 +33,49 @@ export class TestClipboardService implements IClipboardService {
     return Promise.resolve();
   }
 
-  async writeText(text: string, _type?: string): Promise<void> {
-    this.text = text;
+  writeText(text: string, _type?: string): Promise<void> {
+    return asPromise(() => {
+      this.text = text;
+    });
   }
 
-  async readText(_type?: string): Promise<string> {
-    return this.text ?? "";
+  readText(_type?: string): Promise<string> {
+    return asPromise(() => {
+      return this.text ?? "";
+    });
   }
 
   private findText: string | undefined = undefined;
 
-  async readFindText(): Promise<string> {
-    return this.findText ?? "";
+  readFindText(): Promise<string> {
+    return asPromise(() => {
+      return this.findText ?? "";
+    });
   }
 
-  async writeFindText(text: string): Promise<void> {
-    this.findText = text;
+  writeFindText(text: string): Promise<void> {
+    return asPromise(() => {
+      this.findText = text;
+    });
   }
 
   private resources: URI[] | undefined = undefined;
 
-  async writeResources(resources: URI[]): Promise<void> {
-    this.resources = resources;
+  writeResources(resources: URI[]): Promise<void> {
+    return asPromise(() => {
+      this.resources = resources;
+    });
   }
 
-  async readResources(): Promise<URI[]> {
-    return this.resources ?? [];
+  readResources(): Promise<URI[]> {
+    return asPromise(() => {
+      return this.resources ?? [];
+    });
   }
 
-  async hasResources(): Promise<boolean> {
-    return Array.isArray(this.resources) && this.resources.length > 0;
+  hasResources(): Promise<boolean> {
+    return asPromise(() => {
+      return Array.isArray(this.resources) && this.resources.length > 0;
+    });
   }
 }

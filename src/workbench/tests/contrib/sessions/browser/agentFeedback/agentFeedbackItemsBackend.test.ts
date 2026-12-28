@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore, IReference } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -124,14 +124,15 @@ suite("AnnotationsAgentFeedbackItemsBackend", () => {
         clientId,
         () => ++clientSeq,
         () => {},
-        async (resource) => {
-          open.add(resource.toString());
-          return {
-            resource: resource.toString(),
-            state: hostState.get(resource.toString()) ?? { annotations: [] },
-            fromSeq: serverSeq,
-          };
-        },
+        (resource) =>
+          asPromise(() => {
+            open.add(resource.toString());
+            return {
+              resource: resource.toString(),
+              state: hostState.get(resource.toString()) ?? { annotations: [] },
+              fromSeq: serverSeq,
+            };
+          }),
         (resource) => open.delete(resource.toString()),
       ),
     );
@@ -375,10 +376,11 @@ suite("AnnotationsAgentFeedbackItemsBackend", () => {
           "test",
           () => ++seq,
           () => {},
-          async (resource) => {
-            operations.push("subscribe");
-            return { resource: resource.toString(), state, fromSeq: 0 };
-          },
+          (resource) =>
+            asPromise(() => {
+              operations.push("subscribe");
+              return { resource: resource.toString(), state, fromSeq: 0 };
+            }),
           () => operations.push("unsubscribe"),
         ),
       );

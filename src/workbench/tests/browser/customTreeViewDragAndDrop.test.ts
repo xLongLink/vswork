@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { ElementsDragAndDropData } from "@vswork/core/browser/ui/list/listView.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   createStringDataTransferItem,
@@ -71,9 +71,10 @@ suite("CustomTreeViewDragAndDrop", () => {
         tokens.push(token);
         return provideTransfer ? provideTransfer(token) : transfer;
       },
-      handleDrop: async (value) => {
-        drops.push(value);
-      },
+      handleDrop: (value) =>
+        asPromise(() => {
+          drops.push(value);
+        }),
       handleDragEnd: (uuid) => {
         released.push(uuid);
       },

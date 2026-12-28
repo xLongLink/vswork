@@ -10,7 +10,7 @@ import { EventEmitter, once } from "events";
 import { mkdtemp, rmdir } from "fs/promises";
 import { AddressInfo, connect, createServer, Server, Socket } from "net";
 import { tmpdir } from "os";
-import { Barrier, timeout } from "../../../../src/common/async.js";
+import { asPromise, Barrier, timeout } from "../../../../src/common/async.js";
 import { VSBuffer } from "../../../../src/common/buffer.js";
 import { Emitter, Event } from "../../../../src/common/event.js";
 import {
@@ -1055,42 +1055,43 @@ suite("WebSocketNodeSocket", () => {
     assert.strictEqual(receivingSideOnDataCallCount, 4);
   });
 
-  test("issue #194284: ping/pong opcodes are supported", async () => {
-    const disposables = new DisposableStore();
-    const socket = new FakeNodeSocket();
-    const webSocket = disposables.add(
-      new WebSocketNodeSocket(<any>socket, false, null, false),
-    );
+  test("issue #194284: ping/pong opcodes are supported", () =>
+    asPromise(() => {
+      const disposables = new DisposableStore();
+      const socket = new FakeNodeSocket();
+      const webSocket = disposables.add(
+        new WebSocketNodeSocket(<any>socket, false, null, false),
+      );
 
-    let receivedData: string = "";
-    disposables.add(
-      webSocket.onData((buff) => {
-        receivedData += fromCharCodeArray(fromUint8Array(buff.buffer));
-      }),
-    );
+      let receivedData: string = "";
+      disposables.add(
+        webSocket.onData((buff) => {
+          receivedData += fromCharCodeArray(fromUint8Array(buff.buffer));
+        }),
+      );
 
-    // A single-frame non-compressed text message that contains "Hello"
-    socket.fireData([0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f]);
+      // A single-frame non-compressed text message that contains "Hello"
+      socket.fireData([0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f]);
 
-    // A ping message that contains "data"
-    socket.fireData([0x89, 0x04, 0x64, 0x61, 0x74, 0x61]);
+      // A ping message that contains "data"
+      socket.fireData([0x89, 0x04, 0x64, 0x61, 0x74, 0x61]);
 
-    // Another single-frame non-compressed text message that contains "Hello"
-    socket.fireData([0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f]);
+      // Another single-frame non-compressed text message that contains "Hello"
+      socket.fireData([0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f]);
 
-    assert.strictEqual(receivedData, "HelloHello");
-    assert.deepStrictEqual(
-      socket.writtenData.map((x) => fromUint8Array(x.buffer)),
-      [
-        // A pong message that contains "data"
-        [0x8a, 0x04, 0x64, 0x61, 0x74, 0x61],
-      ],
-    );
+      assert.strictEqual(receivedData, "HelloHello");
+      assert.deepStrictEqual(
+        socket.writtenData.map((x) => fromUint8Array(x.buffer)),
+        [
+          // A pong message that contains "data"
+          [0x8a, 0x04, 0x64, 0x61, 0x74, 0x61],
+        ],
+      );
 
-    disposables.dispose();
+      disposables.dispose();
 
-    return receivedData;
-  });
+      return receivedData;
+    }));
 
   function generateRandomBuffer(size: number): VSBuffer {
     const buff = VSBuffer.alloc(size);

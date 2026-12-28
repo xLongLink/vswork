@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -90,15 +90,16 @@ class TestSessionsService extends mock<ISessionsService>() {
   override readonly slotPanes = testGridPanes(this.gridShown);
   override readonly panes = testGridPanes(this.gridShown);
 
-  override async openSession(sessionResource: URI): Promise<void> {
-    this.opened.push(sessionResource);
+  override openSession(sessionResource: URI): Promise<void> {
+    return asPromise(() => {
+      this.opened.push(sessionResource);
+    });
   }
 
-  override async openChat(
-    _session: ISession,
-    chatResource: URI,
-  ): Promise<void> {
-    this.opened.push(chatResource);
+  override openChat(_session: ISession, chatResource: URI): Promise<void> {
+    return asPromise(() => {
+      this.opened.push(chatResource);
+    });
   }
 }
 
@@ -111,23 +112,27 @@ class TestHostService extends mock<IHostService>() {
   override hasFocus = false;
   toastResult: IToastResult = { supported: true, clicked: false };
 
-  override async focus(
+  override focus(
     _targetWindow: Window,
     options?: { mode?: FocusMode },
   ): Promise<void> {
-    this.focusModes.push(options?.mode);
+    return asPromise(() => {
+      this.focusModes.push(options?.mode);
+    });
   }
 
   override hadLastFocus(): Promise<boolean> {
     return Promise.resolve(true);
   }
 
-  override async showToast(
+  override showToast(
     options: IToastOptions,
     _token: CancellationToken,
   ): Promise<IToastResult> {
-    this.toasts.push(options);
-    return this.toastResult;
+    return asPromise(() => {
+      this.toasts.push(options);
+      return this.toastResult;
+    });
   }
 }
 
@@ -1038,9 +1043,11 @@ suite("SessionsWindowNotifier", () => {
     chatService.chatModels.set([model], undefined);
     const opened: string[] = [];
     const widgets = new (class extends TestChatWidgetService {
-      override async openSession(resource: URI) {
-        opened.push(resource.toString());
-        return undefined;
+      override openSession(resource: URI) {
+        return asPromise(() => {
+          opened.push(resource.toString());
+          return undefined;
+        });
       }
     })();
     const host = new TestHostService();

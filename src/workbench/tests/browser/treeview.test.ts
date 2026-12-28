@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { TreeView } from "../../src/browser/parts/views/treeView.js";
 import { workbenchInstantiationService } from "./workbenchTestServices.js";
@@ -41,22 +41,23 @@ suite("TreeView", function () {
     treeView = disposables.add(
       instantiationService.createInstance(TreeView, "testTree", "Test Title"),
     );
-    const getChildrenOfItem = async (
+    const getChildrenOfItem = (
       element?: ITreeItem,
-    ): Promise<ITreeItem[] | undefined> => {
-      if (element) {
-        return undefined;
-      } else {
-        const rootChildren: ITreeItem[] = [];
-        for (let i = 0; i < 100; i++) {
-          rootChildren.push({
-            handle: `item_${i}`,
-            collapsibleState: TreeItemCollapsibleState.Expanded,
-          });
+    ): Promise<ITreeItem[] | undefined> =>
+      asPromise(() => {
+        if (element) {
+          return undefined;
+        } else {
+          const rootChildren: ITreeItem[] = [];
+          for (let i = 0; i < 100; i++) {
+            rootChildren.push({
+              handle: `item_${i}`,
+              collapsibleState: TreeItemCollapsibleState.Expanded,
+            });
+          }
+          return rootChildren;
         }
-        return rootChildren;
-      }
-    };
+      });
 
     dataProvider = {
       getChildren: getChildrenOfItem,
@@ -174,8 +175,10 @@ suite("TreeView", function () {
       ),
     );
     cachedTreeView.dataProvider = {
-      getChildren: async (element?: ITreeItem) =>
-        element ? childrenByHandle.get(element.handle) : roots,
+      getChildren: (element?: ITreeItem) =>
+        asPromise(() =>
+          element ? childrenByHandle.get(element.handle) : roots,
+        ),
     };
     const container = mainWindow.document.body.appendChild(
       $(".monaco-workbench"),
@@ -227,8 +230,10 @@ suite("TreeView checkboxes", function () {
       checkbox: { isChecked: false },
     };
     treeView.dataProvider = {
-      getChildren: async (element?: ITreeItem) =>
-        !element ? [folder] : element.handle === folder.handle ? [file] : [],
+      getChildren: (element?: ITreeItem) =>
+        asPromise(() =>
+          !element ? [folder] : element.handle === folder.handle ? [file] : [],
+        ),
     };
 
     const container = mainWindow.document.body.appendChild(

@@ -31,7 +31,7 @@ import { workbenchInstantiationService } from "../../../../browser/workbenchTest
 import { URI } from "@vswork/core/common/uri.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { observableValue } from "@vswork/core/common/observable.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { AgentSessionsGrouping } from "../../../../../src/contrib/chat/browser/agentSessions/agentSessionsFilter.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -335,9 +335,10 @@ suite("AgentSessionsControl", () => {
       onDidResolve: Event.None,
       onDidChangeSessions: Event.None,
       onDidChangeSessionArchivedState: Event.None,
-      resolve: async (provider, _onError, reason) => {
-        calls.push({ provider, reason });
-      },
+      resolve: (provider, _onError, reason) =>
+        asPromise(() => {
+          calls.push({ provider, reason });
+        }),
     };
     const instantiationService = workbenchInstantiationService(
       undefined,
@@ -613,9 +614,10 @@ suite("AgentSessionsControl", () => {
         createNewChat: () => {},
         getHoverPosition: () => HoverPosition.BELOW,
         trackActiveEditorSession: () => false,
-        overrideSessionOpen: async (resource) => {
-          openedResource = resource;
-        },
+        overrideSessionOpen: (resource) =>
+          asPromise(() => {
+            openedResource = resource;
+          }),
       }),
     );
     control.layout(500, 500);
@@ -717,9 +719,10 @@ suite("AgentSessionsControl", () => {
         createNewChat: () => {},
         getHoverPosition: () => HoverPosition.BELOW,
         trackActiveEditorSession: () => false,
-        overrideSessionOpen: async (resource) => {
-          opened.push(resource.toString());
-        },
+        overrideSessionOpen: (resource) =>
+          asPromise(() => {
+            opened.push(resource.toString());
+          }),
       }),
     );
     store.add(

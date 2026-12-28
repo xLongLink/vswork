@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ISpotlightStep } from "@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js";
@@ -24,9 +25,10 @@ suite("GetStartedTours", () => {
     context: Partial<IGetStartedTourContext> = {},
     calls: string[] = [],
   ): IGetStartedTourContext {
-    const record = (name: keyof IGetStartedTourNavigation) => async () => {
-      calls.push(name);
-    };
+    const record = (name: keyof IGetStartedTourNavigation) => () =>
+      asPromise(() => {
+        calls.push(name);
+      });
     return {
       onNewSessionView: false,
       suggestedProjects: [],

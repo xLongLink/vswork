@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -43,12 +44,11 @@ suite("Level Up walkthrough", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
-          id: string,
-          ...args: unknown[]
-        ): Promise<R> {
-          executed.push([id, ...args]);
-          return undefined as R;
+        override executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
+          return asPromise(() => {
+            executed.push([id, ...args]);
+            return undefined as R;
+          });
         }
       })(),
     );

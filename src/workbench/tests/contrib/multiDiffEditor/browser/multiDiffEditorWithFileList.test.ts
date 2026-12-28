@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { Dimension } from "@vswork/core/browser/dom.js";
-import { raceTimeout, timeout } from "@vswork/core/common/async.js";
+import { asPromise, raceTimeout, timeout } from "@vswork/core/common/async.js";
 import { Emitter, ValueWithChangeEvent } from "@vswork/core/common/event.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -307,24 +307,26 @@ suite("MultiDiffEditorWithFileListWidget", () => {
     instantiationService.stub(
       IEditorWorkerService,
       new (class extends TestEditorWorkerService {
-        override async computeDiff(
+        override computeDiff(
           originalUri: URI,
           modifiedUri: URI,
           options: IDocumentDiffProviderOptions,
         ): Promise<IDocumentDiff> {
-          const result = linesDiffComputers
-            .getDefault()
-            .computeDiff(
-              modelService.getModel(originalUri)!.getLinesContent(),
-              modelService.getModel(modifiedUri)!.getLinesContent(),
-              options,
-            );
-          return {
-            identical: result.changes.length === 0,
-            quitEarly: result.hitTimeout,
-            changes: result.changes,
-            moves: result.moves,
-          };
+          return asPromise(() => {
+            const result = linesDiffComputers
+              .getDefault()
+              .computeDiff(
+                modelService.getModel(originalUri)!.getLinesContent(),
+                modelService.getModel(modifiedUri)!.getLinesContent(),
+                options,
+              );
+            return {
+              identical: result.changes.length === 0,
+              quitEarly: result.hitTimeout,
+              changes: result.changes,
+              moves: result.moves,
+            };
+          });
         }
       })(),
     );

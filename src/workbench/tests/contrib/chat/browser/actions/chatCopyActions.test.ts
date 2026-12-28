@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { $, append, ModifierKeyEmitter } from "@vswork/core/browser/dom.js";
@@ -51,10 +52,12 @@ suite("Chat copy action feedback", () => {
     let shouldFail = true;
     const actionRunner = store.add(
       new (class extends ActionRunner {
-        protected override async runAction(_action: IAction): Promise<void> {
-          if (shouldFail) {
-            throw new Error("Copy failed");
-          }
+        protected override runAction(_action: IAction): Promise<void> {
+          return asPromise(() => {
+            if (shouldFail) {
+              throw new Error("Copy failed");
+            }
+          });
         }
       })(),
     );

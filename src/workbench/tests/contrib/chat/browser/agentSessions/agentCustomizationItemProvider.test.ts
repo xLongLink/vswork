@@ -6,6 +6,7 @@
 import assert from "assert";
 import { agentHostConnectionKinds } from "@vswork/agents/tests/common/testAgentHostResourceUriMappers.js";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellation,
 } from "@vswork/core/common/async.js";
@@ -118,17 +119,18 @@ function makeSources(
     upcastPartial<IPromptsService>({
       onDidChangeSkills: Event.None,
       onDidChangeHooks: Event.None,
-      getDiscoveryInfo: async (type) => ({
-        type,
-        durationInMillis: 0,
-        files:
-          type === PromptsType.hook
-            ? localHookFiles.map((promptPath) => ({
-                status: "loaded" as const,
-                promptPath,
-              }))
-            : [],
-      }),
+      getDiscoveryInfo: (type) =>
+        asPromise(() => ({
+          type,
+          durationInMillis: 0,
+          files:
+            type === PromptsType.hook
+              ? localHookFiles.map((promptPath) => ({
+                  status: "loaded" as const,
+                  promptPath,
+                }))
+              : [],
+        })),
     }),
     upcastPartial<IChatExtensionCustomizationsService>({
       onDidChange: Event.None,
@@ -732,10 +734,11 @@ suite("AgentCustomizationItemProvider", () => {
             return undefined;
           },
           upcastPartial<IFileService>({
-            canHandleResource: async (uri) => {
-              filesystemRequests.push(uri.toString());
-              return false;
-            },
+            canHandleResource: (uri) =>
+              asPromise(() => {
+                filesystemRequests.push(uri.toString());
+                return false;
+              }),
           }),
           new NullLogService(),
           new TestCustomizationService(),
@@ -1002,10 +1005,11 @@ suite("AgentCustomizationItemProvider", () => {
   test("shows host-discovered plugin hooks without reading client files and preserves individual enablement", async () => {
     let readCount = 0;
     const fileService = upcastPartial<IFileService>({
-      readFile: async () => {
-        readCount++;
-        throw new Error("Must not read client files");
-      },
+      readFile: () =>
+        asPromise(() => {
+          readCount++;
+          throw new Error("Must not read client files");
+        }),
     });
     class TestCustomizationService extends NullAgentHostCustomizationService {
       override getCustomizations(): readonly Customization[] {
@@ -1871,23 +1875,24 @@ suite("AgentCustomizationItemProvider", () => {
         const hookFile = URI.file("/host/hooks/legacy.json");
         const readRequests: string[] = [];
         const fileService = upcastPartial<IFileService>({
-          readFile: async (uri) => {
-            readRequests.push(uri.toString());
-            return upcastPartial<IFileContent>({
-              value: VSBuffer.fromString(
-                JSON.stringify({
-                  version: 1,
-                  hooks: {
-                    sessionStart: ["first", "second"].map((name) => ({
-                      type: "command",
-                      bash: `echo ${name}`,
-                      powershell: `echo ${name}`,
-                    })),
-                  },
-                }),
-              ),
-            });
-          },
+          readFile: (uri) =>
+            asPromise(() => {
+              readRequests.push(uri.toString());
+              return upcastPartial<IFileContent>({
+                value: VSBuffer.fromString(
+                  JSON.stringify({
+                    version: 1,
+                    hooks: {
+                      sessionStart: ["first", "second"].map((name) => ({
+                        type: "command",
+                        bash: `echo ${name}`,
+                        powershell: `echo ${name}`,
+                      })),
+                    },
+                  }),
+                ),
+              });
+            }),
         });
         class TestCustomizationService extends NullAgentHostCustomizationService {
           override getCustomizations(): readonly Customization[] {
@@ -2333,9 +2338,10 @@ suite("AgentCustomizationItemProvider", () => {
 
   test("does not turn cancelled extension discovery into a successful agent list", async () => {
     const sources = makeSources();
-    sources[1].getExtensionPromptFiles = async () => {
-      throw new CancellationError();
-    };
+    sources[1].getExtensionPromptFiles = () =>
+      asPromise(() => {
+        throw new CancellationError();
+      });
     const provider = disposables.add(
       new AgentCustomizationItemProvider(
         {
@@ -3525,12 +3531,13 @@ suite("AgentCustomizationItemProvider", () => {
         undefined,
         undefined,
         upcastPartial<IFileService>({
-          canHandleResource: async () => {
-            scanCount++;
-            throw new Error(
-              "Published plugin children should not trigger a directory scan",
-            );
-          },
+          canHandleResource: () =>
+            asPromise(() => {
+              scanCount++;
+              throw new Error(
+                "Published plugin children should not trigger a directory scan",
+              );
+            }),
         }),
         new NullLogService(),
         new TestCustomizationService(),
@@ -3682,9 +3689,10 @@ suite("AgentCustomizationItemProvider", () => {
       ...(pluginUri.path === "/plugins/managed"
         ? { organizationRequiredEnabled: true }
         : {}),
-      setEnabled: async (enabled) => {
-        changes.push(`client ${pluginUri.path}=${enabled}`);
-      },
+      setEnabled: (enabled) =>
+        asPromise(() => {
+          changes.push(`client ${pluginUri.path}=${enabled}`);
+        }),
     }));
 
     const items = (
@@ -4674,15 +4682,16 @@ suite("AgentCustomizationItemProvider", () => {
     );
     const sources = makeSources([], [], {
       getDisabledSkills: () => new ResourceSet([builtinSkillUri]),
-      getSkills: async () => [
-        {
-          uri: builtinSkillUri,
-          type: PromptsType.skill,
-          storage: PromptsStorage.builtIn,
-          name: "create-pr",
-          description: "Create a pull request.",
-        },
-      ],
+      getSkills: () =>
+        asPromise(() => [
+          {
+            uri: builtinSkillUri,
+            type: PromptsType.skill,
+            storage: PromptsStorage.builtIn,
+            name: "create-pr",
+            description: "Create a pull request.",
+          },
+        ]),
     });
     const provider = disposables.add(
       new AgentCustomizationItemProvider(
@@ -4838,15 +4847,16 @@ suite("AgentCustomizationItemProvider", () => {
     const sources = makeSources([], [], {
       onDidChange: onDidChangeSkills.event,
       getDisabledSkills: () => disabledPromptFiles,
-      getSkills: async () => [
-        {
-          uri: disabledSkill,
-          type: PromptsType.skill,
-          storage: PromptsStorage.builtIn,
-          name: "create-pr",
-          description: "Create a pull request.",
-        },
-      ],
+      getSkills: () =>
+        asPromise(() => [
+          {
+            uri: disabledSkill,
+            type: PromptsType.skill,
+            storage: PromptsStorage.builtIn,
+            name: "create-pr",
+            description: "Create a pull request.",
+          },
+        ]),
     });
     const provider = disposables.add(
       new AgentCustomizationItemProvider(

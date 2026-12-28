@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -200,13 +201,14 @@ suite("AI customization management contribution", () => {
     instantiationService.stub(
       IEditorService,
       upcastPartial<IEditorService>({
-        openEditor: async (input) => {
-          if (input instanceof AICustomizationManagementEditorInput) {
-            store.add(input);
-          }
-          opened++;
-          return undefined;
-        },
+        openEditor: (input) =>
+          asPromise(() => {
+            if (input instanceof AICustomizationManagementEditorInput) {
+              store.add(input);
+            }
+            opened++;
+            return undefined;
+          }),
       }),
     );
     store.add(
@@ -221,9 +223,11 @@ suite("AI customization management contribution", () => {
       AICustomizationManagementCommands.GenerateDebugReport,
     ]) {
       await assert.rejects(
-        async () =>
-          instantiationService.invokeFunction((accessor) =>
-            CommandsRegistry.getCommand(id)!.handler(accessor),
+        () =>
+          asPromise(() =>
+            instantiationService.invokeFunction((accessor) =>
+              CommandsRegistry.getCommand(id)!.handler(accessor),
+            ),
           ),
         /not available in the phone layout/,
         id,
@@ -260,10 +264,11 @@ suite("AI customization management contribution", () => {
       },
     });
     instantiationService.stub(IEditorService, {
-      openEditor: async () => {
-        effects.push("editor");
-        return undefined;
-      },
+      openEditor: () =>
+        asPromise(() => {
+          effects.push("editor");
+          return undefined;
+        }),
     });
     instantiationService.stub(IAICustomizationWorkspaceService, {
       ensureCustomizationTarget: (resource) => {
@@ -393,20 +398,21 @@ suite("AI customization management contribution", () => {
       instantiationService.stub(
         IEditorService,
         upcastPartial<IEditorService>({
-          openEditor: async (input) => {
-            assert.ok(input instanceof AICustomizationManagementEditorInput);
-            store.add(input);
-            opened.push({
-              description: input.getDescription(),
-              project: workspaceService.activeProjectLabel.get(),
-              root: workspaceService.getActiveProjectRoot()?.path,
-              creationDirectory: resolveWorkspaceTargetDirectory(
-                workspaceService,
-                PromptsType.skill,
-              )?.path,
-            });
-            return undefined;
-          },
+          openEditor: (input) =>
+            asPromise(() => {
+              assert.ok(input instanceof AICustomizationManagementEditorInput);
+              store.add(input);
+              opened.push({
+                description: input.getDescription(),
+                project: workspaceService.activeProjectLabel.get(),
+                root: workspaceService.getActiveProjectRoot()?.path,
+                creationDirectory: resolveWorkspaceTargetDirectory(
+                  workspaceService,
+                  PromptsType.skill,
+                )?.path,
+              });
+              return undefined;
+            }),
         }),
       );
       await instantiationService.invokeFunction((accessor) =>
@@ -499,10 +505,12 @@ suite("AI customization management contribution", () => {
             { resource, state },
           ]),
         );
-        override async uninstall(
+        override uninstall(
           candidate: ICustomizationMarketplaceResource,
         ): Promise<void> {
-          uninstallCalls.push(candidate);
+          return asPromise(() => {
+            uninstallCalls.push(candidate);
+          });
         }
       })();
     const instantiationService = workbenchInstantiationService({}, store);
@@ -534,9 +542,11 @@ suite("AI customization management contribution", () => {
       override readonly policyEnablement = constObservable<boolean | undefined>(
         true,
       );
-      override async remove(): Promise<boolean> {
-        removals.push(this.label);
-        return true;
+      override remove(): Promise<boolean> {
+        return asPromise(() => {
+          removals.push(this.label);
+          return true;
+        });
       }
     })();
     const dialogs: string[] = [];
@@ -550,12 +560,16 @@ suite("AI customization management contribution", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async info(message: string): Promise<void> {
-          dialogs.push(message);
+        override info(message: string): Promise<void> {
+          return asPromise(() => {
+            dialogs.push(message);
+          });
         }
-        override async confirm(): Promise<IConfirmationResult> {
-          dialogs.push("confirm");
-          return { confirmed: true };
+        override confirm(): Promise<IConfirmationResult> {
+          return asPromise(() => {
+            dialogs.push("confirm");
+            return { confirmed: true };
+          });
         }
       })(),
     );

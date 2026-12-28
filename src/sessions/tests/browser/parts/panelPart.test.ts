@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -309,16 +310,16 @@ suite("Sessions - Panel Part", () => {
       }
     })();
     const commandService = new (class extends mock<ICommandService>() {
-      override async executeCommand<R = unknown>(
-        id: string,
-      ): Promise<R | undefined> {
-        commands.push(id);
-        if (id === "workbench.action.alignPanelCenter") {
-          alignment = "center";
-        } else if (id === "workbench.action.alignPanelJustify") {
-          alignment = "justify";
-        }
-        return undefined;
+      override executeCommand<R = unknown>(id: string): Promise<R | undefined> {
+        return asPromise(() => {
+          commands.push(id);
+          if (id === "workbench.action.alignPanelCenter") {
+            alignment = "center";
+          } else if (id === "workbench.action.alignPanelJustify") {
+            alignment = "justify";
+          }
+          return undefined;
+        });
       }
     })();
     const createAlignmentAction = (

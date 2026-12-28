@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "../../src/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -33,14 +34,15 @@ function createTestPager(
 
   return {
     firstPage: createPage(currentPage++),
-    getNextPage: async (
+    getNextPage: (
       _cancellationToken: CancellationToken,
-    ): Promise<IIterativePage<number>> => {
-      if (currentPage >= maxPages) {
-        return { items: [], hasMore: false };
-      }
-      return createPage(currentPage++);
-    },
+    ): Promise<IIterativePage<number>> =>
+      asPromise(() => {
+        if (currentPage >= maxPages) {
+          return { items: [], hasMore: false };
+        }
+        return createPage(currentPage++);
+      }),
   };
 }
 
@@ -283,15 +285,16 @@ suite("IterativePagedModel", () => {
     let pageNum = 0;
     const varyingPager: IIterativePager<string> = {
       firstPage: { items: ["a", "b", "c"], hasMore: true },
-      getNextPage: async (): Promise<IIterativePage<string>> => {
-        pageNum++;
-        if (pageNum === 1) {
-          return { items: ["d", "e"], hasMore: true };
-        } else if (pageNum === 2) {
-          return { items: ["f", "g", "h", "i"], hasMore: false };
-        }
-        return { items: [], hasMore: false };
-      },
+      getNextPage: (): Promise<IIterativePage<string>> =>
+        asPromise(() => {
+          pageNum++;
+          if (pageNum === 1) {
+            return { items: ["d", "e"], hasMore: true };
+          } else if (pageNum === 2) {
+            return { items: ["f", "g", "h", "i"], hasMore: false };
+          }
+          return { items: [], hasMore: false };
+        }),
     };
 
     const model = store.add(new IterativePagedModel(varyingPager));

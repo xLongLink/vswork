@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -129,10 +130,11 @@ suite("ChatUserInteractionOTel", () => {
     );
     const service = new ChatUserInteractionOTelService(
       upcastPartial<ICommandService>({
-        executeCommand: async (command) => {
-          calls.push(command);
-          return undefined;
-        },
+        executeCommand: (command) =>
+          asPromise(() => {
+            calls.push(command);
+            return undefined;
+          }),
       }),
       new (class extends NullLogService {
         override warn(message: string) {

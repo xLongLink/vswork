@@ -8,7 +8,11 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -947,10 +951,11 @@ suite("LocalAgentsSessionsController", () => {
       const controller = createController();
       await controller.refresh(CancellationToken.None);
       let reads = 0;
-      mockChatService.getHistorySessionItems = async () => {
-        reads++;
-        return [createHistoryItem("cancelled-refresh")];
-      };
+      mockChatService.getHistorySessionItems = () =>
+        asPromise(() => {
+          reads++;
+          return [createHistoryItem("cancelled-refresh")];
+        });
 
       await controller.refresh(CancellationToken.Cancelled);
 
@@ -1437,40 +1442,42 @@ suite("LocalAgentsSessionsController", () => {
     });
 
     test("should clean up model listeners when model is removed via chatModels observable", async () => {
-      return runWithFakedTimers({}, async () => {
-        const controller = createController();
+      return runWithFakedTimers({}, () =>
+        asPromise(() => {
+          const controller = createController();
 
-        const sessionResource =
-          LocalChatSessionUri.forSession("cleanup-session");
-        const mockModel = createMockChatModel({
-          sessionResource,
-          hasRequests: true,
-        });
+          const sessionResource =
+            LocalChatSessionUri.forSession("cleanup-session");
+          const mockModel = createMockChatModel({
+            sessionResource,
+            hasRequests: true,
+          });
 
-        // Add the session first
-        mockChatService.addSession(mockModel);
+          // Add the session first
+          mockChatService.addSession(mockModel);
 
-        // Now remove the session - the observable should trigger cleanup
-        mockChatService.removeSession(sessionResource);
+          // Now remove the session - the observable should trigger cleanup
+          mockChatService.removeSession(sessionResource);
 
-        // Verify the listener was cleaned up by triggering a title change
-        // The onDidChangeChatSessionItems from registerModelListeners cleanup should fire once
-        // but after that, title changes should NOT fire onDidChangeChatSessionItems
-        let changeEventCount = 0;
-        disposables.add(
-          controller.onDidChangeChatSessionItems(() => {
-            changeEventCount++;
-          }),
-        );
+          // Verify the listener was cleaned up by triggering a title change
+          // The onDidChangeChatSessionItems from registerModelListeners cleanup should fire once
+          // but after that, title changes should NOT fire onDidChangeChatSessionItems
+          let changeEventCount = 0;
+          disposables.add(
+            controller.onDidChangeChatSessionItems(() => {
+              changeEventCount++;
+            }),
+          );
 
-        mockModel.setCustomTitle("New Title");
+          mockModel.setCustomTitle("New Title");
 
-        assert.strictEqual(
-          changeEventCount,
-          0,
-          "onDidChangeChatSessionItems should NOT fire after model is removed",
-        );
-      });
+          assert.strictEqual(
+            changeEventCount,
+            0,
+            "onDidChangeChatSessionItems should NOT fire after model is removed",
+          );
+        }),
+      );
     });
 
     test("should remove session from items and fire removed event on onDidDisposeSession", async () => {

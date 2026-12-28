@@ -9,7 +9,7 @@ import {
   Button,
   unthemedButtonStyles,
 } from "@vswork/core/browser/ui/button/button.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -365,9 +365,10 @@ function createMcpAccessTestWidget(
       widget.delayedCancelCount++;
     },
   };
-  widget.queryMcpSearch = async () => {
-    widget.queryCount++;
-  };
+  widget.queryMcpSearch = () =>
+    asPromise(() => {
+      widget.queryCount++;
+    });
   widget.visible = false;
   widget.searchQuery = "";
   widget.access = access;
@@ -411,13 +412,14 @@ function createMcpAccessTestWidget(
   };
   widget.opened = [];
   widget.openerService = {
-    open: async (target: URI | string, options?: OpenOptions) => {
-      widget.opened.push({
-        target: target.toString(),
-        openExternal: options?.openExternal,
-      });
-      return true;
-    },
+    open: (target: URI | string, options?: OpenOptions) =>
+      asPromise(() => {
+        widget.opened.push({
+          target: target.toString(),
+          openExternal: options?.openExternal,
+        });
+        return true;
+      }),
   };
   widget.hovers = [];
   widget.hoverService = {
@@ -430,12 +432,14 @@ function createMcpAccessTestWidget(
   };
   widget.refreshCount = 0;
   widget.refreshConnectorsCount = 0;
-  widget.refresh = async () => {
-    widget.refreshCount++;
-  };
-  widget.refreshConnectors = async () => {
-    widget.refreshConnectorsCount++;
-  };
+  widget.refresh = () =>
+    asPromise(() => {
+      widget.refreshCount++;
+    });
+  widget.refreshConnectors = () =>
+    asPromise(() => {
+      widget.refreshConnectorsCount++;
+    });
   return widget;
 }
 
@@ -681,10 +685,12 @@ suite("mcpListWidget", () => {
             },
           ]),
         );
-        override async uninstall(
+        override uninstall(
           candidate: ICustomizationMarketplaceResource,
         ): Promise<void> {
-          uninstallCalls.push(candidate);
+          return asPromise(() => {
+            uninstallCalls.push(candidate);
+          });
         }
       })();
     let directUninstallCount = 0;
@@ -808,10 +814,11 @@ suite("mcpListWidget", () => {
       },
       marketplaceInstallService: {
         installations,
-        uninstallProviderInstallation: async (session: URI, id: string) => {
-          uninstalls.push([session, id]);
-          throw new CancellationError();
-        },
+        uninstallProviderInstallation: (session: URI, id: string) =>
+          asPromise(() => {
+            uninstalls.push([session, id]);
+            throw new CancellationError();
+          }),
       },
       getMcpServerManagementActions: () => [],
       getMcpServerOutputHandler: () => undefined,
@@ -2955,24 +2962,27 @@ suite("mcpListWidget", () => {
                 : undefined,
         },
         mcpGalleryManifestService: {
-          getMcpGalleryManifest: async () => {
-            manifestCalls.push("custom");
-            return { url: "https://custom.test" };
-          },
-          getDefaultMcpGalleryManifest: async () => {
-            manifestCalls.push("default");
-            return { url: "https://default.test" };
-          },
+          getMcpGalleryManifest: () =>
+            asPromise(() => {
+              manifestCalls.push("custom");
+              return { url: "https://custom.test" };
+            }),
+          getDefaultMcpGalleryManifest: () =>
+            asPromise(() => {
+              manifestCalls.push("default");
+              return { url: "https://default.test" };
+            }),
         },
         mcpWorkbenchService: {
-          queryGallery: async (
+          queryGallery: (
             _options: undefined,
             _token: CancellationToken,
             manifest: { url: string },
-          ) => {
-            queryCalls.push(manifest.url);
-            return { firstPage: { items: [] } };
-          },
+          ) =>
+            asPromise(() => {
+              queryCalls.push(manifest.url);
+              return { firstPage: { items: [] } };
+            }),
         },
       });
       const cancellation = disposables.add(new CancellationTokenSource());
@@ -4749,9 +4759,10 @@ suite("mcpListWidget", () => {
             displayName: "GitHub Copilot Chat",
           },
         ],
-        open: async (extensionId: string) => {
-          openedExtensions.push(extensionId);
-        },
+        open: (extensionId: string) =>
+          asPromise(() => {
+            openedExtensions.push(extensionId);
+          }),
       } as unknown as IExtensionsWorkbenchService;
       const labelService = new (class extends mock<ILabelService>() {
         override getUriLabel(
@@ -4868,9 +4879,10 @@ suite("mcpListWidget", () => {
         ),
         getMcpServerCompatibilityKind: () => compatibilityKind,
         isMcpServerMigratable: () => migratable,
-        _closeCustomizationEditor: async () => {
-          outputActions.push("close-editor");
-        },
+        _closeCustomizationEditor: () =>
+          asPromise(() => {
+            outputActions.push("close-editor");
+          }),
         showMcpServerActions: (entry: Entry) => {
           menuActions = widget.getMcpServerActions(entry, store);
         },
@@ -4957,9 +4969,10 @@ suite("mcpListWidget", () => {
             mcpWorkbenchService,
             agentPluginService,
             commandService: {
-              executeCommand: async (...args: unknown[]) => {
-                executedCommands.push(args);
-              },
+              executeCommand: (...args: unknown[]) =>
+                asPromise(() => {
+                  executedCommands.push(args);
+                }),
             },
             workspaceService: {
               isSessionsWindow,
@@ -5644,13 +5657,17 @@ suite("mcpListWidget", () => {
         override readDefinitions() {
           return definitions;
         }
-        override async start() {
-          startCalls.push("native");
-          return this.connectionState.get();
+        override start() {
+          return asPromise(() => {
+            startCalls.push("native");
+            return this.connectionState.get();
+          });
         }
-        override async showOutput() {
-          onShowOutput?.();
-          outputCalls.push("native");
+        override showOutput() {
+          return asPromise(() => {
+            onShowOutput?.();
+            outputCalls.push("native");
+          });
         }
       })();
       const workbenchServer = new (class extends mock<IWorkbenchMcpServer>() {
@@ -5940,9 +5957,10 @@ suite("mcpListWidget", () => {
           {
             ...server,
             enablement,
-            start: async () => {
-              starts.push("current");
-            },
+            start: () =>
+              asPromise(() => {
+                starts.push("current");
+              }),
           },
         ]);
         ctx.notifyUnchanged();
@@ -5951,9 +5969,10 @@ suite("mcpListWidget", () => {
           {
             ...server,
             enablement,
-            start: async () => {
-              starts.push("latest");
-            },
+            start: () =>
+              asPromise(() => {
+                starts.push("latest");
+              }),
             state: {
               kind: McpServerStatus.Error,
               error: { errorType: "fixture", message: "New detail" },
@@ -6894,9 +6913,10 @@ suite("mcpListWidget", () => {
       const server = createAgentHostServer({
         status: McpServerStatus.Stopped,
         state: { kind: McpServerStatus.Stopped },
-        start: async () => {
-          starts++;
-        },
+        start: () =>
+          asPromise(() => {
+            starts++;
+          }),
       });
       const ctx = createRenderer(server);
       disposables.add(ctx.store);
@@ -6909,9 +6929,10 @@ suite("mcpListWidget", () => {
       ctx.setServers([
         createAgentHostServer({
           ...erroring(),
-          start: async () => {
-            starts++;
-          },
+          start: () =>
+            asPromise(() => {
+              starts++;
+            }),
         }),
       ]);
       ctx.notifyUnchanged();
@@ -7561,9 +7582,10 @@ suite("mcpListWidget", () => {
         row,
         disposables,
         "Server One",
-        async () => {
-          calls++;
-        },
+        () =>
+          asPromise(() => {
+            calls++;
+          }),
         true,
       );
       button.element.click();
@@ -7708,20 +7730,23 @@ suite("mcpListWidget", () => {
       const actions: string[] = [];
       const outputHandler = getMcpServerOutputHandler(
         {
-          showChannel: async (channelId) => {
-            actions.push("show-output");
-            shownChannels.push(channelId);
-          },
+          showChannel: (channelId) =>
+            asPromise(() => {
+              actions.push("show-output");
+              shownChannels.push(channelId);
+            }),
         },
         {
-          showOutput: async () => {
-            localOutputCount++;
-          },
+          showOutput: () =>
+            asPromise(() => {
+              localOutputCount++;
+            }),
         },
         createAgentHostServer({ logOutputChannelId: "agent-host-output" }),
-        async () => {
-          actions.push("close-editor");
-        },
+        () =>
+          asPromise(() => {
+            actions.push("close-editor");
+          }),
         async (beforeShow) => {
           actions.push("register-agent-host-output");
           await beforeShow?.();
@@ -7756,20 +7781,23 @@ suite("mcpListWidget", () => {
       const actions: string[] = [];
       const outputHandler = getMcpServerOutputHandler(
         {
-          showChannel: async (channelId) => {
-            shownChannels.push(channelId);
-          },
+          showChannel: (channelId) =>
+            asPromise(() => {
+              shownChannels.push(channelId);
+            }),
         },
         {
-          showOutput: async () => {
-            actions.push("show-output");
-            localOutputCount++;
-          },
+          showOutput: () =>
+            asPromise(() => {
+              actions.push("show-output");
+              localOutputCount++;
+            }),
         },
         undefined,
-        async () => {
-          actions.push("close-editor");
-        },
+        () =>
+          asPromise(() => {
+            actions.push("close-editor");
+          }),
       );
 
       await outputHandler?.();

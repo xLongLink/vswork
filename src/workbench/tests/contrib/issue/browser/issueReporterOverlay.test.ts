@@ -8,7 +8,11 @@ import { spy, stub } from "sinon";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { addDisposableListener } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -178,22 +182,24 @@ suite("IssueReporterOverlay", () => {
     });
     const opened: string[] = [];
     instantiation.stub(IOpenerService, {
-      open: async (resource) => {
-        opened.push(resource.toString());
-        return true;
-      },
+      open: (resource) =>
+        asPromise(() => {
+          opened.push(resource.toString());
+          return true;
+        }),
     });
     const markdownRenderer = instantiation.createInstance(
       MarkdownRendererService,
     );
     markdownRenderer.setDefaultCodeBlockRenderer({
-      renderCodeBlock: async (_language, value) => {
-        const pre = document.createElement("pre");
-        const code = document.createElement("code");
-        code.textContent = value;
-        pre.appendChild(code);
-        return pre;
-      },
+      renderCodeBlock: (_language, value) =>
+        asPromise(() => {
+          const pre = document.createElement("pre");
+          const code = document.createElement("code");
+          code.textContent = value;
+          pre.appendChild(code);
+          return pre;
+        }),
     });
     instantiation.stub(IMarkdownRendererService, markdownRenderer);
     const data: IssueReporterData = options.input?.data ?? {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import type * as vscode from "vscode";
@@ -10,9 +11,7 @@ import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { asSinonMethodStub } from "@vswork/core/tests/common/sinonUtils.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
@@ -47,8 +46,6 @@ import {
 } from "../../../src/contrib/chat/common/participants/chatAgents.js";
 import { MockChatService } from "../../contrib/chat/common/chatService/mockChatService.js";
 import { IEditorService } from "../../../src/services/editor/common/editorService.js";
-import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
-import { ExtensionHostKind } from "../../../src/services/extensions/common/extensionHostKind.js";
 import {
   IExtensionService,
   nullExtensionDescription,
@@ -76,13 +73,43 @@ import { ExtHostCommands } from "../../../src/api/common/extHostCommands.js";
 import { ExtHostLanguageModels } from "../../../src/api/common/extHostLanguageModels.js";
 import { IExtHostTelemetry } from "../../../src/api/common/extHostTelemetry.js";
 import * as extHostTypes from "../../../src/api/common/extHostTypes.js";
-import { AnyCallRPCProtocol } from "../common/testRPCProtocol.js";
+import {
+  AnyCallRPCProtocol,
+  SingleProxyRPCProtocol,
+} from "../common/testRPCProtocol.js";
+
+function createProxy() {
+  const proxy: sinon.SinonStubbedInstance<ExtHostChatSessionsShape> = {
+    $provideChatSessionContent: sinon.stub(),
+    $provideChatSessionProviderOptions: sinon
+      .stub<
+        [providerHandle: number, token: CancellationToken],
+        Promise<IChatSessionProviderOptions | undefined>
+      >()
+      .resolves(undefined),
+    $provideHandleOptionsChange: sinon.stub(),
+    $interruptChatSessionActiveResponse: sinon.stub(),
+    $invokeChatSessionRequestHandler: sinon.stub(),
+    $disposeChatSessionContent: sinon.stub(),
+    $refreshChatSessionItems: sinon.stub(),
+    $onDidChangeChatSessionItemState: sinon.stub(),
+    $newChatSessionItem: sinon.stub(),
+    $forkChatSession: sinon.stub(),
+    $resolveChatSessionItem: sinon.stub(),
+    $provideChatSessionInputState: sinon.stub(),
+  };
+  proxy.$newChatSessionItem.resolves(undefined);
+  proxy.$forkChatSession.resolves(undefined);
+  proxy.$resolveChatSessionItem.resolves(undefined);
+  proxy.$provideChatSessionInputState.resolves(undefined);
+  return proxy;
+}
 
 suite("ObservableChatSession", function () {
   let disposables: DisposableStore;
   let logService: ILogService;
   let dialogService: IDialogService;
-  let proxy: ExtHostChatSessionsShape;
+  let proxy: ReturnType<typeof createProxy>;
 
   setup(function () {
     disposables = new DisposableStore();
@@ -94,25 +121,7 @@ suite("ObservableChatSession", function () {
       }
     })();
 
-    proxy = {
-      $provideChatSessionContent: sinon.stub(),
-      $provideChatSessionProviderOptions: sinon
-        .stub<
-          [providerHandle: number, token: CancellationToken],
-          Promise<IChatSessionProviderOptions | undefined>
-        >()
-        .resolves(undefined),
-      $provideHandleOptionsChange: sinon.stub(),
-      $interruptChatSessionActiveResponse: sinon.stub(),
-      $invokeChatSessionRequestHandler: sinon.stub(),
-      $disposeChatSessionContent: sinon.stub(),
-      $refreshChatSessionItems: sinon.stub(),
-      $onDidChangeChatSessionItemState: sinon.stub(),
-      $newChatSessionItem: sinon.stub().resolves(undefined),
-      $forkChatSession: sinon.stub().resolves(undefined),
-      $resolveChatSessionItem: sinon.stub().resolves(undefined),
-      $provideChatSessionInputState: sinon.stub().resolves(undefined),
-    };
+    proxy = createProxy();
   });
 
   teardown(function () {
@@ -126,7 +135,7 @@ suite("ObservableChatSession", function () {
     options: {
       id?: string;
       title?: string;
-      history?: any[];
+      history?: IChatSessionDto["history"];
       hasActiveResponseCallback?: boolean;
       hasRequestHandler?: boolean;
       hasForkHandler?: boolean;
@@ -145,7 +154,7 @@ suite("ObservableChatSession", function () {
   }
 
   async function createInitializedSession(
-    sessionContent: any,
+    sessionContent: IChatSessionDto,
     sessionId = "test-id",
   ): Promise<ObservableChatSession> {
     const resource = LocalChatSessionUri.forSession(sessionId);
@@ -156,9 +165,7 @@ suite("ObservableChatSession", function () {
       logService,
       dialogService,
     );
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
     await session.initialize(CancellationToken.None, {
       initialSessionOptions: [],
     });
@@ -207,9 +214,7 @@ suite("ObservableChatSession", function () {
 
     // Initialize the session
     const sessionContent = createSessionContent();
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
     await session.initialize(CancellationToken.None, {
       initialSessionOptions: [],
     });
@@ -221,10 +226,11 @@ suite("ObservableChatSession", function () {
   });
 
   test("initialization loads session history and sets up capabilities", async function () {
-    const sessionHistory = [
-      { type: "request", prompt: "Previous question" },
+    const sessionHistory: IChatSessionDto["history"] = [
+      { type: "request", participant: "test", prompt: "Previous question" },
       {
         type: "response",
+        participant: "test",
         parts: [
           {
             kind: "progressMessage",
@@ -293,11 +299,7 @@ suite("ObservableChatSession", function () {
           prompt: "Hello",
           participant: "test",
           modeInstructions: {
-            uri: {
-              $mid: MarshalledId.Uri,
-              scheme: "file",
-              path: "/custom-agent",
-            },
+            uri: URI.from({ scheme: "file", path: "/custom-agent" }).toJSON(),
             name: "my-agent",
             content: "instructions",
             toolReferences: [],
@@ -353,10 +355,10 @@ suite("ObservableChatSession", function () {
         lastRequestEnded: 345,
       },
     };
-    asSinonMethodStub(proxy.$forkChatSession).resolves(forkedItem);
+    proxy.$forkChatSession.resolves(forkedItem);
     await session.forkSession?.(request, CancellationToken.None);
 
-    const call = asSinonMethodStub(proxy.$forkChatSession).firstCall;
+    const call = proxy.$forkChatSession.firstCall;
     const sentDto = call.args[2] as IChatSessionRequestHistoryItemDto;
     assert.deepStrictEqual(sentDto.modeInstructions, modeInstructions);
   });
@@ -387,7 +389,7 @@ suite("ObservableChatSession", function () {
         },
       ],
     };
-    asSinonMethodStub(proxy.$forkChatSession).resolves(forkedItem);
+    proxy.$forkChatSession.resolves(forkedItem);
 
     const request: IChatSessionRequestHistoryItem = {
       type: "request",
@@ -408,7 +410,7 @@ suite("ObservableChatSession", function () {
     const result = await session.forkSession?.(request, CancellationToken.None);
 
     assert.ok(
-      asSinonMethodStub(proxy.$forkChatSession).calledOnceWithExactly(
+      proxy.$forkChatSession.calledOnceWithExactly(
         1,
         session.sessionResource,
         expectedRequestDto,
@@ -418,8 +420,10 @@ suite("ObservableChatSession", function () {
     assert.ok(result);
     assert.ok(result.resource instanceof URI);
     assert.ok(Array.isArray(result.changes));
-    assert.ok(result.changes[0].uri instanceof URI);
-    assert.ok(result.changes[0].originalUri instanceof URI);
+    const change: unknown = result.changes[0];
+    assert.ok(change && typeof change === "object");
+    assert.ok("uri" in change && change.uri instanceof URI);
+    assert.ok("originalUri" in change && change.originalUri instanceof URI);
     assert.deepStrictEqual(result, forkedItem);
   });
 
@@ -451,9 +455,7 @@ suite("ObservableChatSession", function () {
     );
 
     const sessionContent = createSessionContent();
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     const promise1 = session.initialize(CancellationToken.None, {
       initialSessionOptions: [],
@@ -466,7 +468,7 @@ suite("ObservableChatSession", function () {
     await promise1;
 
     // Should only call proxy once even though initialize was called twice
-    assert.ok(asSinonMethodStub(proxy.$provideChatSessionContent).calledOnce);
+    assert.ok(proxy.$provideChatSessionContent.calledOnce);
   });
 
   test("initialization forwards initial session options context", async function () {
@@ -478,14 +480,12 @@ suite("ObservableChatSession", function () {
     const initialSessionOptions = [{ optionId: "model", value: "gpt-4.1" }];
 
     const sessionContent = createSessionContent();
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     await session.initialize(CancellationToken.None, { initialSessionOptions });
 
     assert.ok(
-      asSinonMethodStub(proxy.$provideChatSessionContent).calledOnceWith(
+      proxy.$provideChatSessionContent.calledOnceWith(
         1,
         resource,
         { initialSessionOptions },
@@ -581,7 +581,7 @@ suite("ObservableChatSession", function () {
     );
 
     assert.ok(
-      asSinonMethodStub(proxy.$invokeChatSessionRequestHandler).calledOnceWith(
+      proxy.$invokeChatSessionRequestHandler.calledOnceWith(
         1,
         session.sessionResource,
         request,
@@ -614,9 +614,7 @@ suite("ObservableChatSession", function () {
       resolveRequest = resolve;
     });
 
-    asSinonMethodStub(proxy.$invokeChatSessionRequestHandler).returns(
-      requestPromise,
-    );
+    proxy.$invokeChatSessionRequestHandler.returns(requestPromise);
 
     const requestHandlerPromise = session.requestHandler(
       request,
@@ -668,21 +666,17 @@ suite("ObservableChatSession", function () {
     session.dispose();
 
     assert.ok(disposeEventFired);
-    assert.ok(
-      asSinonMethodStub(proxy.$disposeChatSessionContent).calledOnceWith(
-        1,
-        resource,
-      ),
-    );
+    assert.ok(proxy.$disposeChatSessionContent.calledOnceWith(1, resource));
 
     disposable.dispose();
   });
 
   test("session with multiple request/response pairs in history", async function () {
-    const sessionHistory = [
-      { type: "request", prompt: "First question" },
+    const sessionHistory: IChatSessionDto["history"] = [
+      { type: "request", participant: "test", prompt: "First question" },
       {
         type: "response",
+        participant: "test",
         parts: [
           {
             kind: "progressMessage",
@@ -690,9 +684,10 @@ suite("ObservableChatSession", function () {
           },
         ],
       },
-      { type: "request", prompt: "Second question" },
+      { type: "request", participant: "test", prompt: "Second question" },
       {
         type: "response",
+        participant: "test",
         parts: [
           {
             kind: "progressMessage",
@@ -737,7 +732,7 @@ suite("ObservableChatSession", function () {
 suite("MainThreadChatSessions", function () {
   let instantiationService: TestInstantiationService;
   let mainThread: MainThreadChatSessions;
-  let proxy: ExtHostChatSessionsShape;
+  let proxy: ReturnType<typeof createProxy>;
   let chatSessionsService: IChatSessionsService;
   let disposables: DisposableStore;
   let logService: ILogService;
@@ -746,41 +741,9 @@ suite("MainThreadChatSessions", function () {
     disposables = new DisposableStore();
     instantiationService = new TestInstantiationService();
 
-    proxy = {
-      $provideChatSessionContent: sinon.stub(),
-      $provideChatSessionProviderOptions: sinon
-        .stub<
-          [providerHandle: number, token: CancellationToken],
-          Promise<IChatSessionProviderOptions | undefined>
-        >()
-        .resolves(undefined),
-      $provideHandleOptionsChange: sinon.stub(),
-      $interruptChatSessionActiveResponse: sinon.stub(),
-      $invokeChatSessionRequestHandler: sinon.stub(),
-      $disposeChatSessionContent: sinon.stub(),
-      $refreshChatSessionItems: sinon.stub(),
-      $onDidChangeChatSessionItemState: sinon.stub(),
-      $newChatSessionItem: sinon.stub().resolves(undefined),
-      $forkChatSession: sinon.stub().resolves(undefined),
-      $resolveChatSessionItem: sinon.stub().resolves(undefined),
-      $provideChatSessionInputState: sinon.stub().resolves(undefined),
-    };
+    proxy = createProxy();
 
-    const extHostContext = new (class implements IExtHostContext {
-      remoteAuthority = "";
-      extensionHostKind = ExtensionHostKind.LocalProcess;
-      dispose() {}
-      assertRegistered() {}
-      set(_v: any): any {
-        return null;
-      }
-      getProxy(): any {
-        return proxy;
-      }
-      drain(): any {
-        return null;
-      }
-    })();
+    const extHostContext = SingleProxyRPCProtocol(proxy);
 
     instantiationService.stub(
       IConfigurationService,
@@ -869,9 +832,7 @@ suite("MainThreadChatSessions", function () {
       supportsInterruption: false,
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
     const session1 = await chatSessionsService.getOrCreateChatSession(
       resource,
       CancellationToken.None,
@@ -885,7 +846,7 @@ suite("MainThreadChatSessions", function () {
     );
     assert.strictEqual(session1, session2);
 
-    assert.ok(asSinonMethodStub(proxy.$provideChatSessionContent).calledOnce);
+    assert.ok(proxy.$provideChatSessionContent.calledOnce);
     mainThread.$unregisterChatSessionContentProvider(1);
   });
 
@@ -904,9 +865,7 @@ suite("MainThreadChatSessions", function () {
       supportsInterruption: false,
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
     const session = await chatSessionsService.getOrCreateChatSession(
       resource,
       CancellationToken.None,
@@ -932,9 +891,7 @@ suite("MainThreadChatSessions", function () {
       supportsInterruption: false,
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     const session = (await chatSessionsService.getOrCreateChatSession(
       resource,
@@ -967,9 +924,7 @@ suite("MainThreadChatSessions", function () {
       supportsInterruption: false,
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     const session = (await chatSessionsService.getOrCreateChatSession(
       resource,
@@ -1033,9 +988,7 @@ suite("MainThreadChatSessions", function () {
       supportsInterruption: false,
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
     const session = (await chatSessionsService.getOrCreateChatSession(
       resource,
       CancellationToken.None,
@@ -1078,9 +1031,7 @@ suite("MainThreadChatSessions", function () {
       },
     ];
 
-    const provideOptionsStub = asSinonMethodStub(
-      proxy.$provideChatSessionProviderOptions,
-    );
+    const provideOptionsStub = proxy.$provideChatSessionProviderOptions;
     provideOptionsStub.onFirstCall().resolves({ optionGroups: optionGroups1 });
     provideOptionsStub.onSecondCall().resolves({ optionGroups: optionGroups2 });
 
@@ -1111,9 +1062,7 @@ suite("MainThreadChatSessions", function () {
   });
 
   test("provider option refresh only logs unexpected errors", async function () {
-    const provideOptionsStub = asSinonMethodStub(
-      proxy.$provideChatSessionProviderOptions,
-    );
+    const provideOptionsStub = proxy.$provideChatSessionProviderOptions;
     const errorSpy = sinon.spy(logService, "error");
     const unexpectedError = new Error("Unexpected");
     provideOptionsStub.onFirstCall().rejects(new CancellationError());
@@ -1148,9 +1097,7 @@ suite("MainThreadChatSessions", function () {
       supportsInterruption: false,
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     await chatSessionsService.getOrCreateChatSession(
       resource,
@@ -1188,9 +1135,7 @@ suite("MainThreadChatSessions", function () {
       },
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     await chatSessionsService.getOrCreateChatSession(
       resource,
@@ -1234,9 +1179,7 @@ suite("MainThreadChatSessions", function () {
       },
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     const resource = URI.parse(`${sessionScheme}:/test-session`);
     await chatSessionsService.getOrCreateChatSession(
@@ -1245,14 +1188,14 @@ suite("MainThreadChatSessions", function () {
     );
 
     // Clear the stub call history
-    asSinonMethodStub(proxy.$provideHandleOptionsChange).resetHistory();
+    proxy.$provideHandleOptionsChange.resetHistory();
 
     // Simulate an option change
     chatSessionsService.setSessionOption(resource, "models", "gpt-4-turbo");
 
     // Verify the extension was notified
-    assert.ok(asSinonMethodStub(proxy.$provideHandleOptionsChange).calledOnce);
-    const call = asSinonMethodStub(proxy.$provideHandleOptionsChange).firstCall;
+    assert.ok(proxy.$provideHandleOptionsChange.calledOnce);
+    const call = proxy.$provideHandleOptionsChange.firstCall;
     assert.strictEqual(call.args[0], handle);
     assert.deepStrictEqual(call.args[1], resource);
     assert.deepStrictEqual(call.args[2], { models: "gpt-4-turbo" });
@@ -1260,7 +1203,7 @@ suite("MainThreadChatSessions", function () {
     mainThread.$unregisterChatSessionContentProvider(handle);
   });
 
-  test("option change notifications fail silently when provider not registered", async function () {
+  test("option change notifications fail silently when provider not registered", function () {
     const sessionScheme = "unregistered-session-type";
 
     // Do NOT register a content provider for this scheme
@@ -1268,7 +1211,7 @@ suite("MainThreadChatSessions", function () {
     const resource = URI.parse(`${sessionScheme}:/test-session`);
 
     // Clear any previous calls
-    asSinonMethodStub(proxy.$provideHandleOptionsChange).resetHistory();
+    proxy.$provideHandleOptionsChange.resetHistory();
 
     // Attempt to notify option change for an unregistered scheme
     // This should not throw, but also should not call the proxy
@@ -1278,10 +1221,7 @@ suite("MainThreadChatSessions", function () {
     );
 
     // Verify the extension was NOT notified (no provider registered)
-    assert.strictEqual(
-      asSinonMethodStub(proxy.$provideHandleOptionsChange).callCount,
-      0,
-    );
+    assert.strictEqual(proxy.$provideHandleOptionsChange.callCount, 0);
   });
 
   test("setSessionOption updates option and getSessionOption reflects change", async function () {
@@ -1298,9 +1238,7 @@ suite("MainThreadChatSessions", function () {
       supportsInterruption: false,
     };
 
-    asSinonMethodStub(proxy.$provideChatSessionContent).resolves(
-      sessionContent,
-    );
+    proxy.$provideChatSessionContent.resolves(sessionContent);
 
     await chatSessionsService.getOrCreateChatSession(
       resource,
@@ -1339,7 +1277,7 @@ suite("MainThreadChatSessions", function () {
     const resourceA = URI.parse(`${sessionScheme}:/session-a`);
     const resourceB = URI.parse(`${sessionScheme}:/session-b`);
 
-    asSinonMethodStub(proxy.$provideChatSessionContent)
+    proxy.$provideChatSessionContent
       .withArgs(
         sinon.match.any,
         sinon.match((r: URI) => r.toString() === resourceA.toString()),
@@ -1354,7 +1292,7 @@ suite("MainThreadChatSessions", function () {
         hasForkHandler: false,
         supportsInterruption: false,
       } satisfies IChatSessionDto);
-    asSinonMethodStub(proxy.$provideChatSessionContent)
+    proxy.$provideChatSessionContent
       .withArgs(
         sinon.match.any,
         sinon.match((r: URI) => r.toString() === resourceB.toString()),
@@ -1419,7 +1357,7 @@ suite("MainThreadChatSessions", function () {
     const resourceA = URI.parse(`${sessionScheme}:/session-a`);
     const resourceB = URI.parse(`${sessionScheme}:/session-b`);
 
-    asSinonMethodStub(proxy.$provideChatSessionContent)
+    proxy.$provideChatSessionContent
       .withArgs(
         sinon.match.any,
         sinon.match((r: URI) => r.toString() === resourceA.toString()),
@@ -1434,7 +1372,7 @@ suite("MainThreadChatSessions", function () {
         hasForkHandler: false,
         supportsInterruption: false,
       } satisfies IChatSessionDto);
-    asSinonMethodStub(proxy.$provideChatSessionContent)
+    proxy.$provideChatSessionContent
       .withArgs(
         sinon.match.any,
         sinon.match((r: URI) => r.toString() === resourceB.toString()),
@@ -1533,7 +1471,7 @@ suite("MainThreadChatSessions", function () {
       badge: "resolved",
     };
 
-    asSinonMethodStub(proxy.$resolveChatSessionItem).resolves(resolvedItem);
+    proxy.$resolveChatSessionItem.resolves(resolvedItem);
 
     const result = await chatSessionsService.resolveChatSessionItem(
       sessionScheme,
@@ -1541,7 +1479,7 @@ suite("MainThreadChatSessions", function () {
       CancellationToken.None,
     );
 
-    assert.ok(asSinonMethodStub(proxy.$resolveChatSessionItem).calledOnce);
+    assert.ok(proxy.$resolveChatSessionItem.calledOnce);
     assert.deepStrictEqual(result?.badge, "resolved");
 
     mainThread.$unregisterChatSessionItemController(controllerHandle);
@@ -1566,7 +1504,7 @@ suite("MainThreadChatSessions", function () {
     );
 
     assert.strictEqual(result, undefined);
-    assert.ok(asSinonMethodStub(proxy.$resolveChatSessionItem).notCalled);
+    assert.ok(proxy.$resolveChatSessionItem.notCalled);
 
     mainThread.$unregisterChatSessionItemController(controllerHandle);
   });
@@ -1608,7 +1546,7 @@ suite("MainThreadChatSessions", function () {
       badge: "second",
     };
 
-    const resolveStub = asSinonMethodStub(proxy.$resolveChatSessionItem);
+    const resolveStub = proxy.$resolveChatSessionItem;
     resolveStub.onFirstCall().resolves(resolvedItem1);
     resolveStub.onSecondCall().resolves(resolvedItem2);
 
@@ -1661,7 +1599,7 @@ suite("MainThreadChatSessions", function () {
       timing,
     };
 
-    const resolveStub = asSinonMethodStub(proxy.$resolveChatSessionItem);
+    const resolveStub = proxy.$resolveChatSessionItem;
     resolveStub.onFirstCall().resolves(undefined);
     resolveStub.onSecondCall().resolves({
       resource,
@@ -1727,7 +1665,7 @@ suite("MainThreadChatSessions", function () {
     await mainThread.$addOrUpdateChatSessionItem(controllerHandle, initialItem);
 
     let resolvePending: ((value: Dto<IChatSessionItem>) => void) | undefined;
-    asSinonMethodStub(proxy.$resolveChatSessionItem).returns(
+    proxy.$resolveChatSessionItem.returns(
       new Promise<Dto<IChatSessionItem>>((resolve) => {
         resolvePending = resolve;
       }),
@@ -1882,10 +1820,12 @@ suite("ExtHostChatSessions", function () {
         async () => {},
       ),
     );
-    controller.forkHandler = async (resource) =>
-      controller.createChatSessionItem(
-        resource.with({ path: "/forked-session" }),
-        "Forked Session",
+    controller.forkHandler = (resource) =>
+      asPromise(() =>
+        controller.createChatSessionItem(
+          resource.with({ path: "/forked-session" }),
+          "Forked Session",
+        ),
       );
 
     disposables.add(
@@ -1983,7 +1923,7 @@ suite("ExtHostChatSessions", function () {
     );
     assert.strictEqual(deprecatedSessionForkHandler.callCount, 0);
     assert.strictEqual(
-      result.resource.toString(),
+      URI.revive(result.resource).toString(),
       controllerItem.resource.toString(),
     );
     assert.strictEqual(result.label, controllerItem.label);
@@ -2046,7 +1986,7 @@ suite("ExtHostChatSessions", function () {
       ),
     );
     assert.strictEqual(
-      result.resource.toString(),
+      URI.revive(result.resource).toString(),
       `${sessionScheme}:/forked-by-session`,
     );
     assert.strictEqual(result.label, "Forked by Session");

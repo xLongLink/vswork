@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
@@ -436,10 +440,11 @@ suite("Edit Source Tracking Windows", () => {
       let prepareCount = 0;
       const markerService: IAgentHostEditMarkerService = {
         createCorrelation: () => correlation,
-        prepareFlush: async () => {
-          prepareCount++;
-          return undefined;
-        },
+        prepareFlush: () =>
+          asPromise(() => {
+            prepareCount++;
+            return undefined;
+          }),
       };
       const context = setup(visible, markerService);
       await timeout(10);
@@ -987,13 +992,15 @@ suite("Edit Source Tracking Windows", () => {
         undefined,
         {
           createCorrelation: () => correlation,
-          prepareFlush: async () => ({
-            flushToken: "flush-1",
-            agentModifiedCount: 6,
-            commit: async (total) => {
-              committedTotals.push(total);
-            },
-          }),
+          prepareFlush: () =>
+            asPromise(() => ({
+              flushToken: "flush-1",
+              agentModifiedCount: 6,
+              commit: (total) =>
+                asPromise(() => {
+                  committedTotals.push(total);
+                }),
+            })),
         },
         false,
         "aaa\nmiddle\nzzz",
@@ -1154,12 +1161,13 @@ suite("Edit Source Tracking Windows", () => {
           undefined,
           {
             createCorrelation: () => new TestExternalEditCorrelation(),
-            prepareFlush: async () => ({
-              flushToken: "flush",
-              agentModifiedCount: 3,
-              coarseDiffCount: hostCount,
-              commit: async () => {},
-            }),
+            prepareFlush: () =>
+              asPromise(() => ({
+                flushToken: "flush",
+                agentModifiedCount: 3,
+                coarseDiffCount: hostCount,
+                commit: async () => {},
+              })),
           },
           false,
           "hello",
@@ -1237,11 +1245,12 @@ suite("Edit Source Tracking Windows", () => {
           visible,
           {
             createCorrelation: () => correlation,
-            prepareFlush: async () => ({
-              flushToken: "flush-boundary",
-              agentModifiedCount: 6,
-              commit: async () => {},
-            }),
+            prepareFlush: () =>
+              asPromise(() => ({
+                flushToken: "flush-boundary",
+                agentModifiedCount: 6,
+                commit: async () => {},
+              })),
           },
           false,
           "aaa\nmiddle\nzzz",
@@ -1691,17 +1700,20 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => false,
           release: () => {},
         }),
-        prepareFlush: async (_resource, trigger, statsUuid, isDirty) =>
-          isDirty || trigger !== "hashChange"
-            ? undefined
-            : {
-                flushToken: "flush-1",
-                agentModifiedCount: 3,
-                commit: async (totalModifiedCount) => {
-                  assert.strictEqual(statsUuid, "stats-2");
-                  commits.push(totalModifiedCount);
+        prepareFlush: (_resource, trigger, statsUuid, isDirty) =>
+          asPromise(() =>
+            isDirty || trigger !== "hashChange"
+              ? undefined
+              : {
+                  flushToken: "flush-1",
+                  agentModifiedCount: 3,
+                  commit: (totalModifiedCount) =>
+                    asPromise(() => {
+                      assert.strictEqual(statsUuid, "stats-2");
+                      commits.push(totalModifiedCount);
+                    }),
                 },
-              },
+          ),
       };
       const context = setup(undefined, markerService);
       await timeout(10);
@@ -1779,9 +1791,10 @@ suite("Edit Source Tracking Windows", () => {
           return {
             flushToken: "flush-1",
             agentModifiedCount: 3,
-            commit: async (totalModifiedCount) => {
-              committedTotals.push(totalModifiedCount);
-            },
+            commit: (totalModifiedCount) =>
+              asPromise(() => {
+                committedTotals.push(totalModifiedCount);
+              }),
           };
         },
       };
@@ -1842,12 +1855,13 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => false,
           release: () => {},
         }),
-        prepareFlush: async (_resource, trigger, _statsUuid, isDirty) => {
-          if (trigger === "hashChange") {
-            dirtyStates.push(isDirty);
-          }
-          return undefined;
-        },
+        prepareFlush: (_resource, trigger, _statsUuid, isDirty) =>
+          asPromise(() => {
+            if (trigger === "hashChange") {
+              dirtyStates.push(isDirty);
+            }
+            return undefined;
+          }),
         takeCoverageGap: () => {
           coverageGapTakeCount++;
           return { editCount: 1, insertedCount: 42 };
@@ -2265,11 +2279,12 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => true,
           release: () => {},
         }),
-        prepareFlush: async () => {
-          throw new AgentHostEditAttributionDeferredError(
-            new Error("Prepare cancelled"),
-          );
-        },
+        prepareFlush: () =>
+          asPromise(() => {
+            throw new AgentHostEditAttributionDeferredError(
+              new Error("Prepare cancelled"),
+            );
+          }),
         takeCoverageGap: () => {
           coverageGapTakeCount++;
           return { editCount: 1, insertedCount: 42 };
@@ -2316,15 +2331,17 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => true,
           release: () => {},
         }),
-        prepareFlush: async () => ({
-          flushToken: "flush-1",
-          agentModifiedCount: 3,
-          commit: async () => {
-            throw new AgentHostEditAttributionUnknownOutcomeError(
-              new Error("Transport unavailable"),
-            );
-          },
-        }),
+        prepareFlush: () =>
+          asPromise(() => ({
+            flushToken: "flush-1",
+            agentModifiedCount: 3,
+            commit: () =>
+              asPromise(() => {
+                throw new AgentHostEditAttributionUnknownOutcomeError(
+                  new Error("Transport unavailable"),
+                );
+              }),
+          })),
         takeCoverageGap: () => {
           coverageGapTakeCount++;
           return { editCount: 1, insertedCount: 42 };
@@ -2383,16 +2400,19 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => false,
           release: () => {},
         }),
-        prepareFlush: async (_resource, trigger) =>
-          trigger === "hashChange"
-            ? {
-                flushToken: "flush-1",
-                agentModifiedCount: 0,
-                commit: async (totalModifiedCount) => {
-                  commits.push(totalModifiedCount);
-                },
-              }
-            : undefined,
+        prepareFlush: (_resource, trigger) =>
+          asPromise(() =>
+            trigger === "hashChange"
+              ? {
+                  flushToken: "flush-1",
+                  agentModifiedCount: 0,
+                  commit: (totalModifiedCount) =>
+                    asPromise(() => {
+                      commits.push(totalModifiedCount);
+                    }),
+                }
+              : undefined,
+          ),
       };
       const context = setup(undefined, markerService);
       await timeout(10);

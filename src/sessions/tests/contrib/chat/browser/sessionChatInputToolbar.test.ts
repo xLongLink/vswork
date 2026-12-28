@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { isManagedHoverTooltipHTMLElement } from "@vswork/core/browser/ui/hover/hover.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -223,8 +223,10 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       IExternalUriOpenerService,
       upcastPartial<IExternalUriOpenerService>({
-        getOpener: async () =>
-          upcastPartial<IExternalUriOpener>({ id: "test-opener" }),
+        getOpener: () =>
+          asPromise(() =>
+            upcastPartial<IExternalUriOpener>({ id: "test-opener" }),
+          ),
       }),
     );
     instantiationService.stub(
@@ -397,12 +399,13 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       IEditorService,
       "openEditor",
-      async (input: EditorInput, _options: object, groupId?: number) => {
-        revealed.push({ editor: input, groupId });
-        editor = input;
-        stateChanged.fire();
-        return undefined;
-      },
+      (input: EditorInput, _options: object, groupId?: number) =>
+        asPromise(() => {
+          revealed.push({ editor: input, groupId });
+          editor = input;
+          stateChanged.fire();
+          return undefined;
+        }),
     );
     instantiationService.stub(
       IAgentWorkbenchLayoutService,
@@ -439,19 +442,20 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (
+        executeCommand: (
           command,
           context: {
             pullRequest?: IGitHubPullRequestRef;
             issue?: IGitHubIssueRef;
           },
-        ) => {
-          opened.push({
-            command,
-            number: (context.pullRequest ?? context.issue)?.number,
-          });
-          return undefined;
-        },
+        ) =>
+          asPromise(() => {
+            opened.push({
+              command,
+              number: (context.pullRequest ?? context.issue)?.number,
+            });
+            return undefined;
+          }),
       }),
     );
     const toolbar = store.add(
@@ -548,10 +552,11 @@ suite("SessionChatInputToolbar", () => {
     const { toolbar, artifacts } = await createGitHubActivityBar(
       SessionArtifactKind.PullRequest,
       LOCAL_AGENT_HOST_PROVIDER_ID,
-      async () => {
-        lookups++;
-        return upcastPartial<IExternalUriOpener>({ id: "supported" });
-      },
+      () =>
+        asPromise(() => {
+          lookups++;
+          return upcastPartial<IExternalUriOpener>({ id: "supported" });
+        }),
     );
     const before = lookups;
     const counts: number[] = [];
@@ -576,10 +581,11 @@ suite("SessionChatInputToolbar", () => {
     const { toolbar, artifacts } = await createGitHubActivityBar(
       SessionArtifactKind.PullRequest,
       LOCAL_AGENT_HOST_PROVIDER_ID,
-      async () => {
-        lookups++;
-        return upcastPartial<IExternalUriOpener>({ id: "supported" });
-      },
+      () =>
+        asPromise(() => {
+          lookups++;
+          return upcastPartial<IExternalUriOpener>({ id: "supported" });
+        }),
     );
     const before = lookups;
     for (let i = 0; i < 10; i++) {
@@ -662,10 +668,11 @@ suite("SessionChatInputToolbar", () => {
     const { toolbar } = await createGitHubActivityBar(
       SessionArtifactKind.Issue,
       LOCAL_AGENT_HOST_PROVIDER_ID,
-      async () => {
-        lookups++;
-        return upcastPartial<IExternalUriOpener>({ id: "supported" });
-      },
+      () =>
+        asPromise(() => {
+          lookups++;
+          return upcastPartial<IExternalUriOpener>({ id: "supported" });
+        }),
     );
     assert.deepStrictEqual(
       {
@@ -885,10 +892,11 @@ suite("SessionChatInputToolbar", () => {
       const { toolbar } = await createGitHubActivityBar(
         kind,
         LOCAL_AGENT_HOST_PROVIDER_ID,
-        async () => {
-          lookups++;
-          return upcastPartial<IExternalUriOpener>({ id: "supported" });
-        },
+        () =>
+          asPromise(() => {
+            lookups++;
+            return upcastPartial<IExternalUriOpener>({ id: "supported" });
+          }),
       );
       assert.deepStrictEqual(
         {
@@ -933,10 +941,12 @@ suite("SessionChatInputToolbar", () => {
         await createGitHubActivityBar(
           kind,
           LOCAL_AGENT_HOST_PROVIDER_ID,
-          async (uri) =>
-            uri.path.endsWith("/1")
-              ? undefined
-              : upcastPartial<IExternalUriOpener>({ id: "supported" }),
+          (uri) =>
+            asPromise(() =>
+              uri.path.endsWith("/1")
+                ? undefined
+                : upcastPartial<IExternalUriOpener>({ id: "supported" }),
+            ),
         );
       artifacts.set(
         [...artifacts.get(), artifact(4, main), artifact(5, main)],
@@ -963,10 +973,12 @@ suite("SessionChatInputToolbar", () => {
       await createGitHubActivityBar(
         SessionArtifactKind.PullRequest,
         LOCAL_AGENT_HOST_PROVIDER_ID,
-        async () =>
-          available
-            ? upcastPartial<IExternalUriOpener>({ id: "supported" })
-            : undefined,
+        () =>
+          asPromise(() =>
+            available
+              ? upcastPartial<IExternalUriOpener>({ id: "supported" })
+              : undefined,
+          ),
       );
     const absent = toolbar.activityBarActions.get().length;
     available = true;
@@ -1006,12 +1018,10 @@ suite("SessionChatInputToolbar", () => {
       "error",
       (_message: string, reported: Error) => errors.push(reported),
     );
-    instantiationService.stub(
-      IExternalUriOpenerService,
-      "getOpener",
-      async () => {
+    instantiationService.stub(IExternalUriOpenerService, "getOpener", () =>
+      asPromise(() => {
         throw error;
-      },
+      }),
     );
     extensionsChanged.fire({ added: [], removed: [] });
     await timeout(0);
@@ -1225,10 +1235,12 @@ suite("SessionChatInputToolbar", () => {
       } = await createGitHubActivityBar(
         SessionArtifactKind.PullRequest,
         LOCAL_AGENT_HOST_PROVIDER_ID,
-        async () =>
-          openerAvailable
-            ? upcastPartial<IExternalUriOpener>({ id: "test-opener" })
-            : undefined,
+        () =>
+          asPromise(() =>
+            openerAvailable
+              ? upcastPartial<IExternalUriOpener>({ id: "test-opener" })
+              : undefined,
+          ),
       );
       artifacts.set([...artifacts.get(), artifact(4, main)], undefined);
       await timeout(0);
@@ -1277,15 +1289,19 @@ suite("SessionChatInputToolbar", () => {
     };
     const copied: string[] = [];
     const key = "microsoft/vscode/42";
-    const first = cache.get(key, "Copy issue URL", async () => {
-      copied.push("first");
-    });
+    const first = cache.get(key, "Copy issue URL", () =>
+      asPromise(() => {
+        copied.push("first");
+      }),
+    );
 
     await first.run();
     cache.retain(new Set([key]));
-    const refreshed = cache.get(key, "Copy issue URL", async () => {
-      copied.push("refreshed");
-    });
+    const refreshed = cache.get(key, "Copy issue URL", () =>
+      asPromise(() => {
+        copied.push("refreshed");
+      }),
+    );
     await refreshed.run();
 
     assert.deepStrictEqual(
@@ -1753,10 +1769,11 @@ suite("SessionChatInputToolbar", () => {
         instantiationService.stub(
           ISessionChangesService,
           upcastPartial<ISessionChangesService>({
-            openChangesEditor: async (resource, options) => {
-              calls.push({ action: "open", resource, options });
-              return undefined;
-            },
+            openChangesEditor: (resource, options) =>
+              asPromise(() => {
+                calls.push({ action: "open", resource, options });
+                return undefined;
+              }),
           }),
         );
         const toolbar = store.add(
@@ -1899,11 +1916,12 @@ suite("SessionChatInputToolbar", () => {
       instantiationService.stub(
         ISessionChangesService,
         upcastPartial<ISessionChangesService>({
-          openChangesEditor: async (_resource, options) => {
-            const selection = options?.changesetSelection;
-            opened.push(selection?.kind === "id" ? selection.id : undefined);
-            return undefined;
-          },
+          openChangesEditor: (_resource, options) =>
+            asPromise(() => {
+              const selection = options?.changesetSelection;
+              opened.push(selection?.kind === "id" ? selection.id : undefined);
+              return undefined;
+            }),
         }),
       );
       const toolbar = store.add(
@@ -2031,11 +2049,12 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ISessionChangesService,
       upcastPartial<ISessionChangesService>({
-        openChangesEditor: async (_resource, options) => {
-          const selection = options?.changesetSelection;
-          opened.push(selection?.kind === "id" ? selection.id : undefined);
-          return undefined;
-        },
+        openChangesEditor: (_resource, options) =>
+          asPromise(() => {
+            const selection = options?.changesetSelection;
+            opened.push(selection?.kind === "id" ? selection.id : undefined);
+            return undefined;
+          }),
       }),
     );
     const clickPill = (chat: IChat) => {
@@ -2264,14 +2283,15 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ISessionChangesService,
       upcastPartial<ISessionChangesService>({
-        openChangesEditor: async (resource, options, group) => {
-          opened.push({
-            resource: resource.toString(),
-            chatResource: options?.chatResource?.toString(),
-            group,
-          });
-          return undefined;
-        },
+        openChangesEditor: (resource, options, group) =>
+          asPromise(() => {
+            opened.push({
+              resource: resource.toString(),
+              chatResource: options?.chatResource?.toString(),
+              group,
+            });
+            return undefined;
+          }),
       }),
     );
     for (const chat of [nestedChat, mainChat]) {
@@ -2433,15 +2453,17 @@ suite("SessionChatInputToolbar", () => {
     const clipboardWrites: string[] = [];
     const recordedOpenIds: string[] = [];
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (id, ...args) => {
-        commands.push({ id, args });
-        return undefined;
-      },
+      executeCommand: (id, ...args) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        }),
     });
     const clipboardService = upcastPartial<IClipboardService>({
-      writeText: async (value) => {
-        clipboardWrites.push(value);
-      },
+      writeText: (value) =>
+        asPromise(() => {
+          clipboardWrites.push(value);
+        }),
     });
     const openerService = upcastPartial<IOpenerService>({
       open: () => Promise.resolve(true),
@@ -3121,16 +3143,18 @@ suite("SessionChatInputToolbar", () => {
           executeCommand: () => Promise.resolve(undefined),
         }),
         upcastPartial<IClipboardService>({
-          writeText: async (value) => {
-            copied.push(value);
-          },
+          writeText: (value) =>
+            asPromise(() => {
+              copied.push(value);
+            }),
         }),
         upcastPartial<IOpenerService>({ open: () => Promise.resolve(true) }),
         undefined,
         {
-          remove: async () => {
-            removed.push(title);
-          },
+          remove: () =>
+            asPromise(() => {
+              removed.push(title);
+            }),
         },
         cache,
       );
@@ -3454,9 +3478,10 @@ suite("SessionChatInputToolbar", () => {
       upcastPartial<ITestSessionsService>({
         gridShown: constObservable([]),
         activeSession: constObservable(undefined),
-        openChatToSide: async (...args) => {
-          opened.push(args);
-        },
+        openChatToSide: (...args) =>
+          asPromise(() => {
+            opened.push(args);
+          }),
       }),
     );
     let entries: { label: string | undefined; select(): void }[] = [];
@@ -3656,12 +3681,13 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (id, reference) => {
-          if (id === REVEAL_CANVAS_COMMAND_ID) {
-            commandCalls.push({ id, reference });
-          }
-          return undefined;
-        },
+        executeCommand: (id, reference) =>
+          asPromise(() => {
+            if (id === REVEAL_CANVAS_COMMAND_ID) {
+              commandCalls.push({ id, reference });
+            }
+            return undefined;
+          }),
       }),
     );
     const closeCalls: {
@@ -3672,13 +3698,14 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        closeCanvas: async (session, chat, canvas) => {
-          closeCalls.push({
-            session: session.sessionId,
-            chat: chat.resource.toString(),
-            canvas: canvas.resource.toString(),
-          });
-        },
+        closeCanvas: (session, chat, canvas) =>
+          asPromise(() => {
+            closeCalls.push({
+              session: session.sessionId,
+              chat: chat.resource.toString(),
+              canvas: canvas.resource.toString(),
+            });
+          }),
       }),
     );
     let entries: {
@@ -4209,16 +4236,18 @@ suite("SessionChatInputToolbar", () => {
       status: {},
     }));
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (command, arg) => {
-        assert.ok(arg && typeof arg === "object");
-        opened.push({ command, ...arg });
-        return undefined;
-      },
+      executeCommand: (command, arg) =>
+        asPromise(() => {
+          assert.ok(arg && typeof arg === "object");
+          opened.push({ command, ...arg });
+          return undefined;
+        }),
     });
     const clipboardService = upcastPartial<IClipboardService>({
-      writeText: async (value) => {
-        copied.push(value);
-      },
+      writeText: (value) =>
+        asPromise(() => {
+          copied.push(value);
+        }),
     });
     const openerService = upcastPartial<IOpenerService>({});
     const entries = buildSessionPullRequestSections(
@@ -4229,9 +4258,10 @@ suite("SessionChatInputToolbar", () => {
       openerService,
       undefined,
       {
-        remove: async (ids) => {
-          removed.push(...ids);
-        },
+        remove: (ids) =>
+          asPromise(() => {
+            removed.push(...ids);
+          }),
         recordOpen: (id) => recordedOpenIds.push(id),
       },
     )[0].entries;
@@ -4243,9 +4273,10 @@ suite("SessionChatInputToolbar", () => {
       openerService,
       undefined,
       {
-        remove: async (ids) => {
-          removed.push(...ids);
-        },
+        remove: (ids) =>
+          asPromise(() => {
+            removed.push(...ids);
+          }),
         recordOpen: (id) => recordedOpenIds.push(id),
       },
     )[0].entries[0];
@@ -4378,23 +4409,26 @@ suite("SessionChatInputToolbar", () => {
       })),
       undefined,
       upcastPartial<ICommandService>({
-        executeCommand: async (_command, arg) => {
-          assert.ok(arg && typeof arg === "object");
-          opened.push(arg);
-          return undefined;
-        },
+        executeCommand: (_command, arg) =>
+          asPromise(() => {
+            assert.ok(arg && typeof arg === "object");
+            opened.push(arg);
+            return undefined;
+          }),
       }),
       upcastPartial<IClipboardService>({
-        writeText: async (value) => {
-          copied.push(value);
-        },
+        writeText: (value) =>
+          asPromise(() => {
+            copied.push(value);
+          }),
       }),
       upcastPartial<IOpenerService>({}),
       undefined,
       {
-        remove: async (ids) => {
-          removed.push([...ids]);
-        },
+        remove: (ids) =>
+          asPromise(() => {
+            removed.push([...ids]);
+          }),
       },
     )[0].entries;
     entries[0].open();
@@ -4622,16 +4656,17 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        removeSessionArtifact: async (target, id) => {
-          removed.push({ owningSession: target === session, id });
-          if (id === "issue-1" && failRemoval) {
-            throw new Error("offline");
-          }
-          artifacts.set(
-            artifacts.get().filter((artifact) => artifact.id !== id),
-            undefined,
-          );
-        },
+        removeSessionArtifact: (target, id) =>
+          asPromise(() => {
+            removed.push({ owningSession: target === session, id });
+            if (id === "issue-1" && failRemoval) {
+              throw new Error("offline");
+            }
+            artifacts.set(
+              artifacts.get().filter((artifact) => artifact.id !== id),
+              undefined,
+            );
+          }),
       }),
     );
     const errors: string[] = [];
@@ -4797,21 +4832,23 @@ suite("SessionChatInputToolbar", () => {
         instantiationService.stub(
           ICommandService,
           upcastPartial<ICommandService>({
-            executeCommand: async (_command, arg) => {
-              assert.ok(arg && typeof arg === "object");
-              opened.push(arg);
-              return undefined;
-            },
+            executeCommand: (_command, arg) =>
+              asPromise(() => {
+                assert.ok(arg && typeof arg === "object");
+                opened.push(arg);
+                return undefined;
+              }),
           }),
         );
         const removed: { owningSession: boolean; id: string }[] = [];
         instantiationService.stub(
           ISessionsManagementService,
           upcastPartial<ISessionsManagementService>({
-            removeSessionArtifact: async (target, id) => {
-              removed.push({ owningSession: target === session, id });
-              artifacts.set([], undefined);
-            },
+            removeSessionArtifact: (target, id) =>
+              asPromise(() => {
+                removed.push({ owningSession: target === session, id });
+                artifacts.set([], undefined);
+              }),
           }),
         );
         let menu: readonly IAction[] = [];
@@ -5030,19 +5067,21 @@ suite("SessionChatInputToolbar", () => {
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
         onDidChangeSessions: Event.None,
-        acquireArtifactIntegration: async (_session, id) => {
-          acquired.push(id);
-          return new ImmortalReference(
-            upcastPartial<IArtifactModel>({ snapshot: snapshots.get(id)! }),
-          );
-        },
-        removeSessionArtifact: async (_session, id) => {
-          removed.push(id);
-          artifacts.set(
-            artifacts.get().filter((record) => record.id !== id),
-            undefined,
-          );
-        },
+        acquireArtifactIntegration: (_session, id) =>
+          asPromise(() => {
+            acquired.push(id);
+            return new ImmortalReference(
+              upcastPartial<IArtifactModel>({ snapshot: snapshots.get(id)! }),
+            );
+          }),
+        removeSessionArtifact: (_session, id) =>
+          asPromise(() => {
+            removed.push(id);
+            artifacts.set(
+              artifacts.get().filter((record) => record.id !== id),
+              undefined,
+            );
+          }),
       }),
     );
     const toolbar = store.add(
@@ -5508,32 +5547,36 @@ suite("SessionChatInputToolbar", () => {
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
         onDidChangeSessions: Event.None,
-        acquireArtifactIntegration: async (_session, id) =>
-          new ImmortalReference(
-            upcastPartial<IArtifactModel>({
-              snapshot:
-                id === "recorded"
-                  ? snapshot
-                  : constObservable({
-                      ...snapshot.get(),
-                      artifact: {
-                        id,
-                        label: "Reference",
-                        resource: link.toString(),
-                      },
-                      contributions: [],
-                    }),
-              acquireDetails: async () => ({
-                details: constObservable({
-                  title: "Recorded title",
-                  availability: { kind: "available" as const },
-                  items: [],
-                  links: [],
-                  completeness: "complete" as const,
+        acquireArtifactIntegration: (_session, id) =>
+          asPromise(
+            () =>
+              new ImmortalReference(
+                upcastPartial<IArtifactModel>({
+                  snapshot:
+                    id === "recorded"
+                      ? snapshot
+                      : constObservable({
+                          ...snapshot.get(),
+                          artifact: {
+                            id,
+                            label: "Reference",
+                            resource: link.toString(),
+                          },
+                          contributions: [],
+                        }),
+                  acquireDetails: () =>
+                    asPromise(() => ({
+                      details: constObservable({
+                        title: "Recorded title",
+                        availability: { kind: "available" as const },
+                        items: [],
+                        links: [],
+                        completeness: "complete" as const,
+                      }),
+                      dispose: () => {},
+                    })),
                 }),
-                dispose: () => {},
-              }),
-            }),
+              ),
           ),
       }),
     );
@@ -5543,10 +5586,11 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async () => {
-          opened++;
-          return undefined;
-        },
+        executeCommand: () =>
+          asPromise(() => {
+            opened++;
+            return undefined;
+          }),
       }),
     );
     const toolbar = store.add(
@@ -5712,11 +5756,14 @@ suite("SessionChatInputToolbar", () => {
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
         onDidChangeSessions: Event.None,
-        acquireArtifactIntegration: async () =>
-          new ImmortalReference(
-            upcastPartial<IArtifactModel>({
-              snapshot: constObservable(snapshot),
-            }),
+        acquireArtifactIntegration: () =>
+          asPromise(
+            () =>
+              new ImmortalReference(
+                upcastPartial<IArtifactModel>({
+                  snapshot: constObservable(snapshot),
+                }),
+              ),
           ),
       }),
     );
@@ -5849,25 +5896,32 @@ suite("SessionChatInputToolbar", () => {
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
         onDidChangeSessions: Event.None,
-        acquireArtifactIntegration: async (_session, id) =>
-          new ImmortalReference(
-            upcastPartial<IArtifactModel>({
-              snapshot: constObservable(
-                id === "plain"
-                  ? {
-                      ...integrated(id, "Plain", "https://example.test/plain"),
-                      contributions: [],
-                      mainIntegrationId: undefined,
-                    }
-                  : integrated(
-                      id,
-                      id === "recorded" ? "Recorded title" : "Alias",
-                      id === "recorded"
-                        ? link.toString()
-                        : `${link.toString()}/files`,
-                    ),
+        acquireArtifactIntegration: (_session, id) =>
+          asPromise(
+            () =>
+              new ImmortalReference(
+                upcastPartial<IArtifactModel>({
+                  snapshot: constObservable(
+                    id === "plain"
+                      ? {
+                          ...integrated(
+                            id,
+                            "Plain",
+                            "https://example.test/plain",
+                          ),
+                          contributions: [],
+                          mainIntegrationId: undefined,
+                        }
+                      : integrated(
+                          id,
+                          id === "recorded" ? "Recorded title" : "Alias",
+                          id === "recorded"
+                            ? link.toString()
+                            : `${link.toString()}/files`,
+                        ),
+                  ),
+                }),
               ),
-            }),
           ),
       }),
     );
@@ -6060,36 +6114,40 @@ suite("SessionChatInputToolbar", () => {
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
         onDidChangeSessions: Event.None,
-        acquireArtifactIntegration: async (_session, id) =>
-          new ImmortalReference(
-            upcastPartial<IArtifactModel>({
-              snapshot: constObservable(
-                id === "experiment"
-                  ? integrated
-                  : id === "report"
-                    ? report
-                    : {
-                        ...integrated,
-                        artifact: {
-                          id,
-                          label: "Plain",
-                          resource: "https://example.test/plain",
-                        },
-                        contributions: [],
-                        mainIntegrationId: undefined,
-                      },
-              ),
-              acquireDetails: async () => ({
-                details: constObservable({
-                  title: "Experiment 7",
-                  availability: { kind: "available" as const },
-                  items: [],
-                  links: [],
-                  completeness: "complete" as const,
+        acquireArtifactIntegration: (_session, id) =>
+          asPromise(
+            () =>
+              new ImmortalReference(
+                upcastPartial<IArtifactModel>({
+                  snapshot: constObservable(
+                    id === "experiment"
+                      ? integrated
+                      : id === "report"
+                        ? report
+                        : {
+                            ...integrated,
+                            artifact: {
+                              id,
+                              label: "Plain",
+                              resource: "https://example.test/plain",
+                            },
+                            contributions: [],
+                            mainIntegrationId: undefined,
+                          },
+                  ),
+                  acquireDetails: () =>
+                    asPromise(() => ({
+                      details: constObservable({
+                        title: "Experiment 7",
+                        availability: { kind: "available" as const },
+                        items: [],
+                        links: [],
+                        completeness: "complete" as const,
+                      }),
+                      dispose: () => {},
+                    })),
                 }),
-                dispose: () => {},
-              }),
-            }),
+              ),
           ),
       }),
     );
@@ -6139,10 +6197,11 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       IOpenerService,
       upcastPartial<IOpenerService>({
-        open: async (resource) => {
-          opened.push(resource.toString());
-          return true;
-        },
+        open: (resource) =>
+          asPromise(() => {
+            opened.push(resource.toString());
+            return true;
+          }),
       }),
     );
     artifacts.set([records[0]], undefined);
@@ -6678,20 +6737,21 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        removeSessionArtifact: async (target, artifactId) => {
-          calls.push({ owningSession: target === session, artifactId });
-          if (calls.length === 1) {
-            throw new Error("offline");
-          }
-          artifacts.set(
-            artifacts.get().filter((artifact) => artifact.id !== artifactId),
-            undefined,
-          );
-          gitHubInfo.set(
-            { owner: ref.owner, repo: ref.repo, pullRequests: [] },
-            undefined,
-          );
-        },
+        removeSessionArtifact: (target, artifactId) =>
+          asPromise(() => {
+            calls.push({ owningSession: target === session, artifactId });
+            if (calls.length === 1) {
+              throw new Error("offline");
+            }
+            artifacts.set(
+              artifacts.get().filter((artifact) => artifact.id !== artifactId),
+              undefined,
+            );
+            gitHubInfo.set(
+              { owner: ref.owner, repo: ref.repo, pullRequests: [] },
+              undefined,
+            );
+          }),
       }),
     );
     const errors: string[] = [];
@@ -6878,9 +6938,10 @@ suite("SessionChatInputToolbar", () => {
     instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        removeSessionArtifact: async (_target, artifactId) => {
-          removeCalls.push(artifactId);
-        },
+        removeSessionArtifact: (_target, artifactId) =>
+          asPromise(() => {
+            removeCalls.push(artifactId);
+          }),
       }),
     );
     let menu: readonly IAction[] = [];

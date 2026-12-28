@@ -12,7 +12,11 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 import { ExtHostDocumentContentProvider } from "../../../src/api/common/extHostDocumentContentProviders.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { MainThreadDocumentContentProvidersShape } from "../../../src/api/common/extHost.protocol.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 
@@ -204,12 +208,14 @@ suite("ExtHostDocumentContentProvider", () => {
           resource.scheme,
           {
             onDidChange: emitter.event,
-            async provideTextDocumentContent() {
-              const content = contents[counter++];
-              if (content === undefined) {
-                throw new CancellationError();
-              }
-              return content;
+            provideTextDocumentContent() {
+              return asPromise(() => {
+                const content = contents[counter++];
+                if (content === undefined) {
+                  throw new CancellationError();
+                }
+                return content;
+              });
             },
           },
         ),

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, rejects } from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import { isWindows, OperatingSystem } from "@vswork/core/common/platform.js";
@@ -78,8 +79,10 @@ class TestCommandDetectionCapability extends CommandDetectionCapability {
 
 class TestSearchService extends SearchService {
   private _searchResult: ISearchComplete | undefined;
-  override async fileSearch(_query: IFileQuery): Promise<ISearchComplete> {
-    return this._searchResult!;
+  override fileSearch(_query: IFileQuery): Promise<ISearchComplete> {
+    return asPromise(() => {
+      return this._searchResult!;
+    });
   }
   setSearchResult(result: ISearchComplete) {
     this._searchResult = result;
@@ -179,23 +182,25 @@ suite("Workbench - TerminalLinkOpeners", () => {
           editor: { resource: uri } as Partial<EditorInput> as EditorInput,
         }));
       },
-      async openEditor(
+      openEditor(
         editor: ITextResourceEditorInput,
         group?: PreferredGroup,
       ): Promise<any> {
-        openedInGroup = group;
-        activationResult = {
-          source: "editor",
-          link: editor.resource?.toString(),
-        };
-        // Only assert on selection if it's not the default value
-        if (
-          editor.options?.selection &&
-          (editor.options.selection.startColumn !== 1 ||
-            editor.options.selection.startLineNumber !== 1)
-        ) {
-          activationResult.selection = editor.options.selection;
-        }
+        return asPromise(() => {
+          openedInGroup = group;
+          activationResult = {
+            source: "editor",
+            link: editor.resource?.toString(),
+          };
+          // Only assert on selection if it's not the default value
+          if (
+            editor.options?.selection &&
+            (editor.options.selection.startColumn !== 1 ||
+              editor.options.selection.startLineNumber !== 1)
+          ) {
+            activationResult.selection = editor.options.selection;
+          }
+        });
       },
     } as Partial<IEditorService>);
     const TerminalCtor = (

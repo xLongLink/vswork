@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as nls from "@vswork/core/nls.js";
 import assert from "assert";
 import * as sinon from "sinon";
@@ -549,43 +550,46 @@ suite("ViewContainerModel", () => {
   });
 
   test("view states", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      storageService.store(
-        `${container.id}.state.hidden`,
-        JSON.stringify([{ id: "view1", isHidden: true }]),
-        StorageScope.PROFILE,
-        StorageTarget.MACHINE,
-      );
-      container = ViewContainerRegistry.registerViewContainer(
-        {
-          id: "test",
-          title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
-        },
-        ViewContainerLocation.Sidebar,
-      );
-      const testObject = viewDescriptorService.getViewContainerModel(container);
-      const target = disposableStore.add(
-        new ViewDescriptorSequence(testObject),
-      );
+    runWithFakedTimers<void>({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        storageService.store(
+          `${container.id}.state.hidden`,
+          JSON.stringify([{ id: "view1", isHidden: true }]),
+          StorageScope.PROFILE,
+          StorageTarget.MACHINE,
+        );
+        container = ViewContainerRegistry.registerViewContainer(
+          {
+            id: "test",
+            title: nls.localize2("test", "test"),
+            ctorDescriptor: new SyncDescriptor(<any>{}),
+          },
+          ViewContainerLocation.Sidebar,
+        );
+        const testObject =
+          viewDescriptorService.getViewContainerModel(container);
+        const target = disposableStore.add(
+          new ViewDescriptorSequence(testObject),
+        );
 
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
 
-      const viewDescriptor: IViewDescriptor = {
-        id: "view1",
-        ctorDescriptor: null!,
-        name: nls.localize2("Test View 1", "Test View 1"),
-      };
+        const viewDescriptor: IViewDescriptor = {
+          id: "view1",
+          ctorDescriptor: null!,
+          name: nls.localize2("Test View 1", "Test View 1"),
+        };
 
-      ViewsRegistry.registerViews([viewDescriptor], container);
-      assert.strictEqual(
-        testObject.visibleViewDescriptors.length,
-        0,
-        "view should not appear since it was set not visible in view state",
-      );
-      assert.strictEqual(target.elements.length, 0);
-    }));
+        ViewsRegistry.registerViews([viewDescriptor], container);
+        assert.strictEqual(
+          testObject.visibleViewDescriptors.length,
+          0,
+          "view should not appear since it was set not visible in view state",
+        );
+        assert.strictEqual(target.elements.length, 0);
+      }),
+    ));
 
   test("view states and when contexts", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
@@ -785,134 +789,143 @@ suite("ViewContainerModel", () => {
     }));
 
   test("add event is not triggered if view was set visible (when visible) and not active", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      container = ViewContainerRegistry.registerViewContainer(
-        {
-          id: "test",
-          title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
-        },
-        ViewContainerLocation.Sidebar,
-      );
-      const testObject = viewDescriptorService.getViewContainerModel(container);
-      const target = disposableStore.add(
-        new ViewDescriptorSequence(testObject),
-      );
-      const viewDescriptor: IViewDescriptor = {
-        id: "view1",
-        ctorDescriptor: null!,
-        name: nls.localize2("Test View 1", "Test View 1"),
-        when: ContextKeyExpr.equals("showview1", true),
-        canToggleVisibility: true,
-      };
+    runWithFakedTimers<void>({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        container = ViewContainerRegistry.registerViewContainer(
+          {
+            id: "test",
+            title: nls.localize2("test", "test"),
+            ctorDescriptor: new SyncDescriptor(<any>{}),
+          },
+          ViewContainerLocation.Sidebar,
+        );
+        const testObject =
+          viewDescriptorService.getViewContainerModel(container);
+        const target = disposableStore.add(
+          new ViewDescriptorSequence(testObject),
+        );
+        const viewDescriptor: IViewDescriptor = {
+          id: "view1",
+          ctorDescriptor: null!,
+          name: nls.localize2("Test View 1", "Test View 1"),
+          when: ContextKeyExpr.equals("showview1", true),
+          canToggleVisibility: true,
+        };
 
-      const key = contextKeyService.createKey<boolean>("showview1", true);
-      key.set(false);
-      ViewsRegistry.registerViews([viewDescriptor], container);
+        const key = contextKeyService.createKey<boolean>("showview1", true);
+        key.set(false);
+        ViewsRegistry.registerViews([viewDescriptor], container);
 
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
 
-      const targetEvent = sinon.spy();
-      disposableStore.add(
-        testObject.onDidAddVisibleViewDescriptors(targetEvent),
-      );
-      testObject.setVisible("view1", true);
-      assert.ok(
-        !targetEvent.called,
-        "add event should not be called since it is already visible",
-      );
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
-    }));
+        const targetEvent = sinon.spy();
+        disposableStore.add(
+          testObject.onDidAddVisibleViewDescriptors(targetEvent),
+        );
+        testObject.setVisible("view1", true);
+        assert.ok(
+          !targetEvent.called,
+          "add event should not be called since it is already visible",
+        );
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
+      }),
+    ));
 
   test("remove event is not triggered if view was hidden and not active", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      container = ViewContainerRegistry.registerViewContainer(
-        {
-          id: "test",
-          title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
-        },
-        ViewContainerLocation.Sidebar,
-      );
-      const testObject = viewDescriptorService.getViewContainerModel(container);
-      const target = disposableStore.add(
-        new ViewDescriptorSequence(testObject),
-      );
-      const viewDescriptor: IViewDescriptor = {
-        id: "view1",
-        ctorDescriptor: null!,
-        name: nls.localize2("Test View 1", "Test View 1"),
-        when: ContextKeyExpr.equals("showview1", true),
-        canToggleVisibility: true,
-      };
+    runWithFakedTimers<void>({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        container = ViewContainerRegistry.registerViewContainer(
+          {
+            id: "test",
+            title: nls.localize2("test", "test"),
+            ctorDescriptor: new SyncDescriptor(<any>{}),
+          },
+          ViewContainerLocation.Sidebar,
+        );
+        const testObject =
+          viewDescriptorService.getViewContainerModel(container);
+        const target = disposableStore.add(
+          new ViewDescriptorSequence(testObject),
+        );
+        const viewDescriptor: IViewDescriptor = {
+          id: "view1",
+          ctorDescriptor: null!,
+          name: nls.localize2("Test View 1", "Test View 1"),
+          when: ContextKeyExpr.equals("showview1", true),
+          canToggleVisibility: true,
+        };
 
-      const key = contextKeyService.createKey<boolean>("showview1", true);
-      key.set(false);
-      ViewsRegistry.registerViews([viewDescriptor], container);
+        const key = contextKeyService.createKey<boolean>("showview1", true);
+        key.set(false);
+        ViewsRegistry.registerViews([viewDescriptor], container);
 
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
 
-      const targetEvent = sinon.spy();
-      disposableStore.add(
-        testObject.onDidAddVisibleViewDescriptors(targetEvent),
-      );
-      testObject.setVisible("view1", false);
-      assert.ok(
-        !targetEvent.called,
-        "add event should not be called since it is disabled",
-      );
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
-    }));
+        const targetEvent = sinon.spy();
+        disposableStore.add(
+          testObject.onDidAddVisibleViewDescriptors(targetEvent),
+        );
+        testObject.setVisible("view1", false);
+        assert.ok(
+          !targetEvent.called,
+          "add event should not be called since it is disabled",
+        );
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
+      }),
+    ));
 
   test("add event is not triggered if view was set visible (when not visible) and not active", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      container = ViewContainerRegistry.registerViewContainer(
-        {
-          id: "test",
-          title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
-        },
-        ViewContainerLocation.Sidebar,
-      );
-      const testObject = viewDescriptorService.getViewContainerModel(container);
-      const target = disposableStore.add(
-        new ViewDescriptorSequence(testObject),
-      );
-      const viewDescriptor: IViewDescriptor = {
-        id: "view1",
-        ctorDescriptor: null!,
-        name: nls.localize2("Test View 1", "Test View 1"),
-        when: ContextKeyExpr.equals("showview1", true),
-        canToggleVisibility: true,
-      };
+    runWithFakedTimers<void>({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        container = ViewContainerRegistry.registerViewContainer(
+          {
+            id: "test",
+            title: nls.localize2("test", "test"),
+            ctorDescriptor: new SyncDescriptor(<any>{}),
+          },
+          ViewContainerLocation.Sidebar,
+        );
+        const testObject =
+          viewDescriptorService.getViewContainerModel(container);
+        const target = disposableStore.add(
+          new ViewDescriptorSequence(testObject),
+        );
+        const viewDescriptor: IViewDescriptor = {
+          id: "view1",
+          ctorDescriptor: null!,
+          name: nls.localize2("Test View 1", "Test View 1"),
+          when: ContextKeyExpr.equals("showview1", true),
+          canToggleVisibility: true,
+        };
 
-      const key = contextKeyService.createKey<boolean>("showview1", true);
-      key.set(false);
-      ViewsRegistry.registerViews([viewDescriptor], container);
+        const key = contextKeyService.createKey<boolean>("showview1", true);
+        key.set(false);
+        ViewsRegistry.registerViews([viewDescriptor], container);
 
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
 
-      testObject.setVisible("view1", false);
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
+        testObject.setVisible("view1", false);
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
 
-      const targetEvent = sinon.spy();
-      disposableStore.add(
-        testObject.onDidAddVisibleViewDescriptors(targetEvent),
-      );
-      testObject.setVisible("view1", true);
-      assert.ok(
-        !targetEvent.called,
-        "add event should not be called since it is disabled",
-      );
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-      assert.strictEqual(target.elements.length, 0);
-    }));
+        const targetEvent = sinon.spy();
+        disposableStore.add(
+          testObject.onDidAddVisibleViewDescriptors(targetEvent),
+        );
+        testObject.setVisible("view1", true);
+        assert.ok(
+          !targetEvent.called,
+          "add event should not be called since it is disabled",
+        );
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+        assert.strictEqual(target.elements.length, 0);
+      }),
+    ));
 
   test("added view descriptors are in ascending order in the event", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
@@ -1085,45 +1098,48 @@ suite("ViewContainerModel", () => {
     }));
 
   test("#142087: view descriptor visibility is not reset", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      container = ViewContainerRegistry.registerViewContainer(
-        {
-          id: "test",
-          title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
-        },
-        ViewContainerLocation.Sidebar,
-      );
-      const testObject = viewDescriptorService.getViewContainerModel(container);
-      const viewDescriptor: IViewDescriptor = {
-        id: "view1",
-        ctorDescriptor: null!,
-        name: nls.localize2("Test View 1", "Test View 1"),
-        canToggleVisibility: true,
-      };
-
-      storageService.store(
-        getViewsStateStorageId("test.state"),
-        JSON.stringify([
+    runWithFakedTimers<void>({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        container = ViewContainerRegistry.registerViewContainer(
           {
-            id: viewDescriptor.id,
-            isHidden: true,
-            order: undefined,
+            id: "test",
+            title: nls.localize2("test", "test"),
+            ctorDescriptor: new SyncDescriptor(<any>{}),
           },
-        ]),
-        StorageScope.PROFILE,
-        StorageTarget.USER,
-      );
+          ViewContainerLocation.Sidebar,
+        );
+        const testObject =
+          viewDescriptorService.getViewContainerModel(container);
+        const viewDescriptor: IViewDescriptor = {
+          id: "view1",
+          ctorDescriptor: null!,
+          name: nls.localize2("Test View 1", "Test View 1"),
+          canToggleVisibility: true,
+        };
 
-      ViewsRegistry.registerViews([viewDescriptor], container);
+        storageService.store(
+          getViewsStateStorageId("test.state"),
+          JSON.stringify([
+            {
+              id: viewDescriptor.id,
+              isHidden: true,
+              order: undefined,
+            },
+          ]),
+          StorageScope.PROFILE,
+          StorageTarget.USER,
+        );
 
-      assert.strictEqual(testObject.isVisible(viewDescriptor.id), false);
-      assert.strictEqual(
-        testObject.activeViewDescriptors[0].id,
-        viewDescriptor.id,
-      );
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-    }));
+        ViewsRegistry.registerViews([viewDescriptor], container);
+
+        assert.strictEqual(testObject.isVisible(viewDescriptor.id), false);
+        assert.strictEqual(
+          testObject.activeViewDescriptors[0].id,
+          viewDescriptor.id,
+        );
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+      }),
+    ));
 
   test("remove event is triggered properly if multiple views are hidden at the same time", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
@@ -1413,56 +1429,59 @@ suite("ViewContainerModel", () => {
     }));
 
   test("newly added view descriptor is hidden if it was toggled hidden in storage before adding", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      container = ViewContainerRegistry.registerViewContainer(
-        {
-          id: "test",
-          title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
-        },
-        ViewContainerLocation.Sidebar,
-      );
-      const viewDescriptor: IViewDescriptor = {
-        id: "view1",
-        ctorDescriptor: null!,
-        name: nls.localize2("Test View 1", "Test View 1"),
-        canToggleVisibility: true,
-      };
-      storageService.store(
-        getViewsStateStorageId("test.state"),
-        JSON.stringify([
+    runWithFakedTimers<void>({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        container = ViewContainerRegistry.registerViewContainer(
           {
-            id: viewDescriptor.id,
-            isHidden: false,
-            order: undefined,
+            id: "test",
+            title: nls.localize2("test", "test"),
+            ctorDescriptor: new SyncDescriptor(<any>{}),
           },
-        ]),
-        StorageScope.PROFILE,
-        StorageTarget.USER,
-      );
+          ViewContainerLocation.Sidebar,
+        );
+        const viewDescriptor: IViewDescriptor = {
+          id: "view1",
+          ctorDescriptor: null!,
+          name: nls.localize2("Test View 1", "Test View 1"),
+          canToggleVisibility: true,
+        };
+        storageService.store(
+          getViewsStateStorageId("test.state"),
+          JSON.stringify([
+            {
+              id: viewDescriptor.id,
+              isHidden: false,
+              order: undefined,
+            },
+          ]),
+          StorageScope.PROFILE,
+          StorageTarget.USER,
+        );
 
-      const testObject = viewDescriptorService.getViewContainerModel(container);
+        const testObject =
+          viewDescriptorService.getViewContainerModel(container);
 
-      storageService.store(
-        getViewsStateStorageId("test.state"),
-        JSON.stringify([
-          {
-            id: viewDescriptor.id,
-            isHidden: true,
-            order: undefined,
-          },
-        ]),
-        StorageScope.PROFILE,
-        StorageTarget.USER,
-      );
+        storageService.store(
+          getViewsStateStorageId("test.state"),
+          JSON.stringify([
+            {
+              id: viewDescriptor.id,
+              isHidden: true,
+              order: undefined,
+            },
+          ]),
+          StorageScope.PROFILE,
+          StorageTarget.USER,
+        );
 
-      ViewsRegistry.registerViews([viewDescriptor], container);
+        ViewsRegistry.registerViews([viewDescriptor], container);
 
-      assert.strictEqual(testObject.isVisible(viewDescriptor.id), false);
-      assert.strictEqual(
-        testObject.activeViewDescriptors[0].id,
-        viewDescriptor.id,
-      );
-      assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
-    }));
+        assert.strictEqual(testObject.isVisible(viewDescriptor.id), false);
+        assert.strictEqual(
+          testObject.activeViewDescriptors[0].id,
+          viewDescriptor.id,
+        );
+        assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
+      }),
+    ));
 });

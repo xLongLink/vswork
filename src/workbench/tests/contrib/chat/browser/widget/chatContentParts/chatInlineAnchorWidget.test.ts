@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -233,11 +237,13 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
         instantiationService.stub(
           IOpenerService,
           new (class extends mock<IOpenerService>() {
-            override async open(
+            override open(
               ...args: Parameters<IOpenerService["open"]>
             ): Promise<boolean> {
-              void opened.complete(args);
-              return true;
+              return asPromise(() => {
+                void opened.complete(args);
+                return true;
+              });
             }
           })(),
         );
@@ -288,10 +294,11 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
       mockAnchorService,
       disposables,
       {
-        openResource: async (resource) => {
-          void opened.complete(resource);
-          return true;
-        },
+        openResource: (resource) =>
+          asPromise(() => {
+            void opened.complete(resource);
+            return true;
+          }),
       },
     );
 
@@ -315,10 +322,11 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
       mockAnchorService,
       disposables,
       {
-        openResource: async () => {
-          calls.push("open");
-          return true;
-        },
+        openResource: () =>
+          asPromise(() => {
+            calls.push("open");
+            return true;
+          }),
         trackOpen: async (open) => {
           calls.push("before");
           await open();

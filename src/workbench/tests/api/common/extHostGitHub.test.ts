@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import type * as internalGitHub from "@vscode/internal-github";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -93,11 +93,13 @@ class TestMainThreadGitHub extends mock<MainThreadGitHubShape>() {
 
   override dispose(): void {}
 
-  private async _acquire(): Promise<GitHubResultDto<void>> {
-    if (this.acquireThrows !== undefined) {
-      throw this.acquireThrows;
-    }
-    return this.acquireResult;
+  private _acquire(): Promise<GitHubResultDto<void>> {
+    return asPromise(() => {
+      if (this.acquireThrows !== undefined) {
+        throw this.acquireThrows;
+      }
+      return this.acquireResult;
+    });
   }
 }
 

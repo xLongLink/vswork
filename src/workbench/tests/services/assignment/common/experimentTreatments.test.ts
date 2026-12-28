@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -21,13 +21,15 @@ class TestAssignmentService extends NullWorkbenchAssignmentService {
   readonly values = new Map<string, TreatmentValue>();
   fail = false;
 
-  override async getTreatment<T extends TreatmentValue>(
+  override getTreatment<T extends TreatmentValue>(
     name: string,
   ): Promise<T | undefined> {
-    if (this.fail) {
-      throw new Error("offline");
-    }
-    return this.values.get(name) as T | undefined;
+    return asPromise(() => {
+      if (this.fail) {
+        throw new Error("offline");
+      }
+      return this.values.get(name) as T | undefined;
+    });
   }
 
   async refetch(): Promise<void> {

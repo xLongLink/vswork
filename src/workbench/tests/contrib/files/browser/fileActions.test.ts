@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { joinPath } from "@vswork/core/common/resources.js";
@@ -85,9 +86,10 @@ suite("Files - Paste", () => {
           items.map((item) => item.resource),
         );
       },
-      applyBulkEdit: async () => {
-        throw error;
-      },
+      applyBulkEdit: () =>
+        asPromise(() => {
+          throw error;
+        }),
     });
 
     await instantiationService.invokeFunction(cutFileHandler);
@@ -113,7 +115,7 @@ suite("Files - New File", () => {
     instantiationService.stub(IBulkEditService, {});
     instantiationService.stub(IViewsService, {
       isViewVisible: () => true,
-      openView: async <T>() => ({}) as T,
+      openView: <T>() => asPromise(() => ({}) as T),
     });
     const explorerService = disposables.add(
       instantiationService.createInstance(ExplorerService),

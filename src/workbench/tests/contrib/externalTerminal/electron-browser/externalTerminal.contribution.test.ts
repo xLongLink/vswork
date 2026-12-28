@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -74,11 +75,13 @@ suite("ExternalTerminal contribution", () => {
     instantiationService.stub(
       IExternalTerminalService,
       new (class extends mock<IExternalTerminalService>() {
-        override async openTerminal(
+        override openTerminal(
           _config: IExternalTerminalSettings,
           cwd: string | undefined,
         ) {
-          openTerminalCalls.push({ cwd });
+          return asPromise(() => {
+            openTerminalCalls.push({ cwd });
+          });
         }
       })(),
     );
@@ -116,15 +119,17 @@ suite("ExternalTerminal contribution", () => {
     instantiationService.stub(
       IQuickInputService,
       new (class extends mock<IQuickInputService>() {
-        override async pick<T extends IQuickPickItem>(
+        override pick<T extends IQuickPickItem>(
           picks: T[],
         ): Promise<T | undefined> {
-          pickCalls.push(picks);
-          if (options.pickedFolder) {
-            const index = options.folders.indexOf(options.pickedFolder);
-            return picks[index];
-          }
-          return undefined;
+          return asPromise(() => {
+            pickCalls.push(picks);
+            if (options.pickedFolder) {
+              const index = options.folders.indexOf(options.pickedFolder);
+              return picks[index];
+            }
+            return undefined;
+          });
         }
       })(),
     );

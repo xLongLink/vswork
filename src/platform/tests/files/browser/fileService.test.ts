@@ -5,6 +5,7 @@
 
 import assert from "assert";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellationError,
   timeout,
@@ -342,18 +343,20 @@ suite("File Service", () => {
       service.registerProvider(
         "test",
         new (class extends NullFileSystemProvider {
-          override async stat(resource: URI): Promise<IStat> {
-            if (resource.path === "/missing") {
-              throw createFileSystemProviderError(
-                "missing",
-                FileSystemProviderErrorCode.FileNotFound,
-              );
-            }
+          override stat(resource: URI): Promise<IStat> {
+            return asPromise(() => {
+              if (resource.path === "/missing") {
+                throw createFileSystemProviderError(
+                  "missing",
+                  FileSystemProviderErrorCode.FileNotFound,
+                );
+              }
 
-            throw createFileSystemProviderError(
-              "unavailable",
-              FileSystemProviderErrorCode.Unavailable,
-            );
+              throw createFileSystemProviderError(
+                "unavailable",
+                FileSystemProviderErrorCode.Unavailable,
+              );
+            });
           }
         })(),
       ),
@@ -668,13 +671,15 @@ suite("File Service", () => {
     const service = disposables.add(new FileService(new NullLogService()));
 
     const provider = new (class extends NullFileSystemProvider {
-      override async stat(_resource: URI): Promise<IStat> {
-        return {
-          mtime: Date.now(),
-          ctime: Date.now(),
-          size: 100,
-          type: FileType.File,
-        };
+      override stat(_resource: URI): Promise<IStat> {
+        return asPromise(() => {
+          return {
+            mtime: Date.now(),
+            ctime: Date.now(),
+            size: 100,
+            type: FileType.File,
+          };
+        });
       }
 
       override readFile(_resource: URI): Promise<Uint8Array> {
@@ -750,8 +755,10 @@ suite("File Service", () => {
   test("readFileStream releases cancellation listeners when the provider throws synchronously", async () => {
     const service = disposables.add(new FileService(new NullLogService()));
     const provider = new (class extends NullFileSystemProvider {
-      override async stat(): Promise<IStat> {
-        return { type: FileType.File, ctime: 0, mtime: 0, size: 1 };
+      override stat(): Promise<IStat> {
+        return asPromise(() => {
+          return { type: FileType.File, ctime: 0, mtime: 0, size: 1 };
+        });
       }
 
       override readFileStream(): ReadableStreamEvents<Uint8Array> {
@@ -791,13 +798,15 @@ suite("File Service", () => {
     let readFileStreamReady: DeferredPromise<void> | undefined = undefined;
 
     const provider = new (class extends NullFileSystemProvider {
-      override async stat(_resource: URI): Promise<IStat> {
-        return {
-          mtime: Date.now(),
-          ctime: Date.now(),
-          size: 100,
-          type: FileType.File,
-        };
+      override stat(_resource: URI): Promise<IStat> {
+        return asPromise(() => {
+          return {
+            mtime: Date.now(),
+            ctime: Date.now(),
+            size: 100,
+            type: FileType.File,
+          };
+        });
       }
 
       override readFileStream(
@@ -870,22 +879,28 @@ suite("File Service", () => {
       const finishClose = new DeferredPromise<void>();
       const calls: string[] = [];
       const provider = new (class extends NullFileSystemProvider {
-        override async stat(): Promise<IStat> {
-          if (validationError) {
-            throw new Error("metadata failed");
-          }
-          return { type: FileType.File, ctime: 0, mtime: 0, size: 1 };
+        override stat(): Promise<IStat> {
+          return asPromise(() => {
+            if (validationError) {
+              throw new Error("metadata failed");
+            }
+            return { type: FileType.File, ctime: 0, mtime: 0, size: 1 };
+          });
         }
 
-        override async open(): Promise<number> {
-          calls.push("open");
-          cts.cancel();
-          return 42;
+        override open(): Promise<number> {
+          return asPromise(() => {
+            calls.push("open");
+            cts.cancel();
+            return 42;
+          });
         }
 
-        override async read(): Promise<number> {
-          calls.push("read");
-          return 0;
+        override read(): Promise<number> {
+          return asPromise(() => {
+            calls.push("read");
+            return 0;
+          });
         }
 
         override async close(): Promise<void> {
@@ -1166,23 +1181,27 @@ suite("File Service", () => {
         IFileSystemProviderWithFileAtomicWriteCapability,
         IFileSystemProviderWithFileAtomicDeleteCapability
     {
-      override async stat(_resource: URI): Promise<IStat> {
-        return {
-          type: FileType.File,
-          ctime: Date.now(),
-          mtime: Date.now(),
-          size: 0,
-        };
+      override stat(_resource: URI): Promise<IStat> {
+        return asPromise(() => {
+          return {
+            type: FileType.File,
+            ctime: Date.now(),
+            mtime: Date.now(),
+            size: 0,
+          };
+        });
       }
 
-      override async readFile(
+      override readFile(
         resource: URI,
         opts?: IFileAtomicReadOptions,
       ): Promise<Uint8Array> {
-        if (opts?.atomic) {
-          atomicReadCounter++;
-        }
-        return new Uint8Array();
+        return asPromise(() => {
+          if (opts?.atomic) {
+            atomicReadCounter++;
+          }
+          return new Uint8Array();
+        });
       }
 
       override readFileStream(
@@ -1197,27 +1216,31 @@ suite("File Service", () => {
         return isEqual(resource, atomicResource);
       }
 
-      override async writeFile(
+      override writeFile(
         resource: URI,
         content: Uint8Array,
         opts: IFileAtomicWriteOptions,
       ): Promise<void> {
-        if (opts.atomic) {
-          atomicWriteCounter++;
-        }
+        return asPromise(() => {
+          if (opts.atomic) {
+            atomicWriteCounter++;
+          }
+        });
       }
 
       enforceAtomicWriteFile(resource: URI): IFileAtomicOptions | false {
         return isEqual(resource, atomicResource) ? { postfix: ".tmp" } : false;
       }
 
-      override async delete(
+      override delete(
         resource: URI,
         opts: IFileAtomicDeleteOptions,
       ): Promise<void> {
-        if (opts.atomic) {
-          atomicDeleteCounter++;
-        }
+        return asPromise(() => {
+          if (opts.atomic) {
+            atomicDeleteCounter++;
+          }
+        });
       }
 
       enforceAtomicDelete(resource: URI): IFileAtomicOptions | false {
@@ -1283,8 +1306,10 @@ suite("File Service", () => {
       const writeFinished = new DeferredPromise<void>();
       const events: string[] = [];
       const provider = new (class extends NullFileSystemProvider {
-        override async stat(): Promise<IStat> {
-          return { type: FileType.File, ctime: 0, mtime: 0, size: 0 };
+        override stat(): Promise<IStat> {
+          return asPromise(() => {
+            return { type: FileType.File, ctime: 0, mtime: 0, size: 0 };
+          });
         }
 
         override open(): Promise<number> {
@@ -1309,8 +1334,10 @@ suite("File Service", () => {
           return length;
         }
 
-        override async close(): Promise<void> {
-          events.push("close");
+        override close(): Promise<void> {
+          return asPromise(() => {
+            events.push("close");
+          });
         }
       })();
       provider.setCapabilities(

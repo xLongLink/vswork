@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -412,15 +416,17 @@ suite("ChatStatusDashboard", () => {
               }
             })(),
           openerService: new (class extends mock<IOpenerService>() {
-            override async open(
+            override open(
               resource: Parameters<IOpenerService["open"]>[0],
             ): Promise<boolean> {
-              opened.push(
-                typeof resource === "string"
-                  ? resource
-                  : resource.toString(true),
-              );
-              return true;
+              return asPromise(() => {
+                opened.push(
+                  typeof resource === "string"
+                    ? resource
+                    : resource.toString(true),
+                );
+                return true;
+              });
             }
           })(),
           notificationService: new (class extends mock<INotificationService>() {
@@ -1710,12 +1716,14 @@ suite("ChatStatusDashboard", () => {
     const render = (enabled: boolean, showLevelUp: boolean) => {
       const executed: unknown[][] = [];
       const commandService = new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           id: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          executed.push([id, ...args]);
-          return undefined;
+          return asPromise(() => {
+            executed.push([id, ...args]);
+            return undefined;
+          });
         }
       })();
       const telemetryService = new TestExperimentTriggerTelemetryService();

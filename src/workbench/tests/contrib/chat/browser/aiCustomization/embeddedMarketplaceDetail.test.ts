@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -115,8 +115,10 @@ suite("EmbeddedMarketplaceDetail", () => {
             };
           }
         }
-        override async uninstall() {
-          uninstallCount++;
+        override uninstall() {
+          return asPromise(() => {
+            uninstallCount++;
+          });
         }
         override cancelConnectorOperation() {
           cancelCount++;
@@ -126,12 +128,14 @@ suite("EmbeddedMarketplaceDetail", () => {
     instantiationService.stub(
       IRequestService,
       new (class extends mock<IRequestService>() {
-        override async request(): Promise<IRequestContext> {
-          requestCount++;
-          return {
-            res: { statusCode: 200, headers: {} },
-            stream: bufferToStream(VSBuffer.fromString(readmeContent ?? "")),
-          };
+        override request(): Promise<IRequestContext> {
+          return asPromise(() => {
+            requestCount++;
+            return {
+              res: { statusCode: 200, headers: {} },
+              stream: bufferToStream(VSBuffer.fromString(readmeContent ?? "")),
+            };
+          });
         }
       })(),
     );
@@ -152,9 +156,10 @@ suite("EmbeddedMarketplaceDetail", () => {
           }
         },
         runPrompt: actions.runPrompt ?? (async () => {}),
-        openExternal: async (resource) => {
-          openedExternal.push(resource);
-        },
+        openExternal: (resource) =>
+          asPromise(() => {
+            openedExternal.push(resource);
+          }),
       }),
     );
     detail.setInput(resource);
@@ -378,12 +383,14 @@ suite("EmbeddedMarketplaceDetail", () => {
       representativeQueries: ["Review this change"],
     };
     const { parent } = render(resource, undefined, {
-      install: async (installedResource) => {
-        calls.push(`install:${installedResource.identifier}`);
-      },
-      runPrompt: async (prompt) => {
-        calls.push(`prompt:${prompt}`);
-      },
+      install: (installedResource) =>
+        asPromise(() => {
+          calls.push(`install:${installedResource.identifier}`);
+        }),
+      runPrompt: (prompt) =>
+        asPromise(() => {
+          calls.push(`prompt:${prompt}`);
+        }),
     });
 
     parent
@@ -430,12 +437,14 @@ suite("EmbeddedMarketplaceDetail", () => {
         kind: "missing",
         target: { kind: "skill", uri: URI.file("/missing") },
       },
-      repair: async (repairedResource) => {
-        calls.push(`repair:${repairedResource.identifier}`);
-      },
-      runPrompt: async (prompt) => {
-        calls.push(`prompt:${prompt}`);
-      },
+      repair: (repairedResource) =>
+        asPromise(() => {
+          calls.push(`repair:${repairedResource.identifier}`);
+        }),
+      runPrompt: (prompt) =>
+        asPromise(() => {
+          calls.push(`prompt:${prompt}`);
+        }),
     });
 
     parent
@@ -467,9 +476,10 @@ suite("EmbeddedMarketplaceDetail", () => {
         target: { kind: "skill", uri: URI.file("/broken") },
         message: "Broken",
       },
-      runPrompt: async (prompt) => {
-        calls.push(prompt);
-      },
+      runPrompt: (prompt) =>
+        asPromise(() => {
+          calls.push(prompt);
+        }),
     });
 
     parent
@@ -653,9 +663,10 @@ suite("EmbeddedMarketplaceDetail", () => {
       installation: { kind: "copilotConnector", name: "mail" },
     };
     const { parent, getActionCounts, getErrors } = render(resource, undefined, {
-      install: async () => {
-        throw new CancellationError();
-      },
+      install: () =>
+        asPromise(() => {
+          throw new CancellationError();
+        }),
     });
 
     parent

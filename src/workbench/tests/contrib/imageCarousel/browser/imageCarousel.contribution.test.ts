@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -76,28 +77,24 @@ suite("OpenImagesInCarouselFromExplorerAction", () => {
     resolveMap: Map<string, IFileStat>,
     fileContents: Map<string, VSBuffer>,
   ): void {
-    instantiationService.stub(
-      IFileService,
-      "resolve",
-      async (resource: URI) => {
+    instantiationService.stub(IFileService, "resolve", (resource: URI) =>
+      asPromise(() => {
         const stat = resolveMap.get(resource.path);
         if (!stat) {
           throw new Error(`File not found: ${resource.path}`);
         }
         return stat;
-      },
+      }),
     );
 
-    instantiationService.stub(
-      IFileService,
-      "readFile",
-      async (resource: URI) => {
+    instantiationService.stub(IFileService, "readFile", (resource: URI) =>
+      asPromise(() => {
         const content = fileContents.get(resource.path);
         if (!content) {
           throw new Error(`Cannot read: ${resource.path}`);
         }
         return { resource, value: content } as IFileContent;
-      },
+      }),
     );
   }
 
@@ -111,13 +108,14 @@ suite("OpenImagesInCarouselFromExplorerAction", () => {
     instantiationService.stub(
       IEditorService,
       "openEditor",
-      async (input: unknown, _options: unknown, group: unknown) => {
-        if (input instanceof ImageCarouselEditorInput) {
-          openedInputs.push({ input, group: group as typeof MODAL_GROUP });
-          disposables.add(input);
-        }
-        return undefined;
-      },
+      (input: unknown, _options: unknown, group: unknown) =>
+        asPromise(() => {
+          if (input instanceof ImageCarouselEditorInput) {
+            openedInputs.push({ input, group: group as typeof MODAL_GROUP });
+            disposables.add(input);
+          }
+          return undefined;
+        }),
     );
   }
 
@@ -538,10 +536,12 @@ suite("OpenImagesInCarouselFromExplorerAction", () => {
     // No file contents — with lazy loading, no readFile should be called at action time
     let readFileCallCount = 0;
     stubFileService(resolveMap, new Map());
-    instantiationService.stub(IFileService, "readFile", async () => {
-      readFileCallCount++;
-      throw new Error("readFile should not be called");
-    });
+    instantiationService.stub(IFileService, "readFile", () =>
+      asPromise(() => {
+        readFileCallCount++;
+        throw new Error("readFile should not be called");
+      }),
+    );
     stubExplorerService([]);
     stubEditorService();
     stubNotificationService();

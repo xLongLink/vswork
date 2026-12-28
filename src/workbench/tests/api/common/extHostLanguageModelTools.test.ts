@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import type * as vscode from "vscode";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -36,13 +37,14 @@ suite("ExtHostLanguageModelTools request model resolution", () => {
     const modelProxy: Partial<MainThreadLanguageModelsShape> = {
       $registerLanguageModelProvider: () => {},
       $unregisterProvider: () => {},
-      $selectChatModels: async (selector) => {
-        selections.push(selector.vendor ?? "default");
-        if (resolutionError) {
-          throw resolutionError;
-        }
-        return [];
-      },
+      $selectChatModels: (selector) =>
+        asPromise(() => {
+          selections.push(selector.vendor ?? "default");
+          if (resolutionError) {
+            throw resolutionError;
+          }
+          return [];
+        }),
     };
     const models = store.add(
       new ExtHostLanguageModels(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { insert } from "@vswork/core/common/arrays.js";
 import {
   VSBuffer,
@@ -285,11 +286,15 @@ export class TestNativeHostService implements INativeHostService {
   isRunningUnderARM64Translation(): Promise<boolean> {
     return Promise.resolve(false);
   }
-  async getOSProperties(): Promise<IOSProperties> {
-    return Object.create(null);
+  getOSProperties(): Promise<IOSProperties> {
+    return asPromise(() => {
+      return Object.create(null);
+    });
   }
-  async getOSStatistics(): Promise<IOSStatistics> {
-    return Object.create(null);
+  getOSStatistics(): Promise<IOSStatistics> {
+    return asPromise(() => {
+      return Object.create(null);
+    });
   }
   getFreeDiskSpace(): Promise<number> {
     return Promise.reject(new Error("Method not implemented."));
@@ -370,14 +375,16 @@ export class TestNativeHostService implements INativeHostService {
   resolveProxyWithPackage() {
     return Promise.resolve([]);
   }
-  async readProxyConfigWithPackage() {
-    return {
-      environment: {},
-      autoDetect: false,
-      wpadDhcp: { state: "unsupported" as const },
-      wpadDns: { state: "disabled" as const },
-      configuredPac: { state: "unconfigured" as const },
-    };
+  readProxyConfigWithPackage() {
+    return asPromise(() => {
+      return {
+        environment: {},
+        autoDetect: false,
+        wpadDhcp: { state: "unsupported" as const },
+        wpadDns: { state: "disabled" as const },
+        configuredPac: { state: "unconfigured" as const },
+      };
+    });
   }
   lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
     return Promise.resolve(undefined);
@@ -416,12 +423,16 @@ export class TestNativeHostService implements INativeHostService {
     _type?: "selection" | "clipboard",
   ): Promise<void> {}
   async triggerPaste(_options?: INativeHostOptions): Promise<void> {}
-  async readImage(): Promise<Uint8Array> {
-    return Uint8Array.from([]);
+  readImage(): Promise<Uint8Array> {
+    return asPromise(() => {
+      return Uint8Array.from([]);
+    });
   }
   async writeImage(_data: VSBuffer): Promise<void> {}
-  async readClipboardBuffer(_format: string): Promise<VSBuffer> {
-    return VSBuffer.wrap(Uint8Array.from([]));
+  readClipboardBuffer(_format: string): Promise<VSBuffer> {
+    return asPromise(() => {
+      return VSBuffer.wrap(Uint8Array.from([]));
+    });
   }
   hasClipboard(
     _format: string,

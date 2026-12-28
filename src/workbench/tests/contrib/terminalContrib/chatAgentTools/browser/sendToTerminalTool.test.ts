@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -101,13 +102,14 @@ suite("SendToTerminalTool", () => {
         output,
       } as ITerminalExecuteStrategyResult),
       instance: {
-        sendText: async (
+        sendText: (
           text: string,
           shouldExecute: boolean,
           forceBracketedPasteMode?: boolean,
-        ) => {
-          sentTexts.push({ text, shouldExecute, forceBracketedPasteMode });
-        },
+        ) =>
+          asPromise(() => {
+            sentTexts.push({ text, shouldExecute, forceBracketedPasteMode });
+          }),
         registerMarker: () => undefined,
         onData: dataEmitter.event,
       } as unknown as ITerminalInstance,

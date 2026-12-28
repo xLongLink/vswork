@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { IConfigurationChangeEvent } from "@vswork/platform/configuration/common/configuration.js";
@@ -741,15 +745,16 @@ suite("SessionAttentionService", () => {
       createSession("input", SessionStatus.NeedsInput),
     ]);
     let references = 0;
-    fixture.chat.acquire = async () => {
-      references++;
-      return {
-        object: upcastPartial<IChatModel>({}),
-        dispose: () => {
-          references--;
-        },
-      };
-    };
+    fixture.chat.acquire = () =>
+      asPromise(() => {
+        references++;
+        return {
+          object: upcastPartial<IChatModel>({}),
+          dispose: () => {
+            references--;
+          },
+        };
+      });
     const lease = store.add(fixture.service.acquireSessionAttention());
     await timeout(0);
     const loaded = references;

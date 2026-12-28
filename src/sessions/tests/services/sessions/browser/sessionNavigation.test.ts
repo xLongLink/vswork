@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   DisposableStore,
@@ -331,45 +331,51 @@ class MockSessionStore implements ISessionsManagementService {
     return undefined;
   }
 
-  async openSession(sessionResource: URI): Promise<void> {
-    this._openedResource = sessionResource;
-    this._openedChatResource = undefined;
-    this._openedNewSession = false;
-    const session = this._sessions.get(sessionResource.toString());
-    if (session) {
-      transaction((tx) => {
-        this.customViewService.hideCustomView(tx);
-        this.canvasService.deactivateCanvas(tx);
-        this.setActiveSession(session);
-      });
-    }
-  }
-
-  async openNewSession(): Promise<void> {
-    this._openedNewSession = true;
-    this._openedResource = undefined;
-    this._openedChatResource = undefined;
-    transaction((tx) => {
-      this.customViewService.hideCustomView(tx);
-      this.canvasService.deactivateCanvas(tx);
-      this.setActiveSession(undefined);
+  openSession(sessionResource: URI): Promise<void> {
+    return asPromise(() => {
+      this._openedResource = sessionResource;
+      this._openedChatResource = undefined;
+      this._openedNewSession = false;
+      const session = this._sessions.get(sessionResource.toString());
+      if (session) {
+        transaction((tx) => {
+          this.customViewService.hideCustomView(tx);
+          this.canvasService.deactivateCanvas(tx);
+          this.setActiveSession(session);
+        });
+      }
     });
   }
 
-  async openChat(session: ISession, chatUri: URI): Promise<void> {
-    this._openedResource = session.resource;
-    this._openedChatResource = chatUri;
-    this._openedNewSession = false;
-    const chat = session.chats
-      .get()
-      .find((c) => c.resource.toString() === chatUri.toString());
-    if (chat) {
+  openNewSession(): Promise<void> {
+    return asPromise(() => {
+      this._openedNewSession = true;
+      this._openedResource = undefined;
+      this._openedChatResource = undefined;
       transaction((tx) => {
         this.customViewService.hideCustomView(tx);
         this.canvasService.deactivateCanvas(tx);
-        this.setActiveSession(session, chat);
+        this.setActiveSession(undefined);
       });
-    }
+    });
+  }
+
+  openChat(session: ISession, chatUri: URI): Promise<void> {
+    return asPromise(() => {
+      this._openedResource = session.resource;
+      this._openedChatResource = chatUri;
+      this._openedNewSession = false;
+      const chat = session.chats
+        .get()
+        .find((c) => c.resource.toString() === chatUri.toString());
+      if (chat) {
+        transaction((tx) => {
+          this.customViewService.hideCustomView(tx);
+          this.canvasService.deactivateCanvas(tx);
+          this.setActiveSession(session, chat);
+        });
+      }
+    });
   }
   restoreVisibleSessions(): Promise<void> {
     throw new Error("not implemented");
@@ -1530,11 +1536,12 @@ suite("SessionsNavigation", () => {
 
   test("switching directly between saved drafts preserves both Back/Forward destinations", async () => {
     const opened: string[] = [];
-    store.savedDraftOpener = async (id) => {
-      opened.push(id);
-      nav.setCurrentDraftId(id);
-      return true;
-    };
+    store.savedDraftOpener = (id) =>
+      asPromise(() => {
+        opened.push(id);
+        nav.setCurrentDraftId(id);
+        return true;
+      });
     nav.setCurrentDraftId("first");
     nav.setCurrentDraftId("second");
     const before = recency.entries.map(getRecencyEntryKey);

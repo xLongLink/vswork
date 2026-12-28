@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   MutableDisposable,
@@ -93,8 +97,10 @@ suite("ChatSessionArchiveNudge", () => {
     instantiationService.stub(
       IAccessibilitySignalService,
       new (class extends mock<IAccessibilitySignalService>() {
-        override async playSignal(signal: AccessibilitySignal): Promise<void> {
-          playedSignals.push(signal);
+        override playSignal(signal: AccessibilitySignal): Promise<void> {
+          return asPromise(() => {
+            playedSignals.push(signal);
+          });
         }
       })(),
     );
@@ -478,9 +484,10 @@ suite("ChatSessionArchiveNudge", () => {
   test("opens automatic cleanup settings and reports failures", async () => {
     let opens = 0;
     const success = createWidget({
-      onOpenCleanupSettings: async () => {
-        opens++;
-      },
+      onOpenCleanupSettings: () =>
+        asPromise(() => {
+          opens++;
+        }),
     });
     success.cleanupSettings.click();
     await Promise.resolve();
@@ -925,12 +932,14 @@ suite("ChatSessionArchiveNudge", () => {
   test("preserves compact controls, focus, and callbacks across updates", async () => {
     const calls: string[] = [];
     const callbacks = {
-      onArchive: async () => {
-        calls.push("done");
-      },
-      onOpenCleanupSettings: async () => {
-        calls.push("configure");
-      },
+      onArchive: () =>
+        asPromise(() => {
+          calls.push("done");
+        }),
+      onOpenCleanupSettings: () =>
+        asPromise(() => {
+          calls.push("configure");
+        }),
       onDismiss: () => {
         calls.push("dismiss");
       },
@@ -1159,9 +1168,10 @@ suite("ChatSessionArchiveNudge", () => {
     let archives = 0;
     let dismissals = 0;
     const { widget, archive, dismiss } = createWidget({
-      onArchive: async () => {
-        oldActions++;
-      },
+      onArchive: () =>
+        asPromise(() => {
+          oldActions++;
+        }),
       onDismiss: () => {
         oldActions++;
       },
@@ -1171,9 +1181,10 @@ suite("ChatSessionArchiveNudge", () => {
       options({
         hasWorktree: true,
         pullRequestCount: 2,
-        onArchive: async () => {
-          archives++;
-        },
+        onArchive: () =>
+          asPromise(() => {
+            archives++;
+          }),
         onDismiss: () => {
           dismissals++;
         },
@@ -1493,9 +1504,10 @@ suite("ChatSessionArchiveNudge", () => {
       let archives = 0;
       let dismissals = 0;
       const { archive, dismiss } = createWidget({
-        onArchive: async () => {
-          archives++;
-        },
+        onArchive: () =>
+          asPromise(() => {
+            archives++;
+          }),
         onDismiss: () => {
           dismissals++;
         },

@@ -11,7 +11,7 @@ import {
 } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import { ITableRenderer } from "@vswork/core/browser/ui/table/table.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
   DisposableStore,
@@ -1438,10 +1438,11 @@ suite("ManagementModalWidget", () => {
     let keep = true;
     let asked = 0;
     const form = widget.openForm("Edit Alpha", {
-      canClose: async () => {
-        asked++;
-        return !keep;
-      },
+      canClose: () =>
+        asPromise(() => {
+          asked++;
+          return !keep;
+        }),
     })!;
     widget.closeTopLayer();
     container

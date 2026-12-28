@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -47,17 +48,18 @@ class TestLaunchPresentation implements IOnboardingTryoutPresentation {
     return this.availability;
   }
 
-  async prepare(
-    scenario: IOnboardingScenario,
-  ): Promise<OnboardingTryoutPreparation> {
-    this.events.push(`prepare:${scenario.presentation.kind}`);
-    return {
-      kind: "ready",
-      run: async () => {
-        this.events.push("launch");
-        return { kind: "opened", targetScope: this.targetScope };
-      },
-    };
+  prepare(scenario: IOnboardingScenario): Promise<OnboardingTryoutPreparation> {
+    return asPromise(() => {
+      this.events.push(`prepare:${scenario.presentation.kind}`);
+      return {
+        kind: "ready",
+        run: () =>
+          asPromise(() => {
+            this.events.push("launch");
+            return { kind: "opened", targetScope: this.targetScope };
+          }),
+      };
+    });
   }
 }
 
@@ -68,14 +70,16 @@ class TestGuidanceStep implements IOnboardingSequenceStepPresentation {
 
   constructor(private readonly events: string[]) {}
 
-  async runStep(
+  runStep(
     step: IOnboardingSequenceStep,
     context: IOnboardingSequenceStepContext,
   ): Promise<IOnboardingSequenceStepResult> {
-    this.events.push(
-      `guide:${step.id}:${context.visualStepIndex + 1}/${context.visualStepCount}:${context.targetScope ?? "global"}`,
-    );
-    return this.action;
+    return asPromise(() => {
+      this.events.push(
+        `guide:${step.id}:${context.visualStepIndex + 1}/${context.visualStepCount}:${context.targetScope ?? "global"}`,
+      );
+      return this.action;
+    });
   }
 }
 
@@ -278,14 +282,16 @@ suite("GuidedTryoutPresentation", () => {
   test("cancellation after launch prevents guidance", async () => {
     const cancellation = disposables.add(new CancellationTokenSource());
     const launch = new TestLaunchPresentation();
-    launch.prepare = async () => ({
-      kind: "ready",
-      run: async () => {
-        launch.events.push("launch");
-        cancellation.cancel();
-        return { kind: "opened" };
-      },
-    });
+    launch.prepare = () =>
+      asPromise(() => ({
+        kind: "ready",
+        run: () =>
+          asPromise(() => {
+            launch.events.push("launch");
+            cancellation.cancel();
+            return { kind: "opened" };
+          }),
+      }));
     const guidance = new TestGuidanceStep(launch.events);
     disposables.add(onboardingTryoutPresentationRegistry.register(launch));
     disposables.add(

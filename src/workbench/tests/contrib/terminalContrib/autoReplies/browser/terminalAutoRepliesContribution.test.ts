@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -31,7 +35,7 @@ suite("TerminalAutoRepliesContribution", () => {
     // Register disconnection first, as the extension service may initialize before the contribution.
     store.add(
       willShutdown.event((e) =>
-        e.join(async () => disconnect(), {
+        e.join(() => asPromise(() => disconnect()), {
           id: "join.disconnectRemote",
           label: "Disconnect",
           order: WillShutdownJoinerOrder.Last,
@@ -133,13 +137,15 @@ suite("TerminalAutoRepliesContribution", () => {
           disconnected = true;
         });
         const backend = new (class extends mock<ITerminalBackend>() {
-          override async installAutoReply(
+          override installAutoReply(
             match: string,
             reply: string,
             ownerId: string,
           ): Promise<void> {
-            installCount++;
-            activeOwners.add(ownerId);
+            return asPromise(() => {
+              installCount++;
+              activeOwners.add(ownerId);
+            });
           }
           override async uninstallAllAutoReplies(
             ownerId: string,
@@ -224,8 +230,10 @@ suite("TerminalAutoRepliesContribution", () => {
       disconnected = true;
     });
     const backend = new (class extends mock<ITerminalBackend>() {
-      override async uninstallAllAutoReplies(): Promise<void> {
-        calls.push("uninstall");
+      override uninstallAllAutoReplies(): Promise<void> {
+        return asPromise(() => {
+          calls.push("uninstall");
+        });
       }
     })();
     const configurationService = new TestConfigurationService({
@@ -252,11 +260,15 @@ suite("TerminalAutoRepliesContribution", () => {
     const calls: string[] = [];
     const lifecycleService = createLifecycleService(() => {});
     const backend = new (class extends mock<ITerminalBackend>() {
-      override async installAutoReply(match: string): Promise<void> {
-        calls.push(`install ${match}`);
+      override installAutoReply(match: string): Promise<void> {
+        return asPromise(() => {
+          calls.push(`install ${match}`);
+        });
       }
-      override async uninstallAllAutoReplies(): Promise<void> {
-        calls.push("uninstall");
+      override uninstallAllAutoReplies(): Promise<void> {
+        return asPromise(() => {
+          calls.push("uninstall");
+        });
       }
     })();
     const configurationService = new TestConfigurationService({

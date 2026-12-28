@@ -10,7 +10,7 @@ import { ToggleCellToolbarPositionAction } from "../../../../../src/contrib/note
 suite("Notebook Layout Actions", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("Toggle Cell Toolbar Position", async function () {
+  test("Toggle Cell Toolbar Position", function () {
     const action = new ToggleCellToolbarPositionAction();
 
     // "notebook.cellToolbarLocation": "right"

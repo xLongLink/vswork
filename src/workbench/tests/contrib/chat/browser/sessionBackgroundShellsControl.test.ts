@@ -8,7 +8,11 @@ import { isHTMLElement } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import type { IRenderedMarkdown } from "@vswork/core/browser/markdownRenderer.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   autorun,
@@ -341,47 +345,49 @@ suite("SessionBackgroundShellsControl", () => {
   });
 
   test("labels only detached shells, treating an unlabeled shell as attached", () =>
-    runWithFakedTimers({}, async () => {
-      const startedAt = new Date(0).toISOString();
-      const shells = observableValue<readonly IChatBackgroundShell[]>(
-        "shells",
-        [
-          {
-            id: "attached",
-            description: "Watch",
-            command: "npm run watch",
-            startedAt,
-            attachmentMode: "attached",
-          },
-          {
-            id: "detached",
-            description: "Serve",
-            command: "npm start",
-            startedAt,
-            attachmentMode: "detached",
-          },
-          {
-            id: "unknown",
-            description: "Build",
-            command: "npm run build",
-            startedAt,
-          },
-        ],
-      );
-      const control = store.add(
-        instantiationService.createInstance(
-          SessionBackgroundShellsControl,
-          constObservable<IChatBackgroundShellsSource>({
-            backgroundShells: shells,
-          }),
-        ),
-      );
+    runWithFakedTimers({}, () =>
+      asPromise(() => {
+        const startedAt = new Date(0).toISOString();
+        const shells = observableValue<readonly IChatBackgroundShell[]>(
+          "shells",
+          [
+            {
+              id: "attached",
+              description: "Watch",
+              command: "npm run watch",
+              startedAt,
+              attachmentMode: "attached",
+            },
+            {
+              id: "detached",
+              description: "Serve",
+              command: "npm start",
+              startedAt,
+              attachmentMode: "detached",
+            },
+            {
+              id: "unknown",
+              description: "Build",
+              command: "npm run build",
+              startedAt,
+            },
+          ],
+        );
+        const control = store.add(
+          instantiationService.createInstance(
+            SessionBackgroundShellsControl,
+            constObservable<IChatBackgroundShellsSource>({
+              backgroundShells: shells,
+            }),
+          ),
+        );
 
-      assert.deepStrictEqual(
-        control.sections.get()[0].entries.map((entry) => entry.badge),
-        ["0ms", "Detached, 0ms", "0ms"],
-      );
-    }));
+        assert.deepStrictEqual(
+          control.sections.get()[0].entries.map((entry) => entry.badge),
+          ["0ms", "Detached, 0ms", "0ms"],
+        );
+      }),
+    ));
 
   test("keys rows by entry id and describes the shell ID only when the agent reports one", () => {
     const startedAt = new Date(0).toISOString();
@@ -470,24 +476,26 @@ suite("SessionBackgroundShellsControl", () => {
     instantiationService.stub(
       ITerminalService,
       new (class extends mock<ITerminalService>() {
-        override async createDetachedTerminal(
+        override createDetachedTerminal(
           options: IDetachedXTermOptions,
         ): Promise<IDetachedTerminalInstance> {
-          scrollback = options.scrollback;
-          return new (class extends mock<IDetachedTerminalInstance>() {
-            override readonly xterm =
-              new (class extends mock<IDetachedXtermTerminal>() {
-                readonly raw = rawXterm;
-                override write(data: string | Uint8Array): void {
-                  writes.push(String(data));
-                }
-                override resize(cols: number, rows: number): void {
-                  sizes.push(`${cols}x${rows}`);
-                }
-              })();
-            override attachToElement(): void {}
-            override dispose(): void {}
-          })();
+          return asPromise(() => {
+            scrollback = options.scrollback;
+            return new (class extends mock<IDetachedTerminalInstance>() {
+              override readonly xterm =
+                new (class extends mock<IDetachedXtermTerminal>() {
+                  readonly raw = rawXterm;
+                  override write(data: string | Uint8Array): void {
+                    writes.push(String(data));
+                  }
+                  override resize(cols: number, rows: number): void {
+                    sizes.push(`${cols}x${rows}`);
+                  }
+                })();
+              override attachToElement(): void {}
+              override dispose(): void {}
+            })();
+          });
         }
       })(),
     );

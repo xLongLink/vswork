@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Direction } from "@vswork/core/browser/ui/grid/grid.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -84,10 +85,11 @@ suite("Navigate to the view on the left or right", () => {
           ({ getId: () => "viewlet" }) as ReturnType<
             IPaneCompositePartService["getActivePaneComposite"]
           >,
-        openPaneComposite: async (id, location) => {
-          focusCalls.push(`open ${location}`);
-          return undefined;
-        },
+        openPaneComposite: (id, location) =>
+          asPromise(() => {
+            focusCalls.push(`open ${location}`);
+            return undefined;
+          }),
       }),
     );
     const id =

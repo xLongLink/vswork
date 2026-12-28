@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   mockObject,
@@ -390,7 +391,7 @@ suite("ChatWidget Slash Commands", () => {
         }
       | undefined;
     chatSlashCommandService.executeCommand.callsFake(
-      async (
+      (
         command,
         prompt,
         _progress,
@@ -399,12 +400,13 @@ suite("ChatWidget Slash Commands", () => {
         _sessionResource,
         _token,
         requestOptions,
-      ) => {
-        assert.strictEqual(command, "btw");
-        assert.ok(acceptedInput);
-        executedPrompt = prompt;
-        executedRequestOptions = requestOptions;
-      },
+      ) =>
+        asPromise(() => {
+          assert.strictEqual(command, "btw");
+          assert.ok(acceptedInput);
+          executedPrompt = prompt;
+          executedRequestOptions = requestOptions;
+        }),
     );
     instantiationService.stub(
       IChatSlashCommandService,

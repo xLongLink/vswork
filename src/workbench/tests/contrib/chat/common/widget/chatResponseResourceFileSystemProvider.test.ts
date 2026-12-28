@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -87,9 +88,11 @@ suite("ChatResponseResourceFileSystemProvider", () => {
       override getSession() {
         return undefined;
       }
-      override async acquireOrLoadSession() {
-        loadRequests++;
-        return undefined;
+      override acquireOrLoadSession() {
+        return asPromise(() => {
+          loadRequests++;
+          return undefined;
+        });
       }
     })();
     const toolProvider = testDisposables.add(

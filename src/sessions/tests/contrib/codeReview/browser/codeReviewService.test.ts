@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Range } from "@vswork/editor/common/core/range.js";
@@ -309,22 +309,26 @@ suite("CodeReviewService", () => {
       return result;
     }
 
-    override async postReviewComment(
+    override postReviewComment(
       _owner: string,
       _repo: string,
       _prNumber: number,
       body: string,
       inReplyTo: number,
     ): Promise<IGitHubPRComment> {
-      return makePRComment(inReplyTo, body);
+      return asPromise(() => {
+        return makePRComment(inReplyTo, body);
+      });
     }
 
-    override async resolveThread(
+    override resolveThread(
       _owner: string,
       _repo: string,
       threadId: string,
     ): Promise<void> {
-      this.resolveThreadCalls.push({ threadId });
+      return asPromise(() => {
+        this.resolveThreadCalls.push({ threadId });
+      });
     }
   }
 
@@ -483,22 +487,24 @@ suite("CodeReviewService", () => {
               ? Promise.reject(new Error("not found"))
               : Promise.resolve();
           }
-          override async postReviewComment(
+          override postReviewComment(
             body: string,
             commitId: string,
             path: string,
             line: number,
             startLine: number | undefined,
           ): Promise<void> {
-            postedReviewComments.push({
-              owner,
-              repo,
-              number: prNumber,
-              body,
-              commitId,
-              path,
-              startLine,
-              line,
+            return asPromise(() => {
+              postedReviewComments.push({
+                owner,
+                repo,
+                number: prNumber,
+                body,
+                commitId,
+                path,
+                startLine,
+                line,
+              });
             });
           }
         })(),
@@ -1480,11 +1486,13 @@ suite("Code Review Contributions", () => {
             ? session
             : undefined;
         }
-        override async sendNewChatRequest(
+        override sendNewChatRequest(
           _session: ISession,
           options: ISendRequestOptions,
         ): Promise<void> {
-          sentQuery = options.query;
+          return asPromise(() => {
+            sentQuery = options.query;
+          });
         }
       })(),
     );
@@ -1537,21 +1545,25 @@ suite("Code Review Contributions", () => {
             new Error("Cannot start a session that is no longer pending"),
           );
         }
-        override async createNewChatInSession(
+        override createNewChatInSession(
           _session: ISession,
           options?: ICreateNewChatInSessionOptions,
         ): Promise<IChat | undefined> {
-          calls.push(`createNewChatInSession:forceNew=${options?.forceNew}`);
-          return newChat;
+          return asPromise(() => {
+            calls.push(`createNewChatInSession:forceNew=${options?.forceNew}`);
+            return newChat;
+          });
         }
-        override async sendRequest(
+        override sendRequest(
           _session: ISession,
           chat: IChat,
           options: ISendRequestOptions,
         ): Promise<void> {
-          calls.push(
-            `sendRequest:${chat.resource.toString()}:${options.query}`,
-          );
+          return asPromise(() => {
+            calls.push(
+              `sendRequest:${chat.resource.toString()}:${options.query}`,
+            );
+          });
         }
       })(),
     );

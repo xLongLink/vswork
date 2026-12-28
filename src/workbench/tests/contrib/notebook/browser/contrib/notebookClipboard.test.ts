@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import {
@@ -60,31 +61,32 @@ suite("Notebook Clipboard", () => {
         ["paragraph 1", "markdown", CellKind.Markup, [], {}],
         ["paragraph 2", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
-        accessor.stub(
-          INotebookService,
-          new (class extends mock<INotebookService>() {
-            override setToCopy() {}
-          })(),
-        );
+      (editor, viewModel, _ds, accessor) =>
+        asPromise(() => {
+          accessor.stub(
+            INotebookService,
+            new (class extends mock<INotebookService>() {
+              override setToCopy() {}
+            })(),
+          );
 
-        const clipboardContrib = new NotebookClipboardContribution(
-          createEditorService(editor),
-        );
+          const clipboardContrib = new NotebookClipboardContribution(
+            createEditorService(editor),
+          );
 
-        viewModel.updateSelectionsState(
-          {
-            kind: SelectionStateType.Index,
-            focus: { start: 0, end: 2 },
-            selections: [{ start: 0, end: 2 }],
-          },
-          "model",
-        );
-        assert.ok(clipboardContrib.runCutAction(accessor));
-        assert.deepStrictEqual(viewModel.getFocus(), { start: 0, end: 1 });
-        assert.strictEqual(viewModel.length, 1);
-        assert.strictEqual(viewModel.cellAt(0)?.getText(), "paragraph 2");
-      },
+          viewModel.updateSelectionsState(
+            {
+              kind: SelectionStateType.Index,
+              focus: { start: 0, end: 2 },
+              selections: [{ start: 0, end: 2 }],
+            },
+            "model",
+          );
+          assert.ok(clipboardContrib.runCutAction(accessor));
+          assert.deepStrictEqual(viewModel.getFocus(), { start: 0, end: 1 });
+          assert.strictEqual(viewModel.length, 1);
+          assert.strictEqual(viewModel.cellAt(0)?.getText(), "paragraph 2");
+        }),
     );
   });
 
@@ -145,53 +147,54 @@ suite("Notebook Clipboard", () => {
         ["# header d", "markdown", CellKind.Markup, [], {}],
         ["var e = 4;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
-        const foldingModel = new FoldingModel();
-        foldingModel.attachViewModel(viewModel);
+      (editor, viewModel, _ds, accessor) =>
+        asPromise(() => {
+          const foldingModel = new FoldingModel();
+          foldingModel.attachViewModel(viewModel);
 
-        updateFoldingStateAtIndex(foldingModel, 0, true);
-        updateFoldingStateAtIndex(foldingModel, 2, true);
-        viewModel.updateFoldingRanges(foldingModel.regions);
-        editor.setHiddenAreas(viewModel.getHiddenRanges());
-        viewModel.updateSelectionsState(
-          {
-            kind: SelectionStateType.Index,
-            focus: { start: 0, end: 1 },
-            selections: [{ start: 0, end: 1 }],
-          },
-          "model",
-        );
+          updateFoldingStateAtIndex(foldingModel, 0, true);
+          updateFoldingStateAtIndex(foldingModel, 2, true);
+          viewModel.updateFoldingRanges(foldingModel.regions);
+          editor.setHiddenAreas(viewModel.getHiddenRanges());
+          viewModel.updateSelectionsState(
+            {
+              kind: SelectionStateType.Index,
+              focus: { start: 0, end: 1 },
+              selections: [{ start: 0, end: 1 }],
+            },
+            "model",
+          );
 
-        let _cells: NotebookCellTextModel[] = [];
-        accessor.stub(
-          INotebookService,
-          new (class extends mock<INotebookService>() {
-            override setToCopy(cells: NotebookCellTextModel[]) {
-              _cells = cells;
-            }
-            override getToCopy() {
-              return { items: _cells, isCopy: true };
-            }
-          })(),
-        );
+          let _cells: NotebookCellTextModel[] = [];
+          accessor.stub(
+            INotebookService,
+            new (class extends mock<INotebookService>() {
+              override setToCopy(cells: NotebookCellTextModel[]) {
+                _cells = cells;
+              }
+              override getToCopy() {
+                return { items: _cells, isCopy: true };
+              }
+            })(),
+          );
 
-        const clipboardContrib = new NotebookClipboardContribution(
-          createEditorService(editor),
-        );
-        clipboardContrib.runCopyAction(accessor);
-        viewModel.updateSelectionsState(
-          {
-            kind: SelectionStateType.Index,
-            focus: { start: 6, end: 7 },
-            selections: [{ start: 6, end: 7 }],
-          },
-          "model",
-        );
-        clipboardContrib.runPasteAction(accessor);
+          const clipboardContrib = new NotebookClipboardContribution(
+            createEditorService(editor),
+          );
+          clipboardContrib.runCopyAction(accessor);
+          viewModel.updateSelectionsState(
+            {
+              kind: SelectionStateType.Index,
+              focus: { start: 6, end: 7 },
+              selections: [{ start: 6, end: 7 }],
+            },
+            "model",
+          );
+          clipboardContrib.runPasteAction(accessor);
 
-        assert.strictEqual(viewModel.length, 9);
-        assert.strictEqual(viewModel.cellAt(8)?.getText(), "var b = 1;");
-      },
+          assert.strictEqual(viewModel.length, 9);
+          assert.strictEqual(viewModel.cellAt(8)?.getText(), "var b = 1;");
+        }),
     );
   });
 
@@ -202,29 +205,30 @@ suite("Notebook Clipboard", () => {
         ["paragraph 1", "markdown", CellKind.Markup, [], {}],
         ["paragraph 2", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
-        accessor.stub(
-          INotebookService,
-          new (class extends mock<INotebookService>() {
-            override setToCopy() {}
-          })(),
-        );
-        const clipboardContrib = new NotebookClipboardContribution(
-          createEditorService(editor),
-        );
+      (editor, viewModel, _ds, accessor) =>
+        asPromise(() => {
+          accessor.stub(
+            INotebookService,
+            new (class extends mock<INotebookService>() {
+              override setToCopy() {}
+            })(),
+          );
+          const clipboardContrib = new NotebookClipboardContribution(
+            createEditorService(editor),
+          );
 
-        viewModel.updateSelectionsState(
-          {
-            kind: SelectionStateType.Index,
-            focus: { start: 2, end: 3 },
-            selections: [{ start: 2, end: 3 }],
-          },
-          "model",
-        );
-        assert.ok(clipboardContrib.runCutAction(accessor));
-        // it should be the last cell, other than the first one.
-        assert.deepStrictEqual(viewModel.getFocus(), { start: 1, end: 2 });
-      },
+          viewModel.updateSelectionsState(
+            {
+              kind: SelectionStateType.Index,
+              focus: { start: 2, end: 3 },
+              selections: [{ start: 2, end: 3 }],
+            },
+            "model",
+          );
+          assert.ok(clipboardContrib.runCutAction(accessor));
+          // it should be the last cell, other than the first one.
+          assert.deepStrictEqual(viewModel.getFocus(), { start: 1, end: 2 });
+        }),
     );
   });
 
@@ -280,41 +284,42 @@ suite("Notebook Clipboard", () => {
         ["paragraph 1", "markdown", CellKind.Markup, [], {}],
         ["paragraph 2", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
-        let _toCopy: NotebookCellTextModel[] = [];
-        accessor.stub(
-          INotebookService,
-          new (class extends mock<INotebookService>() {
-            override setToCopy(toCopy: NotebookCellTextModel[]) {
-              _toCopy = toCopy;
-            }
-            override getToCopy() {
-              return {
-                items: _toCopy,
-                isCopy: true,
-              };
-            }
-          })(),
-        );
+      (editor, viewModel, _ds, accessor) =>
+        asPromise(() => {
+          let _toCopy: NotebookCellTextModel[] = [];
+          accessor.stub(
+            INotebookService,
+            new (class extends mock<INotebookService>() {
+              override setToCopy(toCopy: NotebookCellTextModel[]) {
+                _toCopy = toCopy;
+              }
+              override getToCopy() {
+                return {
+                  items: _toCopy,
+                  isCopy: true,
+                };
+              }
+            })(),
+          );
 
-        viewModel.updateSelectionsState(
-          {
-            kind: SelectionStateType.Index,
-            focus: { start: 0, end: 1 },
-            selections: [{ start: 0, end: 2 }],
-          },
-          "model",
-        );
-        assert.ok(runCopyCells(accessor, editor, viewModel.cellAt(0)));
-        assert.deepStrictEqual(_toCopy, [
-          viewModel.cellAt(0)!.model,
-          viewModel.cellAt(1)!.model,
-        ]);
+          viewModel.updateSelectionsState(
+            {
+              kind: SelectionStateType.Index,
+              focus: { start: 0, end: 1 },
+              selections: [{ start: 0, end: 2 }],
+            },
+            "model",
+          );
+          assert.ok(runCopyCells(accessor, editor, viewModel.cellAt(0)));
+          assert.deepStrictEqual(_toCopy, [
+            viewModel.cellAt(0)!.model,
+            viewModel.cellAt(1)!.model,
+          ]);
 
-        assert.ok(runCopyCells(accessor, editor, viewModel.cellAt(2)));
-        assert.deepStrictEqual(_toCopy.length, 1);
-        assert.deepStrictEqual(_toCopy, [viewModel.cellAt(2)!.model]);
-      },
+          assert.ok(runCopyCells(accessor, editor, viewModel.cellAt(2)));
+          assert.deepStrictEqual(_toCopy.length, 1);
+          assert.deepStrictEqual(_toCopy, [viewModel.cellAt(2)!.model]);
+        }),
     );
   });
 
@@ -389,32 +394,33 @@ suite("Notebook Clipboard", () => {
         ["paragraph 2", "markdown", CellKind.Markup, [], {}],
         ["paragraph 3", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
-        accessor.stub(
-          INotebookService,
-          new (class extends mock<INotebookService>() {
-            override setToCopy() {}
-            override getToCopy() {
-              return { items: [], isCopy: true };
-            }
-          })(),
-        );
+      (editor, viewModel, _ds, accessor) =>
+        asPromise(() => {
+          accessor.stub(
+            INotebookService,
+            new (class extends mock<INotebookService>() {
+              override setToCopy() {}
+              override getToCopy() {
+                return { items: [], isCopy: true };
+              }
+            })(),
+          );
 
-        viewModel.updateSelectionsState(
-          {
-            kind: SelectionStateType.Index,
-            focus: { start: 0, end: 1 },
-            selections: [{ start: 2, end: 4 }],
-          },
-          "model",
-        );
-        assert.ok(runCutCells(accessor, editor, undefined));
-        assert.strictEqual(viewModel.length, 3);
-        assert.deepStrictEqual(viewModel.getFocus(), { start: 0, end: 1 });
-        assert.deepStrictEqual(viewModel.getSelections(), [
-          { start: 1, end: 3 },
-        ]);
-      },
+          viewModel.updateSelectionsState(
+            {
+              kind: SelectionStateType.Index,
+              focus: { start: 0, end: 1 },
+              selections: [{ start: 2, end: 4 }],
+            },
+            "model",
+          );
+          assert.ok(runCutCells(accessor, editor, undefined));
+          assert.strictEqual(viewModel.length, 3);
+          assert.deepStrictEqual(viewModel.getFocus(), { start: 0, end: 1 });
+          assert.deepStrictEqual(viewModel.getSelections(), [
+            { start: 1, end: 3 },
+          ]);
+        }),
     );
   });
 
@@ -426,32 +432,33 @@ suite("Notebook Clipboard", () => {
         ["paragraph 2", "markdown", CellKind.Markup, [], {}],
         ["paragraph 3", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
-        accessor.stub(
-          INotebookService,
-          new (class extends mock<INotebookService>() {
-            override setToCopy() {}
-            override getToCopy() {
-              return { items: [], isCopy: true };
-            }
-          })(),
-        );
+      (editor, viewModel, _ds, accessor) =>
+        asPromise(() => {
+          accessor.stub(
+            INotebookService,
+            new (class extends mock<INotebookService>() {
+              override setToCopy() {}
+              override getToCopy() {
+                return { items: [], isCopy: true };
+              }
+            })(),
+          );
 
-        viewModel.updateSelectionsState(
-          {
-            kind: SelectionStateType.Index,
-            focus: { start: 3, end: 4 },
-            selections: [{ start: 0, end: 2 }],
-          },
-          "model",
-        );
-        assert.ok(runCutCells(accessor, editor, undefined));
-        assert.strictEqual(viewModel.length, 3);
-        assert.deepStrictEqual(viewModel.getFocus(), { start: 2, end: 3 });
-        assert.deepStrictEqual(viewModel.getSelections(), [
-          { start: 0, end: 2 },
-        ]);
-      },
+          viewModel.updateSelectionsState(
+            {
+              kind: SelectionStateType.Index,
+              focus: { start: 3, end: 4 },
+              selections: [{ start: 0, end: 2 }],
+            },
+            "model",
+          );
+          assert.ok(runCutCells(accessor, editor, undefined));
+          assert.strictEqual(viewModel.length, 3);
+          assert.deepStrictEqual(viewModel.getFocus(), { start: 2, end: 3 });
+          assert.deepStrictEqual(viewModel.getSelections(), [
+            { start: 0, end: 2 },
+          ]);
+        }),
     );
   });
 });

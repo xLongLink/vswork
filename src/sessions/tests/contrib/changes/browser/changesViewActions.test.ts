@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { IAction, SubmenuAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -236,12 +240,14 @@ suite("Changes View Actions", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R = unknown>(
+        override executeCommand<R = unknown>(
           commandId: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          calls.push({ commandId, args });
-          return undefined;
+          return asPromise(() => {
+            calls.push({ commandId, args });
+            return undefined;
+          });
         }
       })(),
     );
@@ -399,16 +405,18 @@ suite("Changes View Actions", () => {
       instantiationService.stub(
         IEditorService,
         new (class extends mock<IEditorService>() {
-          override async openEditor(...args: unknown[]): Promise<undefined> {
-            const input = args[0] as {
-              readonly original?: { readonly resource?: URI };
-              readonly modified?: { readonly resource?: URI };
-            };
-            opened.push({
-              original: input.original?.resource?.toString(),
-              modified: input.modified?.resource?.toString(),
+          override openEditor(...args: unknown[]): Promise<undefined> {
+            return asPromise(() => {
+              const input = args[0] as {
+                readonly original?: { readonly resource?: URI };
+                readonly modified?: { readonly resource?: URI };
+              };
+              opened.push({
+                original: input.original?.resource?.toString(),
+                modified: input.modified?.resource?.toString(),
+              });
+              return undefined;
             });
-            return undefined;
           }
         })(),
       );
@@ -1377,9 +1385,10 @@ suite("Changes View Actions", () => {
           ],
           defaultRef: "refs/remotes/origin/main",
         }),
-      setBaseBranch: async (ref) => {
-        sets.push(ref);
-      },
+      setBaseBranch: (ref) =>
+        asPromise(() => {
+          sets.push(ref);
+        }),
     };
     const selectionObs = observableValue<
       ISessionChangesetBaseBranchSelection | undefined
@@ -1423,9 +1432,10 @@ suite("Changes View Actions", () => {
           ],
           defaultRef: "refs/remotes/origin/main",
         }),
-      setBaseBranch: async (ref) => {
-        sets.push(ref);
-      },
+      setBaseBranch: (ref) =>
+        asPromise(() => {
+          sets.push(ref);
+        }),
     };
     const { picker, lists, loading, resource } = renderBaseBranchPicker(
       constObservable(selection),
@@ -1452,9 +1462,10 @@ suite("Changes View Actions", () => {
       ISessionChangesetBaseBranchSelection | undefined
     >("picker.baseBranchSelection", {
       getCandidates: () => candidates.p,
-      setBaseBranch: async (ref) => {
-        sets.push(ref);
-      },
+      setBaseBranch: (ref) =>
+        asPromise(() => {
+          sets.push(ref);
+        }),
     });
     const { picker, lists } = renderBaseBranchPicker(selectionObs);
 
@@ -1464,9 +1475,10 @@ suite("Changes View Actions", () => {
       {
         getCandidates: () =>
           new DeferredPromise<ISessionChangesetBaseBranchCandidates>().p,
-        setBaseBranch: async (ref) => {
-          sets.push(`other session: ${ref}`);
-        },
+        setBaseBranch: (ref) =>
+          asPromise(() => {
+            sets.push(`other session: ${ref}`);
+          }),
       },
       undefined,
     );
@@ -1497,9 +1509,10 @@ suite("Changes View Actions", () => {
           refs: ["refs/remotes/origin/main", "refs/heads/main"],
           defaultRef: "refs/remotes/origin/main",
         }),
-      setBaseBranch: async (ref) => {
-        sets.push(ref);
-      },
+      setBaseBranch: (ref) =>
+        asPromise(() => {
+          sets.push(ref);
+        }),
     };
     const { picker, lists } = renderBaseBranchPicker(
       constObservable(selection),
@@ -2605,15 +2618,17 @@ suite("Changes View Actions", () => {
         );
         override readonly diffEditorWordWrap =
           observableValue<SessionsWordWrap>("test", "off");
-        override async setEditorWordWrap(
-          wordWrap: SessionsWordWrap,
-        ): Promise<void> {
-          updates.push({ target: "editor", wordWrap });
+        override setEditorWordWrap(wordWrap: SessionsWordWrap): Promise<void> {
+          return asPromise(() => {
+            updates.push({ target: "editor", wordWrap });
+          });
         }
-        override async setDiffEditorWordWrap(
+        override setDiffEditorWordWrap(
           wordWrap: SessionsWordWrap,
         ): Promise<void> {
-          updates.push({ target: "diffEditor", wordWrap });
+          return asPromise(() => {
+            updates.push({ target: "diffEditor", wordWrap });
+          });
         }
       })(),
     );

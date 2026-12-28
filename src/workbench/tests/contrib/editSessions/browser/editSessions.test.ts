@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
 import { FileService } from "@vswork/platform/files/common/fileService.js";
@@ -139,9 +140,11 @@ suite("Edit session sync", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async prompt(prompt: IPrompt<any>) {
-          const result = prompt.buttons?.[0].run({ checkboxChecked: false });
-          return { result };
+        override prompt(prompt: IPrompt<any>) {
+          return asPromise(() => {
+            const result = prompt.buttons?.[0].run({ checkboxChecked: false });
+            return { result };
+          });
         }
         override confirm() {
           return Promise.resolve({ confirmed: false });

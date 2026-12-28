@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -50,26 +51,28 @@ suite("Reveal in Explorer command", () => {
     instantiation.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: async <T>(id: string, focus?: boolean) => {
-          calls.push({ view: id, focus });
-          return view as T;
-        },
+        openView: <T>(id: string, focus?: boolean) =>
+          asPromise(() => {
+            calls.push({ view: id, focus });
+            return view as T;
+          }),
       }),
     );
     instantiation.stub(
       IExplorerService,
       upcastPartial<IExplorerService>({
         getViewId: () => viewId,
-        select: async (uri, reveal) => {
-          calls.push({
-            select: uri.toString(),
-            reveal,
-            autoReveal: view.autoReveal,
-          });
-          if (selectError) {
-            throw selectError;
-          }
-        },
+        select: (uri, reveal) =>
+          asPromise(() => {
+            calls.push({
+              select: uri.toString(),
+              reveal,
+              autoReveal: view.autoReveal,
+            });
+            if (selectError) {
+              throw selectError;
+            }
+          }),
       }),
     );
     return { instantiation, calls, view };
@@ -104,10 +107,12 @@ suite("Reveal in Explorer command", () => {
       error,
     );
     await assert.rejects(
-      async () =>
-        instantiation.invokeFunction(
-          CommandsRegistry.getCommand(REVEAL_IN_EXPLORER_COMMAND_ID)!.handler,
-          resource,
+      () =>
+        asPromise(() =>
+          instantiation.invokeFunction(
+            CommandsRegistry.getCommand(REVEAL_IN_EXPLORER_COMMAND_ID)!.handler,
+            resource,
+          ),
         ),
       error,
     );

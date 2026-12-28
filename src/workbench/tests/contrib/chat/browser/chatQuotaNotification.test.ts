@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -260,10 +261,11 @@ function createMockAssignmentService(
     _serviceBrand: undefined,
     onDidRefetchAssignments: Event.None,
     getCurrentExperiments: () => Promise.resolve([]),
-    getTreatmentWithAssignment: async () => ({
-      value: undefined,
-      hasAssignment: Promise.resolve(false),
-    }),
+    getTreatmentWithAssignment: () =>
+      asPromise(() => ({
+        value: undefined,
+        hasAssignment: Promise.resolve(false),
+      })),
     addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void {},
     getTreatment<T extends string | number | boolean>(
       name: string,

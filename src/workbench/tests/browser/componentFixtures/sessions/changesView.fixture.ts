@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -1001,11 +1002,13 @@ function renderChangesView(
       reg.defineInstance(
         IFileService,
         new (class extends mock<IFileService>() {
-          override async readFile(resource: URI): Promise<IFileContent> {
-            return new (class extends mock<IFileContent>() {
-              override readonly resource = resource;
-              override readonly value = VSBuffer.fromString("before");
-            })();
+          override readFile(resource: URI): Promise<IFileContent> {
+            return asPromise(() => {
+              return new (class extends mock<IFileContent>() {
+                override readonly resource = resource;
+                override readonly value = VSBuffer.fromString("before");
+              })();
+            });
           }
         })(),
       );

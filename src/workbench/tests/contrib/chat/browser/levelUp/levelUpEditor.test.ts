@@ -6,7 +6,7 @@
 import assert from "assert";
 import { Dimension } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -154,12 +154,14 @@ suite("Level Up editor", () => {
         override get connectors() {
           return catalogLoaded ? catalog() : [];
         }
-        override async getConnectors() {
-          if (!catalogLoaded) {
-            catalogLoaded = true;
-            onDidChangeConnectors.fire();
-          }
-          return catalog();
+        override getConnectors() {
+          return asPromise(() => {
+            if (!catalogLoaded) {
+              catalogLoaded = true;
+              onDidChangeConnectors.fire();
+            }
+            return catalog();
+          });
         }
       })();
     /** Connects a connector, as when the user connects it from the catalog. */
@@ -168,12 +170,11 @@ suite("Level Up editor", () => {
       onDidChangeConnectors.fire();
     };
     const commandService = new (class extends mock<ICommandService>() {
-      override async executeCommand<R>(
-        id: string,
-        ...args: unknown[]
-      ): Promise<R> {
-        commands.push([id, ...args]);
-        return undefined as R;
+      override executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
+        return asPromise(() => {
+          commands.push([id, ...args]);
+          return undefined as R;
+        });
       }
     })();
 

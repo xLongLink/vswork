@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -123,19 +124,19 @@ suite("FileDialogService", function () {
 
   test("Local - open/save workspaces availableFilesystems", async function () {
     class TestSimpleFileDialog implements ISimpleFileDialog {
-      async showOpenDialog(
-        options: IOpenDialogOptions,
-      ): Promise<URI[] | undefined> {
-        assert.strictEqual(options.availableFileSystems?.length, 1);
-        assert.strictEqual(options.availableFileSystems[0], Schemas.file);
-        return [testFile];
+      showOpenDialog(options: IOpenDialogOptions): Promise<URI[] | undefined> {
+        return asPromise(() => {
+          assert.strictEqual(options.availableFileSystems?.length, 1);
+          assert.strictEqual(options.availableFileSystems[0], Schemas.file);
+          return [testFile];
+        });
       }
-      async showSaveDialog(
-        options: ISaveDialogOptions,
-      ): Promise<URI | undefined> {
-        assert.strictEqual(options.availableFileSystems?.length, 1);
-        assert.strictEqual(options.availableFileSystems[0], Schemas.file);
-        return testFile;
+      showSaveDialog(options: ISaveDialogOptions): Promise<URI | undefined> {
+        return asPromise(() => {
+          assert.strictEqual(options.availableFileSystems?.length, 1);
+          assert.strictEqual(options.availableFileSystems[0], Schemas.file);
+          return testFile;
+        });
       }
       dispose(): void {}
     }
@@ -159,19 +160,19 @@ suite("FileDialogService", function () {
 
   test("Virtual - open/save workspaces availableFilesystems", async function () {
     class TestSimpleFileDialog {
-      async showOpenDialog(
-        options: IOpenDialogOptions,
-      ): Promise<URI[] | undefined> {
-        assert.strictEqual(options.availableFileSystems?.length, 1);
-        assert.strictEqual(options.availableFileSystems[0], Schemas.file);
-        return [testFile];
+      showOpenDialog(options: IOpenDialogOptions): Promise<URI[] | undefined> {
+        return asPromise(() => {
+          assert.strictEqual(options.availableFileSystems?.length, 1);
+          assert.strictEqual(options.availableFileSystems[0], Schemas.file);
+          return [testFile];
+        });
       }
-      async showSaveDialog(
-        options: ISaveDialogOptions,
-      ): Promise<URI | undefined> {
-        assert.strictEqual(options.availableFileSystems?.length, 1);
-        assert.strictEqual(options.availableFileSystems[0], Schemas.file);
-        return testFile;
+      showSaveDialog(options: ISaveDialogOptions): Promise<URI | undefined> {
+        return asPromise(() => {
+          assert.strictEqual(options.availableFileSystems?.length, 1);
+          assert.strictEqual(options.availableFileSystems[0], Schemas.file);
+          return testFile;
+        });
       }
       dispose(): void {}
     }
@@ -202,27 +203,27 @@ suite("FileDialogService", function () {
 
   test("Remote - open/save workspaces availableFilesystems", async function () {
     class TestSimpleFileDialog implements ISimpleFileDialog {
-      async showOpenDialog(
-        options: IOpenDialogOptions,
-      ): Promise<URI[] | undefined> {
-        assert.strictEqual(options.availableFileSystems?.length, 2);
-        assert.strictEqual(
-          options.availableFileSystems[0],
-          Schemas.vscodeRemote,
-        );
-        assert.strictEqual(options.availableFileSystems[1], Schemas.file);
-        return [testFile];
+      showOpenDialog(options: IOpenDialogOptions): Promise<URI[] | undefined> {
+        return asPromise(() => {
+          assert.strictEqual(options.availableFileSystems?.length, 2);
+          assert.strictEqual(
+            options.availableFileSystems[0],
+            Schemas.vscodeRemote,
+          );
+          assert.strictEqual(options.availableFileSystems[1], Schemas.file);
+          return [testFile];
+        });
       }
-      async showSaveDialog(
-        options: ISaveDialogOptions,
-      ): Promise<URI | undefined> {
-        assert.strictEqual(options.availableFileSystems?.length, 2);
-        assert.strictEqual(
-          options.availableFileSystems[0],
-          Schemas.vscodeRemote,
-        );
-        assert.strictEqual(options.availableFileSystems[1], Schemas.file);
-        return testFile;
+      showSaveDialog(options: ISaveDialogOptions): Promise<URI | undefined> {
+        return asPromise(() => {
+          assert.strictEqual(options.availableFileSystems?.length, 2);
+          assert.strictEqual(
+            options.availableFileSystems[0],
+            Schemas.vscodeRemote,
+          );
+          assert.strictEqual(options.availableFileSystems[1], Schemas.file);
+          return testFile;
+        });
       }
       dispose(): void {}
     }
@@ -325,14 +326,18 @@ suite("FileDialogService", function () {
     instantiationService.stub(
       INativeHostService,
       new (class extends mock<INativeHostService>() {
-        override async showOpenDialog(options: OpenDialogOptions) {
-          nativeOptions.open.push(options.defaultPath);
-          return { canceled: true, filePaths: [] };
+        override showOpenDialog(options: OpenDialogOptions) {
+          return asPromise(() => {
+            nativeOptions.open.push(options.defaultPath);
+            return { canceled: true, filePaths: [] };
+          });
         }
 
-        override async showSaveDialog(options: SaveDialogOptions) {
-          nativeOptions.save.push(options.defaultPath);
-          return { canceled: true, filePath: "" };
+        override showSaveDialog(options: SaveDialogOptions) {
+          return asPromise(() => {
+            nativeOptions.save.push(options.defaultPath);
+            return { canceled: true, filePath: "" };
+          });
         }
       })(),
     );

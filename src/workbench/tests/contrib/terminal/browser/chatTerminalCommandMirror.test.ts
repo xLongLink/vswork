@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { Terminal } from "@xterm/xterm";
 import { deepStrictEqual, strictEqual } from "assert";
 import { importAMDNodeModule } from "@vswork/core/amdX.js";
@@ -805,11 +806,12 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
       ).Terminal;
       fakes = [];
       instantiationService.stub(ITerminalService, {
-        createDetachedTerminal: async (options: IDetachedXTermOptions) => {
-          const fake = createFakeDetachedTerminal(XTermBaseCtor, options);
-          fakes.push(fake);
-          return fake.instance;
-        },
+        createDetachedTerminal: (options: IDetachedXTermOptions) =>
+          asPromise(() => {
+            const fake = createFakeDetachedTerminal(XTermBaseCtor, options);
+            fakes.push(fake);
+            return fake.instance;
+          }),
       } as Partial<ITerminalService>);
     });
 
@@ -1010,11 +1012,12 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
       ).Terminal;
       fakes = [];
       instantiationService.stub(ITerminalService, {
-        createDetachedTerminal: async (options: IDetachedXTermOptions) => {
-          const fake = createFakeDetachedTerminal(XTermBaseCtor, options);
-          fakes.push(fake);
-          return fake.instance;
-        },
+        createDetachedTerminal: (options: IDetachedXTermOptions) =>
+          asPromise(() => {
+            const fake = createFakeDetachedTerminal(XTermBaseCtor, options);
+            fakes.push(fake);
+            return fake.instance;
+          }),
       } as Partial<ITerminalService>);
     });
 
@@ -1075,11 +1078,12 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
       ).Terminal;
       fakes = [];
       instantiationService.stub(ITerminalService, {
-        createDetachedTerminal: async (options: IDetachedXTermOptions) => {
-          const fake = createFakeDetachedTerminal(XTermBaseCtor, options);
-          fakes.push(fake);
-          return fake.instance;
-        },
+        createDetachedTerminal: (options: IDetachedXTermOptions) =>
+          asPromise(() => {
+            const fake = createFakeDetachedTerminal(XTermBaseCtor, options);
+            fakes.push(fake);
+            return fake.instance;
+          }),
       } as Partial<ITerminalService>);
     });
 
@@ -1285,15 +1289,16 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
       fakes = [];
       nextFont = undefined;
       instantiationService.stub(ITerminalService, {
-        createDetachedTerminal: async (options: IDetachedXTermOptions) => {
-          const fake = createFakeDetachedTerminal(
-            XTermBaseCtor,
-            options,
-            nextFont,
-          );
-          fakes.push(fake);
-          return fake.instance;
-        },
+        createDetachedTerminal: (options: IDetachedXTermOptions) =>
+          asPromise(() => {
+            const fake = createFakeDetachedTerminal(
+              XTermBaseCtor,
+              options,
+              nextFont,
+            );
+            fakes.push(fake);
+            return fake.instance;
+          }),
       } as Partial<ITerminalService>);
     });
 

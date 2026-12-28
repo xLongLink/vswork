@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -79,8 +80,10 @@ class DefaultAccountProvider implements IDefaultAccountProvider {
     return `https://github.com/${path}`;
   }
 
-  async refresh(): Promise<IDefaultAccount | null> {
-    return this.defaultAccount;
+  refresh(): Promise<IDefaultAccount | null> {
+    return asPromise(() => {
+      return this.defaultAccount;
+    });
   }
 
   signIn(): Promise<IDefaultAccount | null> {

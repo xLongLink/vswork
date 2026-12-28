@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -39,12 +40,13 @@ suite("SessionsOpenerParticipant", () => {
     instantiationService.stub(
       ISessionsService,
       upcastPartial<ISessionsService>({
-        openSession: async (candidate, options) => {
-          opened = {
-            resource: candidate,
-            preserveFocus: options?.preserveFocus,
-          };
-        },
+        openSession: (candidate, options) =>
+          asPromise(() => {
+            opened = {
+              resource: candidate,
+              preserveFocus: options?.preserveFocus,
+            };
+          }),
       }),
     );
     const contribution = new SessionsOpenerParticipantContribution();

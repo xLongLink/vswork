@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/virtualScheduling/index.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -141,11 +145,11 @@ class TestPromptsService extends MockPromptsService {
     super();
   }
 
-  override async listPromptFiles(
-    type: PromptsType,
-  ): Promise<readonly IPromptPath[]> {
-    this.requestedTypes.push(type);
-    return this.files.filter((file) => file.type === type);
+  override listPromptFiles(type: PromptsType): Promise<readonly IPromptPath[]> {
+    return asPromise(() => {
+      this.requestedTypes.push(type);
+      return this.files.filter((file) => file.type === type);
+    });
   }
 }
 
@@ -312,35 +316,36 @@ class TestCustomizationHarnessService extends mock<ICustomizationHarnessService>
         provideChatSessionCustomizations: () => Promise.resolve([]),
         getWorkspaceGroupId: (_sessionResource, resource) =>
           resource.path.startsWith("/workspace/") ? "workspace" : undefined,
-        provideSourceFolders: async (_sessionResource, type) => {
-          this.requestedSourceFolderTypes.push(type);
-          switch (type) {
-            case PromptsType.agent:
-              return [
-                {
-                  uri: URI.file("/copilot/agents"),
-                  label: "Agents",
-                  source: PromptsStorage.user,
-                },
-              ];
-            case PromptsType.skill:
-              return [
-                {
-                  uri: URI.file("/workspace/.github/skills"),
-                  label: "Workspace Skills",
-                  source: PromptsStorage.local,
-                  workspaceGroupId: "workspace",
-                },
-                {
-                  uri: URI.file("/copilot/skills"),
-                  label: "User Skills",
-                  source: PromptsStorage.user,
-                },
-              ];
-            default:
-              return [];
-          }
-        },
+        provideSourceFolders: (_sessionResource, type) =>
+          asPromise(() => {
+            this.requestedSourceFolderTypes.push(type);
+            switch (type) {
+              case PromptsType.agent:
+                return [
+                  {
+                    uri: URI.file("/copilot/agents"),
+                    label: "Agents",
+                    source: PromptsStorage.user,
+                  },
+                ];
+              case PromptsType.skill:
+                return [
+                  {
+                    uri: URI.file("/workspace/.github/skills"),
+                    label: "Workspace Skills",
+                    source: PromptsStorage.local,
+                    workspaceGroupId: "workspace",
+                  },
+                  {
+                    uri: URI.file("/copilot/skills"),
+                    label: "User Skills",
+                    source: PromptsStorage.user,
+                  },
+                ];
+              default:
+                return [];
+            }
+          }),
       },
     };
   }
@@ -1044,8 +1049,10 @@ suite("CustomizationMigrationService", () => {
             : inspected;
         }
 
-        override async updateValue(key: string, value: unknown): Promise<void> {
-          configurationUpdates.push({ key, value });
+        override updateValue(key: string, value: unknown): Promise<void> {
+          return asPromise(() => {
+            configurationUpdates.push({ key, value });
+          });
         }
       })(),
     );
@@ -1063,21 +1070,22 @@ suite("CustomizationMigrationService", () => {
       onDidChange: Event.None,
       onDidChangeMarketplaces: Event.None,
       list: () => Promise.resolve(providerMarketplaces),
-      add: async (_sessionResource, source) => {
-        addedSources.push(source);
-        if (source.startsWith("https://")) {
-          throw new Error("Marketplace unavailable");
-        }
-        const marketplace = {
-          name: "vscode-team-kit",
-          source: `GitHub: ${source}`,
-          isDefault: false,
-          managed: false,
-          available: true,
-        };
-        providerMarketplaces.push(marketplace);
-        return marketplace;
-      },
+      add: (_sessionResource, source) =>
+        asPromise(() => {
+          addedSources.push(source);
+          if (source.startsWith("https://")) {
+            throw new Error("Marketplace unavailable");
+          }
+          const marketplace = {
+            name: "vscode-team-kit",
+            source: `GitHub: ${source}`,
+            isDefault: false,
+            managed: false,
+            available: true,
+          };
+          providerMarketplaces.push(marketplace);
+          return marketplace;
+        }),
       queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
       remove: () => Promise.resolve({ removed: true }),
       refresh: () => Promise.resolve([]),
@@ -1209,10 +1217,11 @@ suite("CustomizationMigrationService", () => {
     harnessService.marketplaceManagementProvider = {
       onDidChange: Event.None,
       onDidChangeMarketplaces: Event.None,
-      list: async () => {
-        listCalls++;
-        throw new Error("Marketplace inventory unavailable");
-      },
+      list: () =>
+        asPromise(() => {
+          listCalls++;
+          throw new Error("Marketplace inventory unavailable");
+        }),
       add: () => {
         return Promise.reject(new Error("Unexpected add"));
       },

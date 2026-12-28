@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -150,37 +151,35 @@ suite("BtwSlashCommandContribution", () => {
                       upcastPartial<IChatRequestModel>({ id }),
                     ),
             }),
-      sendRequest: async (
-        resource,
-        query,
-        sendOptions,
-      ): Promise<ChatSendResult> => {
-        calls.push({ send: resource, query, options: sendOptions });
-        participants.push(sendOptions?.agentIdSilent ?? "default-extension");
-        return options?.fail === "send"
-          ? { kind: "rejected", reason: "Send rejected" }
-          : { kind: "sent", data: upcastPartial<IChatSendRequestData>({}) };
-      },
+      sendRequest: (resource, query, sendOptions): Promise<ChatSendResult> =>
+        asPromise(() => {
+          calls.push({ send: resource, query, options: sendOptions });
+          participants.push(sendOptions?.agentIdSilent ?? "default-extension");
+          return options?.fail === "send"
+            ? { kind: "rejected", reason: "Send rejected" }
+            : { kind: "sent", data: upcastPartial<IChatSendRequestData>({}) };
+        }),
     });
     const chatWidgetService = upcastPartial<IChatWidgetService>({
       getWidgetBySessionResource: () => options?.sourceWidget,
-      openSession: async (resource, group, editorOptions) => {
-        calls.push({ open: resource, group, options: editorOptions });
-        if (options?.openError) {
-          throw options.openError;
-        }
-        return options?.fail === "open"
-          ? undefined
-          : (options?.openedWidget ??
-              upcastPartial<IChatWidget>({
-                focusInput: () => calls.push({ focus: target }),
-                getSelectedModelRequestOptions: () => ({
-                  userSelectedModelId: "native-model",
-                  userSelectedModelConfiguration: { effort: "high" },
-                }),
-                getModeRequestOptions: () => ({ modeInfo }),
-              }));
-      },
+      openSession: (resource, group, editorOptions) =>
+        asPromise(() => {
+          calls.push({ open: resource, group, options: editorOptions });
+          if (options?.openError) {
+            throw options.openError;
+          }
+          return options?.fail === "open"
+            ? undefined
+            : (options?.openedWidget ??
+                upcastPartial<IChatWidget>({
+                  focusInput: () => calls.push({ focus: target }),
+                  getSelectedModelRequestOptions: () => ({
+                    userSelectedModelId: "native-model",
+                    userSelectedModelConfiguration: { effort: "high" },
+                  }),
+                  getModeRequestOptions: () => ({ modeInfo }),
+                }));
+        }),
     });
     disposables.add(
       new EditorSideChatProviderContribution(
@@ -189,29 +188,30 @@ suite("BtwSlashCommandContribution", () => {
           sessionSupportsSideChat: () => options?.supported !== false,
           observeSideChatOrigin: () =>
             options?.origin ?? constObservable(undefined),
-          createSideChat: async (
+          createSideChat: (
             resource,
             turnId,
             _token,
             selection,
             includeSourceContext,
-          ) => {
-            calls.push({ create: resource, turnId, selection });
-            selections.push(selection);
-            contextInheritance.push(includeSourceContext);
-            if (options?.fail === "create") {
-              throw new Error("Create failed");
-            }
-            return {
-              resource: target,
-              label: "Side chat",
-              timing: {
-                created: 0,
-                lastRequestStarted: 0,
-                lastRequestEnded: 0,
-              },
-            };
-          },
+          ) =>
+            asPromise(() => {
+              calls.push({ create: resource, turnId, selection });
+              selections.push(selection);
+              contextInheritance.push(includeSourceContext);
+              if (options?.fail === "create") {
+                throw new Error("Create failed");
+              }
+              return {
+                resource: target,
+                label: "Side chat",
+                timing: {
+                  created: 0,
+                  lastRequestStarted: 0,
+                  lastRequestEnded: 0,
+                },
+              };
+            }),
         }),
         chatService,
         chatWidgetService,
@@ -350,9 +350,10 @@ suite("BtwSlashCommandContribution", () => {
     disposables.add(
       harness.sideChatService.registerProvider({
         canAskInSideChat: () => true,
-        askInSideChat: async (resource, query, _selection, options) => {
-          requests.push({ resource, query, options });
-        },
+        askInSideChat: (resource, query, _selection, options) =>
+          asPromise(() => {
+            requests.push({ resource, query, options });
+          }),
         observeSideChatOrigin: () => constObservable(undefined),
         revealSideChatSource: async () => {},
       }),

@@ -32,7 +32,11 @@ import {
 import { setARIAContainer } from "@vswork/core/browser/ui/aria/aria.js";
 import type { IDelayedHoverOptions } from "@vswork/core/browser/ui/hover/hover.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ResolvedKeybinding } from "@vswork/core/common/keybindings.js";
@@ -386,8 +390,10 @@ class FakeAutomationService extends mock<IAutomationService>() {
       this.canStop && (run.status === "running" || run.status === "pending")
     );
   }
-  override async stopRun(run: IAutomationRun): Promise<void> {
-    this.stoppedRuns.push(run.id);
+  override stopRun(run: IAutomationRun): Promise<void> {
+    return asPromise(() => {
+      this.stoppedRuns.push(run.id);
+    });
   }
   refreshCalls = 0;
   readonly refreshOptions: (IAutomationRefreshOptions | undefined)[] = [];
@@ -514,39 +520,42 @@ class FakeAutomationService extends mock<IAutomationService>() {
     return created;
   }
 
-  override async updateAutomation(
+  override updateAutomation(
     id: string,
     patch: IUpdateAutomationOptions,
   ): Promise<IAutomationDescriptor> {
-    const current = this.getAutomation(id);
-    if (!current) {
-      throw new Error("missing automation");
-    }
-    const updated: IAutomationDescriptor = {
-      ...current,
-      name: patch.name ?? current.name,
-      prompt: patch.prompt ?? current.prompt,
-      schedule: patch.schedule ?? current.schedule,
-      target: patch.target ?? current.target,
-      modelId:
-        patch.modelId === undefined
-          ? current.modelId
-          : (patch.modelId ?? undefined),
-      mode: patch.mode === undefined ? current.mode : (patch.mode ?? undefined),
-      permissionLevel:
-        patch.permissionLevel === undefined
-          ? current.permissionLevel
-          : (patch.permissionLevel ?? undefined),
-      enabled: patch.enabled ?? current.enabled,
-      disableConditions: patch.disableConditions ?? current.disableConditions,
-      updatedAt: new Date().toISOString(),
-    };
-    this.setAutomations(
-      this.automationValue
-        .get()
-        .map((item) => (item.id === id ? updated : item)),
-    );
-    return updated;
+    return asPromise(() => {
+      const current = this.getAutomation(id);
+      if (!current) {
+        throw new Error("missing automation");
+      }
+      const updated: IAutomationDescriptor = {
+        ...current,
+        name: patch.name ?? current.name,
+        prompt: patch.prompt ?? current.prompt,
+        schedule: patch.schedule ?? current.schedule,
+        target: patch.target ?? current.target,
+        modelId:
+          patch.modelId === undefined
+            ? current.modelId
+            : (patch.modelId ?? undefined),
+        mode:
+          patch.mode === undefined ? current.mode : (patch.mode ?? undefined),
+        permissionLevel:
+          patch.permissionLevel === undefined
+            ? current.permissionLevel
+            : (patch.permissionLevel ?? undefined),
+        enabled: patch.enabled ?? current.enabled,
+        disableConditions: patch.disableConditions ?? current.disableConditions,
+        updatedAt: new Date().toISOString(),
+      };
+      this.setAutomations(
+        this.automationValue
+          .get()
+          .map((item) => (item.id === id ? updated : item)),
+      );
+      return updated;
+    });
   }
 
   override async updateAutomationIfUnchanged(
@@ -566,25 +575,27 @@ class FakeAutomationService extends mock<IAutomationService>() {
     );
   }
 
-  override async deleteAutomation(
+  override deleteAutomation(
     id: string,
     mutationGuard?: AutomationMutationGuard,
     options?: IDeleteAutomationOptions,
   ): Promise<void> {
-    mutationGuard?.();
-    this.deleteOptions.push(options);
-    this.deleteCalls.push(id);
-    if (this.deleteError) {
-      throw this.deleteError;
-    }
-    this.setAutomations(
-      this.automationValue.get().filter((item) => item.id !== id),
-    );
-    if (options?.deleteHistory !== false) {
-      this.setRuns(
-        this.runValue.get().filter((run) => run.automationId !== id),
+    return asPromise(() => {
+      mutationGuard?.();
+      this.deleteOptions.push(options);
+      this.deleteCalls.push(id);
+      if (this.deleteError) {
+        throw this.deleteError;
+      }
+      this.setAutomations(
+        this.automationValue.get().filter((item) => item.id !== id),
       );
-    }
+      if (options?.deleteHistory !== false) {
+        this.setRuns(
+          this.runValue.get().filter((run) => run.automationId !== id),
+        );
+      }
+    });
   }
 
   override canDeleteAutomation(): boolean {
@@ -603,13 +614,17 @@ class FakeAutomationService extends mock<IAutomationService>() {
     return this.canDeleteHistory && this.historyStates.has(id);
   }
 
-  override async deleteAutomationHistory(id: string): Promise<void> {
-    this.deleteHistoryCalls.push(id);
-    if (this.deleteError) {
-      throw this.deleteError;
-    }
-    this.historyStates.delete(id);
-    this.setRuns(this.runValue.get().filter((run) => run.automationId !== id));
+  override deleteAutomationHistory(id: string): Promise<void> {
+    return asPromise(() => {
+      this.deleteHistoryCalls.push(id);
+      if (this.deleteError) {
+        throw this.deleteError;
+      }
+      this.historyStates.delete(id);
+      this.setRuns(
+        this.runValue.get().filter((run) => run.automationId !== id),
+      );
+    });
   }
 
   override canUpdateAutomation(): boolean {
@@ -711,21 +726,25 @@ class FakeDialogService extends mock<IDialogService>() {
     return { result: await prompt.buttons?.[this.promptButtonIndex]?.run({}) };
   }
 
-  override async confirm(
-    confirmation: IConfirmation,
-  ): Promise<IConfirmationResult> {
-    this.confirmations.push(confirmation);
-    return this.confirmResult;
+  override confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
+    return asPromise(() => {
+      this.confirmations.push(confirmation);
+      return this.confirmResult;
+    });
   }
 
-  override async error(message: string, detail?: string): Promise<void> {
-    this.errors.push({ message, detail: detail ?? "" });
-    void this.errorCalled.complete();
+  override error(message: string, detail?: string): Promise<void> {
+    return asPromise(() => {
+      this.errors.push({ message, detail: detail ?? "" });
+      void this.errorCalled.complete();
+    });
   }
 
-  override async info(message: string): Promise<void> {
-    this.infos.push(message);
-    void this.infoCalled.complete();
+  override info(message: string): Promise<void> {
+    return asPromise(() => {
+      this.infos.push(message);
+      void this.infoCalled.complete();
+    });
   }
 }
 
@@ -793,9 +812,11 @@ class FakeSessionsService extends mock<ISessionsService>() {
     await this.onOpen();
   }
 
-  override async openNewSession() {
-    this.openNewSessionCalls++;
-    return { session: undefined, trustDeclined: false };
+  override openNewSession() {
+    return asPromise(() => {
+      this.openNewSessionCalls++;
+      return { session: undefined, trustDeclined: false };
+    });
   }
 }
 
@@ -804,9 +825,11 @@ class FakeSessionsManagementService
   implements IDisposable
 {
   readonly resolved: URI[] = [];
-  override async resolveSessionResource(resource: URI): Promise<URI> {
-    this.resolved.push(resource);
-    return resource;
+  override resolveSessionResource(resource: URI): Promise<URI> {
+    return asPromise(() => {
+      this.resolved.push(resource);
+      return resource;
+    });
   }
   private readonly sessionDeletedEmitter = new Emitter<ISession>();
   private readonly sessionsChangedEmitter = new Emitter<ISessionsChangeEvent>();
@@ -960,35 +983,43 @@ class FakeSessionsManagementService
     return this.additionalSessions.get(resource.toString());
   }
 
-  override async markRead(session: ISession): Promise<void> {
-    if (session === this.session) {
-      this.isRead.set(true, undefined);
-    } else if (session === this.secondSession) {
-      this.secondIsRead.set(true, undefined);
-    }
+  override markRead(session: ISession): Promise<void> {
+    return asPromise(() => {
+      if (session === this.session) {
+        this.isRead.set(true, undefined);
+      } else if (session === this.secondSession) {
+        this.secondIsRead.set(true, undefined);
+      }
+    });
   }
 
-  override async deleteSession(session: ISession): Promise<void> {
-    this.deleteSessionCalls++;
-    if (this.deleteError) {
-      throw this.deleteError;
-    }
-    this.deletedSessionResources.add(session.resource.toString());
-    this.sessionDeletedEmitter.fire(session);
+  override deleteSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.deleteSessionCalls++;
+      if (this.deleteError) {
+        throw this.deleteError;
+      }
+      this.deletedSessionResources.add(session.resource.toString());
+      this.sessionDeletedEmitter.fire(session);
+    });
   }
 
-  override async archiveSession(session: ISession): Promise<void> {
-    this.archived.push(session);
-    if (session.sessionId === this.session.sessionId) {
-      this.isArchived.set(true, undefined);
-    }
+  override archiveSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.archived.push(session);
+      if (session.sessionId === this.session.sessionId) {
+        this.isArchived.set(true, undefined);
+      }
+    });
   }
 
-  override async cancelCurrentRequest(): Promise<void> {
-    this.cancelCurrentRequestCalls++;
-    if (this.cancelError) {
-      throw this.cancelError;
-    }
+  override cancelCurrentRequest(): Promise<void> {
+    return asPromise(() => {
+      this.cancelCurrentRequestCalls++;
+      if (this.cancelError) {
+        throw this.cancelError;
+      }
+    });
   }
 
   override async markAllRead(sessions: readonly ISession[]): Promise<void> {
@@ -1273,10 +1304,11 @@ suite("AutomationsCardsWidget", () => {
     instantiationService.stub(ILogService, logService);
     const opened: string[] = [];
     instantiationService.stub(IOpenerService, {
-      open: async (resource) => {
-        opened.push(resource.toString());
-        return true;
-      },
+      open: (resource) =>
+        asPromise(() => {
+          opened.push(resource.toString());
+          return true;
+        }),
     });
     const refreshErrors: string[] = [];
     instantiationService.stub(INotificationService, {
@@ -1955,8 +1987,8 @@ suite("AutomationsCardsWidget", () => {
       toggleDisabled,
     } = setup("archive", NullHoverService, undefined, hiddenDisabledStorage());
     automationService.setAutomations([automation({ enabled: false })]);
-    const execute = stub(commandService, "executeCommand").callsFake(async () =>
-      toggleDisabled(),
+    const execute = stub(commandService, "executeCommand").callsFake(() =>
+      asPromise(() => toggleDisabled()),
     );
     disposables.add(toDisposable(() => execute.restore()));
     const container = document.createElement("div");
@@ -2664,11 +2696,11 @@ suite("AutomationsCardsWidget", () => {
       isCreatedByCurrentUser: true,
       enabled: false,
     });
-    const create = stub(automationService, "createAutomation").callsFake(
-      async () => {
+    const create = stub(automationService, "createAutomation").callsFake(() =>
+      asPromise(() => {
         automationService.setAutomations([existing, created]);
         return created;
-      },
+      }),
     );
     disposables.add(toDisposable(() => create.restore()));
     automationDialogService.result = { kind: "create", value: created };
@@ -3836,10 +3868,11 @@ suite("AutomationsCardsWidget", () => {
       let introductions = 0;
       instantiationService.stub(IOnboardingScenarioService, {
         shouldShowNudge: () => true,
-        runScenario: async () => {
-          introductions++;
-          return OnboardingOutcome.Completed;
-        },
+        runScenario: () =>
+          asPromise(() => {
+            introductions++;
+            return OnboardingOutcome.Completed;
+          }),
       });
       await instantiationService.invokeFunction((accessor) =>
         CommandsRegistry.getCommand(
@@ -7771,26 +7804,28 @@ suite("AutomationsCardsWidget", () => {
     instantiationService.stub(
       IFileService,
       new (class extends mock<IFileService>() {
-        override async readFile(): Promise<IFileContent> {
-          return upcastPartial<IFileContent>({
-            resource,
-            value: VSBuffer.fromString(
-              [
-                "---",
-                "version: 2",
-                "id: weekly-review",
-                "name: Weekly review",
-                "disableConditions:",
-                "  - kind: afterDate",
-                '    date: "2099-01-01T00:00:00Z"',
-                "schedule:",
-                "  kind: cron",
-                '  expression: "30 10 * * 5"',
-                "  timeZone: local",
-                "---",
-                "Review the workspace for the past week.",
-              ].join("\n"),
-            ),
+        override readFile(): Promise<IFileContent> {
+          return asPromise(() => {
+            return upcastPartial<IFileContent>({
+              resource,
+              value: VSBuffer.fromString(
+                [
+                  "---",
+                  "version: 2",
+                  "id: weekly-review",
+                  "name: Weekly review",
+                  "disableConditions:",
+                  "  - kind: afterDate",
+                  '    date: "2099-01-01T00:00:00Z"',
+                  "schedule:",
+                  "  kind: cron",
+                  '  expression: "30 10 * * 5"',
+                  "  timeZone: local",
+                  "---",
+                  "Review the workspace for the past week.",
+                ].join("\n"),
+              ),
+            });
           });
         }
 
@@ -7869,9 +7904,11 @@ suite("AutomationsCardsWidget", () => {
     const resource = URI.file("/shared/weekly-review.md");
     let readCount = 0;
     const fileService = new (class extends mock<IFileService>() {
-      override async readFile(): Promise<IFileContent> {
-        readCount++;
-        throw new Error("Unexpected read");
+      override readFile(): Promise<IFileContent> {
+        return asPromise(() => {
+          readCount++;
+          throw new Error("Unexpected read");
+        });
       }
     })();
     const { automationDialogService, dialogService, instantiationService } =
@@ -7918,12 +7955,14 @@ suite("AutomationsCardsWidget", () => {
       URI.file("/exports/review.automation.md"),
     ];
     const fileService = new (class extends mock<IFileService>() {
-      override async writeFile(
+      override writeFile(
         resource: URI,
         buffer: VSBuffer,
       ): Promise<IFileStatWithMetadata> {
-        writes.push({ resource, content: buffer.toString() });
-        return upcastPartial<IFileStatWithMetadata>({ resource });
+        return asPromise(() => {
+          writes.push({ resource, content: buffer.toString() });
+          return upcastPartial<IFileStatWithMetadata>({ resource });
+        });
       }
     })();
     const { dialogService, instantiationService } = setup(
@@ -7934,15 +7973,19 @@ suite("AutomationsCardsWidget", () => {
     instantiationService.stub(
       IFileDialogService,
       new (class extends mock<IFileDialogService>() {
-        override async defaultFilePath(): Promise<URI> {
-          return URI.file("/exports");
+        override defaultFilePath(): Promise<URI> {
+          return asPromise(() => {
+            return URI.file("/exports");
+          });
         }
 
-        override async showSaveDialog(
+        override showSaveDialog(
           options: ISaveDialogOptions,
         ): Promise<URI | undefined> {
-          saveDialogDefaults.push(options.defaultUri);
-          return saveDialogResults.shift();
+          return asPromise(() => {
+            saveDialogDefaults.push(options.defaultUri);
+            return saveDialogResults.shift();
+          });
         }
       })(),
     );
@@ -8007,23 +8050,27 @@ suite("AutomationsCardsWidget", () => {
       IFileDialogService,
       new (class extends mock<IFileDialogService>() {
         // A window on a GitHub repository resolves its default folder over the network; the desktop modal doesn't wait for it.
-        override async defaultFilePath(): Promise<URI> {
-          defaultFolderRequests++;
-          return URI.from({
-            scheme: "vscode-vfs",
-            authority: "github",
-            path: "/microsoft/vscode",
+        override defaultFilePath(): Promise<URI> {
+          return asPromise(() => {
+            defaultFolderRequests++;
+            return URI.from({
+              scheme: "vscode-vfs",
+              authority: "github",
+              path: "/microsoft/vscode",
+            });
           });
         }
 
-        override async showSaveDialog(
+        override showSaveDialog(
           options: ISaveDialogOptions,
         ): Promise<URI | undefined> {
-          dialogs.push({
-            defaultUri: options.defaultUri?.toString(),
-            availableFileSystems: options.availableFileSystems,
+          return asPromise(() => {
+            dialogs.push({
+              defaultUri: options.defaultUri?.toString(),
+              availableFileSystems: options.availableFileSystems,
+            });
+            return undefined;
           });
-          return undefined;
         }
       })(),
     );
@@ -8065,23 +8112,25 @@ suite("AutomationsCardsWidget", () => {
   test("imports a dropped Automation blueprint through the same review flow", async () => {
     const resource = URI.file("/shared/weekly-review.automation.md");
     const fileService = new (class extends mock<IFileService>() {
-      override async readFile(): Promise<IFileContent> {
-        return upcastPartial<IFileContent>({
-          resource,
-          value: VSBuffer.fromString(
-            [
-              "---",
-              "version: 1",
-              "id: weekly-review",
-              "name: Weekly review",
-              "schedule:",
-              "  kind: cron",
-              '  expression: "30 10 * * 5"',
-              "  timeZone: local",
-              "---",
-              "Review the workspace for the past week.",
-            ].join("\n"),
-          ),
+      override readFile(): Promise<IFileContent> {
+        return asPromise(() => {
+          return upcastPartial<IFileContent>({
+            resource,
+            value: VSBuffer.fromString(
+              [
+                "---",
+                "version: 1",
+                "id: weekly-review",
+                "name: Weekly review",
+                "schedule:",
+                "  kind: cron",
+                '  expression: "30 10 * * 5"',
+                "  timeZone: local",
+                "---",
+                "Review the workspace for the past week.",
+              ].join("\n"),
+            ),
+          });
         });
       }
     })();
@@ -8316,10 +8365,11 @@ suite("AutomationsCardsWidget", () => {
     automationService.setCatalogueState("error");
     const executed: string[] = [];
     const execute = stub(commandService, "executeCommand").callsFake(
-      async (commandId: string) => {
-        executed.push(commandId);
-        return undefined;
-      },
+      (commandId: string) =>
+        asPromise(() => {
+          executed.push(commandId);
+          return undefined;
+        }),
     );
     disposables.add(toDisposable(() => execute.restore()));
 
@@ -11519,13 +11569,13 @@ suite("AutomationsCardsWidget", () => {
             }),
           ];
         }
-        override async markAllRead(
-          sessions: readonly ISession[],
-        ): Promise<void> {
-          if (selected.length) {
-            throw failure;
-          }
-          selected.push([...sessions]);
+        override markAllRead(sessions: readonly ISession[]): Promise<void> {
+          return asPromise(() => {
+            if (selected.length) {
+              throw failure;
+            }
+            selected.push([...sessions]);
+          });
         }
       })(),
     );
@@ -13742,21 +13792,23 @@ suite("AutomationsCustomViewContribution — context key", () => {
     services.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(id: string): Promise<T> {
-          // The modal takes the hand-off as it opens, which skips its first refresh.
-          registerAutomationCatalogueRefresh(
-            disposables.add(new DisposableStore()),
-            automationService,
-            new NullLogService(),
-            undefined,
-            "modal",
-          );
-          calls.push(
-            automationService.refreshCalls === 0
-              ? `${id} keeping the catalogue`
-              : id,
-          );
-          return undefined as T;
+        override executeCommand<T>(id: string): Promise<T> {
+          return asPromise(() => {
+            // The modal takes the hand-off as it opens, which skips its first refresh.
+            registerAutomationCatalogueRefresh(
+              disposables.add(new DisposableStore()),
+              automationService,
+              new NullLogService(),
+              undefined,
+              "modal",
+            );
+            calls.push(
+              automationService.refreshCalls === 0
+                ? `${id} keeping the catalogue`
+                : id,
+            );
+            return undefined as T;
+          });
         }
       })(),
     );
@@ -13849,9 +13901,11 @@ suite("AutomationsCustomViewContribution — context key", () => {
     services.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor() {
-          results.push("modal");
-          return undefined;
+        override openEditor() {
+          return asPromise(() => {
+            results.push("modal");
+            return undefined;
+          });
         }
       })(),
     );

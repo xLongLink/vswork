@@ -38,7 +38,11 @@ import {
   IChatWidgetViewModelChangeEvent,
 } from "../../../../../src/contrib/chat/browser/chat.js";
 import { IAgentFeedbackVariableEntry } from "../../../../../src/contrib/chat/common/attachments/chatVariableEntries.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { NullTelemetryService } from "@vswork/platform/telemetry/common/telemetryUtils.js";
 import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
 import {
@@ -1530,23 +1534,25 @@ suite("AgentFeedbackService - Submit (agent host)", () => {
             mainChat: derived((reader) => chats.read(reader)[0]),
           } as unknown as ISession;
         }
-        override async sendRequestInBackground(
+        override sendRequestInBackground(
           _session: ISession,
           chat: IChat,
           options: ISendRequestOptions,
         ): Promise<void> {
-          if (backgroundSendError) {
-            throw backgroundSendError;
-          }
-          const entry = options.attachedContext?.[0];
-          backgroundRequests.push({
-            chat: chat.resource.toString(),
-            query: options.query,
-            queue: options.queue,
-            attachedTexts:
-              entry?.kind === "agentFeedback"
-                ? entry.feedbackItems.map((item) => item.text)
-                : undefined,
+          return asPromise(() => {
+            if (backgroundSendError) {
+              throw backgroundSendError;
+            }
+            const entry = options.attachedContext?.[0];
+            backgroundRequests.push({
+              chat: chat.resource.toString(),
+              query: options.query,
+              queue: options.queue,
+              attachedTexts:
+                entry?.kind === "agentFeedback"
+                  ? entry.feedbackItems.map((item) => item.text)
+                  : undefined,
+            });
           });
         }
       })(),
@@ -1929,10 +1935,11 @@ suite("AgentFeedbackService - Submit (agent host)", () => {
       const submitted = await service.submitFeedback(session, {
         query: "/fix-ci\n\n/act-on-feedback",
         feedbackIds: [first.id],
-        backgroundSubmit: async (query, attachment) => {
-          request = { query, attachment };
-          return accepted;
-        },
+        backgroundSubmit: (query, attachment) =>
+          asPromise(() => {
+            request = { query, attachment };
+            return accepted;
+          }),
         onRequestAccepted: () => acknowledged++,
       });
       assert.deepStrictEqual(

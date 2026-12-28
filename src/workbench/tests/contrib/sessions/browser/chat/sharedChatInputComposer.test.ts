@@ -6,6 +6,7 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
+  asPromise,
   DeferredPromise,
   disposableTimeout,
   timeout,
@@ -198,8 +199,10 @@ suite("SharedChatInputComposer", () => {
           },
         ];
       }
-      override async executeCommand(command: string, prompt: string) {
-        commands.push({ command, prompt });
+      override executeCommand(command: string, prompt: string) {
+        return asPromise(() => {
+          commands.push({ command, prompt });
+        });
       }
     })();
     const parser = new ChatRequestParser(
@@ -259,11 +262,12 @@ suite("SharedChatInputComposer", () => {
           focusRestored = true;
         },
         getAttachedContext: () => ({ asArray: () => [...attachments] }),
-        acceptInput: async () => {
-          text = "";
-          attachments = [];
-          references = [];
-        },
+        acceptInput: () =>
+          asPromise(() => {
+            text = "";
+            attachments = [];
+            references = [];
+          }),
       },
     };
     const composer: SharedChatInputComposer = Object.assign(
@@ -311,29 +315,30 @@ suite("SharedChatInputComposer", () => {
           inputSnapshot: options.inputSnapshot,
           restoreUnsentInput: options.restoreUnsentInput,
           getSavedDraftId: options.getSavedDraftId,
-          sendRequest: async (request: INewChatInputSendRequest) => {
-            attemptIds.push(request.attemptId);
-            options.onSendRequest?.();
-            requests.push({
-              query: request.query,
-              attachments:
-                request.attachments?.map((entry) =>
-                  entry.range
-                    ? `${entry.id}@${entry.range.start}-${entry.range.endExclusive}`
-                    : entry.id,
-                ) ?? [],
-              background: !!request.background,
-            });
-            options.onSend?.();
-            if (options.disposeDuringSend) {
-              // Leaving the composer disposes its chat widget, whose input part is then gone.
-              widget.input = undefined;
-            }
-            if (options.sendResult instanceof Error) {
-              throw options.sendResult;
-            }
-            return options.sendResult ?? true;
-          },
+          sendRequest: (request: INewChatInputSendRequest) =>
+            asPromise(() => {
+              attemptIds.push(request.attemptId);
+              options.onSendRequest?.();
+              requests.push({
+                query: request.query,
+                attachments:
+                  request.attachments?.map((entry) =>
+                    entry.range
+                      ? `${entry.id}@${entry.range.start}-${entry.range.endExclusive}`
+                      : entry.id,
+                  ) ?? [],
+                background: !!request.background,
+              });
+              options.onSend?.();
+              if (options.disposeDuringSend) {
+                // Leaving the composer disposes its chat widget, whose input part is then gone.
+                widget.input = undefined;
+              }
+              if (options.sendResult instanceof Error) {
+                throw options.sendResult;
+              }
+              return options.sendResult ?? true;
+            }),
         },
         storageService,
         logService: new NullLogService(),
@@ -395,10 +400,11 @@ suite("SharedChatInputComposer", () => {
   test("scheduled drafts remain editable and save without sending or overwriting ordinary input", async () => {
     let saves = 0;
     const { composer, state, storageWrites } = createComposer({
-      submitOverride: async () => {
-        saves++;
-        return true;
-      },
+      submitOverride: () =>
+        asPromise(() => {
+          saves++;
+          return true;
+        }),
       shouldPersistInput: () => false,
       getSavedDraftId: () => "saved-draft",
     });
@@ -422,9 +428,10 @@ suite("SharedChatInputComposer", () => {
         ? new CancellationError()
         : new Error("Schedule changed");
       const { composer, state } = createComposer({
-        submitOverride: async () => {
-          throw error;
-        },
+        submitOverride: () =>
+          asPromise(() => {
+            throw error;
+          }),
       });
       const sent = await composer.submit();
       assert.deepStrictEqual(
@@ -485,10 +492,11 @@ suite("SharedChatInputComposer", () => {
   test("scheduling supplies the send controls as the picker anchor and keeps input on cancel", async () => {
     let anchor: HTMLElement | undefined;
     const { composer, executeToolbarElement, state } = createComposer({
-      scheduleRequest: async (element) => {
-        anchor = element;
-        return undefined;
-      },
+      scheduleRequest: (element) =>
+        asPromise(() => {
+          anchor = element;
+          return undefined;
+        }),
     });
     await composer.schedule();
     assert.deepStrictEqual(
@@ -503,9 +511,10 @@ suite("SharedChatInputComposer", () => {
   test("scheduling releases the captured source only after clearing its input", async () => {
     const released: string[] = [];
     const { composer, state } = createComposer({
-      scheduleRequest: async () => () => {
-        released.push(state().input.text);
-      },
+      scheduleRequest: () =>
+        asPromise(() => () => {
+          released.push(state().input.text);
+        }),
     });
     await composer.schedule();
     assert.deepStrictEqual(
@@ -2208,7 +2217,8 @@ suite("SharedChatInputComposer", () => {
 
   test("a request a submit handler cancels is neither sent nor cleared, and keeps its input", async () => {
     const { composer, state } = createComposer({
-      tryHandle: async () => ({ outcome: ChatSubmitRequestOutcome.Cancelled }),
+      tryHandle: () =>
+        asPromise(() => ({ outcome: ChatSubmitRequestOutcome.Cancelled })),
     });
     const sent = await composer.submit();
     assert.deepStrictEqual(
@@ -2363,9 +2373,10 @@ suite("SharedChatInputComposer", () => {
         {
           _store: store.add(new DisposableStore()),
           options,
-          _bindModel: async (resource: URI | undefined) => {
-            bound.push(resource?.toString());
-          },
+          _bindModel: (resource: URI | undefined) =>
+            asPromise(() => {
+              bound.push(resource?.toString());
+            }),
         },
       );
       Reflect.get(SharedChatInputComposer.prototype, "_bindChatModel").call(
@@ -2448,7 +2459,8 @@ suite("SharedChatInputComposer", () => {
           contentChanged.fire();
         },
         chatService: {
-          acquireOrLoadSession: async () => ({ object: {}, dispose: () => {} }),
+          acquireOrLoadSession: () =>
+            asPromise(() => ({ object: {}, dispose: () => {} })),
         },
         logService: new NullLogService(),
       },

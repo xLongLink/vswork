@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -163,10 +167,11 @@ suite("ChatEditorInput", () => {
         updateModel: () => {
           references++;
         },
-        resolve: async () => {
-          resolutions++;
-          return disposables.add(new ChatEditorModel(freshModel));
-        },
+        resolve: () =>
+          asPromise(() => {
+            resolutions++;
+            return disposables.add(new ChatEditorModel(freshModel));
+          }),
       });
       const pending = disposables.add(new MutableDisposable<DisposableStore>());
       const container = document.createElement("div");
@@ -471,7 +476,8 @@ suite("ChatEditorInput", () => {
       const input = upcastPartial<ChatEditorInput>({
         getSessionType: () =>
           toCopilot ? localChatSessionType : SessionType.AgentHostCopilot,
-        resolve: async () => disposables.add(new ChatEditorModel(model)),
+        resolve: () =>
+          asPromise(() => disposables.add(new ChatEditorModel(model))),
         sessionResource: destination,
       });
       const events: string[] = [];
@@ -556,13 +562,14 @@ suite("ChatEditorInput", () => {
                 localStarts++;
                 return { object: model, dispose: () => {} };
               },
-              acquireOrLoadSession: async (resource) => {
-                selected.push(getChatSessionType(resource));
-                if (unavailable) {
-                  return undefined;
-                }
-                throw new Error("simulated unavailable provider");
-              },
+              acquireOrLoadSession: (resource) =>
+                asPromise(() => {
+                  selected.push(getChatSessionType(resource));
+                  if (unavailable) {
+                    return undefined;
+                  }
+                  throw new Error("simulated unavailable provider");
+                }),
             }),
             upcastPartial<IDialogService>({}),
             new TestConfigurationService(),
@@ -639,10 +646,12 @@ suite("ChatEditorInput", () => {
               ? { explicitSessionType: localChatSessionType }
               : {},
             upcastPartial<IChatService>({
-              acquireOrLoadSession: async () =>
-                route === "empty"
-                  ? { object: model, dispose: () => {} }
-                  : undefined,
+              acquireOrLoadSession: () =>
+                asPromise(() =>
+                  route === "empty"
+                    ? { object: model, dispose: () => {} }
+                    : undefined,
+                ),
               startNewLocalSession: () => {
                 localStarts++;
                 return { object: model, dispose: () => {} };
@@ -711,10 +720,11 @@ suite("ChatEditorInput", () => {
           sessionResource,
           {},
           upcastPartial<IChatService>({
-            acquireOrLoadSession: async () => ({
-              object: model,
-              dispose: () => {},
-            }),
+            acquireOrLoadSession: () =>
+              asPromise(() => ({
+                object: model,
+                dispose: () => {},
+              })),
           }),
           upcastPartial<IDialogService>({}),
           new TestConfigurationService(),
@@ -872,9 +882,11 @@ suite("ChatEditorInput", () => {
         startCall = { location, options };
         return { object: model, dispose: () => {} };
       },
-      async acquireOrLoadSession() {
-        didTryDefaultLoad = true;
-        return undefined;
+      acquireOrLoadSession() {
+        return asPromise(() => {
+          didTryDefaultLoad = true;
+          return undefined;
+        });
       },
     } as Partial<IChatService> as IChatService;
 
@@ -937,15 +949,17 @@ suite("ChatEditorInput", () => {
     let acquiredReason: SessionTypeSelectionReason | undefined;
     let startedReason: SessionTypeSelectionReason | undefined;
     const chatService = {
-      async acquireOrLoadSession(
+      acquireOrLoadSession(
         _resource: URI,
         _location: ChatAgentLocation,
         _token: CancellationToken,
         _debugOwner?: string,
         sessionTypeSelectionReason?: SessionTypeSelectionReason,
       ) {
-        acquiredReason = sessionTypeSelectionReason;
-        return undefined;
+        return asPromise(() => {
+          acquiredReason = sessionTypeSelectionReason;
+          return undefined;
+        });
       },
       startNewLocalSession(
         _location: ChatAgentLocation,
@@ -1020,15 +1034,17 @@ suite("ChatEditorInput", () => {
 
     let acquiredReason: SessionTypeSelectionReason | undefined;
     const chatService = {
-      async acquireOrLoadSession(
+      acquireOrLoadSession(
         _resource: URI,
         _location: ChatAgentLocation,
         _token: CancellationToken,
         _debugOwner?: string,
         sessionTypeSelectionReason?: SessionTypeSelectionReason,
       ) {
-        acquiredReason = sessionTypeSelectionReason;
-        return { object: model, dispose: () => {} };
+        return asPromise(() => {
+          acquiredReason = sessionTypeSelectionReason;
+          return { object: model, dispose: () => {} };
+        });
       },
     } as Partial<IChatService> as IChatService;
 
@@ -1181,9 +1197,11 @@ suite("ChatEditorInput", () => {
     const loadedResources: string[] = [];
     let startCall: IChatSessionStartOptions | undefined;
     const chatService = {
-      async acquireOrLoadSession(resource: URI) {
-        loadedResources.push(resource.toString());
-        return undefined;
+      acquireOrLoadSession(resource: URI) {
+        return asPromise(() => {
+          loadedResources.push(resource.toString());
+          return undefined;
+        });
       },
       startNewLocalSession(
         _location: ChatAgentLocation,
@@ -1253,9 +1271,11 @@ suite("ChatEditorInput", () => {
 
     const loadedResources: string[] = [];
     const chatService = {
-      async acquireOrLoadSession(resource: URI) {
-        loadedResources.push(resource.toString());
-        return { object: model, dispose: () => {} };
+      acquireOrLoadSession(resource: URI) {
+        return asPromise(() => {
+          loadedResources.push(resource.toString());
+          return { object: model, dispose: () => {} };
+        });
       },
       startNewLocalSession() {
         throw new Error(
@@ -1362,14 +1382,15 @@ suite("ChatEditorInput", () => {
     let replacementSelectionReason: string | undefined;
     instantiationService.stub(IEditorService, {
       findEditors: () => [{ editor: input, groupId: 1 }],
-      replaceEditors: async (replacements) => {
-        const replacement = replacements[0].replacement;
-        if (isResourceEditorInput(replacement)) {
-          replacementResource = replacement.resource;
-          const options: IChatEditorOptions | undefined = replacement.options;
-          replacementSelectionReason = options?.sessionTypeSelectionReason;
-        }
-      },
+      replaceEditors: (replacements) =>
+        asPromise(() => {
+          const replacement = replacements[0].replacement;
+          if (isResourceEditorInput(replacement)) {
+            replacementResource = replacement.resource;
+            const options: IChatEditorOptions | undefined = replacement.options;
+            replacementSelectionReason = options?.sessionTypeSelectionReason;
+          }
+        }),
     });
 
     await instantiationService.invokeFunction(clearChatEditor, input);

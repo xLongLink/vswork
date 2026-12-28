@@ -7,7 +7,7 @@ import * as assert from "assert";
 import * as sinon from "sinon";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { TestInstantiationService } from "../../instantiation/common/instantiationServiceMock.js";
@@ -2352,25 +2352,29 @@ suite("HoverService", () => {
       }));
 
     test("clicking outside should dismiss non-sticky hover", () =>
-      runWithFakedTimers({ useFakeTimers: true }, async () => {
-        const target = createTarget();
-        const content = document.createElement("div");
-        content.textContent = "Content";
+      runWithFakedTimers({ useFakeTimers: true }, () =>
+        asPromise(() => {
+          const target = createTarget();
+          const content = document.createElement("div");
+          content.textContent = "Content";
 
-        const hover = hoverService.showInstantHover({
-          content,
-          target,
-        });
-        assert.ok(hover);
-        assertInDOM(hover, "Hover should be in DOM");
+          const hover = hoverService.showInstantHover({
+            content,
+            target,
+          });
+          assert.ok(hover);
+          assertInDOM(hover, "Hover should be in DOM");
 
-        // Click outside the hover
-        document.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+          // Click outside the hover
+          document.dispatchEvent(
+            new MouseEvent("mousedown", { bubbles: true }),
+          );
 
-        assertNotInDOM(
-          hover,
-          "Non-sticky hover should be dismissed after clicking outside",
-        );
-      }));
+          assertNotInDOM(
+            hover,
+            "Non-sticky hover should be dismissed after clicking outside",
+          );
+        }),
+      ));
   });
 });

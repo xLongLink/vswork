@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -33,9 +34,10 @@ suite("ChatContextActions", () => {
     const widget = upcastPartial<IChatWidget>({
       focusInput: () => {},
       attachmentModel: upcastPartial<ChatAttachmentModel>({
-        addFile: async (uri) => {
-          log.push(`attach ${uri.path}`);
-        },
+        addFile: (uri) =>
+          asPromise(() => {
+            log.push(`attach ${uri.path}`);
+          }),
       }),
     });
 
@@ -57,23 +59,22 @@ suite("ChatContextActions", () => {
     instantiationService.stub(
       IQuickInputService,
       upcastPartial<IQuickInputService>({
-        cancel: async () => {
-          log.push("cancel the open quick input");
-        },
+        cancel: () =>
+          asPromise(() => {
+            log.push("cancel the open quick input");
+          }),
       }),
     );
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (
-          id: string,
-          context: IChatExecuteActionContext,
-        ) => {
-          log.push(
-            `run ${id} for ${context.widget === widget ? "the revealed widget" : "another widget"}`,
-          );
-          return undefined;
-        },
+        executeCommand: (id: string, context: IChatExecuteActionContext) =>
+          asPromise(() => {
+            log.push(
+              `run ${id} for ${context.widget === widget ? "the revealed widget" : "another widget"}`,
+            );
+            return undefined;
+          }),
       }),
     );
 

@@ -6,7 +6,11 @@
 import assert from "assert";
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Color, RGBA } from "@vswork/core/common/color.js";
 import {
@@ -142,10 +146,11 @@ suite("ModelCard", () => {
     const configurationAccess: IModelConfigurationAccess =
       options.configurationAccess ?? {
         getModelConfiguration: () => values,
-        setModelConfiguration: async (_modelId, next) => {
-          writes.push({ ...next });
-          Object.assign(values, next);
-        },
+        setModelConfiguration: (_modelId, next) =>
+          asPromise(() => {
+            writes.push({ ...next });
+            Object.assign(values, next);
+          }),
         getModelConfigurationActions: () => [],
       };
     let cardOptions: IModelCardOptions = {
@@ -931,9 +936,10 @@ suite("ModelCard", () => {
         configurationAccess: {
           getModelConfiguration: () => ({ tier: "balance" }),
           getModelConfigurationActions: () => [],
-          setModelConfiguration: async () => {
-            throw failure;
-          },
+          setModelConfiguration: () =>
+            asPromise(() => {
+              throw failure;
+            }),
         },
       },
     );
@@ -2453,9 +2459,10 @@ suite("ModelCard", () => {
       {
         configurationAccess: {
           getModelConfiguration: () => ({ effort: "high" }),
-          setModelConfiguration: async () => {
-            throw failure;
-          },
+          setModelConfiguration: () =>
+            asPromise(() => {
+              throw failure;
+            }),
           getModelConfigurationActions: () => [],
         },
       },

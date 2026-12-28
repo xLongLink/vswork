@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   EditorGroupModel,
@@ -264,8 +265,10 @@ suite("EditorGroupModel", () => {
     override get typeId() {
       return "testEditorInputForGroups";
     }
-    override async resolve(): Promise<IDisposable> {
-      return null!;
+    override resolve(): Promise<IDisposable> {
+      return asPromise(() => {
+        return null!;
+      });
     }
 
     override matches(other: TestEditorInput): boolean {

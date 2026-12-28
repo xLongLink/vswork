@@ -5,7 +5,7 @@
 
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -167,23 +167,25 @@ suite("RequestQueue", () => {
       order.push("first");
       await release.p;
     });
-    const background = queue.enqueue(
-      context({ priority: "background" }),
-      async () => {
+    const background = queue.enqueue(context({ priority: "background" }), () =>
+      asPromise(() => {
         order.push("background");
-      },
+      }),
     );
-    const firstAgain = queue.enqueue(context(), async () => {
-      order.push("first again");
-    });
-    const second = queue.enqueue(context({ caller: "second" }), async () => {
-      order.push("second");
-    });
-    const secondAgain = queue.enqueue(
-      context({ caller: "second" }),
-      async () => {
+    const firstAgain = queue.enqueue(context(), () =>
+      asPromise(() => {
+        order.push("first again");
+      }),
+    );
+    const second = queue.enqueue(context({ caller: "second" }), () =>
+      asPromise(() => {
+        order.push("second");
+      }),
+    );
+    const secondAgain = queue.enqueue(context({ caller: "second" }), () =>
+      asPromise(() => {
         order.push("second again");
-      },
+      }),
     );
     await release.complete();
     await Promise.all([first, background, firstAgain, second, secondAgain]);
@@ -216,22 +218,27 @@ suite("RequestQueue", () => {
     );
     let dispatched = 0;
     const parked = Array.from({ length: 3 }, () =>
-      queue.enqueue(context({ priority: "background" }), async () => {
-        dispatched++;
-      }),
+      queue.enqueue(context({ priority: "background" }), () =>
+        asPromise(() => {
+          dispatched++;
+        }),
+      ),
     );
     const completed = Promise.allSettled(parked);
     await assert.rejects(
-      queue.enqueue(context({ priority: "background" }), async () => {
-        dispatched++;
-      }),
+      queue.enqueue(context({ priority: "background" }), () =>
+        asPromise(() => {
+          dispatched++;
+        }),
+      ),
       { kind: "overloaded" },
     );
     await queue.enqueue(
       context({ account: { host: "github.example.test", accountId: "2" } }),
-      async () => {
-        dispatched++;
-      },
+      () =>
+        asPromise(() => {
+          dispatched++;
+        }),
     );
     const beforeReset = dispatched;
     scheduler.advanceBy(1_000);
@@ -260,10 +267,12 @@ suite("RequestQueue", () => {
     );
     let dispatched = false;
     const result = queue
-      .enqueue(context({ deadline: 100 }), async () => {
-        dispatched = true;
-        return "completed";
-      })
+      .enqueue(context({ deadline: 100 }), () =>
+        asPromise(() => {
+          dispatched = true;
+          return "completed";
+        }),
+      )
       .catch((error) =>
         error instanceof RequestError ? error.kind : "unexpected",
       );
@@ -347,18 +356,20 @@ suite("RequestQueue", () => {
     });
     const second = queue.enqueue(
       context({ account: { host: "github.example.test", accountId: "2" } }),
-      async () => {
-        order.push("second");
-      },
+      () =>
+        asPromise(() => {
+          order.push("second");
+        }),
     );
     await queue.enqueue(
       context({
         caller: "other",
         account: { host: "github.example.test", accountId: "3" },
       }),
-      async () => {
-        order.push("other");
-      },
+      () =>
+        asPromise(() => {
+          order.push("other");
+        }),
     );
     const beforeRelease = [...order];
     await release.complete();
@@ -481,9 +492,11 @@ suite("RequestQueue", () => {
     const release = new DeferredPromise<void>();
     const active = queue.enqueue(context(), () => release.p);
     let dispatched = false;
-    const queued = queue.enqueue(context({ deadline: 10 }), async () => {
-      dispatched = true;
-    });
+    const queued = queue.enqueue(context({ deadline: 10 }), () =>
+      asPromise(() => {
+        dispatched = true;
+      }),
+    );
     const rejected = assert.rejects(queued, { kind: "timeout" });
     scheduler.advanceBy(10);
     await rejected;
@@ -509,9 +522,11 @@ suite("RequestQueue", () => {
     await started.p;
     let ran = false;
     let outcome: string | undefined;
-    const expired = queue.enqueue(context({ deadline: 100 }), async () => {
-      ran = true;
-    });
+    const expired = queue.enqueue(context({ deadline: 100 }), () =>
+      asPromise(() => {
+        ran = true;
+      }),
+    );
     const settled = expired.then(
       () => {
         outcome = "success";
@@ -544,17 +559,21 @@ suite("RequestQueue", () => {
       }),
     );
     const dispatched: string[] = [];
-    const expired = queue.enqueue(context({ deadline: 100 }), async () => {
-      dispatched.push("expired");
-    });
+    const expired = queue.enqueue(context({ deadline: 100 }), () =>
+      asPromise(() => {
+        dispatched.push("expired");
+      }),
+    );
     const outcome = expired.then(
       () => "success",
       (error) => (error instanceof RequestError ? error.kind : "unexpected"),
     );
     scheduler.advanceWallClockBy(1_000);
-    await queue.enqueue(context({ deadline: 2_000 }), async () => {
-      dispatched.push("fresh");
-    });
+    await queue.enqueue(context({ deadline: 2_000 }), () =>
+      asPromise(() => {
+        dispatched.push("fresh");
+      }),
+    );
     assert.deepStrictEqual(
       { outcome: await outcome, dispatched, timers: scheduler.pendingCount },
       {
@@ -591,9 +610,11 @@ suite("RequestQueue", () => {
       scheduler.advanceWallClockBy(1_000);
       let freshDispatched = false;
       const fresh = queue
-        .enqueue(context({ deadline: 2_000 }), async () => {
-          freshDispatched = true;
-        })
+        .enqueue(context({ deadline: 2_000 }), () =>
+          asPromise(() => {
+            freshDispatched = true;
+          }),
+        )
         .then(
           () => "completed",
           (error) =>
@@ -722,9 +743,10 @@ suite("RequestQueue", () => {
     let parkedRan = false;
     const parked = queue.enqueue(
       context({ resource: "search", cancellationToken: controller.token }),
-      async () => {
-        parkedRan = true;
-      },
+      () =>
+        asPromise(() => {
+          parkedRan = true;
+        }),
     );
     const rejected = assert.rejects(parked, isCancellationError);
     controller.cancel();
@@ -735,9 +757,11 @@ suite("RequestQueue", () => {
       await started.complete(cancellationToken);
       await release.p;
     });
-    const pending = queue.enqueue(context(), async () => {
-      parkedRan = true;
-    });
+    const pending = queue.enqueue(context(), () =>
+      asPromise(() => {
+        parkedRan = true;
+      }),
+    );
     const completed = Promise.allSettled([active, pending]);
     const cancellationToken = await started.p;
     queue.dispose();

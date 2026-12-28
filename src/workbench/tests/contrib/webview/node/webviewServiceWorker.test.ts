@@ -5,7 +5,12 @@
 
 import assert from "assert";
 import { readFileSync } from "fs";
-import { Barrier, raceTimeout, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  Barrier,
+  raceTimeout,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { FileAccess } from "@vswork/core/common/network.js";
 import { join, resolve } from "@vswork/core/common/path.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -40,8 +45,8 @@ suite("Webview service worker", () => {
       "vscode-resource-cache-custom",
     ]);
     const claims = await startWorker(undefined, {
-      keys: async () => [...cacheNames],
-      delete: async (name) => cacheNames.delete(name),
+      keys: () => asPromise(() => [...cacheNames]),
+      delete: (name) => asPromise(() => cacheNames.delete(name)),
     }).activate();
 
     assert.deepStrictEqual(
@@ -61,12 +66,13 @@ suite("Webview service worker", () => {
   for (const failure of ["keys", "delete"]) {
     test(`claims clients when cache ${failure} fails`, async () => {
       const claims = await startWorker(undefined, {
-        keys: async () => {
-          if (failure === "keys") {
-            throw new Error("Cache storage is unavailable");
-          }
-          return ["vscode-resource-cache-1"];
-        },
+        keys: () =>
+          asPromise(() => {
+            if (failure === "keys") {
+              throw new Error("Cache storage is unavailable");
+            }
+            return ["vscode-resource-cache-1"];
+          }),
         delete: () => {
           return Promise.reject(new Error("Cache storage is unavailable"));
         },
@@ -95,15 +101,18 @@ suite("Webview service worker", () => {
   function createResourceCache() {
     const entries = new Map<string, { key: Request; response: Response }>();
     return {
-      keys: async (request?: Request) =>
-        Object.freeze(
-          [...entries.values()]
-            .map((entry) => entry.key)
-            .filter((key) => !request || key.url === request.url),
+      keys: (request?: Request) =>
+        asPromise(() =>
+          Object.freeze(
+            [...entries.values()]
+              .map((entry) => entry.key)
+              .filter((key) => !request || key.url === request.url),
+          ),
         ),
-      match: async (request: Request) =>
-        entries.get(request.url)?.response.clone(),
-      delete: async (request: Request) => entries.delete(request.url),
+      match: (request: Request) =>
+        asPromise(() => entries.get(request.url)?.response.clone()),
+      delete: (request: Request) =>
+        asPromise(() => entries.delete(request.url)),
       put: async (request: Request, response: Response) => {
         const body = await response.arrayBuffer();
         entries.delete(request.url);
@@ -141,15 +150,18 @@ suite("Webview service worker", () => {
       addEventListener: (type: string, listener: (event: object) => void) =>
         listeners.set(type, listener),
       clients: {
-        claim: async () => {
-          claims++;
-        },
-        get: async (id: string) =>
-          [...clients].find((client) => client.id === id),
-        matchAll: async (options?: { type?: string }) =>
-          options?.type === "worker" || options?.type === "sharedworker"
-            ? []
-            : [...clients],
+        claim: () =>
+          asPromise(() => {
+            claims++;
+          }),
+        get: (id: string) =>
+          asPromise(() => [...clients].find((client) => client.id === id)),
+        matchAll: (options?: { type?: string }) =>
+          asPromise(() =>
+            options?.type === "worker" || options?.type === "sharedworker"
+              ? []
+              : [...clients],
+          ),
       },
     };
     const caches = { ...storage, open: () => Promise.resolve(cache) };

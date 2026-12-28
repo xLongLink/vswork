@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "../../src/common/async.js";
 import assert from "assert";
 import * as strings from "../../src/common/strings.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
@@ -736,14 +737,12 @@ suite("Strings", () => {
   test("replaceAsync", async () => {
     let i = 0;
     assert.strictEqual(
-      await strings.replaceAsync(
-        "abcabcabcabc",
-        /b(.)/g,
-        async (match, after) => {
+      await strings.replaceAsync("abcabcabcabc", /b(.)/g, (match, after) =>
+        asPromise(() => {
           assert.strictEqual(match, "bc");
           assert.strictEqual(after, "c");
           return `${i++}${after}`;
-        },
+        }),
       ),
       "a0ca1ca2ca3c",
     );

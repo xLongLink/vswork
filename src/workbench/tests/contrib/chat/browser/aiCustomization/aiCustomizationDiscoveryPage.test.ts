@@ -7,7 +7,12 @@ import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { setARIAContainer } from "@vswork/core/browser/ui/aria/aria.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -198,8 +203,10 @@ suite("AICustomizationDiscoveryPage", () => {
     providerItems: readonly ICustomizationItem[] = [],
     marketplaceSources: readonly ICustomizationMarketplaceSourceInfo[] = sources,
     connectorsService: ICopilotConnectorsService = new (class extends mock<ICopilotConnectorsService>() {
-      override async getConnectorsSnapshot() {
-        return { connectors: [], cacheToken: CancellationToken.None };
+      override getConnectorsSnapshot() {
+        return asPromise(() => {
+          return { connectors: [], cacheToken: CancellationToken.None };
+        });
       }
     })(),
   ) {
@@ -269,9 +276,11 @@ suite("AICustomizationDiscoveryPage", () => {
     instantiationService.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(resource: URI | string): Promise<boolean> {
-          opened.push(resource);
-          return true;
+        override open(resource: URI | string): Promise<boolean> {
+          return asPromise(() => {
+            opened.push(resource);
+            return true;
+          });
         }
       })(),
     );
@@ -494,13 +503,15 @@ suite("AICustomizationDiscoveryPage", () => {
           installs.push({ identifier: resource.identifier, origin, result });
           await result.p;
         }
-        override async uninstall(
+        override uninstall(
           resource: ICustomizationMarketplaceResource,
         ): Promise<void> {
-          const key = getCustomizationMarketplaceResourceKey(resource);
-          uninstalls.push(resource.identifier);
-          installStates.set(key, { kind: "available" });
-          installChanges.fire();
+          return asPromise(() => {
+            const key = getCustomizationMarketplaceResourceKey(resource);
+            uninstalls.push(resource.identifier);
+            installStates.set(key, { kind: "available" });
+            installChanges.fire();
+          });
         }
         override cancelConnectorOperation(
           resource: ICustomizationMarketplaceResource,
@@ -582,8 +593,10 @@ suite("AICustomizationDiscoveryPage", () => {
     instantiationService.stub(
       IAICustomizationWorkspaceService,
       new (class extends mock<IAICustomizationWorkspaceService>() {
-        override async generateCustomization(type: PromptsType): Promise<void> {
-          creationEvents.push(type);
+        override generateCustomization(type: PromptsType): Promise<void> {
+          return asPromise(() => {
+            creationEvents.push(type);
+          });
         }
       })(),
     );
@@ -596,8 +609,10 @@ suite("AICustomizationDiscoveryPage", () => {
           selectSection() {
             creationEvents.push("navigate");
           },
-          async createCustomization(section) {
-            creationEvents.push(section);
+          createCustomization(section) {
+            return asPromise(() => {
+              creationEvents.push(section);
+            });
           },
           selectSectionWithMarketplace() {},
           openInstalled(target) {
@@ -1756,7 +1771,11 @@ suite("AICustomizationDiscoveryPage", () => {
     requests: readonly object[],
     count: number,
   ): Promise<void> {
-    await retry(async () => assert.ok(requests.length >= count), 10, 20);
+    await retry(
+      () => asPromise(() => assert.ok(requests.length >= count)),
+      10,
+      20,
+    );
   }
 
   function loadingState(container: HTMLElement) {
@@ -2058,8 +2077,10 @@ suite("AICustomizationDiscoveryPage", () => {
     const cursor = { token: "opaque+/=&continuation" };
     await fixture.requests[0].result.complete({ items, nextCursor: cursor });
     await retry(
-      async () =>
-        assert.ok(fixture.page.getAccessibilityContent().includes("mail-22")),
+      () =>
+        asPromise(() =>
+          assert.ok(fixture.page.getAccessibilityContent().includes("mail-22")),
+        ),
       10,
       20,
     );
@@ -3912,8 +3933,10 @@ suite("AICustomizationDiscoveryPage", () => {
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
         override readonly authorizationRequired = false;
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const alternatives = [
@@ -3929,14 +3952,15 @@ suite("AICustomizationDiscoveryPage", () => {
     const marketplace = new CustomizationMarketplaceService([
       {
         id: "agentFinder",
-        query: async (options) => {
-          const items = alternatives.filter((item) =>
-            customizationSearchMatchesAny(options.query ?? "", [
-              item.displayName,
-            ]),
-          );
-          return { items, total: items.length };
-        },
+        query: (options) =>
+          asPromise(() => {
+            const items = alternatives.filter((item) =>
+              customizationSearchMatchesAny(options.query ?? "", [
+                item.displayName,
+              ]),
+            );
+            return { items, total: items.length };
+          }),
       },
       new CopilotConnectorsMarketplaceProvider(
         connectorsService,
@@ -4011,8 +4035,10 @@ suite("AICustomizationDiscoveryPage", () => {
     ];
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4087,8 +4113,10 @@ suite("AICustomizationDiscoveryPage", () => {
     ];
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4164,9 +4192,11 @@ suite("AICustomizationDiscoveryPage", () => {
       let snapshotCalls = 0;
       const connectorsService =
         new (class extends mock<ICopilotConnectorsService>() {
-          override async getConnectorsSnapshot() {
-            snapshotCalls++;
-            return { connectors, cacheToken: CancellationToken.None };
+          override getConnectorsSnapshot() {
+            return asPromise(() => {
+              snapshotCalls++;
+              return { connectors, cacheToken: CancellationToken.None };
+            });
           }
         })();
       const fixture = createPage(
@@ -4340,9 +4370,11 @@ suite("AICustomizationDiscoveryPage", () => {
     let snapshotCalls = 0;
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          snapshotCalls++;
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            snapshotCalls++;
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4501,8 +4533,10 @@ suite("AICustomizationDiscoveryPage", () => {
     );
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4558,8 +4592,10 @@ suite("AICustomizationDiscoveryPage", () => {
     );
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4629,8 +4665,10 @@ suite("AICustomizationDiscoveryPage", () => {
     ];
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4684,9 +4722,11 @@ suite("AICustomizationDiscoveryPage", () => {
     let snapshotCalls = 0;
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          snapshotCalls++;
-          return { connectors: [], cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            snapshotCalls++;
+            return { connectors: [], cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4735,8 +4775,10 @@ suite("AICustomizationDiscoveryPage", () => {
     ];
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -4974,9 +5016,11 @@ suite("AICustomizationDiscoveryPage", () => {
     let snapshotCalls = 0;
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          snapshotCalls++;
-          return { connectors, cacheToken: CancellationToken.None };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            snapshotCalls++;
+            return { connectors, cacheToken: CancellationToken.None };
+          });
         }
       })();
     const fixture = createPage(
@@ -5894,9 +5938,11 @@ suite("AICustomizationDiscoveryPage", () => {
       override readonly uri = URI.file("/plugins/handy-commands");
       override readonly label = "handy-commands";
       override readonly policyEnablement = policyEnablement;
-      override async remove(): Promise<boolean> {
-        removals.push(this.label);
-        return true;
+      override remove(): Promise<boolean> {
+        return asPromise(() => {
+          removals.push(this.label);
+          return true;
+        });
       }
     })();
   }
@@ -6615,11 +6661,13 @@ suite("AICustomizationDiscoveryPage", () => {
           };
       const fixture = createPage([candidate.sourceId]);
       fixture.setInstallState(candidate, { kind: "missing", target });
-      fixture.setRepairHandler(async () => {
-        fixture.setInstallState(candidate, { kind: "missing", target });
-        fixture.notifyInstallChange();
-        throw new Error("Test repair failed");
-      });
+      fixture.setRepairHandler(() =>
+        asPromise(() => {
+          fixture.setInstallState(candidate, { kind: "missing", target });
+          fixture.notifyInstallChange();
+          throw new Error("Test repair failed");
+        }),
+      );
       fixture.page.setSearchQuery("@installed mail");
       fixture.page.setVisible(true);
       const action = () =>
@@ -7479,22 +7527,24 @@ suite("AICustomizationDiscoveryPage", () => {
       const marketplace = new CustomizationMarketplaceService([
         {
           id: "agentFinder",
-          query: async () => ({
-            items: [resource("public-mail", { score: 50 })],
-            total: 1,
-          }),
+          query: () =>
+            asPromise(() => ({
+              items: [resource("public-mail", { score: 50 })],
+              total: 1,
+            })),
         },
         {
           id: "other",
-          query: async () => {
-            if (failing) {
-              throw new Error("Other Feed unavailable");
-            }
-            return {
-              items: [resource("other-mail", { score: 100 })],
-              total: 1,
-            };
-          },
+          query: () =>
+            asPromise(() => {
+              if (failing) {
+                throw new Error("Other Feed unavailable");
+              }
+              return {
+                items: [resource("other-mail", { score: 100 })],
+                total: 1,
+              };
+            }),
         },
       ]);
       if (query) {
@@ -9417,9 +9467,10 @@ suite("AICustomizationDiscoveryPage", () => {
         label: "Sign In",
         kind: "signIn",
         groupId: CustomizationMarketplaceRecoveryGroup.GitHubDefaultAccount,
-        run: async () => {
-          recoveries.push(sourceId);
-        },
+        run: () =>
+          asPromise(() => {
+            recoveries.push(sourceId);
+          }),
       });
     }
     fixture.page.setSearchQuery("figma");
@@ -9528,31 +9579,33 @@ suite("AICustomizationDiscoveryPage", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "agentFinder",
-          query: async () => ({
-            items: [resource("public-mail", { score: 50 })],
-            total: 1,
-          }),
+          query: () =>
+            asPromise(() => ({
+              items: [resource("public-mail", { score: 50 })],
+              total: 1,
+            })),
         },
         {
           id: "copilotConnectors",
-          query: async () => {
-            if (failing) {
-              throw new Error("Connector catalog unavailable");
-            }
-            return {
-              items: [
-                resource("connector-mail", {
-                  sourceId: "copilotConnectors",
-                  score: 100,
-                  installation: {
-                    kind: "copilotConnector",
-                    name: "connector-mail",
-                  },
-                }),
-              ],
-              total: 1,
-            };
-          },
+          query: () =>
+            asPromise(() => {
+              if (failing) {
+                throw new Error("Connector catalog unavailable");
+              }
+              return {
+                items: [
+                  resource("connector-mail", {
+                    sourceId: "copilotConnectors",
+                    score: 100,
+                    installation: {
+                      kind: "copilotConnector",
+                      name: "connector-mail",
+                    },
+                  }),
+                ],
+                total: 1,
+              };
+            }),
         },
       ]);
       if (query) {
@@ -9628,9 +9681,10 @@ suite("AICustomizationDiscoveryPage", () => {
       const fixture = createPage(["agentFinder", "copilotConnectors"]);
       const sources = ["agentFinder", "copilotConnectors"].map((id) => ({
         id,
-        query: async () => {
-          throw new Error(`${id} unavailable`);
-        },
+        query: () =>
+          asPromise(() => {
+            throw new Error(`${id} unavailable`);
+          }),
       }));
       const service = new CustomizationMarketplaceService(sources);
       if (query) {

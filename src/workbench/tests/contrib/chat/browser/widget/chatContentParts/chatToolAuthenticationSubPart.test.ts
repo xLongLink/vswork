@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -49,9 +49,10 @@ suite("ChatToolAuthenticationSubPart", () => {
           authorization_servers: ["https://login.example.com"],
         },
       },
-      setEnabled: async (enabled) => {
-        enabledChanges.push(enabled);
-      },
+      setEnabled: (enabled) =>
+        asPromise(() => {
+          enabledChanges.push(enabled);
+        }),
     });
     class TestAgentHostCustomizationService extends NullAgentHostCustomizationService {
       override getMcpServers(resource: URI): readonly IAgentHostMcpServer[] {

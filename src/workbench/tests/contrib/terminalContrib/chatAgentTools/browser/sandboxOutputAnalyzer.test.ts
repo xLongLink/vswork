@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { ok, strictEqual } from "assert";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -35,7 +36,7 @@ suite("SandboxOutputAnalyzer", () => {
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(ITerminalSandboxService, {
       _serviceBrand: undefined,
-      getOS: async () => OperatingSystem.Linux,
+      getOS: () => asPromise(() => OperatingSystem.Linux),
     } as unknown as ITerminalSandboxService);
     analyzer = store.add(
       instantiationService.createInstance(SandboxOutputAnalyzer),

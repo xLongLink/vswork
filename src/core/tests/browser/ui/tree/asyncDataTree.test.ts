@@ -19,7 +19,7 @@ import {
   IAsyncDataSource,
   ITreeNode,
 } from "../../../../src/browser/ui/tree/tree.js";
-import { timeout } from "../../../../src/common/async.js";
+import { asPromise, timeout } from "../../../../src/common/async.js";
 import { Iterable } from "../../../../src/common/iterator.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
 import { runWithFakedTimers } from "../../../common/timeTravelScheduler.js";
@@ -394,15 +394,17 @@ suite("AsyncDataTree", function () {
       hasChildren(element: Element): boolean {
         return !!element.children && element.children.length > 0;
       }
-      async getChildren(element: Element): Promise<Element[]> {
-        if (element.id === "a") {
-          if (!hasGottenAChildren) {
-            hasGottenAChildren = true;
-          } else {
-            return [{ id: "c" }];
+      getChildren(element: Element): Promise<Element[]> {
+        return asPromise(() => {
+          if (element.id === "a") {
+            if (!hasGottenAChildren) {
+              hasGottenAChildren = true;
+            } else {
+              return [{ id: "c" }];
+            }
           }
-        }
-        return element.children || [];
+          return element.children || [];
+        });
       }
     })();
 
@@ -475,8 +477,10 @@ suite("AsyncDataTree", function () {
       hasChildren(element: Element): boolean {
         return !!element.children && element.children.length > 0;
       }
-      async getChildren(element: Element): Promise<Element[]> {
-        return element.children || [];
+      getChildren(element: Element): Promise<Element[]> {
+        return asPromise(() => {
+          return element.children || [];
+        });
       }
     })();
 
@@ -1202,9 +1206,11 @@ suite("AsyncDataTree", function () {
       hasChildren(element: Element): boolean {
         return !!element.children && element.children.length > 0;
       }
-      async getChildren(element: Element) {
-        calls.push(element);
-        return element.children ?? Iterable.empty();
+      getChildren(element: Element) {
+        return asPromise(() => {
+          calls.push(element);
+          return element.children ?? Iterable.empty();
+        });
       }
     })();
 
@@ -1296,8 +1302,10 @@ suite("AsyncDataTree", function () {
       hasChildren(element: Element): boolean {
         return !!element.children && element.children.length > 0;
       }
-      async getChildren(element: Element) {
-        return element.children ?? Iterable.empty();
+      getChildren(element: Element) {
+        return asPromise(() => {
+          return element.children ?? Iterable.empty();
+        });
       }
     })();
 
@@ -1613,8 +1621,10 @@ suite("AsyncDataTree", function () {
       hasChildren(element: Element): boolean {
         return !!element.children && element.children.length > 0;
       }
-      async getChildren(element: Element) {
-        return element.children ?? Iterable.empty();
+      getChildren(element: Element) {
+        return asPromise(() => {
+          return element.children ?? Iterable.empty();
+        });
       }
     })();
 

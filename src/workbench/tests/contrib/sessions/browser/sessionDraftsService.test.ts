@@ -6,7 +6,11 @@
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -335,7 +339,7 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         next,
-        async (draft) => next.updateInput(draft.input),
+        (draft) => asPromise(() => next.updateInput(draft.input)),
         () => {},
       ),
     );
@@ -369,7 +373,8 @@ suite("Saved session draft lifecycle", () => {
       .actions.find((action) => action.id === "sessions.drafts.delete")!
       .run();
     await assert.rejects(
-      async () => instantiation.invokeFunction(command.handler, ...args),
+      () =>
+        asPromise(() => instantiation.invokeFunction(command.handler, ...args)),
       /no longer available/,
     );
   });
@@ -499,10 +504,11 @@ suite("Saved session draft lifecycle", () => {
       disposables.add(
         service.registerComposer(
           composer,
-          async (draft) => {
-            composer.updateInput(draft.input);
-            composer.updateTarget(restoredTarget);
-          },
+          (draft) =>
+            asPromise(() => {
+              composer.updateInput(draft.input);
+              composer.updateTarget(restoredTarget);
+            }),
           () => cleared++,
         ),
       );
@@ -562,7 +568,7 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (draft) => composer.updateInput(draft.input),
+        (draft) => asPromise(() => composer.updateInput(draft.input)),
         () => {},
       ),
     );
@@ -593,7 +599,7 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async () => assert.fail("Must not restore over input"),
+        () => asPromise(() => assert.fail("Must not restore over input")),
         () => {},
       ),
     );
@@ -620,7 +626,7 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (draft) => composer.updateInput(draft.input),
+        (draft) => asPromise(() => composer.updateInput(draft.input)),
         () => {},
       ),
     );
@@ -684,12 +690,13 @@ suite("Saved session draft lifecycle", () => {
       disposables.add(
         service.registerComposer(
           composer,
-          async (draft) => {
-            composer.updateInput(draft.input);
-            if (composer.preview.get()) {
-              throw new Error("Target unavailable");
-            }
-          },
+          (draft) =>
+            asPromise(() => {
+              composer.updateInput(draft.input);
+              if (composer.preview.get()) {
+                throw new Error("Target unavailable");
+              }
+            }),
           () => {},
         ),
       );
@@ -794,10 +801,11 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (draft) => {
-          composer.updateInput(draft.input);
-          throw new Error("Target unavailable");
-        },
+        (draft) =>
+          asPromise(() => {
+            composer.updateInput(draft.input);
+            throw new Error("Target unavailable");
+          }),
         () => assert.fail("Must retain edited input"),
       ),
     );
@@ -847,7 +855,7 @@ suite("Saved session draft lifecycle", () => {
       disposables.add(
         service.registerComposer(
           composer,
-          async (draft) => composer.updateInput(draft.input),
+          (draft) => asPromise(() => composer.updateInput(draft.input)),
           () => {},
         ),
       );
@@ -921,7 +929,7 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (draft) => composer.updateInput(draft.input),
+        (draft) => asPromise(() => composer.updateInput(draft.input)),
         () => assert.fail("Must keep local edits"),
       ),
     );
@@ -978,7 +986,8 @@ suite("Saved session draft lifecycle", () => {
     const nextRegistration = disposables.add(
       next.service.registerComposer(
         nextComposer,
-        async () => assert.fail("Reload must not restore a saved draft"),
+        () =>
+          asPromise(() => assert.fail("Reload must not restore a saved draft")),
         () => {},
       ),
     );
@@ -1015,10 +1024,11 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         second,
-        async (draft) => {
-          restored = draft;
-          second.updateInput(draft.input);
-        },
+        (draft) =>
+          asPromise(() => {
+            restored = draft;
+            second.updateInput(draft.input);
+          }),
         () => {},
       ),
     );
@@ -1084,7 +1094,7 @@ suite("Saved session draft lifecycle", () => {
       const registration = disposables.add(
         instance.service.registerComposer(
           composer,
-          async (value) => composer.updateInput(value.input),
+          (value) => asPromise(() => composer.updateInput(value.input)),
           () => {},
         ),
       );
@@ -1106,7 +1116,7 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       instance.service.registerComposer(
         composer,
-        async (value) => composer.updateInput(value.input),
+        (value) => asPromise(() => composer.updateInput(value.input)),
         () => {},
       ),
     );
@@ -1169,10 +1179,11 @@ suite("Saved session draft lifecycle", () => {
     };
     writeNewChatDraftState(storage, input, saved.id);
     let opens = 0;
-    view.openNewSession = async () => {
-      opens++;
-      return { session: undefined, trustDeclined: false };
-    };
+    view.openNewSession = () =>
+      asPromise(() => {
+        opens++;
+        return { session: undefined, trustDeclined: false };
+      });
     const opened: string[] = [];
     disposables.add(service.onDidOpenDraft((id) => opened.push(id)));
     const composer = service.createComposer();
@@ -1191,15 +1202,16 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (draft, _token, preserveFocus) => {
-          restores.push({
-            id: draft.id,
-            inputText: draft.input.inputText,
-            target: draft.target,
-            preserveFocus,
-          });
-          composer.updateInput(draft.input);
-        },
+        (draft, _token, preserveFocus) =>
+          asPromise(() => {
+            restores.push({
+              id: draft.id,
+              inputText: draft.input.inputText,
+              target: draft.target,
+              preserveFocus,
+            });
+            composer.updateInput(draft.input);
+          }),
         () => {},
       ),
     );
@@ -1249,10 +1261,11 @@ suite("Saved session draft lifecycle", () => {
   test("selecting the already restored draft focuses it without rebuilding its target or replacing edits", async () => {
     const { service, view } = create();
     let opens = 0;
-    view.openNewSession = async () => {
-      opens++;
-      return { session: undefined, trustDeclined: false };
-    };
+    view.openNewSession = () =>
+      asPromise(() => {
+        opens++;
+        return { session: undefined, trustDeclined: false };
+      });
     const draft = service.save({ inputText: "saved", attachments: [] }, {});
     const composer = service.createComposer();
     let restores = 0;
@@ -1260,10 +1273,11 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (value) => {
-          restores++;
-          composer.updateInput(value.input);
-        },
+        (value) =>
+          asPromise(() => {
+            restores++;
+            composer.updateInput(value.input);
+          }),
         () => {},
         () => {
           focuses++;
@@ -1295,9 +1309,10 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (value) => {
-          composer.updateInput(value.input);
-        },
+        (value) =>
+          asPromise(() => {
+            composer.updateInput(value.input);
+          }),
         () => {},
       ),
     );
@@ -1326,7 +1341,7 @@ suite("Saved session draft lifecycle", () => {
       disposables.add(
         service.registerComposer(
           composer,
-          async (value) => composer.updateInput(value.input),
+          (value) => asPromise(() => composer.updateInput(value.input)),
           () => {},
         ),
       );
@@ -1392,7 +1407,7 @@ suite("Saved session draft lifecycle", () => {
       const registration = disposables.add(
         service.registerComposer(
           composer,
-          async (value) => composer.updateInput(value.input),
+          (value) => asPromise(() => composer.updateInput(value.input)),
           () => {},
         ),
       );
@@ -1453,7 +1468,7 @@ suite("Saved session draft lifecycle", () => {
         disposables.add(
           service.registerComposer(
             composer,
-            async (value) => composer.updateInput(value.input),
+            (value) => asPromise(() => composer.updateInput(value.input)),
             () => {},
           ),
         );
@@ -1491,7 +1506,7 @@ suite("Saved session draft lifecycle", () => {
         disposables.add(
           service.registerComposer(
             composer,
-            async (value) => composer.updateInput(value.input),
+            (value) => asPromise(() => composer.updateInput(value.input)),
             () => {},
           ),
         );
@@ -1589,15 +1604,16 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (value) => composer.updateInput(value.input),
+        (value) => asPromise(() => composer.updateInput(value.input)),
         () => {},
       ),
     );
-    view.openNewSession = async (options?: IOpenNewSessionOptions) => {
-      assert.strictEqual(options?.preserveNavigation, true);
-      revealed.push(composer.input.inputText);
-      return { session: undefined, trustDeclined: false };
-    };
+    view.openNewSession = (options?: IOpenNewSessionOptions) =>
+      asPromise(() => {
+        assert.strictEqual(options?.preserveNavigation, true);
+        revealed.push(composer.input.inputText);
+        return { session: undefined, trustDeclined: false };
+      });
     await service.open(draft.id);
     await service.open(draft.id);
     assert.deepStrictEqual(revealed, ["saved", "saved"]);
@@ -1684,9 +1700,10 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (draft) => {
-          composer.updateInput(draft.input);
-        },
+        (draft) =>
+          asPromise(() => {
+            composer.updateInput(draft.input);
+          }),
         () => {
           visibleInput = {
             inputText: "",
@@ -1819,9 +1836,10 @@ suite("Saved session draft lifecycle", () => {
     const registration = disposables.add(
       service.registerComposer(
         composer,
-        async (value) => {
-          composer.updateInput(value.input);
-        },
+        (value) =>
+          asPromise(() => {
+            composer.updateInput(value.input);
+          }),
         () => {},
       ),
     );
@@ -1912,14 +1930,15 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (value) => {
-          service.save(
-            { inputText: "newer request", attachments: [] },
-            {},
-            draft.id,
-          );
-          composer.updateInput(value.input);
-        },
+        (value) =>
+          asPromise(() => {
+            service.save(
+              { inputText: "newer request", attachments: [] },
+              {},
+              draft.id,
+            );
+            composer.updateInput(value.input);
+          }),
         () => {},
       ),
     );
@@ -2040,19 +2059,21 @@ suite("Saved session draft lifecycle", () => {
     const composer = service.createComposer();
     composer.id = previous.id;
     const restored: string[] = [];
-    view.openNewSession = async () => {
-      disposables.add(
-        service.registerComposer(
-          composer,
-          async (draft) => {
-            restored.push(draft.id);
-            composer.updateInput(draft.input);
-          },
-          () => {},
-        ),
-      );
-      return { session: undefined, trustDeclined: false };
-    };
+    view.openNewSession = () =>
+      asPromise(() => {
+        disposables.add(
+          service.registerComposer(
+            composer,
+            (draft) =>
+              asPromise(() => {
+                restored.push(draft.id);
+                composer.updateInput(draft.input);
+              }),
+            () => {},
+          ),
+        );
+        return { session: undefined, trustDeclined: false };
+      });
 
     await service.open(requested.id);
 
@@ -2089,10 +2110,11 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async (draft) => {
-          restored.push(draft.id);
-          composer.updateInput(draft.input);
-        },
+        (draft) =>
+          asPromise(() => {
+            restored.push(draft.id);
+            composer.updateInput(draft.input);
+          }),
         () => {},
       ),
     );
@@ -2123,21 +2145,23 @@ suite("Saved session draft lifecycle", () => {
 
   test("restoring input does not record an intermediate empty composer in navigation", async () => {
     const { service, navigation, view } = create();
-    view.openNewSession = async (options?: IOpenNewSessionOptions) => {
-      if (!options?.preserveNavigation) {
-        navigation.push("intermediate composer");
-      }
-      return { session: undefined, trustDeclined: false };
-    };
+    view.openNewSession = (options?: IOpenNewSessionOptions) =>
+      asPromise(() => {
+        if (!options?.preserveNavigation) {
+          navigation.push("intermediate composer");
+        }
+        return { session: undefined, trustDeclined: false };
+      });
     const draft = service.save({ inputText: "saved", attachments: [] }, {});
     const composer = service.createComposer();
     disposables.add(
       service.registerComposer(
         composer,
-        async (value) => {
-          composer.updateInput({ inputText: "", attachments: [] });
-          composer.updateInput(value.input);
-        },
+        (value) =>
+          asPromise(() => {
+            composer.updateInput({ inputText: "", attachments: [] });
+            composer.updateInput(value.input);
+          }),
         () => {},
       ),
     );
@@ -2210,9 +2234,10 @@ suite("Saved session draft lifecycle", () => {
     const registration = disposables.add(
       service.registerComposer(
         composer,
-        async () => {
-          restored = true;
-        },
+        () =>
+          asPromise(() => {
+            restored = true;
+          }),
         () => {
           cleared = true;
         },
@@ -2250,7 +2275,7 @@ suite("Saved session draft lifecycle", () => {
     disposables.add(
       service.registerComposer(
         composer,
-        async () => assert.fail("Must not replace input"),
+        () => asPromise(() => assert.fail("Must not replace input")),
         () => {},
       ),
     );

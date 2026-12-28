@@ -26,7 +26,11 @@ import {
   Event,
   ValueWithChangeEvent,
 } from "@vswork/core/common/event.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { UntitledTextEditorInput } from "../../../../src/services/untitled/common/untitledTextEditorInput.js";
 import { createTextBufferFactory } from "@vswork/editor/common/model/textModel.js";
 import {
@@ -76,22 +80,24 @@ suite("Workbench - TextModelResolverService", () => {
       accessor.textModelResolverService.registerTextModelContentProvider(
         "test",
         {
-          provideTextContent: async function (
+          provideTextContent: function (
             resource: URI,
           ): Promise<ITextModel | null> {
-            if (resource.scheme === "test") {
-              const modelContent = "Hello Test";
-              const languageSelection =
-                accessor.languageService.createById("json");
+            return asPromise(() => {
+              if (resource.scheme === "test") {
+                const modelContent = "Hello Test";
+                const languageSelection =
+                  accessor.languageService.createById("json");
 
-              return accessor.modelService.createModel(
-                modelContent,
-                languageSelection,
-                resource,
-              );
-            }
+                return accessor.modelService.createModel(
+                  modelContent,
+                  languageSelection,
+                  resource,
+                );
+              }
 
-            return null;
+              return null;
+            });
           },
         },
       ),

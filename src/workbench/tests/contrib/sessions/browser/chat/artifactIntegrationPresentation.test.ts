@@ -19,7 +19,11 @@ import {
 } from "@vswork/core/browser/ui/hover/hover.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -277,11 +281,13 @@ suite("Artifact Integration Presentation", () => {
     instantiation.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(
+        override open(
           resource: Parameters<IOpenerService["open"]>[0],
         ): Promise<boolean> {
-          openedItems.push(resource.toString());
-          return true;
+          return asPromise(() => {
+            openedItems.push(resource.toString());
+            return true;
+          });
         }
       })(),
     );
@@ -700,78 +706,74 @@ suite("Artifact Integration Presentation", () => {
             undefined,
           );
         },
-        invoke: async (
-          integrationId,
-          actionId,
-          chat,
-          requestId,
-          _actor,
-          input,
-        ) => {
-          onInvoke?.();
-          invoked.push({
-            integrationId,
-            actionId,
-            chat,
-            ...(input === undefined ? {} : { input }),
-          });
-          const run: ArtifactRun = {
-            id: requestId,
-            requestId,
-            bindingId: artifactBindingId(
-              "client",
-              "session",
-              id,
+        invoke: (integrationId, actionId, chat, requestId, _actor, input) =>
+          asPromise(() => {
+            onInvoke?.();
+            invoked.push({
               integrationId,
-            ),
-            integrationId,
-            actionId,
-            actionKind: "prompt",
-            actionConsent: "consent",
-            source: "manual",
-            state: "queued",
-            createdAt: 0,
-            updatedAt: 0,
-            reason: actionId,
-            chat,
-            dispatched: false,
-            ...(input === undefined ? {} : { input }),
-          };
-          snapshot.set(
-            { ...snapshot.get(), runs: [...snapshot.get().runs, run] },
-            undefined,
-          );
-          return run;
-        },
-        cancel: async (runId) => {
-          cancelled.push(runId);
-          const update = (run: ArtifactRun): ArtifactRun =>
-            run.id === runId
-              ? { ...run, state: "cancelled", updatedAt: run.updatedAt + 1 }
-              : run;
-          history = history?.map(update);
-          snapshot.set(
-            { ...snapshot.get(), runs: snapshot.get().runs.map(update) },
-            undefined,
-          );
-        },
-        reconcile: async (runId) => {
-          reconciled.push(runId);
-          const update = (run: ArtifactRun): ArtifactRun =>
-            run.id === runId
-              ? {
-                  ...run,
-                  state: "completed",
-                  indeterminate: false,
-                  updatedAt: run.updatedAt + 1,
-                }
-              : run;
-          history = history?.map(update);
-          snapshot.set(
-            { ...snapshot.get(), runs: snapshot.get().runs.map(update) },
-            undefined,
-          );
-        },
+              actionId,
+              chat,
+              ...(input === undefined ? {} : { input }),
+            });
+            const run: ArtifactRun = {
+              id: requestId,
+              requestId,
+              bindingId: artifactBindingId(
+                "client",
+                "session",
+                id,
+                integrationId,
+              ),
+              integrationId,
+              actionId,
+              actionKind: "prompt",
+              actionConsent: "consent",
+              source: "manual",
+              state: "queued",
+              createdAt: 0,
+              updatedAt: 0,
+              reason: actionId,
+              chat,
+              dispatched: false,
+              ...(input === undefined ? {} : { input }),
+            };
+            snapshot.set(
+              { ...snapshot.get(), runs: [...snapshot.get().runs, run] },
+              undefined,
+            );
+            return run;
+          }),
+        cancel: (runId) =>
+          asPromise(() => {
+            cancelled.push(runId);
+            const update = (run: ArtifactRun): ArtifactRun =>
+              run.id === runId
+                ? { ...run, state: "cancelled", updatedAt: run.updatedAt + 1 }
+                : run;
+            history = history?.map(update);
+            snapshot.set(
+              { ...snapshot.get(), runs: snapshot.get().runs.map(update) },
+              undefined,
+            );
+          }),
+        reconcile: (runId) =>
+          asPromise(() => {
+            reconciled.push(runId);
+            const update = (run: ArtifactRun): ArtifactRun =>
+              run.id === runId
+                ? {
+                    ...run,
+                    state: "completed",
+                    indeterminate: false,
+                    updatedAt: run.updatedAt + 1,
+                  }
+                : run;
+            history = history?.map(update);
+            snapshot.set(
+              { ...snapshot.get(), runs: snapshot.get().runs.map(update) },
+              undefined,
+            );
+          }),
         getRuns: async (before, limit = 50) => {
           historyRequests.push(before);
           if (historyResult) {
@@ -820,14 +822,10 @@ suite("Artifact Integration Presentation", () => {
         ),
       );
       const copy = store.add(
-        new Action(
-          "copy",
-          "Copy Link",
-          "codicon codicon-copy",
-          true,
-          async () => {
+        new Action("copy", "Copy Link", "codicon codicon-copy", true, () =>
+          asPromise(() => {
             shellActions++;
-          },
+          }),
         ),
       );
       const remove = store.add(
@@ -836,9 +834,10 @@ suite("Artifact Integration Presentation", () => {
           "Remove Artifact",
           "codicon codicon-close",
           true,
-          async () => {
-            shellActions++;
-          },
+          () =>
+            asPromise(() => {
+              shellActions++;
+            }),
         ),
       );
       const base: IChatPillEntry = {
@@ -1242,17 +1241,19 @@ suite("Artifact Integration Presentation", () => {
               description: "Wait for healthy checks.",
               checked: false,
               disabled: false,
-              setEnabled: async (value) => {
-                commands.push(`rule:${value}`);
-              },
+              setEnabled: (value) =>
+                asPromise(() => {
+                  commands.push(`rule:${value}`);
+                }),
             },
           ],
           setExpanded: (expanded) => {
             commands.push(`expand:${expanded}`);
           },
-          setEnabled: async (value) => {
-            commands.push(`group:${value}`);
-          },
+          setEnabled: (value) =>
+            asPromise(() => {
+              commands.push(`group:${value}`);
+            }),
         },
       ],
       activities: {
@@ -6945,9 +6946,11 @@ suite("Artifact Integration Presentation", () => {
       f.instantiation.stub(
         IDialogService,
         new (class extends mock<IDialogService>() {
-          override async confirm(): Promise<IConfirmationResult> {
-            confirmations++;
-            return { confirmed: true };
+          override confirm(): Promise<IConfirmationResult> {
+            return asPromise(() => {
+              confirmations++;
+              return { confirmed: true };
+            });
           }
         })(),
       );

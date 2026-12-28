@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -83,9 +83,11 @@ suite("Agent Plugin Commands", () => {
     instantiationService.stub(
       IPluginInstallService,
       new (class extends mock<IPluginInstallService>() {
-        override async updateAllPlugins(options: IUpdateAllPluginsOptions) {
-          legacyUpdates.push(options);
-          return { updatedNames: [], failedNames: [] };
+        override updateAllPlugins(options: IUpdateAllPluginsOptions) {
+          return asPromise(() => {
+            legacyUpdates.push(options);
+            return { updatedNames: [], failedNames: [] };
+          });
         }
       })(),
     );
@@ -128,14 +130,14 @@ suite("Agent Plugin Commands", () => {
 
   test("both commands check and apply only confirmed Copilot updates and preserve VS Code force behavior", async () => {
     let copilotRuns = 0;
-    const { run, legacyUpdates, notifications } = setupCommands(
-      async (plugin) => {
+    const { run, legacyUpdates, notifications } = setupCommands((plugin) =>
+      asPromise(() => {
         assert.strictEqual(plugin, undefined);
         copilotRuns++;
         return [
           { name: "docs", marketplace: "tools", success: true, changed: true },
         ];
-      },
+      }),
     );
 
     await run();

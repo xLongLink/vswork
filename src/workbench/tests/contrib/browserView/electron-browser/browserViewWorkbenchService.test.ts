@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -130,31 +134,35 @@ suite("BrowserViewWorkbenchService", () => {
       }
       async destroyBrowserView(): Promise<void> {}
       async setBrowserZoomIndex(): Promise<void> {}
-      async getOrCreateBrowserView(
+      getOrCreateBrowserView(
         id: string,
         options: IBrowserViewCreateOptions,
       ): Promise<IBrowserViewInfo> {
-        creationOptions.push(options);
-        const view = info(
-          id,
-          options.presentation ?? BrowserViewPresentation.Listed,
-        );
-        if (typeof options.session !== "string") {
-          view.state.session = options.session;
-        }
-        const [serialized, screenshot] = serializeBrowserViewInfo(view);
-        events.fire([
-          {
-            type: "created",
-            windowId: 1,
-            data: { info: serialized, initialUrl: options.initialUrl },
-          },
-          [screenshot],
-        ]);
-        return view;
+        return asPromise(() => {
+          creationOptions.push(options);
+          const view = info(
+            id,
+            options.presentation ?? BrowserViewPresentation.Listed,
+          );
+          if (typeof options.session !== "string") {
+            view.state.session = options.session;
+          }
+          const [serialized, screenshot] = serializeBrowserViewInfo(view);
+          events.fire([
+            {
+              type: "created",
+              windowId: 1,
+              data: { info: serialized, initialUrl: options.initialUrl },
+            },
+            [screenshot],
+          ]);
+          return view;
+        });
       }
-      async loadURL(id: string, url: string): Promise<void> {
-        loadedUrls.push({ id, url });
+      loadURL(id: string, url: string): Promise<void> {
+        return asPromise(() => {
+          loadedUrls.push({ id, url });
+        });
       }
     }
     const channel = ProxyChannel.fromService(new Source(), disposables);
@@ -538,10 +546,12 @@ suite("BrowserViewWorkbenchService", () => {
         }),
       );
       let opened = false;
-      instantiationService.stub(IEditorService, "openEditor", async () => {
-        opened = true;
-        return undefined;
-      });
+      instantiationService.stub(IEditorService, "openEditor", () =>
+        asPromise(() => {
+          opened = true;
+          return undefined;
+        }),
+      );
       const input = store.add(
         await service.createBrowserView(
           {
@@ -958,10 +968,11 @@ suite("BrowserViewWorkbenchService", () => {
     };
     store.add(
       service.registerNetworkProxyProvider({
-        acquire: async (authority) => {
-          calls.push(`acquire ${authority}`);
-          return proxyInfo;
-        },
+        acquire: (authority) =>
+          asPromise(() => {
+            calls.push(`acquire ${authority}`);
+            return proxyInfo;
+          }),
         release: (authority) => {
           calls.push(`release ${authority}`);
         },
@@ -1696,7 +1707,7 @@ suite("BrowserViewWorkbenchService", () => {
     await timeout(0);
     store.add(
       service.registerNetworkProxyProvider({
-        acquire: async () => proxy(2),
+        acquire: () => asPromise(() => proxy(2)),
         release: () => {},
       }),
     );
@@ -1753,7 +1764,7 @@ suite("BrowserViewWorkbenchService", () => {
     events.fire([{ type: "snapshot", windowId: 1, views: [] }, []]);
     store.add(
       service.registerNetworkProxyProvider({
-        acquire: async () => proxy(1),
+        acquire: () => asPromise(() => proxy(1)),
         release: () => {},
       }),
     );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, ok, rejects, strictEqual } from "assert";
 import { promises as fs } from "fs";
 import type { AddressInfo } from "net";
@@ -170,10 +171,11 @@ suite("platform/otel - outboundForwarder", () => {
     const logger = store.add(new CapturingLogger());
     let captured:
       { input: string | URL | Request; init?: RequestInit } | undefined;
-    const fetchFn: typeof globalThis.fetch = async (input, init) => {
-      captured = { input, init };
-      return new Response(undefined, { status: 200 });
-    };
+    const fetchFn: typeof globalThis.fetch = (input, init) =>
+      asPromise(() => {
+        captured = { input, init };
+        return new Response(undefined, { status: 200 });
+      });
     const fwd = store.add(
       new OtlpHttpForwarder(
         {
@@ -528,9 +530,10 @@ suite("platform/otel - outboundForwarder", () => {
       forwardSpans: () => {
         calls.push(`${name}.spans`);
       },
-      flush: async () => {
-        calls.push(`${name}.flush`);
-      },
+      flush: () =>
+        asPromise(() => {
+          calls.push(`${name}.flush`);
+        }),
       dispose: () => {
         calls.push(`${name}.dispose`);
       },

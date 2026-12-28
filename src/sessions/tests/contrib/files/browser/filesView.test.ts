@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -52,9 +56,11 @@ suite("SessionsExplorerView folder reveal", () => {
     });
     sinon
       .stub(ExplorerView.prototype, "selectResource")
-      .callsFake(async (uri, reveal, retry) => {
-        calls.push({ select: uri, reveal, retry });
-      });
+      .callsFake((uri, reveal, retry) =>
+        asPromise(() => {
+          calls.push({ select: uri, reveal, retry });
+        }),
+      );
     const view = store.add(
       instantiation.createInstance(TestSessionsExplorerView, {
         id: SESSIONS_FILES_VIEW_ID,
@@ -205,9 +211,13 @@ suite("SessionsExplorerView folder reveal", () => {
   test("propagates Files tab activation failures without selecting a hidden tree", async () => {
     const error = new Error("Files activation failed");
     const calls: object[] = [];
-    const view = createView(async () => {
-      throw error;
-    }, calls);
+    const view = createView(
+      () =>
+        asPromise(() => {
+          throw error;
+        }),
+      calls,
+    );
     await assert.rejects(view.selectResource(resource, "force"), error);
     assert.deepStrictEqual(calls, [{ command: NEW_FILE_TAB_COMMAND_ID }]);
   });

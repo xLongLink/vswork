@@ -5,7 +5,7 @@
 
 import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { AutomationDisableConditionKind } from "@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js";
 import {
   CancellationToken,
@@ -281,51 +281,56 @@ class FakeAutomationService extends mock<IAutomationService>() {
     this.runs.set([run, ...this.runs.get()], undefined);
   }
 
-  override async createAutomation(
+  override createAutomation(
     options: ICreateAutomationOptions,
   ): Promise<IAutomationDescriptor> {
-    this.created.push(options);
-    return {
-      ...options,
-      id: "created-automation",
-      enabled: options.enabled ?? true,
-      createdAt: NOW,
-      updatedAt: NOW,
-    };
+    return asPromise(() => {
+      this.created.push(options);
+      return {
+        ...options,
+        id: "created-automation",
+        enabled: options.enabled ?? true,
+        createdAt: NOW,
+        updatedAt: NOW,
+      };
+    });
   }
 
-  override async updateAutomation(
+  override updateAutomation(
     id: string,
     patch: IUpdateAutomationOptions,
   ): Promise<IAutomationDescriptor> {
-    this.updated.push({ id, patch });
-    const existing = this.getAutomation(id);
-    assert.ok(existing);
-    const updated = {
-      ...existing,
-      name: patch.name ?? existing.name,
-      prompt: patch.prompt ?? existing.prompt,
-      request: patch.request ?? existing.request,
-      schedule: patch.schedule ?? existing.schedule,
-      target: patch.target ?? existing.target,
-      sessionTemplate:
-        patch.sessionTemplate === null
-          ? undefined
-          : (patch.sessionTemplate ?? existing.sessionTemplate),
-      modelId:
-        patch.modelId === null
-          ? undefined
-          : (patch.modelId ?? existing.modelId),
-      mode: patch.mode === null ? undefined : (patch.mode ?? existing.mode),
-      permissionLevel:
-        patch.permissionLevel === null
-          ? undefined
-          : (patch.permissionLevel ?? existing.permissionLevel),
-      enabled: patch.enabled ?? existing.enabled,
-      disableConditions: patch.disableConditions ?? existing.disableConditions,
-      updatedAt: NOW,
-    };
-    return updated;
+    return asPromise(() => {
+      this.updated.push({ id, patch });
+      const existing = this.getAutomation(id);
+      assert.ok(existing);
+      const updated = {
+        ...existing,
+        name: patch.name ?? existing.name,
+        prompt: patch.prompt ?? existing.prompt,
+        request: patch.request ?? existing.request,
+        schedule: patch.schedule ?? existing.schedule,
+        target: patch.target ?? existing.target,
+        sessionTemplate:
+          patch.sessionTemplate === null
+            ? undefined
+            : (patch.sessionTemplate ?? existing.sessionTemplate),
+        modelId:
+          patch.modelId === null
+            ? undefined
+            : (patch.modelId ?? existing.modelId),
+        mode: patch.mode === null ? undefined : (patch.mode ?? existing.mode),
+        permissionLevel:
+          patch.permissionLevel === null
+            ? undefined
+            : (patch.permissionLevel ?? existing.permissionLevel),
+        enabled: patch.enabled ?? existing.enabled,
+        disableConditions:
+          patch.disableConditions ?? existing.disableConditions,
+        updatedAt: NOW,
+      };
+      return updated;
+    });
   }
 
   override async updateAutomationIfUnchanged(
@@ -346,12 +351,14 @@ class FakeAutomationService extends mock<IAutomationService>() {
     };
   }
 
-  override async deleteAutomation(id: string): Promise<void> {
-    this.deleted.push(id);
-    this.automations.set(
-      this.automations.get().filter((automation) => automation.id !== id),
-      undefined,
-    );
+  override deleteAutomation(id: string): Promise<void> {
+    return asPromise(() => {
+      this.deleted.push(id);
+      this.automations.set(
+        this.automations.get().filter((automation) => automation.id !== id),
+        undefined,
+      );
+    });
   }
 }
 
@@ -468,14 +475,16 @@ class FakeSessionsManagementService extends mock<ISessionsManagementService>() {
     return [...this.quickChatSessionTypes];
   }
 
-  override async getAutomationSessionConfiguration() {
-    return {
-      sessionTemplate: {
-        modelId: "captured-model",
-        config: { permission: "default" },
-      },
-      isolationMode: "workspace" as const,
-    };
+  override getAutomationSessionConfiguration() {
+    return asPromise(() => {
+      return {
+        sessionTemplate: {
+          modelId: "captured-model",
+          config: { permission: "default" },
+        },
+        isolationMode: "workspace" as const,
+      };
+    });
   }
 }
 
@@ -708,14 +717,20 @@ suite("AutomationTools", () => {
     );
     const automation = createAutomation();
     const service = new (class extends FakeAutomationService {
-      override async createAutomation(): Promise<IAutomationDescriptor> {
-        throw error;
+      override createAutomation(): Promise<IAutomationDescriptor> {
+        return asPromise(() => {
+          throw error;
+        });
       }
-      override async updateAutomationIfUnchanged(): Promise<IGuardedAutomationUpdateResult> {
-        throw error;
+      override updateAutomationIfUnchanged(): Promise<IGuardedAutomationUpdateResult> {
+        return asPromise(() => {
+          throw error;
+        });
       }
-      override async deleteAutomation(): Promise<void> {
-        throw error;
+      override deleteAutomation(): Promise<void> {
+        return asPromise(() => {
+          throw error;
+        });
       }
     })([automation]);
     const config = createConfigurationService();
@@ -1438,13 +1453,15 @@ suite("AutomationTools", () => {
         override supportsDeleteHistoryChoice(): boolean {
           return supportsHistoryChoice;
         }
-        override async deleteAutomation(
+        override deleteAutomation(
           _id: string,
           guard?: AutomationMutationGuard,
           value?: IDeleteAutomationOptions,
         ): Promise<void> {
-          guard?.();
-          options.push(value);
+          return asPromise(() => {
+            guard?.();
+            options.push(value);
+          });
         }
       })([automation]);
       const tool = new DeleteAutomationTool(
@@ -2772,12 +2789,14 @@ suite("AutomationTools", () => {
       startedAt: NOW,
     };
     const service = new (class extends FakeAutomationService {
-      override async runAutomation() {
-        return {
-          kind: "dispatched" as const,
-          run: queued,
-          whenCompleted: Promise.resolve(),
-        };
+      override runAutomation() {
+        return asPromise(() => {
+          return {
+            kind: "dispatched" as const,
+            run: queued,
+            whenCompleted: Promise.resolve(),
+          };
+        });
       }
     })([existing]);
     const context = {
@@ -3561,10 +3580,12 @@ suite("AutomationTools", () => {
   test("configureAutomation reports rejected cross-host edits without a success result", async () => {
     const automation = createAutomation();
     const automationService = new (class extends FakeAutomationService {
-      override async updateAutomationIfUnchanged(): Promise<IGuardedAutomationUpdateResult> {
-        throw new AutomationUnavailableError(
-          "Duplicate the automation on the new host. The original continues scheduling until you disable it.",
-        );
+      override updateAutomationIfUnchanged(): Promise<IGuardedAutomationUpdateResult> {
+        return asPromise(() => {
+          throw new AutomationUnavailableError(
+            "Duplicate the automation on the new host. The original continues scheduling until you disable it.",
+          );
+        });
       }
     })([automation]);
     const tool = createConfigureAutomationTool(
@@ -4033,8 +4054,10 @@ suite("AutomationTools", () => {
   test("configureAutomation surfaces authority changes detected during the guarded update", async () => {
     const existing = createAutomation();
     const automationService = new (class extends FakeAutomationService {
-      override async updateAutomationIfUnchanged(): Promise<IGuardedAutomationUpdateResult> {
-        throw new AutomationSessionTemplateAuthorityError();
+      override updateAutomationIfUnchanged(): Promise<IGuardedAutomationUpdateResult> {
+        return asPromise(() => {
+          throw new AutomationSessionTemplateAuthorityError();
+        });
       }
     })([existing]);
     const tool = createConfigureAutomationTool(

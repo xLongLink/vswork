@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { newWriteableBufferStream } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -622,8 +622,10 @@ suite("UserDataSyncRequestsSession", () => {
   const requestService: IRequestService = {
     _serviceBrand: undefined,
     onDidCompleteRequest: Event.None as Event<IRequestCompleteEvent>,
-    async request() {
-      return { res: { headers: {} }, stream: newWriteableBufferStream() };
+    request() {
+      return asPromise(() => {
+        return { res: { headers: {} }, stream: newWriteableBufferStream() };
+      });
     },
     resolveProxy() {
       return Promise.resolve(undefined);

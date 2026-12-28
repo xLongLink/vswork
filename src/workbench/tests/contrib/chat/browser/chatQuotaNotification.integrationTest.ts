@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import type { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -70,9 +70,11 @@ class TestCommandService implements ICommandService {
   readonly onDidExecuteCommand: Event<ICommandEvent> = Event.None;
   readonly executedCommands: string[] = [];
 
-  async executeCommand(commandId: string): Promise<undefined> {
-    this.executedCommands.push(commandId);
-    return undefined;
+  executeCommand(commandId: string): Promise<undefined> {
+    return asPromise(() => {
+      this.executedCommands.push(commandId);
+      return undefined;
+    });
   }
 }
 

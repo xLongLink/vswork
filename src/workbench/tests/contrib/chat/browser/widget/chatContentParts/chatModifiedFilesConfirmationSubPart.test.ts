@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -72,10 +76,12 @@ suite("ChatModifiedFilesConfirmationSubPart", () => {
         const opened = new DeferredPromise<void>();
         const openEditor = sinon
           .stub(instantiationService.get(IEditorService), "openEditor")
-          .callsFake(async () => {
-            void opened.complete();
-            return undefined;
-          });
+          .callsFake(() =>
+            asPromise(() => {
+              void opened.complete();
+              return undefined;
+            }),
+          );
         const fileUri = URI.file("/tmp/test/host-approved.txt");
         const resource = toAgentHostUri(fileUri, authority);
         const modifiedContentUri = toAgentHostContentUri(

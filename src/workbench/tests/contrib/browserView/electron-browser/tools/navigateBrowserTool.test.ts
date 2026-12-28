@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -125,12 +126,13 @@ suite("NavigateBrowserTool", () => {
     });
     const tool = new NavigateBrowserTool(
       upcastPartial<IPlaywrightService>({
-        invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
-          navigationUrls.push(
-            typeof args?.[0] === "string" ? args[0] : undefined,
-          );
-          return { summary: "" };
-        },
+        invokeFunction: (_sessionId, _pageId, _fnDef, args) =>
+          asPromise(() => {
+            navigationUrls.push(
+              typeof args?.[0] === "string" ? args[0] : undefined,
+            );
+            return { summary: "" };
+          }),
       }),
       networkFilterService,
       browserViewService,
@@ -205,10 +207,11 @@ suite("NavigateBrowserTool", () => {
     });
     const tool = new NavigateBrowserTool(
       upcastPartial<IPlaywrightService>({
-        invokeFunction: async () => {
-          invocationCount++;
-          return { summary: "" };
-        },
+        invokeFunction: () =>
+          asPromise(() => {
+            invocationCount++;
+            return { summary: "" };
+          }),
       }),
       networkFilterService,
       browserViewService,
@@ -261,12 +264,13 @@ suite("NavigateBrowserTool", () => {
     });
     const tool = new NavigateBrowserTool(
       upcastPartial<IPlaywrightService>({
-        invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
-          navigationUrls.push(
-            typeof args?.[0] === "string" ? args[0] : undefined,
-          );
-          return { summary: "" };
-        },
+        invokeFunction: (_sessionId, _pageId, _fnDef, args) =>
+          asPromise(() => {
+            navigationUrls.push(
+              typeof args?.[0] === "string" ? args[0] : undefined,
+            );
+            return { summary: "" };
+          }),
       }),
       networkFilterService,
       upcastPartial<IBrowserViewWorkbenchService>({
@@ -308,12 +312,13 @@ suite("NavigateBrowserTool", () => {
     const navigationUrls: (string | undefined)[] = [];
     const tool = new NavigateBrowserTool(
       upcastPartial<IPlaywrightService>({
-        invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
-          navigationUrls.push(
-            typeof args?.[0] === "string" ? args[0] : undefined,
-          );
-          return { summary: "" };
-        },
+        invokeFunction: (_sessionId, _pageId, _fnDef, args) =>
+          asPromise(() => {
+            navigationUrls.push(
+              typeof args?.[0] === "string" ? args[0] : undefined,
+            );
+            return { summary: "" };
+          }),
       }),
       networkFilterService,
       upcastPartial<IBrowserViewWorkbenchService>({
@@ -383,12 +388,13 @@ suite("NavigateBrowserTool", () => {
     });
     const tool = new NavigateBrowserTool(
       upcastPartial<IPlaywrightService>({
-        invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
-          navigationUrls.push(
-            typeof args?.[0] === "string" ? args[0] : undefined,
-          );
-          return { summary: "" };
-        },
+        invokeFunction: (_sessionId, _pageId, _fnDef, args) =>
+          asPromise(() => {
+            navigationUrls.push(
+              typeof args?.[0] === "string" ? args[0] : undefined,
+            );
+            return { summary: "" };
+          }),
       }),
       networkFilterService,
       browserViewService,
@@ -432,10 +438,11 @@ suite("NavigateBrowserTool", () => {
     });
     const tool = new NavigateBrowserTool(
       upcastPartial<IPlaywrightService>({
-        invokeFunction: async () => {
-          invocationCount++;
-          return { summary: "" };
-        },
+        invokeFunction: () =>
+          asPromise(() => {
+            invocationCount++;
+            return { summary: "" };
+          }),
       }),
       networkFilterService,
       upcastPartial<IBrowserViewWorkbenchService>({

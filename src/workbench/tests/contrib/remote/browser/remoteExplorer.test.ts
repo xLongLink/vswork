@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -82,27 +83,31 @@ suite("AutomaticPortForwarding", () => {
         new (class extends mock<IRemoteExplorerService>() {
           override readonly tunnelModel =
             new (class extends mock<TunnelModel>() {
-              override async getAttributes() {
-                return new Map([
-                  [
-                    80,
-                    {
-                      label,
-                      onAutoForward: undefined,
-                      elevateIfNeeded: undefined,
-                      requireLocalPort: undefined,
-                      protocol: undefined,
-                    },
-                  ],
-                ]);
+              override getAttributes() {
+                return asPromise(() => {
+                  return new Map([
+                    [
+                      80,
+                      {
+                        label,
+                        onAutoForward: undefined,
+                        elevateIfNeeded: undefined,
+                        requireLocalPort: undefined,
+                        protocol: undefined,
+                      },
+                    ],
+                  ]);
+                });
               }
             })();
           override async close(): Promise<void> {}
-          override async forward(
+          override forward(
             properties: Parameters<IRemoteExplorerService["forward"]>[0],
           ) {
-            forwarded.push(properties);
-            return elevatedTunnel;
+            return asPromise(() => {
+              forwarded.push(properties);
+              return elevatedTunnel;
+            });
           }
         })(),
         new (class extends mock<IOpenerService>() {})(),
@@ -193,12 +198,18 @@ suite("AutomaticPortForwarding", () => {
       })();
       const externalOpenerService =
         new (class extends mock<IExternalUriOpenerService>() {
-          override async getOpener() {
-            return upcastPartial<IExternalUriOpener>({
-              openExternalUri: async (href, ctx) => {
-                previews.push({ href, sourceUri: ctx.sourceUri.toString() });
-                return true;
-              },
+          override getOpener() {
+            return asPromise(() => {
+              return upcastPartial<IExternalUriOpener>({
+                openExternalUri: (href, ctx) =>
+                  asPromise(() => {
+                    previews.push({
+                      href,
+                      sourceUri: ctx.sourceUri.toString(),
+                    });
+                    return true;
+                  }),
+              });
             });
           }
         })();

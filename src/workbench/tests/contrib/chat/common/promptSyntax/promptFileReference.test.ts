@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -205,36 +206,40 @@ suite("PromptFileReference", function () {
   const testDisposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   let instantiationService: TestInstantiationService;
-  setup(async () => {
-    const nullPolicyService = new NullPolicyService();
-    const nullLogService = testDisposables.add(new NullLogService());
-    const nullFileService = testDisposables.add(
-      new FileService(nullLogService),
-    );
-    const nullConfigService = testDisposables.add(
-      new ConfigurationService(
-        URI.file("/config.json"),
-        nullFileService,
-        nullPolicyService,
-        nullLogService,
-      ),
-    );
-    instantiationService = testDisposables.add(new TestInstantiationService());
+  setup(() =>
+    asPromise(() => {
+      const nullPolicyService = new NullPolicyService();
+      const nullLogService = testDisposables.add(new NullLogService());
+      const nullFileService = testDisposables.add(
+        new FileService(nullLogService),
+      );
+      const nullConfigService = testDisposables.add(
+        new ConfigurationService(
+          URI.file("/config.json"),
+          nullFileService,
+          nullPolicyService,
+          nullLogService,
+        ),
+      );
+      instantiationService = testDisposables.add(
+        new TestInstantiationService(),
+      );
 
-    instantiationService.stub(IFileService, nullFileService);
-    instantiationService.stub(ILogService, nullLogService);
-    instantiationService.stub(IConfigurationService, nullConfigService);
-    instantiationService.stub(IModelService, {
-      getModel() {
-        return null;
-      },
-    });
-    instantiationService.stub(ILanguageService, {
-      guessLanguageIdByFilepathOrFirstLine(uri: URI) {
-        return getPromptFileType(uri) ?? null;
-      },
-    });
-  });
+      instantiationService.stub(IFileService, nullFileService);
+      instantiationService.stub(ILogService, nullLogService);
+      instantiationService.stub(IConfigurationService, nullConfigService);
+      instantiationService.stub(IModelService, {
+        getModel() {
+          return null;
+        },
+      });
+      instantiationService.stub(ILanguageService, {
+        guessLanguageIdByFilepathOrFirstLine(uri: URI) {
+          return getPromptFileType(uri) ?? null;
+        },
+      });
+    }),
+  );
 
   test("resolves nested file references", async function () {
     const rootFolderName = "resolves-nested-file-references";

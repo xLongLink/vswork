@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -49,12 +50,14 @@ suite("hookActions", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           id: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          executed.push([id, ...args]);
-          return undefined;
+          return asPromise(() => {
+            executed.push([id, ...args]);
+            return undefined;
+          });
         }
       })(),
     );

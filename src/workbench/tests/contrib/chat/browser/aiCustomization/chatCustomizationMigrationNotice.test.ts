@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -142,9 +146,11 @@ suite("ChatCustomizationMigrationNotice", () => {
     instantiation.stub(IUriIdentityService, { extUri });
     instantiation.stub(IChatEntitlementService, { sentimentObs: sentiment });
     instantiation.stub(ICommandService, {
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        commands.push({ id, args });
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        }),
     });
     instantiation.stub(
       ILogService,

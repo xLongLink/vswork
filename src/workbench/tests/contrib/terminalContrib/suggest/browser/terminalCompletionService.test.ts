@@ -5,7 +5,7 @@
 
 import { URI } from "@vswork/core/common/uri.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   IFileService,
   IFileStatWithMetadata,
@@ -169,43 +169,49 @@ suite("TerminalCompletionService", () => {
     instantiationService.stub(ITerminalLogService, new NullLogService());
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IFileService, {
-      async stat(resource) {
-        if (!doesResourceExist(resource)) {
-          throw new Error(`Doesn't exist`);
-        }
-        return createFileStat(resource);
+      stat(resource) {
+        return asPromise(() => {
+          if (!doesResourceExist(resource)) {
+            throw new Error(`Doesn't exist`);
+          }
+          return createFileStat(resource);
+        });
       },
-      async resolve(
+      resolve(
         resource: URI,
         _options: IResolveMetadataFileOptions,
       ): Promise<IFileStatWithMetadata> {
-        if (!doesResourceExist(resource)) {
-          throw new Error(`Doesn't exist`);
-        }
-        const children = childResources.filter((child) => {
-          const childFsPath = child.resource.path.replace(/\/$/, "");
-          const parentFsPath = resource.path.replace(/\/$/, "");
-          return (
-            childFsPath.startsWith(parentFsPath) &&
-            count(childFsPath, "/") === count(parentFsPath, "/") + 1
+        return asPromise(() => {
+          if (!doesResourceExist(resource)) {
+            throw new Error(`Doesn't exist`);
+          }
+          const children = childResources.filter((child) => {
+            const childFsPath = child.resource.path.replace(/\/$/, "");
+            const parentFsPath = resource.path.replace(/\/$/, "");
+            return (
+              childFsPath.startsWith(parentFsPath) &&
+              count(childFsPath, "/") === count(parentFsPath, "/") + 1
+            );
+          });
+          return createFileStat(
+            resource,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            children,
           );
         });
-        return createFileStat(
-          resource,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          children,
-        );
       },
-      async realpath(resource: URI): Promise<URI | undefined> {
-        if (resource.path.includes("symlink-file")) {
-          return resource.with({ path: "/target/actual-file.txt" });
-        } else if (resource.path.includes("symlink-folder")) {
-          return resource.with({ path: "/target/actual-folder" });
-        }
-        return undefined;
+      realpath(resource: URI): Promise<URI | undefined> {
+        return asPromise(() => {
+          if (resource.path.includes("symlink-file")) {
+            return resource.with({ path: "/target/actual-file.txt" });
+          } else if (resource.path.includes("symlink-folder")) {
+            return resource.with({ path: "/target/actual-folder" });
+          }
+          return undefined;
+        });
       },
     });
     terminalCompletionService = store.add(
@@ -1875,14 +1881,15 @@ suite("TerminalCompletionService", () => {
     function createMockProvider(id: string): ITerminalCompletionProvider {
       return {
         id,
-        provideCompletions: async () => [
-          {
-            label: `completion-from-${id}`,
-            kind: TerminalCompletionItemKind.Method,
-            replacementRange: [0, 0],
-            provider: id,
-          },
-        ],
+        provideCompletions: () =>
+          asPromise(() => [
+            {
+              label: `completion-from-${id}`,
+              kind: TerminalCompletionItemKind.Method,
+              replacementRange: [0, 0],
+              provider: id,
+            },
+          ]),
       };
     }
 

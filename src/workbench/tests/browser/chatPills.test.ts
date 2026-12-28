@@ -23,7 +23,11 @@ import {
   setBaseLayerHoverDelegate,
 } from "@vswork/core/browser/ui/hover/hoverDelegate2.js";
 import { IListAccessibilityProvider } from "@vswork/core/browser/ui/list/listWidget.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { isLinuxWebKit } from "@vswork/core/tests/browser/linuxWebKit.js";
 import { Action, IAction } from "@vswork/core/common/actions.js";
 import {
@@ -891,19 +895,17 @@ suite("ChatPills", () => {
     );
     const runs: string[] = [];
     const copy = store.add(
-      new Action("copy", "Copy Path", undefined, true, async () => {
-        runs.push("copy");
-      }),
+      new Action("copy", "Copy Path", undefined, true, () =>
+        asPromise(() => {
+          runs.push("copy");
+        }),
+      ),
     );
     const relative = store.add(
-      new Action(
-        "relative",
-        "Copy Relative Path",
-        undefined,
-        true,
-        async () => {
+      new Action("relative", "Copy Relative Path", undefined, true, () =>
+        asPromise(() => {
           runs.push("relative");
-        },
+        }),
       ),
     );
     const remove = withChatPillHoverLabel(
@@ -913,9 +915,10 @@ suite("ChatPills", () => {
           "Remove design.png from Session",
           undefined,
           true,
-          async () => {
-            runs.push("remove");
-          },
+          () =>
+            asPromise(() => {
+              runs.push("remove");
+            }),
         ),
       ),
       "Remove Reference",
@@ -1258,21 +1261,22 @@ suite("ChatPills", () => {
     const completedPreview = createChatPillImagePreview(
       entry,
       upcastPartial<IFileService>({
-        readFile: async (_resource, _options, token): Promise<IFileContent> => {
-          completedToken = token;
-          return {
-            resource,
-            name: "design.png",
-            value: VSBuffer.fromString("image"),
-            etag: "image-etag",
-            mtime: 0,
-            ctime: 0,
-            size: 5,
-            readonly: false,
-            locked: false,
-            executable: false,
-          };
-        },
+        readFile: (_resource, _options, token): Promise<IFileContent> =>
+          asPromise(() => {
+            completedToken = token;
+            return {
+              resource,
+              name: "design.png",
+              value: VSBuffer.fromString("image"),
+              etag: "image-etag",
+              mtime: 0,
+              ctime: 0,
+              size: 5,
+              readonly: false,
+              locked: false,
+              executable: false,
+            };
+          }),
       }),
     );
     await timeout(0);
@@ -2055,9 +2059,10 @@ suite("ChatPills", () => {
         "Changes to Files in a Repository with a Long Name";
       harness.resize(width);
       let activations = 0;
-      harness.actions[0].run = async () => {
-        activations++;
-      };
+      harness.actions[0].run = () =>
+        asPromise(() => {
+          activations++;
+        });
       const button = harness.widget.getPillElements()[0];
       const maximumScrollLeft =
         harness.row.content.scrollWidth - harness.row.content.clientWidth;
@@ -2834,9 +2839,11 @@ suite("ChatPills", () => {
     });
     const events: string[] = [];
     const promotedAction = store.add(
-      new Action("close", "Close Canvas Preview", undefined, true, async () => {
-        events.push("closed");
-      }),
+      new Action("close", "Close Canvas Preview", undefined, true, () =>
+        asPromise(() => {
+          events.push("closed");
+        }),
+      ),
     );
     const entry: IChatPillEntry = {
       id: "preview",

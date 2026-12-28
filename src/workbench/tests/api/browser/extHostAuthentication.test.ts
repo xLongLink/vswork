@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import type { ProgressOptions } from "vscode";
 import { encodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
@@ -101,8 +102,10 @@ suite("DynamicAuthProvider", () => {
   class TestDynamicAuthProvider extends DynamicAuthProvider {
     generateNewClientIdCalls = 0;
 
-    protected override async _generateNewClientId(): Promise<void> {
-      this.generateNewClientIdCalls++;
+    protected override _generateNewClientId(): Promise<void> {
+      return asPromise(() => {
+        this.generateNewClientIdCalls++;
+      });
     }
   }
 
@@ -176,9 +179,11 @@ suite("DynamicAuthProvider", () => {
         new Promise<UriComponents>(() => {});
     })();
     const extHostWindow = new (class extends mock<IExtHostWindow>() {
-      override async openUri(uri: string | URI): Promise<boolean> {
-        options.onDidOpenUri?.(uri.toString());
-        return false;
+      override openUri(uri: string | URI): Promise<boolean> {
+        return asPromise(() => {
+          options.onDidOpenUri?.(uri.toString());
+          return false;
+        });
       }
     })();
     const extHostUrls = new (class extends mock<IExtHostUrlsService>() {
@@ -246,13 +251,14 @@ suite("DynamicAuthProvider", () => {
 
   test("does not rotate the client while silently refreshing a token", async () => {
     let fetchCalls = 0;
-    const fetcher: typeof fetch = async () => {
-      fetchCalls++;
-      return new Response(JSON.stringify({ error: "invalid_client" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
+    const fetcher: typeof fetch = () =>
+      asPromise(() => {
+        fetchCalls++;
+        return new Response(JSON.stringify({ error: "invalid_client" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
       });
-    };
     const provider = createProvider({
       authorizationServer: "https://mcp.example.com",
       serverMetadata: {
@@ -301,23 +307,24 @@ suite("DynamicAuthProvider", () => {
     > = {};
     for (const [name, server] of Object.entries(servers)) {
       const bodies: Record<string, string>[] = [];
-      const fetcher: typeof fetch = async (_input, init) => {
-        bodies.push(
-          Object.fromEntries(new URLSearchParams(String(init?.body))),
-        );
-        return new Response(
-          JSON.stringify({
-            access_token: jwt({ sub: "account" }),
-            token_type: "Bearer",
-            expires_in: 3600,
-            refresh_token: "new-refresh",
-          }),
-          {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          },
-        );
-      };
+      const fetcher: typeof fetch = (_input, init) =>
+        asPromise(() => {
+          bodies.push(
+            Object.fromEntries(new URLSearchParams(String(init?.body))),
+          );
+          return new Response(
+            JSON.stringify({
+              access_token: jwt({ sub: "account" }),
+              token_type: "Bearer",
+              expires_in: 3600,
+              refresh_token: "new-refresh",
+            }),
+            {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            },
+          );
+        });
       const provider = createProvider({
         ...server,
         resource,

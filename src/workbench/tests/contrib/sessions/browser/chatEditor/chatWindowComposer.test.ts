@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -175,8 +175,10 @@ suite("Chat window composer", () => {
     instantiationService.stub(
       IClipboardService,
       new (class extends mock<IClipboardService>() {
-        override async writeText(text: string) {
-          events.push(`copied: ${text}`);
+        override writeText(text: string) {
+          return asPromise(() => {
+            events.push(`copied: ${text}`);
+          });
         }
       })(),
     );
@@ -1590,8 +1592,12 @@ suite("Chat window composer", () => {
       isAttachmentReference: true,
     };
 
-    const waitForSession = async (resource: URI) =>
-      resource.toString() === started.resource.toString() ? started : undefined;
+    const waitForSession = (resource: URI) =>
+      asPromise(() =>
+        resource.toString() === started.resource.toString()
+          ? started
+          : undefined,
+      );
     const composers = instantiationService.createInstance(
       ChatWindowComposers,
       waitForSession,

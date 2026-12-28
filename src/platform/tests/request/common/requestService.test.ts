@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   bufferToStream,
@@ -220,10 +221,12 @@ suite("AbstractRequestService", () => {
     test(`request IPC preserves optional diagnostics (${timings !== undefined})`, async () => {
       let diagnosticId: string | undefined;
       const service = store.add(
-        new TestRequestService(async (options) => {
-          diagnosticId = options.diagnosticId;
-          return { ...makeResponse(200), timings };
-        }),
+        new TestRequestService((options) =>
+          asPromise(() => {
+            diagnosticId = options.diagnosticId;
+            return { ...makeResponse(200), timings };
+          }),
+        ),
       );
       const channel = new RequestChannel(service);
       const client = new RequestChannelClient({

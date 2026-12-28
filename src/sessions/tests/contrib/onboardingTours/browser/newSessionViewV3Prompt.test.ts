@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -59,10 +59,12 @@ class TestAssignmentService extends NullWorkbenchAssignmentService {
     super();
   }
 
-  override async getTreatment<T extends string | number | boolean>(
+  override getTreatment<T extends string | number | boolean>(
     name: string,
   ): Promise<T | undefined> {
-    return this._treatments[name] as T | undefined;
+    return asPromise(() => {
+      return this._treatments[name] as T | undefined;
+    });
   }
 }
 
@@ -1401,17 +1403,20 @@ suite("NewSessionViewV3Prompt", () => {
       constObservable<ITestSessionWithChat | undefined>(activeSession),
       new (class extends mock<INewSessionComposerService>() {
         override readonly activeComposer = constObservable({
-          animatePrompt: async (text: string) => {
-            prompt = text;
-            return true;
-          },
+          animatePrompt: (text: string) =>
+            asPromise(() => {
+              prompt = text;
+              return true;
+            }),
           showPromptOptions: () => true,
         });
       })(),
       new MissingFileService(),
       new (class extends mock<IGitHubService>() {
-        override async getRecentAssignedIssues() {
-          return [issue("Metadata issue", "2026-08-07T14:00:00Z")];
+        override getRecentAssignedIssues() {
+          return asPromise(() => {
+            return [issue("Metadata issue", "2026-08-07T14:00:00Z")];
+          });
         }
         override getRecentAuthoredPullRequests() {
           return Promise.resolve([]);
@@ -1419,8 +1424,10 @@ suite("NewSessionViewV3Prompt", () => {
         override getPullRequestReviewThreads() {
           return Promise.resolve([]);
         }
-        override async getIssuesWithLinkedPullRequests() {
-          return new Set<number>();
+        override getIssuesWithLinkedPullRequests() {
+          return asPromise(() => {
+            return new Set<number>();
+          });
         }
       })(),
       new TestTelemetryService(),
@@ -1458,38 +1465,42 @@ suite("NewSessionViewV3Prompt", () => {
       activeSession,
       new (class extends mock<INewSessionComposerService>() {
         override readonly activeComposer = constObservable({
-          animatePrompt: async (text: string) => {
-            prompt = text;
-            return true;
-          },
+          animatePrompt: (text: string) =>
+            asPromise(() => {
+              prompt = text;
+              return true;
+            }),
           showPromptOptions: () => true,
         });
       })(),
       new MissingFileService(),
       new (class extends mock<IGitHubService>() {
-        override async getRecentAssignedIssues(_owner: string, repo: string) {
-          return [
-            issue(
-              repo === "first" ? "Stale issue" : "Current issue",
-              "2026-08-07T14:00:00Z",
-            ),
-          ];
+        override getRecentAssignedIssues(_owner: string, repo: string) {
+          return asPromise(() => {
+            return [
+              issue(
+                repo === "first" ? "Stale issue" : "Current issue",
+                "2026-08-07T14:00:00Z",
+              ),
+            ];
+          });
         }
-        override async getRecentAuthoredPullRequests(
-          owner: string,
-          repo: string,
-        ) {
-          requests.push({ owner, repo });
-          if (requests.length === 1) {
-            activeSession.set(secondSession, undefined);
-          }
-          return [];
+        override getRecentAuthoredPullRequests(owner: string, repo: string) {
+          return asPromise(() => {
+            requests.push({ owner, repo });
+            if (requests.length === 1) {
+              activeSession.set(secondSession, undefined);
+            }
+            return [];
+          });
         }
         override getPullRequestReviewThreads() {
           return Promise.resolve([]);
         }
-        override async getIssuesWithLinkedPullRequests() {
-          return new Set<number>();
+        override getIssuesWithLinkedPullRequests() {
+          return asPromise(() => {
+            return new Set<number>();
+          });
         }
       })(),
       new TestTelemetryService(),
@@ -1575,14 +1586,15 @@ async function runPrompt(
   const composerService =
     new (class extends mock<INewSessionComposerService>() {
       override readonly activeComposer = constObservable({
-        animatePrompt: async (
+        animatePrompt: (
           prompt: string,
           durationMs: number,
           placeholder: string,
-        ) => {
-          animation = { prompt, durationMs, placeholder };
-          return true;
-        },
+        ) =>
+          asPromise(() => {
+            animation = { prompt, durationMs, placeholder };
+            return true;
+          }),
         showPromptOptions: (
           state: NewSessionPromptOptionsState | undefined,
         ) => {
@@ -1619,18 +1631,20 @@ async function runPrompt(
     readonly requests: TestGitHubRequest[] = [];
     readonly requestOptions: (ApiRequestOptions | undefined)[] = [];
     override readonly enterpriseHost = options.enterpriseHost;
-    override async getRecentAssignedIssues(
+    override getRecentAssignedIssues(
       owner: string,
       repo: string,
       _token: CancellationToken,
       requestOptions?: ApiRequestOptions,
     ) {
-      this.requestOptions.push(requestOptions);
-      this.requests.push({ kind: "issues", owner, repo });
-      if (gitHubResult instanceof Error) {
-        throw gitHubResult;
-      }
-      return gitHubResult.issues;
+      return asPromise(() => {
+        this.requestOptions.push(requestOptions);
+        this.requests.push({ kind: "issues", owner, repo });
+        if (gitHubResult instanceof Error) {
+          throw gitHubResult;
+        }
+        return gitHubResult.issues;
+      });
     }
     override async getRecentAuthoredPullRequests(
       owner: string,

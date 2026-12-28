@@ -8,7 +8,11 @@ import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import { DEFAULT_FONT_FAMILY } from "@vswork/core/browser/fonts.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -127,12 +131,13 @@ suite("CommentReply", () => {
     const layout = sinon.spy(editor, "layout");
     instantiationService.stubInstance<ICodeEditor>(SimpleCommentEditor, editor);
     instantiationService.stub(ITextModelService, {
-      createModelReference: async () => ({
-        object: new (class extends mock<IResolvedTextEditorModel>() {
-          override readonly textEditorModel = model;
-        })(),
-        dispose: () => {},
-      }),
+      createModelReference: () =>
+        asPromise(() => ({
+          object: new (class extends mock<IResolvedTextEditorModel>() {
+            override readonly textEditorModel = model;
+          })(),
+          dispose: () => {},
+        })),
     });
     const actions: string[] = [];
     instantiationService.stub(ICommentService, {

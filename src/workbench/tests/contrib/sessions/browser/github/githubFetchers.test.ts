@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -164,20 +165,21 @@ class MockApiClient extends mock<GitHubApiClient>() {
     this._nextResponse = undefined;
   }
 
-  private async respond<T>(
-    method: string,
-    ...args: readonly unknown[]
-  ): Promise<T> {
-    this.calls.push({ method, args });
-    if (this._nextError) {
-      throw this._nextError;
-    }
-    const response =
-      this._responses.length > 0 ? this._responses.shift() : this._nextResponse;
-    if (response instanceof Error) {
-      throw response;
-    }
-    return response as T;
+  private respond<T>(method: string, ...args: readonly unknown[]): Promise<T> {
+    return asPromise(() => {
+      this.calls.push({ method, args });
+      if (this._nextError) {
+        throw this._nextError;
+      }
+      const response =
+        this._responses.length > 0
+          ? this._responses.shift()
+          : this._nextResponse;
+      if (response instanceof Error) {
+        throw response;
+      }
+      return response as T;
+    });
   }
 
   override async withClient<T>(
@@ -1866,28 +1868,33 @@ suite("PullRequestChecksSource", () => {
         },
         snapshot,
       },
-      refresh: async (fragment, _token, options) => {
-        refreshes.push({ fragment, authoritative: options?.authoritative });
-        if (fragment === "core") {
-          snapshot.set(withHead("after-push"), undefined);
-        }
-      },
+      refresh: (fragment, _token, options) =>
+        asPromise(() => {
+          refreshes.push({ fragment, authoritative: options?.authoritative });
+          if (fragment === "core") {
+            snapshot.set(withHead("after-push"), undefined);
+          }
+        }),
       dispose: () => {},
     });
     const client = upcastPartial<IGitHubClient>({
       credentials: upcastPartial<IGitHubClient["credentials"]>({
-        getCredential: async () =>
-          upcastPartial<GitHubCredential>({
-            account: { host: "github.com", accountId: "1" },
-          }),
+        getCredential: () =>
+          asPromise(() =>
+            upcastPartial<GitHubCredential>({
+              account: { host: "github.com", accountId: "1" },
+            }),
+          ),
       }),
       pullRequests: upcastPartial<IGitHubClient["pullRequests"]>({
         subscribePullRequest: () => subscription,
       }),
     });
     const gitHubService = new (class extends mock<IWorkbenchGitHubService>() {
-      override async acquireDefaultAccountClient() {
-        return { object: client, dispose: () => {} };
+      override acquireDefaultAccountClient() {
+        return asPromise(() => {
+          return { object: client, dispose: () => {} };
+        });
       }
     })();
 

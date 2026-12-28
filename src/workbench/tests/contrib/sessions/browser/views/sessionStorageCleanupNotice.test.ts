@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -141,9 +142,10 @@ suite("SessionStorageCleanupNotice", () => {
         (message) => announcements.push(message),
         upcastPartial<ISessionWorktreeCleanupService>({
           suggestion,
-          activate: async () => {
-            activateCount++;
-          },
+          activate: () =>
+            asPromise(() => {
+              activateCount++;
+            }),
         }),
         new NullLogService(),
         upcastPartial<INotificationService>({}),
@@ -164,12 +166,14 @@ suite("SessionStorageCleanupNotice", () => {
     suggestion.set(
       {
         description: "Old worktrees are using storage.",
-        manage: async () => {
-          manageCount++;
-        },
-        disable: async () => {
-          disableCount++;
-        },
+        manage: () =>
+          asPromise(() => {
+            manageCount++;
+          }),
+        disable: () =>
+          asPromise(() => {
+            disableCount++;
+          }),
         dismiss: () => {
           dismissCount++;
         },
@@ -280,9 +284,10 @@ suite("SessionStorageCleanupNotice", () => {
               disable: async () => {},
               dismiss: () => {},
             }),
-            activate: async () => {
-              scans++;
-            },
+            activate: () =>
+              asPromise(() => {
+                scans++;
+              }),
           }),
           new NullLogService(),
           upcastPartial<INotificationService>({}),

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -76,14 +76,16 @@ suite("Chat window opening", () => {
     const events: string[] = [];
 
     await assert.rejects(
-      openCleaningUpOnFailure(async (opening) => {
-        opening.disposables.add(toDisposable(() => events.push("disposed")));
-        opening.close = () => {
-          events.push("closed");
-          return true;
-        };
-        throw new Error("failed");
-      }),
+      openCleaningUpOnFailure((opening) =>
+        asPromise(() => {
+          opening.disposables.add(toDisposable(() => events.push("disposed")));
+          opening.close = () => {
+            events.push("closed");
+            return true;
+          };
+          throw new Error("failed");
+        }),
+      ),
       /failed/,
     );
 
@@ -93,18 +95,22 @@ suite("Chat window opening", () => {
   test("a failure before the window exists only disposes, and success keeps everything", async () => {
     const events: string[] = [];
     await assert.rejects(
-      openCleaningUpOnFailure(async (opening) => {
-        opening.disposables.add(toDisposable(() => events.push("disposed")));
-        throw new Error("failed");
+      openCleaningUpOnFailure((opening) =>
+        asPromise(() => {
+          opening.disposables.add(toDisposable(() => events.push("disposed")));
+          throw new Error("failed");
+        }),
+      ),
+    );
+    const result = await openCleaningUpOnFailure((opening) =>
+      asPromise(() => {
+        opening.disposables.add(
+          toDisposable(() => events.push("wrongly disposed")),
+        );
+        disposables.add(opening.disposables);
+        return "opened";
       }),
     );
-    const result = await openCleaningUpOnFailure(async (opening) => {
-      opening.disposables.add(
-        toDisposable(() => events.push("wrongly disposed")),
-      );
-      disposables.add(opening.disposables);
-      return "opened";
-    });
 
     assert.deepStrictEqual(
       { events, result },

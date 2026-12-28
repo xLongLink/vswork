@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -857,12 +858,14 @@ suite("SessionModelSelection", () => {
       override getModelConfiguration(): Record<string, unknown> {
         return this.configuration;
       }
-      override async setModelConfiguration(
+      override setModelConfiguration(
         _modelId: string,
         values: Record<string, unknown>,
       ): Promise<void> {
-        this.writes.push({ ...values });
-        this.configuration = { ...this.configuration, ...values };
+        return asPromise(() => {
+          this.writes.push({ ...values });
+          this.configuration = { ...this.configuration, ...values };
+        });
       }
     }
 
@@ -966,23 +969,29 @@ suite("SessionModelSelection", () => {
             override getLanguageModelsProviderGroups() {
               return groups;
             }
-            override async addLanguageModelsProviderGroup(
+            override addLanguageModelsProviderGroup(
               group: ILanguageModelsProviderGroup,
             ) {
-              groups.push(group);
-              return group;
+              return asPromise(() => {
+                groups.push(group);
+                return group;
+              });
             }
-            override async updateLanguageModelsProviderGroup(
+            override updateLanguageModelsProviderGroup(
               from: ILanguageModelsProviderGroup,
               to: ILanguageModelsProviderGroup,
             ) {
-              groups = groups.map((group) => (group === from ? to : group));
-              return to;
+              return asPromise(() => {
+                groups = groups.map((group) => (group === from ? to : group));
+                return to;
+              });
             }
-            override async removeLanguageModelsProviderGroup(
+            override removeLanguageModelsProviderGroup(
               removed: ILanguageModelsProviderGroup,
             ) {
-              groups = groups.filter((group) => group !== removed);
+              return asPromise(() => {
+                groups = groups.filter((group) => group !== removed);
+              });
             }
           })(),
         );
@@ -1005,33 +1014,34 @@ suite("SessionModelSelection", () => {
         disposables.add(
           service.registerLanguageModelProvider("test", {
             onDidChange: Event.None,
-            provideLanguageModelChatInfo: async () => {
-              publications++;
-              return [
-                {
-                  ...first,
-                  metadata: {
-                    ...first.metadata,
-                    configurationSchema: {
-                      properties: {
-                        reasoningEffort: {
-                          type: "string",
-                          enum: ["low", "high"],
+            provideLanguageModelChatInfo: () =>
+              asPromise(() => {
+                publications++;
+                return [
+                  {
+                    ...first,
+                    metadata: {
+                      ...first.metadata,
+                      configurationSchema: {
+                        properties: {
+                          reasoningEffort: {
+                            type: "string",
+                            enum: ["low", "high"],
+                          },
+                          ...(retainContext
+                            ? {
+                                contextTier: {
+                                  type: "string" as const,
+                                  enum: ["default", "long_context"],
+                                },
+                              }
+                            : {}),
                         },
-                        ...(retainContext
-                          ? {
-                              contextTier: {
-                                type: "string" as const,
-                                enum: ["default", "long_context"],
-                              },
-                            }
-                          : {}),
                       },
                     },
                   },
-                },
-              ];
-            },
+                ];
+              }),
             sendChatRequest: () => {
               return Promise.reject(new Error("Unexpected model request"));
             },

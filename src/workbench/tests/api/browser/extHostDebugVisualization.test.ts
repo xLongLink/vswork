@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -51,13 +52,15 @@ suite("Extension host debug visualization registrations", () => {
         SingleProxyRPCProtocol(proxy),
         new (class extends mock<IExtHostWorkspace>() {})(),
         upcastPartial<IExtHostExtensionService>({
-          async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
-            return new (class extends mock<ExtensionDescriptionRegistry>() {
-              override readonly onDidChange = Event.None;
-              override getAllExtensionDescriptions() {
-                return [];
-              }
-            })();
+          getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
+            return asPromise(() => {
+              return new (class extends mock<ExtensionDescriptionRegistry>() {
+                override readonly onDidChange = Event.None;
+                override getAllExtensionDescriptions() {
+                  return [];
+                }
+              })();
+            });
           },
         }),
         new (class extends mock<IExtHostConfiguration>() {})(),

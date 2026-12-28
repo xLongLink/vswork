@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -86,9 +87,11 @@ class TestCommandService implements ICommandService {
     readonly args: readonly unknown[];
   }[] = [];
 
-  async executeCommand(id: string, ...args: unknown[]): Promise<undefined> {
-    this.executed.push({ id, args });
-    return undefined;
+  executeCommand(id: string, ...args: unknown[]): Promise<undefined> {
+    return asPromise(() => {
+      this.executed.push({ id, args });
+      return undefined;
+    });
   }
 }
 
@@ -735,13 +738,14 @@ suite("ChatInputNotificationWidget", () => {
       allowCommands: boolean | readonly string[] | undefined;
     }[] = [];
     instantiationService.stub(IOpenerService, {
-      open: async (link: URI | string, options?: OpenOptions) => {
-        opened.push({
-          link: link.toString(),
-          allowCommands: options?.allowCommands,
-        });
-        return true;
-      },
+      open: (link: URI | string, options?: OpenOptions) =>
+        asPromise(() => {
+          opened.push({
+            link: link.toString(),
+            allowCommands: options?.allowCommands,
+          });
+          return true;
+        }),
     });
 
     const container = dom.append(document.body, dom.$(".monaco-workbench"));
@@ -1750,10 +1754,11 @@ suite("ChatInputNotificationWidget", () => {
         order.push("select");
         return true;
       },
-      applyModelConfiguration: async (modelIdentifier, values) => {
-        order.push("configure");
-        applied.push({ modelIdentifier, values });
-      },
+      applyModelConfiguration: (modelIdentifier, values) =>
+        asPromise(() => {
+          order.push("configure");
+          applied.push({ modelIdentifier, values });
+        }),
     });
 
     assert.deepStrictEqual(
@@ -1777,9 +1782,10 @@ suite("ChatInputNotificationWidget", () => {
       schema: { properties: { thinkingLevel: { enum: ["high"] } } },
       config: { thinkingLevel: "high" },
       selectModel: () => false,
-      applyModelConfiguration: async () => {
-        applyCount++;
-      },
+      applyModelConfiguration: () =>
+        asPromise(() => {
+          applyCount++;
+        }),
     });
 
     assert.deepStrictEqual(
@@ -1822,9 +1828,10 @@ suite("ChatInputNotificationWidget", () => {
             return true;
           },
           openPicker: () => pickerOpenCount++,
-          applyModelConfiguration: async () => {
-            applyCount++;
-          },
+          applyModelConfiguration: () =>
+            asPromise(() => {
+              applyCount++;
+            }),
         }),
       },
     });

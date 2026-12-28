@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -80,13 +80,15 @@ suite("GotoSymbolQuickAccessProvider", () => {
       override readonly activeEditor = activeEditor;
       override readonly activeEditorPane =
         new (class extends mock<IVisibleEditorPane>() {})();
-      override async openEditor(
+      override openEditor(
         _editor: unknown,
         _options?: unknown,
         group?: PreferredGroup,
       ) {
-        openedEditorGroups.push(group);
-        return undefined;
+        return asPromise(() => {
+          openedEditorGroups.push(group);
+          return undefined;
+        });
       }
     })();
     const editorGroupService = new (class extends mock<IEditorGroupsService>() {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -236,9 +237,11 @@ suite("ModelRoutersWidget", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(confirmation: IConfirmation) {
-          onDidConfirm.fire(confirmation);
-          return { confirmed };
+        override confirm(confirmation: IConfirmation) {
+          return asPromise(() => {
+            onDidConfirm.fire(confirmation);
+            return { confirmed };
+          });
         }
       })(),
     );

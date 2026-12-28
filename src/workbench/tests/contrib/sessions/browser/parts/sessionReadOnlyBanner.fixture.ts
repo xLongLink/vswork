@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -55,9 +56,11 @@ export default defineThemedFixtureGroup(
           override readonly isArchived = constObservable(true);
         })();
         const commandService = new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(id: string): Promise<R | undefined> {
-            console.log(id);
-            return undefined;
+          override executeCommand<R>(id: string): Promise<R | undefined> {
+            return asPromise(() => {
+              console.log(id);
+              return undefined;
+            });
           }
         })();
         const content = getArchivedChatBannerContent(

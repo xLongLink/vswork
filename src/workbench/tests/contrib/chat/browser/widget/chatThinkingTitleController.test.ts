@@ -7,6 +7,7 @@ import assert from "assert";
 import * as sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
+  asPromise,
   DeferredPromise,
   raceTimeout,
   timeout,
@@ -254,8 +255,10 @@ suite("ChatThinkingTitleController", () => {
         override getCachedTitle() {
           return "Previously reviewed the implementation";
         }
-        override async generateTitle(): Promise<string | undefined> {
-          return assert.fail("Restoration must never generate titles");
+        override generateTitle(): Promise<string | undefined> {
+          return asPromise(() => {
+            return assert.fail("Restoration must never generate titles");
+          });
         }
       })();
       const chat = createChat();
@@ -436,14 +439,16 @@ suite("ChatThinkingTitleController", () => {
       override getCachedTitle() {
         return undefined;
       }
-      override async generateTitle(
+      override generateTitle(
         request: IChatThinkingTitleRequest,
         _isRelevant: () => boolean,
         token: CancellationToken,
       ) {
-        sent.push({ content: request.content, token });
-        void received.complete();
-        return "Reviewed visible reasoning";
+        return asPromise(() => {
+          sent.push({ content: request.content, token });
+          void received.complete();
+          return "Reviewed visible reasoning";
+        });
       }
     })();
     const foreground = createChat(true);

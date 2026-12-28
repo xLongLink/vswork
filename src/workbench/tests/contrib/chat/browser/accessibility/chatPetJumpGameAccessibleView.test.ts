@@ -7,7 +7,7 @@ import assert from "assert";
 import { spy } from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { retry, timeout } from "@vswork/core/common/async.js";
+import { asPromise, retry, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -155,10 +155,12 @@ suite("ChatPetJumpGameAccessibleView", () => {
     );
     const commands: { id: string; args: readonly unknown[] }[] = [];
     instantiationService.stub(ICommandService, {
-      executeCommand: async (id: string, ...args: readonly unknown[]) => {
-        commands.push({ id, args });
-        commandTarget.focus();
-      },
+      executeCommand: (id: string, ...args: readonly unknown[]) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          commandTarget.focus();
+          return undefined;
+        }),
     });
     let currentPicker: ReturnType<typeof createTestQuickPick> | undefined;
     let latestPicker: ReturnType<typeof createTestQuickPick> | undefined;
@@ -289,8 +291,10 @@ suite("ChatPetJumpGameAccessibleView", () => {
       Object.defineProperty(chargeEvent, "keyCode", { value: 32 });
       pet.dispatchEvent(chargeEvent);
       await retry(
-        async () =>
-          assert.ok(root.querySelector(".chat-pet-jump-charge-cell.filled")),
+        () =>
+          asPromise(() =>
+            assert.ok(root.querySelector(".chat-pet-jump-charge-cell.filled")),
+          ),
         10,
         100,
       );
@@ -481,8 +485,12 @@ suite("ChatPetJumpGameAccessibleView", () => {
         Object.defineProperty(charge, "keyCode", { value: 32 });
         pet.dispatchEvent(charge);
         await retry(
-          async () =>
-            assert.ok(root.querySelector(".chat-pet-jump-charge-cell.filled")),
+          () =>
+            asPromise(() =>
+              assert.ok(
+                root.querySelector(".chat-pet-jump-charge-cell.filled"),
+              ),
+            ),
           10,
           100,
         );

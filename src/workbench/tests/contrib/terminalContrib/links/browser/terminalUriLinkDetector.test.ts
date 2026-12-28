@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
@@ -35,11 +36,13 @@ suite("Workbench - TerminalUriLinkDetector", () => {
     configurationService = new TestConfigurationService();
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IFileService, {
-      async stat(resource) {
-        if (!validResources.map((e) => e.path).includes(resource.path)) {
-          throw new Error(`Doesn't exist`);
-        }
-        return createFileStat(resource);
+      stat(resource) {
+        return asPromise(() => {
+          if (!validResources.map((e) => e.path).includes(resource.path)) {
+            throw new Error(`Doesn't exist`);
+          }
+          return createFileStat(resource);
+        });
       },
     });
     instantiationService.stub(ITerminalLogService, new NullLogService());

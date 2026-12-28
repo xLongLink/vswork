@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { AgentsWindowOpenSource } from "@vswork/platform/window/common/window.js";
@@ -463,9 +463,8 @@ suite("SessionsWindowOpenTelemetry", () => {
   });
 
   test("includes editor usage and elapsed seconds without the stored timestamp", async () => {
-    await runWithFakedTimers(
-      { useFakeTimers: true, startTime: 10_000 },
-      async () => {
+    await runWithFakedTimers({ useFakeTimers: true, startTime: 10_000 }, () =>
+      asPromise(() => {
         const storage = disposables.add(new InMemoryStorageService());
         new EditorChatUsage(storage).recordSubmission(
           "local",
@@ -507,7 +506,7 @@ suite("SessionsWindowOpenTelemetry", () => {
             editorLastMessageSecondsAgo: 2,
           },
         );
-      },
+      }),
     );
   });
 });

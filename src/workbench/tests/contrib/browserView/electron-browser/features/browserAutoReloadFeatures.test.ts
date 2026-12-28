@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { toAgentHostUri } from "@vswork/platform/agentHost/common/agentHostUri.js";
@@ -393,9 +393,10 @@ class TestBrowserViewModel extends Disposable {
       onDidNavigate: this._onDidNavigate.event,
       onDidChangeVisibility: this._onDidChangeVisibility.event,
       onWillDispose: this._onWillDispose.event,
-      reload: async () => {
-        this.reloadCount++;
-      },
+      reload: () =>
+        asPromise(() => {
+          this.reloadCount++;
+        }),
       dispose: () => this.dispose(),
     } as Partial<IBrowserViewModel> as IBrowserViewModel;
   }

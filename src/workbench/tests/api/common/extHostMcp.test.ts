@@ -5,7 +5,7 @@
 
 import * as assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -50,8 +50,8 @@ function createMockResponse(options: {
     url: options.url ?? TEST_MCP_URL,
     headers,
     body: null,
-    json: async () => JSON.parse(options.body ?? "{}"),
-    text: async () => options.body ?? "",
+    json: () => asPromise(() => JSON.parse(options.body ?? "{}")),
+    text: () => asPromise(() => options.body ?? ""),
   };
 }
 
@@ -181,27 +181,31 @@ suite("ExtHostMcp", () => {
       );
       const handle = store.add(
         new (class extends McpHTTPHandle {
-          protected override async _fetchInternal(
+          protected override _fetchInternal(
             _url: string,
             init?: CommonRequestInit,
           ): Promise<CommonResponse> {
-            if (init?.method === "GET") {
-              return createMockResponse({ status: 405 });
-            }
-            assert.strictEqual(init?.method, "POST");
-            const signal = init?.signal;
-            assert.ok(signal);
-            const onAbort = () => controller.error(signal.reason);
-            signal.addEventListener("abort", onAbort, { once: true });
-            store.add(
-              toDisposable(() => signal.removeEventListener("abort", onAbort)),
-            );
-            return {
-              ...createMockResponse({
-                headers: { "Content-Type": "text/event-stream" },
-              }),
-              body: stream,
-            };
+            return asPromise(() => {
+              if (init?.method === "GET") {
+                return createMockResponse({ status: 405 });
+              }
+              assert.strictEqual(init?.method, "POST");
+              const signal = init?.signal;
+              assert.ok(signal);
+              const onAbort = () => controller.error(signal.reason);
+              signal.addEventListener("abort", onAbort, { once: true });
+              store.add(
+                toDisposable(() =>
+                  signal.removeEventListener("abort", onAbort),
+                ),
+              );
+              return {
+                ...createMockResponse({
+                  headers: { "Content-Type": "text/event-stream" },
+                }),
+                body: stream,
+              };
+            });
           }
         })(
           1,
@@ -327,24 +331,26 @@ suite("ExtHostMcp", () => {
       );
       const handle = store.add(
         new (class extends McpHTTPHandle {
-          protected override async _fetchInternal(
+          protected override _fetchInternal(
             url: string,
             init?: CommonRequestInit,
           ): Promise<CommonResponse> {
-            assert.ok(init);
-            requests.push({
-              url,
-              method: init.method,
-              headers: { ...init.headers },
-              body: init.body,
+            return asPromise(() => {
+              assert.ok(init);
+              requests.push({
+                url,
+                method: init.method,
+                headers: { ...init.headers },
+                body: init.body,
+              });
+              if (init.signal) {
+                signals.push(init.signal);
+              }
+              return (
+                options.respond?.(url, init) ??
+                createMockResponse({ status: 202 })
+              );
             });
-            if (init.signal) {
-              signals.push(init.signal);
-            }
-            return (
-              options.respond?.(url, init) ??
-              createMockResponse({ status: 202 })
-            );
           }
         })(
           1,
@@ -372,8 +378,10 @@ suite("ExtHostMcp", () => {
       for (const destination of [otherUrl, "https://example.com/private"]) {
         test(`checks the destination before following ${status} to ${destination}`, async () => {
           const { handle, requests, checkedUrls, states } = createHandle({
-            check: async (url) =>
-              url === destination ? deniedMessage : undefined,
+            check: (url) =>
+              asPromise(() =>
+                url === destination ? deniedMessage : undefined,
+              ),
             respond: (url) =>
               url === TEST_MCP_URL
                 ? createMockResponse({
@@ -415,7 +423,8 @@ suite("ExtHostMcp", () => {
     test("checks every hop in a redirect chain", async () => {
       const finalUrl = "https://third.example/mcp";
       const { handle, requests, checkedUrls } = createHandle({
-        check: async (url) => (url === finalUrl ? deniedMessage : undefined),
+        check: (url) =>
+          asPromise(() => (url === finalUrl ? deniedMessage : undefined)),
         respond: (url) =>
           createMockResponse({
             status: 307,
@@ -470,9 +479,10 @@ suite("ExtHostMcp", () => {
     test("does not dispatch when policy validation fails", async () => {
       const failure = new Error("Policy validation unavailable");
       const { handle, requests } = createHandle({
-        check: async () => {
-          throw failure;
-        },
+        check: () =>
+          asPromise(() => {
+            throw failure;
+          }),
       });
       await assert.rejects(
         handle["_fetch"](TEST_MCP_URL, { method: "POST", headers: {} }),
@@ -746,8 +756,8 @@ suite("ExtHostMcp", () => {
     test("validates MCP retries without applying server allowlists to OAuth metadata discovery", async () => {
       let authenticated = false;
       const { handle, requests, checkedUrls } = createHandle({
-        check: async (url) =>
-          url === TEST_MCP_URL ? undefined : deniedMessage,
+        check: (url) =>
+          asPromise(() => (url === TEST_MCP_URL ? undefined : deniedMessage)),
         respond: (url) => {
           if (url === TEST_MCP_URL) {
             if (authenticated) {

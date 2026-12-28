@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -512,10 +513,12 @@ export class TestAuthenticationService
     this.accountsMap.set(providerId, accounts);
   }
 
-  async getAccounts(
+  getAccounts(
     providerId: string,
   ): Promise<readonly AuthenticationSessionAccount[]> {
-    return this.accountsMap.get(providerId) || [];
+    return asPromise(() => {
+      return this.accountsMap.get(providerId) || [];
+    });
   }
 
   // All other methods are stubs since we don't test them
@@ -528,8 +531,10 @@ export class TestAuthenticationService
   getSessions(): Promise<readonly AuthenticationSession[]> {
     return Promise.resolve([]);
   }
-  async createSession(): Promise<AuthenticationSession> {
-    return createSession();
+  createSession(): Promise<AuthenticationSession> {
+    return asPromise(() => {
+      return createSession();
+    });
   }
   async removeSession(): Promise<void> {}
   manageTrustedExtensionsForAccount(): void {}
@@ -550,11 +555,15 @@ export class TestAuthenticationService
   createOrGetXaaProvider(): Promise<string | undefined> {
     return Promise.resolve(undefined);
   }
-  async requestNewSession(): Promise<AuthenticationSession> {
-    return createSession();
+  requestNewSession(): Promise<AuthenticationSession> {
+    return asPromise(() => {
+      return createSession();
+    });
   }
-  async getSession(): Promise<AuthenticationSession | undefined> {
-    return createSession();
+  getSession(): Promise<AuthenticationSession | undefined> {
+    return asPromise(() => {
+      return createSession();
+    });
   }
   getOrActivateProviderIdForServer(): Promise<string | undefined> {
     return Promise.resolve(undefined);

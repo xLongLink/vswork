@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { IconLabel } from "@vswork/core/browser/ui/iconLabel/iconLabel.js";
@@ -51,8 +52,10 @@ suite("FileIconThemeData", () => {
   ): Promise<string | undefined> {
     const resourceLoaderService =
       new (class extends mock<IExtensionResourceLoaderService>() {
-        override async readExtensionResource(): Promise<string> {
-          return JSON.stringify(document);
+        override readExtensionResource(): Promise<string> {
+          return asPromise(() => {
+            return JSON.stringify(document);
+          });
         }
       })();
     const languageService = new (class extends mock<ILanguageService>() {

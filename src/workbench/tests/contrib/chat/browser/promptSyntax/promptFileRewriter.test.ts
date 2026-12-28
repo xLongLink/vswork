@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
@@ -38,57 +39,59 @@ suite("PromptFileRewriter", () => {
 
   let instaService: TestInstantiationService;
 
-  setup(async () => {
-    const testConfigService = new TestConfigurationService();
-    void testConfigService.setUserConfiguration(
-      ChatConfiguration.ExtensionToolsEnabled,
-      true,
-    );
-    instaService = workbenchInstantiationService(
-      {
-        contextKeyService: () =>
-          disposables.add(new ContextKeyService(testConfigService)),
-        configurationService: () => testConfigService,
-      },
-      disposables,
-    );
+  setup(() =>
+    asPromise(() => {
+      const testConfigService = new TestConfigurationService();
+      void testConfigService.setUserConfiguration(
+        ChatConfiguration.ExtensionToolsEnabled,
+        true,
+      );
+      instaService = workbenchInstantiationService(
+        {
+          contextKeyService: () =>
+            disposables.add(new ContextKeyService(testConfigService)),
+          configurationService: () => testConfigService,
+        },
+        disposables,
+      );
 
-    const toolService = disposables.add(
-      instaService.createInstance(LanguageModelToolsService),
-    );
+      const toolService = disposables.add(
+        instaService.createInstance(LanguageModelToolsService),
+      );
 
-    const testTool1 = {
-      id: "testTool1",
-      displayName: "tool1",
-      toolReferenceName: "testTool1",
-      canBeReferencedInPrompt: true,
-      modelDescription: "Test Tool 1",
-      source: ToolDataSource.External,
-      inputSchema: {},
-    } satisfies IToolData;
-    disposables.add(toolService.registerToolData(testTool1));
-    const testTool2 = {
-      id: "testTool2",
-      displayName: "tool2",
-      toolReferenceName: "testTool2",
-      canBeReferencedInPrompt: true,
-      modelDescription: "Test Tool 2",
-      source: ToolDataSource.External,
-      inputSchema: {},
-    } satisfies IToolData;
-    disposables.add(toolService.registerToolData(testTool2));
+      const testTool1 = {
+        id: "testTool1",
+        displayName: "tool1",
+        toolReferenceName: "testTool1",
+        canBeReferencedInPrompt: true,
+        modelDescription: "Test Tool 1",
+        source: ToolDataSource.External,
+        inputSchema: {},
+      } satisfies IToolData;
+      disposables.add(toolService.registerToolData(testTool1));
+      const testTool2 = {
+        id: "testTool2",
+        displayName: "tool2",
+        toolReferenceName: "testTool2",
+        canBeReferencedInPrompt: true,
+        modelDescription: "Test Tool 2",
+        source: ToolDataSource.External,
+        inputSchema: {},
+      } satisfies IToolData;
+      disposables.add(toolService.registerToolData(testTool2));
 
-    instaService.set(ILanguageModelToolsService, toolService);
+      instaService.set(ILanguageModelToolsService, toolService);
 
-    const parser = new PromptFileParser();
-    instaService.stub(IPromptsService, {
-      getParsedPromptFile(
-        model: import("@vswork/editor/common/model.js").ITextModel,
-      ) {
-        return parser.parse(model.uri, model.getValue());
-      },
-    });
-  });
+      const parser = new PromptFileParser();
+      instaService.stub(IPromptsService, {
+        getParsedPromptFile(
+          model: import("@vswork/editor/common/model.js").ITextModel,
+        ) {
+          return parser.parse(model.uri, model.getValue());
+        },
+      });
+    }),
+  );
 
   test("rewriteTools preserves tools key when using value range (array syntax)", () => {
     const content = [

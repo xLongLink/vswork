@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { stub } from "sinon";
 import { $, EventType } from "@vswork/core/browser/dom.js";
@@ -184,10 +185,8 @@ suite("Chat image copy actions", () => {
       await fetch(imageSource("image/jpeg", 40, 30))
     ).arrayBuffer();
     const widget = $("div", undefined, await createImage());
-    await actions(
-      widget,
-      undefined,
-      async () => new Uint8Array(data),
+    await actions(widget, undefined, () =>
+      asPromise(() => new Uint8Array(data)),
     )()[0].run();
     const size = await copiedSize();
     assert.deepStrictEqual(
@@ -231,7 +230,7 @@ suite("Chat image copy actions", () => {
       await actions(
         $("div"),
         undefined,
-        async () => VSBuffer.fromString(svg).buffer,
+        () => asPromise(() => VSBuffer.fromString(svg).buffer),
         mimeType,
       )()[0].run();
       assert.deepStrictEqual(
@@ -257,10 +256,14 @@ suite("Chat image copy actions", () => {
     instantiationService.stub(
       ISharedWebContentExtractorService,
       upcastPartial<ISharedWebContentExtractorService>({
-        readImageWithMetadata: async (uri) => {
-          requests.push(uri.toString());
-          return { data: VSBuffer.fromString(svg), mimeType: "image/svg+xml" };
-        },
+        readImageWithMetadata: (uri) =>
+          asPromise(() => {
+            requests.push(uri.toString());
+            return {
+              data: VSBuffer.fromString(svg),
+              mimeType: "image/svg+xml",
+            };
+          }),
       }),
     );
     await actions(image)()[0].run();
@@ -287,13 +290,14 @@ suite("Chat image copy actions", () => {
     instantiationService.stub(
       IRequestService,
       upcastPartial<IRequestService>({
-        request: async () => ({
-          res: {
-            statusCode: 200,
-            headers: { "content-type": "image/svg+xml; charset=utf-8" },
-          },
-          stream: bufferToStream(VSBuffer.fromString(svg)),
-        }),
+        request: () =>
+          asPromise(() => ({
+            res: {
+              statusCode: 200,
+              headers: { "content-type": "image/svg+xml; charset=utf-8" },
+            },
+            stream: bufferToStream(VSBuffer.fromString(svg)),
+          })),
       }),
     );
     await actions(image)()[0].run();
@@ -319,9 +323,10 @@ suite("Chat image copy actions", () => {
     instantiationService.stub(
       IRequestService,
       upcastPartial<IRequestService>({
-        request: async () => {
-          throw new TypeError("Failed to fetch");
-        },
+        request: () =>
+          asPromise(() => {
+            throw new TypeError("Failed to fetch");
+          }),
       }),
     );
     await actions(image)()[0].run();
@@ -349,13 +354,14 @@ suite("Chat image copy actions", () => {
     instantiationService.stub(
       IRequestService,
       upcastPartial<IRequestService>({
-        request: async (options) => {
-          requests.push(options.url!);
-          return {
-            res: { statusCode: 200, headers: {} },
-            stream: bufferToStream(VSBuffer.wrap(bytes)),
-          };
-        },
+        request: (options) =>
+          asPromise(() => {
+            requests.push(options.url!);
+            return {
+              res: { statusCode: 200, headers: {} },
+              stream: bufferToStream(VSBuffer.wrap(bytes)),
+            };
+          }),
       }),
     );
     await actions(image)()[0].run();
@@ -383,10 +389,8 @@ suite("Chat image copy actions", () => {
   });
 
   test("reports image decoding errors without writing an empty image", async () => {
-    await actions(
-      $("div"),
-      undefined,
-      async () => new Uint8Array([1, 2, 3]),
+    await actions($("div"), undefined, () =>
+      asPromise(() => new Uint8Array([1, 2, 3])),
     )()[0].run();
     assert.deepStrictEqual(
       {
@@ -408,10 +412,11 @@ suite("Chat image copy actions", () => {
     instantiationService.stub(
       IRequestService,
       upcastPartial<IRequestService>({
-        request: async () => ({
-          res: { statusCode: 404, headers: {} },
-          stream: bufferToStream(VSBuffer.alloc(0)),
-        }),
+        request: () =>
+          asPromise(() => ({
+            res: { statusCode: 404, headers: {} },
+            stream: bufferToStream(VSBuffer.alloc(0)),
+          })),
       }),
     );
     await actions(image)()[0].run();

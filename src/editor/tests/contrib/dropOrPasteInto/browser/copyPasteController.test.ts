@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   createStringDataTransferItem,
   VSDataTransfer,
@@ -155,9 +155,11 @@ suite("CopyPasteController - paste edit session", () => {
           instantiationService.stub(
             IBulkEditService,
             new (class extends mock<IBulkEditService>() {
-              override async apply(edit: ResourceEdit[] | WorkspaceEdit) {
-                const textEdits = (Array.isArray(edit) ? edit : edit.edits).map(
-                  (edit) => {
+              override apply(edit: ResourceEdit[] | WorkspaceEdit) {
+                return asPromise(() => {
+                  const textEdits = (
+                    Array.isArray(edit) ? edit : edit.edits
+                  ).map((edit) => {
                     assert.ok(ResourceTextEdit.is(edit));
                     return {
                       range: edit.textEdit.range,
@@ -165,18 +167,18 @@ suite("CopyPasteController - paste edit session", () => {
                         .parse(edit.textEdit.text)
                         .toString(),
                     };
-                  },
-                );
-                editor.getModel().pushStackElement();
-                editor
-                  .getModel()
-                  .pushEditOperations(
-                    editor.getSelections(),
-                    textEdits,
-                    () => null,
-                  );
-                editor.getModel().pushStackElement();
-                return { isApplied: true, ariaSummary: "" };
+                  });
+                  editor.getModel().pushStackElement();
+                  editor
+                    .getModel()
+                    .pushEditOperations(
+                      editor.getSelections(),
+                      textEdits,
+                      () => null,
+                    );
+                  editor.getModel().pushStackElement();
+                  return { isApplied: true, ariaSummary: "" };
+                });
               }
             })(),
           );
@@ -198,21 +200,27 @@ suite("CopyPasteController - paste edit session", () => {
             copyMimeTypes: [],
             pasteMimeTypes: ["text/plain"],
             providedPasteEditKinds: [plainKind],
-            async provideDocumentPasteEdits() {
-              return {
-                edits: [
-                  {
-                    title: "Resolve test",
-                    insertText: "UNRESOLVED",
-                    kind: new HierarchicalKind("test"),
-                    yieldTo: [{ kind: plainKind }],
+            provideDocumentPasteEdits() {
+              return asPromise(() => {
+                return {
+                  edits: [
+                    {
+                      title: "Resolve test",
+                      insertText: "UNRESOLVED",
+                      kind: new HierarchicalKind("test"),
+                      yieldTo: [{ kind: plainKind }],
+                    },
+                    {
+                      title: "Plain text",
+                      insertText: "PLAIN",
+                      kind: plainKind,
+                    },
+                  ].slice(endInteraction === "singleEdit" ? 1 : 0),
+                  dispose: () => {
+                    ++released;
                   },
-                  { title: "Plain text", insertText: "PLAIN", kind: plainKind },
-                ].slice(endInteraction === "singleEdit" ? 1 : 0),
-                dispose: () => {
-                  ++released;
-                },
-              };
+                };
+              });
             },
             async resolveDocumentPasteEdit(edit) {
               assert.strictEqual(

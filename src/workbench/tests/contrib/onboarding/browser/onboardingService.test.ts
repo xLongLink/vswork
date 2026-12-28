@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -101,24 +105,28 @@ class FixedResultPresentation implements IOnboardingPresentation {
     readonly kind: string,
     private readonly result: IOnboardingRunResult,
   ) {}
-  async run(
+  run(
     _scenario: IOnboardingScenario,
     _context: IOnboardingRunContext,
   ): Promise<IOnboardingRunResult> {
-    return this.result;
+    return asPromise(() => {
+      return this.result;
+    });
   }
 }
 
 /** A presentation that reports its first rendered element before completing. */
 class ShownPresentation implements IOnboardingPresentation {
   constructor(readonly kind: string) {}
-  async run(
+  run(
     _scenario: IOnboardingScenario,
     context: IOnboardingRunContext,
   ): Promise<IOnboardingRunResult> {
-    context.onDidShow?.();
-    context.onDidShow?.();
-    return completedResult();
+    return asPromise(() => {
+      context.onDidShow?.();
+      context.onDidShow?.();
+      return completedResult();
+    });
   }
 }
 
@@ -130,13 +138,15 @@ class RecordingPresentation implements IOnboardingPresentation {
     private readonly outcome: OnboardingOutcome = OnboardingOutcome.Completed,
     private readonly onRun?: () => void,
   ) {}
-  async run(
+  run(
     scenario: IOnboardingScenario,
     _context: IOnboardingRunContext,
   ): Promise<IOnboardingRunResult> {
-    this.runs.push(scenario.id);
-    this.onRun?.();
-    return completedResult(this.outcome);
+    return asPromise(() => {
+      this.runs.push(scenario.id);
+      this.onRun?.();
+      return completedResult(this.outcome);
+    });
   }
 }
 
@@ -169,10 +179,12 @@ class FakeAssignmentService extends NullWorkbenchAssignmentService {
   ) {
     super();
   }
-  override async getTreatment<T extends string | number | boolean>(
+  override getTreatment<T extends string | number | boolean>(
     name: string,
   ): Promise<T | undefined> {
-    return this.treatments[name] as T | undefined;
+    return asPromise(() => {
+      return this.treatments[name] as T | undefined;
+    });
   }
   override addTelemetryAssignmentFilter(filter: IAssignmentFilter): void {
     this._filters.push(filter);

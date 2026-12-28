@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -620,19 +620,21 @@ suite("ExtHost structural diff API command", () => {
         override $registerCommand(): void {}
         override $unregisterCommand(): void {}
         override $fireCommandActivationEvent(): void {}
-        override async $executeCommand(
+        override $executeCommand(
           id: string,
           args: unknown[] | SerializableObjectWithBuffers<unknown[]>,
         ): Promise<unknown> {
-          const values =
-            args instanceof SerializableObjectWithBuffers ? args.value : args;
-          executed.push({
-            id,
-            uris: values.map((value) =>
-              URI.revive(value as UriComponents).toString(),
-            ),
+          return asPromise(() => {
+            const values =
+              args instanceof SerializableObjectWithBuffers ? args.value : args;
+            executed.push({
+              id,
+              uris: values.map((value) =>
+                URI.revive(value as UriComponents).toString(),
+              ),
+            });
+            return internalResult;
           });
-          return internalResult;
         }
       })(),
     );

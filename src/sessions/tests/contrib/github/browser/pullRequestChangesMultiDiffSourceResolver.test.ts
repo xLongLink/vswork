@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   DisposableStore,
@@ -57,11 +58,13 @@ suite("PullRequestChangesMultiDiffSourceResolver", () => {
       super();
     }
 
-    override async getPullRequestChanges(
+    override getPullRequestChanges(
       ...args: unknown[]
     ): Promise<IGitHubPullRequestChanges> {
-      this.requested.push(args);
-      return this._getChanges();
+      return asPromise(() => {
+        this.requested.push(args);
+        return this._getChanges();
+      });
     }
 
     override createPullRequestModelReference(): IReference<GitHubPullRequestModel> {

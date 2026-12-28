@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import assert from "assert";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -30,18 +31,19 @@ suite("GitHub account client", () => {
     const requests: ApiRequest[] = [];
     let disposed = false;
     const provider: IApiRequestProvider = {
-      request: async <T>(
+      request: <T>(
         request: ApiRequest,
         _signal: CancellationToken,
         parser?: parse.Parser<T>,
-      ): Promise<ApiResponse<T | void>> => {
-        requests.push(request);
-        const data =
-          request.responseBody === "none"
-            ? undefined
-            : parser?.({ total_count: 0, workflow_runs: [] });
-        return { data, status: request.method === "POST" ? 202 : 200 };
-      },
+      ): Promise<ApiResponse<T | void>> =>
+        asPromise(() => {
+          requests.push(request);
+          const data =
+            request.responseBody === "none"
+              ? undefined
+              : parser?.({ total_count: 0, workflow_runs: [] });
+          return { data, status: request.method === "POST" ? 202 : 200 };
+        }),
     };
     const client = store.add(
       new AccountClient(
@@ -130,10 +132,11 @@ suite("GitHub account client", () => {
     const requests: ApiRequest[] = [];
     const dispatched = new Error("Request reached the provider");
     const provider: IApiRequestProvider = {
-      request: async (request: ApiRequest) => {
-        requests.push(request);
-        throw dispatched;
-      },
+      request: (request: ApiRequest) =>
+        asPromise(() => {
+          requests.push(request);
+          throw dispatched;
+        }),
     };
     const client = store.add(
       new AccountClient(
@@ -287,10 +290,11 @@ suite("GitHub account client", () => {
     const requests: ApiRequest[] = [];
     const dispatched = new Error("Request reached the provider");
     const provider: IApiRequestProvider = {
-      request: async (request: ApiRequest) => {
-        requests.push(request);
-        throw dispatched;
-      },
+      request: (request: ApiRequest) =>
+        asPromise(() => {
+          requests.push(request);
+          throw dispatched;
+        }),
     };
     const client = store.add(
       new AccountClient(
@@ -531,20 +535,21 @@ suite("GitHub account client", () => {
     for (const maxPages of [undefined, 1]) {
       const requests: ApiRequest[] = [];
       const provider: IApiRequestProvider = {
-        request: async <T>(
+        request: <T>(
           request: ApiRequest,
           _signal: CancellationToken,
           parser?: parse.Parser<T>,
-        ): Promise<ApiResponse<T | void>> => {
-          requests.push(request);
-          const data =
-            request.path === "/"
-              ? { data: { node: { reviewThreads: connection } } }
-              : request.path === "/tasks"
-                ? '{"tasks":[]}'
-                : [];
-          return { data: parser?.(data), status: 200 };
-        },
+        ): Promise<ApiResponse<T | void>> =>
+          asPromise(() => {
+            requests.push(request);
+            const data =
+              request.path === "/"
+                ? { data: { node: { reviewThreads: connection } } }
+                : request.path === "/tasks"
+                  ? '{"tasks":[]}'
+                  : [];
+            return { data: parser?.(data), status: 200 };
+          }),
       };
       const client = store.add(
         new AccountClient(
@@ -591,9 +596,10 @@ suite("GitHub account client", () => {
   test("validates limit behavior only when maxPages is supplied", async () => {
     const dispatched = new Error("Request reached the provider");
     const provider: IApiRequestProvider = {
-      request: async () => {
-        throw dispatched;
-      },
+      request: () =>
+        asPromise(() => {
+          throw dispatched;
+        }),
     };
     const client = store.add(
       new AccountClient(

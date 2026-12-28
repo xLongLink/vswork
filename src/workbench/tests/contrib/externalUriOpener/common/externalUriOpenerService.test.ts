@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -117,18 +118,19 @@ suite("ExternalUriOpenerService", () => {
           yield {
             id: "disabled-id",
             label: "disabled",
-            canOpen: async () => ExternalUriOpenerPriority.None,
+            canOpen: () => asPromise(() => ExternalUriOpenerPriority.None),
             openExternalUri: () => Promise.resolve(true),
           };
           yield {
             id: "enabled-id",
             label: "enabled",
-            canOpen: async () => ExternalUriOpenerPriority.Default,
-            openExternalUri: async (_uri, context) => {
-              openedWithEnabled = true;
-              viewColumn = context.viewColumn;
-              return true;
-            },
+            canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
+            openExternalUri: (_uri, context) =>
+              asPromise(() => {
+                openedWithEnabled = true;
+                viewColumn = context.viewColumn;
+                return true;
+              }),
           };
         }
       })(),
@@ -162,7 +164,7 @@ suite("ExternalUriOpenerService", () => {
           yield {
             id: "other-id",
             label: "other",
-            canOpen: async () => ExternalUriOpenerPriority.Default,
+            canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
             openExternalUri: () => {
               return Promise.resolve(true);
             },
@@ -170,11 +172,12 @@ suite("ExternalUriOpenerService", () => {
           yield {
             id: "preferred-id",
             label: "preferred",
-            canOpen: async () => ExternalUriOpenerPriority.Preferred,
-            openExternalUri: async () => {
-              openedWithPreferred = true;
-              return true;
-            },
+            canOpen: () => asPromise(() => ExternalUriOpenerPriority.Preferred),
+            openExternalUri: () =>
+              asPromise(() => {
+                openedWithPreferred = true;
+                return true;
+              }),
           };
         }
       })(),
@@ -217,11 +220,12 @@ suite("ExternalUriOpenerService", () => {
                   id,
                   label: id,
                   canOpen: () => Promise.resolve(priority),
-                  openExternalUri: async (openedHref, context) => {
-                    opened.push(`${id}:${openedHref}`);
-                    sourceHrefs.push(context.sourceHref);
-                    return true;
-                  },
+                  openExternalUri: (openedHref, context) =>
+                    asPromise(() => {
+                      opened.push(`${id}:${openedHref}`);
+                      sourceHrefs.push(context.sourceHref);
+                      return true;
+                    }),
                 };
               }
             }
@@ -315,13 +319,13 @@ suite("ExternalUriOpenerService", () => {
             yield {
               id: "optional",
               label: "optional",
-              canOpen: async () => ExternalUriOpenerPriority.Option,
+              canOpen: () => asPromise(() => ExternalUriOpenerPriority.Option),
               openExternalUri: () => Promise.resolve(true),
             };
             yield {
               id: "enabled",
               label: "enabled",
-              canOpen: async () => ExternalUriOpenerPriority.Default,
+              canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
               openExternalUri: () => Promise.resolve(true),
             };
           }
@@ -361,17 +365,19 @@ suite("ExternalUriOpenerService", () => {
             yield {
               id: "cancelled",
               label: "cancelled",
-              canOpen: async () => {
-                throw new CancellationError();
-              },
+              canOpen: () =>
+                asPromise(() => {
+                  throw new CancellationError();
+                }),
               openExternalUri: () => Promise.resolve(true),
             };
             yield {
               id: "failing",
               label: "failing",
-              canOpen: async () => {
-                throw failure;
-              },
+              canOpen: () =>
+                asPromise(() => {
+                  throw failure;
+                }),
               openExternalUri: () => Promise.resolve(true),
             };
           }
@@ -397,10 +403,11 @@ suite("ExternalUriOpenerService", () => {
     const opened: unknown[] = [];
     instantiationService.stub(IOpenerService, {
       registerExternalOpener: () => Disposable.None,
-      open: async (target: URI | string, options?: OpenOptions) => {
-        opened.push({ target, options });
-        return true;
-      },
+      open: (target: URI | string, options?: OpenOptions) =>
+        asPromise(() => {
+          opened.push({ target, options });
+          return true;
+        }),
     });
     const href = "http://contoso.com/search?q=a%26b";
 
@@ -499,10 +506,11 @@ suite("ExternalUriOpenerService", () => {
     const opened: { target: string; options: OpenOptions | undefined }[] = [];
     instantiationService.stub(IOpenerService, {
       registerExternalOpener: () => Disposable.None,
-      open: async (target: URI | string, options?: OpenOptions) => {
-        opened.push({ target: target.toString(), options });
-        return true;
-      },
+      open: (target: URI | string, options?: OpenOptions) =>
+        asPromise(() => {
+          opened.push({ target: target.toString(), options });
+          return true;
+        }),
     });
     const externalUriOpenerService = disposables.add(
       instantiationService.createInstance(ExternalUriOpenerService),
@@ -518,14 +526,16 @@ suite("ExternalUriOpenerService", () => {
             yield {
               id: "pr-target-uri",
               label: "Open PR",
-              canOpen: async () => ({
-                priority: ExternalUriOpenerPriority.Preferred,
-                targetUri: mappedUri,
-              }),
-              openExternalUri: async () => {
-                openExternalUriCalled = true;
-                return true;
-              },
+              canOpen: () =>
+                asPromise(() => ({
+                  priority: ExternalUriOpenerPriority.Preferred,
+                  targetUri: mappedUri,
+                })),
+              openExternalUri: () =>
+                asPromise(() => {
+                  openExternalUriCalled = true;
+                  return true;
+                }),
             };
           }
         })(),
@@ -575,10 +585,11 @@ suite("ExternalUriOpenerService", () => {
     const opened: string[] = [];
     instantiationService.stub(IOpenerService, {
       registerExternalOpener: () => Disposable.None,
-      open: async (target: URI | string) => {
-        opened.push(target.toString());
-        return true;
-      },
+      open: (target: URI | string) =>
+        asPromise(() => {
+          opened.push(target.toString());
+          return true;
+        }),
     });
     const externalUriOpenerService = disposables.add(
       instantiationService.createInstance(ExternalUriOpenerService),
@@ -592,10 +603,11 @@ suite("ExternalUriOpenerService", () => {
             yield {
               id: "bad-target-uri",
               label: "Bad Opener",
-              canOpen: async () => ({
-                priority: ExternalUriOpenerPriority.Preferred,
-                targetUri: URI.parse("command:evil"),
-              }),
+              canOpen: () =>
+                asPromise(() => ({
+                  priority: ExternalUriOpenerPriority.Preferred,
+                  targetUri: URI.parse("command:evil"),
+                })),
               openExternalUri: () => Promise.resolve(true),
             };
           }
@@ -623,10 +635,11 @@ suite("ExternalUriOpenerService", () => {
             yield {
               id: "upper-http-target-uri",
               label: "Upper HTTPS Opener",
-              canOpen: async () => ({
-                priority: ExternalUriOpenerPriority.Preferred,
-                targetUri: URI.parse("HTTPS://example.com"),
-              }),
+              canOpen: () =>
+                asPromise(() => ({
+                  priority: ExternalUriOpenerPriority.Preferred,
+                  targetUri: URI.parse("HTTPS://example.com"),
+                })),
               openExternalUri: () => Promise.resolve(true),
             };
           }
@@ -648,10 +661,11 @@ suite("ExternalUriOpenerService", () => {
     const opened: string[] = [];
     instantiationService.stub(IOpenerService, {
       registerExternalOpener: () => Disposable.None,
-      open: async (target: URI | string) => {
-        opened.push(target.toString());
-        return true;
-      },
+      open: (target: URI | string) =>
+        asPromise(() => {
+          opened.push(target.toString());
+          return true;
+        }),
     });
     const externalUriOpenerService = disposables.add(
       instantiationService.createInstance(ExternalUriOpenerService),
@@ -666,10 +680,11 @@ suite("ExternalUriOpenerService", () => {
             yield {
               id: "pr-target-uri",
               label: "Open PR",
-              canOpen: async () => ({
-                priority: ExternalUriOpenerPriority.Preferred,
-                targetUri: mappedUri,
-              }),
+              canOpen: () =>
+                asPromise(() => ({
+                  priority: ExternalUriOpenerPriority.Preferred,
+                  targetUri: mappedUri,
+                })),
               openExternalUri: () => {
                 return Promise.reject(new Error("should not be called"));
               },

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -51,13 +52,15 @@ export class TestInMemoryFileSystemProviderWithRealPath
    * If a mapping was set via setRealPath(), returns that mapped path.
    * Otherwise returns the original path (simulating a non-symlink file).
    */
-  async realpath(resource: URI): Promise<string> {
-    const mapped = this.realPathMappings.get(resource);
-    if (mapped) {
-      return mapped.path;
-    }
-    // Default: return original path (not a symlink)
-    return resource.path;
+  realpath(resource: URI): Promise<string> {
+    return asPromise(() => {
+      const mapped = this.realPathMappings.get(resource);
+      if (mapped) {
+        return mapped.path;
+      }
+      // Default: return original path (not a symlink)
+      return resource.path;
+    });
   }
 
   /**

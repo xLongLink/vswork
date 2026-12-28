@@ -10,7 +10,11 @@ import {
   ContextView,
   ContextViewDOMPosition,
 } from "@vswork/core/browser/ui/contextview/contextview.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -392,10 +396,11 @@ suite("TabbedModelPicker", () => {
       IEditorService,
       {},
       "openEditor",
-      async (input: IResourceEditorInput) => {
-        openedEditors.push(input);
-        return undefined;
-      },
+      (input: IResourceEditorInput) =>
+        asPromise(() => {
+          openedEditors.push(input);
+          return undefined;
+        }),
     );
     const keybindingService = new MockKeybindingService();
     if (options.comparisonKeybinding) {
@@ -4267,9 +4272,10 @@ suite("TabbedModelPicker", () => {
         {
           getModelConfiguration: (id) => values.get(id),
           getModelConfigurationActions: () => [],
-          setModelConfiguration: async (id, next) => {
-            values.set(id, { ...values.get(id), ...next });
-          },
+          setModelConfiguration: (id, next) =>
+            asPromise(() => {
+              values.set(id, { ...values.get(id), ...next });
+            }),
         },
         (id) => available.find((model) => model.identifier === id)?.metadata,
       );
@@ -4442,9 +4448,10 @@ suite("TabbedModelPicker", () => {
       };
       const result = createPicker({
         models: [auto, ...models, ollama],
-        beforeSave: async () => {
-          throw failure;
-        },
+        beforeSave: () =>
+          asPromise(() => {
+            throw failure;
+          }),
       });
       if (start !== "Auto") {
         result.picker.show(result.anchor, {
@@ -4515,8 +4522,10 @@ suite("TabbedModelPicker", () => {
           configurationAccess: {
             getModelConfiguration: () => undefined,
             getModelConfigurationActions: () => [],
-            setModelConfiguration: async () =>
-              assert.fail("The new scope must not receive the old write"),
+            setModelConfiguration: () =>
+              asPromise(() =>
+                assert.fail("The new scope must not receive the old write"),
+              ),
           },
         });
       } else {
@@ -6999,9 +7008,10 @@ suite("TabbedModelPicker", () => {
         configurationAccess: {
           getModelConfiguration: () => secondValues,
           getModelConfigurationActions: () => [],
-          setModelConfiguration: async (_id, values) => {
-            Object.assign(secondValues, values);
-          },
+          setModelConfiguration: (_id, values) =>
+            asPromise(() => {
+              Object.assign(secondValues, values);
+            }),
         },
       },
       models[1].identifier,

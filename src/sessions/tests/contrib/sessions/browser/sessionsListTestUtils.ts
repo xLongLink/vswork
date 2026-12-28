@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import {
   ISessionAgentMergeService,
@@ -109,12 +110,14 @@ export class TestCommandService extends mock<ICommandService>() {
     readonly args: readonly unknown[];
   }[] = [];
 
-  override async executeCommand<T = unknown>(
+  override executeCommand<T = unknown>(
     commandId: string,
     ...args: unknown[]
   ): Promise<T | undefined> {
-    this.calls.push({ commandId, args });
-    return undefined;
+    return asPromise(() => {
+      this.calls.push({ commandId, args });
+      return undefined;
+    });
   }
 }
 
@@ -194,27 +197,32 @@ export class TestSessionsManagementService extends mock<ISessionsManagementServi
     return undefined;
   }
 
-  override async markRead(session: ISession): Promise<void> {
-    this.readSessions.push(session);
+  override markRead(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.readSessions.push(session);
+    });
   }
 
-  override async markAllRead(sessions: readonly ISession[]): Promise<void> {
-    this.readSessions.push(...sessions);
+  override markAllRead(sessions: readonly ISession[]): Promise<void> {
+    return asPromise(() => {
+      this.readSessions.push(...sessions);
+    });
   }
 
-  override async renameSession(
-    session: ISession,
-    title: string,
-  ): Promise<void> {
-    this.renamed.push({ session, title });
-    if (this.renameError) {
-      throw this.renameError;
-    }
+  override renameSession(session: ISession, title: string): Promise<void> {
+    return asPromise(() => {
+      this.renamed.push({ session, title });
+      if (this.renameError) {
+        throw this.renameError;
+      }
+    });
   }
 
-  override async archiveSession(session: ISession): Promise<void> {
-    this.archived.push(session);
-    this.onDidArchive?.(session);
+  override archiveSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.archived.push(session);
+      this.onDidArchive?.(session);
+    });
   }
 
   override archiveSessions(
@@ -227,41 +235,53 @@ export class TestSessionsManagementService extends mock<ISessionsManagementServi
 
   readonly unarchived: ISession[] = [];
 
-  override async unarchiveSession(session: ISession): Promise<void> {
-    this.unarchived.push(session);
+  override unarchiveSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.unarchived.push(session);
+    });
   }
 
-  override async cancelCurrentRequest(session: ISession): Promise<void> {
-    this.cancelled.push(session);
+  override cancelCurrentRequest(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.cancelled.push(session);
+    });
   }
 
-  override async importSession(session: ISession): Promise<void> {
-    this.imported.push(session);
+  override importSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.imported.push(session);
+    });
   }
 
-  override async deleteSessions(sessions: readonly ISession[]): Promise<void> {
-    this.deleted.push(...sessions);
+  override deleteSessions(sessions: readonly ISession[]): Promise<void> {
+    return asPromise(() => {
+      this.deleted.push(...sessions);
+    });
   }
 
-  override async deleteChat(
+  override deleteChat(
     session: ISession,
     chatResource: URI,
     options?: IDeleteChatOptions,
   ): Promise<boolean> {
-    this.deletedChats.push({ session, chatResource });
-    this.deleteChatOptions.push(options);
-    return true;
+    return asPromise(() => {
+      this.deletedChats.push({ session, chatResource });
+      this.deleteChatOptions.push(options);
+      return true;
+    });
   }
 
-  override async renameChat(
+  override renameChat(
     session: ISession,
     chatResource: URI,
     title: string,
   ): Promise<void> {
-    this.renamedChats.push({ session, chatResource, title });
-    if (this.renameChatError) {
-      throw this.renameChatError;
-    }
+    return asPromise(() => {
+      this.renamedChats.push({ session, chatResource, title });
+      if (this.renameChatError) {
+        throw this.renameChatError;
+      }
+    });
   }
 }
 

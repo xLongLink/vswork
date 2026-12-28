@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   bufferToStream,
   readableToBuffer,
@@ -402,21 +406,22 @@ export class TestWorkingCopy extends Disposable implements IWorkingCopy {
     return this.isDirty();
   }
 
-  async save(
-    options?: ISaveOptions,
-    stat?: IFileStatWithMetadata,
-  ): Promise<boolean> {
-    this._onDidSave.fire({
-      reason: options?.reason ?? SaveReason.EXPLICIT,
-      stat: stat ?? createFileStat(this.resource),
-      source: options?.source,
-    });
+  save(options?: ISaveOptions, stat?: IFileStatWithMetadata): Promise<boolean> {
+    return asPromise(() => {
+      this._onDidSave.fire({
+        reason: options?.reason ?? SaveReason.EXPLICIT,
+        stat: stat ?? createFileStat(this.resource),
+        source: options?.source,
+      });
 
-    return true;
+      return true;
+    });
   }
 
-  async revert(_options?: IRevertOptions): Promise<void> {
-    this.setDirty(false);
+  revert(_options?: IRevertOptions): Promise<void> {
+    return asPromise(() => {
+      this.setDirty(false);
+    });
   }
 
   backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
@@ -719,8 +724,10 @@ export class TestWorkspaceTrustManagementService
     return Disposable.None;
   }
 
-  async setTrustedUris(folders: URI[]): Promise<void> {
-    this.trustedUris = new ResourceSet(folders);
+  setTrustedUris(folders: URI[]): Promise<void> {
+    return asPromise(() => {
+      this.trustedUris = new ResourceSet(folders);
+    });
   }
 
   setUrisTrust(_uris: URI[], _trusted: boolean): Promise<void> {
@@ -759,11 +766,13 @@ export class TestWorkspaceTrustManagementService
     return Promise.resolve();
   }
 
-  async setWorkspaceTrust(trusted: boolean): Promise<void> {
-    if (this.trusted !== trusted) {
-      this.trusted = trusted;
-      this._onDidChangeTrust.fire(this.trusted);
-    }
+  setWorkspaceTrust(trusted: boolean): Promise<void> {
+    return asPromise(() => {
+      if (this.trusted !== trusted) {
+        this.trusted = trusted;
+        this._onDidChangeTrust.fire(this.trusted);
+      }
+    });
   }
 }
 
@@ -822,10 +831,12 @@ export class TestWorkspaceTrustRequestService
     return Promise.reject(new Error("Method not implemented."));
   }
 
-  async requestResourcesTrust(
+  requestResourcesTrust(
     _options: ResourceTrustRequestOptions,
   ): Promise<boolean | undefined> {
-    return this._trusted;
+    return asPromise(() => {
+      return this._trusted;
+    });
   }
 
   cancelWorkspaceTrustRequest(): void {
@@ -836,10 +847,12 @@ export class TestWorkspaceTrustRequestService
     return Promise.reject(new Error("Method not implemented."));
   }
 
-  async requestWorkspaceTrust(
+  requestWorkspaceTrust(
     _options?: WorkspaceTrustRequestOptions,
   ): Promise<boolean> {
-    return this._trusted;
+    return asPromise(() => {
+      return this._trusted;
+    });
   }
 
   requestWorkspaceTrustOnStartup(): void {
@@ -949,11 +962,10 @@ export class TestFileService implements IFileService {
     _options: IResolveMetadataFileOptions,
   ): Promise<IFileStatWithMetadata>;
   resolve(resource: URI, _options?: IResolveFileOptions): Promise<IFileStat>;
-  async resolve(
-    resource: URI,
-    _options?: IResolveFileOptions,
-  ): Promise<IFileStat> {
-    return createFileStat(resource, this.readonly);
+  resolve(resource: URI, _options?: IResolveFileOptions): Promise<IFileStat> {
+    return asPromise(() => {
+      return createFileStat(resource, this.readonly);
+    });
   }
 
   stat(resource: URI): Promise<IFileStatWithPartialMetadata> {
@@ -978,43 +990,46 @@ export class TestFileService implements IFileService {
 
   readonly notExistsSet = new ResourceMap<boolean>();
 
-  async exists(_resource: URI): Promise<boolean> {
-    return !this.notExistsSet.has(_resource);
+  exists(_resource: URI): Promise<boolean> {
+    return asPromise(() => {
+      return !this.notExistsSet.has(_resource);
+    });
   }
 
   readShouldThrowError: Error | undefined = undefined;
 
-  async readFile(
-    resource: URI,
-    _options?: IReadFileOptions,
-  ): Promise<IFileContent> {
-    if (this.readShouldThrowError) {
-      throw this.readShouldThrowError;
-    }
+  readFile(resource: URI, _options?: IReadFileOptions): Promise<IFileContent> {
+    return asPromise(() => {
+      if (this.readShouldThrowError) {
+        throw this.readShouldThrowError;
+      }
 
-    this.lastReadFileUri = resource;
-    this.readOperations.push({ resource });
+      this.lastReadFileUri = resource;
+      this.readOperations.push({ resource });
 
-    return {
-      ...createFileStat(resource, this.readonly),
-      value: VSBuffer.fromString(this.content),
-    };
+      return {
+        ...createFileStat(resource, this.readonly),
+        value: VSBuffer.fromString(this.content),
+      };
+    });
   }
 
-  async readFileStream(
+  readFileStream(
     resource: URI,
     _options?: IReadFileStreamOptions,
   ): Promise<IFileStreamContent> {
-    if (this.readShouldThrowError) {
-      throw this.readShouldThrowError;
-    }
+    return asPromise(() => {
+      if (this.readShouldThrowError) {
+        throw this.readShouldThrowError;
+      }
 
-    this.lastReadFileUri = resource;
+      this.lastReadFileUri = resource;
 
-    return {
-      ...createFileStat(resource, this.readonly),
-      value: bufferToStream(VSBuffer.fromString(this.content)),
-    };
+      return {
+        ...createFileStat(resource, this.readonly),
+        value: bufferToStream(VSBuffer.fromString(this.content)),
+      };
+    });
   }
 
   writeShouldThrowError: Error | undefined = undefined;
@@ -1088,14 +1103,18 @@ export class TestFileService implements IFileService {
     return this.providers.get(scheme);
   }
 
-  async activateProvider(_scheme: string): Promise<void> {
-    this._onWillActivateFileSystemProvider.fire({
-      scheme: _scheme,
-      join: () => {},
+  activateProvider(_scheme: string): Promise<void> {
+    return asPromise(() => {
+      this._onWillActivateFileSystemProvider.fire({
+        scheme: _scheme,
+        join: () => {},
+      });
     });
   }
-  async canHandleResource(resource: URI): Promise<boolean> {
-    return this.hasProvider(resource);
+  canHandleResource(resource: URI): Promise<boolean> {
+    return asPromise(() => {
+      return this.hasProvider(resource);
+    });
   }
   hasProvider(resource: URI): boolean {
     return (
@@ -1203,30 +1222,32 @@ export class InMemoryTestFileService extends TestFileService {
     this.files.clear();
   }
 
-  override async readFile(
+  override readFile(
     resource: URI,
     _options?: IReadFileOptions,
   ): Promise<IFileContent> {
-    if (this.readShouldThrowError) {
-      throw this.readShouldThrowError;
-    }
+    return asPromise(() => {
+      if (this.readShouldThrowError) {
+        throw this.readShouldThrowError;
+      }
 
-    this.lastReadFileUri = resource;
-    this.readOperations.push({ resource });
+      this.lastReadFileUri = resource;
+      this.readOperations.push({ resource });
 
-    // Check if we have content in our in-memory store
-    const content = this.files.get(resource);
-    if (content) {
+      // Check if we have content in our in-memory store
+      const content = this.files.get(resource);
+      if (content) {
+        return {
+          ...createFileStat(resource, this.readonly),
+          value: content,
+        };
+      }
+
       return {
         ...createFileStat(resource, this.readonly),
-        value: content,
+        value: VSBuffer.fromString(this.content),
       };
-    }
-
-    return {
-      ...createFileStat(resource, this.readonly),
-      value: VSBuffer.fromString(this.content),
-    };
+    });
   }
 
   override async writeFile(
@@ -1254,12 +1275,14 @@ export class InMemoryTestFileService extends TestFileService {
     return createFileStat(resource, this.readonly);
   }
 
-  override async del(
+  override del(
     resource: URI,
     _options?: { useTrash?: boolean; recursive?: boolean },
   ): Promise<void> {
-    this.files.delete(resource);
-    this.notExistsSet.set(resource, true);
+    return asPromise(() => {
+      this.files.delete(resource);
+      this.notExistsSet.set(resource, true);
+    });
   }
 
   override async exists(resource: URI): Promise<boolean> {
@@ -1417,7 +1440,9 @@ export class TestLifecycleService
     this._onWillShutdown.fire(event);
   }
 
-  async shutdown(): Promise<void> {
-    this.fireShutdown();
+  shutdown(): Promise<void> {
+    return asPromise(() => {
+      this.fireShutdown();
+    });
   }
 }

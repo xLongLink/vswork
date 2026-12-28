@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IAction } from "@vswork/core/common/actions.js";
@@ -203,10 +204,11 @@ suite("SessionTypePickerActionItem", () => {
       instantiation.stub(IKeybindingService, new MockKeybindingService());
       instantiation.stub(IHoverService, NullHoverService);
       instantiation.stub(IOpenerService, {
-        open: async (resource) => {
-          opened.push(resource.toString());
-          return true;
-        },
+        open: (resource) =>
+          asPromise(() => {
+            opened.push(resource.toString());
+            return true;
+          }),
       });
       let selections = 0;
       let hides = 0;
@@ -395,10 +397,11 @@ suite("SessionTypePickerActionItem", () => {
     );
     const commands: string[] = [];
     instantiation.stub(ICommandService, {
-      executeCommand: async (id) => {
-        commands.push(id);
-        return undefined;
-      },
+      executeCommand: (id) =>
+        asPromise(() => {
+          commands.push(id);
+          return undefined;
+        }),
     });
     instantiation.stub(IKeybindingService, new MockKeybindingService());
     instantiation.stub(

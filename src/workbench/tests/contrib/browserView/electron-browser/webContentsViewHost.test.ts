@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -147,10 +147,11 @@ suite("WebContentsViewHost", () => {
       onDidNavigate: Event.None,
       onDidChangeLoadingState: Event.None,
       onWillDispose: Event.None,
-      setVisible: async (value: boolean) => {
-        calls.push(value);
-        visible = value;
-      },
+      setVisible: (value: boolean) =>
+        asPromise(() => {
+          calls.push(value);
+          visible = value;
+        }),
       // The host keeps the last screenshot as its placeholder; a pending capture keeps this test free of timers.
       captureScreenshot: () => new Promise<VSBuffer>(() => {}),
     });
@@ -194,10 +195,11 @@ suite("WebContentsViewHost", () => {
       onDidNavigate: Event.None,
       onDidChangeLoadingState: Event.None,
       onWillDispose: Event.None,
-      setVisible: async (value: boolean) => {
-        calls.push(value);
-        visible = value;
-      },
+      setVisible: (value: boolean) =>
+        asPromise(() => {
+          calls.push(value);
+          visible = value;
+        }),
       captureScreenshot: () => new Promise<VSBuffer>(() => {}),
     });
     const host = createHost();
@@ -316,10 +318,11 @@ suite("WebContentsViewHost", () => {
         onDidNavigate: Event.None,
         onDidChangeLoadingState: Event.None,
         onWillDispose: Event.None,
-        setVisible: async (value: boolean) => {
-          calls.push(value);
-          visible = value;
-        },
+        setVisible: (value: boolean) =>
+          asPromise(() => {
+            calls.push(value);
+            visible = value;
+          }),
         captureScreenshot: () => new Promise<VSBuffer>(() => {}),
       });
       const host = createHost();

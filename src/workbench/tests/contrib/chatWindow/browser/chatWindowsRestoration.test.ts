@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   constObservable,
@@ -546,14 +546,15 @@ suite("ChatWindowsRestoration", () => {
             "test:/b": URI.parse("test:/b-main"),
           }) as Record<string, URI>
         )[resource.toString()],
-      openAs: async (_chat, _options, windows) => {
-        const [first, second] = [
-          createWindow("test:/c-main"),
-          createWindow("test:/b-main"),
-        ];
-        windows.set([first, second], undefined);
-        return first;
-      },
+      openAs: (_chat, _options, windows) =>
+        asPromise(() => {
+          const [first, second] = [
+            createWindow("test:/c-main"),
+            createWindow("test:/b-main"),
+          ];
+          windows.set([first, second], undefined);
+          return first;
+        }),
     });
     await flush();
     // Its window opens with its chat and one beside it, without the last; or opens them and then fails.
@@ -562,13 +563,14 @@ suite("ChatWindowsRestoration", () => {
         stored: [
           { chat: "test:/a", chats: ["test:/b", "test:/c"], terminal: true },
         ],
-        openAs: async (_chat, _options, windows) => {
-          windows.set([createWindow("test:/a", ["test:/b"])], undefined);
-          if (fail) {
-            throw new Error("The last chat failed to open");
-          }
-          return windows.get()[0];
-        },
+        openAs: (_chat, _options, windows) =>
+          asPromise(() => {
+            windows.set([createWindow("test:/a", ["test:/b"])], undefined);
+            if (fail) {
+              throw new Error("The last chat failed to open");
+            }
+            return windows.get()[0];
+          }),
       });
     const returned = partly(false);
     const threw = partly(true);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, strictEqual } from "assert";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { isWindows, OperatingSystem } from "@vswork/core/common/platform.js";
@@ -32,25 +33,25 @@ import { testWorkspace } from "@vswork/platform/tests/workspace/common/testWorks
 
 const wslPathBackend = {
   remoteAuthority: undefined,
-  getWslPath: async (
-    original: string,
-    direction: "unix-to-win" | "win-to-unix",
-  ) => {
-    if (direction === "unix-to-win") {
-      const match = original.match(/^\/mnt\/(?<drive>[a-zA-Z])\/(?<path>.+)$/);
+  getWslPath: (original: string, direction: "unix-to-win" | "win-to-unix") =>
+    asPromise(() => {
+      if (direction === "unix-to-win") {
+        const match = original.match(
+          /^\/mnt\/(?<drive>[a-zA-Z])\/(?<path>.+)$/,
+        );
+        const groups = match?.groups;
+        if (!groups) {
+          return original;
+        }
+        return `${groups.drive}:\\${groups.path.replace(/\//g, "\\")}`;
+      }
+      const match = original.match(/(?<drive>[a-zA-Z]):\\(?<path>.+)/);
       const groups = match?.groups;
       if (!groups) {
         return original;
       }
-      return `${groups.drive}:\\${groups.path.replace(/\//g, "\\")}`;
-    }
-    const match = original.match(/(?<drive>[a-zA-Z]):\\(?<path>.+)/);
-    const groups = match?.groups;
-    if (!groups) {
-      return original;
-    }
-    return `/mnt/${groups.drive.toLowerCase()}/${groups.path.replace(/\\/g, "/")}`;
-  },
+      return `/mnt/${groups.drive.toLowerCase()}/${groups.path.replace(/\\/g, "/")}`;
+    }),
 };
 
 suite("Workbench - TerminalEnvironment", () => {
@@ -530,10 +531,11 @@ suite("Workbench - TerminalEnvironment", () => {
             PosixShellType.Bash,
             {
               remoteAuthority,
-              getWslPath: async (original) => {
-                converted.push(original);
-                return "/drives/c/workspace/two words.txt";
-              },
+              getWslPath: (original) =>
+                asPromise(() => {
+                  converted.push(original);
+                  return "/drives/c/workspace/two words.txt";
+                }),
             },
             OperatingSystem.Linux,
             true,

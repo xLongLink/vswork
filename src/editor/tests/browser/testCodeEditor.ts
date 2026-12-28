@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   DisposableStore,
   IDisposable,
@@ -261,7 +262,7 @@ export function withTestCodeEditor(
   return _withTestCodeEditor(text, options, callback);
 }
 
-export async function withAsyncTestCodeEditor(
+export function withAsyncTestCodeEditor(
   text: ITextModel | string | string[] | ITextBufferFactory,
   options: TestCodeEditorInstantiationOptions,
   callback: (
@@ -270,7 +271,9 @@ export async function withAsyncTestCodeEditor(
     instantiationService: TestInstantiationService,
   ) => Promise<void>,
 ): Promise<void> {
-  return _withTestCodeEditor(text, options, callback);
+  return asPromise(() => {
+    return _withTestCodeEditor(text, options, callback);
+  });
 }
 
 function isTextModel(

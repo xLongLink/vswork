@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -38,10 +39,10 @@ export class MockPromptsService implements IPromptsService {
     this._onDidChangeCustomAgents.fire();
   }
 
-  async getCustomAgents(
-    _token: CancellationToken,
-  ): Promise<readonly ICustomAgent[]> {
-    return this._customModes;
+  getCustomAgents(_token: CancellationToken): Promise<readonly ICustomAgent[]> {
+    return asPromise(() => {
+      return this._customModes;
+    });
   }
 
   // Stub implementations for required interface methods

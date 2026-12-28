@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -31,9 +32,10 @@ suite("CanvasCommands", () => {
     instantiationService.stub(
       ICanvasService,
       upcastPartial<ICanvasService>({
-        revealCanvas: async (canvas) => {
-          revealed.push(canvas);
-        },
+        revealCanvas: (canvas) =>
+          asPromise(() => {
+            revealed.push(canvas);
+          }),
       }),
     );
     store.add(registerCanvasCommands());

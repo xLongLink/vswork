@@ -6,7 +6,11 @@
 import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIdentity.js";
 import { extUri } from "@vswork/core/common/resources.js";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -136,9 +140,10 @@ suite("Agents Window workspace handoff", () => {
     const workspacesEnabled = observableValue("workspacesEnabled", true);
     const knownWorkspaces: IRecentSessionWorkspace[] = [];
     const openedWorkspaceFiles: URI[] = [];
-    let openWorkspace = async (file: URI): Promise<IRecentSessionWorkspace> => {
-      throw new Error(`Cannot read ${file.path}`);
-    };
+    let openWorkspace = (file: URI): Promise<IRecentSessionWorkspace> =>
+      asPromise(() => {
+        throw new Error(`Cannot read ${file.path}`);
+      });
     instantiationService.stub(
       IUriIdentityService,
       upcastPartial<IUriIdentityService>({ extUri }),
@@ -202,7 +207,8 @@ suite("Agents Window workspace handoff", () => {
     instantiationService.stub(
       IWorkspaceTrustManagementService,
       upcastPartial<IWorkspaceTrustManagementService>({
-        getUriTrustInfo: async (uri) => ({ uri, trusted: isTrustedUri(uri) }),
+        getUriTrustInfo: (uri) =>
+          asPromise(() => ({ uri, trusted: isTrustedUri(uri) })),
       }),
     );
     instantiationService.stub(
@@ -1466,12 +1472,13 @@ suite("Agents Window workspace handoff", () => {
       await run(
         "workspace file of one folder",
         (harness) =>
-          (harness.openWorkspaceResult = async () => ({
-            uri: file,
-            name: "App",
-            folders: [folders[1]],
-            owned: false,
-          })),
+          (harness.openWorkspaceResult = () =>
+            asPromise(() => ({
+              uri: file,
+              name: "App",
+              folders: [folders[1]],
+              owned: false,
+            }))),
         { file, folders: [folders[1]] },
       ),
       await run(
@@ -1479,10 +1486,11 @@ suite("Agents Window workspace handoff", () => {
         (harness) => {
           // The catalogue still has the folders as the file had them, which the file no longer does
           harness.knownWorkspaces.push(workspace);
-          harness.openWorkspaceResult = async () => ({
-            ...workspace,
-            folders: [folders[1], folders[0]],
-          });
+          harness.openWorkspaceResult = () =>
+            asPromise(() => ({
+              ...workspace,
+              folders: [folders[1], folders[0]],
+            }));
         },
         { file, folders: [folders[1], folders[0]] },
       ),
@@ -1494,7 +1502,8 @@ suite("Agents Window workspace handoff", () => {
             uri: renamed,
             previousUris: [file],
           });
-          harness.openWorkspaceResult = async (uri) => ({ ...workspace, uri });
+          harness.openWorkspaceResult = (uri) =>
+            asPromise(() => ({ ...workspace, uri }));
         },
         { file, folders },
       ),
@@ -1503,10 +1512,11 @@ suite("Agents Window workspace handoff", () => {
         (harness) => {
           harness.knownWorkspaces.push(workspace);
           // The workspace as last read, which reading the file again leaves marked missing
-          harness.openWorkspaceResult = async () => ({
-            ...workspace,
-            missing: true,
-          });
+          harness.openWorkspaceResult = () =>
+            asPromise(() => ({
+              ...workspace,
+              missing: true,
+            }));
         },
         { file, folders },
       ),

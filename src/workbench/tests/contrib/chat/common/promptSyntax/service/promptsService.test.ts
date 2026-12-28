@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -3939,9 +3943,10 @@ suite("PromptsService", () => {
           extension,
           PromptsType.instructions,
           {
-            providePromptFiles: async () => {
-              throw new CancellationError();
-            },
+            providePromptFiles: () =>
+              asPromise(() => {
+                throw new CancellationError();
+              }),
           },
         ),
       );
@@ -4002,10 +4007,11 @@ suite("PromptsService", () => {
           extension,
           PromptsType.agent,
           {
-            providePromptFiles: async () => {
-              cancellationTokenSource.cancel();
-              throw new CancellationError();
-            },
+            providePromptFiles: () =>
+              asPromise(() => {
+                cancellationTokenSource.cancel();
+                throw new CancellationError();
+              }),
           },
         ),
       );
@@ -4014,10 +4020,11 @@ suite("PromptsService", () => {
           extension,
           PromptsType.agent,
           {
-            providePromptFiles: async () => {
-              secondProviderCalled = true;
-              return [];
-            },
+            providePromptFiles: () =>
+              asPromise(() => {
+                secondProviderCalled = true;
+                return [];
+              }),
           },
         ),
       );
@@ -4073,15 +4080,16 @@ suite("PromptsService", () => {
           extension,
           PromptsType.agent,
           {
-            providePromptFiles: async () => {
-              providerCalls++;
-              if (providerCalls === 1) {
-                // Cancel without throwing, the way the provider loop bails out.
-                cancellationTokenSource.cancel();
-                return [];
-              }
-              return [{ uri: agentUri }];
-            },
+            providePromptFiles: () =>
+              asPromise(() => {
+                providerCalls++;
+                if (providerCalls === 1) {
+                  // Cancel without throwing, the way the provider loop bails out.
+                  cancellationTokenSource.cancel();
+                  return [];
+                }
+                return [{ uri: agentUri }];
+              }),
           },
         ),
       );
@@ -6485,9 +6493,8 @@ suite("PromptsService", () => {
         "file://extensions/my-extension/cancelled.prompt.md",
       );
       const logErrorSpy = sinon.spy(logService, "error");
-      sinon
-        .stub(service, "listPromptFiles")
-        .callsFake(async (type: PromptsType) => {
+      sinon.stub(service, "listPromptFiles").callsFake((type: PromptsType) =>
+        asPromise(() => {
           return type === PromptsType.prompt
             ? [
                 {
@@ -6497,7 +6504,8 @@ suite("PromptsService", () => {
                 },
               ]
             : [];
-        });
+        }),
+      );
       sinon.stub(service, "parseNew").rejects(new CancellationError());
 
       const slashCommands = await service.getPromptSlashCommands(

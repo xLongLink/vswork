@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -145,10 +145,11 @@ suite("HandleDialogBrowserTool", () => {
       instantiationService.stub(
         IPlaywrightService,
         upcastPartial<IPlaywrightService>({
-          replyToFileChooser: async (sessionId, pageId, files) => {
-            uploads.push({ sessionId, pageId, files });
-            return { summary: "Selected files" };
-          },
+          replyToFileChooser: (sessionId, pageId, files) =>
+            asPromise(() => {
+              uploads.push({ sessionId, pageId, files });
+              return { summary: "Selected files" };
+            }),
         }),
       );
       confirmationService = store.add(

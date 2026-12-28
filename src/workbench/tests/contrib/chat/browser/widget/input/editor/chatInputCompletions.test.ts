@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -519,52 +520,56 @@ class TestChatSessionsService extends MockChatSessionsService {
     super();
   }
 
-  override async provideChatInputCompletions(
+  override provideChatInputCompletions(
     _sessionResource: URI,
     _params: IChatInputCompletionsParams,
     _token: CancellationToken,
   ): Promise<IChatInputCompletionsResult> {
-    return {
-      items: [
-        {
-          insertText: this.insertText,
-          start: { lineNumber: 1, column: 1 },
-          end: { lineNumber: 1, column: 2 },
-          attachment: {
-            kind: "resource",
-            uri: URI.file("/workspace/roadmap.md"),
+    return asPromise(() => {
+      return {
+        items: [
+          {
+            insertText: this.insertText,
+            start: { lineNumber: 1, column: 1 },
+            end: { lineNumber: 1, column: 2 },
+            attachment: {
+              kind: "resource",
+              uri: URI.file("/workspace/roadmap.md"),
+            },
           },
-        },
-      ],
-    };
+        ],
+      };
+    });
   }
 }
 
 class OrderedTestChatSessionsService extends MockChatSessionsService {
-  override async provideChatInputCompletions(
+  override provideChatInputCompletions(
     _sessionResource: URI,
     _params: IChatInputCompletionsParams,
     _token: CancellationToken,
   ): Promise<IChatInputCompletionsResult> {
-    return {
-      items: [
-        {
-          insertText: "#z-index.ts",
-          start: { lineNumber: 1, column: 1 },
-          end: { lineNumber: 1, column: 11 },
-          attachment: {
-            kind: "resource",
-            uri: URI.file("/long/workspace/src/index.ts"),
+    return asPromise(() => {
+      return {
+        items: [
+          {
+            insertText: "#z-index.ts",
+            start: { lineNumber: 1, column: 1 },
+            end: { lineNumber: 1, column: 11 },
+            attachment: {
+              kind: "resource",
+              uri: URI.file("/long/workspace/src/index.ts"),
+            },
           },
-        },
-        {
-          insertText: "#a-index.ts",
-          start: { lineNumber: 1, column: 1 },
-          end: { lineNumber: 1, column: 11 },
-          attachment: { kind: "resource", uri: URI.file("/src/index.ts") },
-        },
-      ],
-    };
+          {
+            insertText: "#a-index.ts",
+            start: { lineNumber: 1, column: 1 },
+            end: { lineNumber: 1, column: 11 },
+            attachment: { kind: "resource", uri: URI.file("/src/index.ts") },
+          },
+        ],
+      };
+    });
   }
 }
 
@@ -785,24 +790,26 @@ suite("SlashCommandCompletions fork variants", () => {
       super();
     }
 
-    override async getOrCreateChatSession(
+    override getOrCreateChatSession(
       _sessionResource: URI,
       token: CancellationToken,
     ): Promise<IChatSession> {
-      this.lookupCount++;
-      this.lastToken = token;
-      if (token.isCancellationRequested) {
-        throw new Error("lookup cancelled");
-      }
-      if (this.lookupError) {
-        throw this.lookupError;
-      }
-      return upcastPartial<IChatSession>({
-        forkSession: this.supportsFork
-          ? () => {
-              return Promise.reject(new Error("Not implemented"));
-            }
-          : undefined,
+      return asPromise(() => {
+        this.lookupCount++;
+        this.lastToken = token;
+        if (token.isCancellationRequested) {
+          throw new Error("lookup cancelled");
+        }
+        if (this.lookupError) {
+          throw this.lookupError;
+        }
+        return upcastPartial<IChatSession>({
+          forkSession: this.supportsFork
+            ? () => {
+                return Promise.reject(new Error("Not implemented"));
+              }
+            : undefined,
+        });
       });
     }
   }
@@ -1272,14 +1279,16 @@ suite("prompt slash command matching", () => {
         }),
         upcastPartial<IChatSlashCommandService>({}),
         upcastPartial<ICustomizationHarnessService>({
-          getSlashCommands: async () =>
-            names.map((name) => ({
-              name,
-              uri: URI.file(`/prompts/${name}.prompt.md`),
-              type: PromptsType.prompt,
-              storage: PromptsStorage.local,
-              userInvocable: true,
-            })),
+          getSlashCommands: () =>
+            asPromise(() =>
+              names.map((name) => ({
+                name,
+                uri: URI.file(`/prompts/${name}.prompt.md`),
+                type: PromptsType.prompt,
+                storage: PromptsStorage.local,
+                userInvocable: true,
+              })),
+            ),
         }),
         upcastPartial<IChatService>({}),
         new MockChatSessionsService(),
@@ -1400,14 +1409,16 @@ suite("prompt slash command matching", () => {
         }),
         upcastPartial<IChatSlashCommandService>({}),
         upcastPartial<ICustomizationHarnessService>({
-          getSlashCommands: async () =>
-            names.map((name) => ({
-              name,
-              uri: URI.file(`/prompts/${name}.prompt.md`),
-              type: PromptsType.prompt,
-              storage: PromptsStorage.local,
-              userInvocable: true,
-            })),
+          getSlashCommands: () =>
+            asPromise(() =>
+              names.map((name) => ({
+                name,
+                uri: URI.file(`/prompts/${name}.prompt.md`),
+                type: PromptsType.prompt,
+                storage: PromptsStorage.local,
+                userInvocable: true,
+              })),
+            ),
         }),
         upcastPartial<IChatService>({}),
         new MockChatSessionsService(),

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import Severity from "@vswork/core/common/severity.js";
 import {
@@ -35,15 +36,17 @@ export class TestDialogService implements IDialogService {
     this.confirmResult = result;
   }
 
-  async confirm(_confirmation: IConfirmation): Promise<IConfirmationResult> {
-    if (this.confirmResult) {
-      const confirmResult = this.confirmResult;
-      this.confirmResult = undefined;
+  confirm(_confirmation: IConfirmation): Promise<IConfirmationResult> {
+    return asPromise(() => {
+      if (this.confirmResult) {
+        const confirmResult = this.confirmResult;
+        this.confirmResult = undefined;
 
-      return confirmResult;
-    }
+        return confirmResult;
+      }
 
-    return this.defaultConfirmResult ?? { confirmed: false };
+      return this.defaultConfirmResult ?? { confirmed: false };
+    });
   }
 
   prompt<T>(
@@ -79,10 +82,12 @@ export class TestDialogService implements IDialogService {
   async error(message: string, detail?: string): Promise<void> {
     await this.prompt({ type: Severity.Error, message, detail });
   }
-  async input(): Promise<IInputResult> {
-    {
-      return { confirmed: true, values: [] };
-    }
+  input(): Promise<IInputResult> {
+    return asPromise(() => {
+      {
+        return { confirmed: true, values: [] };
+      }
+    });
   }
   async about(): Promise<void> {}
 }

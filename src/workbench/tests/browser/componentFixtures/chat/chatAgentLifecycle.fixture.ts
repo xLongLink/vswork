@@ -5,7 +5,7 @@
 
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -504,9 +504,11 @@ async function renderLifecycle(
         reg.defineInstance(
           IOpenerService,
           new (class extends mock<IOpenerService>() {
-            override async open(resource: URI | string) {
-              feedback.textContent = `Would open ${resource.toString()}`;
-              return true;
+            override open(resource: URI | string) {
+              return asPromise(() => {
+                feedback.textContent = `Would open ${resource.toString()}`;
+                return true;
+              });
             }
           })(),
         );
@@ -1154,26 +1156,27 @@ async function renderLifecycle(
       "Showing the parent conversation. Click a child pill to inspect its live transcript.";
   });
   dom.hide(back.element);
-  const openSession: IChatWidgetService["openSession"] = async (resource) => {
-    const child = children.get(resource);
-    if (!child || !child.data.isChatAvailable) {
-      throw new Error(
-        `No available fixture child chat for ${resource.toString()}`,
-      );
-    }
-    if (!inspectedChild) {
-      parentScrollTop = listWidget.scrollTop;
-    }
-    inspectedChild = child;
-    listWidget.setViewModel(child.viewModel);
-    listWidget.refresh();
-    listWidget.scrollTop = 0;
-    dom.show(back.element);
-    back.focus();
-    container.dataset.openedChat = resource.toString();
-    feedback.textContent = `Viewing the ${child.background ? "background agent" : "synchronous subagent"} chat: ${child.data.description}. This is a read-only preview, not a new agent.`;
-    return undefined;
-  };
+  const openSession: IChatWidgetService["openSession"] = (resource) =>
+    asPromise(() => {
+      const child = children.get(resource);
+      if (!child || !child.data.isChatAvailable) {
+        throw new Error(
+          `No available fixture child chat for ${resource.toString()}`,
+        );
+      }
+      if (!inspectedChild) {
+        parentScrollTop = listWidget.scrollTop;
+      }
+      inspectedChild = child;
+      listWidget.setViewModel(child.viewModel);
+      listWidget.refresh();
+      listWidget.scrollTop = 0;
+      dom.show(back.element);
+      back.focus();
+      container.dataset.openedChat = resource.toString();
+      feedback.textContent = `Viewing the ${child.background ? "background agent" : "synchronous subagent"} chat: ${child.data.description}. This is a read-only preview, not a new agent.`;
+      return undefined;
+    });
   instantiationService.stub(
     IChatWidgetService,
     instantiationService.get(IChatWidgetService),
@@ -1362,8 +1365,11 @@ async function renderLifecycle(
   if (scenario.interactive && first) {
     const child = first;
     const steps = [
-      { label: "Start Child", run: async () => start(child) },
-      { label: "Finish Parent", run: async () => completeParent(root) },
+      { label: "Start Child", run: () => asPromise(() => start(child)) },
+      {
+        label: "Finish Parent",
+        run: () => asPromise(() => completeParent(root)),
+      },
       { label: "Finish Child", run: async () => finish(child) },
       { label: "Send Follow-up", run: async () => followUp(child) },
       { label: "Complete Follow-up", run: async () => notice(child) },

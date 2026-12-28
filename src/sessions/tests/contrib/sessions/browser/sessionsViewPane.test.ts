@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
   SplitView,
@@ -173,9 +177,11 @@ suite("Sessions - SessionsViewPane", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(id: string): Promise<T | undefined> {
-          calls.push(id);
-          return undefined;
+        override executeCommand<T>(id: string): Promise<T | undefined> {
+          return asPromise(() => {
+            calls.push(id);
+            return undefined;
+          });
         }
       })(),
     );

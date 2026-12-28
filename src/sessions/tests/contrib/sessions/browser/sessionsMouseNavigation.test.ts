@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { addDisposableListener, EventType } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -56,12 +57,14 @@ suite("SessionsMouseNavigationContribution", () => {
       undefined,
     );
     const sessionsService = upcastPartial<ISessionsService>({
-      openPreviousSession: async () => {
-        navigation.push("back");
-      },
-      openNextSession: async () => {
-        navigation.push("forward");
-      },
+      openPreviousSession: () =>
+        asPromise(() => {
+          navigation.push("back");
+        }),
+      openNextSession: () =>
+        asPromise(() => {
+          navigation.push("forward");
+        }),
     });
 
     const target = mainWindow.document.createElement("div");

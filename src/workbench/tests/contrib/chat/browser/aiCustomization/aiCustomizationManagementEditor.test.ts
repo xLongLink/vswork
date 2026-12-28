@@ -8,6 +8,7 @@ import { $ } from "@vswork/core/browser/dom.js";
 import { IListEvent } from "@vswork/core/browser/ui/list/list.js";
 import { List } from "@vswork/core/browser/ui/list/listWidget.js";
 import {
+  asPromise,
   DeferredPromise,
   Delayer,
   raceCancellationError,
@@ -474,9 +475,10 @@ suite("aiCustomizationManagementEditor", () => {
         },
       };
       const fixture = createHarness(
-        async (request) => ({
-          items: request.sourceIds?.includes(entry.sourceId) ? [entry] : [],
-        }),
+        (request) =>
+          asPromise(() => ({
+            items: request.sourceIds?.includes(entry.sourceId) ? [entry] : [],
+          })),
         serverName,
       );
 
@@ -531,9 +533,11 @@ suite("aiCustomizationManagementEditor", () => {
             "https://api.mcp.github.com/oss/v0.1/servers/com.figma.mcp%2Fmcp/versions/latest",
         },
       };
-      const fixture = createHarness(async () => ({
-        items: [{ ...githubEntry, identifier: "another-server" }, card],
-      }));
+      const fixture = createHarness(() =>
+        asPromise(() => ({
+          items: [{ ...githubEntry, identifier: "another-server" }, card],
+        })),
+      );
       await fixture.show();
       assert.deepStrictEqual(
         { opened: fixture.opened, pages: fixture.requests.length },
@@ -542,13 +546,15 @@ suite("aiCustomizationManagementEditor", () => {
     });
 
     test("falls back to the gallery without paging through unrelated GitHub search results", async () => {
-      const fixture = createHarness(async (request) =>
-        request.sourceIds?.[0] === "agentFinder"
-          ? {
-              items: [{ ...githubEntry, identifier: "unrelated-server" }],
-              nextCursor: { token: "more-unrelated-results" },
-            }
-          : { items: [galleryEntry] },
+      const fixture = createHarness((request) =>
+        asPromise(() =>
+          request.sourceIds?.[0] === "agentFinder"
+            ? {
+                items: [{ ...githubEntry, identifier: "unrelated-server" }],
+                nextCursor: { token: "more-unrelated-results" },
+              }
+            : { items: [galleryEntry] },
+        ),
       );
       await fixture.show();
       assert.deepStrictEqual(
@@ -572,12 +578,14 @@ suite("aiCustomizationManagementEditor", () => {
     });
 
     test("still follows gallery pages for the exact registry identity", async () => {
-      const fixture = createHarness(async (request) =>
-        request.sourceIds?.[0] === "agentFinder"
-          ? { items: [] }
-          : request.cursor
-            ? { items: [galleryEntry] }
-            : { items: [], nextCursor: { token: "next" } },
+      const fixture = createHarness((request) =>
+        asPromise(() =>
+          request.sourceIds?.[0] === "agentFinder"
+            ? { items: [] }
+            : request.cursor
+              ? { items: [galleryEntry] }
+              : { items: [], nextCursor: { token: "next" } },
+        ),
       );
       await fixture.show();
       assert.deepStrictEqual(
@@ -587,12 +595,14 @@ suite("aiCustomizationManagementEditor", () => {
     });
 
     test("a cancelled GitHub query does not abandon the gallery fallback for current navigation", async () => {
-      const fixture = createHarness(async (request) => {
-        if (request.sourceIds?.[0] === "agentFinder") {
-          throw new CancellationError();
-        }
-        return { items: [galleryEntry] };
-      });
+      const fixture = createHarness((request) =>
+        asPromise(() => {
+          if (request.sourceIds?.[0] === "agentFinder") {
+            throw new CancellationError();
+          }
+          return { items: [galleryEntry] };
+        }),
+      );
       await fixture.show();
       assert.deepStrictEqual(
         {
@@ -634,12 +644,14 @@ suite("aiCustomizationManagementEditor", () => {
     });
 
     test("reports a failed feed and falls back to the gallery", async () => {
-      const fixture = createHarness(async (request) => {
-        if (request.sourceIds?.[0] === "agentFinder") {
-          throw new Error("Feed unavailable");
-        }
-        return { items: [galleryEntry] };
-      });
+      const fixture = createHarness((request) =>
+        asPromise(() => {
+          if (request.sourceIds?.[0] === "agentFinder") {
+            throw new Error("Feed unavailable");
+          }
+          return { items: [galleryEntry] };
+        }),
+      );
       await fixture.show();
       assert.deepStrictEqual(
         { opened: fixture.opened, warnings: fixture.messages.length },
@@ -793,14 +805,16 @@ suite("aiCustomizationManagementEditor", () => {
       },
       isPromptsSection: (section: AICustomizationManagementSection) =>
         section === AICustomizationManagementSection.Skills,
-      revealCustomizationByUri: async (uri: URI) => {
-        calls.push(`prompt:${uri.path}`);
-      },
+      revealCustomizationByUri: (uri: URI) =>
+        asPromise(() => {
+          calls.push(`prompt:${uri.path}`);
+        }),
       pluginListWidget: {
-        revealAndSelectItemByUri: async (uri: URI) => {
-          calls.push(`plugin:${uri.path}`);
-          return true;
-        },
+        revealAndSelectItemByUri: (uri: URI) =>
+          asPromise(() => {
+            calls.push(`plugin:${uri.path}`);
+            return true;
+          }),
       },
       mcpListWidget: {
         revealAndSelectServer: (
@@ -892,10 +906,11 @@ suite("aiCustomizationManagementEditor", () => {
             },
           },
           pluginListWidget: {
-            revealAndSelectItemByUri: async (uri: URI) => {
-              attempts.push([uri]);
-              return attempts.length === 2;
-            },
+            revealAndSelectItemByUri: (uri: URI) =>
+              asPromise(() => {
+                attempts.push([uri]);
+                return attempts.length === 2;
+              }),
           },
         };
         const revealCustomizationByUri: (
@@ -959,17 +974,19 @@ suite("aiCustomizationManagementEditor", () => {
           },
         },
         mcpListWidget: {
-          addServer: async () => {
-            calls.push("addServer");
-          },
+          addServer: () =>
+            asPromise(() => {
+              calls.push("addServer");
+            }),
         },
         quickInputService: {
-          pick: async (
+          pick: (
             items: { label: string; action: (typeof actions)[number] }[],
-          ) => {
-            calls.push(`pick:${items.map((item) => item.label).join(",")}`);
-            return items[1];
-          },
+          ) =>
+            asPromise(() => {
+              calls.push(`pick:${items.map((item) => item.label).join(",")}`);
+              return items[1];
+            }),
         },
       };
       const createCustomization = Reflect.get(
@@ -1011,12 +1028,13 @@ suite("aiCustomizationManagementEditor", () => {
       const action = {
         label: "Install from Source",
         enabled: outcome !== "disabled",
-        run: async () => {
-          calls.push("install");
-          if (outcome === "failed") {
-            throw new Error("Install failed");
-          }
-        },
+        run: () =>
+          asPromise(() => {
+            calls.push("install");
+            if (outcome === "failed") {
+              throw new Error("Install failed");
+            }
+          }),
       };
       const editor = {
         selectedSection: section as AICustomizationManagementSection,
@@ -1030,15 +1048,15 @@ suite("aiCustomizationManagementEditor", () => {
               : [action, action],
         },
         quickInputService: {
-          pick: async (
-            items: { disabled: boolean; action: typeof action }[],
-          ) => {
-            calls.push(`pick:${items[0].disabled}`);
-            if (outcome === "superseded") {
-              editor.selectedSection = AICustomizationManagementSection.Skills;
-            }
-            return outcome === "cancel" ? undefined : items[0];
-          },
+          pick: (items: { disabled: boolean; action: typeof action }[]) =>
+            asPromise(() => {
+              calls.push(`pick:${items[0].disabled}`);
+              if (outcome === "superseded") {
+                editor.selectedSection =
+                  AICustomizationManagementSection.Skills;
+              }
+              return outcome === "cancel" ? undefined : items[0];
+            }),
         },
       };
       const createCustomization = Reflect.get(
@@ -1694,9 +1712,10 @@ suite("aiCustomizationManagementEditor", () => {
           ...inspectValues,
         }) as IConfigurationValue<Readonly<T>>,
       inspectValues,
-      updateValue: async (key: string, value: unknown) => {
-        merged[key] = value;
-      },
+      updateValue: (key: string, value: unknown) =>
+        asPromise(() => {
+          merged[key] = value;
+        }),
       onDidChangeConfiguration: Event.None,
     } as unknown as IConfigurationService & {
       setValue(key: string, value: unknown): void;
@@ -1864,7 +1883,7 @@ suite("aiCustomizationManagementEditor", () => {
       confirm: () => Promise.resolve({ confirmed: false }),
     };
     editor.quickInputService = {
-      pick: async (items) => items[0],
+      pick: (items) => asPromise(() => items[0]),
     };
     editor.notificationService = {
       error: () => {},
@@ -1901,10 +1920,11 @@ suite("aiCustomizationManagementEditor", () => {
     editor.editorGroupsService = {
       activeModalEditorPart: {
         groups: [{ id: 7 }, { id: 8 }],
-        close: async () => {
-          calls.push("modal");
-          return true;
-        },
+        close: () =>
+          asPromise(() => {
+            calls.push("modal");
+            return true;
+          }),
       },
     };
 
@@ -1980,11 +2000,12 @@ suite("aiCustomizationManagementEditor", () => {
         return { dispose: () => calls.push("dispose") };
       };
     editor.commandService = {
-      executeCommand: async (_commandId, options) => {
-        commandOptions = options as typeof commandOptions;
-        calls.push("chat");
-        return undefined;
-      },
+      executeCommand: (_commandId, options) =>
+        asPromise(() => {
+          commandOptions = options as typeof commandOptions;
+          calls.push("chat");
+          return undefined;
+        }),
     };
 
     await editor.startCustomizationMigrationWithAgent();
@@ -2037,15 +2058,17 @@ suite("aiCustomizationManagementEditor", () => {
     });
     let closeCount = 0;
     let launchCount = 0;
-    editor.closeCustomizationEditor = async () => {
-      closeCount++;
-      return true;
-    };
+    editor.closeCustomizationEditor = () =>
+      asPromise(() => {
+        closeCount++;
+        return true;
+      });
     editor.commandService = {
-      executeCommand: async () => {
-        launchCount++;
-        return undefined;
-      },
+      executeCommand: () =>
+        asPromise(() => {
+          launchCount++;
+          return undefined;
+        }),
     };
 
     const errors: Error[] = [];
@@ -2143,9 +2166,10 @@ suite("aiCustomizationManagementEditor", () => {
     const calls: { commandId: string; args: readonly unknown[] }[] = [];
     editor.workspaceService.isSessionsWindow = true;
     editor.commandService = {
-      executeCommand: async (commandId, ...args) => {
-        calls.push({ commandId, args });
-      },
+      executeCommand: (commandId, ...args) =>
+        asPromise(() => {
+          calls.push({ commandId, args });
+        }),
     };
 
     await editor.createCanvas();
@@ -2168,10 +2192,11 @@ suite("aiCustomizationManagementEditor", () => {
     const inputValues: string[] = [];
     let focused = false;
     editor.commandService = {
-      executeCommand: async (commandId, ...args) => {
-        calls.push({ commandId, args });
-        return sessionResource;
-      },
+      executeCommand: (commandId, ...args) =>
+        asPromise(() => {
+          calls.push({ commandId, args });
+          return sessionResource;
+        }),
     };
     editor.chatWidgetService = {
       getWidgetBySessionResource: (resource) =>
@@ -2827,9 +2852,10 @@ suite("aiCustomizationManagementEditor", () => {
       selectSection(section: AICustomizationManagementSection) {
         shown.push(`section ${section}`);
       },
-      showEmbeddedPluginDetail: async (item: PluginDetailInput) => {
-        shown.push(item === current ? "current plugin" : "stale plugin");
-      },
+      showEmbeddedPluginDetail: (item: PluginDetailInput) =>
+        asPromise(() => {
+          shown.push(item === current ? "current plugin" : "stale plugin");
+        }),
       pluginListWidget: {
         getInstalledPluginDetailInput: () => undefined,
         resolveInstalledPluginDetailInput: (
@@ -3313,10 +3339,11 @@ suite("aiCustomizationManagementEditor", () => {
     };
     editor.workspaceService = {
       ...editor.workspaceService,
-      commitFiles: async (_root, files) => {
-        commits.push(files[0].path);
-        return commitResult;
-      },
+      commitFiles: (_root, files) =>
+        asPromise(() => {
+          commits.push(files[0].path);
+          return commitResult;
+        }),
     };
 
     const failedSave = {
@@ -3369,10 +3396,11 @@ suite("aiCustomizationManagementEditor", () => {
     editor.currentEditingSource = AICustomizationSources.local;
     editor.currentEditingReadOnly = false;
     editor.editorService = {
-      openEditor: async (input) => {
-        opened.push(input);
-        return undefined;
-      },
+      openEditor: (input) =>
+        asPromise(() => {
+          opened.push(input);
+          return undefined;
+        }),
     };
 
     const detailStates = [
@@ -3690,9 +3718,10 @@ suite("aiCustomizationManagementEditor", () => {
         getItems: () =>
           observableValue("items", [{ uri: skillUri, pluginUri }]),
       },
-      openCustomizationItem: async (item: { uri: URI }) => {
-        openedSkills.push(item.uri);
-      },
+      openCustomizationItem: (item: { uri: URI }) =>
+        asPromise(() => {
+          openedSkills.push(item.uri);
+        }),
     });
     editor.selectedSection = AICustomizationManagementSection.Plugins;
     editor.viewMode = "pluginDetail";
@@ -3742,9 +3771,10 @@ suite("aiCustomizationManagementEditor", () => {
     editor.selectedSection = AICustomizationManagementSection.Skills;
     editor.viewMode = "list";
     let opened: PluginDetailInput | undefined;
-    editor.showEmbeddedPluginDetail = async (item) => {
-      opened = item;
-    };
+    editor.showEmbeddedPluginDetail = (item) =>
+      asPromise(() => {
+        opened = item;
+      });
 
     await editor.openCustomizationItem({
       id: skillUri.toString(),
@@ -3772,9 +3802,10 @@ suite("aiCustomizationManagementEditor", () => {
     editor.selectedSection = AICustomizationManagementSection.Skills;
     editor.viewMode = "list";
     let opened: string | undefined;
-    editor.showCustomizationDetail = async (uri) => {
-      opened = uri.toString();
-    };
+    editor.showCustomizationDetail = (uri) =>
+      asPromise(() => {
+        opened = uri.toString();
+      });
 
     await editor.openCustomizationItem({
       id: skillUri.toString(),
@@ -3807,7 +3838,7 @@ suite("aiCustomizationManagementEditor", () => {
           readonly origin: string;
         }
       | undefined;
-    editor.showCustomizationDetail = async (
+    editor.showCustomizationDetail = (
       uri,
       _displayName,
       _promptType,
@@ -3815,9 +3846,15 @@ suite("aiCustomizationManagementEditor", () => {
       _isWorkspaceFile,
       isReadOnly,
       origin,
-    ) => {
-      opened = { uri: uri.toString(), source, isReadOnly, origin: origin.kind };
-    };
+    ) =>
+      asPromise(() => {
+        opened = {
+          uri: uri.toString(),
+          source,
+          isReadOnly,
+          origin: origin.kind,
+        };
+      });
 
     await editor.openCustomizationItem(
       {
@@ -4311,10 +4348,11 @@ suite("aiCustomizationManagementEditor", () => {
     ];
     const confirmations: string[] = [];
     editor.dialogService = {
-      confirm: async (confirmation) => {
-        confirmations.push(confirmation.message);
-        return { confirmed: true };
-      },
+      confirm: (confirmation) =>
+        asPromise(() => {
+          confirmations.push(confirmation.message);
+          return { confirmed: true };
+        }),
     };
     editor.quickInputService = { pick: (items) => Promise.resolve(items) };
     editor.setCustomizationsToMigrate(new Map(), new Map());
@@ -4696,10 +4734,11 @@ suite("aiCustomizationManagementEditor", () => {
     );
     const pickerLabels: string[][] = [];
     editor.quickInputService = {
-      pick: async (items) => {
-        pickerLabels.push(items.map((item) => item.label));
-        return { folder: items[0].folder };
-      },
+      pick: (items) =>
+        asPromise(() => {
+          pickerLabels.push(items.map((item) => item.label));
+          return { folder: items[0].folder };
+        }),
     };
     editor.renderCustomizationMigrationDashboardState = () => {};
     const destinationLabel = editor
@@ -4777,15 +4816,17 @@ suite("aiCustomizationManagementEditor", () => {
     );
     const pickerLabels: string[][] = [];
     editor.quickInputService = {
-      pick: async (items) => {
-        pickerLabels.push(items.map((item) => item.label));
-        return pickerLabels.length === 1
-          ? { destination: items[0].destination }
-          : { chooseAnother: true };
-      },
+      pick: (items) =>
+        asPromise(() => {
+          pickerLabels.push(items.map((item) => item.label));
+          return pickerLabels.length === 1
+            ? { destination: items[0].destination }
+            : { chooseAnother: true };
+        }),
     };
     editor.fileDialogService = {
-      showOpenDialog: async () => [URI.file("/home/test/custom/agents")],
+      showOpenDialog: () =>
+        asPromise(() => [URI.file("/home/test/custom/agents")]),
     };
     editor.renderCustomizationMigrationDashboardState = () => {};
 
@@ -4837,17 +4878,21 @@ suite("aiCustomizationManagementEditor", () => {
       activeFolder: string | undefined;
     }[] = [];
     editor.quickInputService = {
-      pick: async (items, options) => {
-        pickerStates.push({
-          labels: items.map((item) => item.label),
-          descriptions: items.map((item) => item.description),
-          activeFolder: options?.activeItem?.folder?.uri.path,
-        });
-        return pickerStates.length === 1 ? { chooseAnother: true } : undefined;
-      },
+      pick: (items, options) =>
+        asPromise(() => {
+          pickerStates.push({
+            labels: items.map((item) => item.label),
+            descriptions: items.map((item) => item.description),
+            activeFolder: options?.activeItem?.folder?.uri.path,
+          });
+          return pickerStates.length === 1
+            ? { chooseAnother: true }
+            : undefined;
+        }),
     };
     editor.fileDialogService = {
-      showOpenDialog: async () => [URI.file("/workspace/custom/skills")],
+      showOpenDialog: () =>
+        asPromise(() => [URI.file("/workspace/custom/skills")]),
     };
     editor.renderCustomizationMigrationDashboardState = () => {};
 
@@ -4923,13 +4968,14 @@ suite("aiCustomizationManagementEditor", () => {
     let pickerState:
       { activeFolder: string | undefined; pickedCount: number } | undefined;
     editor.quickInputService = {
-      pick: async (items, options) => {
-        pickerState = {
-          activeFolder: options?.activeItem?.folder?.uri.path,
-          pickedCount: items.filter((item) => item.picked).length,
-        };
-        return undefined;
-      },
+      pick: (items, options) =>
+        asPromise(() => {
+          pickerState = {
+            activeFolder: options?.activeItem?.folder?.uri.path,
+            pickedCount: items.filter((item) => item.picked).length,
+          };
+          return undefined;
+        }),
     };
 
     await editor.chooseCustomizationMigrationDestination({
@@ -4965,13 +5011,15 @@ suite("aiCustomizationManagementEditor", () => {
     );
     let pickerLabels: readonly string[] = [];
     editor.quickInputService = {
-      pick: async (items) => {
-        pickerLabels = items.map((item) => item.label);
-        return { chooseAnother: true };
-      },
+      pick: (items) =>
+        asPromise(() => {
+          pickerLabels = items.map((item) => item.label);
+          return { chooseAnother: true };
+        }),
     };
     editor.fileDialogService = {
-      showOpenDialog: async () => [URI.file("/workspace/custom/skills")],
+      showOpenDialog: () =>
+        asPromise(() => [URI.file("/workspace/custom/skills")]),
     };
     editor.renderCustomizationMigrationDashboardState = () => {};
 
@@ -5006,41 +5054,43 @@ suite("aiCustomizationManagementEditor", () => {
     const sessionB = URI.parse("agent-host-test:/session-b");
     const refreshedSessions: string[] = [];
     editor.harnessService.activeSessionResource.set(sessionA, undefined);
-    editor.refreshCustomizationMigrationInfo = async () => {
-      const sessionResource = editor.harnessService.activeSessionResource.get();
-      refreshedSessions.push(sessionResource.path);
-      editor.customizationsByMigrationCategory = new Map([
-        [
-          CustomizationMigrationCategoryId.UserData,
+    editor.refreshCustomizationMigrationInfo = () =>
+      asPromise(() => {
+        const sessionResource =
+          editor.harnessService.activeSessionResource.get();
+        refreshedSessions.push(sessionResource.path);
+        editor.customizationsByMigrationCategory = new Map([
           [
-            {
-              uri: URI.file(
-                `/user-data${sessionResource.path}.instructions.md`,
-              ),
-              storage: PromptsStorage.user,
-              type: PromptsType.instructions,
-              source: PromptFileSource.UserData,
-            },
+            CustomizationMigrationCategoryId.UserData,
+            [
+              {
+                uri: URI.file(
+                  `/user-data${sessionResource.path}.instructions.md`,
+                ),
+                storage: PromptsStorage.user,
+                type: PromptsType.instructions,
+                source: PromptFileSource.UserData,
+              },
+            ],
           ],
-        ],
-      ]);
-      editor.customizationMigrationTargetFoldersByType = new Map([
-        [
-          PromptsType.instructions,
+        ]);
+        editor.customizationMigrationTargetFoldersByType = new Map([
           [
-            {
-              uri: URI.file(
-                "/home/test/.test-harness" +
-                  sessionResource.path +
-                  "/instructions",
-              ),
-              label: sessionResource.path,
-              source: AICustomizationSources.user,
-            },
+            PromptsType.instructions,
+            [
+              {
+                uri: URI.file(
+                  "/home/test/.test-harness" +
+                    sessionResource.path +
+                    "/instructions",
+                ),
+                label: sessionResource.path,
+                source: AICustomizationSources.user,
+              },
+            ],
           ],
-        ],
-      ]);
-    };
+        ]);
+      });
 
     editor.registerCustomizationMigrationSessionRefresh();
     editor.harnessService.activeSessionResource.set(sessionB, undefined);
@@ -5091,55 +5141,56 @@ suite("aiCustomizationManagementEditor", () => {
       } as const;
       let hasSecret = true;
       const computedWithSecret: boolean[] = [];
-      editor.customizationMigrationService.computeMigration = async (
+      editor.customizationMigrationService.computeMigration = (
         _session,
         type,
-      ) => {
-        if (
-          type === CustomizationMigrationType.ChatParticipants ||
-          type === CustomizationMigrationType.ToolSets
-        ) {
-          return { type, items: [] };
-        }
-        if (type === CustomizationMigrationType.PluginMarketplaces) {
-          return { type, candidates: [] };
-        }
-        if (type !== CustomizationMigrationType.McpServers) {
-          return { type, files: [], candidates: [] };
-        }
-        computedWithSecret.push(hasSecret);
-        return {
-          type: CustomizationMigrationType.McpServers,
-          servers: [],
-          candidates: hasSecret
-            ? []
-            : [
-                {
-                  ...server,
-                  type: CustomizationMigrationType.McpServers,
-                  projectedConfiguration: {
-                    type: McpServerType.REMOTE,
-                    url: "https://example.com/secret/mcp",
+      ) =>
+        asPromise(() => {
+          if (
+            type === CustomizationMigrationType.ChatParticipants ||
+            type === CustomizationMigrationType.ToolSets
+          ) {
+            return { type, items: [] };
+          }
+          if (type === CustomizationMigrationType.PluginMarketplaces) {
+            return { type, candidates: [] };
+          }
+          if (type !== CustomizationMigrationType.McpServers) {
+            return { type, files: [], candidates: [] };
+          }
+          computedWithSecret.push(hasSecret);
+          return {
+            type: CustomizationMigrationType.McpServers,
+            servers: [],
+            candidates: hasSecret
+              ? []
+              : [
+                  {
+                    ...server,
+                    type: CustomizationMigrationType.McpServers,
+                    projectedConfiguration: {
+                      type: McpServerType.REMOTE,
+                      url: "https://example.com/secret/mcp",
+                    },
                   },
-                },
-              ],
-          exclusions: hasSecret
-            ? [
-                {
-                  ...server,
-                  reason:
-                    McpServerCustomizationMigrationFailureReason.OAuthClientSecret,
-                  details: ["Client secret is stored in VS Code."],
-                },
-              ]
-            : [],
-          discoveryComplete: true,
-          coverage: {
-            restrictedByMcpAccess: false,
-            restrictedByCustomizationPolicy: false,
-          },
-        };
-      };
+                ],
+            exclusions: hasSecret
+              ? [
+                  {
+                    ...server,
+                    reason:
+                      McpServerCustomizationMigrationFailureReason.OAuthClientSecret,
+                    details: ["Client secret is stored in VS Code."],
+                  },
+                ]
+              : [],
+            discoveryComplete: true,
+            coverage: {
+              restrictedByMcpAccess: false,
+              restrictedByCustomizationPolicy: false,
+            },
+          };
+        });
       const detailStates: {
         readonly migratable?: boolean;
         readonly reason?: string;
@@ -5189,9 +5240,10 @@ suite("aiCustomizationManagementEditor", () => {
   test("suppresses prompt change refreshes only while migration writes are in progress", () => {
     const editor = createTestEditor();
     let refreshCount = 0;
-    editor.refreshCustomizationMigrationInfo = async () => {
-      refreshCount++;
-    };
+    editor.refreshCustomizationMigrationInfo = () =>
+      asPromise(() => {
+        refreshCount++;
+      });
 
     editor.customizationMigrationInProgress = true;
     editor.refreshCustomizationMigrationInfoFromPromptChange();
@@ -5262,11 +5314,11 @@ suite("aiCustomizationManagementEditor", () => {
   test("coalesces migration invalidations and retains settled content during background refresh", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       let computations = 0;
-      const { editor, renders, applied } = createMigrationRefreshEditor(
-        async () => {
+      const { editor, renders, applied } = createMigrationRefreshEditor(() =>
+        asPromise(() => {
           computations++;
           return [];
-        },
+        }),
       );
       editor.refreshCustomizationMigrationInfoFromMcpChange();
       editor.refreshCustomizationMigrationInfoFromMcpChange();
@@ -5449,10 +5501,12 @@ suite("aiCustomizationManagementEditor", () => {
   test("cancels queued migration work on close and allows a later refresh", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       let computations = 0;
-      const { editor, applied } = createMigrationRefreshEditor(async () => {
-        computations++;
-        return [];
-      });
+      const { editor, applied } = createMigrationRefreshEditor(() =>
+        asPromise(() => {
+          computations++;
+          return [];
+        }),
+      );
       const pending = editor.refreshCustomizationMigrationInfo();
       editor.cancelCustomizationMigrationRefresh();
       await pending;
@@ -5589,12 +5643,14 @@ suite("aiCustomizationManagementEditor", () => {
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       let computations = 0;
       const expectedError = new Error("Migration discovery failed");
-      const { editor, applied } = createMigrationRefreshEditor(async () => {
-        if (++computations === 1) {
-          throw expectedError;
-        }
-        return [];
-      });
+      const { editor, applied } = createMigrationRefreshEditor(() =>
+        asPromise(() => {
+          if (++computations === 1) {
+            throw expectedError;
+          }
+          return [];
+        }),
+      );
       const errors: Error[] = [];
       const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
       setUnexpectedErrorHandler((error) => errors.push(error));
@@ -5711,9 +5767,10 @@ suite("aiCustomizationManagementEditor", () => {
   test("clears each configured location setting without changing its target", async () => {
     const updates: [string, unknown][] = [];
     const editor = createTestEditor(undefined, {
-      updateValue: async (key: string, value: unknown) => {
-        updates.push([key, value]);
-      },
+      updateValue: (key: string, value: unknown) =>
+        asPromise(() => {
+          updates.push([key, value]);
+        }),
     } as unknown as IConfigurationService);
 
     await editor.clearConfiguredLocationSettings([
@@ -5761,10 +5818,11 @@ suite("aiCustomizationManagementEditor", () => {
     );
     const confirmations: IConfirmation[] = [];
     editor.dialogService = {
-      confirm: async (confirmation) => {
-        confirmations.push(confirmation);
-        return { confirmed: false };
-      },
+      confirm: (confirmation) =>
+        asPromise(() => {
+          confirmations.push(confirmation);
+          return { confirmed: false };
+        }),
     };
 
     await editor.migrateSelectedCustomizations(
@@ -5827,10 +5885,11 @@ suite("aiCustomizationManagementEditor", () => {
       confirm: () => Promise.resolve({ confirmed: true }),
     };
     editor.customizationMigrationService = {
-      migrateMcpServers: async (_sessionResource, candidates) => {
-        migrated.push([...candidates]);
-        return { migratedCount: candidates.length, failures: [] };
-      },
+      migrateMcpServers: (_sessionResource, candidates) =>
+        asPromise(() => {
+          migrated.push([...candidates]);
+          return { migratedCount: candidates.length, failures: [] };
+        }),
       migratePluginMarketplaces: () =>
         Promise.resolve({
           migratedCount: 0,
@@ -5846,12 +5905,13 @@ suite("aiCustomizationManagementEditor", () => {
       new Map([[CustomizationMigrationCategoryId.McpServers, [server]]]),
       new Map(),
     );
-    editor.refreshCustomizationMigrationInfo = async () => {
-      editor.setCustomizationsToMigrate(
-        new Map([[CustomizationMigrationCategoryId.McpServers, [server]]]),
-        new Map(),
-      );
-    };
+    editor.refreshCustomizationMigrationInfo = () =>
+      asPromise(() => {
+        editor.setCustomizationsToMigrate(
+          new Map([[CustomizationMigrationCategoryId.McpServers, [server]]]),
+          new Map(),
+        );
+      });
 
     await editor.migrateSelectedCustomizations(
       getCustomizationMigrationCategory(
@@ -5903,10 +5963,11 @@ suite("aiCustomizationManagementEditor", () => {
     };
     const confirmations: IConfirmation[] = [];
     editor.dialogService = {
-      confirm: async (confirmation) => {
-        confirmations.push(confirmation);
-        return { confirmed: false };
-      },
+      confirm: (confirmation) =>
+        asPromise(() => {
+          confirmations.push(confirmation);
+          return { confirmed: false };
+        }),
     };
 
     const category = getCustomizationMigrationCategory(
@@ -5963,17 +6024,19 @@ suite("aiCustomizationManagementEditor", () => {
       const confirmations: IConfirmation[] = [];
       const calls: string[] = [];
       editor.dialogService = {
-        confirm: async (confirmation) => {
-          confirmations.push(confirmation);
-          calls.push("confirm");
-          return { confirmed };
-        },
+        confirm: (confirmation) =>
+          asPromise(() => {
+            confirmations.push(confirmation);
+            calls.push("confirm");
+            return { confirmed };
+          }),
       };
       editor.customizationMigrationService = {
-        migrateMcpServers: async () => {
-          calls.push("migrate");
-          return { migratedCount: 1, failures: [] };
-        },
+        migrateMcpServers: () =>
+          asPromise(() => {
+            calls.push("migrate");
+            return { migratedCount: 1, failures: [] };
+          }),
         migratePluginMarketplaces: () =>
           Promise.resolve({
             migratedCount: 0,
@@ -6040,10 +6103,11 @@ suite("aiCustomizationManagementEditor", () => {
     );
     const confirmations: IConfirmation[] = [];
     editor.dialogService = {
-      confirm: async (confirmation) => {
-        confirmations.push(confirmation);
-        return { confirmed: true };
-      },
+      confirm: (confirmation) =>
+        asPromise(() => {
+          confirmations.push(confirmation);
+          return { confirmed: true };
+        }),
     };
     const progressEvents: string[] = [];
     const progressOptions: {
@@ -6075,17 +6139,19 @@ suite("aiCustomizationManagementEditor", () => {
     editor.customizationMigrationService = {
       migrateMcpServers: () =>
         Promise.resolve({ migratedCount: 0, failures: [] }),
-      migratePluginMarketplaces: async (_sessionResource, candidates) => {
-        progressEvents.push("migration");
-        migrated.push([...candidates]);
-        return { migratedCount: 1, failures: [] };
-      },
+      migratePluginMarketplaces: (_sessionResource, candidates) =>
+        asPromise(() => {
+          progressEvents.push("migration");
+          migrated.push([...candidates]);
+          return { migratedCount: 1, failures: [] };
+        }),
     };
-    editor.refreshCustomizationMigrationInfo = async () => {
-      progressEvents.push(
-        `refresh:${editor.activeCustomizationMigration?.categoryId}`,
-      );
-    };
+    editor.refreshCustomizationMigrationInfo = () =>
+      asPromise(() => {
+        progressEvents.push(
+          `refresh:${editor.activeCustomizationMigration?.categoryId}`,
+        );
+      });
     let dashboardShown = 0;
     editor.showCustomizationMigrationDashboard = () => dashboardShown++;
     const notifications: string[] = [];
@@ -6228,35 +6294,38 @@ suite("aiCustomizationManagementEditor", () => {
     );
     const confirmations: IConfirmation[] = [];
     editor.dialogService = {
-      confirm: async (confirmation) => {
-        confirmations.push(confirmation);
-        return { confirmed: true };
-      },
+      confirm: (confirmation) =>
+        asPromise(() => {
+          confirmations.push(confirmation);
+          return { confirmed: true };
+        }),
     };
-    editor.runCustomizationMigration = async () => {
-      editor.migrationFlowId = "new-migration-flow-id";
-      return {
-        migratedCount: 1,
-        failedCustomizationFileNames: [],
-        failureReasons: [],
-        nameConflicts: [],
-        failures: [],
-        unsupportedHeaderKeys: [],
-        migratedCustomizations: [
-          {
-            uri: URI.file("/workspace/.github/skills/review/SKILL.md"),
-            type: PromptsType.skill,
-          },
-        ],
-        migratedSources: [{ uri: prompt.uri, storage: prompt.storage }],
-      };
-    };
-    editor.refreshCustomizationMigrationInfo = async () => {
-      editor.setCustomizationsToMigrate(
-        new Map([[CustomizationMigrationCategoryId.PromptFiles, [prompt]]]),
-        new Map(),
-      );
-    };
+    editor.runCustomizationMigration = () =>
+      asPromise(() => {
+        editor.migrationFlowId = "new-migration-flow-id";
+        return {
+          migratedCount: 1,
+          failedCustomizationFileNames: [],
+          failureReasons: [],
+          nameConflicts: [],
+          failures: [],
+          unsupportedHeaderKeys: [],
+          migratedCustomizations: [
+            {
+              uri: URI.file("/workspace/.github/skills/review/SKILL.md"),
+              type: PromptsType.skill,
+            },
+          ],
+          migratedSources: [{ uri: prompt.uri, storage: prompt.storage }],
+        };
+      });
+    editor.refreshCustomizationMigrationInfo = () =>
+      asPromise(() => {
+        editor.setCustomizationsToMigrate(
+          new Map([[CustomizationMigrationCategoryId.PromptFiles, [prompt]]]),
+          new Map(),
+        );
+      });
     let dashboardShown = 0;
     editor.showCustomizationMigrationDashboard = () => dashboardShown++;
     editor.migrationFlowId = "migration-flow-id";
@@ -6343,28 +6412,29 @@ suite("aiCustomizationManagementEditor", () => {
     editor.dialogService = {
       confirm: () => Promise.resolve({ confirmed: true }),
     };
-    editor.runCustomizationMigration = async () => ({
-      migratedCount: 0,
-      failedCustomizationFileNames: ["existing-target-test.prompt.md"],
-      failureReasons: [
-        FileCustomizationMigrationFailureReason.TargetAlreadyExists,
-      ],
-      nameConflicts: [
-        { sourceFileName: "existing-target-test.prompt.md", targetUri },
-      ],
-      failures: [
-        {
-          sourceUri: prompt.uri,
-          sourceFileName: "existing-target-test.prompt.md",
-          reasons: [
-            FileCustomizationMigrationFailureReason.TargetAlreadyExists,
-          ],
-        },
-      ],
-      unsupportedHeaderKeys: [],
-      migratedCustomizations: [],
-      migratedSources: [],
-    });
+    editor.runCustomizationMigration = () =>
+      asPromise(() => ({
+        migratedCount: 0,
+        failedCustomizationFileNames: ["existing-target-test.prompt.md"],
+        failureReasons: [
+          FileCustomizationMigrationFailureReason.TargetAlreadyExists,
+        ],
+        nameConflicts: [
+          { sourceFileName: "existing-target-test.prompt.md", targetUri },
+        ],
+        failures: [
+          {
+            sourceUri: prompt.uri,
+            sourceFileName: "existing-target-test.prompt.md",
+            reasons: [
+              FileCustomizationMigrationFailureReason.TargetAlreadyExists,
+            ],
+          },
+        ],
+        unsupportedHeaderKeys: [],
+        migratedCustomizations: [],
+        migratedSources: [],
+      }));
     const notifications: string[] = [];
     editor.notificationService.error = (message) => notifications.push(message);
 
@@ -6421,32 +6491,33 @@ suite("aiCustomizationManagementEditor", () => {
     editor.dialogService = {
       confirm: () => Promise.resolve({ confirmed: true }),
     };
-    editor.runCustomizationMigration = async () => ({
-      migratedCount: 0,
-      failedCustomizationFileNames: ["review.prompt.md", "review.prompt.md"],
-      failureReasons: [
-        FileCustomizationMigrationFailureReason.TargetAlreadyExists,
-        FileCustomizationMigrationFailureReason.SourceReadFailed,
-      ],
-      nameConflicts: [{ sourceFileName: "review.prompt.md", targetUri }],
-      failures: [
-        {
-          sourceUri: conflictPrompt.uri,
-          sourceFileName: "review.prompt.md",
-          reasons: [
-            FileCustomizationMigrationFailureReason.TargetAlreadyExists,
-          ],
-        },
-        {
-          sourceUri: unreadablePrompt.uri,
-          sourceFileName: "review.prompt.md",
-          reasons: [FileCustomizationMigrationFailureReason.SourceReadFailed],
-        },
-      ],
-      unsupportedHeaderKeys: [],
-      migratedCustomizations: [],
-      migratedSources: [],
-    });
+    editor.runCustomizationMigration = () =>
+      asPromise(() => ({
+        migratedCount: 0,
+        failedCustomizationFileNames: ["review.prompt.md", "review.prompt.md"],
+        failureReasons: [
+          FileCustomizationMigrationFailureReason.TargetAlreadyExists,
+          FileCustomizationMigrationFailureReason.SourceReadFailed,
+        ],
+        nameConflicts: [{ sourceFileName: "review.prompt.md", targetUri }],
+        failures: [
+          {
+            sourceUri: conflictPrompt.uri,
+            sourceFileName: "review.prompt.md",
+            reasons: [
+              FileCustomizationMigrationFailureReason.TargetAlreadyExists,
+            ],
+          },
+          {
+            sourceUri: unreadablePrompt.uri,
+            sourceFileName: "review.prompt.md",
+            reasons: [FileCustomizationMigrationFailureReason.SourceReadFailed],
+          },
+        ],
+        unsupportedHeaderKeys: [],
+        migratedCustomizations: [],
+        migratedSources: [],
+      }));
     const notifications: string[] = [];
     editor.notificationService.error = (message) => notifications.push(message);
 
@@ -6657,7 +6728,7 @@ suite("aiCustomizationManagementEditor", () => {
       readonly migrationItemId?: string;
       readonly storage?: PromptsStorage;
     }[] = [];
-    editor.showEmbeddedEditor = async (
+    editor.showEmbeddedEditor = (
       uri,
       displayName,
       promptType,
@@ -6665,23 +6736,25 @@ suite("aiCustomizationManagementEditor", () => {
       isWorkspaceFile,
       _isReadOnly,
       migrationDetail,
-    ) => {
-      opened.push([
-        uri,
-        displayName,
-        promptType,
-        source,
-        isWorkspaceFile,
-        migrationDetail?.item.id,
-      ]);
-    };
-    editor.showEmbeddedMcpDetail = async (detail, _origin, migrationDetail) => {
-      mcpDetails.push({
-        detail,
-        migrationItemId: migrationDetail?.item.id,
-        storage: migrationDetail?.storage,
+    ) =>
+      asPromise(() => {
+        opened.push([
+          uri,
+          displayName,
+          promptType,
+          source,
+          isWorkspaceFile,
+          migrationDetail?.item.id,
+        ]);
       });
-    };
+    editor.showEmbeddedMcpDetail = (detail, _origin, migrationDetail) =>
+      asPromise(() => {
+        mcpDetails.push({
+          detail,
+          migrationItemId: migrationDetail?.item.id,
+          storage: migrationDetail?.storage,
+        });
+      });
     const file = URI.file("/profile/review.prompt.md");
     const mcp = URI.file("/workspace/.vscode/mcp.json");
 
@@ -6870,13 +6943,14 @@ suite("aiCustomizationManagementEditor", () => {
     let pickerInvocationCount = 0;
     const pickedFolders: ICustomizationSourceFolder[] = [];
     editor.quickInputService = {
-      pick: async (items) => {
-        pickerInvocationCount++;
-        pickedFolders.push(
-          ...items.flatMap((item) => (item.folder ? [item.folder] : [])),
-        );
-        return items[0];
-      },
+      pick: (items) =>
+        asPromise(() => {
+          pickerInvocationCount++;
+          pickedFolders.push(
+            ...items.flatMap((item) => (item.folder ? [item.folder] : [])),
+          );
+          return items[0];
+        }),
     };
     const customizations = [
       {
@@ -6968,10 +7042,11 @@ suite("aiCustomizationManagementEditor", () => {
     const sessionResource = editor.harnessService.activeSessionResource.get();
     let pickerInvocationCount = 0;
     editor.quickInputService = {
-      pick: async (items) => {
-        pickerInvocationCount++;
-        return items[1];
-      },
+      pick: (items) =>
+        asPromise(() => {
+          pickerInvocationCount++;
+          return items[1];
+        }),
     };
     const customizations = [
       {
@@ -7060,19 +7135,22 @@ suite("aiCustomizationManagementEditor", () => {
     let readiness: "loading" | "ready" | "unavailable" = "loading";
     let refreshCount = 0;
     let closeCount = 0;
-    editor.closeCustomizationEditor = async () => {
-      closeCount++;
-      return true;
-    };
+    editor.closeCustomizationEditor = () =>
+      asPromise(() => {
+        closeCount++;
+        return true;
+      });
     editor.commandService = {
-      executeCommand: async (commandId, ...args) => {
-        commands.push({ commandId, args });
-        return undefined;
-      },
+      executeCommand: (commandId, ...args) =>
+        asPromise(() => {
+          commands.push({ commandId, args });
+          return undefined;
+        }),
     };
-    editor.refreshCustomizationMigrationInfo = async () => {
-      refreshCount++;
-    };
+    editor.refreshCustomizationMigrationInfo = () =>
+      asPromise(() => {
+        refreshCount++;
+      });
     editor.harnessService.findHarnessById = (id) => ({
       id,
       label: "Copilot",
@@ -7259,10 +7337,11 @@ suite("aiCustomizationManagementEditor", () => {
     const sessionResource = editor.harnessService.activeSessionResource.get();
     let pickerInvocationCount = 0;
     editor.quickInputService = {
-      pick: async (items) => {
-        pickerInvocationCount++;
-        return items[0];
-      },
+      pick: (items) =>
+        asPromise(() => {
+          pickerInvocationCount++;
+          return items[0];
+        }),
     };
     const customizations = [
       {

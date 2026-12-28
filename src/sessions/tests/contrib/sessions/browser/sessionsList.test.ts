@@ -14,7 +14,12 @@ import {
   isHTMLElement,
   scheduleAtNextAnimationFrame,
 } from "@vswork/core/browser/dom.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   IDelayedHoverOptions,
   isManagedHoverTooltipMarkdownString,
@@ -5844,9 +5849,10 @@ suite("Sessions - SessionsList", () => {
               enabled: constObservable(true),
               entries,
               selected,
-              show: async (target) => {
-                opened.push((target as IPinnedCanvas).id);
-              },
+              show: (target) =>
+                asPromise(() => {
+                  opened.push((target as IPinnedCanvas).id);
+                }),
             }),
             onSessionOpen: () => {},
           },
@@ -6005,10 +6011,11 @@ suite("Sessions - SessionsList", () => {
           instantiationService.stub(
             ICommandService,
             upcastPartial<ICommandService>({
-              executeCommand: async (id: string) => {
-                commands.push(id);
-                return undefined;
-              },
+              executeCommand: (id: string) =>
+                asPromise(() => {
+                  commands.push(id);
+                  return undefined;
+                }),
             }),
           );
           instantiationService.stub(
@@ -6045,9 +6052,10 @@ suite("Sessions - SessionsList", () => {
               enabled,
               entries,
               selected,
-              show: async (target) => {
-                opened.push((target as IPinnedCanvas).id);
-              },
+              show: (target) =>
+                asPromise(() => {
+                  opened.push((target as IPinnedCanvas).id);
+                }),
             }),
             onSessionOpen: () => {},
           },
@@ -6127,10 +6135,12 @@ suite("Sessions - SessionsList", () => {
       const expandedAria =
         navigationRow("Canvases")?.getAttribute("aria-expanded");
       await retry(
-        async () =>
-          assert.ok(
-            navigationRow("Canvases")?.querySelector(
-              ".session-section-toolbar .action-label",
+        () =>
+          asPromise(() =>
+            assert.ok(
+              navigationRow("Canvases")?.querySelector(
+                ".session-section-toolbar .action-label",
+              ),
             ),
           ),
         10,
@@ -6405,9 +6415,10 @@ suite("Sessions - SessionsList", () => {
               enabled: constObservable(true),
               entries,
               selected,
-              show: async (target) => {
-                opened.push((target as IPinnedCanvas).id);
-              },
+              show: (target) =>
+                asPromise(() => {
+                  opened.push((target as IPinnedCanvas).id);
+                }),
             }),
             onSessionOpen: () => {},
           },
@@ -6595,9 +6606,10 @@ suite("Sessions - SessionsList", () => {
                 enabled: constObservable(true),
                 entries: constObservable(pins),
                 selected: constObservable(undefined),
-                show: async (target) => {
-                  opened.push((target as IPinnedCanvas).id);
-                },
+                show: (target) =>
+                  asPromise(() => {
+                    opened.push((target as IPinnedCanvas).id);
+                  }),
               }),
               onSessionOpen: () => {},
             },
@@ -6949,11 +6961,13 @@ suite("Sessions - SessionsList", () => {
           instantiationService.stub(
             ICommandService,
             new (class extends mock<ICommandService>() {
-              override async executeCommand<R>(
+              override executeCommand<R>(
                 commandId: string,
               ): Promise<R | undefined> {
-                commands.push(commandId);
-                return undefined;
+                return asPromise(() => {
+                  commands.push(commandId);
+                  return undefined;
+                });
               }
             })(),
           );
@@ -14074,10 +14088,11 @@ suite("Sessions - SessionsList", () => {
         getProvider: () => undefined,
       }),
       upcastPartial<IOpenerService>({
-        open: async (uri, options) => {
-          opened.push({ uri: uri.toString(), options });
-          return true;
-        },
+        open: (uri, options) =>
+          asPromise(() => {
+            opened.push({ uri: uri.toString(), options });
+            return true;
+          }),
       }),
       upcastPartial<ILabelService>({}),
     ] as const;
@@ -14242,12 +14257,14 @@ suite("Sessions - SessionsList", () => {
         }
       })(),
       new (class extends mock<IOpenerService>() {
-        override async open(
+        override open(
           resource: URI | string,
           options?: OpenInternalOptions | OpenExternalOptions,
         ): Promise<boolean> {
-          opened.push({ resource, options });
-          return true;
+          return asPromise(() => {
+            opened.push({ resource, options });
+            return true;
+          });
         }
       })(),
       new (class extends mock<ILabelService>() {
@@ -14604,10 +14621,11 @@ suite("Sessions - SessionsList", () => {
         harness.instantiationService.stub(
           IOnboardingScenarioService,
           upcastPartial<IOnboardingScenarioService>({
-            runScenario: async () => {
-              tours++;
-              return OnboardingOutcome.Aborted;
-            },
+            runScenario: () =>
+              asPromise(() => {
+                tours++;
+                return OnboardingOutcome.Aborted;
+              }),
           }),
         );
         stubSessionHosts(harness.instantiationService, disposables, {
@@ -14952,10 +14970,11 @@ suite("Sessions - SessionsList", () => {
         harness.instantiationService.stub(
           IOnboardingScenarioService,
           upcastPartial<IOnboardingScenarioService>({
-            runScenario: async () => {
-              tours++;
-              return OnboardingOutcome.Aborted;
-            },
+            runScenario: () =>
+              asPromise(() => {
+                tours++;
+                return OnboardingOutcome.Aborted;
+              }),
           }),
         );
         stubSessionHosts(harness.instantiationService, disposables, {
@@ -15086,10 +15105,11 @@ suite("Sessions - SessionsList", () => {
         harness.instantiationService.stub(
           IOnboardingScenarioService,
           upcastPartial<IOnboardingScenarioService>({
-            runScenario: async () => {
-              tours++;
-              return OnboardingOutcome.Aborted;
-            },
+            runScenario: () =>
+              asPromise(() => {
+                tours++;
+                return OnboardingOutcome.Aborted;
+              }),
           }),
         );
         const model = disposables.add(
@@ -15463,10 +15483,11 @@ suite("Sessions - SessionsList", () => {
         harness.instantiationService.stub(
           IPreferencesService,
           upcastPartial<IPreferencesService>({
-            openSettings: async (options) => {
-              settingsQueries.push(options?.query);
-              return undefined;
-            },
+            openSettings: (options) =>
+              asPromise(() => {
+                settingsQueries.push(options?.query);
+                return undefined;
+              }),
           }),
         );
         const shown = observableValue<ITestShownChat | undefined>("shown", {
@@ -15747,14 +15768,15 @@ suite("Sessions - SessionsList", () => {
             false,
           );
           await retry(
-            async () => {
-              assert.strictEqual(
-                mainWindow.document.querySelector<HTMLElement>(
-                  ".spotlight-overlay",
-                )?.style.display,
-                "",
-              );
-            },
+            () =>
+              asPromise(() => {
+                assert.strictEqual(
+                  mainWindow.document.querySelector<HTMLElement>(
+                    ".spotlight-overlay",
+                  )?.style.display,
+                  "",
+                );
+              }),
             10,
             100,
           );
@@ -16201,17 +16223,25 @@ suite("Sessions - SessionsList", () => {
         await CommandsRegistry.getCommand(
           ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID,
         )!.handler(harness.instantiationService, [session]);
-        await retry(async () => assert.deepStrictEqual(visible(), []), 10, 100);
         await retry(
-          async () =>
-            assert.deepStrictEqual(
-              list
-                .getTreeSnapshot()
-                .map((node) => (node.type === "section" ? node.id : node.type)),
-              [
-                SessionInboxSection.ReadyForYou,
-                SessionInboxSection.Acknowledged,
-              ],
+          () => asPromise(() => assert.deepStrictEqual(visible(), [])),
+          10,
+          100,
+        );
+        await retry(
+          () =>
+            asPromise(() =>
+              assert.deepStrictEqual(
+                list
+                  .getTreeSnapshot()
+                  .map((node) =>
+                    node.type === "section" ? node.id : node.type,
+                  ),
+                [
+                  SessionInboxSection.ReadyForYou,
+                  SessionInboxSection.Acknowledged,
+                ],
+              ),
             ),
           10,
           100,
@@ -16232,7 +16262,7 @@ suite("Sessions - SessionsList", () => {
         built.status.set(SessionStatus.Completed, undefined);
         built.mainChat.status.set(SessionStatus.Completed, undefined);
         await retry(
-          async () => assert.deepStrictEqual(visible(), ["ready"]),
+          () => asPromise(() => assert.deepStrictEqual(visible(), ["ready"])),
           10,
           100,
         );
@@ -16304,9 +16334,11 @@ suite("Sessions - SessionsList", () => {
       list.layout(600, 400);
       model.setInboxState([session], "done");
       await retry(
-        async () =>
-          assert.ok(
-            list.getItemRow({ section: SessionInboxSection.Acknowledged }),
+        () =>
+          asPromise(() =>
+            assert.ok(
+              list.getItemRow({ section: SessionInboxSection.Acknowledged }),
+            ),
           ),
         10,
         100,
@@ -16317,7 +16349,7 @@ suite("Sessions - SessionsList", () => {
       );
       clickRow(list.getItemRow({ session: session.resource })!);
       await retry(
-        async () => assert.deepStrictEqual(opened, ["acknowledged"]),
+        () => asPromise(() => assert.deepStrictEqual(opened, ["acknowledged"])),
         10,
         100,
       );
@@ -16875,15 +16907,21 @@ suite("Sessions - SessionsList", () => {
       assert.deepStrictEqual(sections(), [SessionInboxSection.ReadyForYou]);
       built.chats.get("child")!.status.set(SessionStatus.InProgress, undefined);
       await retry(
-        async () =>
-          assert.deepStrictEqual(sections(), [SessionInboxSection.Working]),
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(sections(), [SessionInboxSection.Working]),
+          ),
         10,
         100,
       );
       built.chats.get("child")!.status.set(SessionStatus.Completed, undefined);
       await retry(
-        async () =>
-          assert.deepStrictEqual(sections(), [SessionInboxSection.ReadyForYou]),
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(sections(), [
+              SessionInboxSection.ReadyForYou,
+            ]),
+          ),
         10,
         100,
       );
@@ -17166,35 +17204,41 @@ suite("Sessions - SessionsList", () => {
       const initialTracking = tracking;
       grouped.isRead.set(false, undefined);
       await retry(
-        async () =>
-          assert.deepStrictEqual(
-            snapshot().find(
-              (section) => section.id === SessionInboxSection.ReadyForYou,
-            )?.sessions,
-            ["ready", "grouped"],
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(
+              snapshot().find(
+                (section) => section.id === SessionInboxSection.ReadyForYou,
+              )?.sessions,
+              ["ready", "grouped"],
+            ),
           ),
         10,
         100,
       );
       grouped.isRead.set(true, undefined);
       await retry(
-        async () =>
-          assert.deepStrictEqual(
-            snapshot().find(
-              (section) => section.id === SessionInboxSection.ReadyForYou,
-            )?.sessions,
-            ["ready", "grouped"],
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(
+              snapshot().find(
+                (section) => section.id === SessionInboxSection.ReadyForYou,
+              )?.sessions,
+              ["ready", "grouped"],
+            ),
           ),
         10,
         100,
       );
       model.setInboxState([grouped.session], "done");
       await retry(
-        async () =>
-          assert.deepStrictEqual(snapshot(), [
-            ...initial,
-            { id: SessionInboxSection.Acknowledged, sessions: ["grouped"] },
-          ]),
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(snapshot(), [
+              ...initial,
+              { id: SessionInboxSection.Acknowledged, sessions: ["grouped"] },
+            ]),
+          ),
         10,
         100,
       );
@@ -17659,12 +17703,16 @@ suite("Sessions - SessionsList", () => {
       const before = rows();
       workspace.set(hydrated.workspace.get(), undefined);
       await retry(
-        async () => assert.deepStrictEqual(rows(), ["hydrating"]),
+        () => asPromise(() => assert.deepStrictEqual(rows(), ["hydrating"])),
         10,
         30,
       );
       workspace.set(undefined, undefined);
-      await retry(async () => assert.deepStrictEqual(rows(), []), 10, 30);
+      await retry(
+        () => asPromise(() => assert.deepStrictEqual(rows(), [])),
+        10,
+        30,
+      );
       assert.deepStrictEqual(
         { before, scopePreserved: list.filters.hasInboxScope },
         { before: [], scopePreserved: true },
@@ -22396,12 +22444,14 @@ suite("Sessions - SessionsList", () => {
       list.setItemCollapsed({ section: SessionInboxSection.Working }, true);
       shown.set({ session: foreground.session, chat: peer.chat }, undefined);
       await retry(
-        async () =>
-          assert.strictEqual(
-            list
-              .getItemRow({ section: SessionInboxSection.Working })
-              ?.getAttribute("aria-expanded"),
-            "true",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              list
+                .getItemRow({ section: SessionInboxSection.Working })
+                ?.getAttribute("aria-expanded"),
+              "true",
+            ),
           ),
         10,
         100,
@@ -28009,20 +28059,22 @@ suite("Sessions - SessionsList", () => {
         );
         const commands = sinon
           .stub(harness.commandService, "executeCommand")
-          .callsFake(async (id, ...args) => {
-            if (
-              [
-                "sessionsViewPane.inboxHold",
-                "sessionsViewPane.inboxResume",
-              ].includes(id)
-            ) {
-              return CommandsRegistry.getCommand(id)!.handler(
-                harness.instantiationService,
-                ...args,
-              );
-            }
-            return undefined;
-          });
+          .callsFake((id, ...args) =>
+            asPromise(() => {
+              if (
+                [
+                  "sessionsViewPane.inboxHold",
+                  "sessionsViewPane.inboxResume",
+                ].includes(id)
+              ) {
+                return CommandsRegistry.getCommand(id)!.handler(
+                  harness.instantiationService,
+                  ...args,
+                );
+              }
+              return undefined;
+            }),
+          );
         const container = harness.createContainer(400, 800);
         let grouping = SessionsGrouping.Inbox;
         const list = disposables.add(
@@ -28410,10 +28462,12 @@ suite("Sessions - SessionsList", () => {
         h.model.pinSession(pinned);
         sinon
           .stub(h.managementService, "unarchiveSession")
-          .callsFake(async (session) => {
-            assert.strictEqual(session, archived.session);
-            archived.isArchived.set(false, undefined);
-          });
+          .callsFake((session) =>
+            asPromise(() => {
+              assert.strictEqual(session, archived.session);
+              archived.isArchived.set(false, undefined);
+            }),
+          );
         h.refresh();
         const pin = drag(
           sessionRow(h.container, "Active"),
@@ -28672,7 +28726,9 @@ suite("Sessions - SessionsList", () => {
         );
         sinon
           .stub(h.managementService, "unarchiveSession")
-          .callsFake(async () => archived.isArchived.set(false, undefined));
+          .callsFake(() =>
+            asPromise(() => archived.isArchived.set(false, undefined)),
+          );
         const rejected = drag(
           sessionRow(h.container, "Archived"),
           sectionRow(h.container, "Working"),
@@ -33331,10 +33387,12 @@ suite("Sessions - SessionsList", () => {
         (instantiationService) => {
           const deleteAction = instantiationService.createInstance(
             class extends MenuItemAction {
-              override async run(...args: unknown[]): Promise<void> {
-                invocations.push({
-                  action: "delete",
-                  target: args[0] as ISessionChatItem,
+              override run(...args: unknown[]): Promise<void> {
+                return asPromise(() => {
+                  invocations.push({
+                    action: "delete",
+                    target: args[0] as ISessionChatItem,
+                  });
                 });
               }
             },
@@ -33350,10 +33408,12 @@ suite("Sessions - SessionsList", () => {
           );
           const markAsDoneAction = instantiationService.createInstance(
             class extends MenuItemAction {
-              override async run(...args: unknown[]): Promise<void> {
-                invocations.push({
-                  action: "done",
-                  target: args[0] as ISessionChatItem,
+              override run(...args: unknown[]): Promise<void> {
+                return asPromise(() => {
+                  invocations.push({
+                    action: "done",
+                    target: args[0] as ISessionChatItem,
+                  });
                 });
               }
             },

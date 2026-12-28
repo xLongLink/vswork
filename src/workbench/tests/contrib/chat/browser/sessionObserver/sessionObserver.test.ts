@@ -47,7 +47,7 @@ import {
 } from "../../../../../src/contrib/chat/common/constants.js";
 import { ChatSessionObserver } from "../../../../../src/contrib/chat/browser/sessionObserver/chatSessionObserver.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 
 suite("chatSessionObserver", () => {
@@ -1154,24 +1154,23 @@ suite("chatSessionObserver", () => {
     const session = URI.parse("agent-host-copilotcli:/s11");
     const calls: string[] = [];
     const host = {
-      focus: async (_w: unknown, o?: { mode: number }) => {
-        calls.push(`focus:${o?.mode}`);
-      },
-      showToast: async (o: {
-        title: string;
-        body: string;
-        dedupeKey?: string;
-      }) => {
-        calls.push(`toast:${o.title}|${o.body}|${o.dedupeKey}`);
-        return { clicked: true, supported: true };
-      },
+      focus: (_w: unknown, o?: { mode: number }) =>
+        asPromise(() => {
+          calls.push(`focus:${o?.mode}`);
+        }),
+      showToast: (o: { title: string; body: string; dedupeKey?: string }) =>
+        asPromise(() => {
+          calls.push(`toast:${o.title}|${o.body}|${o.dedupeKey}`);
+          return { clicked: true, supported: true };
+        }),
     } as unknown as IHostService;
     const widgets = {
       getWidgetBySessionResource: () => undefined,
-      openSession: async () => {
-        calls.push("open");
-        return undefined;
-      },
+      openSession: () =>
+        asPromise(() => {
+          calls.push("open");
+          return undefined;
+        }),
     } as unknown as IChatWidgetService;
     const chatService = {
       getSession: () => ({ title: "Ambient names" }),
@@ -1199,9 +1198,11 @@ suite("chatSessionObserver", () => {
     assert.strictEqual(calls.at(-1), "open");
 
     const opener = store.add(
-      service.registerSessionOpener(async (resource) => {
-        calls.push(`agents:${resource.toString()}`);
-      }),
+      service.registerSessionOpener((resource) =>
+        asPromise(() => {
+          calls.push(`agents:${resource.toString()}`);
+        }),
+      ),
     );
     await service.notify(session, { body: "NAP drafted a steer" });
     assert.strictEqual(calls.at(-1), `agents:${session.toString()}`);

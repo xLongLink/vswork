@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -81,28 +82,32 @@ suite("Media Preview - reopenInTextEditor", () => {
           { editor: diff, groupId: 2 },
         ];
       }
-      override async replaceEditors(
+      override replaceEditors(
         replacements: IUntypedEditorReplacement[],
         groupId: GroupIdentifier,
       ): Promise<void> {
-        for (const { replacement } of replacements) {
-          calls.push({
-            kind: "replace",
-            groupId,
-            editor: describe(replacement),
-          });
-        }
+        return asPromise(() => {
+          for (const { replacement } of replacements) {
+            calls.push({
+              kind: "replace",
+              groupId,
+              editor: describe(replacement),
+            });
+          }
+        });
       }
-      override async openEditor(
+      override openEditor(
         editor: unknown,
         groupId?: unknown,
       ): Promise<undefined> {
-        calls.push({
-          kind: "open",
-          groupId: groupId as GroupIdentifier,
-          editor: describe(editor as IUntypedEditorInput),
+        return asPromise(() => {
+          calls.push({
+            kind: "open",
+            groupId: groupId as GroupIdentifier,
+            editor: describe(editor as IUntypedEditorInput),
+          });
+          return undefined;
         });
-        return undefined;
       }
     })();
 

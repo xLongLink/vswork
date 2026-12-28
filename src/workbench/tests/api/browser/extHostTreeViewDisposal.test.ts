@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import type { TreeDataProvider, TreeItem } from "vscode";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -53,8 +57,10 @@ suite("ExtHostTreeViews registration lifetime", () => {
           override $registerTreeViewDataProvider(): Promise<void> {
             return registration;
           }
-          override async $disposeTree(id: string): Promise<void> {
-            removed.push(id);
+          override $disposeTree(id: string): Promise<void> {
+            return asPromise(() => {
+              removed.push(id);
+            });
           }
         })(),
         commands,

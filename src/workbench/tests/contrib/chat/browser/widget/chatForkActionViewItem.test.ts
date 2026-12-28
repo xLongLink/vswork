@@ -13,7 +13,7 @@ import {
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { ActionRunner, IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -71,11 +71,13 @@ suite("ChatForkActionViewItem", () => {
     const calls: { action: IAction; context: unknown }[] = [];
     const actionRunner = store.add(
       new (class extends ActionRunner {
-        protected override async runAction(
+        protected override runAction(
           action: IAction,
           context?: unknown,
         ): Promise<void> {
-          calls.push({ action, context });
+          return asPromise(() => {
+            calls.push({ action, context });
+          });
         }
       })(),
     );

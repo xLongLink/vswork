@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -117,17 +121,19 @@ class WindowStorageService extends InMemoryStorageService {
     return this.shared.get(key);
   }
 
-  override async compareAndSwapApplicationSharedValue(
+  override compareAndSwapApplicationSharedValue(
     key: string,
     expectedValue: string | undefined,
     newValue: string,
   ): Promise<{ swapped: boolean; currentValue: string | undefined }> {
-    const currentValue = this.shared.get(key);
-    if (currentValue !== expectedValue) {
-      return { swapped: false, currentValue };
-    }
-    this.shared.set(key, newValue);
-    return { swapped: true, currentValue: newValue };
+    return asPromise(() => {
+      const currentValue = this.shared.get(key);
+      if (currentValue !== expectedValue) {
+        return { swapped: false, currentValue };
+      }
+      this.shared.set(key, newValue);
+      return { swapped: true, currentValue: newValue };
+    });
   }
 }
 
@@ -227,15 +233,17 @@ suite("OutdatedBuildReminderContribution", () => {
           }
         })(),
         new (class extends mock<IOpenerService>() {
-          override async open(
+          override open(
             resource: URI | string,
             options?: OpenInternalOptions,
           ): Promise<boolean> {
-            events.push({
-              open: resource.toString(),
-              allowCommands: options?.allowCommands,
+            return asPromise(() => {
+              events.push({
+                open: resource.toString(),
+                allowCommands: options?.allowCommands,
+              });
+              return true;
             });
-            return true;
           }
         })(),
         new (class extends mock<IProductService>() {

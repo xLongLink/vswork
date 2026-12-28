@@ -6,7 +6,11 @@
 import assert from "assert";
 import { promises as fs } from "fs";
 import { tmpdir } from "os";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   bufferToReadable,
   newWriteableBufferStream,
@@ -538,9 +542,11 @@ suite("Streamed working copy backups", () => {
     await firstWrite.p;
     let entered = false;
     const failedMigration = assert.rejects(
-      service.withBackupPathTransition(async () => {
-        entered = true;
-      }),
+      service.withBackupPathTransition(() =>
+        asPromise(() => {
+          entered = true;
+        }),
+      ),
       /interrupted/,
     );
     const queued = service.backup(

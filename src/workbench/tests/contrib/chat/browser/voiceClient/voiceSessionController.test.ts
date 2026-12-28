@@ -6,7 +6,7 @@
 import assert from "assert";
 import sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -301,8 +301,10 @@ class TestVoiceClientService extends mock<IVoiceClientService>() {
   override disconnect(): void {
     this.connected = false;
   }
-  override async connect(): Promise<void> {
-    this.connectCalls++;
+  override connect(): Promise<void> {
+    return asPromise(() => {
+      this.connectCalls++;
+    });
   }
   readonly wireEvents: (
     | { type: "session_context"; context: IVoiceSessionContext }
@@ -521,8 +523,10 @@ class RecordingMicCaptureService extends mock<IMicCaptureService>() {
   }
   override pttUp(): void {}
   override suppressUntil(): void {}
-  override async pttDown(turnId: string, passive?: boolean): Promise<void> {
-    this.pttDownCalls.push({ turnId, passive });
+  override pttDown(turnId: string, passive?: boolean): Promise<void> {
+    return asPromise(() => {
+      this.pttDownCalls.push({ turnId, passive });
+    });
   }
 }
 
@@ -658,8 +662,10 @@ class TestMicCaptureService extends mock<IMicCaptureService>() {
   override async startCapture(): Promise<void> {}
   override stopCapture(): void {}
   override suppressUntil(): void {}
-  override async pttDown(turnId: string): Promise<void> {
-    this.pttTurns.push(turnId);
+  override pttDown(turnId: string): Promise<void> {
+    return asPromise(() => {
+      this.pttTurns.push(turnId);
+    });
   }
   override pttUp(): void {}
   override abortPtt(): void {}
@@ -736,13 +742,15 @@ class TestChatService extends mock<IChatService>() {
   override getSession(): IChatModel | undefined {
     return undefined;
   }
-  override async sendRequest(
+  override sendRequest(
     _sessionResource: URI,
     _message: string,
     options?: IChatSendRequestOptions,
   ): Promise<ChatSendResult> {
-    this.sendRequestOptions.push(options);
-    return { kind: "rejected", reason: "test" };
+    return asPromise(() => {
+      this.sendRequestOptions.push(options);
+      return { kind: "rejected", reason: "test" };
+    });
   }
 
   /** A session that never loads: the controller eagerly loads models for waiting sessions. */
@@ -773,19 +781,26 @@ class NewSessionChatService extends mock<IChatService>() {
       dispose: () => {},
     } as unknown as IChatModelReference;
   }
-  override async acquireOrLoadSession(
+  override acquireOrLoadSession(
     _resource: URI,
     _location: ChatAgentLocation,
     _token: CancellationToken,
   ): Promise<IChatModelReference> {
-    return { object: {}, dispose: () => {} } as unknown as IChatModelReference;
+    return asPromise(() => {
+      return {
+        object: {},
+        dispose: () => {},
+      } as unknown as IChatModelReference;
+    });
   }
-  override async sendRequest(
+  override sendRequest(
     resource: URI,
     message: string,
   ): Promise<ChatSendResult> {
-    this.sent.push({ resource: resource.toString(), message });
-    return sentChatSendResult(`new-session-send-${this.sent.length}`);
+    return asPromise(() => {
+      this.sent.push({ resource: resource.toString(), message });
+      return sentChatSendResult(`new-session-send-${this.sent.length}`);
+    });
   }
 }
 
@@ -880,40 +895,44 @@ class NonVisibleTargetChatService extends mock<IChatService>() {
       : undefined;
   }
 
-  override async acquireOrLoadSession(
+  override acquireOrLoadSession(
     resource: URI,
   ): Promise<IChatModelReference | undefined> {
-    if (resource.toString() !== this._resource.toString()) {
-      return undefined;
-    }
-    this._retainedRefs++;
-    let disposed = false;
-    return {
-      object: {
-        sessionResource: this._resource,
-      } as unknown as IChatModelReference["object"],
-      dispose: () => {
-        if (disposed) {
-          return;
-        }
-        disposed = true;
-        this._retainedRefs--;
-      },
-    };
+    return asPromise(() => {
+      if (resource.toString() !== this._resource.toString()) {
+        return undefined;
+      }
+      this._retainedRefs++;
+      let disposed = false;
+      return {
+        object: {
+          sessionResource: this._resource,
+        } as unknown as IChatModelReference["object"],
+        dispose: () => {
+          if (disposed) {
+            return;
+          }
+          disposed = true;
+          this._retainedRefs--;
+        },
+      };
+    });
   }
 
-  override async sendRequest(resource: URI): Promise<ChatSendResult> {
-    if (resource.toString() !== this._resource.toString()) {
-      return { kind: "rejected", reason: "wrong-target" };
-    }
-    return {
-      kind: "sent",
-      data: {
-        agent: {} as never,
-        responseCreatedPromise: Promise.resolve(this.response),
-        responseCompletePromise: Promise.resolve(),
-      },
-    };
+  override sendRequest(resource: URI): Promise<ChatSendResult> {
+    return asPromise(() => {
+      if (resource.toString() !== this._resource.toString()) {
+        return { kind: "rejected", reason: "wrong-target" };
+      }
+      return {
+        kind: "sent",
+        data: {
+          agent: {} as never,
+          responseCreatedPromise: Promise.resolve(this.response),
+          responseCompletePromise: Promise.resolve(),
+        },
+      };
+    });
   }
 }
 
@@ -1130,24 +1149,26 @@ class TestCommandService extends mock<ICommandService>() {
   readonly acceptedInputs: string[] = [];
   readonly acceptedSessionIds: string[] = [];
 
-  override async executeCommand<T>(
+  override executeCommand<T>(
     commandId: string,
     ...args: unknown[]
   ): Promise<T> {
-    let result: string | undefined;
-    if (commandId === "_chat.voice.getCurrentSession") {
-      result = "chat-session";
-    } else if (
-      commandId === "_chat.voice.acceptInput" &&
-      typeof args[0] === "string"
-    ) {
-      this.acceptedInputs.push(args[0]);
-      if (typeof args[1] === "string") {
-        this.acceptedSessionIds.push(args[1]);
+    return asPromise(() => {
+      let result: string | undefined;
+      if (commandId === "_chat.voice.getCurrentSession") {
+        result = "chat-session";
+      } else if (
+        commandId === "_chat.voice.acceptInput" &&
+        typeof args[0] === "string"
+      ) {
+        this.acceptedInputs.push(args[0]);
+        if (typeof args[1] === "string") {
+          this.acceptedSessionIds.push(args[1]);
+        }
+        return true as T;
       }
-      return true as T;
-    }
-    return result as T;
+      return result as T;
+    });
   }
 }
 
@@ -1268,8 +1289,10 @@ suite("VoiceSessionController", () => {
     chatWidgetService: IChatWidgetService = new TestChatWidgetService(),
     toolDispatchService: IVoiceToolDispatchService = new (class extends mock<IVoiceToolDispatchService>() {
       override setDelegate(): void {}
-      override async createChatSession(): Promise<IChatModelReference> {
-        return chatService.startNewLocalSession(ChatAgentLocation.Chat);
+      override createChatSession(): Promise<IChatModelReference> {
+        return asPromise(() => {
+          return chatService.startNewLocalSession(ChatAgentLocation.Chat);
+        });
       }
       override respondToSession(): Promise<IVoiceDispatchResult> {
         return Promise.resolve({ ok: true });
@@ -1315,11 +1338,13 @@ suite("VoiceSessionController", () => {
           override loadTurns(): Promise<[]> {
             return Promise.resolve([]);
           }
-          override async appendTurn(
+          override appendTurn(
             _user: string,
             turn: IVoiceTranscriptTurn,
           ): Promise<void> {
-            persisted?.push(turn);
+            return asPromise(() => {
+              persisted?.push(turn);
+            });
           }
         })(),
         new NullLogService(),
@@ -2397,11 +2422,13 @@ suite("VoiceSessionController", () => {
     const voiceClientService = new TestVoiceClientService();
     const resetObserved = new DeferredPromise<void>();
     const micCaptureService = new (class extends RecordingMicCaptureService {
-      override async startCapture(): Promise<void> {
-        this.startCaptureCalls++;
-        if (this.startCaptureCalls === 1) {
-          throw new Error("microphone unavailable");
-        }
+      override startCapture(): Promise<void> {
+        return asPromise(() => {
+          this.startCaptureCalls++;
+          if (this.startCaptureCalls === 1) {
+            throw new Error("microphone unavailable");
+          }
+        });
       }
     })();
     const controller = createController(
@@ -2466,9 +2493,11 @@ suite("VoiceSessionController", () => {
     const permissionError = new Error("Permission denied");
     permissionError.name = "NotAllowedError";
     const micCaptureService = new (class extends RecordingMicCaptureService {
-      override async startCapture(): Promise<void> {
-        this.startCaptureCalls++;
-        throw permissionError;
+      override startCapture(): Promise<void> {
+        return asPromise(() => {
+          this.startCaptureCalls++;
+          throw permissionError;
+        });
       }
     })();
     const controller = createController(
@@ -4922,7 +4951,7 @@ suite("VoiceSessionController", () => {
       "Your choice is required before continuing.",
       "Continue",
       "Cancel",
-      async () => ElicitationState.Accepted,
+      () => asPromise(() => ElicitationState.Accepted),
     );
     const confirmation: IChatConfirmation = {
       kind: "confirmation",
@@ -7634,8 +7663,10 @@ suite("VoiceSessionController", () => {
     const toolDispatchService =
       new (class extends mock<IVoiceToolDispatchService>() {
         override setDelegate(): void {}
-        override async dispatchToolCall(): Promise<string> {
-          return JSON.stringify({ ok: false, reason: "session_not_found" });
+        override dispatchToolCall(): Promise<string> {
+          return asPromise(() => {
+            return JSON.stringify({ ok: false, reason: "session_not_found" });
+          });
         }
       })();
     const controller = createController(
@@ -7682,8 +7713,10 @@ suite("VoiceSessionController", () => {
     const toolDispatchService =
       new (class extends mock<IVoiceToolDispatchService>() {
         override setDelegate(): void {}
-        override async dispatchToolCall(): Promise<string> {
-          return JSON.stringify({ ok: true, sessions: [{ label: "Alpha" }] });
+        override dispatchToolCall(): Promise<string> {
+          return asPromise(() => {
+            return JSON.stringify({ ok: true, sessions: [{ label: "Alpha" }] });
+          });
         }
       })();
     const controller = createController(
@@ -9840,16 +9873,18 @@ suite("VoiceSessionController", () => {
         override getInput(): string {
           return "Typed draft";
         }
-        override async acceptInput(
+        override acceptInput(
           text?: string,
           options?: Parameters<IChatWidget["acceptInput"]>[1],
         ): Promise<IChatResponseModel> {
-          inputs.push({ text, options });
-          return new (class extends mock<IChatResponseModel>() {
-            override readonly id = "response-a";
-            override readonly onDidChange = Event.None;
-            override readonly isComplete = true;
-          })();
+          return asPromise(() => {
+            inputs.push({ text, options });
+            return new (class extends mock<IChatResponseModel>() {
+              override readonly id = "response-a";
+              override readonly onDidChange = Event.None;
+              override readonly isComplete = true;
+            })();
+          });
         }
       })(resource),
     );
@@ -10528,9 +10563,8 @@ suite("VoiceSessionController", () => {
     sinon
       .stub(chatService, "sendRequest")
       .resolves(sentChatSendResult("materialized", materialized));
-    sinon
-      .stub(chatService, "acquireOrLoadSession")
-      .callsFake(async (resource) => {
+    sinon.stub(chatService, "acquireOrLoadSession").callsFake((resource) =>
+      asPromise(() => {
         if (resource.toString() === materialized.toString()) {
           throw new Error("materialized model unavailable");
         }
@@ -10538,7 +10572,8 @@ suite("VoiceSessionController", () => {
           object: upcastPartial<IChatModel>({ sessionResource: draft }),
           dispose: () => released++,
         };
-      });
+      }),
+    );
     const client = new TestVoiceClientService();
     const controller = createController(
       client,

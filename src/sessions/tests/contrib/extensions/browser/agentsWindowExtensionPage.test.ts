@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -54,28 +55,38 @@ suite("AgentsWindowExtensionPageWorkbenchService", () => {
     };
     const delegate = new (class extends mock<IExtensionsWorkbenchService>() {
       override readonly installed = [installedTools];
-      override async getExtensions(extensionInfos: IExtensionInfo[]) {
-        calls.push(`query ${extensionInfos.map((info) => info.id).join(", ")}`);
-        return [marketplaceFormatter];
+      override getExtensions(extensionInfos: IExtensionInfo[]) {
+        return asPromise(() => {
+          calls.push(
+            `query ${extensionInfos.map((info) => info.id).join(", ")}`,
+          );
+          return [marketplaceFormatter];
+        });
       }
-      override async install(
+      override install(
         extension: IExtension | URI | string,
         options?: InstallExtensionOptions,
       ) {
-        assert.ok(typeof extension !== "string" && !URI.isUri(extension));
-        calls.push(
-          `install ${describe(extension, [options?.enable && "enable", options?.installPreReleaseVersion && "pre-release"])}`,
-        );
-        return extension;
+        return asPromise(() => {
+          assert.ok(typeof extension !== "string" && !URI.isUri(extension));
+          calls.push(
+            `install ${describe(extension, [options?.enable && "enable", options?.installPreReleaseVersion && "pre-release"])}`,
+          );
+          return extension;
+        });
       }
-      override async uninstall(extension: IExtension) {
-        calls.push(`uninstall ${extension.identifier.id}`);
+      override uninstall(extension: IExtension) {
+        return asPromise(() => {
+          calls.push(`uninstall ${extension.identifier.id}`);
+        });
       }
-      override async setEnablement(
+      override setEnablement(
         extensions: IExtension | IExtension[],
         enablementState: EnablementState,
       ) {
-        enablements.push(enablementState);
+        return asPromise(() => {
+          enablements.push(enablementState);
+        });
       }
     })();
     const service = new AgentsWindowExtensionPageWorkbenchService(delegate, {

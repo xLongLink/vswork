@@ -10,7 +10,7 @@ import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { MenuContentAction } from "@vswork/core/browser/ui/menu/menu.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Action, IAction, Separator } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -127,16 +127,22 @@ suite("terminalActions", () => {
           scheme: "vscode-terminal",
           path: "/test/1",
         });
-        override async rename(name: string) {
-          this.name = name;
+        override rename(name: string) {
+          return asPromise(() => {
+            this.name = name;
+          });
         }
-        override async changeIcon(value: TerminalIcon | null) {
-          this.icon = value ?? undefined;
-          return value;
+        override changeIcon(value: TerminalIcon | null) {
+          return asPromise(() => {
+            this.icon = value ?? undefined;
+            return value;
+          });
         }
-        override async changeColor(value: string | undefined) {
-          this.color = value;
-          return value;
+        override changeColor(value: string | undefined) {
+          return asPromise(() => {
+            this.color = value;
+            return value;
+          });
         }
         name = "Build";
       })();
@@ -410,14 +416,16 @@ suite("terminalActions", () => {
       const calls: string[] = [];
       const record = (instance: ITerminalInstance) =>
         Object.assign(instance, {
-          changeIcon: async () => {
-            calls.push(`${instance.instanceId} icon`);
-            return undefined;
-          },
-          changeColor: async () => {
-            calls.push(`${instance.instanceId} color`);
-            return undefined;
-          },
+          changeIcon: () =>
+            asPromise(() => {
+              calls.push(`${instance.instanceId} icon`);
+              return undefined;
+            }),
+          changeColor: () =>
+            asPromise(() => {
+              calls.push(`${instance.instanceId} color`);
+              return undefined;
+            }),
         });
       const active = record(createTerminal(Codicon.terminal));
       const clicked = record(createTerminal(Codicon.tools, undefined, 2));
@@ -611,25 +619,26 @@ suite("terminalActions", () => {
         instantiationService.createInstance(TerminalAppearanceMenuModality),
       );
       instantiationService.stub(IEditorService, {
-        openEditor: async (input) => {
-          if (!(input instanceof AppearanceEditorInput)) {
-            throw new Error("Expected appearance editor");
-          }
-          store.add(input);
-          input.options.appearance.onClose({
-            hadChanges: false,
-            changedParts: [],
-            iconKind: "default",
-            colorKind: "default",
-            durationMs: 100,
-            interactionCount: 2,
-            pointerInteractionCount: 0,
-            keyboardInteractionCount: 0,
-            usedIconFilter: false,
-            usedCustomColor: false,
-          });
-          return undefined;
-        },
+        openEditor: (input) =>
+          asPromise(() => {
+            if (!(input instanceof AppearanceEditorInput)) {
+              throw new Error("Expected appearance editor");
+            }
+            store.add(input);
+            input.options.appearance.onClose({
+              hadChanges: false,
+              changedParts: [],
+              iconKind: "default",
+              colorKind: "default",
+              durationMs: 100,
+              interactionCount: 2,
+              pointerInteractionCount: 0,
+              keyboardInteractionCount: 0,
+              usedIconFilter: false,
+              usedCustomColor: false,
+            });
+            return undefined;
+          }),
       });
       const customization = store.add(
         instantiationService.createInstance(TerminalAppearanceCustomization),
@@ -702,14 +711,15 @@ suite("terminalActions", () => {
       instantiationService.stub(ITelemetryService, NullTelemetryService);
       const focusTargets: string[] = [];
       instantiationService.stub(IEditorService, {
-        openEditor: async (input) => {
-          if (!(input instanceof AppearanceEditorInput)) {
-            throw new Error("Expected appearance editor");
-          }
-          store.add(input);
-          focusTargets.push(input.options.appearance.focusTarget.className);
-          return undefined;
-        },
+        openEditor: (input) =>
+          asPromise(() => {
+            if (!(input instanceof AppearanceEditorInput)) {
+              throw new Error("Expected appearance editor");
+            }
+            store.add(input);
+            focusTargets.push(input.options.appearance.focusTarget.className);
+            return undefined;
+          }),
       });
       const container = mainWindow.document.body.appendChild($("div"));
       store.add(toDisposable(() => container.remove()));
@@ -772,15 +782,16 @@ suite("terminalActions", () => {
       } as const;
       const opened: string[] = [];
       instantiationService.stub(IEditorService, {
-        openEditor: async (input) => {
-          if (!(input instanceof AppearanceEditorInput)) {
-            throw new Error("Expected appearance editor");
-          }
-          store.add(input);
-          opened.push(input.options.appearance.focusTarget.className);
-          input.options.appearance.onClose(summary);
-          return undefined;
-        },
+        openEditor: (input) =>
+          asPromise(() => {
+            if (!(input instanceof AppearanceEditorInput)) {
+              throw new Error("Expected appearance editor");
+            }
+            store.add(input);
+            opened.push(input.options.appearance.focusTarget.className);
+            input.options.appearance.onClose(summary);
+            return undefined;
+          }),
       });
       const customization = store.add(
         instantiationService.createInstance(TerminalAppearanceCustomization),
@@ -834,14 +845,15 @@ suite("terminalActions", () => {
       instantiationService.stub(ITelemetryService, NullTelemetryService);
       let editor: AppearanceEditorInput | undefined;
       instantiationService.stub(IEditorService, {
-        openEditor: async (input) => {
-          if (!(input instanceof AppearanceEditorInput)) {
-            throw new Error("Expected appearance editor");
-          }
-          store.add(input);
-          editor = input;
-          return undefined;
-        },
+        openEditor: (input) =>
+          asPromise(() => {
+            if (!(input instanceof AppearanceEditorInput)) {
+              throw new Error("Expected appearance editor");
+            }
+            store.add(input);
+            editor = input;
+            return undefined;
+          }),
       });
       const terminals = [
         createTerminal(Codicon.tools, "terminal.ansiRed"),
@@ -849,9 +861,10 @@ suite("terminalActions", () => {
       ];
       const renames: (string | undefined)[] = [];
       for (const terminal of terminals) {
-        terminal.rename = async (name) => {
-          renames.push(name);
-        };
+        terminal.rename = (name) =>
+          asPromise(() => {
+            renames.push(name);
+          });
       }
       const customization = store.add(
         instantiationService.createInstance(TerminalAppearanceCustomization),
@@ -1006,21 +1019,23 @@ suite("terminalActions", () => {
       services.set(IModelService, {} as IModelService);
       services.set(ILanguageService, {} as ILanguageService);
       services.set(IQuickInputService, {
-        pick: async (picks: Array<{ pair: WorkspaceFolderCwdPair }>) => {
-          pickCalled = true;
-          return picks[1];
-        },
+        pick: (picks: Array<{ pair: WorkspaceFolderCwdPair }>) =>
+          asPromise(() => {
+            pickCalled = true;
+            return picks[1];
+          }),
       } as unknown as IQuickInputService);
 
       const terminalServices = {
         service: {
           isProcessSupportRegistered: true,
-          resolveLocation: async () => TerminalLocation.Panel,
+          resolveLocation: () => asPromise(() => TerminalLocation.Panel),
           getPanelDefaultCwd: () => undefined,
-          createTerminal: async (opts: unknown) => {
-            createdOptions.push(opts);
-            return { focus: async () => {} };
-          },
+          createTerminal: (opts: unknown) =>
+            asPromise(() => {
+              createdOptions.push(opts);
+              return { focus: async () => {} };
+            }),
           setActiveInstance: () => {},
           focusInstance: () => {},
         },

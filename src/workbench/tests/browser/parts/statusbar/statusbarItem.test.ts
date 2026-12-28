@@ -7,7 +7,7 @@ import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { EventType as TouchEventType } from "@vswork/core/browser/touch.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
@@ -53,9 +53,11 @@ suite("StatusbarEntryItem", () => {
     });
     const commands: { id: string; args: string[] }[] = [];
     instantiationService.stub(ICommandService, {
-      executeCommand: async (id: string, ...args: string[]) => {
-        commands.push({ id, args });
-      },
+      executeCommand: (id: string, ...args: string[]) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        }),
     });
     const hoverService = store.add(
       instantiationService.createInstance(HoverService),

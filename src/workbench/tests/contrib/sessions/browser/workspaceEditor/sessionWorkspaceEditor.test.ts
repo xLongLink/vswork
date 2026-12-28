@@ -11,7 +11,11 @@ import {
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { extUri, extUriIgnorePathCase } from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -308,10 +312,11 @@ suite("SessionWorkspaceEditor", () => {
     instantiationService.stub(
       IFileDialogService,
       upcastPartial<IFileDialogService>({
-        showOpenDialog: async (options) => {
-          dialogs.push(options);
-          return pickedFolders;
-        },
+        showOpenDialog: (options) =>
+          asPromise(() => {
+            dialogs.push(options);
+            return pickedFolders;
+          }),
       }),
     );
     instantiationService.stub(
@@ -397,15 +402,16 @@ suite("SessionWorkspaceEditor", () => {
                 : (update.color ?? undefined),
           });
         },
-        restoreWorkspaceFile: async (uri) => {
-          calls.push(`restore ${uri.path}`);
-          const {
-            missing: _missing,
-            unreadable: _unreadable,
-            ...restored
-          } = current!;
-          return setWorkspace(restored);
-        },
+        restoreWorkspaceFile: (uri) =>
+          asPromise(() => {
+            calls.push(`restore ${uri.path}`);
+            const {
+              missing: _missing,
+              unreadable: _unreadable,
+              ...restored
+            } = current!;
+            return setWorkspace(restored);
+          }),
       },
     );
     const workspaces = workspacesService.managedWorkspaces;
@@ -470,12 +476,13 @@ suite("SessionWorkspaceEditor", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (id: string, ...args: unknown[]) => {
-          calls.push(
-            `command ${id} ${args.map((arg) => (URI.isUri(arg) ? arg.path : String(arg))).join(" ")}`,
-          );
-          return undefined;
-        },
+        executeCommand: (id: string, ...args: unknown[]) =>
+          asPromise(() => {
+            calls.push(
+              `command ${id} ${args.map((arg) => (URI.isUri(arg) ? arg.path : String(arg))).join(" ")}`,
+            );
+            return undefined;
+          }),
       }),
     );
     const container = mainWindow.document.body.appendChild(
@@ -4583,12 +4590,15 @@ suite("SessionWorkspaceEditor", () => {
         [current],
         true,
         {
-          removeWorkspace: async (uri, options) => {
-            calls.push(`remove ${uri.path} deleteFile=${options?.deleteFile}`);
-            if (removeError) {
-              throw removeError;
-            }
-          },
+          removeWorkspace: (uri, options) =>
+            asPromise(() => {
+              calls.push(
+                `remove ${uri.path} deleteFile=${options?.deleteFile}`,
+              );
+              if (removeError) {
+                throw removeError;
+              }
+            }),
         },
       );
       if (pendingRename) {
@@ -4609,33 +4619,37 @@ suite("SessionWorkspaceEditor", () => {
       instantiationService.stub(
         ISessionsManagementService,
         upcastPartial<ISessionsManagementService>({
-          detachSessionsFromWorkspace: async (files) => {
-            calls.push(`detach ${files.map((file) => file.path).join(", ")}`);
-            if (detachError) {
-              throw detachError;
-            }
-          },
+          detachSessionsFromWorkspace: (files) =>
+            asPromise(() => {
+              calls.push(`detach ${files.map((file) => file.path).join(", ")}`);
+              if (detachError) {
+                throw detachError;
+              }
+            }),
         }),
       );
       instantiationService.stub(
         IDialogService,
         upcastPartial<IDialogService>({
-          prompt: async () => {
-            if (renameWhileAsked) {
-              // The open editor saves a rename while the user is asked, and has another save still to make
-              current = {
-                ...current,
-                uri: URI.file("/user/AgentsWorkspaces/Agents 2.code-workspace"),
-                name: "Agents 2",
-                previousUris: [agents.uri, ...current.previousUris!],
-              };
-              workspacesService.managedWorkspaces.set([current], undefined);
-              input.didApply(current);
-              calls.push("renamed while asked");
-              input.trackApply(rename.p.then(() => calls.push("saved")));
-            }
-            return { result: choice } as never;
-          },
+          prompt: () =>
+            asPromise(() => {
+              if (renameWhileAsked) {
+                // The open editor saves a rename while the user is asked, and has another save still to make
+                current = {
+                  ...current,
+                  uri: URI.file(
+                    "/user/AgentsWorkspaces/Agents 2.code-workspace",
+                  ),
+                  name: "Agents 2",
+                  previousUris: [agents.uri, ...current.previousUris!],
+                };
+                workspacesService.managedWorkspaces.set([current], undefined);
+                input.didApply(current);
+                calls.push("renamed while asked");
+                input.trackApply(rename.p.then(() => calls.push("saved")));
+              }
+              return { result: choice } as never;
+            }),
         }),
       );
       instantiationService.stub(
@@ -4654,18 +4668,19 @@ suite("SessionWorkspaceEditor", () => {
             pendingRename || renameWhileAsked || keptOpen
               ? [{ editor: input, groupId: 0 }]
               : [],
-          closeEditors: async (editors) => {
-            calls.push(`close ${editors.length}`);
-            // The user cancels saving the editor's changes, which keeps it open
-            if (keptOpen) {
-              return;
-            }
-            input.dispose();
-            // The rename finishes after the editor closed
-            setTimeout(() => {
-              void rename.complete();
-            }, 0);
-          },
+          closeEditors: (editors) =>
+            asPromise(() => {
+              calls.push(`close ${editors.length}`);
+              // The user cancels saving the editor's changes, which keeps it open
+              if (keptOpen) {
+                return;
+              }
+              input.dispose();
+              // The rename finishes after the editor closed
+              setTimeout(() => {
+                void rename.complete();
+              }, 0);
+            }),
         }),
       );
       await instantiationService.invokeFunction((accessor) =>
@@ -4769,16 +4784,17 @@ suite("SessionWorkspaceEditor", () => {
       instantiationService.stub(
         IDialogService,
         upcastPartial<IDialogService>({
-          prompt: async (prompt) => {
-            shown = {
-              buttons: prompt.buttons?.map((button) => button.label),
-              detail:
-                typeof prompt.detail === "string"
-                  ? posixLabel(prompt.detail)
-                  : undefined,
-            };
-            return { result: undefined } as never;
-          },
+          prompt: (prompt) =>
+            asPromise(() => {
+              shown = {
+                buttons: prompt.buttons?.map((button) => button.label),
+                detail:
+                  typeof prompt.detail === "string"
+                    ? posixLabel(prompt.detail)
+                    : undefined,
+              };
+              return { result: undefined } as never;
+            }),
         }),
       );
       await instantiationService.invokeFunction((accessor) =>
@@ -4839,7 +4855,7 @@ suite("SessionWorkspaceEditor", () => {
       instantiationService.stub(
         IDialogService,
         upcastPartial<IDialogService>({
-          prompt: async () => ({ result: choice }) as never,
+          prompt: () => asPromise(() => ({ result: choice }) as never),
         }),
       );
       instantiationService.stub(
@@ -5092,11 +5108,12 @@ suite("SessionWorkspaceEditor", () => {
       instantiationService.stub(
         ISessionsNavigationService,
         upcastPartial<ISessionsNavigationService>({
-          openNewSessionInWorkspace: async (workspace, like) => {
-            opened.push(
-              `${workspace.uri.path} ${workspace.name} ${workspace.folders.map((folder) => folder.path).join(",")} like ${like?.sessionId}`,
-            );
-          },
+          openNewSessionInWorkspace: (workspace, like) =>
+            asPromise(() => {
+              opened.push(
+                `${workspace.uri.path} ${workspace.name} ${workspace.folders.map((folder) => folder.path).join(",")} like ${like?.sessionId}`,
+              );
+            }),
         }),
       );
       // The sessions list of the window, which shows the workspace among the others
@@ -5124,14 +5141,15 @@ suite("SessionWorkspaceEditor", () => {
       instantiationService.stub(
         IEditorService,
         upcastPartial<IEditorService>({
-          openEditor: async (input) => {
-            source = (input as SessionWorkspaceEditorInput).target.source;
-            if (created) {
-              (input as SessionWorkspaceEditorInput).didApply(created);
-            }
-            (input as SessionWorkspaceEditorInput).dispose();
-            return undefined;
-          },
+          openEditor: (input) =>
+            asPromise(() => {
+              source = (input as SessionWorkspaceEditorInput).target.source;
+              if (created) {
+                (input as SessionWorkspaceEditorInput).didApply(created);
+              }
+              (input as SessionWorkspaceEditorInput).dispose();
+              return undefined;
+            }),
         }),
       );
       const workspace = await instantiationService.invokeFunction((accessor) =>
@@ -5220,30 +5238,34 @@ suite("SessionWorkspaceEditor", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async <R>(id: string, ...args: unknown[]) =>
-          instantiationService.invokeFunction((accessor) =>
-            CommandsRegistry.getCommand(id)!.handler(accessor, ...args),
-          ) as R,
+        executeCommand: <R>(id: string, ...args: unknown[]) =>
+          asPromise(
+            () =>
+              instantiationService.invokeFunction((accessor) =>
+                CommandsRegistry.getCommand(id)!.handler(accessor, ...args),
+              ) as R,
+          ),
       }),
     );
     instantiationService.stub(
       IHostService,
       upcastPartial<IHostService>({
-        openWindow: async (
+        openWindow: (
           toOpen?: IOpenEmptyWindowOptions | IWindowOpenable[],
           options?: IOpenWindowOptions,
-        ) => {
-          opened.push({
-            toOpen: (Array.isArray(toOpen) ? toOpen : []).map((item) =>
-              isWorkspaceToOpen(item)
-                ? { workspace: item.workspaceUri.toString(true) }
-                : isFolderToOpen(item)
-                  ? { folder: item.folderUri.toString(true) }
-                  : item,
-            ),
-            forceNewWindow: options?.forceNewWindow,
-          });
-        },
+        ) =>
+          asPromise(() => {
+            opened.push({
+              toOpen: (Array.isArray(toOpen) ? toOpen : []).map((item) =>
+                isWorkspaceToOpen(item)
+                  ? { workspace: item.workspaceUri.toString(true) }
+                  : isFolderToOpen(item)
+                    ? { folder: item.folderUri.toString(true) }
+                    : item,
+              ),
+              forceNewWindow: options?.forceNewWindow,
+            });
+          }),
       }),
     );
     const open = (uri: URI) =>
@@ -5304,22 +5326,23 @@ suite("SessionWorkspaceEditor", () => {
       instantiationService.stub(
         IHostService,
         upcastPartial<IHostService>({
-          openWindow: async (
+          openWindow: (
             toOpen?: IWindowOpenable[] | IOpenEmptyWindowOptions,
             options?: IOpenWindowOptions,
-          ) => {
-            const openables = Array.isArray(toOpen) ? toOpen : [];
-            opened.push({
-              toOpen: openables.map((openable) =>
-                isWorkspaceToOpen(openable)
-                  ? `workspace ${openable.workspaceUri.path}`
-                  : isFolderToOpen(openable)
-                    ? `folder ${openable.folderUri.path}`
-                    : "other",
-              ),
-              forceNewWindow: options?.forceNewWindow,
-            });
-          },
+          ) =>
+            asPromise(() => {
+              const openables = Array.isArray(toOpen) ? toOpen : [];
+              opened.push({
+                toOpen: openables.map((openable) =>
+                  isWorkspaceToOpen(openable)
+                    ? `workspace ${openable.workspaceUri.path}`
+                    : isFolderToOpen(openable)
+                      ? `folder ${openable.folderUri.path}`
+                      : "other",
+                ),
+                forceNewWindow: options?.forceNewWindow,
+              });
+            }),
         }),
       );
       await instantiationService.invokeFunction((accessor) =>
@@ -5405,10 +5428,11 @@ suite("SessionWorkspaceEditor", () => {
     instantiationService.stub(
       IQuickInputService,
       upcastPartial<IQuickInputService>({
-        pick: (async (items: readonly IQuickPickItem[]) => {
-          offered.push(...items.map((item) => item.label));
-          return undefined;
-        }) as IQuickInputService["pick"],
+        pick: ((items: readonly IQuickPickItem[]) =>
+          asPromise(() => {
+            offered.push(...items.map((item) => item.label));
+            return undefined;
+          })) as IQuickInputService["pick"],
       }),
     );
     await instantiationService.invokeFunction((accessor) =>

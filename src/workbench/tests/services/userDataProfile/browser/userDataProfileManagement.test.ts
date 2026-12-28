@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { extUri } from "@vswork/core/common/resources.js";
@@ -62,18 +63,20 @@ suite("UserDataProfileManagementService", () => {
     instantiationService.stub(IUserDataProfilesService, {
       profiles: [defaultProfile, otherProfile],
       onDidChangeProfiles: Event.None,
-      setProfileForWorkspace: async (workspace: IAnyWorkspaceIdentifier) => {
-        associated.push(workspace);
-      },
+      setProfileForWorkspace: (workspace: IAnyWorkspaceIdentifier) =>
+        asPromise(() => {
+          associated.push(workspace);
+        }),
     });
     instantiationService.stub(IUserDataProfileService, {
       get currentProfile() {
         return current;
       },
       onDidChangeCurrentProfile: Event.None,
-      updateCurrentProfile: async (profile: IUserDataProfile) => {
-        current = profile;
-      },
+      updateCurrentProfile: (profile: IUserDataProfile) =>
+        asPromise(() => {
+          current = profile;
+        }),
     });
     // In Agents mode the window shows the session's folder under its own workspace id
     const workspace = agentsMode

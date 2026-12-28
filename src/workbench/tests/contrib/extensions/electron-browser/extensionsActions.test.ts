@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
@@ -257,20 +258,24 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
         publisherMapping: {},
       });
     },
-    async updateMetadata(
+    updateMetadata(
       local: Mutable<ILocalExtension>,
       metadata: Partial<Metadata>,
     ) {
-      local.identifier.uuid = metadata.id;
-      local.publisherDisplayName = metadata.publisherDisplayName!;
-      local.publisherId = metadata.publisherId!;
-      return local;
+      return asPromise(() => {
+        local.identifier.uuid = metadata.id;
+        local.publisherDisplayName = metadata.publisherDisplayName!;
+        local.publisherId = metadata.publisherId!;
+        return local;
+      });
     },
     canInstall() {
       return Promise.resolve(true);
     },
-    async getTargetPlatform() {
-      return getTargetPlatform(platform, arch);
+    getTargetPlatform() {
+      return asPromise(() => {
+        return getTargetPlatform(platform, arch);
+      });
     },
   });
 
@@ -425,7 +430,7 @@ suite("ExtensionListRenderer", () => {
         IExtensionGalleryService,
         instantiationService.get(IExtensionGalleryService),
         "query",
-        async () => aPage(gallery),
+        () => asPromise(() => aPage(gallery)),
       );
       const workbenchService = instantiationService.get(
         IExtensionsWorkbenchService,
@@ -644,9 +649,10 @@ suite("ExtensionsActions", () => {
         IExtensionsWorkbenchService,
         instantiationService.get(IExtensionsWorkbenchService),
         "install",
-        async () => {
-          installs++;
-        },
+        () =>
+          asPromise(() => {
+            installs++;
+          }),
       );
       instantiationService.stubPromise(
         IExtensionsWorkbenchService,
@@ -671,7 +677,7 @@ suite("ExtensionsActions", () => {
         IExtensionGalleryService,
         instantiationService.get(IExtensionGalleryService),
         "query",
-        async () => aPage(gallery),
+        () => asPromise(() => aPage(gallery)),
       );
       const [extension] = (
         await workbenchService.queryGallery(CancellationToken.None)
@@ -754,7 +760,7 @@ suite("ExtensionsActions", () => {
       IExtensionGalleryService,
       instantiationService.get(IExtensionGalleryService),
       "query",
-      async () => aPage(gallery),
+      () => asPromise(() => aPage(gallery)),
     );
     const [extension] = (
       await workbenchService.queryGallery(CancellationToken.None)
@@ -849,9 +855,10 @@ suite("ExtensionsActions", () => {
       IExtensionsWorkbenchService,
       instantiationService.get(IExtensionsWorkbenchService),
       "install",
-      async () => {
-        installs++;
-      },
+      () =>
+        asPromise(() => {
+          installs++;
+        }),
     );
     instantiationService.stubPromise(
       IExtensionsWorkbenchService,
@@ -1241,9 +1248,10 @@ suite("ExtensionsActions", () => {
     instantiationService.stub(
       IExtensionManagementService,
       "uninstall",
-      async (extension: ILocalExtension) => {
-        uninstalled.push(extension);
-      },
+      (extension: ILocalExtension) =>
+        asPromise(() => {
+          uninstalled.push(extension);
+        }),
     );
 
     const command = CommandsRegistry.getCommand(
@@ -1273,9 +1281,10 @@ suite("ExtensionsActions", () => {
     instantiationService.stub(
       IExtensionManagementService,
       "uninstall",
-      async (extension: ILocalExtension) => {
-        uninstalled.push(extension);
-      },
+      (extension: ILocalExtension) =>
+        asPromise(() => {
+          uninstalled.push(extension);
+        }),
     );
 
     const command = CommandsRegistry.getCommand(
@@ -1288,7 +1297,10 @@ suite("ExtensionsActions", () => {
       [builtin.identifier.id, /Built-in extension/],
     ] as const) {
       await assert.rejects(
-        async () => instantiationService.invokeFunction(command.handler, id),
+        () =>
+          asPromise(() =>
+            instantiationService.invokeFunction(command.handler, id),
+          ),
         error,
       );
     }
@@ -7016,26 +7028,31 @@ function createExtensionManagementService(
     },
     installFromGallery: (_extension: IGalleryExtension) =>
       Promise.reject(new Error("not supported")),
-    updateMetadata: async (
+    updateMetadata: (
       local: Mutable<ILocalExtension>,
       metadata: Partial<Metadata>,
       _profileLocation: URI,
-    ) => {
-      local.identifier.uuid = metadata.id;
-      local.publisherDisplayName = metadata.publisherDisplayName!;
-      local.publisherId = metadata.publisherId!;
-      return local;
+    ) =>
+      asPromise(() => {
+        local.identifier.uuid = metadata.id;
+        local.publisherDisplayName = metadata.publisherDisplayName!;
+        local.publisherId = metadata.publisherId!;
+        return local;
+      }),
+    getTargetPlatform() {
+      return asPromise(() => {
+        return getTargetPlatform(platform, arch);
+      });
     },
-    async getTargetPlatform() {
-      return getTargetPlatform(platform, arch);
-    },
-    async getExtensionsControlManifest() {
-      return <IExtensionsControlManifest>{
-        malicious: [],
-        deprecated: {},
-        search: [],
-        publisherMapping: {},
-      };
+    getExtensionsControlManifest() {
+      return asPromise(() => {
+        return <IExtensionsControlManifest>{
+          malicious: [],
+          deprecated: {},
+          search: [],
+          publisherMapping: {},
+        };
+      });
     },
   });
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import assert from "assert";
@@ -79,24 +80,28 @@ suite("MainThreadHostTreeView", function () {
       ],
     ];
 
-    override async $handleDrag(
+    override $handleDrag(
       _treeViewId: string,
       _handles: string[],
       _uuid: string,
       token: CancellationToken,
     ): Promise<DataTransferDTO | undefined> {
-      this.dragTokens.push(token);
-      return undefined;
+      return asPromise(() => {
+        this.dragTokens.push(token);
+        return undefined;
+      });
     }
 
     override $releaseDragOperation(operationUuid: string): void {
       this.releasedDragOperations.push(operationUuid);
     }
-    override async $getChildren(
+    override $getChildren(
       _treeViewId: string,
       _treeItemHandle?: string[],
     ): Promise<TreeChildrenGroupDto[]> {
-      return this.children;
+      return asPromise(() => {
+        return this.children;
+      });
     }
 
     override $hasResolve(): Promise<boolean> {
@@ -322,19 +327,21 @@ suite("MainThreadHostTreeView", function () {
     // Create a mock that returns URI list data
     const mockExtHostWithDrag =
       new (class extends mock<ExtHostTreeViewsShape>() {
-        override async $getChildren(
+        override $getChildren(
           _treeViewId: string,
           _treeItemHandle?: string[],
         ): Promise<(number | ITreeItem)[][]> {
-          return [
-            [
-              0,
-              {
-                handle: "item1",
-                collapsibleState: TreeItemCollapsibleState.None,
-              },
-            ],
-          ];
+          return asPromise(() => {
+            return [
+              [
+                0,
+                {
+                  handle: "item1",
+                  collapsibleState: TreeItemCollapsibleState.None,
+                },
+              ],
+            ];
+          });
         }
 
         override $hasResolve(): Promise<boolean> {
@@ -343,37 +350,39 @@ suite("MainThreadHostTreeView", function () {
 
         override $setVisible(): void {}
 
-        override async $handleDrag(
+        override $handleDrag(
           _sourceViewId: string,
           _sourceTreeItemHandles: string[],
           _operationUuid: string,
           _token: CancellationToken,
         ): Promise<DataTransferDTO | undefined> {
-          // Return a DataTransferDTO with text/uri-list containing uriListData
-          // This simulates what the extension host sends after URI transformation
-          return {
-            items: [
-              [
-                Mimes.uriList,
-                {
-                  id: "test-id",
-                  // This is the original (untransformed) string - should NOT be used
-                  asString: "file:///original/untransformed/path.txt",
-                  fileData: undefined,
-                  // This is the transformed URI data - should be used
-                  uriListData: [
-                    {
-                      scheme: "file",
-                      authority: "",
-                      path: "/transformed/correct/path.txt",
-                      query: "",
-                      fragment: "",
-                    },
-                  ],
-                },
+          return asPromise(() => {
+            // Return a DataTransferDTO with text/uri-list containing uriListData
+            // This simulates what the extension host sends after URI transformation
+            return {
+              items: [
+                [
+                  Mimes.uriList,
+                  {
+                    id: "test-id",
+                    // This is the original (untransformed) string - should NOT be used
+                    asString: "file:///original/untransformed/path.txt",
+                    fileData: undefined,
+                    // This is the transformed URI data - should be used
+                    uriListData: [
+                      {
+                        scheme: "file",
+                        authority: "",
+                        path: "/transformed/correct/path.txt",
+                        query: "",
+                        fragment: "",
+                      },
+                    ],
+                  },
+                ],
               ],
-            ],
-          };
+            };
+          });
         }
       })();
 

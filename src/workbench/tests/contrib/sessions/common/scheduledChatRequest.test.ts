@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -47,10 +48,11 @@ suite("Scheduled chat request", () => {
           },
         ],
       },
-      async (resource, range) => {
-        reads.push(`${resource.path}:${range?.startLineNumber}`);
-        return "captured selection";
-      },
+      (resource, range) =>
+        asPromise(() => {
+          reads.push(`${resource.path}:${range?.startLineNumber}`);
+          return "captured selection";
+        }),
       () => {
         return Promise.reject(new Error("Unexpected image file read"));
       },
@@ -139,14 +141,16 @@ suite("Scheduled chat request", () => {
           },
         ],
       },
-      async (uri, range) =>
-        range
-          ? uri.toString() === dirty.toString()
-            ? "dirty selection text"
-            : "untitled selection text"
-          : uri.toString() === dirty.toString()
-            ? "unsaved changes"
-            : "new buffer",
+      (uri, range) =>
+        asPromise(() =>
+          range
+            ? uri.toString() === dirty.toString()
+              ? "dirty selection text"
+              : "untitled selection text"
+            : uri.toString() === dirty.toString()
+              ? "unsaved changes"
+              : "new buffer",
+        ),
       () => {
         return Promise.reject(new Error("Unexpected disk read"));
       },
@@ -177,7 +181,7 @@ suite("Scheduled chat request", () => {
 
   test("refuses remote and unsupported context rather than silently dropping attachments", async () => {
     const readSelection = () => Promise.resolve("");
-    const readFile = async () => VSBuffer.alloc(0);
+    const readFile = () => asPromise(() => VSBuffer.alloc(0));
     await assert.rejects(
       () =>
         captureScheduledChatRequest(

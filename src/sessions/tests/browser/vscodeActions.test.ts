@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "../../src/browser/parts/media/titlebarpart.css";
 import "@vswork/workbench/browser/media/style.css";
 import assert from "assert";
@@ -137,19 +138,21 @@ suite("Web Open in Editor", () => {
       instantiationService.stub(
         IOpenerService,
         new (class extends mock<IOpenerService>() {
-          override async open(
+          override open(
             resource: URI | string,
             options?: { openExternal?: boolean },
           ): Promise<boolean> {
-            const uri =
-              typeof resource === "string" ? URI.parse(resource) : resource;
-            calls.push({
-              authority: uri.authority,
-              path: uri.path,
-              query: uri.query,
-              openExternal: options?.openExternal,
+            return asPromise(() => {
+              const uri =
+                typeof resource === "string" ? URI.parse(resource) : resource;
+              calls.push({
+                authority: uri.authority,
+                path: uri.path,
+                query: uri.query,
+                openExternal: options?.openExternal,
+              });
+              return true;
             });
-            return true;
           }
         })(),
       );
@@ -476,10 +479,12 @@ suite("Open in Editor in Agents windows", () => {
     test(`uses the ${expandOnHover ? "control" : "treatment"} behavior for hover expansion and logs the experiment trigger`, async () => {
       const treatmentName = "sessionsOpenInEditorTitleBarExpandOnHover";
       const assignment = new (class extends NullWorkbenchAssignmentService {
-        override async getTreatment<T extends string | number | boolean>(
+        override getTreatment<T extends string | number | boolean>(
           name: string,
         ): Promise<T | undefined> {
-          return name === treatmentName ? (expandOnHover as T) : undefined;
+          return asPromise(() => {
+            return name === treatmentName ? (expandOnHover as T) : undefined;
+          });
         }
       })();
       const telemetry = new TestExperimentTriggerTelemetryService();

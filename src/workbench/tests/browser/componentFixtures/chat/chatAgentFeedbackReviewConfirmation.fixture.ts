@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Event } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -126,19 +127,21 @@ function createCommandService(
   return new (class extends mock<ICommandService>() {
     override readonly onWillExecuteCommand = Event.None;
     override readonly onDidExecuteCommand = Event.None;
-    override async executeCommand<R = unknown>(
+    override executeCommand<R = unknown>(
       commandId: string,
       ...args: unknown[]
     ): Promise<R | undefined> {
-      if (commandId === AgentFeedbackReviewCommandId.GetComments) {
-        const sessionResource = args[0] as URI | undefined;
-        const key = sessionResource?.toString();
-        return (
-          ((key ? commentsBySession.get(key) : undefined) as unknown as R) ??
-          ([] as unknown as R)
-        );
-      }
-      return undefined;
+      return asPromise(() => {
+        if (commandId === AgentFeedbackReviewCommandId.GetComments) {
+          const sessionResource = args[0] as URI | undefined;
+          const key = sessionResource?.toString();
+          return (
+            ((key ? commentsBySession.get(key) : undefined) as unknown as R) ??
+            ([] as unknown as R)
+          );
+        }
+        return undefined;
+      });
     }
   })();
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   IDelayedHoverOptions,
@@ -234,11 +235,13 @@ suite("AgentFeedbackAttachmentContribution", () => {
     const sessionResource = URI.parse("agent-host-copilot:/session-1");
     const revealedFeedbackIds: string[] = [];
     const feedbackService = new (class extends mock<IAgentFeedbackService>() {
-      override async revealFeedback(
+      override revealFeedback(
         _sessionResource: URI,
         feedbackId: string,
       ): Promise<void> {
-        revealedFeedbackIds.push(feedbackId);
+        return asPromise(() => {
+          revealedFeedbackIds.push(feedbackId);
+        });
       }
     })();
     const hoverService = new TestHoverService();
@@ -314,11 +317,13 @@ suite("AgentFeedbackAttachmentContribution", () => {
     const sessionResource = URI.parse("agent-host-copilot:/session-1");
     const revealedFeedbackIds: string[] = [];
     const feedbackService = new (class extends mock<IAgentFeedbackService>() {
-      override async revealFeedback(
+      override revealFeedback(
         _sessionResource: URI,
         feedbackId: string,
       ): Promise<void> {
-        revealedFeedbackIds.push(feedbackId);
+        return asPromise(() => {
+          revealedFeedbackIds.push(feedbackId);
+        });
       }
     })();
     const contextViewService = new TestContextViewService();

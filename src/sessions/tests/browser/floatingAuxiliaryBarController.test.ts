@@ -8,7 +8,7 @@ import sinon from "sinon";
 import { $, append, getActiveElement } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Emitter } from "@vswork/core/common/event.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
   MutableDisposable,
@@ -2183,10 +2183,12 @@ suite("Sessions - Floating Details", () => {
     const calls: string[] = [];
     const open = sinon
       .stub(AbstractPaneCompositePart.prototype, "openPaneComposite")
-      .callsFake(async (_id, focus) => {
-        calls.push(`open:${focus}`);
-        return undefined;
-      });
+      .callsFake((_id, focus) =>
+        asPromise(() => {
+          calls.push(`open:${focus}`);
+          return undefined;
+        }),
+      );
     store.add(toDisposable(() => open.restore()));
     const host = { beforeFocus: () => calls.push("reveal") };
     const openPane: (
@@ -2248,10 +2250,12 @@ suite("Sessions - Floating Details", () => {
     auxiliaryBar.setSizeToContent(false);
     const open = sinon
       .stub(AbstractPaneCompositePart.prototype, "openPaneComposite")
-      .callsFake(async (_id, focus) => {
-        calls.push(`open:${focus}`);
-        return composite;
-      });
+      .callsFake((_id, focus) =>
+        asPromise(() => {
+          calls.push(`open:${focus}`);
+          return composite;
+        }),
+      );
     store.add(toDisposable(() => open.restore()));
     const viewsHost = {
       viewDescriptorService: {

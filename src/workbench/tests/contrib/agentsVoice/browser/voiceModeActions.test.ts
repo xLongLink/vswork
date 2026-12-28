@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -102,13 +103,15 @@ suite("Voice Mode input ownership", () => {
       service.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<T>(id: string): Promise<T> {
-            commands.push(id);
-            return (
-              source === "agents-draft-keybinding"
-                ? "sessions-voice://new-chat/composer"
-                : "agent-host-copilotcli:/agents"
-            ) as T;
+          override executeCommand<T>(id: string): Promise<T> {
+            return asPromise(() => {
+              commands.push(id);
+              return (
+                source === "agents-draft-keybinding"
+                  ? "sessions-voice://new-chat/composer"
+                  : "agent-host-copilotcli:/agents"
+              ) as T;
+            });
           }
         })(),
       );
@@ -124,8 +127,10 @@ suite("Voice Mode input ownership", () => {
             targets.push("draft");
           }
           override activateSession(): void {}
-          override async connect(): Promise<void> {
-            targets.push("connect");
+          override connect(): Promise<void> {
+            return asPromise(() => {
+              targets.push("connect");
+            });
           }
         })(),
       );

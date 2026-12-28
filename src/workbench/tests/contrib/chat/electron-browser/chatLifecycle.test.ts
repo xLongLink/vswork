@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -190,10 +191,11 @@ suite("ChatLifecycle", () => {
     let confirmation: IConfirmation | undefined;
     const confirmed = await confirmSessionShutdown(
       upcastPartial<IDialogService>({
-        confirm: async (options) => {
-          confirmation = options;
-          return { confirmed: true };
-        },
+        confirm: (options) =>
+          asPromise(() => {
+            confirmation = options;
+            return { confirmed: true };
+          }),
       }),
       ShutdownReason.QUIT,
     );

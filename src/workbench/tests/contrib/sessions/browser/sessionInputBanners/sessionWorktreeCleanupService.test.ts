@@ -5,6 +5,7 @@
 
 import assert from "assert";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellationError,
   timeout,
@@ -114,21 +115,24 @@ suite("SessionWorktreeCleanupService", () => {
           undefined,
           {
             dialogService: upcastPartial<IDialogService>({
-              confirm: async () => {
-                if (startsRunning === "duringConfirmation") {
+              confirm: () =>
+                asPromise(() => {
+                  if (startsRunning === "duringConfirmation") {
+                    status.set(SessionStatus.InProgress, undefined);
+                  }
+                  return { confirmed: true };
+                }),
+            }),
+            onPrepare: () =>
+              asPromise(() => {
+                if (startsRunning === "duringPreparation") {
                   status.set(SessionStatus.InProgress, undefined);
                 }
-                return { confirmed: true };
-              },
-            }),
-            onPrepare: async () => {
-              if (startsRunning === "duringPreparation") {
-                status.set(SessionStatus.InProgress, undefined);
-              }
-            },
-            onArchive: async (session) => {
-              archived.push(session.sessionId);
-            },
+              }),
+            onArchive: (session) =>
+              asPromise(() => {
+                archived.push(session.sessionId);
+              }),
           },
         ),
       );
@@ -176,15 +180,16 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           getSessions: (options) => (options?.includeHidden ? [session] : []),
-          listManagedWorktrees: async () => [
-            {
-              providerId: session.providerId,
-              repository: repository.uri.toString(),
-              worktree: repository.workTreeUri!.toString(),
-              branch: repository.branchName!,
-              cleanupStatus: { state: "unknown" },
-            },
-          ],
+          listManagedWorktrees: () =>
+            asPromise(() => [
+              {
+                providerId: session.providerId,
+                repository: repository.uri.toString(),
+                worktree: repository.workTreeUri!.toString(),
+                branch: repository.branchName!,
+                cleanupStatus: { state: "unknown" },
+              },
+            ]),
         },
       ),
     );
@@ -265,14 +270,16 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           profileStorages,
-          onPrepare: async (session) => {
-            prepared.push(session.sessionId);
-          },
+          onPrepare: (session) =>
+            asPromise(() => {
+              prepared.push(session.sessionId);
+            }),
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => {
-              restoredAgentsModel.pinSession(session);
-              return { confirmed: true };
-            },
+            confirm: () =>
+              asPromise(() => {
+                restoredAgentsModel.pinSession(session);
+                return { confirmed: true };
+              }),
           }),
         },
       ),
@@ -335,9 +342,10 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           profileStorages: new Map([[profile, storage]]),
-          onPrepare: async (session) => {
-            prepared.push(session.sessionId);
-          },
+          onPrepare: (session) =>
+            asPromise(() => {
+              prepared.push(session.sessionId);
+            }),
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
@@ -391,15 +399,17 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          onArchive: async (session) => {
-            archived.push(session.sessionId);
-          },
-          onCleanup: async (session, retry) => {
-            if (retry) {
-              scheduled.push(session.sessionId);
-            }
-            return { state: "pending" };
-          },
+          onArchive: (session) =>
+            asPromise(() => {
+              archived.push(session.sessionId);
+            }),
+          onCleanup: (session, retry) =>
+            asPromise(() => {
+              if (retry) {
+                scheduled.push(session.sessionId);
+              }
+              return { state: "pending" };
+            }),
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
@@ -578,20 +588,22 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          onPrepare: async (session) => {
-            calls.push(`prepare:${session.sessionId}`);
-          },
+          onPrepare: (session) =>
+            asPromise(() => {
+              calls.push(`prepare:${session.sessionId}`);
+            }),
           onArchive: async (session) => {
             calls.push(`archive:${session.sessionId}`);
             await archiveStarted.complete();
             await archiveCompleted.p;
           },
-          onCleanup: async (session, retry) => {
-            if (retry) {
-              calls.push(`retry:${session.sessionId}`);
-            }
-            return { state: "pending" };
-          },
+          onCleanup: (session, retry) =>
+            asPromise(() => {
+              if (retry) {
+                calls.push(`retry:${session.sessionId}`);
+              }
+              return { state: "pending" };
+            }),
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
@@ -650,15 +662,17 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          onPrepare: async (session) => {
-            calls.push(`prepare:${session.sessionId}`);
-            if (session === second) {
-              throw new Error("Unsupported cleanup preparation");
-            }
-          },
-          onArchive: async (session) => {
-            calls.push(`archive:${session.sessionId}`);
-          },
+          onPrepare: (session) =>
+            asPromise(() => {
+              calls.push(`prepare:${session.sessionId}`);
+              if (session === second) {
+                throw new Error("Unsupported cleanup preparation");
+              }
+            }),
+          onArchive: (session) =>
+            asPromise(() => {
+              calls.push(`archive:${session.sessionId}`);
+            }),
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
@@ -727,13 +741,15 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          onArchive: async () => {
-            calls.push("archive");
-          },
-          onCleanup: async (_session, retry) => {
-            calls.push(`cleanup:${retry}`);
-            return { state: "unknown" };
-          },
+          onArchive: () =>
+            asPromise(() => {
+              calls.push("archive");
+            }),
+          onCleanup: (_session, retry) =>
+            asPromise(() => {
+              calls.push(`cleanup:${retry}`);
+              return { state: "unknown" };
+            }),
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
@@ -824,20 +840,23 @@ suite("SessionWorktreeCleanupService", () => {
                   : { id: "local", label: "Local" },
             }) as T,
           canCleanupWorktree: () => true,
-          onArchive: async (session) => {
-            cleaned.push(session.sessionId);
-          },
+          onArchive: (session) =>
+            asPromise(() => {
+              cleaned.push(session.sessionId);
+            }),
           onCleanup: () => Promise.resolve({ state: "pending" }),
-          cleanupManagedWorktree: async (worktree) => {
-            cleaned.push(worktree.worktree);
-          },
+          cleanupManagedWorktree: (worktree) =>
+            asPromise(() => {
+              cleaned.push(worktree.worktree);
+            }),
           dialogService: upcastPartial<IDialogService>({
-            confirm: async (options) => {
-              confirmations.push(
-                typeof options.detail === "string" ? options.detail : "",
-              );
-              return { confirmed: true };
-            },
+            confirm: (options) =>
+              asPromise(() => {
+                confirmations.push(
+                  typeof options.detail === "string" ? options.detail : "",
+                );
+                return { confirmed: true };
+              }),
           }),
         },
       ),
@@ -1016,9 +1035,10 @@ suite("SessionWorktreeCleanupService", () => {
           undefined,
           {
             canCleanupWorktree: () => true,
-            onArchive: async (session) => {
-              archived.push(session.sessionId);
-            },
+            onArchive: (session) =>
+              asPromise(() => {
+                archived.push(session.sessionId);
+              }),
             onCleanup: () => Promise.resolve({ state: "pending" }),
             dialogService: upcastPartial<IDialogService>({
               confirm: () => Promise.resolve({ confirmed: true }),
@@ -1356,10 +1376,11 @@ suite("SessionWorktreeCleanupService", () => {
           listManagedWorktrees: () => Promise.resolve(inventory),
           canForceWorktreeCleanup: () => true,
           dialogService: upcastPartial<IDialogService>({
-            confirm: async (options) => {
-              confirmations.push(options.message);
-              return { confirmed: true };
-            },
+            confirm: (options) =>
+              asPromise(() => {
+                confirmations.push(options.message);
+                return { confirmed: true };
+              }),
           }),
         },
       ),
@@ -1469,9 +1490,10 @@ suite("SessionWorktreeCleanupService", () => {
         configuration,
         undefined,
         {
-          onArchive: async (session) => {
-            archived.push(session.sessionId);
-          },
+          onArchive: (session) =>
+            asPromise(() => {
+              archived.push(session.sessionId);
+            }),
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
@@ -1520,9 +1542,10 @@ suite("SessionWorktreeCleanupService", () => {
           {
             listManagedWorktrees: () => Promise.resolve([unlinked]),
             canForceWorktreeCleanup: () => true,
-            cleanupManagedWorktree: async (worktree, force) => {
-              cleaned.push({ branch: worktree.branch, force });
-            },
+            cleanupManagedWorktree: (worktree, force) =>
+              asPromise(() => {
+                cleaned.push({ branch: worktree.branch, force });
+              }),
             dialogService: upcastPartial<IDialogService>({
               confirm: () => Promise.resolve({ confirmed: true }),
             }),
@@ -1590,9 +1613,10 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           listManagedWorktrees: () => Promise.resolve(inventory),
-          cleanupManagedWorktree: async (worktree) => {
-            cleaned.push(worktree);
-          },
+          cleanupManagedWorktree: (worktree) =>
+            asPromise(() => {
+              cleaned.push(worktree);
+            }),
           managedWorktreeExists: () => Promise.resolve(false),
           onArchive: () => {
             return Promise.reject(
@@ -1647,10 +1671,11 @@ suite("SessionWorktreeCleanupService", () => {
             undefined,
             {
               listManagedWorktrees: () => Promise.resolve(inventory),
-              managedWorktreeExists: async (worktree) => {
-                checked.push(worktree);
-                return exists;
-              },
+              managedWorktreeExists: (worktree) =>
+                asPromise(() => {
+                  checked.push(worktree);
+                  return exists;
+                }),
               cleanupManagedWorktree: () => {
                 return Promise.reject(
                   new Error("Must not schedule discovered cleanup again"),
@@ -1894,12 +1919,13 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
-          managedWorktreeExists: async () => {
-            if (fail) {
-              throw new Error("Host disconnected");
-            }
-            return false;
-          },
+          managedWorktreeExists: () =>
+            asPromise(() => {
+              if (fail) {
+                throw new Error("Host disconnected");
+              }
+              return false;
+            }),
         },
       ),
     );
@@ -2883,12 +2909,13 @@ suite("SessionWorktreeCleanupService", () => {
           undefined,
           Event.None,
           {
-            onExists: async () => {
-              if (exists === "error") {
-                throw new Error("Host disconnected");
-              }
-              return exists;
-            },
+            onExists: () =>
+              asPromise(() => {
+                if (exists === "error") {
+                  throw new Error("Host disconnected");
+                }
+                return exists;
+              }),
           },
         ),
       );
@@ -3080,12 +3107,13 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         Event.None,
         {
-          onExists: async () => {
-            if (state === "failed") {
-              throw new Error("Host disconnected");
-            }
-            return state === "absent" ? false : undefined;
-          },
+          onExists: () =>
+            asPromise(() => {
+              if (state === "failed") {
+                throw new Error("Host disconnected");
+              }
+              return state === "absent" ? false : undefined;
+            }),
           onCleanup: () => Promise.resolve({ state: "unknown" }),
         },
       ),
@@ -3529,14 +3557,15 @@ suite("SessionWorktreeCleanupService", () => {
           onArchive: () => {
             return Promise.reject(new Error("Must not archive again"));
           },
-          onCleanup: async (_session, retry) => {
-            calls.push(retry);
-            scheduled ||= retry;
-            return {
-              state: scheduled ? "pending" : "failed",
-              message: scheduled ? undefined : "permission denied",
-            };
-          },
+          onCleanup: (_session, retry) =>
+            asPromise(() => {
+              calls.push(retry);
+              scheduled ||= retry;
+              return {
+                state: scheduled ? "pending" : "failed",
+                message: scheduled ? undefined : "permission denied",
+              };
+            }),
         },
       ),
     );
@@ -3579,13 +3608,14 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async (confirmation) => {
-              dialogs.push({
-                message: confirmation.message,
-                detail: confirmation.detail,
-              });
-              return { confirmed: false };
-            },
+            confirm: (confirmation) =>
+              asPromise(() => {
+                dialogs.push({
+                  message: confirmation.message,
+                  detail: confirmation.detail,
+                });
+                return { confirmed: false };
+              }),
           }),
         },
       ),
@@ -3720,12 +3750,13 @@ suite("SessionWorktreeCleanupService", () => {
           undefined,
           Event.None,
           {
-            onCleanup: async () => {
-              if (disconnected) {
-                throw new Error("host disconnected");
-              }
-              return { state: complete ? "failed" : state };
-            },
+            onCleanup: () =>
+              asPromise(() => {
+                if (disconnected) {
+                  throw new Error("host disconnected");
+                }
+                return { state: complete ? "failed" : state };
+              }),
           },
         ),
       );
@@ -3781,14 +3812,15 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
-          onCleanup: async (_session, retry) => {
-            calls.push(retry);
-            connected ||= retry;
-            if (!connected) {
-              throw new Error("host disconnected");
-            }
-            return { state: "pending" };
-          },
+          onCleanup: (_session, retry) =>
+            asPromise(() => {
+              calls.push(retry);
+              connected ||= retry;
+              if (!connected) {
+                throw new Error("host disconnected");
+              }
+              return { state: "pending" };
+            }),
         },
       ),
     );
@@ -3836,19 +3868,21 @@ suite("SessionWorktreeCleanupService", () => {
           {
             canForceWorktreeCleanup: () => true,
             dialogService: upcastPartial<IDialogService>({
-              confirm: async (confirmation) => {
-                confirmations.push(
-                  typeof confirmation.detail === "string"
-                    ? confirmation.detail
-                    : (confirmation.detail?.value ?? ""),
-                );
-                return { confirmed };
-              },
+              confirm: (confirmation) =>
+                asPromise(() => {
+                  confirmations.push(
+                    typeof confirmation.detail === "string"
+                      ? confirmation.detail
+                      : (confirmation.detail?.value ?? ""),
+                  );
+                  return { confirmed };
+                }),
             }),
-            onCleanup: async (_session, retry, force) => {
-              calls.push({ retry, force });
-              return { state: "unknown" };
-            },
+            onCleanup: (_session, retry, force) =>
+              asPromise(() => {
+                calls.push({ retry, force });
+                return { state: "unknown" };
+              }),
           },
         ),
       );
@@ -3914,15 +3948,17 @@ suite("SessionWorktreeCleanupService", () => {
           {
             canForceWorktreeCleanup: () => true,
             dialogService: upcastPartial<IDialogService>({
-              confirm: async (confirmation) => {
-                confirmations.push(confirmation.message);
-                return { confirmed };
-              },
+              confirm: (confirmation) =>
+                asPromise(() => {
+                  confirmations.push(confirmation.message);
+                  return { confirmed };
+                }),
             }),
-            onCleanup: async (session, retry, force) => {
-              calls.push({ id: session.sessionId, retry, force });
-              return { state: "unknown" };
-            },
+            onCleanup: (session, retry, force) =>
+              asPromise(() => {
+                calls.push({ id: session.sessionId, retry, force });
+                return { state: "unknown" };
+              }),
           },
         ),
       );
@@ -4037,15 +4073,17 @@ suite("SessionWorktreeCleanupService", () => {
         {
           canForceWorktreeCleanup: () => true,
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => {
-              archived.set(false, undefined);
-              return { confirmed: true };
-            },
+            confirm: () =>
+              asPromise(() => {
+                archived.set(false, undefined);
+                return { confirmed: true };
+              }),
           }),
-          onCleanup: async () => {
-            cleanups++;
-            return { state: "unknown" };
-          },
+          onCleanup: () =>
+            asPromise(() => {
+              cleanups++;
+              return { state: "unknown" };
+            }),
         },
       ),
     );
@@ -4094,9 +4132,10 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
-          onArchive: async (session) => {
-            archived.push(session.sessionId);
-          },
+          onArchive: (session) =>
+            asPromise(() => {
+              archived.push(session.sessionId);
+            }),
         },
       ),
     );
@@ -4166,13 +4205,14 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
-          onArchive: async (session) => {
-            archived.push(session.sessionId);
-            assert.strictEqual(updates[0]?.state, "started");
-            if (session === second) {
-              throw new Error("host disconnected");
-            }
-          },
+          onArchive: (session) =>
+            asPromise(() => {
+              archived.push(session.sessionId);
+              assert.strictEqual(updates[0]?.state, "started");
+              if (session === second) {
+                throw new Error("host disconnected");
+              }
+            }),
         },
       ),
     );
@@ -4235,9 +4275,10 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: false }),
           }),
-          onArchive: async () => {
-            archived = true;
-          },
+          onArchive: () =>
+            asPromise(() => {
+              archived = true;
+            }),
         },
       ),
     );
@@ -4411,9 +4452,10 @@ suite("SessionWorktreeCleanupService", () => {
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onDidUnarchiveSession: onDidUnarchiveSession.event,
-          onArchive: async () => {
-            submissions++;
-          },
+          onArchive: () =>
+            asPromise(() => {
+              submissions++;
+            }),
         },
       ),
     );
@@ -4584,9 +4626,10 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           listManagedWorktrees: () => Promise.resolve([unlinked]),
-          cleanupManagedWorktree: async (worktree) => {
-            requests.push(worktree);
-          },
+          cleanupManagedWorktree: (worktree) =>
+            asPromise(() => {
+              requests.push(worktree);
+            }),
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
@@ -4637,13 +4680,14 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
-          onCleanup: async (_session, retry) => {
-            if (retry) {
-              retries++;
-              return { state: "pending" };
-            }
-            return cleanupStatus;
-          },
+          onCleanup: (_session, retry) =>
+            asPromise(() => {
+              if (retry) {
+                retries++;
+                return { state: "pending" };
+              }
+              return cleanupStatus;
+            }),
           onExists: () => Promise.resolve(exists),
         },
       ),
@@ -4713,10 +4757,11 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
-          onArchive: async (session) => {
-            archived.set(true, undefined);
-            onDidArchiveSession.fire(session);
-          },
+          onArchive: (session) =>
+            asPromise(() => {
+              archived.set(true, undefined);
+              onDidArchiveSession.fire(session);
+            }),
           onDidArchiveSession: onDidArchiveSession.event,
         },
       ),
@@ -5138,9 +5183,11 @@ function createService(
     configurationService,
     overrides.progressService ?? new TestProgressService(onProgress),
     upcastPartial<ICommandService>({
-      executeCommand: async (id, ...args) => {
-        onCommand?.(id, args);
-      },
+      executeCommand: (id, ...args) =>
+        asPromise(() => {
+          onCommand?.(id, args);
+          return undefined;
+        }),
     }),
     upcastPartial<IUserDataProfilesService>({
       profiles: [...(overrides.profileStorages?.keys() ?? [])],

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -69,10 +70,11 @@ suite("AgentsWindowExtensionManageCommand", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (id: string, ...args: unknown[]) => {
-          commands.push([id, ...args]);
-          return undefined;
-        },
+        executeCommand: (id: string, ...args: unknown[]) =>
+          asPromise(() => {
+            commands.push([id, ...args]);
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(

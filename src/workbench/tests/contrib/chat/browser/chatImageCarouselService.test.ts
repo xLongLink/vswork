@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -485,9 +486,8 @@ suite("ChatImageCarouselService helpers", () => {
         "Pending request",
       );
 
-      const result = await collectCarouselSections(
-        [request],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.strictEqual(result.length, 1);
@@ -530,7 +530,7 @@ suite("ChatImageCarouselService helpers", () => {
 
       const result = await collectCarouselSections(
         [],
-        async () => new Uint8Array(),
+        () => asPromise(() => new Uint8Array()),
         { text: "", attachments },
       );
 
@@ -580,9 +580,8 @@ suite("ChatImageCarouselService helpers", () => {
         "Pending request",
       );
 
-      const result = await collectCarouselSections(
-        [request],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.deepStrictEqual(
@@ -599,9 +598,8 @@ suite("ChatImageCarouselService helpers", () => {
       );
       const response = makeResponse("req-1");
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async (uri) => VSBuffer.fromString(`data-for-${uri.path}`).buffer,
+      const result = await collectCarouselSections([request, response], (uri) =>
+        asPromise(() => VSBuffer.fromString(`data-for-${uri.path}`).buffer),
       );
 
       assert.strictEqual(result.length, 1);
@@ -618,9 +616,8 @@ suite("ChatImageCarouselService helpers", () => {
       );
       const response = makeResponse("req-1");
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.strictEqual(result.length, 1);
@@ -635,9 +632,8 @@ suite("ChatImageCarouselService helpers", () => {
       );
       const response = makeResponse("req-1");
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.strictEqual(result.length, 1);
@@ -663,9 +659,8 @@ suite("ChatImageCarouselService helpers", () => {
       );
       const response = makeResponse("req-1");
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.strictEqual(result.length, 1);
@@ -698,9 +693,8 @@ suite("ChatImageCarouselService helpers", () => {
       );
       const response = makeResponse("req-1");
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.strictEqual(result.length, 1);
@@ -745,9 +739,8 @@ suite("ChatImageCarouselService helpers", () => {
         } as unknown as IChatToolInvocationSerialized,
       ]);
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.strictEqual(result.length, 1);
@@ -781,9 +774,8 @@ suite("ChatImageCarouselService helpers", () => {
         } as unknown as IChatToolInvocationSerialized,
       ]);
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array([1, 2, 3]),
+      const result = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array([1, 2, 3])),
       );
 
       assert.strictEqual(result.length, 1);
@@ -802,9 +794,8 @@ suite("ChatImageCarouselService helpers", () => {
       );
       const response = makeResponse("req-1");
 
-      const result = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array(),
+      const result = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array()),
       );
 
       assert.strictEqual(result.length, 1);
@@ -1290,9 +1281,8 @@ suite("ChatImageCarouselService helpers", () => {
         ],
       });
 
-      const sections = await collectCarouselSections(
-        [request, response],
-        async () => new Uint8Array(),
+      const sections = await collectCarouselSections([request, response], () =>
+        asPromise(() => new Uint8Array()),
       );
       sections.push({
         title: "Artifact Images",

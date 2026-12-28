@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { TestCommandService } from "@vswork/editor/tests/browser/editorTestServices.js";
@@ -77,22 +78,24 @@ suite("PreferencesService", () => {
       );
 
     class TestPreferencesEditorService extends TestEditorService {
-      override async openEditor(
+      override openEditor(
         editor: EditorInput | IUntypedEditorInput,
         optionsOrGroup?: IEditorOptions | PreferredGroup,
         group?: PreferredGroup,
       ): Promise<undefined> {
-        if (isEditorInput(editor)) {
-          lastOpenEditorOptions = optionsOrGroup as IEditorOptions;
-          lastOpenEditorGroup = group;
-          // openEditor takes ownership of the input
-          editor.dispose();
-        } else {
-          lastOpenUntypedEditor = editor;
-          lastOpenEditorOptions = editor.options;
-          lastOpenEditorGroup = optionsOrGroup as PreferredGroup;
-        }
-        return undefined;
+        return asPromise(() => {
+          if (isEditorInput(editor)) {
+            lastOpenEditorOptions = optionsOrGroup as IEditorOptions;
+            lastOpenEditorGroup = group;
+            // openEditor takes ownership of the input
+            editor.dispose();
+          } else {
+            lastOpenUntypedEditor = editor;
+            lastOpenEditorOptions = editor.options;
+            lastOpenEditorGroup = optionsOrGroup as PreferredGroup;
+          }
+          return undefined;
+        });
       }
     }
 

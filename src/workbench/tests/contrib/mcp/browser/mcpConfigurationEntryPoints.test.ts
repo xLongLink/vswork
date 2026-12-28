@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -195,11 +196,13 @@ class TestQuickInputService extends mock<IQuickInputService>() {
     return options?.canPickMany ? [selected] : selected;
   }
 
-  override async input(options?: IInputOptions): Promise<string | undefined> {
-    this.prompts.push(options?.title);
-    this.questionOrder.push("input");
-    assert.ok(this.inputs.length, "Unexpected input");
-    return this.inputs.shift();
+  override input(options?: IInputOptions): Promise<string | undefined> {
+    return asPromise(() => {
+      this.prompts.push(options?.title);
+      this.questionOrder.push("input");
+      assert.ok(this.inputs.length, "Unexpected input");
+      return this.inputs.shift();
+    });
   }
 }
 
@@ -279,20 +282,21 @@ suite("MCP configuration entry points", () => {
     );
     instantiation.stub(IUriIdentityService, { extUri });
     instantiation.stub(IFileService, {
-      resolve: async (resource) => {
-        existenceChecks.push(resource.path);
-        if (
-          existing.some(
-            (file) => resource.path === folder.toResource(file).path,
-          )
-        ) {
-          return upcastPartial<IFileStatWithMetadata>({ resource });
-        }
-        throw new FileOperationError(
-          "Not found",
-          FileOperationResult.FILE_NOT_FOUND,
-        );
-      },
+      resolve: (resource) =>
+        asPromise(() => {
+          existenceChecks.push(resource.path);
+          if (
+            existing.some(
+              (file) => resource.path === folder.toResource(file).path,
+            )
+          ) {
+            return upcastPartial<IFileStatWithMetadata>({ resource });
+          }
+          throw new FileOperationError(
+            "Not found",
+            FileOperationResult.FILE_NOT_FOUND,
+          );
+        }),
       createFile: () => {
         return Promise.reject(
           new Error("The destination UI must not create files"),
@@ -308,11 +312,12 @@ suite("MCP configuration entry points", () => {
     instantiation.stub(
       IEditorService,
       "openEditor",
-      async (editor: { resource: URI; options?: { selection?: IRange } }) => {
-        opened.push(editor.resource);
-        selections.push(editor.options?.selection);
-        return undefined;
-      },
+      (editor: { resource: URI; options?: { selection?: IRange } }) =>
+        asPromise(() => {
+          opened.push(editor.resource);
+          selections.push(editor.options?.selection);
+          return undefined;
+        }),
     );
     instantiation.stub(ICommandService, {});
     instantiation.stub(ICommandService, "executeCommand", () =>
@@ -332,12 +337,10 @@ suite("MCP configuration entry points", () => {
       getActiveDescriptor: () =>
         upcastDeepPartial<IHarnessDescriptor>({
           mcpConfigurationProvider: {
-            addGlobal: async (
-              name: string,
-              config: IMcpServerConfiguration,
-            ) => {
-              agentHostGlobalAdds.push({ name, config });
-            },
+            addGlobal: (name: string, config: IMcpServerConfiguration) =>
+              asPromise(() => {
+                agentHostGlobalAdds.push({ name, config });
+              }),
           },
         }),
     });
@@ -385,50 +388,52 @@ suite("MCP configuration entry points", () => {
       return upcastDeepPartial<IMcpServer>({
         definition: { id, label: installable.name },
         collection: { id },
-        start: async () => {
-          started.push(id);
-          return { state: McpConnectionState.Kind.Stopped };
-        },
+        start: () =>
+          asPromise(() => {
+            started.push(id);
+            return { state: McpConnectionState.Kind.Stopped };
+          }),
       });
     };
 
-    const install = async (
+    const install = (
       server: IInstallableMcpServer | URI,
       options?: IWorkbencMcpServerInstallOptions,
-    ) => {
-      assert.ok(!URI.isUri(server));
-      installs.push({ server, options });
-      const target = options?.target;
-      const resource = isWorkspaceFolder(target)
-        ? target.toResource(
-            options?.workspaceConfig === WorkspaceMcpConfigKind.Root
-              ? rootFile
-              : legacyFile,
-          )
-        : target === ConfigurationTarget.WORKSPACE
-          ? workspace.configuration!
-          : URI.file(
-              target === ConfigurationTarget.USER_REMOTE
-                ? "/remote/mcp.json"
-                : "/user/mcp.json",
-            );
-      const id = `installed:${resource.path}`;
-      const local = upcastPartial<IWorkbenchLocalMcpServer>({
-        id,
-        name: server.name,
-        config: server.config,
-        mcpResource: resource,
-        scope: LocalMcpServerScope.Workspace,
+    ) =>
+      asPromise(() => {
+        assert.ok(!URI.isUri(server));
+        installs.push({ server, options });
+        const target = options?.target;
+        const resource = isWorkspaceFolder(target)
+          ? target.toResource(
+              options?.workspaceConfig === WorkspaceMcpConfigKind.Root
+                ? rootFile
+                : legacyFile,
+            )
+          : target === ConfigurationTarget.WORKSPACE
+            ? workspace.configuration!
+            : URI.file(
+                target === ConfigurationTarget.USER_REMOTE
+                  ? "/remote/mcp.json"
+                  : "/user/mcp.json",
+              );
+        const id = `installed:${resource.path}`;
+        const local = upcastPartial<IWorkbenchLocalMcpServer>({
+          id,
+          name: server.name,
+          config: server.config,
+          mcpResource: resource,
+          scope: LocalMcpServerScope.Workspace,
+        });
+        servers.set(
+          [
+            runtimeServer("other-same-name", URI.file("/other/.mcp.json")),
+            runtimeServer(id, resource),
+          ],
+          undefined,
+        );
+        return local;
       });
-      servers.set(
-        [
-          runtimeServer("other-same-name", URI.file("/other/.mcp.json")),
-          runtimeServer(id, resource),
-        ],
-        undefined,
-      );
-      return local;
-    };
     instantiation.stub(IWorkbenchMcpManagementService, { install });
     instantiation.stub(IMcpWorkbenchService, {
       canInstall: () => true,
@@ -544,9 +549,11 @@ suite("MCP configuration entry points", () => {
         "Provider unavailable",
         FileOperationResult.FILE_OTHER_ERROR,
       );
-      fixture.instantiation.stub(IFileService, "resolve", async () => {
-        throw error;
-      });
+      fixture.instantiation.stub(IFileService, "resolve", () =>
+        asPromise(() => {
+          throw error;
+        }),
+      );
       if (operation === "open") {
         await assert.rejects(
           fixture.destination.selectForOpen(fixture.folder),
@@ -567,10 +574,8 @@ suite("MCP configuration entry points", () => {
 
   test("multi-root open preserves folder selection and inspects only the selected folder", async () => {
     const fixture = setup(true, [], true);
-    fixture.instantiation.stub(
-      ICommandService,
-      "executeCommand",
-      async () => fixture.secondFolder,
+    fixture.instantiation.stub(ICommandService, "executeCommand", () =>
+      asPromise(() => fixture.secondFolder),
     );
     await new OpenWorkspaceFolderMcpResourceCommand().run(
       fixture.instantiation,
@@ -1342,9 +1347,10 @@ suite("MCP configuration entry points", () => {
       fixture.instantiation.stub(
         IWorkbenchMcpManagementService,
         "install",
-        async () => {
-          throw error;
-        },
+        () =>
+          asPromise(() => {
+            throw error;
+          }),
       );
       fixture.quickInput.selections.push("Command (stdio)");
       fixture.quickInput.inputs.push("node server.js", installable.name);
@@ -1380,15 +1386,17 @@ suite("MCP configuration entry points", () => {
       const notifications: Parameters<INotificationService["info"]>[0][] = [];
       let lookups = 0;
       fixture.instantiation.stub(IMcpCopilotGlobalConfigurationService, {
-        getConfigurationResource: async () => {
-          lookups++;
-          return resource;
-        },
+        getConfigurationResource: () =>
+          asPromise(() => {
+            lookups++;
+            return resource;
+          }),
       });
       fixture.instantiation.stub(IMcpResourceScannerService, {
-        addMcpServers: async (servers, resource, _target, format) => {
-          writes.push({ servers, resource, format });
-        },
+        addMcpServers: (servers, resource, _target, format) =>
+          asPromise(() => {
+            writes.push({ servers, resource, format });
+          }),
       });
       fixture.instantiation.stub(ILabelService, {
         getUriLabel: (uri) => uri.toString(true),
@@ -1499,12 +1507,13 @@ suite("MCP configuration entry points", () => {
         const calls: unknown[] = [];
         const provider = {
           label: "Copilot [Remote Host]",
-          addGlobal: async (name: string, config: IMcpServerConfiguration) => {
-            calls.push({ name, config });
-            if (outcome === "provider failure") {
-              throw new Error("Remote runtime refused");
-            }
-          },
+          addGlobal: (name: string, config: IMcpServerConfiguration) =>
+            asPromise(() => {
+              calls.push({ name, config });
+              if (outcome === "provider failure") {
+                throw new Error("Remote runtime refused");
+              }
+            }),
         };
         let reads = 0;
         fixture.instantiation.stub(ICustomizationHarnessService, {
@@ -1748,30 +1757,32 @@ suite("MCP configuration entry points", () => {
       fixture.instantiation.stub(
         IMcpRegistry,
         "setSavedInput",
-        async (key: string, _target: ConfigurationTarget, value: string) => {
-          savedInputs.push({ key, value });
-        },
+        (key: string, _target: ConfigurationTarget, value: string) =>
+          asPromise(() => {
+            savedInputs.push({ key, value });
+          }),
       );
       fixture.instantiation.stub(
         ICommandService,
         "executeCommand",
-        async (
+        (
           command: string,
           args: { targetFormat: McpResourceFormat; targetConfig: object },
-        ) => {
-          switch (command) {
-            case "github.copilot.chat.mcp.setup.check":
-              return true;
-            case "github.copilot.chat.mcp.setup.validatePackage":
-              fixture.quickInput.questionOrder.push("validate");
-              requests.push(args);
-              return { state: "ok", publisher: "test" };
-            case "github.copilot.chat.mcp.setup.flow":
-              fixture.quickInput.questionOrder.push("generate");
-              return result;
-          }
-          throw new Error(`Unexpected command: ${command}`);
-        },
+        ) =>
+          asPromise(() => {
+            switch (command) {
+              case "github.copilot.chat.mcp.setup.check":
+                return true;
+              case "github.copilot.chat.mcp.setup.validatePackage":
+                fixture.quickInput.questionOrder.push("validate");
+                requests.push(args);
+                return { state: "ok", publisher: "test" };
+              case "github.copilot.chat.mcp.setup.flow":
+                fixture.quickInput.questionOrder.push("generate");
+                return result;
+            }
+            throw new Error(`Unexpected command: ${command}`);
+          }),
       );
       fixture.instantiation.stub(IQuickInputService, "createQuickPick", <
         T extends IQuickPickItem,
@@ -2259,22 +2270,26 @@ suite("MCP configuration entry points", () => {
         getUriLabel: (uri) => uri.path,
       });
       fixture.instantiation.stub(IFileService, {
-        exists: async (resource) =>
-          existing.some((uri) => extUri.isEqual(uri, resource)),
-        createFile: async (resource, content) => {
-          created.push({
-            resource: resource.path,
-            content: content instanceof VSBuffer ? content.toString() : "",
-          });
-          return upcastPartial<IFileStatWithMetadata>({ resource });
-        },
+        exists: (resource) =>
+          asPromise(() =>
+            existing.some((uri) => extUri.isEqual(uri, resource)),
+          ),
+        createFile: (resource, content) =>
+          asPromise(() => {
+            created.push({
+              resource: resource.path,
+              content: content instanceof VSBuffer ? content.toString() : "",
+            });
+            return upcastPartial<IFileStatWithMetadata>({ resource });
+          }),
       });
       fixture.instantiation.stub(
         ICommandService,
         "executeCommand",
-        async (...args: unknown[]) => {
-          commands.push(args);
-        },
+        (...args: unknown[]) =>
+          asPromise(() => {
+            commands.push(args);
+          }),
       );
       return { ...fixture, created, commands };
     }
@@ -2432,15 +2447,18 @@ suite("MCP configuration entry points", () => {
         getUriLabel: (uri) => uri.path,
       });
       fixture.instantiation.stub(IFileService, {
-        exists: async (resource) =>
-          existing.some((uri) => extUri.isEqual(uri, resource)),
-        createFile: async (resource, content) => {
-          created.push({
-            resource: resource.toString(),
-            content: content instanceof VSBuffer ? content.toString() : "",
-          });
-          return upcastPartial<IFileStatWithMetadata>({ resource });
-        },
+        exists: (resource) =>
+          asPromise(() =>
+            existing.some((uri) => extUri.isEqual(uri, resource)),
+          ),
+        createFile: (resource, content) =>
+          asPromise(() => {
+            created.push({
+              resource: resource.toString(),
+              content: content instanceof VSBuffer ? content.toString() : "",
+            });
+            return upcastPartial<IFileStatWithMetadata>({ resource });
+          }),
       });
       return { ...fixture, created };
     }

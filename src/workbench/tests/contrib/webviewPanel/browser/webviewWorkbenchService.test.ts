@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   CancellationError,
@@ -105,11 +105,13 @@ suite("LazilyResolvedWebviewEditorInput", () => {
   });
 
   test("resolves the webview again after a cancellation that did not come from disposing the input", async () => {
-    const { input, webviewWorkbenchService } = createInput(async (attempt) => {
-      if (attempt === 1) {
-        throw new CancellationError();
-      }
-    });
+    const { input, webviewWorkbenchService } = createInput((attempt) =>
+      asPromise(() => {
+        if (attempt === 1) {
+          throw new CancellationError();
+        }
+      }),
+    );
 
     await assert.rejects(input.resolve(), (error) =>
       isCancellationError(error),

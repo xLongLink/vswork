@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -237,12 +241,13 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
       [
         IRemoteUserDataProfilesService,
         upcastPartial<IRemoteUserDataProfilesService>({
-          getRemoteProfile: async (profile) => ({
-            ...profile,
-            mcpResource: profile.isDefault
-              ? remoteUserResource
-              : remoteProfileResource,
-          }),
+          getRemoteProfile: (profile) =>
+            asPromise(() => ({
+              ...profile,
+              mcpResource: profile.isDefault
+                ? remoteUserResource
+                : remoteProfileResource,
+            })),
         }),
       ],
       [

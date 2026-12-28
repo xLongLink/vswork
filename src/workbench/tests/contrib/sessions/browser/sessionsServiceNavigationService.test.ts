@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   constObservable,
@@ -79,9 +80,10 @@ suite("SessionsServiceNavigationService", () => {
     const calls: unknown[][] = [];
     const record =
       (name: string) =>
-      async (...args: unknown[]) => {
-        calls.push([name, ...args]);
-      };
+      (...args: unknown[]) =>
+        asPromise(() => {
+          calls.push([name, ...args]);
+        });
     const gridHost = upcastPartial<ISessionHost>({});
     const slotPanes = constObservable<readonly ISessionGridPane[]>([]);
     const sessionsService = upcastPartial<ISessionsService>({
@@ -91,10 +93,11 @@ suite("SessionsServiceNavigationService", () => {
       openSessionToSide: record("openSessionToSide"),
       openChat: record("openChat"),
       openChatToSide: record("openChatToSide"),
-      canOpenSession: async (candidate) => {
-        calls.push(["canOpenSession", candidate]);
-        return candidate === session;
-      },
+      canOpenSession: (candidate) =>
+        asPromise(() => {
+          calls.push(["canOpenSession", candidate]);
+          return candidate === session;
+        }),
       focusActiveSession: () => {
         calls.push(["focusActiveSession"]);
       },
@@ -353,10 +356,11 @@ suite("SessionsServiceNavigationService", () => {
             upcastPartial<ISession>({ sessionId: "new" }),
           ),
         }),
-        openNewSession: async () => {
-          calls.push("openNewSession");
-          return undefined!;
-        },
+        openNewSession: () =>
+          asPromise(() => {
+            calls.push("openNewSession");
+            return undefined!;
+          }),
         focusActiveSession: () => {
           calls.push("focusActiveSession");
         },

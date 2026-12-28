@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   bufferToStream,
   encodeBase64,
@@ -109,7 +113,8 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
   setup(() => {
     sessions = [session];
     resourceToken = "resource-token";
-    resourceSessions = async () => [{ ...session, accessToken: resourceToken }];
+    resourceSessions = () =>
+      asPromise(() => [{ ...session, accessToken: resourceToken }]);
     requestHandler = () => metadataResponse();
     requests = [];
     createdSessions = [];
@@ -126,19 +131,23 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
         ) {
           return options?.authorizationServer ? resourceSessions() : sessions;
         }
-        override async getAccounts() {
-          return [session.account];
+        override getAccounts() {
+          return asPromise(() => {
+            return [session.account];
+          });
         }
-        override async createSession(
+        override createSession(
           _providerId: string,
           scopes: readonly string[] | IAuthenticationWwwAuthenticateRequest,
           options?: IAuthenticationCreateSessionOptions,
         ) {
-          createdSessions.push({
-            scopes: Array.isArray(scopes) ? scopes : [],
-            authorizationServer: options?.authorizationServer?.toString(true),
+          return asPromise(() => {
+            createdSessions.push({
+              scopes: Array.isArray(scopes) ? scopes : [],
+              authorizationServer: options?.authorizationServer?.toString(true),
+            });
+            return session;
           });
-          return session;
         }
       })(),
     );
@@ -232,10 +241,11 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
             scopes_supported: scopes,
           });
         let resourceLookups = 0;
-        resourceSessions = async () => {
-          resourceLookups++;
-          return [{ ...session, accessToken: resourceToken }];
-        };
+        resourceSessions = () =>
+          asPromise(() => {
+            resourceLookups++;
+            return [{ ...session, accessToken: resourceToken }];
+          });
         const provider = createProvider();
         const accounts = await Promise.all([
           provider.getAccount(marketplaceUrl),
@@ -728,10 +738,11 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
   ]) {
     test(`retries ${failure.name} instead of caching them`, async () => {
       let resourceLookups = 0;
-      resourceSessions = async () => {
-        resourceLookups++;
-        return [{ ...session, accessToken: resourceToken }];
-      };
+      resourceSessions = () =>
+        asPromise(() => {
+          resourceLookups++;
+          return [{ ...session, accessToken: resourceToken }];
+        });
       requestHandler = failure.response;
       const provider = createProvider();
       await Promise.all([
@@ -807,10 +818,11 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
           scopes_supported: scopes,
         });
       let resourceLookups = 0;
-      resourceSessions = async () => {
-        resourceLookups++;
-        return [];
-      };
+      resourceSessions = () =>
+        asPromise(() => {
+          resourceLookups++;
+          return [];
+        });
       const provider = createProvider();
       // Verify the private diagnostic without adding a public result field.
       const discovery =

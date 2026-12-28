@@ -9,7 +9,11 @@ import * as dom from "@vswork/core/browser/dom.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -81,9 +85,11 @@ suite("Mobile presentation composition", () => {
   test("chat screenshot attachments retain the existing browser capture path on mobile", async () => {
     let captures = 0;
     const host = new (class extends mock<IHostService>() {
-      override async getScreenshot() {
-        captures++;
-        return VSBuffer.fromString("screenshot");
+      override getScreenshot() {
+        return asPromise(() => {
+          captures++;
+          return VSBuffer.fromString("screenshot");
+        });
       }
     })();
     const picker = new ScreenshotContextValuePick(host);
@@ -308,12 +314,14 @@ suite("Mobile presentation composition", () => {
     test(`external edit opens the mobile overlay, including missing diff counts (${deleted})`, async () => {
       const calls: { id: string; data: IMobileDiffViewData }[] = [];
       const command = new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(
+        override executeCommand<T>(
           id: string,
           data: IMobileDiffViewData,
         ): Promise<T> {
-          calls.push({ id, data });
-          return undefined as T;
+          return asPromise(() => {
+            calls.push({ id, data });
+            return undefined as T;
+          });
         }
       })();
       const presenter = new MobileChatEditPresenter(

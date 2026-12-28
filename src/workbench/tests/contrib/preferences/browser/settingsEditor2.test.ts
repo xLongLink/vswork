@@ -12,7 +12,7 @@ import {
   ITreeElement,
   TreeVisibility,
 } from "@vswork/core/browser/ui/tree/tree.js";
-import { Delayer, timeout } from "@vswork/core/common/async.js";
+import { asPromise, Delayer, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -983,16 +983,17 @@ suite("SettingsEditor2", () => {
       await editor["searchWithProvider"](
         SearchResultIdx.Local,
         {
-          searchModel: async () => ({
-            filterMatches: settings.map((setting) => ({
-              setting,
-              matches: [],
-              matchType: SettingMatchType.DescriptionOrValueMatch,
-              keyMatchScore: 0,
-              score: 1,
+          searchModel: () =>
+            asPromise(() => ({
+              filterMatches: settings.map((setting) => ({
+                setting,
+                matches: [],
+                matchType: SettingMatchType.DescriptionOrValueMatch,
+                keyMatchScore: 0,
+                score: 1,
+              })),
+              exactMatch: false,
             })),
-            exactMatch: false,
-          }),
         },
         "test",
         CancellationToken.None,
@@ -1036,12 +1037,14 @@ suite("SettingsEditor2", () => {
           isSettingAppliedForAllProfiles(): boolean {
             return false;
           }
-          override async updateValue(
+          override updateValue(
             key: string,
             value: unknown,
             ...rest: unknown[]
           ): Promise<void> {
-            updates.push([key, value, ...rest]);
+            return asPromise(() => {
+              updates.push([key, value, ...rest]);
+            });
           }
         })();
         store.add(configuration.onDidChangeConfigurationEmitter);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -201,8 +202,10 @@ suite("AgentsWindowInvitationState", () => {
     h.submit(1);
     h.submit(2, second);
     const claims = await Promise.all(
-      [1, 2].map(async (windowId) =>
-        h.state.claim(windowId, windowId === 1 ? resource : second, false),
+      [1, 2].map((windowId) =>
+        asPromise(() =>
+          h.state.claim(windowId, windowId === 1 ? resource : second, false),
+        ),
       ),
     );
     const claim = claims.find((claim) => !!claim)!;

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -36,14 +40,16 @@ suite("AgentsModeSettingContribution", () => {
       override readonly isSupported = isSupported;
       override isActive = isActive;
       override readonly onDidChange = onDidChange.event;
-      override async setActive(active: boolean): Promise<void> {
-        // Like the workspace service, skips the state the window is in; `calls` records the switches
-        if (active === this.isActive) {
-          return;
-        }
-        calls.push(active);
-        this.isActive = active;
-        onDidChange.fire(active);
+      override setActive(active: boolean): Promise<void> {
+        return asPromise(() => {
+          // Like the workspace service, skips the state the window is in; `calls` records the switches
+          if (active === this.isActive) {
+            return;
+          }
+          calls.push(active);
+          this.isActive = active;
+          onDidChange.fire(active);
+        });
       }
     })();
     return { service, calls };

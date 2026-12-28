@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -68,11 +69,13 @@ suite("PluginCustomizationMarketplaceProvider", () => {
       return this.references;
     }
 
-    override async queryMarketplacePlugins(
+    override queryMarketplacePlugins(
       options: IPluginMarketplaceQuery,
     ): Promise<IPluginMarketplacePage> {
-      this.calls.push(options);
-      return this.page;
+      return asPromise(() => {
+        this.calls.push(options);
+        return this.page;
+      });
     }
   }
 

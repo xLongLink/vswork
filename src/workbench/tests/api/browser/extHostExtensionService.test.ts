@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   onUnexpectedError,
   errorHandler,
@@ -58,10 +62,10 @@ class TestExtHostExtensionService extends AbstractExtHostExtensionService {
     return "main";
   }
 
-  protected async _loadCommonJSModule<
-    T extends object | undefined,
-  >(): Promise<T> {
-    return this.extensionModule as T;
+  protected _loadCommonJSModule<T extends object | undefined>(): Promise<T> {
+    return asPromise(() => {
+      return this.extensionModule as T;
+    });
   }
 
   protected _loadESMModule<T>(): Promise<T> {
@@ -117,14 +121,16 @@ suite("ExtHostExtensionService - extension locks on termination", () => {
       >({
         $acquireExtensionLock: (callId, extensionId) =>
           lockQueue.acquire(callId, extensionId),
-        $releaseExtensionLock: async (callId) => lockQueue.release(callId),
-        $setPassword: async (_extensionId, key) => {
-          log.push(
-            areProxiesValid
-              ? `secret '${key}' is stored`
-              : `secret '${key}' is lost`,
-          );
-        },
+        $releaseExtensionLock: (callId) =>
+          asPromise(() => lockQueue.release(callId)),
+        $setPassword: (_extensionId, key) =>
+          asPromise(() => {
+            log.push(
+              areProxiesValid
+                ? `secret '${key}' is stored`
+                : `secret '${key}' is lost`,
+            );
+          }),
       }),
       dispose: () => {
         areProxiesValid = false;
@@ -199,10 +205,11 @@ suite("ExtHostExtensionService - extension locks on termination", () => {
 
     const activated = new DeferredPromise<vscode.ExtensionContext>();
     service.extensionModule = {
-      activate: async (context) => {
-        void activated.complete(context);
-        return {};
-      },
+      activate: (context) =>
+        asPromise(() => {
+          void activated.complete(context);
+          return {};
+        }),
       deactivate: () => {
         log.push("deactivate is called");
         void deactivated.complete();
@@ -257,7 +264,7 @@ suite("ExtHostExtensionService - extension locks on termination", () => {
       log.push("--- terminate");
       service.terminate("test");
       await context
-        .withLock(async () => log.push("late task starts"))
+        .withLock(() => asPromise(() => log.push("late task starts")))
         .then(undefined, (error) =>
           log.push(`late call rejects: ${error.message}`),
         );

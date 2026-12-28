@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import * as DOM from "@vswork/core/browser/dom.js";
@@ -128,14 +129,15 @@ suite("Chat Pet Colors", () => {
     instantiationService.stub(
       IEditorService,
       "openEditor",
-      async (
+      (
         input: ChatPetAchievementsEditorInput,
         options: IChatPetCustomizationEditorOptions,
-      ) => {
-        store.add(input);
-        opened.push(options);
-        return undefined;
-      },
+      ) =>
+        asPromise(() => {
+          store.add(input);
+          opened.push(options);
+          return undefined;
+        }),
     );
     const run = async (id: string) => {
       const command = CommandsRegistry.getCommand(id);

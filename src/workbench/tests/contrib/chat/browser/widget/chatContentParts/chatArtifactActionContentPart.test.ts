@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -47,16 +47,18 @@ suite("ChatArtifactActionContentPart", () => {
     instantiation.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(
+        override open(
           resource: Parameters<IOpenerService["open"]>[0],
           options?: Parameters<IOpenerService["open"]>[1],
         ): Promise<boolean> {
-          assert.deepStrictEqual(options, {
-            fromUserGesture: true,
-            allowCommands: false,
+          return asPromise(() => {
+            assert.deepStrictEqual(options, {
+              fromUserGesture: true,
+              allowCommands: false,
+            });
+            opened.push(resource.toString());
+            return true;
           });
-          opened.push(resource.toString());
-          return true;
         }
       })(),
     );

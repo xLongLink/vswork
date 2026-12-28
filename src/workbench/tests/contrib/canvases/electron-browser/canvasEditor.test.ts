@@ -10,7 +10,11 @@ import {
   scheduleAtNextAnimationFrame,
 } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { encodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -162,11 +166,12 @@ suite("CanvasEditor", () => {
     });
     instantiationService.stub(IAccessibleViewService, {});
     instantiationService.stub(IOpenerService, {
-      open: async (resource, openOptions) => {
-        opened.push({ resource: resource.toString(), options: openOptions });
-        void openerCalled.complete();
-        return harnessOptions?.openerResult ?? true;
-      },
+      open: (resource, openOptions) =>
+        asPromise(() => {
+          opened.push({ resource: resource.toString(), options: openOptions });
+          void openerCalled.complete();
+          return harnessOptions?.openerResult ?? true;
+        }),
     });
     instantiationService.stub(
       IChatEntitlementService,

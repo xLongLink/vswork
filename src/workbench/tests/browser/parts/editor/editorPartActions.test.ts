@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -108,10 +109,11 @@ suite("Editor Part Actions", () => {
     instantiationService.stub(
       IQuickInputService,
       "pick",
-      async (picks: (IQuickPickItem & { part: IEditorPart })[]) => {
-        offered = picks.map((item) => item.label);
-        return picks.find((item) => item.part === bottom);
-      },
+      (picks: (IQuickPickItem & { part: IEditorPart })[]) =>
+        asPromise(() => {
+          offered = picks.map((item) => item.label);
+          return picks.find((item) => item.part === bottom);
+        }),
     );
 
     const file = disposables.add(

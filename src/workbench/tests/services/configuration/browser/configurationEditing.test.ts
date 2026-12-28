@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as sinon from "sinon";
 import assert from "assert";
 import * as json from "@vswork/core/common/json.js";
@@ -365,18 +366,20 @@ suite("ConfigurationEditing", () => {
     });
     const opened: string[] = [];
     instantiationService.stub(IPreferencesService, {
-      openLayoutSettings: async () => {
-        opened.push(`settings of ${workspaceService.layoutSettings?.name}`);
-        return undefined;
-      },
+      openLayoutSettings: () =>
+        asPromise(() => {
+          opened.push(`settings of ${workspaceService.layoutSettings?.name}`);
+          return undefined;
+        }),
     });
     instantiationService.stub(
       IEditorService,
       "openEditor",
-      async (editor: { resource: URI }) => {
-        opened.push(editor.resource.toString());
-        return undefined;
-      },
+      (editor: { resource: URI }) =>
+        asPromise(() => {
+          opened.push(editor.resource.toString());
+          return undefined;
+        }),
     );
     const prompt = sinon.spy(
       instantiationService.get(INotificationService),

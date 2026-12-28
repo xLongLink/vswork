@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { VSBuffer, bufferToStream } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -134,17 +134,17 @@ class TestMcpGalleryService extends McpGalleryService {
     IGalleryMcpServer | "notfound" | "error"
   >();
 
-  override async getMcpServer(
-    url: string,
-  ): Promise<IGalleryMcpServer | undefined> {
-    const response = this.responses.get(url);
-    if (response === "error") {
-      throw new Error(`Request failed for ${url}`);
-    }
-    if (response === undefined || response === "notfound") {
-      return undefined;
-    }
-    return response;
+  override getMcpServer(url: string): Promise<IGalleryMcpServer | undefined> {
+    return asPromise(() => {
+      const response = this.responses.get(url);
+      if (response === "error") {
+        throw new Error(`Request failed for ${url}`);
+      }
+      if (response === undefined || response === "notfound") {
+        return undefined;
+      }
+      return response;
+    });
   }
 }
 
@@ -160,22 +160,24 @@ class StatusRequestService implements IRequestService {
     private readonly headers: IRequestContext["res"]["headers"] = {},
   ) {}
 
-  async request(options: IRequestOptions): Promise<IRequestContext> {
-    this.requests.push(options);
-    return {
-      res: {
-        statusCode:
-          typeof this.statusCode === "number"
-            ? this.statusCode
-            : this.statusCode(options),
-        headers: this.headers,
-      },
-      stream: bufferToStream(
-        VSBuffer.fromString(
-          typeof this.body === "string" ? this.body : this.body(options),
+  request(options: IRequestOptions): Promise<IRequestContext> {
+    return asPromise(() => {
+      this.requests.push(options);
+      return {
+        res: {
+          statusCode:
+            typeof this.statusCode === "number"
+              ? this.statusCode
+              : this.statusCode(options),
+          headers: this.headers,
+        },
+        stream: bufferToStream(
+          VSBuffer.fromString(
+            typeof this.body === "string" ? this.body : this.body(options),
+          ),
         ),
-      ),
-    };
+      };
+    });
   }
 
   resolveProxy() {
@@ -522,29 +524,29 @@ suite("McpGalleryService - marketplace pages", () => {
     const otherServersUrl = "https://other-registry.test/servers";
     const requestedUrls: string[] = [];
     const requests = new (class extends mock<IRequestService>() {
-      override async request(
-        options: IRequestOptions,
-      ): Promise<IRequestContext> {
-        requestedUrls.push(options.url ?? "");
-        const rateLimited = options.url?.startsWith(SERVERS_URL);
-        return {
-          res: {
-            statusCode: rateLimited ? 429 : 200,
-            headers: rateLimited ? { "retry-after": "60" } : {},
-          },
-          stream: bufferToStream(
-            VSBuffer.fromString(
-              rateLimited
-                ? ""
-                : JSON.stringify({
-                    servers: [
-                      serverDocumentData("io.github.owner/server", ["npm"]),
-                    ],
-                    metadata: { count: 1 },
-                  }),
+      override request(options: IRequestOptions): Promise<IRequestContext> {
+        return asPromise(() => {
+          requestedUrls.push(options.url ?? "");
+          const rateLimited = options.url?.startsWith(SERVERS_URL);
+          return {
+            res: {
+              statusCode: rateLimited ? 429 : 200,
+              headers: rateLimited ? { "retry-after": "60" } : {},
+            },
+            stream: bufferToStream(
+              VSBuffer.fromString(
+                rateLimited
+                  ? ""
+                  : JSON.stringify({
+                      servers: [
+                        serverDocumentData("io.github.owner/server", ["npm"]),
+                      ],
+                      metadata: { count: 1 },
+                    }),
+              ),
             ),
-          ),
-        };
+          };
+        });
       }
     })();
     const service = disposables.add(

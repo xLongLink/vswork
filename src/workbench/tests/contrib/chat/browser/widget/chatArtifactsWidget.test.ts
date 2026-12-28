@@ -6,7 +6,7 @@
 import assert from "assert";
 import { addDisposableListener, EventType } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -132,34 +132,37 @@ suite("ChatArtifactsWidget", () => {
         instantiationService.stub(
           IFileDialogService,
           upcastPartial<IFileDialogService>({
-            defaultFilePath: async () => URI.file("/saved"),
-            showSaveDialog: async (options) => {
-              suggestedName = options.defaultUri?.path;
-              if (cancelled) {
-                void saved.complete(undefined);
-              }
-              return cancelled ? undefined : targetUri;
-            },
+            defaultFilePath: () => asPromise(() => URI.file("/saved")),
+            showSaveDialog: (options) =>
+              asPromise(() => {
+                suggestedName = options.defaultUri?.path;
+                if (cancelled) {
+                  void saved.complete(undefined);
+                }
+                return cancelled ? undefined : targetUri;
+              }),
           }),
         );
         instantiationService.stub(
           IFileService,
           upcastPartial<IFileService>({
-            readFile: async (resource) => {
-              reads.push(resource.toString());
-              return upcastPartial<IFileContent>({
-                value: VSBuffer.fromString("image bytes"),
-              });
-            },
-            writeFile: async (resource, content) => {
-              assert.ok(content instanceof VSBuffer);
-              writes.push({
-                uri: resource.toString(),
-                content: content.toString(),
-              });
-              void saved.complete(undefined);
-              return upcastPartial<IFileStatWithMetadata>({});
-            },
+            readFile: (resource) =>
+              asPromise(() => {
+                reads.push(resource.toString());
+                return upcastPartial<IFileContent>({
+                  value: VSBuffer.fromString("image bytes"),
+                });
+              }),
+            writeFile: (resource, content) =>
+              asPromise(() => {
+                assert.ok(content instanceof VSBuffer);
+                writes.push({
+                  uri: resource.toString(),
+                  content: content.toString(),
+                });
+                void saved.complete(undefined);
+                return upcastPartial<IFileStatWithMetadata>({});
+              }),
           }),
         );
         const widget = store.add(

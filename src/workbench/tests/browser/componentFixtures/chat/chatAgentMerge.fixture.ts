@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { EditorMarkdownCodeBlockRenderer } from "@vswork/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js";
@@ -243,10 +244,12 @@ function renderAgentMerge(
   }
 
   const commandService = new (class extends mock<ICommandService>() {
-    override async executeCommand<T>(id: string): Promise<T | undefined> {
-      return id === AgentFeedbackReviewCommandId.GetPullRequestThreadLinks
-        ? (links as T)
-        : undefined;
+    override executeCommand<T>(id: string): Promise<T | undefined> {
+      return asPromise(() => {
+        return id === AgentFeedbackReviewCommandId.GetPullRequestThreadLinks
+          ? (links as T)
+          : undefined;
+      });
     }
   })();
 

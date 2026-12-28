@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   IPlanReviewFeedbackRegistration,
@@ -463,10 +464,11 @@ suite("PlanReviewFeedbackService - Submit", () => {
       service.registerPlanReview(
         planUri,
         createRegistration({
-          submitFeedback: async () => {
-            submitCount++;
-            return true;
-          },
+          submitFeedback: () =>
+            asPromise(() => {
+              submitCount++;
+              return true;
+            }),
         }),
       ),
     );
@@ -489,10 +491,11 @@ suite("PlanReviewFeedbackService - Submit", () => {
       service.registerPlanReview(
         planUri,
         createRegistration({
-          submitFeedback: async () => {
-            called = true;
-            return true;
-          },
+          submitFeedback: () =>
+            asPromise(() => {
+              called = true;
+              return true;
+            }),
         }),
       ),
     );
@@ -509,10 +512,11 @@ suite("PlanReviewFeedbackService - Submit", () => {
         planUri,
         createRegistration({
           hasOverallFeedback: () => true,
-          submitFeedback: async () => {
-            called = true;
-            return true;
-          },
+          submitFeedback: () =>
+            asPromise(() => {
+              called = true;
+              return true;
+            }),
         }),
       ),
     );
@@ -546,9 +550,10 @@ suite("PlanReviewFeedbackService - Submit", () => {
         planUri,
         createRegistration({
           actions: [action],
-          submitAction: async (submitted) => {
-            submittedAction = submitted.id;
-          },
+          submitAction: (submitted) =>
+            asPromise(() => {
+              submittedAction = submitted.id;
+            }),
         }),
       ),
     );
@@ -565,9 +570,10 @@ suite("PlanReviewFeedbackService - Submit", () => {
       service.registerPlanReview(
         planUri,
         createRegistration({
-          reject: async () => {
-            rejected = true;
-          },
+          reject: () =>
+            asPromise(() => {
+              rejected = true;
+            }),
         }),
       ),
     );

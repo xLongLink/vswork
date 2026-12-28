@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import {
   IListRenderer,
@@ -255,20 +256,24 @@ export class NotebookEditorTestModel
     return this._notebook;
   }
 
-  async load(): Promise<IResolvedNotebookEditorModel> {
-    return this;
+  load(): Promise<IResolvedNotebookEditorModel> {
+    return asPromise(() => {
+      return this;
+    });
   }
 
-  async save(): Promise<boolean> {
-    if (this._notebook) {
-      this._dirty = false;
-      this._onDidChangeDirty.fire();
-      this._onDidSave.fire({});
-      // todo, flush all states
-      return true;
-    }
+  save(): Promise<boolean> {
+    return asPromise(() => {
+      if (this._notebook) {
+        this._dirty = false;
+        this._onDidChangeDirty.fire();
+        this._onDidSave.fire({});
+        // todo, flush all states
+        return true;
+      }
 
-    return false;
+      return false;
+    });
   }
 
   saveAs(): Promise<EditorInput | undefined> {
@@ -536,16 +541,18 @@ function _createTestNotebookEditor(
       override async layoutNotebookCell() {}
       override async createOutput() {}
       override async removeInset() {}
-      override async focusNotebookCell(
+      override focusNotebookCell(
         cell: ICellViewModel,
         focusItem: "editor" | "container" | "output",
       ) {
-        cell.focusMode =
-          focusItem === "editor"
-            ? CellFocusMode.Editor
-            : focusItem === "output"
-              ? CellFocusMode.Output
-              : CellFocusMode.Container;
+        return asPromise(() => {
+          cell.focusMode =
+            focusItem === "editor"
+              ? CellFocusMode.Editor
+              : focusItem === "output"
+                ? CellFocusMode.Output
+                : CellFocusMode.Container;
+        });
       }
       override cellAt(index: number) {
         return viewModel.cellAt(index)!;
@@ -574,14 +581,16 @@ function _createTestNotebookEditor(
       override get onDidChangeViewCells() {
         return viewModel.onDidChangeViewCells;
       }
-      override async find(
+      override find(
         query: string,
         options: INotebookFindOptions,
       ): Promise<CellFindMatchWithIndex[]> {
-        const findMatches = viewModel
-          .find(query, options)
-          .filter((match) => match.length > 0);
-        return findMatches;
+        return asPromise(() => {
+          const findMatches = viewModel
+            .find(query, options)
+            .filter((match) => match.length > 0);
+          return findMatches;
+        });
       }
       override deltaCellDecorations() {
         return [];

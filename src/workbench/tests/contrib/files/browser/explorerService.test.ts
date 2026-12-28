@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { append, $ } from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -108,17 +112,21 @@ suite("Files - ExplorerService", () => {
     );
     explorerService.registerView(
       new (class extends mock<IExplorerView>() {
-        override async setEditable(
+        override setEditable(
           _stat: ExplorerItem,
           isEditing: boolean,
         ): Promise<void> {
-          calls.push(isEditing ? "start editing" : "finish editing");
-          if (isEditing && focusDuringRender) {
-            focusChanged.fire(true);
-          }
+          return asPromise(() => {
+            calls.push(isEditing ? "start editing" : "finish editing");
+            if (isEditing && focusDuringRender) {
+              focusChanged.fire(true);
+            }
+          });
         }
-        override async refresh(): Promise<void> {
-          calls.push("refresh");
+        override refresh(): Promise<void> {
+          return asPromise(() => {
+            calls.push("refresh");
+          });
         }
         override hasPhantomElements(): boolean {
           return false;
@@ -700,8 +708,10 @@ suite("Files - ExplorerService", () => {
               createFileStat(operation.file.target),
             );
           },
-          copy: async () =>
-            assert.fail("The next operation group must not run"),
+          copy: () =>
+            asPromise(() =>
+              assert.fail("The next operation group must not run"),
+            ),
         });
         const edits = [
           ...events.map(
@@ -934,9 +944,10 @@ suite("Files - ExplorerService", () => {
       const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
       setUnexpectedErrorHandler((candidate) => errors.push(candidate));
       try {
-        refresh = async () => {
-          throw error;
-        };
+        refresh = () =>
+          asPromise(() => {
+            throw error;
+          });
         await finish(didRun, operation);
       } finally {
         setUnexpectedErrorHandler(originalErrorHandler);
@@ -982,7 +993,7 @@ suite("Files - ExplorerService", () => {
       const operation = batch(events);
       await fire(willRun, operation);
       events.forEach((event) => fileService.fireAfterOperation(event));
-      refresh = async () => service.dispose();
+      refresh = () => asPromise(() => service.dispose());
       await finish(didRun, operation);
 
       assert.deepStrictEqual(refreshes, [{ name: "source", recursive: false }]);

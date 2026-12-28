@@ -7,7 +7,7 @@ import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { type Action, type IAction } from "@vswork/core/common/actions.js";
 import {
   DisposableStore,
@@ -173,16 +173,15 @@ suite("pluginListWidget", () => {
       new (class extends mock<IPluginUpdatesService>() {
         override readonly state = state;
         override readonly updating = constObservable(false);
-        override async checkAndApply(plugin?: {
-          name: string;
-          marketplace: string;
-        }) {
-          calls.push(plugin);
-          const result = results.shift()!;
-          if (result instanceof Error) {
-            throw result;
-          }
-          return result;
+        override checkAndApply(plugin?: { name: string; marketplace: string }) {
+          return asPromise(() => {
+            calls.push(plugin);
+            const result = results.shift()!;
+            if (result instanceof Error) {
+              throw result;
+            }
+            return result;
+          });
         }
       })();
     const getMenu = (supported: boolean, target = item): IAction[] => {
@@ -288,9 +287,10 @@ suite("pluginListWidget", () => {
         state: constObservable({ loading: false }),
       },
       commandService: {
-        executeCommand: async (id: string) => {
-          calls.push(id);
-        },
+        executeCommand: (id: string) =>
+          asPromise(() => {
+            calls.push(id);
+          }),
       },
     });
     const run = async () => {
@@ -448,9 +448,10 @@ suite("pluginListWidget", () => {
       "enablementScopes" | "setEnabled"
     > = {
       enablementScopes: ["global", "workspace"],
-      setEnabled: async (...args) => {
-        calls.push(args);
-      },
+      setEnabled: (...args) =>
+        asPromise(() => {
+          calls.push(args);
+        }),
     };
     const global = createHarnessItem("global");
     const override = createHarnessItem("override", {
@@ -521,8 +522,10 @@ suite("pluginListWidget", () => {
       pluginOperations: constObservable(
         new (class extends mock<ICustomizationPluginOperations>() {
           override readonly enablementScopes = ["global"] as const;
-          override async uninstall(id: string) {
-            uninstalled.push(id);
+          override uninstall(id: string) {
+            return asPromise(() => {
+              uninstalled.push(id);
+            });
           }
         })(),
       ),
@@ -634,16 +637,17 @@ suite("pluginListWidget", () => {
       ),
       itemsModel: {
         getActiveItemSource: () => ({
-          fetchProviderItems: async () => [
-            // The harness reports its installed plugins as session plugins too.
-            sessionPlugin("alpha", URI.file("/plugins/alpha")),
-            sessionPlugin("host-only", URI.file("/host/plugins/host-only")),
-            sessionPlugin(
-              "from-vscode",
-              URI.file("/client/plugins/from-vscode"),
-              { delivery: "syncedFromClient" },
-            ),
-          ],
+          fetchProviderItems: () =>
+            asPromise(() => [
+              // The harness reports its installed plugins as session plugins too.
+              sessionPlugin("alpha", URI.file("/plugins/alpha")),
+              sessionPlugin("host-only", URI.file("/host/plugins/host-only")),
+              sessionPlugin(
+                "from-vscode",
+                URI.file("/client/plugins/from-vscode"),
+                { delivery: "syncedFromClient" },
+              ),
+            ]),
         }),
       },
       labelService: new (class extends mock<ILabelService>() {
@@ -769,34 +773,38 @@ suite("pluginListWidget", () => {
             { ...teamMarketplace, id: "second" },
           ],
         });
-        override async query(
+        override query(
           marketplaceId: string,
           query: ICustomizationMarketplaceSourceQuery,
         ) {
-          queries.push([
-            marketplaceId,
-            query.query,
-            query.pageSize,
-            query.cursor,
-          ]);
-          if (marketplaceId === "second") {
-            throw new Error("Cannot read the marketplace");
-          }
-          return query.cursor
-            ? {
-                items: [createMarketplacePluginItem("linter", "lint").entry],
-                nextCursor: undefined,
-              }
-            : {
-                items: [createMarketplacePluginItem("reviewer").entry],
-                nextCursor: "next",
-              };
+          return asPromise(() => {
+            queries.push([
+              marketplaceId,
+              query.query,
+              query.pageSize,
+              query.cursor,
+            ]);
+            if (marketplaceId === "second") {
+              throw new Error("Cannot read the marketplace");
+            }
+            return query.cursor
+              ? {
+                  items: [createMarketplacePluginItem("linter", "lint").entry],
+                  nextCursor: undefined,
+                }
+              : {
+                  items: [createMarketplacePluginItem("reviewer").entry],
+                  nextCursor: "next",
+                };
+          });
         }
       })();
     const plugins = new (class extends mock<ICustomizationPluginOperations>() {
-      override async install(source: CustomizationPluginInstallSource) {
-        installs.push(source);
-        return undefined;
+      override install(source: CustomizationPluginInstallSource) {
+        return asPromise(() => {
+          installs.push(source);
+          return undefined;
+        });
       }
     })();
     const harnessOperations: ICustomizationHarnessOperations = {
@@ -1716,19 +1724,21 @@ suite("pluginListWidget", () => {
             },
           ],
         });
-        override async query(marketplaceId: string) {
-          queries.push(marketplaceId);
-          return {
-            items: plugins.map((name) => ({
-              identifier: name,
-              displayName: name,
-              description: "",
-              mediaType: CustomizationMarketplaceMediaType.CopilotPlugin,
-              tags: [],
-              capabilities: [],
-              representativeQueries: [],
-            })),
-          };
+        override query(marketplaceId: string) {
+          return asPromise(() => {
+            queries.push(marketplaceId);
+            return {
+              items: plugins.map((name) => ({
+                identifier: name,
+                displayName: name,
+                description: "",
+                mediaType: CustomizationMarketplaceMediaType.CopilotPlugin,
+                tags: [],
+                capabilities: [],
+                representativeQueries: [],
+              })),
+            };
+          });
         }
       })();
     const marketplaceOperations = createMarketplaceOperations("team", [

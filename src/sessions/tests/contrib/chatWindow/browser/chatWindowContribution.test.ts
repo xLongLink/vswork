@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { constObservable, derived } from "@vswork/core/common/observable.js";
@@ -197,9 +198,11 @@ suite("Chat window contribution", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async () =>
-          assert.fail(
-            "No URL input should be focused when no editor pane opens",
+        executeCommand: () =>
+          asPromise(() =>
+            assert.fail(
+              "No URL input should be focused when no editor pane opens",
+            ),
           ),
       }),
     );
@@ -213,18 +216,15 @@ suite("Chat window contribution", () => {
     instantiationService.stub(
       IEditorService,
       upcastPartial<IEditorService>({
-        openEditor: async (
-          input: unknown,
-          options?: unknown,
-          group?: unknown,
-        ) => {
-          events.push({
-            open: input === fresh ? "new browser" : "other",
-            options,
-            group: group === windowGroup ? "chat window main part" : "other",
-          });
-          return undefined;
-        },
+        openEditor: (input: unknown, options?: unknown, group?: unknown) =>
+          asPromise(() => {
+            events.push({
+              open: input === fresh ? "new browser" : "other",
+              options,
+              group: group === windowGroup ? "chat window main part" : "other",
+            });
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(
@@ -708,9 +708,10 @@ suite("Chat window contribution", () => {
       IChatWindowService,
       upcastPartial<IChatWindowService>({
         activeWindow: window,
-        openNewChat: async (target, options) => {
-          opened.push(`${target.windowId}${options ? " with options" : ""}`);
-        },
+        openNewChat: (target, options) =>
+          asPromise(() => {
+            opened.push(`${target.windowId}${options ? " with options" : ""}`);
+          }),
       }),
     );
     await CommandsRegistry.getCommand(
@@ -837,10 +838,11 @@ suite("Chat window contribution", () => {
       instantiationService.stub(
         IChatWindowService,
         upcastPartial<IChatWindowService>({
-          open: async () => {
-            whileOpening = suppressions;
-            return undefined;
-          },
+          open: () =>
+            asPromise(() => {
+              whileOpening = suppressions;
+              return undefined;
+            }),
         }),
       );
       const session = upcastPartial<ISession>({
@@ -919,13 +921,14 @@ suite("Chat window contribution", () => {
       instantiationService.stub(
         IChatWindowService,
         upcastPartial<IChatWindowService>({
-          open: async (
+          open: (
             _resource: URI,
             options?: { editors?: { moveFrom?: readonly IEditorGroup[] } },
-          ) => {
-            moveFrom = options?.editors?.moveFrom;
-            return undefined;
-          },
+          ) =>
+            asPromise(() => {
+              moveFrom = options?.editors?.moveFrom;
+              return undefined;
+            }),
         }),
       );
       await instantiationService.invokeFunction((accessor) =>
@@ -1007,7 +1010,7 @@ suite("Chat window contribution", () => {
     instantiationService.stub(
       IChatWindowService,
       upcastPartial<IChatWindowService>({
-        open: async (
+        open: (
           _resource: URI,
           options?: {
             editors?: {
@@ -1015,13 +1018,14 @@ suite("Chat window contribution", () => {
               editors?: readonly EditorInput[];
             };
           },
-        ) => {
-          opened = {
-            moveFrom: options?.editors?.moveFrom?.length,
-            takesSaved: options?.editors?.editors === saved,
-          };
-          return undefined;
-        },
+        ) =>
+          asPromise(() => {
+            opened = {
+              moveFrom: options?.editors?.moveFrom?.length,
+              takesSaved: options?.editors?.editors === saved,
+            };
+            return undefined;
+          }),
       }),
     );
     await instantiationService.invokeFunction((accessor) =>
@@ -1112,7 +1116,7 @@ suite("Chat window contribution", () => {
       instantiationService.stub(
         IChatWindowService,
         upcastPartial<IChatWindowService>({
-          open: async (
+          open: (
             _resource: URI,
             options?: {
               editors?: {
@@ -1120,21 +1124,22 @@ suite("Chat window contribution", () => {
                 editors?: readonly EditorInput[];
               };
             },
-          ) => {
-            opened = {
-              moveFrom: options?.editors?.moveFrom?.length,
-              editors: options?.editors?.editors,
-            };
-            return upcastPartial<IChatWindow>({
-              mainPart: upcastPartial<IChatWindow["mainPart"]>({
-                groups: [
-                  upcastPartial<IEditorGroup>({
-                    contains: () => windowHasEditors,
-                  }),
-                ],
-              }),
-            });
-          },
+          ) =>
+            asPromise(() => {
+              opened = {
+                moveFrom: options?.editors?.moveFrom?.length,
+                editors: options?.editors?.editors,
+              };
+              return upcastPartial<IChatWindow>({
+                mainPart: upcastPartial<IChatWindow["mainPart"]>({
+                  groups: [
+                    upcastPartial<IEditorGroup>({
+                      contains: () => windowHasEditors,
+                    }),
+                  ],
+                }),
+              });
+            }),
         }),
       );
       await instantiationService.invokeFunction((accessor) =>
@@ -1212,13 +1217,14 @@ suite("Chat window contribution", () => {
     instantiationService.stub(
       IChatWindowService,
       upcastPartial<IChatWindowService>({
-        open: async (resource: URI, options?: { exactChat?: boolean }) => {
-          opened.push({
-            resource: resource.toString(),
-            exactChat: options?.exactChat,
-          });
-          return undefined;
-        },
+        open: (resource: URI, options?: { exactChat?: boolean }) =>
+          asPromise(() => {
+            opened.push({
+              resource: resource.toString(),
+              exactChat: options?.exactChat,
+            });
+            return undefined;
+          }),
       }),
     );
     const session = upcastPartial<ISession>({
@@ -1468,31 +1474,35 @@ suite("Chat window contribution", () => {
         upcastPartial<ISessionChangesService>({
           getChangesEditorResource: (resource) => resource,
           getSessionResource: () => undefined,
-          openChangesEditor: async (resource, options, group) => {
-            opened.push({
-              session: resource.toString(),
-              chat: options?.chatResource?.toString(),
-              group:
-                group === windowGroup
-                  ? "chatWindow"
-                  : group === mainGroup
-                    ? "mainWindow"
-                    : "other",
-            });
-            return undefined;
-          },
+          openChangesEditor: (resource, options, group) =>
+            asPromise(() => {
+              opened.push({
+                session: resource.toString(),
+                chat: options?.chatResource?.toString(),
+                group:
+                  group === windowGroup
+                    ? "chatWindow"
+                    : group === mainGroup
+                      ? "mainWindow"
+                      : "other",
+              });
+              return undefined;
+            }),
         }),
       );
       instantiationService.stub(
         ICommandService,
         upcastPartial<ICommandService>({
-          executeCommand: async <R>(id: string, ...commandArgs: unknown[]) =>
-            instantiationService.invokeFunction((accessor) =>
-              CommandsRegistry.getCommand(id)!.handler(
-                accessor,
-                ...commandArgs,
-              ),
-            ) as R,
+          executeCommand: <R>(id: string, ...commandArgs: unknown[]) =>
+            asPromise(
+              () =>
+                instantiationService.invokeFunction((accessor) =>
+                  CommandsRegistry.getCommand(id)!.handler(
+                    accessor,
+                    ...commandArgs,
+                  ),
+                ) as R,
+            ),
         }),
       );
       await instantiationService.invokeFunction((accessor) =>

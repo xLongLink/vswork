@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ipcRenderer } from "@vswork/core/parts/sandbox/electron-browser/globals.js";
@@ -66,9 +66,10 @@ suite("InlineEditInputBox - focus", () => {
         container,
         {
           validationMessage: () => null,
-          onFinish: async (value, success) => {
-            finished.push({ value, success });
-          },
+          onFinish: (value, success) =>
+            asPromise(() => {
+              finished.push({ value, success });
+            }),
         },
         {
           ariaLabel: "Rename",

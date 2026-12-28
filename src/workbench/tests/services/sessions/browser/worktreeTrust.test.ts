@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -35,17 +36,21 @@ suite("Sessions - requestSessionWorkspaceTrust", () => {
     const trusted = new Set([trustedFolder.path]);
     const trustManagement =
       new (class extends mock<IWorkspaceTrustManagementService>() {
-        override async getUriTrustInfo(uri: URI) {
-          return { uri, trusted: trusted.has(uri.path) };
+        override getUriTrustInfo(uri: URI) {
+          return asPromise(() => {
+            return { uri, trusted: trusted.has(uri.path) };
+          });
         }
-        override async setUrisTrust(uris: URI[], value: boolean) {
-          for (const uri of uris) {
-            if (value) {
-              trusted.add(uri.path);
-            } else {
-              trusted.delete(uri.path);
+        override setUrisTrust(uris: URI[], value: boolean) {
+          return asPromise(() => {
+            for (const uri of uris) {
+              if (value) {
+                trusted.add(uri.path);
+              } else {
+                trusted.delete(uri.path);
+              }
             }
-          }
+          });
         }
       })();
     const instantiationService = store.add(new TestInstantiationService());

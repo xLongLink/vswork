@@ -10,7 +10,11 @@ import {
 } from "@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js";
 import assert from "assert";
 import { parse, stringify } from "@vswork/core/common/marshalling.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { createStyleSheet } from "@vswork/core/browser/domStylesheets.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -339,17 +343,18 @@ suite("Sessions chat window provider", () => {
         });
       })(),
     );
-    const openEditors = async (
+    const openEditors = (
       editors: readonly {
         readonly editor: unknown;
         readonly options?: { readonly inactive?: boolean };
       }[],
-    ) => {
-      events.push(
-        `open editors ${editors.map(({ editor, options }) => `${(editor as { name: string }).name}${options?.inactive ? "" : " (active)"}`).join(", ")}`,
-      );
-      return [];
-    };
+    ) =>
+      asPromise(() => {
+        events.push(
+          `open editors ${editors.map(({ editor, options }) => `${(editor as { name: string }).name}${options?.inactive ? "" : " (active)"}`).join(", ")}`,
+        );
+        return [];
+      });
     instantiationService.stub(
       IEditorService,
       upcastPartial<IEditorService>({
@@ -477,24 +482,28 @@ suite("Sessions chat window provider", () => {
           }
           return undefined;
         }
-        override async markRead(
+        override markRead(
           session: ISession,
           options?: IMarkSessionReadOptions,
         ) {
-          events.push(
-            `read ${session.sessionId} ${session.mainChat.get().resource.path}${options?.preserveExplicitUnread ? " preserving explicit unread" : ""}`,
-          );
-          return true;
+          return asPromise(() => {
+            events.push(
+              `read ${session.sessionId} ${session.mainChat.get().resource.path}${options?.preserveExplicitUnread ? " preserving explicit unread" : ""}`,
+            );
+            return true;
+          });
         }
-        override async markChatRead(
+        override markChatRead(
           session: ISession,
           chat: IChat,
           options?: IMarkSessionReadOptions,
         ) {
-          events.push(
-            `read ${session.sessionId} ${chat.resource.path}${options?.preserveExplicitUnread ? " preserving explicit unread" : ""}`,
-          );
-          return true;
+          return asPromise(() => {
+            events.push(
+              `read ${session.sessionId} ${chat.resource.path}${options?.preserveExplicitUnread ? " preserving explicit unread" : ""}`,
+            );
+            return true;
+          });
         }
       })(),
     );
@@ -505,16 +514,18 @@ suite("Sessions chat window provider", () => {
         override readonly slotPanes = testGridPanes(this.gridShown);
         override readonly initialRestoreComplete = constObservable(true);
         readonly mainWindowActiveSession = mainWindowActiveSession;
-        override async openMovedChats(
+        override openMovedChats(
           chats: readonly {
             readonly session: ISession;
             readonly chatResource: URI;
           }[],
         ) {
-          // A chat that a window still claims would open in that window again, not in the grid
-          events.push(
-            `open moved ${chats.map((chat) => `${chat.session.sessionId} ${chat.chatResource.path}${chatHostOpenerService.getOpenerOf(chat.chatResource) ? " (claimed by a window)" : ""}`).join(", ")}`,
-          );
+          return asPromise(() => {
+            // A chat that a window still claims would open in that window again, not in the grid
+            events.push(
+              `open moved ${chats.map((chat) => `${chat.session.sessionId} ${chat.chatResource.path}${chatHostOpenerService.getOpenerOf(chat.chatResource) ? " (claimed by a window)" : ""}`).join(", ")}`,
+            );
+          });
         }
         override hideChatFromGrid(session: ISession, chat: URI) {
           events.push(`hide ${session.sessionId} ${chat.path}`);
@@ -522,17 +533,21 @@ suite("Sessions chat window provider", () => {
             events.push(`show ${session.sessionId} ${chat.path}`),
           );
         }
-        override async openChat(session: ISession, chat: URI) {
-          events.push(`open ${session.sessionId} ${chat.path}`);
+        override openChat(session: ISession, chat: URI) {
+          return asPromise(() => {
+            events.push(`open ${session.sessionId} ${chat.path}`);
+          });
         }
-        override async openChatToSide(
+        override openChatToSide(
           session: ISession,
           chat: URI,
           options?: { preserveFocus?: boolean; referenceChatResource?: URI },
         ) {
-          events.push(
-            `open ${session.sessionId} ${chat.path} beside ${options?.referenceChatResource?.path}${options?.preserveFocus ? " preserving focus" : ""}`,
-          );
+          return asPromise(() => {
+            events.push(
+              `open ${session.sessionId} ${chat.path} beside ${options?.referenceChatResource?.path}${options?.preserveFocus ? " preserving focus" : ""}`,
+            );
+          });
         }
       })(),
     );
@@ -1344,10 +1359,11 @@ suite("Sessions chat window provider", () => {
     editorGroups.push(
       upcastPartial<IEditorGroup>({
         contains: (editor) => open && editor === subagent.input,
-        closeEditor: async () => {
-          open = false;
-          return true;
-        },
+        closeEditor: () =>
+          asPromise(() => {
+            open = false;
+            return true;
+          }),
       }),
     );
     const opener = chatHostOpenerService.getOpenerOf(
@@ -1578,10 +1594,11 @@ suite("Sessions chat window provider", () => {
         showsChat: (shown) => shown.path === "/main",
         reveal: async () => {},
         openBeside: async () => {},
-        close: async (shown) => {
-          closed.push(shown.path);
-          return undefined;
-        },
+        close: (shown) =>
+          asPromise(() => {
+            closed.push(shown.path);
+            return undefined;
+          }),
       }),
     );
     const content = store.add(
@@ -1637,10 +1654,11 @@ suite("Sessions chat window provider", () => {
         showsChat: (shown) => shown.path === "/main",
         reveal: async () => {},
         openBeside: async () => {},
-        close: async (shown) => {
-          closed.push(shown.path);
-          return undefined;
-        },
+        close: (shown) =>
+          asPromise(() => {
+            closed.push(shown.path);
+            return undefined;
+          }),
       }),
     );
     const first = (await provider.resolveContent(session.resource))!;
@@ -1784,10 +1802,11 @@ suite("Sessions chat window provider", () => {
           }),
         ),
         windows: constObservable<readonly IChatWindow[]>([]),
-        open: async (chat) => {
-          opened.push(chat.toString());
-          throw new Error("The window failed to open");
-        },
+        open: (chat) =>
+          asPromise(() => {
+            opened.push(chat.toString());
+            throw new Error("The window failed to open");
+          }),
         terminalsShown: () => false,
         chatPart: () => undefined,
         createdParts: () => [],
@@ -2677,12 +2696,15 @@ suite("Sessions chat window provider", () => {
       upcastPartial<IEditorGroup>({
         contains: (editor: unknown) =>
           opened.some((chat) => chat.input === editor),
-        closeEditor: async (editor: unknown) => {
-          const chat = opened.find((candidate) => candidate.input === editor)!;
-          events.push(`close composer ${opened.indexOf(chat) + 1}`);
-          chat.dispose();
-          return true;
-        },
+        closeEditor: (editor: unknown) =>
+          asPromise(() => {
+            const chat = opened.find(
+              (candidate) => candidate.input === editor,
+            )!;
+            events.push(`close composer ${opened.indexOf(chat) + 1}`);
+            chat.dispose();
+            return true;
+          }),
       }),
     );
     const composerAt = (index: number) => asComposerChat(opened[index]);

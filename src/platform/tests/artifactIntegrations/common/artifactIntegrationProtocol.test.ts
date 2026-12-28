@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event, Relay } from "@vswork/core/common/event.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
@@ -97,30 +97,33 @@ suite("Artifact Integration Protocol", () => {
       configure: async () => {},
       cancel: async () => {},
       reconcile: async () => {},
-      requestAuthentication: async (integrationId) => {
-        authenticationRequests.push(integrationId);
-        return {
-          resource: "https://example.test",
-          authorizationServers: ["https://auth.example.test"],
-          scopes: ["read"],
-        };
-      },
+      requestAuthentication: (integrationId) =>
+        asPromise(() => {
+          authenticationRequests.push(integrationId);
+          return {
+            resource: "https://example.test",
+            authorizationServers: ["https://auth.example.test"],
+            scopes: ["read"],
+          };
+        }),
       invoke: () => {
         return Promise.reject(new Error("Not invoked by these tests"));
       },
       getRuns: () => Promise.resolve({ runs: [] }),
-      acquireDetails: async () => {
-        detailReferences++;
-        const lease = toDisposable(() => detailReferences--);
-        return { details, dispose: () => lease.dispose() };
-      },
+      acquireDetails: () =>
+        asPromise(() => {
+          detailReferences++;
+          const lease = toDisposable(() => detailReferences--);
+          return { details, dispose: () => lease.dispose() };
+        }),
     };
     const access: IArtifactIntegrationAccess = {
-      acquireArtifact: async () => {
-        references++;
-        const lease = toDisposable(() => references--);
-        return { object, dispose: () => lease.dispose() };
-      },
+      acquireArtifact: () =>
+        asPromise(() => {
+          references++;
+          const lease = toDisposable(() => references--);
+          return { object, dispose: () => lease.dispose() };
+        }),
     };
     return {
       access,
@@ -152,9 +155,11 @@ suite("Artifact Integration Protocol", () => {
       },
     ];
     const server = store.add(
-      new ArtifactIntegrationServer(f.access, async (notice) => {
-        notices.push(notice);
-      }),
+      new ArtifactIntegrationServer(f.access, (notice) =>
+        asPromise(() => {
+          notices.push(notice);
+        }),
+      ),
     );
     const request = {
       kind: "notice" as const,
@@ -1267,9 +1272,10 @@ suite("Artifact Integration Protocol", () => {
               );
               return {
                 ...details,
-                runItemAction: async (...args) => {
-                  calls.push([detailsId, ...args.slice(0, 2)]);
-                },
+                runItemAction: (...args) =>
+                  asPromise(() => {
+                    calls.push([detailsId, ...args.slice(0, 2)]);
+                  }),
                 dispose: () => details.dispose(),
               };
             },
@@ -1358,26 +1364,27 @@ suite("Artifact Integration Protocol", () => {
         return {
           object: {
             ...reference.object,
-            invoke: async (...args) => {
-              invoked.push(args);
-              return {
-                id: "run",
-                bindingId: "binding",
-                integrationId: args[0],
-                actionId: args[1],
-                actionKind: "prompt",
-                actionConsent: "",
-                requestId: args[3],
-                source: "manual",
-                reason: "Fix",
-                chat: args[2],
-                state: "queued",
-                createdAt: 0,
-                updatedAt: 0,
-                dispatched: false,
-                input: args[5],
-              };
-            },
+            invoke: (...args) =>
+              asPromise(() => {
+                invoked.push(args);
+                return {
+                  id: "run",
+                  bindingId: "binding",
+                  integrationId: args[0],
+                  actionId: args[1],
+                  actionKind: "prompt",
+                  actionConsent: "",
+                  requestId: args[3],
+                  source: "manual",
+                  reason: "Fix",
+                  chat: args[2],
+                  state: "queued",
+                  createdAt: 0,
+                  updatedAt: 0,
+                  dispatched: false,
+                  input: args[5],
+                };
+              }),
           },
           dispose: () => reference.dispose(),
         };

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
@@ -159,10 +160,12 @@ suite("UndoRedoService", () => {
     const resource2 = URI.file("test2.txt");
     const service = createUndoRedoService(
       new (class extends mock<IDialogService>() {
-        override async prompt<T = any>(prompt: IPrompt<any>) {
-          const result = prompt.buttons?.[0].run({ checkboxChecked: false });
+        override prompt<T = any>(prompt: IPrompt<any>) {
+          return asPromise(() => {
+            const result = prompt.buttons?.[0].run({ checkboxChecked: false });
 
-          return { result };
+            return { result };
+          });
         }
         override confirm() {
           return Promise.resolve({

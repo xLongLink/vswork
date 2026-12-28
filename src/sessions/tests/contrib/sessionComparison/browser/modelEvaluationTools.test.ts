@@ -7,6 +7,7 @@ import assert from "assert";
 import { renderMarkdown } from "@vswork/core/browser/markdownRenderer.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellationError,
 } from "@vswork/core/common/async.js";
@@ -180,23 +181,24 @@ suite("ModelEvaluationTools", () => {
       sessionTypes: types,
       getSessionTypes: () => types,
       isSessionConfigResolving: () => constObservable(false),
-      acquireSessionConfig: async () => Disposable.None,
-      resolveSessionConfigForCreation: async (workspace, sessionTypeId) => {
-        workspaceConfigRequests.push({ workspace, sessionTypeId });
-        return {
-          schema: {
-            type: "object",
-            properties: {
-              isolation: {
-                type: "string",
-                title: "Isolation",
-                enum: ["folder", "worktree"],
+      acquireSessionConfig: () => asPromise(() => Disposable.None),
+      resolveSessionConfigForCreation: (workspace, sessionTypeId) =>
+        asPromise(() => {
+          workspaceConfigRequests.push({ workspace, sessionTypeId });
+          return {
+            schema: {
+              type: "object",
+              properties: {
+                isolation: {
+                  type: "string",
+                  title: "Isolation",
+                  enum: ["folder", "worktree"],
+                },
               },
             },
-          },
-          values: {},
-        };
-      },
+            values: {},
+          };
+        }),
       getSessionConfig: () => ({
         schema: {
           type: "object",
@@ -252,15 +254,16 @@ suite("ModelEvaluationTools", () => {
           ?.participants.find((participant) =>
             isEqual(participant.chatResource, resource),
           ),
-      startComparison: async (options) => {
-        launches.push(options);
-        const created = comparison({
-          judgeHarness: options.judgeHarness,
-          originatingChatResource: options.originatingChatResource,
-        });
-        comparisons.set([...comparisons.get(), created], undefined);
-        return created;
-      },
+      startComparison: (options) =>
+        asPromise(() => {
+          launches.push(options);
+          const created = comparison({
+            judgeHarness: options.judgeHarness,
+            originatingChatResource: options.originatingChatResource,
+          });
+          comparisons.set([...comparisons.get(), created], undefined);
+          return created;
+        }),
     });
     const availableSessions: ISession[] = [caller];
     const sessions = upcastPartial<ISessionsManagementService>({
@@ -806,25 +809,26 @@ suite("ModelEvaluationTools", () => {
       id: "folder-only",
       label: "Folder Only",
     });
-    fixture.provider.resolveSessionConfigForCreation = async (
+    fixture.provider.resolveSessionConfigForCreation = (
       _workspace,
       sessionTypeId,
-    ) => ({
-      schema: {
-        type: "object",
-        properties: {
-          isolation: {
-            type: "string",
-            title: "Isolation",
-            enum:
-              sessionTypeId === "copilotcli"
-                ? ["folder", "worktree"]
-                : ["folder"],
+    ) =>
+      asPromise(() => ({
+        schema: {
+          type: "object",
+          properties: {
+            isolation: {
+              type: "string",
+              title: "Isolation",
+              enum:
+                sessionTypeId === "copilotcli"
+                  ? ["folder", "worktree"]
+                  : ["folder"],
+            },
           },
         },
-      },
-      values: {},
-    });
+        values: {},
+      }));
     const discovery: { harnesses: { sessionTypeId: string }[] } = JSON.parse(
       text(await invoke(fixture.tool("getComparisonModels"), {})),
     );
@@ -1342,11 +1346,12 @@ suite("ModelEvaluationTools", () => {
       sessionResource: URI.parse("test:/survivor"),
       chatResource: URI.parse("test:/survivor#chat"),
     };
-    fixture.comparisonService.startComparison = async () => {
-      throw new SessionComparisonLaunchError("Only one attempt started.", [
-        survivor,
-      ]);
-    };
+    fixture.comparisonService.startComparison = () =>
+      asPromise(() => {
+        throw new SessionComparisonLaunchError("Only one attempt started.", [
+          survivor,
+        ]);
+      });
     const output = await invoke(
       fixture.tool("createModelComparison"),
       launchInput(),

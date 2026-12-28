@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -188,20 +189,20 @@ export class ScriptedDialogService extends TestDialogService {
   readonly shown: IShownDialog[] = [];
   readonly answers: (string | boolean | undefined)[] = [];
 
-  override async confirm(
-    confirmation: IConfirmation,
-  ): Promise<IConfirmationResult> {
-    this.shown.push({
-      kind: "confirm",
-      message: confirmation.message,
-      detail:
-        typeof confirmation.detail === "string"
-          ? confirmation.detail
-          : confirmation.detail?.value,
-      buttons: [confirmation.primaryButton ?? "Yes"],
-      markdown: [],
+  override confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
+    return asPromise(() => {
+      this.shown.push({
+        kind: "confirm",
+        message: confirmation.message,
+        detail:
+          typeof confirmation.detail === "string"
+            ? confirmation.detail
+            : confirmation.detail?.value,
+        buttons: [confirmation.primaryButton ?? "Yes"],
+        markdown: [],
+      });
+      return { confirmed: this.answers.shift() === true };
     });
-    return { confirmed: this.answers.shift() === true };
   }
 
   override prompt<T>(
@@ -251,12 +252,14 @@ export class RecordingTelemetryService extends mock<ITelemetryService>() {
 export class RecordingCommandService extends mock<ICommandService>() {
   readonly executed: unknown[][] = [];
 
-  override async executeCommand<R>(
+  override executeCommand<R>(
     commandId: string,
     ...args: unknown[]
   ): Promise<R | undefined> {
-    this.executed.push([commandId, ...args]);
-    return undefined;
+    return asPromise(() => {
+      this.executed.push([commandId, ...args]);
+      return undefined;
+    });
   }
 }
 

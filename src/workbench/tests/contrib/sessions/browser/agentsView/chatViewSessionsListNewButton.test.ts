@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Action, IAction, Separator } from "@vswork/core/common/actions.js";
@@ -48,10 +49,11 @@ suite("Sessions - Chat view sessions list New button", () => {
   ) {
     const commands: { id: string; args: unknown[] }[] = [];
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        commands.push({ id, args });
-        return undefined;
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        }),
     });
     const instantiationService = workbenchInstantiationService(
       undefined,

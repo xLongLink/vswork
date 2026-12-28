@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $, registerWindow } from "@vswork/core/browser/dom.js";
 import { CodeWindow, mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import { Keybinding, KeyCodeChord } from "@vswork/core/common/keybindings.js";
@@ -139,11 +139,13 @@ suite("ScreenshotTool", () => {
     class TestDialogs extends TestDialogService {
       readonly confirmations: string[] = [];
       readonly answers: boolean[] = [];
-      override async confirm(
+      override confirm(
         confirmation: IConfirmation,
       ): Promise<IConfirmationResult> {
-        this.confirmations.push(confirmation.message);
-        return { confirmed: this.answers.shift() ?? false };
+        return asPromise(() => {
+          this.confirmations.push(confirmation.message);
+          return { confirmed: this.answers.shift() ?? false };
+        });
       }
     }
 
@@ -190,15 +192,16 @@ suite("ScreenshotTool", () => {
           new TestConfigurationService(),
           telemetry,
           new (class extends mock<IHostService>() {
-            override async getScreenshot(
-              _rect?: unknown,
-              targetWindow?: Window,
-            ) {
-              captures.push(targetWindow);
-              return windowImage;
+            override getScreenshot(_rect?: unknown, targetWindow?: Window) {
+              return asPromise(() => {
+                captures.push(targetWindow);
+                return windowImage;
+              });
             }
-            override async focus(targetWindow: Window) {
-              focusedWindows.push(targetWindow);
+            override focus(targetWindow: Window) {
+              return asPromise(() => {
+                focusedWindows.push(targetWindow);
+              });
             }
           })(),
           new (class extends mock<IWorkbenchLayoutService>() {
@@ -850,10 +853,11 @@ suite("ScreenshotTool", () => {
       const opened: ImageCarouselEditorInput[] = [];
       const { service, container, telemetry } = createService({
         editorService: {
-          openEditor: async (input: unknown) => {
-            opened.push(input as ImageCarouselEditorInput);
-            return upcastPartial<IEditorPane>({});
-          },
+          openEditor: (input: unknown) =>
+            asPromise(() => {
+              opened.push(input as ImageCarouselEditorInput);
+              return upcastPartial<IEditorPane>({});
+            }),
         } as Partial<IEditorService>,
       });
       const original = await createScreenshotToolImage(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { isSafari } from "@vswork/core/browser/browser.js";
 import { getWindow } from "@vswork/core/browser/dom.js";
@@ -325,10 +326,11 @@ suite("ChatQuestionCarouselPart", () => {
           instantiationService
             .get(IMarkdownRendererService)
             .setDefaultCodeBlockRenderer({
-              renderCodeBlock: async (_language, value) => {
-                codeBlocks.push(value);
-                return mainWindow.document.createElement("span");
-              },
+              renderCodeBlock: (_language, value) =>
+                asPromise(() => {
+                  codeBlocks.push(value);
+                  return mainWindow.document.createElement("span");
+                }),
             });
         },
       );
@@ -3741,10 +3743,11 @@ suite("ChatQuestionCarouselPart", () => {
         mainWindow.document.body,
         (instantiationService) => {
           instantiationService.stub(IOpenerService, {
-            open: async (resource) => {
-              openedLinks.push(resource.toString());
-              return true;
-            },
+            open: (resource) =>
+              asPromise(() => {
+                openedLinks.push(resource.toString());
+                return true;
+              }),
           });
           instantiationService.stub(
             IMarkdownRendererService,

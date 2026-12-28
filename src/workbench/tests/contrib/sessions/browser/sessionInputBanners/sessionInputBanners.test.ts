@@ -7,7 +7,7 @@ import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptor
 import assert from "assert";
 import { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
 import { IAction } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import {
@@ -434,25 +434,29 @@ suite("SessionInputBanners", () => {
         );
         onDidChangeFeedback.fire({ sessionResource, feedbackItems });
       }
-      override async submitFeedback(
+      override submitFeedback(
         sessionResource: URI,
         options?: ISubmitFeedbackOptions,
       ): Promise<boolean> {
-        submittedResource = sessionResource;
-        submitted = options;
-        options?.onRequestAccepted?.();
-        return true;
+        return asPromise(() => {
+          submittedResource = sessionResource;
+          submitted = options;
+          options?.onRequestAccepted?.();
+          return true;
+        });
       }
-      override async revealFeedback(
+      override revealFeedback(
         sessionResource: URI,
         feedbackId: string,
       ): Promise<void> {
-        revealedFeedback = { sessionResource, feedbackId };
+        return asPromise(() => {
+          revealedFeedback = { sessionResource, feedbackId };
+        });
       }
     })();
 
     const chatWidget = upcastPartial<IChatWidget>({
-      acceptInput: async () => upcastPartial<IChatResponseModel>({}),
+      acceptInput: () => asPromise(() => upcastPartial<IChatResponseModel>({})),
     });
     const widgetLookups: URI[] = [];
     const chatWidgetService = new (class extends mock<IChatWidgetService>() {
@@ -489,19 +493,21 @@ suite("SessionInputBanners", () => {
     let revealedPullRequest:
       { commandId: string; args: readonly unknown[] } | undefined;
     const commandService = new (class extends mock<ICommandService>() {
-      override async executeCommand<T>(
+      override executeCommand<T>(
         commandId: string,
         ...args: unknown[]
       ): Promise<T | undefined> {
-        const [options] = args;
-        assert.ok(
-          options !== null &&
-            typeof options === "object" &&
-            hasKey(options, { pullRequest: true }),
-          "Expected the reveal command argument to contain a pullRequest",
-        );
-        revealedPullRequest = { commandId, args };
-        return undefined;
+        return asPromise(() => {
+          const [options] = args;
+          assert.ok(
+            options !== null &&
+              typeof options === "object" &&
+              hasKey(options, { pullRequest: true }),
+            "Expected the reveal command argument to contain a pullRequest",
+          );
+          revealedPullRequest = { commandId, args };
+          return undefined;
+        });
       }
     })();
 

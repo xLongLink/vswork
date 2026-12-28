@@ -6,7 +6,12 @@
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import type { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Color } from "@vswork/core/common/color.js";
@@ -161,20 +166,22 @@ suite("SessionInputBannerWidget", () => {
     ).matches;
     const waitForBorder = (state: "running" | "paused") =>
       retry(
-        async () =>
-          assert.deepStrictEqual(
-            {
-              paused: widget.domNode.classList.contains(
-                "session-input-banner-anim-paused",
-              ),
-              animations: widget.domNode
-                .getAnimations({ subtree: true })
-                .map((animation) => animation.playState),
-            },
-            {
-              paused: state === "paused",
-              animations: reduced ? [] : [state, state],
-            },
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(
+              {
+                paused: widget.domNode.classList.contains(
+                  "session-input-banner-anim-paused",
+                ),
+                animations: widget.domNode
+                  .getAnimations({ subtree: true })
+                  .map((animation) => animation.playState),
+              },
+              {
+                paused: state === "paused",
+                animations: reduced ? [] : [state, state],
+              },
+            ),
           ),
         10,
         100,

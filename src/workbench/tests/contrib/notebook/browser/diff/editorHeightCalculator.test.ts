@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { IReference } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -60,45 +61,50 @@ suite("NotebookDiff EditorHeightCalculator", () => {
 
       setup(() => {
         textModelResolver = new (class extends mock<ITextModelService>() {
-          override async createModelReference(
+          override createModelReference(
             resource: URI,
           ): Promise<IReference<IResolvedTextEditorModel>> {
-            return {
-              dispose: () => {},
-              object: {
-                textEditorModel:
-                  resource === original ? originalModel : modifiedModel,
-                getLanguageId: () => "javascript",
-              } as IResolvedTextEditorModel,
-            };
+            return asPromise(() => {
+              return {
+                dispose: () => {},
+                object: {
+                  textEditorModel:
+                    resource === original ? originalModel : modifiedModel,
+                  getLanguageId: () => "javascript",
+                } as IResolvedTextEditorModel,
+              };
+            });
           }
         })();
         editorWorkerService = new (class extends mock<IEditorWorkerService>() {
-          override async computeDiff(
+          override computeDiff(
             _original: URI,
             _modified: URI,
             options: IDocumentDiffProviderOptions,
             _algorithm: DiffAlgorithmName,
           ): Promise<IDocumentDiff | null> {
-            const originalLines = new Array(originalModel.getLineCount())
-              .fill(0)
-              .map((_, i) => originalModel.getLineContent(i + 1));
-            const modifiedLines = new Array(modifiedModel.getLineCount())
-              .fill(0)
-              .map((_, i) => modifiedModel.getLineContent(i + 1));
-            const result = diffComputer.computeDiff(
-              originalLines,
-              modifiedLines,
-              options,
-            );
-            const identical = originalLines.join("") === modifiedLines.join("");
+            return asPromise(() => {
+              const originalLines = new Array(originalModel.getLineCount())
+                .fill(0)
+                .map((_, i) => originalModel.getLineContent(i + 1));
+              const modifiedLines = new Array(modifiedModel.getLineCount())
+                .fill(0)
+                .map((_, i) => modifiedModel.getLineContent(i + 1));
+              const result = diffComputer.computeDiff(
+                originalLines,
+                modifiedLines,
+                options,
+              );
+              const identical =
+                originalLines.join("") === modifiedLines.join("");
 
-            return {
-              identical,
-              quitEarly: result.hitTimeout,
-              changes: result.changes,
-              moves: result.moves,
-            };
+              return {
+                identical,
+                quitEarly: result.hitTimeout,
+                changes: result.changes,
+                moves: result.moves,
+              };
+            });
           }
         })();
         calculator = new DiffEditorHeightCalculatorService(

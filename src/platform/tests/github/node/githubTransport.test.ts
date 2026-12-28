@@ -5,7 +5,7 @@
 
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -77,12 +77,13 @@ suite("GitHubTransport", () => {
       const finalUrl = "https://github.example.test/repositories/1";
       const transport = disposables.add(
         new GitHubTransport(
-          async (_input, init) => {
-            redirects.push(init?.redirect);
-            return redirects.length === 1
-              ? opaqueRedirectResponse()
-              : responseAt(new Response("result"), finalUrl);
-          },
+          (_input, init) =>
+            asPromise(() => {
+              redirects.push(init?.redirect);
+              return redirects.length === 1
+                ? opaqueRedirectResponse()
+                : responseAt(new Response("result"), finalUrl);
+            }),
           undefined,
           false,
           undefined,
@@ -123,31 +124,38 @@ suite("GitHubTransport", () => {
     }[] = [];
     const transport = disposables.add(
       new GitHubTransport(
-        async (input, init) => {
-          requests.push({
-            url: String(input),
-            redirect: init?.redirect,
-            credentials: init?.credentials,
-            referrerPolicy: init?.referrerPolicy,
-            headers: Object.fromEntries(new Headers(init?.headers)),
-          });
-          switch (requests.length) {
-            case 1:
-              return responseAt(
-                Response.json({ value: 1 }, { headers: { etag: '"before"' } }),
-                originalUrl,
-              );
-            case 2:
-              return opaqueRedirectResponse();
-            case 3:
-              return responseAt(
-                Response.json({ value: 2 }, { headers: { etag: '"after"' } }),
-                finalUrl,
-              );
-            default:
-              return responseAt(new Response(null, { status: 304 }), finalUrl);
-          }
-        },
+        (input, init) =>
+          asPromise(() => {
+            requests.push({
+              url: String(input),
+              redirect: init?.redirect,
+              credentials: init?.credentials,
+              referrerPolicy: init?.referrerPolicy,
+              headers: Object.fromEntries(new Headers(init?.headers)),
+            });
+            switch (requests.length) {
+              case 1:
+                return responseAt(
+                  Response.json(
+                    { value: 1 },
+                    { headers: { etag: '"before"' } },
+                  ),
+                  originalUrl,
+                );
+              case 2:
+                return opaqueRedirectResponse();
+              case 3:
+                return responseAt(
+                  Response.json({ value: 2 }, { headers: { etag: '"after"' } }),
+                  finalUrl,
+                );
+              default:
+                return responseAt(
+                  new Response(null, { status: 304 }),
+                  finalUrl,
+                );
+            }
+          }),
         undefined,
         false,
         undefined,
@@ -268,10 +276,11 @@ suite("GitHubTransport", () => {
       const redirects: (RequestRedirect | undefined)[] = [];
       const transport = disposables.add(
         new GitHubTransport(
-          async (_input, init) => {
-            redirects.push(init?.redirect);
-            return opaqueRedirectResponse();
-          },
+          (_input, init) =>
+            asPromise(() => {
+              redirects.push(init?.redirect);
+              return opaqueRedirectResponse();
+            }),
           undefined,
           false,
           undefined,
@@ -310,26 +319,30 @@ suite("GitHubTransport", () => {
       };
       const transport = disposables.add(
         new GitHubTransport(
-          async () => {
-            if (++calls === 1) {
-              return opaqueRedirectResponse();
-            }
-            const body = new ReadableStream<Uint8Array>({
-              start: (controller) => {
-                controller.enqueue(new TextEncoder().encode("{}"));
-                controller.close();
-              },
-              cancel: () => {
-                cancelled++;
-              },
-            });
-            return responseAt(
-              new Response(body, {
-                headers: { "retry-after": "60", "x-ratelimit-remaining": "0" },
-              }),
-              finalUrl,
-            );
-          },
+          () =>
+            asPromise(() => {
+              if (++calls === 1) {
+                return opaqueRedirectResponse();
+              }
+              const body = new ReadableStream<Uint8Array>({
+                start: (controller) => {
+                  controller.enqueue(new TextEncoder().encode("{}"));
+                  controller.close();
+                },
+                cancel: () => {
+                  cancelled++;
+                },
+              });
+              return responseAt(
+                new Response(body, {
+                  headers: {
+                    "retry-after": "60",
+                    "x-ratelimit-remaining": "0",
+                  },
+                }),
+                finalUrl,
+              );
+            }),
           undefined,
           false,
           undefined,
@@ -368,10 +381,11 @@ suite("GitHubTransport", () => {
     let calls = 0;
     const transport = disposables.add(
       new GitHubTransport(
-        async () => {
-          calls++;
-          return opaqueRedirectResponse();
-        },
+        () =>
+          asPromise(() => {
+            calls++;
+            return opaqueRedirectResponse();
+          }),
         undefined,
         false,
         undefined,
@@ -397,13 +411,15 @@ suite("GitHubTransport", () => {
     let calls = 0;
     const transport = disposables.add(
       new GitHubTransport(
-        async () =>
-          ++calls === 1
-            ? opaqueRedirectResponse()
-            : responseAt(
-                new Response("too large"),
-                "https://github.example.test/repositories/1",
-              ),
+        () =>
+          asPromise(() =>
+            ++calls === 1
+              ? opaqueRedirectResponse()
+              : responseAt(
+                  new Response("too large"),
+                  "https://github.example.test/repositories/1",
+                ),
+          ),
         undefined,
         false,
         undefined,
@@ -496,13 +512,15 @@ suite("GitHubTransport", () => {
       contentType: string | null;
     }[] = [];
     const transport = disposables.add(
-      new GitHubTransport(async (_input, init) => {
-        requests.push({
-          body: init?.body,
-          contentType: new Headers(init?.headers).get("Content-Type"),
-        });
-        return new Response(responseText, { status: 201 });
-      }),
+      new GitHubTransport((_input, init) =>
+        asPromise(() => {
+          requests.push({
+            body: init?.body,
+            contentType: new Headers(init?.headers).get("Content-Type"),
+          });
+          return new Response(responseText, { status: 201 });
+        }),
+      ),
     );
 
     const response = await transport.restText(
@@ -532,15 +550,17 @@ suite("GitHubTransport", () => {
       url = "https://api.github.example.test/repos/o/r/pulls",
     ) => {
       const transport = disposables.add(
-        new GitHubTransport(
-          async () =>
-            new Response(
-              '{"message":"Resource protected by organization SAML enforcement."}',
-              {
-                status: 403,
-                headers: header ? { "x-github-sso": header } : {},
-              },
-            ),
+        new GitHubTransport(() =>
+          asPromise(
+            () =>
+              new Response(
+                '{"message":"Resource protected by organization SAML enforcement."}',
+                {
+                  status: 403,
+                  headers: header ? { "x-github-sso": header } : {},
+                },
+              ),
+          ),
         ),
       );
       try {
@@ -671,16 +691,18 @@ suite("GitHubTransport", () => {
   test("isolates text and JSON body modes and revalidates unparsed text", async () => {
     const validators: (string | null)[] = [];
     const transport = disposables.add(
-      new GitHubTransport(async (_input, init) => {
-        const validator = new Headers(init?.headers).get("If-None-Match");
-        validators.push(validator);
-        if (validator) {
-          return new Response(null, { status: 304 });
-        }
-        return validators.length === 1
-          ? new Response(" plain text ", { headers: { etag: '"text"' } })
-          : Response.json({ value: 1 }, { headers: { etag: '"json"' } });
-      }),
+      new GitHubTransport((_input, init) =>
+        asPromise(() => {
+          const validator = new Headers(init?.headers).get("If-None-Match");
+          validators.push(validator);
+          if (validator) {
+            return new Response(null, { status: 304 });
+          }
+          return validators.length === 1
+            ? new Response(" plain text ", { headers: { etag: '"text"' } })
+            : Response.json({ value: 1 }, { headers: { etag: '"json"' } });
+        }),
+      ),
     );
     const request = {
       method: "GET" as const,
@@ -903,22 +925,27 @@ suite("GitHubTransport", () => {
     test(`honors no-store on HTTP ${status} without retaining a cached representation`, async () => {
       const validators: (string | null)[] = [];
       const transport = disposables.add(
-        new GitHubTransport(async (_url, init) => {
-          validators.push(new Headers(init?.headers).get("If-None-Match"));
-          if (validators.length === 1) {
-            return Response.json({ value: 1 }, { headers: { etag: '"old"' } });
-          }
-          if (validators.length === 2) {
-            const headers = {
-              etag: '"new"',
-              "cache-control": "private, No-Store",
-            };
-            return status === 304
-              ? new Response(null, { status, headers })
-              : Response.json({ value: 2 }, { headers });
-          }
-          return Response.json({ value: 3 });
-        }),
+        new GitHubTransport((_url, init) =>
+          asPromise(() => {
+            validators.push(new Headers(init?.headers).get("If-None-Match"));
+            if (validators.length === 1) {
+              return Response.json(
+                { value: 1 },
+                { headers: { etag: '"old"' } },
+              );
+            }
+            if (validators.length === 2) {
+              const headers = {
+                etag: '"new"',
+                "cache-control": "private, No-Store",
+              };
+              return status === 304
+                ? new Response(null, { status, headers })
+                : Response.json({ value: 2 }, { headers });
+            }
+            return Response.json({ value: 3 });
+          }),
+        ),
       );
       const request = {
         method: "GET" as const,
@@ -1229,10 +1256,14 @@ suite("GitHubTransport", () => {
       const scheduler = disposables.add(new FakeScheduler({ now: 1_000 }));
       let calls = 0;
       const transport = disposables.add(
-        new GitHubTransport(async () => {
-          calls++;
-          return Response.json({ data: {} });
-        }, scheduler),
+        new GitHubTransport(
+          () =>
+            asPromise(() => {
+              calls++;
+              return Response.json({ data: {} });
+            }),
+          scheduler,
+        ),
       );
       await assert.rejects(
         transport.graphql(
@@ -1515,19 +1546,21 @@ suite("GitHubTransport", () => {
   test("a no-redirect request bypasses a learned redirect without changing ordinary reads", async () => {
     const requests: { path: string; etag: string | null }[] = [];
     const transport = disposables.add(
-      new GitHubTransport(async (input, init) => {
-        const path = new URL(String(input)).pathname;
-        const etag = new Headers(init?.headers).get("If-None-Match");
-        requests.push({ path, etag });
-        return path === "/alias"
-          ? new Response(null, {
-              status: 302,
-              headers: { location: "/repos/o/r" },
-            })
-          : etag
-            ? new Response(null, { status: 304 })
-            : Response.json({ value: 1 }, { headers: { etag: '"target"' } });
-      }),
+      new GitHubTransport((input, init) =>
+        asPromise(() => {
+          const path = new URL(String(input)).pathname;
+          const etag = new Headers(init?.headers).get("If-None-Match");
+          requests.push({ path, etag });
+          return path === "/alias"
+            ? new Response(null, {
+                status: 302,
+                headers: { location: "/repos/o/r" },
+              })
+            : etag
+              ? new Response(null, { status: 304 })
+              : Response.json({ value: 1 }, { headers: { etag: '"target"' } });
+        }),
+      ),
     );
     const request = {
       method: "GET" as const,
@@ -1704,10 +1737,12 @@ suite("GitHubTransport", () => {
       runWithFakedTimers({}, async () => {
         const times: number[] = [];
         const transport = disposables.add(
-          new GitHubTransport(async () => {
-            times.push(Date.now());
-            return Response.json({ [field]: code }, { status: 500 });
-          }),
+          new GitHubTransport(() =>
+            asPromise(() => {
+              times.push(Date.now());
+              return Response.json({ [field]: code }, { status: 500 });
+            }),
+          ),
         );
         await assert.rejects(
           transport.restText(
@@ -1740,15 +1775,16 @@ suite("GitHubTransport", () => {
         const times: number[] = [];
         const transport = disposables.add(
           new GitHubTransport(
-            async () => {
-              times.push(Date.now());
-              return times.length === 1
-                ? Response.json(
-                    { error_code: "request_timeout" },
-                    { status: 408, headers: { "Retry-After": header } },
-                  )
-                : Response.json({ value: 1 });
-            },
+            () =>
+              asPromise(() => {
+                times.push(Date.now());
+                return times.length === 1
+                  ? Response.json(
+                      { error_code: "request_timeout" },
+                      { status: 408, headers: { "Retry-After": header } },
+                    )
+                  : Response.json({ value: 1 });
+              }),
             undefined,
             undefined,
             undefined,
@@ -1779,31 +1815,33 @@ suite("GitHubTransport", () => {
           let attempts = 0;
           const streams: ReadableStream<Uint8Array>[] = [];
           const transport = disposables.add(
-            new GitHubTransport(async () => {
-              if (++attempts === 1) {
-                if (firstFailure === "fetch") {
-                  throw new TypeError("Failed to fetch");
+            new GitHubTransport(() =>
+              asPromise(() => {
+                if (++attempts === 1) {
+                  if (firstFailure === "fetch") {
+                    throw new TypeError("Failed to fetch");
+                  }
+                  if (firstFailure === "server") {
+                    return new Response(null, { status: 503 });
+                  }
                 }
-                if (firstFailure === "server") {
-                  return new Response(null, { status: 503 });
-                }
-              }
-              const stream = new ReadableStream<Uint8Array>(
-                {
-                  start(controller) {
-                    controller.enqueue(new TextEncoder().encode('{"data":'));
+                const stream = new ReadableStream<Uint8Array>(
+                  {
+                    start(controller) {
+                      controller.enqueue(new TextEncoder().encode('{"data":'));
+                    },
+                    pull(controller) {
+                      controller.error(new Error("private response content"));
+                    },
                   },
-                  pull(controller) {
-                    controller.error(new Error("private response content"));
-                  },
-                },
-                { highWaterMark: 0 },
-              );
-              streams.push(stream);
-              return new Response(stream, {
-                headers: { etag: '"incomplete"' },
-              });
-            }),
+                  { highWaterMark: 0 },
+                );
+                streams.push(stream);
+                return new Response(stream, {
+                  headers: { etag: '"incomplete"' },
+                });
+              }),
+            ),
           );
           try {
             const pending =
@@ -1845,15 +1883,17 @@ suite("GitHubTransport", () => {
     runWithFakedTimers({}, async () => {
       let attempts = 0;
       const transport = disposables.add(
-        new GitHubTransport(async () =>
-          ++attempts === 1
-            ? new Response(
-                new ReadableStream<Uint8Array>({
-                  pull: (controller) =>
-                    controller.error(new Error("connection lost")),
-                }),
-              )
-            : Response.json({ data: { viewer: { login: "octocat" } } }),
+        new GitHubTransport(() =>
+          asPromise(() =>
+            ++attempts === 1
+              ? new Response(
+                  new ReadableStream<Uint8Array>({
+                    pull: (controller) =>
+                      controller.error(new Error("connection lost")),
+                  }),
+                )
+              : Response.json({ data: { viewer: { login: "octocat" } } }),
+          ),
         ),
       );
       try {
@@ -1877,15 +1917,17 @@ suite("GitHubTransport", () => {
   test("GraphQL mutations do not retry response body failures", async () => {
     let attempts = 0;
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        attempts++;
-        return new Response(
-          new ReadableStream<Uint8Array>({
-            pull: (controller) =>
-              controller.error(new Error("connection lost")),
-          }),
-        );
-      }),
+      new GitHubTransport(() =>
+        asPromise(() => {
+          attempts++;
+          return new Response(
+            new ReadableStream<Uint8Array>({
+              pull: (controller) =>
+                controller.error(new Error("connection lost")),
+            }),
+          );
+        }),
+      ),
     );
     await assert.rejects(
       transport.graphql(
@@ -1921,10 +1963,11 @@ suite("GitHubTransport", () => {
       );
       const transport = disposables.add(
         new GitHubTransport(
-          async () => {
-            attempts++;
-            return new Response(stream);
-          },
+          () =>
+            asPromise(() => {
+              attempts++;
+              return new Response(stream);
+            }),
           scheduler,
           false,
           undefined,
@@ -2021,10 +2064,11 @@ suite("GitHubTransport", () => {
     let calls = 0;
     const transport = disposables.add(
       new GitHubTransport(
-        async () => {
-          calls++;
-          return new Response("12345");
-        },
+        () =>
+          asPromise(() => {
+            calls++;
+            return new Response("12345");
+          }),
         undefined,
         false,
         undefined,
@@ -2064,12 +2108,13 @@ suite("GitHubTransport", () => {
       let attempts = 0;
       const transport = disposables.add(
         new GitHubTransport(
-          async () => {
-            attempts++;
-            return new Response(
-              kind === "responseTooLarge" ? '{"value":123}' : "{",
-            );
-          },
+          () =>
+            asPromise(() => {
+              attempts++;
+              return new Response(
+                kind === "responseTooLarge" ? '{"value":123}' : "{",
+              );
+            }),
           undefined,
           false,
           undefined,
@@ -2095,19 +2140,23 @@ suite("GitHubTransport", () => {
     const scheduler = disposables.add(new FakeScheduler());
     let attempts = 0;
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        attempts++;
-        return new Response(
-          new ReadableStream<Uint8Array>({
-            pull: (controller) =>
-              controller.error(new Error("connection lost")),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            attempts++;
+            return new Response(
+              new ReadableStream<Uint8Array>({
+                pull: (controller) =>
+                  controller.error(new Error("connection lost")),
+              }),
+              {
+                status: 503,
+                headers: { "retry-after": "2" },
+              },
+            );
           }),
-          {
-            status: 503,
-            headers: { "retry-after": "2" },
-          },
-        );
-      }, scheduler),
+        scheduler,
+      ),
     );
     await assert.rejects(
       transport.rest(
@@ -2709,22 +2758,23 @@ suite("GitHubTransport", () => {
       const dispatchTimes: number[] = [];
       const transport = disposables.add(
         new GitHubTransport(
-          async () => {
-            dispatchTimes.push(scheduler.now());
-            assert.ok(
-              dispatchTimes.length <= 2,
-              "A GraphQL failure must not replay the operation",
-            );
-            return dispatchTimes.length === 1
-              ? new Response(
-                  JSON.stringify({
-                    data: scenario.data,
-                    errors: scenario.errors,
-                  }),
-                  { headers: scenario.headers },
-                )
-              : new Response('{"data":{"viewer":{"id":"U1"}}}');
-          },
+          () =>
+            asPromise(() => {
+              dispatchTimes.push(scheduler.now());
+              assert.ok(
+                dispatchTimes.length <= 2,
+                "A GraphQL failure must not replay the operation",
+              );
+              return dispatchTimes.length === 1
+                ? new Response(
+                    JSON.stringify({
+                      data: scenario.data,
+                      errors: scenario.errors,
+                    }),
+                    { headers: scenario.headers },
+                  )
+                : new Response('{"data":{"viewer":{"id":"U1"}}}');
+            }),
           scheduler,
           false,
           undefined,
@@ -3060,7 +3110,7 @@ suite("GitHubTransport", () => {
         { highWaterMark: 0 },
       );
       const transport = disposables.add(
-        new GitHubTransport(async () => new Response(stream)),
+        new GitHubTransport(() => asPromise(() => new Response(stream))),
       );
       const result = await transport.download(
         accountA,
@@ -3152,7 +3202,10 @@ suite("GitHubTransport", () => {
         { highWaterMark: 0 },
       );
       const transport = disposables.add(
-        new GitHubTransport(async () => new Response(stream), scheduler),
+        new GitHubTransport(
+          () => asPromise(() => new Response(stream)),
+          scheduler,
+        ),
       );
       const pending = transport.download(
         accountA,
@@ -3204,7 +3257,10 @@ suite("GitHubTransport", () => {
       },
     });
     const transport = disposables.add(
-      new GitHubTransport(async () => new Response(stream), scheduler),
+      new GitHubTransport(
+        () => asPromise(() => new Response(stream)),
+        scheduler,
+      ),
     );
     const result = await transport.download(
       accountA,
@@ -3249,7 +3305,10 @@ suite("GitHubTransport", () => {
       { highWaterMark: 0 },
     );
     const transport = disposables.add(
-      new GitHubTransport(async () => new Response(stream), scheduler),
+      new GitHubTransport(
+        () => asPromise(() => new Response(stream)),
+        scheduler,
+      ),
     );
     await assert.rejects(
       () =>
@@ -3291,10 +3350,12 @@ suite("GitHubTransport", () => {
       { highWaterMark: 0 },
     );
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        controller.cancel();
-        return new Response(stream);
-      }),
+      new GitHubTransport(() =>
+        asPromise(() => {
+          controller.cancel();
+          return new Response(stream);
+        }),
+      ),
     );
     await assert.rejects(
       () =>
@@ -3337,7 +3398,7 @@ suite("GitHubTransport", () => {
     });
     const transport = disposables.add(
       new GitHubTransport(
-        async () => new Response(stream),
+        () => asPromise(() => new Response(stream)),
         undefined,
         false,
         logService,
@@ -3375,20 +3436,22 @@ suite("GitHubTransport", () => {
       let cancelled = false;
       let requests = 0;
       const transport = disposables.add(
-        new GitHubTransport(async () => {
-          requests++;
-          return new Response(
-            new ReadableStream<Uint8Array>({
-              cancel() {
-                cancelled = true;
+        new GitHubTransport(() =>
+          asPromise(() => {
+            requests++;
+            return new Response(
+              new ReadableStream<Uint8Array>({
+                cancel() {
+                  cancelled = true;
+                },
+              }),
+              {
+                status: 302,
+                headers: location === undefined ? {} : { location },
               },
-            }),
-            {
-              status: 302,
-              headers: location === undefined ? {} : { location },
-            },
-          );
-        }),
+            );
+          }),
+        ),
       );
       await assert.rejects(
         () =>
@@ -3421,32 +3484,34 @@ suite("GitHubTransport", () => {
     const requests: { host: string; authenticated: boolean }[] = [];
     let cancelled = 0;
     const transport = disposables.add(
-      new GitHubTransport(async (input, init) => {
-        requests.push({
-          host: new URL(String(input)).host,
-          authenticated: new Headers(init?.headers).has("Authorization"),
-        });
-        if (requests.length < 3) {
-          return new Response(
-            new ReadableStream<Uint8Array>({
-              cancel() {
-                cancelled++;
-                return new Promise<void>(() => {});
+      new GitHubTransport((input, init) =>
+        asPromise(() => {
+          requests.push({
+            host: new URL(String(input)).host,
+            authenticated: new Headers(init?.headers).has("Authorization"),
+          });
+          if (requests.length < 3) {
+            return new Response(
+              new ReadableStream<Uint8Array>({
+                cancel() {
+                  cancelled++;
+                  return new Promise<void>(() => {});
+                },
+              }),
+              {
+                status: 302,
+                headers: {
+                  location:
+                    requests.length === 1
+                      ? "/other"
+                      : "https://storage.example.test/log?sig=private",
+                },
               },
-            }),
-            {
-              status: 302,
-              headers: {
-                location:
-                  requests.length === 1
-                    ? "/other"
-                    : "https://storage.example.test/log?sig=private",
-              },
-            },
-          );
-        }
-        return new Response("ok");
-      }),
+            );
+          }
+          return new Response("ok");
+        }),
+      ),
     );
     const result = await transport.download(
       accountA,
@@ -3476,17 +3541,19 @@ suite("GitHubTransport", () => {
     let cancelled = 0;
     let requests = 0;
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        requests++;
-        return new Response(
-          new ReadableStream<Uint8Array>({
-            cancel() {
-              cancelled++;
-            },
-          }),
-          { status: 302, headers: { location: "/again?sig=private" } },
-        );
-      }),
+      new GitHubTransport(() =>
+        asPromise(() => {
+          requests++;
+          return new Response(
+            new ReadableStream<Uint8Array>({
+              cancel() {
+                cancelled++;
+              },
+            }),
+            { status: 302, headers: { location: "/again?sig=private" } },
+          );
+        }),
+      ),
     );
     await assert.rejects(
       () =>
@@ -3515,25 +3582,27 @@ suite("GitHubTransport", () => {
   test("discards download error bodies without exposing signed URLs or credentials", async () => {
     let cancelled = false;
     const transport = disposables.add(
-      new GitHubTransport(
-        async () =>
-          new Response(
-            new ReadableStream<Uint8Array>({
-              start(controller) {
-                controller.enqueue(
-                  new TextEncoder().encode(
-                    "private-token https://storage.example.test/log?sig=private".repeat(
-                      1024,
+      new GitHubTransport(() =>
+        asPromise(
+          () =>
+            new Response(
+              new ReadableStream<Uint8Array>({
+                start(controller) {
+                  controller.enqueue(
+                    new TextEncoder().encode(
+                      "private-token https://storage.example.test/log?sig=private".repeat(
+                        1024,
+                      ),
                     ),
-                  ),
-                );
-              },
-              cancel() {
-                cancelled = true;
-              },
-            }),
-            { status: 403, statusText: "private details" },
-          ),
+                  );
+                },
+                cancel() {
+                  cancelled = true;
+                },
+              }),
+              { status: 403, statusText: "private details" },
+            ),
+        ),
       ),
     );
     await assert.rejects(
@@ -3562,32 +3631,34 @@ suite("GitHubTransport", () => {
   test("reports the failing download hop and nested network codes without signed URLs or credentials", async () => {
     const requests: { host: string; authorization: string | null }[] = [];
     const transport = disposables.add(
-      new GitHubTransport(async (input, init) => {
-        requests.push({
-          host: new URL(String(input)).host,
-          authorization: new Headers(init?.headers).get("Authorization"),
-        });
-        if (requests.length === 1) {
-          return new Response(null, {
-            status: 302,
-            headers: {
-              location:
-                "https://storage.example.test/private-log?sig=secret-signature",
-            },
+      new GitHubTransport((input, init) =>
+        asPromise(() => {
+          requests.push({
+            host: new URL(String(input)).host,
+            authorization: new Headers(init?.headers).get("Authorization"),
           });
-        }
-        throw new TypeError("fetch failed for secret-signature", {
-          cause: new AggregateError([
-            Object.assign(new Error("private-address"), {
-              code: "UND_ERR_CONNECT_TIMEOUT",
-            }),
-            Object.assign(new Error("secret-token"), { code: "ETIMEDOUT" }),
-            {
-              code: "https://storage.example.test/private-log?sig=secret-signature",
-            },
-          ]),
-        });
-      }),
+          if (requests.length === 1) {
+            return new Response(null, {
+              status: 302,
+              headers: {
+                location:
+                  "https://storage.example.test/private-log?sig=secret-signature",
+              },
+            });
+          }
+          throw new TypeError("fetch failed for secret-signature", {
+            cause: new AggregateError([
+              Object.assign(new Error("private-address"), {
+                code: "UND_ERR_CONNECT_TIMEOUT",
+              }),
+              Object.assign(new Error("secret-token"), { code: "ETIMEDOUT" }),
+              {
+                code: "https://storage.example.test/private-log?sig=secret-signature",
+              },
+            ]),
+          });
+        }),
+      ),
     );
     await assert.rejects(
       () =>
@@ -3620,9 +3691,11 @@ suite("GitHubTransport", () => {
     });
     error.cause = error;
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        throw error;
-      }),
+      new GitHubTransport(() =>
+        asPromise(() => {
+          throw error;
+        }),
+      ),
     );
     await assert.rejects(
       () =>
@@ -3675,10 +3748,12 @@ suite("GitHubTransport", () => {
   test("preserves download cancellation instead of reporting a network failure", async () => {
     const controller = disposables.add(new CancellationTokenSource());
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        controller.cancel();
-        throw new TypeError("fetch failed");
-      }),
+      new GitHubTransport(() =>
+        asPromise(() => {
+          controller.cancel();
+          throw new TypeError("fetch failed");
+        }),
+      ),
     );
     await assert.rejects(
       () =>

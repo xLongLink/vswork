@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -51,10 +52,11 @@ suite("CanvasContextPicker", () => {
     let disposedMenus = 0;
     const contextKeyService = new MockContextKeyService();
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (id) => {
-        runs.push(id);
-        return undefined;
-      },
+      executeCommand: (id) =>
+        asPromise(() => {
+          runs.push(id);
+          return undefined;
+        }),
     });
     const menuService = upcastPartial<IMenuService>({
       createMenu: () =>

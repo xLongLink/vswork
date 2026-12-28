@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { toAction } from "@vswork/core/common/actions.js";
@@ -443,9 +444,11 @@ suite("ChatCheckpointFileChangesSummaryContentPart", () => {
     );
     const opened: unknown[] = [];
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(...args: unknown[]): Promise<undefined> {
-        opened.push(args[0]);
-        return undefined;
+      override openEditor(...args: unknown[]): Promise<undefined> {
+        return asPromise(() => {
+          opened.push(args[0]);
+          return undefined;
+        });
       }
     })();
     instantiationService.set(IEditorService, editorService);

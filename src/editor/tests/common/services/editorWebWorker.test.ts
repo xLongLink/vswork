@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import {
@@ -853,30 +854,29 @@ suite("EditorWebWorker", () => {
     );
   });
 
-  async function testEdits(
-    lines: string[],
-    edits: TextEdit[],
-  ): Promise<unknown> {
-    const model = worker.addModel(lines);
+  function testEdits(lines: string[], edits: TextEdit[]): Promise<unknown> {
+    return asPromise(() => {
+      const model = worker.addModel(lines);
 
-    const smallerEdits = worker.$computeHumanReadableDiff(
-      model.uri.toString(),
-      edits,
-      {
-        ignoreTrimWhitespace: false,
-        maxComputationTimeMs: 0,
-        computeMoves: false,
-      },
-    );
+      const smallerEdits = worker.$computeHumanReadableDiff(
+        model.uri.toString(),
+        edits,
+        {
+          ignoreTrimWhitespace: false,
+          maxComputationTimeMs: 0,
+          computeMoves: false,
+        },
+      );
 
-    const t1 = applyEdits(model.getValue(), edits);
-    const t2 = applyEdits(model.getValue(), smallerEdits);
-    assert.deepStrictEqual(t1, t2);
+      const t1 = applyEdits(model.getValue(), edits);
+      const t2 = applyEdits(model.getValue(), smallerEdits);
+      assert.deepStrictEqual(t1, t2);
 
-    return smallerEdits.map((e) => ({
-      range: Range.lift(e.range).toString(),
-      text: e.text,
-    }));
+      return smallerEdits.map((e) => ({
+        range: Range.lift(e.range).toString(),
+        text: e.text,
+      }));
+    });
   }
 
   test("computeHumanReadableDiff 1", async () => {

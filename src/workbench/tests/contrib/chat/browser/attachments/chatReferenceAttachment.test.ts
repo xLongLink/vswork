@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -140,8 +141,10 @@ suite("ChatReferenceAttachment", () => {
           })
         );
       }
-      override async listSessions(): Promise<IAgentSessionMetadata[]> {
-        return [...this._sessions];
+      override listSessions(): Promise<IAgentSessionMetadata[]> {
+        return asPromise(() => {
+          return [...this._sessions];
+        });
       }
     }
     class TraceLog extends NullLogService {

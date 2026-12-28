@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -57,8 +58,10 @@ import { NativeKeyboardLayoutService } from "../../../../src/services/keybinding
       ],
     };
     const channel = new (class extends mock<IChannel>() {
-      override async call<T>(): Promise<T> {
-        return data as T;
+      override call<T>(): Promise<T> {
+        return asPromise(() => {
+          return data as T;
+        });
       }
       override listen<T>(): Event<T> {
         return Event.None;

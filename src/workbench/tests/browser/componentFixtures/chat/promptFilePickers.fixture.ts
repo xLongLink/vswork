@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -203,35 +204,39 @@ async function renderPromptFilePickerFixture({
   seedData(promptsState);
 
   const promptsService = new (class extends mock<IPromptsService>() {
-    override async listPromptFilesForStorage(
+    override listPromptFilesForStorage(
       type: PromptsType,
       storage: PromptsStorage,
       _token: CancellationToken,
     ): Promise<readonly IPromptPath[]> {
-      switch (storage) {
-        case PromptsStorage.local:
-          return promptsState.localPromptFiles.filter(
-            (file) => file.type === type,
-          );
-        case PromptsStorage.user:
-          return promptsState.userPromptFiles.filter(
-            (file) => file.type === type,
-          );
-        case PromptsStorage.extension:
-          return promptsState.extensionPromptFiles.filter(
-            (file) => file.type === type,
-          );
-        case PromptsStorage.plugin:
-          return [];
-        default:
-          return [];
-      }
+      return asPromise(() => {
+        switch (storage) {
+          case PromptsStorage.local:
+            return promptsState.localPromptFiles.filter(
+              (file) => file.type === type,
+            );
+          case PromptsStorage.user:
+            return promptsState.userPromptFiles.filter(
+              (file) => file.type === type,
+            );
+          case PromptsStorage.extension:
+            return promptsState.extensionPromptFiles.filter(
+              (file) => file.type === type,
+            );
+          case PromptsStorage.plugin:
+            return [];
+          default:
+            return [];
+        }
+      });
     }
 
-    override async listAgentInstructions(
+    override listAgentInstructions(
       _token: CancellationToken,
     ): Promise<IAgentInstructionFile[]> {
-      return promptsState.agentInstructionFiles;
+      return asPromise(() => {
+        return promptsState.agentInstructionFiles;
+      });
     }
 
     override parseNew(

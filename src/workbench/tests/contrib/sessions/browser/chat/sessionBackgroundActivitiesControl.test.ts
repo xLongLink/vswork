@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   autorun,
@@ -94,13 +95,15 @@ function createControl(
 
   let openedChat: URI | undefined;
   const sessionsService = new (class extends mock<ISessionsService>() {
-    override async openChatToSide(
+    override openChatToSide(
       _session: ISession,
       chatUri: URI,
       options?: { referenceChatResource?: URI },
     ): Promise<void> {
-      assert.strictEqual(options?.referenceChatResource, mainChat.resource);
-      openedChat = chatUri;
+      return asPromise(() => {
+        assert.strictEqual(options?.referenceChatResource, mainChat.resource);
+        openedChat = chatUri;
+      });
     }
   })();
 

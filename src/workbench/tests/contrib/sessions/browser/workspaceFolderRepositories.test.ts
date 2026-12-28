@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -56,29 +60,32 @@ suite("WorkspaceFolderRepositories", () => {
   function createFileService(entries: Record<string, string | boolean>) {
     const reads: string[] = [];
     const fileService = upcastPartial<IFileService>({
-      stat: async (resource: URI) => {
-        reads.push(resource.path);
-        const entry = entries[resource.path];
-        if (entry === false) {
-          throw new FileOperationError(
-            "permission denied",
-            FileOperationResult.FILE_PERMISSION_DENIED,
-          );
-        }
-        if (entry === undefined) {
-          throw new FileOperationError(
-            "not found",
-            FileOperationResult.FILE_NOT_FOUND,
-          );
-        }
-        return upcastPartial<IFileStatWithMetadata>({
-          isDirectory: entry === true,
-        });
-      },
-      readFile: async (resource: URI) =>
-        upcastPartial<IFileContent>({
-          value: VSBuffer.fromString(String(entries[resource.path])),
+      stat: (resource: URI) =>
+        asPromise(() => {
+          reads.push(resource.path);
+          const entry = entries[resource.path];
+          if (entry === false) {
+            throw new FileOperationError(
+              "permission denied",
+              FileOperationResult.FILE_PERMISSION_DENIED,
+            );
+          }
+          if (entry === undefined) {
+            throw new FileOperationError(
+              "not found",
+              FileOperationResult.FILE_NOT_FOUND,
+            );
+          }
+          return upcastPartial<IFileStatWithMetadata>({
+            isDirectory: entry === true,
+          });
         }),
+      readFile: (resource: URI) =>
+        asPromise(() =>
+          upcastPartial<IFileContent>({
+            value: VSBuffer.fromString(String(entries[resource.path])),
+          }),
+        ),
     });
     return { fileService, reads };
   }
@@ -351,14 +358,18 @@ suite("WorkspaceFolderRepositories", () => {
       return entry;
     };
     const fileService = upcastPartial<IFileService>({
-      stat: async (resource: URI) =>
-        upcastPartial<IFileStatWithMetadata>({
-          isDirectory: read(resource) === true,
-        }),
-      readFile: async (resource: URI) =>
-        upcastPartial<IFileContent>({
-          value: VSBuffer.fromString(String(read(resource))),
-        }),
+      stat: (resource: URI) =>
+        asPromise(() =>
+          upcastPartial<IFileStatWithMetadata>({
+            isDirectory: read(resource) === true,
+          }),
+        ),
+      readFile: (resource: URI) =>
+        asPromise(() =>
+          upcastPartial<IFileContent>({
+            value: VSBuffer.fromString(String(read(resource))),
+          }),
+        ),
     });
     const onDidChangeWorkspaceFolders = store.add(
       new Emitter<IWorkspaceFoldersChangeEvent>(),

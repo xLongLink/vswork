@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ResourceSet } from "@vswork/core/common/map.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -47,27 +48,33 @@ export function makeLocalCustomizationSources(
       onDidChangeSlashCommands: Event.None,
       onDidChangeSkills: Event.None,
       onDidChangeInstructions: Event.None,
-      async listPromptFilesForStorage(
+      listPromptFilesForStorage(
         type: PromptsType,
         storage: PromptsStorage,
       ): Promise<readonly IPromptPath[]> {
-        return files.get(`${type}/${storage}`) ?? [];
+        return asPromise(() => {
+          return files.get(`${type}/${storage}`) ?? [];
+        });
       },
     }),
     extensionCustomizations: upcastPartial<IChatExtensionCustomizationsService>(
       {
         onDidChange: Event.None,
-        async getExtensionPromptFiles(type: PromptsType) {
-          return (files.get(`${type}/${PromptsStorage.extension}`) ??
-            []) as IExtensionPromptPath[];
+        getExtensionPromptFiles(type: PromptsType) {
+          return asPromise(() => {
+            return (files.get(`${type}/${PromptsStorage.extension}`) ??
+              []) as IExtensionPromptPath[];
+          });
         },
       },
     ),
     agenticSkills: upcastPartial<IAgenticSkillsService>({
       onDidChange: Event.None,
-      async getSkills() {
-        return (files.get(`${PromptsType.skill}/${PromptsStorage.builtIn}`) ??
-          []) as IBuiltinPromptPath[];
+      getSkills() {
+        return asPromise(() => {
+          return (files.get(`${PromptsType.skill}/${PromptsStorage.builtIn}`) ??
+            []) as IBuiltinPromptPath[];
+        });
       },
       getDisabledSkills: () =>
         disabledPromptFiles.get(PromptsType.skill) ?? new ResourceSet(),

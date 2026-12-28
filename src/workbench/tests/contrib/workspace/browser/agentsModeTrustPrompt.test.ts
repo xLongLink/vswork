@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -164,8 +165,8 @@ suite("Workspace trust prompt in Agents mode", () => {
       ),
     );
     const trustedUris = new Set(trusted.map((uri) => uri.toString()));
-    agentsModeService.setTrustResolver(async (uris) =>
-      uris.every((uri) => trustedUris.has(uri.toString())),
+    agentsModeService.setTrustResolver((uris) =>
+      asPromise(() => uris.every((uri) => trustedUris.has(uri.toString()))),
     );
 
     const prompts: string[] = [];
@@ -179,28 +180,32 @@ suite("Workspace trust prompt in Agents mode", () => {
         override isWorkspaceTrusted() {
           return true;
         }
-        override async getUriTrustInfo(
-          uri: URI,
-        ): Promise<IWorkspaceTrustUriInfo> {
-          return { uri, trusted: trustedUris.has(uri.toString()) };
+        override getUriTrustInfo(uri: URI): Promise<IWorkspaceTrustUriInfo> {
+          return asPromise(() => {
+            return { uri, trusted: trustedUris.has(uri.toString()) };
+          });
         }
-        override async setUrisTrust(uris: URI[], trusted: boolean) {
-          trustChanges.push({ uris: uris.map((uri) => uri.path), trusted });
-          for (const uri of uris) {
-            if (trusted) {
-              trustedUris.add(uri.toString());
-            } else {
-              trustedUris.delete(uri.toString());
+        override setUrisTrust(uris: URI[], trusted: boolean) {
+          return asPromise(() => {
+            trustChanges.push({ uris: uris.map((uri) => uri.path), trusted });
+            for (const uri of uris) {
+              if (trusted) {
+                trustedUris.add(uri.toString());
+              } else {
+                trustedUris.delete(uri.toString());
+              }
             }
-          }
+          });
         }
       })();
     disposables.add(
       new WorkspaceTrustUXHandler(
         new (class extends mock<IDialogService>() {
-          override async confirm(confirmation: IConfirmation) {
-            prompts.push(confirmation.message);
-            return { confirmed: answer };
+          override confirm(confirmation: IConfirmation) {
+            return asPromise(() => {
+              prompts.push(confirmation.message);
+              return { confirmed: answer };
+            });
           }
         })(),
         workspaceService,

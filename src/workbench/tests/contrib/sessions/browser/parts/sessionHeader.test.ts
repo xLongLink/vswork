@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   $,
@@ -536,10 +537,12 @@ suite("Sessions - Headers", () => {
   test("the end of a drag of the header, that of the session or its chat, is handed to the session drag-out, and not when the header drags the editor of its chat", () => {
     const ended: string[] = [];
     disposables.add(
-      registerSessionChatDragEndHandler(async (_e, _element, session) => {
-        ended.push(session.sessionId);
-        return true;
-      }),
+      registerSessionChatDragEndHandler((_e, _element, session) =>
+        asPromise(() => {
+          ended.push(session.sessionId);
+          return true;
+        }),
+      ),
     );
     const { header, session } = createHarness(disposables);
 

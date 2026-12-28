@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { BugIndicatingError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -172,27 +172,29 @@ export class MockSearchReplaceCompletionsProvider implements InlineCompletionsPr
     this._map.set(search, replace);
   }
 
-  async provideInlineCompletions(
+  provideInlineCompletions(
     model: ITextModel,
     _position: Position,
     _context: InlineCompletionContext,
     _token: CancellationToken,
   ): Promise<InlineCompletions> {
-    const text = model.getValue();
-    for (const [search, replace] of this._map) {
-      const idx = text.indexOf(search);
-      // replace idx...idx+text.length with replace
-      if (idx !== -1) {
-        const range = Range.fromPositions(
-          model.getPositionAt(idx),
-          model.getPositionAt(idx + search.length),
-        );
-        return {
-          items: [{ range, insertText: replace, isInlineEdit: true }],
-        };
+    return asPromise(() => {
+      const text = model.getValue();
+      for (const [search, replace] of this._map) {
+        const idx = text.indexOf(search);
+        // replace idx...idx+text.length with replace
+        if (idx !== -1) {
+          const range = Range.fromPositions(
+            model.getPositionAt(idx),
+            model.getPositionAt(idx + search.length),
+          );
+          return {
+            items: [{ range, insertText: replace, isInlineEdit: true }],
+          };
+        }
       }
-    }
-    return { items: [] };
+      return { items: [] };
+    });
   }
   disposeInlineCompletions() {}
   handleItemDidShow() {}
@@ -541,29 +543,31 @@ class MockTextModelService implements ITextModelService {
 
   constructor(@IModelService private readonly _modelService: IModelService) {}
 
-  async createModelReference(
+  createModelReference(
     resource: URI,
   ): Promise<IReference<IResolvedTextEditorModel>> {
-    const model = this._modelService.getModel(resource);
-    if (!model) {
-      throw new Error(
-        `MockTextModelService: Model not found for ${resource.toString()}`,
-      );
-    }
-    return {
-      object: {
-        textEditorModel: model,
-        getLanguageId: () => model.getLanguageId(),
-        isReadonly: () => false,
-        isDisposed: () => model.isDisposed(),
-        isResolved: () => true,
-        onWillDispose: model.onWillDispose,
-        resolve: async () => {},
-        createSnapshot: () => model.createSnapshot(),
+    return asPromise(() => {
+      const model = this._modelService.getModel(resource);
+      if (!model) {
+        throw new Error(
+          `MockTextModelService: Model not found for ${resource.toString()}`,
+        );
+      }
+      return {
+        object: {
+          textEditorModel: model,
+          getLanguageId: () => model.getLanguageId(),
+          isReadonly: () => false,
+          isDisposed: () => model.isDisposed(),
+          isResolved: () => true,
+          onWillDispose: model.onWillDispose,
+          resolve: async () => {},
+          createSnapshot: () => model.createSnapshot(),
+          dispose: () => {},
+        },
         dispose: () => {},
-      },
-      dispose: () => {},
-    };
+      };
+    });
   }
 
   registerTextModelContentProvider(): never {

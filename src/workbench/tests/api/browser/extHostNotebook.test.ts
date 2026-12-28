@@ -162,7 +162,7 @@ suite("NotebookCell#Document", function () {
     disposables.add(extHostDocuments);
   });
 
-  test("cell document is vscode.TextDocument", async function () {
+  test("cell document is vscode.TextDocument", function () {
     assert.strictEqual(notebook.apiNotebook.cellCount, 2);
 
     const [c1, c2] = notebook.apiNotebook.getCells();
@@ -178,7 +178,7 @@ suite("NotebookCell#Document", function () {
     assert.strictEqual(d2.version, 1);
   });
 
-  test("cell document goes when notebook closes", async function () {
+  test("cell document goes when notebook closes", function () {
     const cellUris: string[] = [];
     for (const cell of notebook.apiNotebook.getCells()) {
       assert.ok(extHostDocuments.getDocument(cell.document.uri));
@@ -324,7 +324,7 @@ suite("NotebookCell#Document", function () {
     }
   });
 
-  test("cell document goes when cell is removed", async function () {
+  test("cell document goes when cell is removed", function () {
     assert.strictEqual(notebook.apiNotebook.cellCount, 2);
     const [cell1, cell2] = notebook.apiNotebook.getCells();
 

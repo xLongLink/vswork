@@ -5,6 +5,7 @@
 
 import assert from "assert";
 import {
+  asPromise,
   AsyncIterableProducer,
   DeferredPromise,
 } from "@vswork/core/common/async.js";
@@ -159,11 +160,13 @@ suite("NotebookExecutionStateService", () => {
 
         override async executeNotebookCellsRequest(): Promise<void> {}
 
-        override async cancelNotebookCellExecution(
+        override cancelNotebookCellExecution(
           _uri: URI,
           handles: number[],
         ): Promise<void> {
-          cancels += handles.length;
+          return asPromise(() => {
+            cancels += handles.length;
+          });
         }
       })();
       disposables.add(kernelService.registerKernel(kernel));
@@ -267,72 +270,20 @@ suite("NotebookExecutionStateService", () => {
   });
 
   test("fires onDidChangeCellExecution when cell is completed while deleted", async function () {
-    return withTestNotebook([], async (viewModel, _document, disposables) => {
-      testNotebookModel = viewModel.notebookDocument;
+    return withTestNotebook([], (viewModel, _document, disposables) =>
+      asPromise(() => {
+        testNotebookModel = viewModel.notebookDocument;
 
-      const kernel = new TestNotebookKernel();
-      disposables.add(kernelService.registerKernel(kernel));
-      kernelService.selectKernelForNotebook(kernel, viewModel.notebookDocument);
+        const kernel = new TestNotebookKernel();
+        disposables.add(kernelService.registerKernel(kernel));
+        kernelService.selectKernelForNotebook(
+          kernel,
+          viewModel.notebookDocument,
+        );
 
-      const executionStateService: INotebookExecutionStateService =
-        instantiationService.get(INotebookExecutionStateService);
-      const cell = insertCellAtIndex(
-        viewModel,
-        0,
-        "var c = 3",
-        "javascript",
-        CellKind.Code,
-        {},
-        [],
-        true,
-        true,
-      );
-      const exe = executionStateService.createCellExecution(
-        viewModel.uri,
-        cell.handle,
-      );
-
-      let didFire = false;
-      disposables.add(
-        executionStateService.onDidChangeExecution((e) => {
-          if (e.type === NotebookExecutionType.cell) {
-            didFire = !e.changed;
-          }
-        }),
-      );
-
-      viewModel.notebookDocument.applyEdits(
-        [
-          {
-            editType: CellEditType.Replace,
-            index: 0,
-            count: 1,
-            cells: [],
-          },
-        ],
-        true,
-        undefined,
-        () => undefined,
-        undefined,
-        false,
-      );
-      exe.complete({});
-      assert.strictEqual(didFire, true);
-    });
-  });
-
-  test("does not fire onDidChangeCellExecution for output updates", async function () {
-    return withTestNotebook([], async (viewModel, _document, disposables) => {
-      testNotebookModel = viewModel.notebookDocument;
-
-      const kernel = new TestNotebookKernel();
-      disposables.add(kernelService.registerKernel(kernel));
-      kernelService.selectKernelForNotebook(kernel, viewModel.notebookDocument);
-
-      const executionStateService: INotebookExecutionStateService =
-        instantiationService.get(INotebookExecutionStateService);
-      const cell = disposables.add(
-        insertCellAtIndex(
+        const executionStateService: INotebookExecutionStateService =
+          instantiationService.get(INotebookExecutionStateService);
+        const cell = insertCellAtIndex(
           viewModel,
           0,
           "var c = 3",
@@ -342,39 +293,101 @@ suite("NotebookExecutionStateService", () => {
           [],
           true,
           true,
-        ),
-      );
-      const exe = executionStateService.createCellExecution(
-        viewModel.uri,
-        cell.handle,
-      );
+        );
+        const exe = executionStateService.createCellExecution(
+          viewModel.uri,
+          cell.handle,
+        );
 
-      let didFire = false;
-      disposables.add(
-        executionStateService.onDidChangeExecution((e) => {
-          if (e.type === NotebookExecutionType.cell) {
-            didFire = true;
-          }
-        }),
-      );
+        let didFire = false;
+        disposables.add(
+          executionStateService.onDidChangeExecution((e) => {
+            if (e.type === NotebookExecutionType.cell) {
+              didFire = !e.changed;
+            }
+          }),
+        );
 
-      exe.update([
-        {
-          editType: CellExecutionUpdateType.OutputItems,
-          items: [],
-          outputId: "1",
-        },
-      ]);
-      assert.strictEqual(didFire, false);
-      exe.update([
-        {
-          editType: CellExecutionUpdateType.ExecutionState,
-          executionOrder: 123,
-        },
-      ]);
-      assert.strictEqual(didFire, true);
-      exe.complete({});
-    });
+        viewModel.notebookDocument.applyEdits(
+          [
+            {
+              editType: CellEditType.Replace,
+              index: 0,
+              count: 1,
+              cells: [],
+            },
+          ],
+          true,
+          undefined,
+          () => undefined,
+          undefined,
+          false,
+        );
+        exe.complete({});
+        assert.strictEqual(didFire, true);
+      }),
+    );
+  });
+
+  test("does not fire onDidChangeCellExecution for output updates", async function () {
+    return withTestNotebook([], (viewModel, _document, disposables) =>
+      asPromise(() => {
+        testNotebookModel = viewModel.notebookDocument;
+
+        const kernel = new TestNotebookKernel();
+        disposables.add(kernelService.registerKernel(kernel));
+        kernelService.selectKernelForNotebook(
+          kernel,
+          viewModel.notebookDocument,
+        );
+
+        const executionStateService: INotebookExecutionStateService =
+          instantiationService.get(INotebookExecutionStateService);
+        const cell = disposables.add(
+          insertCellAtIndex(
+            viewModel,
+            0,
+            "var c = 3",
+            "javascript",
+            CellKind.Code,
+            {},
+            [],
+            true,
+            true,
+          ),
+        );
+        const exe = executionStateService.createCellExecution(
+          viewModel.uri,
+          cell.handle,
+        );
+
+        let didFire = false;
+        disposables.add(
+          executionStateService.onDidChangeExecution((e) => {
+            if (e.type === NotebookExecutionType.cell) {
+              didFire = true;
+            }
+          }),
+        );
+
+        exe.update([
+          {
+            editType: CellExecutionUpdateType.OutputItems,
+            items: [],
+            outputId: "1",
+          },
+        ]);
+        assert.strictEqual(didFire, false);
+        exe.update([
+          {
+            editType: CellExecutionUpdateType.ExecutionState,
+            executionOrder: 123,
+          },
+        ]);
+        assert.strictEqual(didFire, true);
+        exe.complete({});
+      }),
+    );
   });
 
   // #142466
@@ -524,90 +537,105 @@ suite("NotebookExecutionStateService", () => {
   });
 
   test("force-cancel works for Cell Execution", async function () {
-    return withTestNotebook([], async (viewModel, _document, disposables) => {
-      testNotebookModel = viewModel.notebookDocument;
+    return withTestNotebook([], (viewModel, _document, disposables) =>
+      asPromise(() => {
+        testNotebookModel = viewModel.notebookDocument;
 
-      const kernel = new TestNotebookKernel();
-      disposables.add(kernelService.registerKernel(kernel));
-      kernelService.selectKernelForNotebook(kernel, viewModel.notebookDocument);
+        const kernel = new TestNotebookKernel();
+        disposables.add(kernelService.registerKernel(kernel));
+        kernelService.selectKernelForNotebook(
+          kernel,
+          viewModel.notebookDocument,
+        );
 
-      const executionStateService: INotebookExecutionStateService =
-        instantiationService.get(INotebookExecutionStateService);
-      const cell = disposables.add(
-        insertCellAtIndex(
-          viewModel,
-          0,
-          "var c = 3",
-          "javascript",
-          CellKind.Code,
-          {},
-          [],
-          true,
-          true,
-        ),
-      );
-      executionStateService.createCellExecution(viewModel.uri, cell.handle);
-      const exe = executionStateService.getCellExecution(cell.uri);
-      assert.ok(exe);
+        const executionStateService: INotebookExecutionStateService =
+          instantiationService.get(INotebookExecutionStateService);
+        const cell = disposables.add(
+          insertCellAtIndex(
+            viewModel,
+            0,
+            "var c = 3",
+            "javascript",
+            CellKind.Code,
+            {},
+            [],
+            true,
+            true,
+          ),
+        );
+        executionStateService.createCellExecution(viewModel.uri, cell.handle);
+        const exe = executionStateService.getCellExecution(cell.uri);
+        assert.ok(exe);
 
-      executionStateService.forceCancelNotebookExecutions(viewModel.uri);
-      const exe2 = executionStateService.getCellExecution(cell.uri);
-      assert.strictEqual(exe2, undefined);
-    });
+        executionStateService.forceCancelNotebookExecutions(viewModel.uri);
+        const exe2 = executionStateService.getCellExecution(cell.uri);
+        assert.strictEqual(exe2, undefined);
+      }),
+    );
   });
   test("force-cancel works for Notebook Execution", async function () {
-    return withTestNotebook([], async (viewModel, _document, disposables) => {
-      testNotebookModel = viewModel.notebookDocument;
+    return withTestNotebook([], (viewModel, _document, disposables) =>
+      asPromise(() => {
+        testNotebookModel = viewModel.notebookDocument;
 
-      const kernel = new TestNotebookKernel();
-      disposables.add(kernelService.registerKernel(kernel));
-      kernelService.selectKernelForNotebook(kernel, viewModel.notebookDocument);
-      const eventRaisedWithExecution: boolean[] = [];
+        const kernel = new TestNotebookKernel();
+        disposables.add(kernelService.registerKernel(kernel));
+        kernelService.selectKernelForNotebook(
+          kernel,
+          viewModel.notebookDocument,
+        );
+        const eventRaisedWithExecution: boolean[] = [];
 
-      const executionStateService: INotebookExecutionStateService =
-        instantiationService.get(INotebookExecutionStateService);
-      executionStateService.onDidChangeExecution(
-        (e) =>
-          eventRaisedWithExecution.push(
-            e.type === NotebookExecutionType.notebook && !!e.changed,
-          ),
-        this,
-        disposables,
-      );
-      executionStateService.createExecution(viewModel.uri);
-      const exe = executionStateService.getExecution(viewModel.uri);
-      assert.ok(exe);
-      assert.deepStrictEqual(eventRaisedWithExecution, [true]);
+        const executionStateService: INotebookExecutionStateService =
+          instantiationService.get(INotebookExecutionStateService);
+        executionStateService.onDidChangeExecution(
+          (e) =>
+            eventRaisedWithExecution.push(
+              e.type === NotebookExecutionType.notebook && !!e.changed,
+            ),
+          this,
+          disposables,
+        );
+        executionStateService.createExecution(viewModel.uri);
+        const exe = executionStateService.getExecution(viewModel.uri);
+        assert.ok(exe);
+        assert.deepStrictEqual(eventRaisedWithExecution, [true]);
 
-      executionStateService.forceCancelNotebookExecutions(viewModel.uri);
-      const exe2 = executionStateService.getExecution(viewModel.uri);
-      assert.deepStrictEqual(eventRaisedWithExecution, [true, false]);
-      assert.strictEqual(exe2, undefined);
-    });
+        executionStateService.forceCancelNotebookExecutions(viewModel.uri);
+        const exe2 = executionStateService.getExecution(viewModel.uri);
+        assert.deepStrictEqual(eventRaisedWithExecution, [true, false]);
+        assert.strictEqual(exe2, undefined);
+      }),
+    );
   });
   test("force-cancel works for Cell and Notebook Execution", async function () {
-    return withTestNotebook([], async (viewModel, _document, disposables) => {
-      testNotebookModel = viewModel.notebookDocument;
+    return withTestNotebook([], (viewModel, _document, disposables) =>
+      asPromise(() => {
+        testNotebookModel = viewModel.notebookDocument;
 
-      const kernel = new TestNotebookKernel();
-      disposables.add(kernelService.registerKernel(kernel));
-      kernelService.selectKernelForNotebook(kernel, viewModel.notebookDocument);
+        const kernel = new TestNotebookKernel();
+        disposables.add(kernelService.registerKernel(kernel));
+        kernelService.selectKernelForNotebook(
+          kernel,
+          viewModel.notebookDocument,
+        );
 
-      const executionStateService: INotebookExecutionStateService =
-        instantiationService.get(INotebookExecutionStateService);
-      executionStateService.createExecution(viewModel.uri);
-      executionStateService.createExecution(viewModel.uri);
-      const cellExe = executionStateService.getExecution(viewModel.uri);
-      const exe = executionStateService.getExecution(viewModel.uri);
-      assert.ok(cellExe);
-      assert.ok(exe);
+        const executionStateService: INotebookExecutionStateService =
+          instantiationService.get(INotebookExecutionStateService);
+        executionStateService.createExecution(viewModel.uri);
+        executionStateService.createExecution(viewModel.uri);
+        const cellExe = executionStateService.getExecution(viewModel.uri);
+        const exe = executionStateService.getExecution(viewModel.uri);
+        assert.ok(cellExe);
+        assert.ok(exe);
 
-      executionStateService.forceCancelNotebookExecutions(viewModel.uri);
-      const cellExe2 = executionStateService.getExecution(viewModel.uri);
-      const exe2 = executionStateService.getExecution(viewModel.uri);
-      assert.strictEqual(cellExe2, undefined);
-      assert.strictEqual(exe2, undefined);
-    });
+        executionStateService.forceCancelNotebookExecutions(viewModel.uri);
+        const cellExe2 = executionStateService.getExecution(viewModel.uri);
+        const exe2 = executionStateService.getExecution(viewModel.uri);
+        assert.strictEqual(cellExe2, undefined);
+        assert.strictEqual(exe2, undefined);
+      }),
+    );
   });
 });
 

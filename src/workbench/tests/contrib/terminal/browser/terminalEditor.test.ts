@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -209,9 +210,10 @@ suite("TerminalEditor", () => {
           onDidFocus: Event.None,
           attachToElement: () => {},
           setVisible: () => {},
-          handleMouseEvent: async () => {
-            received.push(id);
-          },
+          handleMouseEvent: () =>
+            asPromise(() => {
+              received.push(id);
+            }),
         });
       const own = makeTerminal(1);
       const other = makeTerminal(2);

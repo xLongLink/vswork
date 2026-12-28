@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -145,10 +145,11 @@ async function createHarness(
   });
   const commands: string[] = [];
   instantiationService.stub(ICommandService, {
-    executeCommand: async (id) => {
-      commands.push(id);
-      return undefined;
-    },
+    executeCommand: (id) =>
+      asPromise(() => {
+        commands.push(id);
+        return undefined;
+      }),
   });
   const actions = ["First", "Last", "Disabled"].map((label) =>
     instantiationService.createInstance(

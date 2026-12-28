@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -112,9 +113,10 @@ suite("AIChatCustomizationsUrlHandler", () => {
       registerHandler: () => ({ dispose() {} }),
     } as unknown as IURLService);
     instantiationService.stub(ICommandService, {
-      executeCommand: async (id: string, target: object) => {
-        commands.push({ id, target });
-      },
+      executeCommand: (id: string, target: object) =>
+        asPromise(() => {
+          commands.push({ id, target });
+        }),
     } as unknown as ICommandService);
     instantiationService.stub(ILogService, new NullLogService());
 

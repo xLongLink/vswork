@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
   gitHubDisconnectResponse,
@@ -360,16 +360,21 @@ suite("ProgrammableGitHubServer", () => {
   });
 
   test("assertSatisfied reports unconsumed steps", async () => {
-    await withServer(async (server) => {
-      server.enqueue(
-        gitHubRestStep({
-          method: "GET",
-          path: "/repos/octo/repo/unconsumed",
-          response: gitHubJsonResponse({ ok: true }),
-        }),
-      );
+    await withServer((server) =>
+      asPromise(() => {
+        server.enqueue(
+          gitHubRestStep({
+            method: "GET",
+            path: "/repos/octo/repo/unconsumed",
+            response: gitHubJsonResponse({ ok: true }),
+          }),
+        );
 
-      assert.throws(() => server.assertSatisfied(), /Unconsumed GitHub steps/);
-    });
+        assert.throws(
+          () => server.assertSatisfied(),
+          /Unconsumed GitHub steps/,
+        );
+      }),
+    );
   });
 });

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ResourceSet } from "@vswork/core/common/map.js";
@@ -570,29 +571,37 @@ function createLocalPromptsService(data: ILocalFixtureData): IPromptsService {
     override getDisabledPromptFiles(): ResourceSet {
       return new ResourceSet();
     }
-    override async listPromptFiles(type: PromptsType) {
-      switch (type) {
-        case PromptsType.agent:
-          return [...(data.agentFiles ?? [])];
-        case PromptsType.skill:
-          return [...(data.skillFiles ?? [])];
-        default:
-          return [];
-      }
+    override listPromptFiles(type: PromptsType) {
+      return asPromise(() => {
+        switch (type) {
+          case PromptsType.agent:
+            return [...(data.agentFiles ?? [])];
+          case PromptsType.skill:
+            return [...(data.skillFiles ?? [])];
+          default:
+            return [];
+        }
+      });
     }
-    override async listPromptFilesForStorage(
+    override listPromptFilesForStorage(
       type: PromptsType,
       storage: PromptsStorage,
     ) {
-      return type === PromptsType.skill && storage === PromptsStorage.builtIn
-        ? [...(data.builtinSkills ?? [])]
-        : [];
+      return asPromise(() => {
+        return type === PromptsType.skill && storage === PromptsStorage.builtIn
+          ? [...(data.builtinSkills ?? [])]
+          : [];
+      });
     }
-    override async getCustomAgents() {
-      return [...(data.agents ?? [])];
+    override getCustomAgents() {
+      return asPromise(() => {
+        return [...(data.agents ?? [])];
+      });
     }
-    override async findAgentSkills() {
-      return [...(data.skills ?? [])];
+    override findAgentSkills() {
+      return asPromise(() => {
+        return [...(data.skills ?? [])];
+      });
     }
     override getPromptSlashCommands() {
       return Promise.resolve([]);
@@ -603,12 +612,14 @@ function createLocalPromptsService(data: ILocalFixtureData): IPromptsService {
     override listAgentInstructions() {
       return Promise.resolve([]);
     }
-    override async getInstructionFiles(): Promise<readonly IInstructionFile[]> {
-      return (data.instructions ?? []).map((file) => ({
-        ...file,
-        description: file.description,
-        pattern: file.pattern,
-      }));
+    override getInstructionFiles(): Promise<readonly IInstructionFile[]> {
+      return asPromise(() => {
+        return (data.instructions ?? []).map((file) => ({
+          ...file,
+          description: file.description,
+          pattern: file.pattern,
+        }));
+      });
     }
     override getSourceFolders() {
       return Promise.resolve([]);

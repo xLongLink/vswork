@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -102,10 +106,11 @@ suite("CustomizationMarketplaceService", () => {
     const sources = ["first", "second"].map(
       (id): ICustomizationMarketplaceProvider => ({
         id,
-        query: async (options) => {
-          calls.push({ source: id, options });
-          return { items: [entry], total: 1 };
-        },
+        query: (options) =>
+          asPromise(() => {
+            calls.push({ source: id, options });
+            return { items: [entry], total: 1 };
+          }),
       }),
     );
     const options = {
@@ -145,10 +150,11 @@ suite("CustomizationMarketplaceService", () => {
     const sources = ["first", "priority", "last"].map(
       (id): ICustomizationMarketplaceProvider => ({
         id,
-        query: async () => {
-          calls.push(id);
-          return { items: [{ ...entry, identifier: id }], total: 1 };
-        },
+        query: () =>
+          asPromise(() => {
+            calls.push(id);
+            return { items: [{ ...entry, identifier: id }], total: 1 };
+          }),
       }),
     );
     const page = await new CustomizationMarketplaceService(sources, [
@@ -266,13 +272,14 @@ suite("CustomizationMarketplaceService", () => {
         (id): ICustomizationMarketplaceProvider => ({
           id: `provider.${id}`,
           sourceId: id,
-          query: async () => {
-            calls[id]++;
-            return {
-              items: [{ ...entry, identifier: `${id}-${calls[id]}` }],
-              total: 1,
-            };
-          },
+          query: () =>
+            asPromise(() => {
+              calls[id]++;
+              return {
+                items: [{ ...entry, identifier: `${id}-${calls[id]}` }],
+                total: 1,
+              };
+            }),
         }),
       ),
     );
@@ -303,13 +310,14 @@ suite("CustomizationMarketplaceService", () => {
     ].map((kind) => ({
       id: `gallery.${kind}`,
       sourceId: "gallery",
-      query: async () => {
-        calls.push(kind);
-        return {
-          items: [{ ...entry, identifier: `${kind}:${entry.identifier}` }],
-          total: 1,
-        };
-      },
+      query: () =>
+        asPromise(() => {
+          calls.push(kind);
+          return {
+            items: [{ ...entry, identifier: `${kind}:${entry.identifier}` }],
+            total: 1,
+          };
+        }),
     }));
     const service = new CustomizationMarketplaceService(providers);
     const page = await service.query(
@@ -369,15 +377,16 @@ suite("CustomizationMarketplaceService", () => {
       hasMore: boolean,
     ): ICustomizationMarketplaceProvider => ({
       id,
-      query: async (options) => {
-        calls.push({ source: id, cursor: options.cursor });
-        return {
-          items: [entry],
-          total: hasMore ? 2 : 1,
-          nextCursor:
-            hasMore && !options.cursor ? `${id}/opaque+/=&token` : undefined,
-        };
-      },
+      query: (options) =>
+        asPromise(() => {
+          calls.push({ source: id, cursor: options.cursor });
+          return {
+            items: [entry],
+            total: hasMore ? 2 : 1,
+            nextCursor:
+              hasMore && !options.cursor ? `${id}/opaque+/=&token` : undefined,
+          };
+        }),
     });
     const service = new CustomizationMarketplaceService([
       source("first", true),
@@ -428,11 +437,12 @@ suite("CustomizationMarketplaceService", () => {
       { id: "unknown", query: () => Promise.resolve({ items: [entry] }) },
       {
         id: "known",
-        query: async (options) => ({
-          items: [entry],
-          total: 2,
-          nextCursor: options.cursor ? undefined : "next",
-        }),
+        query: (options) =>
+          asPromise(() => ({
+            items: [entry],
+            total: 2,
+            nextCursor: options.cursor ? undefined : "next",
+          })),
       },
     ]);
     const options = { sourceIds: ["unknown", "known"], pageSize: 1 };
@@ -462,14 +472,15 @@ suite("CustomizationMarketplaceService", () => {
     const sources = ["disabled", "enabled"].map(
       (id): ICustomizationMarketplaceProvider => ({
         id,
-        query: async (options) => {
-          calls.push({ source: id, cursor: options.cursor });
-          return {
-            items: [entry],
-            total: 2,
-            nextCursor: options.cursor ? undefined : "next",
-          };
-        },
+        query: (options) =>
+          asPromise(() => {
+            calls.push({ source: id, cursor: options.cursor });
+            return {
+              items: [entry],
+              total: 2,
+              nextCursor: options.cursor ? undefined : "next",
+            };
+          }),
       }),
     );
     const service = new CustomizationMarketplaceService(sources);
@@ -541,10 +552,11 @@ suite("CustomizationMarketplaceService", () => {
     const sources = ["first", "second"].map(
       (id): ICustomizationMarketplaceProvider => ({
         id,
-        query: async () => {
-          calls.push(id);
-          return { items: [entry], nextCursor: id };
-        },
+        query: () =>
+          asPromise(() => {
+            calls.push(id);
+            return { items: [entry], nextCursor: id };
+          }),
       }),
     );
     const service = new CustomizationMarketplaceService(sources);
@@ -601,25 +613,30 @@ suite("CustomizationMarketplaceService", () => {
       scores: readonly number[],
     ): ICustomizationMarketplaceProvider => ({
       id,
-      query: async (options) => {
-        calls.push({ id, cursor: options.cursor, pageSize: options.pageSize });
-        const offset = Number(options.cursor ?? 0);
-        const items = scores
-          .slice(offset, offset + options.pageSize!)
-          .map((score, index) => ({
-            ...entry,
-            identifier: `${id}-${offset + index}`,
-            score,
-          }));
-        return {
-          items,
-          total: scores.length,
-          nextCursor:
-            offset + items.length < scores.length
-              ? String(offset + items.length)
-              : undefined,
-        };
-      },
+      query: (options) =>
+        asPromise(() => {
+          calls.push({
+            id,
+            cursor: options.cursor,
+            pageSize: options.pageSize,
+          });
+          const offset = Number(options.cursor ?? 0);
+          const items = scores
+            .slice(offset, offset + options.pageSize!)
+            .map((score, index) => ({
+              ...entry,
+              identifier: `${id}-${offset + index}`,
+              score,
+            }));
+          return {
+            items,
+            total: scores.length,
+            nextCursor:
+              offset + items.length < scores.length
+                ? String(offset + items.length)
+                : undefined,
+          };
+        }),
     });
     const service = new CustomizationMarketplaceService([
       source("public", [100, 95, 90, 80, 60]),
@@ -673,25 +690,26 @@ suite("CustomizationMarketplaceService", () => {
     const sources = ["first", "second", "third"].map(
       (id, index): ICustomizationMarketplaceProvider => ({
         id,
-        query: async (options) => {
-          const offset = Number(options.cursor ?? 0);
-          const items = Array.from(
-            { length: Math.min(options.pageSize!, 35 - offset) },
-            (_, itemIndex) => ({
-              ...entry,
-              identifier: `${id}-${offset + itemIndex}`,
-              score: 100 - index - (offset + itemIndex) * 2,
-            }),
-          );
-          return {
-            items,
-            total: 35,
-            nextCursor:
-              offset + items.length < 35
-                ? String(offset + items.length)
-                : undefined,
-          };
-        },
+        query: (options) =>
+          asPromise(() => {
+            const offset = Number(options.cursor ?? 0);
+            const items = Array.from(
+              { length: Math.min(options.pageSize!, 35 - offset) },
+              (_, itemIndex) => ({
+                ...entry,
+                identifier: `${id}-${offset + itemIndex}`,
+                score: 100 - index - (offset + itemIndex) * 2,
+              }),
+            );
+            return {
+              items,
+              total: 35,
+              nextCursor:
+                offset + items.length < 35
+                  ? String(offset + items.length)
+                  : undefined,
+            };
+          }),
       }),
     );
     const service = new CustomizationMarketplaceService(sources);
@@ -735,22 +753,24 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "short",
-        query: async (options) => {
-          calls.push(options.cursor ?? "first");
-          return {
-            items: [{ ...entry, score: options.cursor ? 90 : 100 }],
-            nextCursor: options.cursor ? undefined : "second",
-          };
-        },
+        query: (options) =>
+          asPromise(() => {
+            calls.push(options.cursor ?? "first");
+            return {
+              items: [{ ...entry, score: options.cursor ? 90 : 100 }],
+              nextCursor: options.cursor ? undefined : "second",
+            };
+          }),
       },
       {
         id: "other",
-        query: async () => ({
-          items: [
-            { ...entry, score: 80 },
-            { ...entry, score: 70 },
-          ],
-        }),
+        query: () =>
+          asPromise(() => ({
+            items: [
+              { ...entry, score: 80 },
+              { ...entry, score: 70 },
+            ],
+          })),
       },
     ]);
     const options = {
@@ -783,16 +803,18 @@ suite("CustomizationMarketplaceService", () => {
     const sources = [
       {
         id: "first",
-        query: async () => ({ items: [{ ...entry, score: 90 }, entry] }),
+        query: () =>
+          asPromise(() => ({ items: [{ ...entry, score: 90 }, entry] })),
       },
       {
         id: "second",
-        query: async () => ({
-          items: [
-            { ...entry, score: 90 },
-            { ...entry, score: 0 },
-          ],
-        }),
+        query: () =>
+          asPromise(() => ({
+            items: [
+              { ...entry, score: 90 },
+              { ...entry, score: 0 },
+            ],
+          })),
       },
     ];
     const service = new CustomizationMarketplaceService(sources);
@@ -829,24 +851,25 @@ suite("CustomizationMarketplaceService", () => {
       priorities: readonly number[],
     ): ICustomizationMarketplaceProvider => ({
       id,
-      query: async (options) => {
-        const offset = Number(options.cursor ?? 0);
-        const items = priorities
-          .slice(offset, offset + options.pageSize!)
-          .map((priority, index) => ({
-            ...entry,
-            identifier: `${id}-${offset + index}`,
-            priority,
-          }));
-        return {
-          items,
-          total: priorities.length,
-          nextCursor:
-            offset + items.length < priorities.length
-              ? String(offset + items.length)
-              : undefined,
-        };
-      },
+      query: (options) =>
+        asPromise(() => {
+          const offset = Number(options.cursor ?? 0);
+          const items = priorities
+            .slice(offset, offset + options.pageSize!)
+            .map((priority, index) => ({
+              ...entry,
+              identifier: `${id}-${offset + index}`,
+              priority,
+            }));
+          return {
+            items,
+            total: priorities.length,
+            nextCursor:
+              offset + items.length < priorities.length
+                ? String(offset + items.length)
+                : undefined,
+          };
+        }),
     });
     const service = new CustomizationMarketplaceService([
       source("public", [0, 0]),
@@ -888,20 +911,22 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "public",
-        query: async () => ({
-          items: [
-            { ...entry, identifier: "public-95", score: 95 },
-            { ...entry, identifier: "public-90", score: 90 },
-          ],
-        }),
+        query: () =>
+          asPromise(() => ({
+            items: [
+              { ...entry, identifier: "public-95", score: 95 },
+              { ...entry, identifier: "public-90", score: 90 },
+            ],
+          })),
       },
       {
         id: "custom",
-        query: async () => ({
-          items: [
-            { ...entry, identifier: "custom-90", score: 90, priority: 1 },
-          ],
-        }),
+        query: () =>
+          asPromise(() => ({
+            items: [
+              { ...entry, identifier: "custom-90", score: 90, priority: 1 },
+            ],
+          })),
       },
     ]);
     const page = await service.query(
@@ -918,26 +943,27 @@ suite("CustomizationMarketplaceService", () => {
     const sources = ["first", "second"].map(
       (id, index): ICustomizationMarketplaceProvider => ({
         id,
-        query: async (options) => {
-          const total = index ? 3 : 5;
-          const offset = Number(options.cursor ?? 0);
-          const items = Array.from(
-            { length: Math.min(options.pageSize!, total - offset) },
-            (_, itemIndex) => ({
-              ...entry,
-              identifier: `${id}-${offset + itemIndex}`,
-              score: offset + itemIndex,
-            }),
-          );
-          return {
-            items,
-            total,
-            nextCursor:
-              offset + items.length < total
-                ? String(offset + items.length)
-                : undefined,
-          };
-        },
+        query: (options) =>
+          asPromise(() => {
+            const total = index ? 3 : 5;
+            const offset = Number(options.cursor ?? 0);
+            const items = Array.from(
+              { length: Math.min(options.pageSize!, total - offset) },
+              (_, itemIndex) => ({
+                ...entry,
+                identifier: `${id}-${offset + itemIndex}`,
+                score: offset + itemIndex,
+              }),
+            );
+            return {
+              items,
+              total,
+              nextCursor:
+                offset + items.length < total
+                  ? String(offset + items.length)
+                  : undefined,
+            };
+          }),
       }),
     );
     const service = new CustomizationMarketplaceService(sources);
@@ -996,17 +1022,19 @@ suite("CustomizationMarketplaceService", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "first",
-          query: async (options) =>
-            options.cursor
-              ? firstTail
-              : {
-                  items: [0, 1, 2].map((index) => ({
-                    ...entry,
-                    identifier: `first-${index}`,
-                  })),
-                  total: 5,
-                  nextCursor: "next",
-                },
+          query: (options) =>
+            asPromise(() =>
+              options.cursor
+                ? firstTail
+                : {
+                    items: [0, 1, 2].map((index) => ({
+                      ...entry,
+                      identifier: `first-${index}`,
+                    })),
+                    total: 5,
+                    nextCursor: "next",
+                  },
+            ),
         },
         {
           id: "second",
@@ -1096,9 +1124,10 @@ suite("CustomizationMarketplaceService", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "source",
-          query: async () => ({
-            items: items.map((score) => ({ ...entry, score })),
-          }),
+          query: () =>
+            asPromise(() => ({
+              items: items.map((score) => ({ ...entry, score })),
+            })),
         },
       ]);
       await assert.rejects(
@@ -1113,9 +1142,10 @@ suite("CustomizationMarketplaceService", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "source",
-          query: async () => ({
-            items: priorities.map((priority) => ({ ...entry, priority })),
-          }),
+          query: () =>
+            asPromise(() => ({
+              items: priorities.map((priority) => ({ ...entry, priority })),
+            })),
         },
       ]);
       await assert.rejects(
@@ -1143,10 +1173,11 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "source",
-        query: async (options) => ({
-          items: [{ ...entry, score: options.cursor ? 100 : 90 }],
-          nextCursor: options.cursor ? undefined : "next",
-        }),
+        query: (options) =>
+          asPromise(() => ({
+            items: [{ ...entry, score: options.cursor ? 100 : 90 }],
+            nextCursor: options.cursor ? undefined : "next",
+          })),
       },
     ]);
     const options = { sourceIds: ["source"], query: "mail", pageSize: 1 };
@@ -1165,20 +1196,21 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "first",
-        query: async (options) => {
-          if (options.cursor && fail) {
-            fail = false;
-            throw new Error("temporary failure");
-          }
-          return {
-            items: [{ ...entry, score: options.cursor ? 80 : 100 }],
-            nextCursor: options.cursor ? undefined : "next",
-          };
-        },
+        query: (options) =>
+          asPromise(() => {
+            if (options.cursor && fail) {
+              fail = false;
+              throw new Error("temporary failure");
+            }
+            return {
+              items: [{ ...entry, score: options.cursor ? 80 : 100 }],
+              nextCursor: options.cursor ? undefined : "next",
+            };
+          }),
       },
       {
         id: "second",
-        query: async () => ({ items: [{ ...entry, score: 90 }] }),
+        query: () => asPromise(() => ({ items: [{ ...entry, score: 90 }] })),
       },
     ]);
     const options = {
@@ -1242,7 +1274,7 @@ suite("CustomizationMarketplaceService", () => {
       },
       {
         id: "second",
-        query: async () => ({ items: [{ ...entry, score: 90 }] }),
+        query: () => asPromise(() => ({ items: [{ ...entry, score: 90 }] })),
       },
     ]);
     const options = {
@@ -1284,23 +1316,25 @@ suite("CustomizationMarketplaceService", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "public",
-          query: async (options) => {
-            calls.push("public");
-            return {
-              items: [{ ...entry, score: options.cursor ? 95 : 100 }],
-              nextCursor: options.cursor ? undefined : "next",
-            };
-          },
+          query: (options) =>
+            asPromise(() => {
+              calls.push("public");
+              return {
+                items: [{ ...entry, score: options.cursor ? 95 : 100 }],
+                nextCursor: options.cursor ? undefined : "next",
+              };
+            }),
         },
         {
           id: "authenticated",
-          query: async () => {
-            calls.push("authenticated");
-            return {
-              items: hasBufferedEntries ? [{ ...entry, score: 90 }] : [],
-              cacheToken: context.token,
-            };
-          },
+          query: () =>
+            asPromise(() => {
+              calls.push("authenticated");
+              return {
+                items: hasBufferedEntries ? [{ ...entry, score: 90 }] : [],
+                cacheToken: context.token,
+              };
+            }),
         },
       ]);
       const options = { query: "mail", pageSize: 1 };
@@ -1363,16 +1397,17 @@ suite("CustomizationMarketplaceService", () => {
       },
       {
         id: "authenticated",
-        query: async () => {
-          privateReads++;
-          return {
-            items: [
-              { ...entry, score: 90 },
-              { ...entry, score: 85 },
-            ],
-            cacheToken: context.token,
-          };
-        },
+        query: () =>
+          asPromise(() => {
+            privateReads++;
+            return {
+              items: [
+                { ...entry, score: 90 },
+                { ...entry, score: 85 },
+              ],
+              cacheToken: context.token,
+            };
+          }),
       },
     ]);
     const options = {
@@ -1398,11 +1433,12 @@ suite("CustomizationMarketplaceService", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "source",
-          query: async (options) => ({
-            items: [{ ...entry, score: 90 }],
-            nextCursor: options.cursor ? undefined : "next",
-            cacheToken: options.cursor ? context.token : cacheToken,
-          }),
+          query: (options) =>
+            asPromise(() => ({
+              items: [{ ...entry, score: 90 }],
+              nextCursor: options.cursor ? undefined : "next",
+              cacheToken: options.cursor ? context.token : cacheToken,
+            })),
         },
       ]);
       const options = { sourceIds: ["source"], query: "mail", pageSize: 1 };
@@ -1423,10 +1459,11 @@ suite("CustomizationMarketplaceService", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "source",
-          query: async () => {
-            calls++;
-            return { items: [entry], nextCursor: "next" };
-          },
+          query: () =>
+            asPromise(() => {
+              calls++;
+              return { items: [entry], nextCursor: "next" };
+            }),
         },
       ]);
       const options = { sourceIds: ["source"], pageSize: 1 };
@@ -1454,10 +1491,11 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "source",
-        query: async (options) => ({
-          items: [entry],
-          nextCursor: options.cursor ? undefined : "next",
-        }),
+        query: (options) =>
+          asPromise(() => ({
+            items: [entry],
+            nextCursor: options.cursor ? undefined : "next",
+          })),
       },
     ]);
     const options = { sourceIds: ["source"], pageSize: 1 };
@@ -1491,10 +1529,11 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "source",
-        query: async (options) => {
-          calls.push(options);
-          return { items: [], total: 0 };
-        },
+        query: (options) =>
+          asPromise(() => {
+            calls.push(options);
+            return { items: [], total: 0 };
+          }),
       },
     ]);
     const invalidQueries: ICustomizationMarketplaceQuery[] = [
@@ -1545,10 +1584,11 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "source",
-        query: async () => {
-          calls++;
-          return { items: [] };
-        },
+        query: () =>
+          asPromise(() => {
+            calls++;
+            return { items: [] };
+          }),
       },
     ]);
     await assert.rejects(
@@ -1632,24 +1672,26 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "healthy",
-        query: async (options) => ({
-          items: [
-            {
-              ...entry,
-              identifier: options.cursor ? "second" : "first",
-              score: options.cursor ? 40 : 50,
-            },
-          ],
-          total: 2,
-          nextCursor: options.cursor ? undefined : "next",
-        }),
+        query: (options) =>
+          asPromise(() => ({
+            items: [
+              {
+                ...entry,
+                identifier: options.cursor ? "second" : "first",
+                score: options.cursor ? 40 : 50,
+              },
+            ],
+            total: 2,
+            nextCursor: options.cursor ? undefined : "next",
+          })),
       },
       {
         id: "failed",
-        query: async () => {
-          failedCalls++;
-          throw new Error("Catalog unavailable");
-        },
+        query: () =>
+          asPromise(() => {
+            failedCalls++;
+            throw new Error("Catalog unavailable");
+          }),
       },
     ]);
     const options = {
@@ -1693,34 +1735,36 @@ suite("CustomizationMarketplaceService", () => {
       const service = new CustomizationMarketplaceService([
         {
           id: "healthy",
-          query: async (options) => {
-            const offset = Number(options.cursor ?? 0);
-            const items = catalog.slice(
-              offset,
-              offset + Math.min(5, options.pageSize!),
-            );
-            return {
-              items,
-              total: catalog.length,
-              nextCursor:
-                offset + items.length < catalog.length
-                  ? String(offset + items.length)
-                  : undefined,
-            };
-          },
+          query: (options) =>
+            asPromise(() => {
+              const offset = Number(options.cursor ?? 0);
+              const items = catalog.slice(
+                offset,
+                offset + Math.min(5, options.pageSize!),
+              );
+              return {
+                items,
+                total: catalog.length,
+                nextCursor:
+                  offset + items.length < catalog.length
+                    ? String(offset + items.length)
+                    : undefined,
+              };
+            }),
         },
         {
           id: "recovering",
-          query: async () => {
-            if (failing) {
-              failures++;
-              throw new Error("Temporarily unavailable");
-            }
-            return {
-              items: [{ ...entry, identifier: "recovered", score: 100 }],
-              total: 1,
-            };
-          },
+          query: () =>
+            asPromise(() => {
+              if (failing) {
+                failures++;
+                throw new Error("Temporarily unavailable");
+              }
+              return {
+                items: [{ ...entry, identifier: "recovered", score: 100 }],
+                total: 1,
+              };
+            }),
         },
       ]);
       const options = {
@@ -1775,9 +1819,10 @@ suite("CustomizationMarketplaceService", () => {
   test("all source failures are explicit, incomplete, and exhausted", async () => {
     const sources = ["first", "second"].map((id) => ({
       id,
-      query: async () => {
-        throw new Error(`${id} unavailable`);
-      },
+      query: () =>
+        asPromise(() => {
+          throw new Error(`${id} unavailable`);
+        }),
     }));
     const page = await new CustomizationMarketplaceService(sources).query(
       { sourceIds: sources.map((source) => source.id) },
@@ -1799,26 +1844,28 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "partial",
-        query: async () => {
-          calls++;
-          return {
-            items: [
-              { ...entry, score: 80 },
-              { ...entry, score: 70 },
-            ],
-            error: "Later native page failed",
-          };
-        },
+        query: () =>
+          asPromise(() => {
+            calls++;
+            return {
+              items: [
+                { ...entry, score: 80 },
+                { ...entry, score: 70 },
+              ],
+              error: "Later native page failed",
+            };
+          }),
       },
       {
         id: "healthy",
-        query: async () => ({
-          items: [
-            { ...entry, score: 100 },
-            { ...entry, score: 90 },
-          ],
-          total: 2,
-        }),
+        query: () =>
+          asPromise(() => ({
+            items: [
+              { ...entry, score: 100 },
+              { ...entry, score: 90 },
+            ],
+            total: 2,
+          })),
       },
     ]);
     const options = {
@@ -1861,29 +1908,31 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "partial",
-        query: async (options) => {
-          cursors.push(options.cursor);
-          return options.cursor
-            ? { items: [{ ...entry, identifier: "third", score: 60 }] }
-            : {
-                items: [
-                  { ...entry, identifier: "first", score: 80 },
-                  { ...entry, identifier: "second", score: 70 },
-                ],
-                nextCursor: "native-next",
-                warning: "Another marketplace is unavailable",
-              };
-        },
+        query: (options) =>
+          asPromise(() => {
+            cursors.push(options.cursor);
+            return options.cursor
+              ? { items: [{ ...entry, identifier: "third", score: 60 }] }
+              : {
+                  items: [
+                    { ...entry, identifier: "first", score: 80 },
+                    { ...entry, identifier: "second", score: 70 },
+                  ],
+                  nextCursor: "native-next",
+                  warning: "Another marketplace is unavailable",
+                };
+          }),
       },
       {
         id: "healthy",
-        query: async () => ({
-          items: [
-            { ...entry, identifier: "healthy-first", score: 100 },
-            { ...entry, identifier: "healthy-second", score: 90 },
-          ],
-          total: 2,
-        }),
+        query: () =>
+          asPromise(() => ({
+            items: [
+              { ...entry, identifier: "healthy-first", score: 100 },
+              { ...entry, identifier: "healthy-second", score: 90 },
+            ],
+            total: 2,
+          })),
       },
     ]);
     const options = {
@@ -1933,9 +1982,10 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "cancelled",
-        query: async () => {
-          throw new CancellationError();
-        },
+        query: () =>
+          asPromise(() => {
+            throw new CancellationError();
+          }),
       },
       {
         id: "healthy",
@@ -1961,26 +2011,28 @@ suite("CustomizationMarketplaceService", () => {
     const service = new CustomizationMarketplaceService([
       {
         id: "authenticated",
-        query: async (options) => {
-          if (options.cursor) {
-            throw new Error("Unavailable");
-          }
-          return {
-            items: [{ ...entry, score: 100 }],
-            nextCursor: "next",
-            cacheToken: context.token,
-          };
-        },
+        query: (options) =>
+          asPromise(() => {
+            if (options.cursor) {
+              throw new Error("Unavailable");
+            }
+            return {
+              items: [{ ...entry, score: 100 }],
+              nextCursor: "next",
+              cacheToken: context.token,
+            };
+          }),
       },
       {
         id: "healthy",
-        query: async () => ({
-          items: [
-            { ...entry, score: 90 },
-            { ...entry, score: 80 },
-          ],
-          total: 2,
-        }),
+        query: () =>
+          asPromise(() => ({
+            items: [
+              { ...entry, score: 90 },
+              { ...entry, score: 80 },
+            ],
+            total: 2,
+          })),
       },
     ]);
     const options = {
@@ -2007,10 +2059,11 @@ suite("CustomizationMarketplaceService", () => {
         creations.push(id);
         return {
           id,
-          query: async () => {
-            calls.push(id);
-            return { items: [entry], total: 1 };
-          },
+          query: () =>
+            asPromise(() => {
+              calls.push(id);
+              return { items: [entry], total: 1 };
+            }),
         };
       }),
     );

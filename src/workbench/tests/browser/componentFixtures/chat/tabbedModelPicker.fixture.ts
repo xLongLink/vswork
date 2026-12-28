@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   addDisposableListener,
   EventHelper,
@@ -853,9 +854,10 @@ function createConfigurationAccess(): IModelConfigurationAccess {
   const values = new Map<string, IStringDictionary<unknown>>();
   return {
     getModelConfiguration: (modelId) => values.get(modelId),
-    setModelConfiguration: async (modelId, next) => {
-      values.set(modelId, { ...values.get(modelId), ...next });
-    },
+    setModelConfiguration: (modelId, next) =>
+      asPromise(() => {
+        values.set(modelId, { ...values.get(modelId), ...next });
+      }),
     getModelConfigurationActions: () => [],
   };
 }

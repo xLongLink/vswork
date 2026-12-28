@@ -5,7 +5,11 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { isWeb } from "@vswork/core/common/platform.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -96,9 +100,10 @@ suite("SessionsListUndoService", () => {
       count,
       help: "Help.",
       message: (total) => `${total} ${kind}`,
-      undo: async () => {
-        log.push(`undo ${id}`);
-      },
+      undo: () =>
+        asPromise(() => {
+          log.push(`undo ${id}`);
+        }),
       ...overrides,
     };
   }
@@ -112,9 +117,10 @@ suite("SessionsListUndoService", () => {
     overrides?: Partial<ISessionsListChange>,
   ): ISessionsListChange {
     return change(kind, count, log, id, {
-      commit: async () => {
-        log.push(`commit ${id}`);
-      },
+      commit: () =>
+        asPromise(() => {
+          log.push(`commit ${id}`);
+        }),
       ...overrides,
     });
   }
@@ -175,12 +181,13 @@ suite("SessionsListUndoService", () => {
       test.service.offerUndo(change("archived", 1, log, "first"));
       test.service.offerUndo(
         change("archived", 1, log, "flaky", {
-          undo: async () => {
-            if (++attempts === 1) {
-              throw error;
-            }
-            log.push("undo flaky");
-          },
+          undo: () =>
+            asPromise(() => {
+              if (++attempts === 1) {
+                throw error;
+              }
+              log.push("undo flaky");
+            }),
         }),
       );
       const failedAttempt = await test.shown[0].notice.undo!().catch(

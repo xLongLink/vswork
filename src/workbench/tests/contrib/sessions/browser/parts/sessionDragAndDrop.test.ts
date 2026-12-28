@@ -7,7 +7,7 @@ import assert from "assert";
 import { DataTransfers } from "@vswork/core/browser/dnd.js";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -90,8 +90,10 @@ suite("Sessions - Chat Reference Drop Priority", () => {
     services.stub(
       ISessionsService,
       new (class extends mock<ISessionsService>() {
-        override async moveChatToGrid(): Promise<void> {
-          moves.push("session");
+        override moveChatToGrid(): Promise<void> {
+          return asPromise(() => {
+            moves.push("session");
+          });
         }
       })(),
     );
@@ -598,20 +600,24 @@ suite("Sessions - Session Drop Zones", () => {
       new (class extends mock<ISessionsService>() {
         override readonly slotPanes: ISessionsService["slotPanes"] =
           constObservable(slotPanes);
-        override async openSessionInSlot(
+        override openSessionInSlot(
           session: ISession,
           targetSessionId: string | undefined,
         ): Promise<void> {
-          opened.push(`${session.sessionId} in ${targetSessionId}`);
+          return asPromise(() => {
+            opened.push(`${session.sessionId} in ${targetSessionId}`);
+          });
         }
-        override async openSessionsAt(
+        override openSessionsAt(
           sessions: readonly ISession[],
           referenceSessionId: string | undefined,
           direction: SessionGridDirection,
         ): Promise<void> {
-          opened.push(
-            `${sessions.map((session) => session.sessionId).join(",")} ${direction} of ${referenceSessionId}`,
-          );
+          return asPromise(() => {
+            opened.push(
+              `${sessions.map((session) => session.sessionId).join(",")} ${direction} of ${referenceSessionId}`,
+            );
+          });
         }
         override swapPanes(
           first: ISessionGridPane,

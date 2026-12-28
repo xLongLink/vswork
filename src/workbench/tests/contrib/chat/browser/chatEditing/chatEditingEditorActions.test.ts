@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   constObservable,
   derived,
@@ -108,11 +112,13 @@ suite("Chat editing editor actions", () => {
           instantiation.stub(
             IEditorService,
             new (class extends mock<IEditorService>() {
-              override async openEditor(input: IUntypedEditorInput) {
-                if (isResourceEditorInput(input)) {
-                  opened.push(input.resource.path);
-                }
-                return undefined;
+              override openEditor(input: IUntypedEditorInput) {
+                return asPromise(() => {
+                  if (isResourceEditorInput(input)) {
+                    opened.push(input.resource.path);
+                  }
+                  return undefined;
+                });
               }
             })(),
           );
@@ -169,17 +175,20 @@ suite("Chat editing editor actions", () => {
     instantiation.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(input: IUntypedEditorInput) {
-          opened.push(input);
-          return undefined;
+        override openEditor(input: IUntypedEditorInput) {
+          return asPromise(() => {
+            opened.push(input);
+            return undefined;
+          });
         }
       })(),
     );
     const first = entry("/first.ts");
     const review = session([first]);
-    review.accept = async () => {
-      review.entries.set([], undefined);
-    };
+    review.accept = () =>
+      asPromise(() => {
+        review.entries.set([], undefined);
+      });
     await instantiation.invokeFunction((accessor) =>
       new AcceptAction().runChatEditingCommand(
         accessor,
@@ -205,11 +214,13 @@ suite("Chat editing editor actions", () => {
       instantiation.stub(
         IEditorService,
         new (class extends mock<IEditorService>() {
-          override async openEditor(input: IUntypedEditorInput) {
-            if (isResourceEditorInput(input)) {
-              opened.push(input.resource.path);
-            }
-            return undefined;
+          override openEditor(input: IUntypedEditorInput) {
+            return asPromise(() => {
+              if (isResourceEditorInput(input)) {
+                opened.push(input.resource.path);
+              }
+              return undefined;
+            });
           }
         })(),
       );
@@ -255,9 +266,11 @@ suite("Chat editing editor actions", () => {
     instantiation.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(input: IUntypedEditorInput) {
-          opened.push(input);
-          return undefined;
+        override openEditor(input: IUntypedEditorInput) {
+          return asPromise(() => {
+            opened.push(input);
+            return undefined;
+          });
         }
       })(),
     );
@@ -292,23 +305,26 @@ suite("Chat editing editor actions", () => {
     instantiation.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(input: IUntypedEditorInput) {
-          if (isResourceDiffEditorInput(input)) {
-            opened.push({
-              original: input.original.resource?.toString(),
-              modified: input.modified.resource?.toString(),
-            });
-          }
-          return undefined;
+        override openEditor(input: IUntypedEditorInput) {
+          return asPromise(() => {
+            if (isResourceDiffEditorInput(input)) {
+              opened.push({
+                original: input.original.resource?.toString(),
+                modified: input.modified.resource?.toString(),
+              });
+            }
+            return undefined;
+          });
         }
       })(),
     );
     const first = entry("/first.ts");
     const second = entry("/second.ts");
     const review = session([first, second]);
-    review.accept = async () => {
-      review.entries.set([second], undefined);
-    };
+    review.accept = () =>
+      asPromise(() => {
+        review.entries.set([second], undefined);
+      });
     await instantiation.invokeFunction((accessor) =>
       new AcceptAction().runChatEditingCommand(
         accessor,

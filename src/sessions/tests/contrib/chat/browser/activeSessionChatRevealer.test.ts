@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -55,10 +56,11 @@ suite("ActiveSessionChatRevealer", () => {
       IChatViewHostService,
       upcastPartial<IChatViewHostService>({
         revealIfShowing: () => Promise.resolve(undefined),
-        reveal: async () => {
-          log.chatViewReveals++;
-          return undefined;
-        },
+        reveal: () =>
+          asPromise(() => {
+            log.chatViewReveals++;
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(IQuickChatService, {});

@@ -10,7 +10,7 @@ import { CountBadge } from "@vswork/core/browser/ui/countBadge/countBadge.js";
 import { ITreeNode } from "@vswork/core/browser/ui/tree/tree.js";
 import { AsyncDataTree } from "@vswork/core/browser/ui/tree/asyncDataTree.js";
 import { IDelayedHoverAtMouseOptions } from "@vswork/core/browser/ui/hover/hover.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { FuzzyScore } from "@vswork/core/common/filters.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -345,11 +345,11 @@ suite("SCM structural diff tree", () => {
         override hasChildren(candidate: ISCMResource): boolean {
           return candidate === resource;
         }
-        override async getChildren(): Promise<
-          readonly SCMStructuralDiffElement[]
-        > {
-          requests++;
-          return [classNode];
+        override getChildren(): Promise<readonly SCMStructuralDiffElement[]> {
+          return asPromise(() => {
+            requests++;
+            return [classNode];
+          });
         }
       })();
       const viewService = new (class extends mock<ISCMViewService>() {
@@ -1695,11 +1695,13 @@ suite("SCM structural diff tree", () => {
         })();
         const inputs: (IUntypedEditorInput | undefined)[] = [];
         const editorService = new (class extends mock<IEditorService>() {
-          override async openEditor(
+          override openEditor(
             input: IUntypedEditorInput,
           ): Promise<ITextDiffEditorPane> {
-            inputs.push(input);
-            return pane;
+            return asPromise(() => {
+              inputs.push(input);
+              return pane;
+            });
           }
         })();
         const element = {
@@ -1872,12 +1874,14 @@ suite("SCM structural diff tree", () => {
   test("supports side-by-side opening", async () => {
     const groups: (PreferredGroup | IEditorOptions | undefined)[] = [];
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(
+      override openEditor(
         _input: IUntypedEditorInput,
         group?: PreferredGroup | IEditorOptions,
       ): Promise<ITextDiffEditorPane | undefined> {
-        groups.push(group);
-        return undefined;
+        return asPromise(() => {
+          groups.push(group);
+          return undefined;
+        });
       }
     })();
     await openSCMStructuralDiff(child, {}, editorService, () => true, true);

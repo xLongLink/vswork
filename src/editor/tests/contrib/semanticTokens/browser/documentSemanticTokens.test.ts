@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { spy } from "sinon";
-import { Barrier, timeout } from "@vswork/core/common/async.js";
+import { asPromise, Barrier, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   errorHandler,
@@ -455,33 +455,35 @@ suite("ModelSemanticColoring", () => {
             getLegend(): SemanticTokensLegend {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
-            async provideDocumentSemanticTokens(
+            provideDocumentSemanticTokens(
               model: ITextModel,
               lastResultId: string | null,
               _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
-              if (!lastResultId) {
-                // this is the first call
-                lastResult = {
-                  resultId: "1",
-                  data: new Uint32Array([
-                    4294967293, 0, 7, 16, 0, 1, 4, 3, 11, 1,
-                  ]),
-                };
-              } else {
-                // this is the second call
-                lastResult = {
-                  resultId: "2",
-                  edits: [
-                    {
-                      start: 4294967276,
-                      deleteCount: 0,
-                      data: new Uint32Array([2, 0, 3, 11, 0]),
-                    },
-                  ],
-                };
-              }
-              return lastResult;
+              return asPromise(() => {
+                if (!lastResultId) {
+                  // this is the first call
+                  lastResult = {
+                    resultId: "1",
+                    data: new Uint32Array([
+                      4294967293, 0, 7, 16, 0, 1, 4, 3, 11, 1,
+                    ]),
+                  };
+                } else {
+                  // this is the second call
+                  lastResult = {
+                    resultId: "2",
+                    edits: [
+                      {
+                        start: 4294967276,
+                        deleteCount: 0,
+                        data: new Uint32Array([2, 0, 3, 11, 0]),
+                      },
+                    ],
+                  };
+                }
+                return lastResult;
+              });
             }
             releaseDocumentSemanticTokens(
               _resultId: string | undefined,
@@ -524,32 +526,34 @@ suite("ModelSemanticColoring", () => {
             getLegend(): SemanticTokensLegend {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
-            async provideDocumentSemanticTokens(
+            provideDocumentSemanticTokens(
               model: ITextModel,
               lastResultId: string | null,
               _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
-              lastResultIds.push(lastResultId);
-              if (lastResultIds.length === 1) {
-                return {
-                  resultId: "full",
-                  data: new Uint32Array([0, 0, 1, 0, 0]),
-                };
-              }
-              if (lastResultIds.length === 2) {
-                return {
-                  resultId: "invalid-edit",
-                  edits: [{ start: 0, deleteCount: 6 }],
-                };
-              }
-              if (lastResultIds.length === 3) {
-                recoveredResultProvided.open();
-                return {
-                  resultId: "recovered-full",
-                  data: new Uint32Array([0, 0, 1, 0, 0]),
-                };
-              }
-              assert.fail("Unexpected call");
+              return asPromise(() => {
+                lastResultIds.push(lastResultId);
+                if (lastResultIds.length === 1) {
+                  return {
+                    resultId: "full",
+                    data: new Uint32Array([0, 0, 1, 0, 0]),
+                  };
+                }
+                if (lastResultIds.length === 2) {
+                  return {
+                    resultId: "invalid-edit",
+                    edits: [{ start: 0, deleteCount: 6 }],
+                  };
+                }
+                if (lastResultIds.length === 3) {
+                  recoveredResultProvided.open();
+                  return {
+                    resultId: "recovered-full",
+                    data: new Uint32Array([0, 0, 1, 0, 0]),
+                  };
+                }
+                assert.fail("Unexpected call");
+              });
             }
             releaseDocumentSemanticTokens(resultId: string | undefined): void {
               releasedResultIds.push(resultId);
@@ -595,17 +599,19 @@ suite("ModelSemanticColoring", () => {
             getLegend(): SemanticTokensLegend {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
-            async provideDocumentSemanticTokens(
+            provideDocumentSemanticTokens(
               _model: ITextModel,
               _lastResultId: string | null,
               _token: CancellationToken,
             ): Promise<SemanticTokensEdits> {
-              requestCount++;
-              resultProvided.open();
-              return {
-                resultId: "invalid-edit",
-                edits: [{ start: 0, deleteCount: 1 }],
-              };
+              return asPromise(() => {
+                requestCount++;
+                resultProvided.open();
+                return {
+                  resultId: "invalid-edit",
+                  edits: [{ start: 0, deleteCount: 1 }],
+                };
+              });
             }
             releaseDocumentSemanticTokens(resultId: string | undefined): void {
               releasedResultIds.push(resultId);
@@ -693,22 +699,24 @@ suite("ModelSemanticColoring", () => {
             getLegend(): SemanticTokensLegend {
               return { tokenTypes: ["class1"], tokenModifiers: [] };
             }
-            async provideDocumentSemanticTokens(
+            provideDocumentSemanticTokens(
               model: ITextModel,
               lastResultId: string | null,
               _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
-              callCount++;
-              // For a secondary request return a different value
-              if (lastResultId) {
+              return asPromise(() => {
+                callCount++;
+                // For a secondary request return a different value
+                if (lastResultId) {
+                  return {
+                    data: new Uint32Array([2, 1, 1, 1, 1, 0, 2, 1, 1, 1]),
+                  };
+                }
                 return {
-                  data: new Uint32Array([2, 1, 1, 1, 1, 0, 2, 1, 1, 1]),
+                  resultId: "1",
+                  data: new Uint32Array([0, 1, 1, 1, 1, 0, 2, 1, 1, 1]),
                 };
-              }
-              return {
-                resultId: "1",
-                data: new Uint32Array([0, 1, 1, 1, 1, 0, 2, 1, 1, 1]),
-              };
+              });
             }
             releaseDocumentSemanticTokens(
               _resultId: string | undefined,
@@ -723,13 +731,15 @@ suite("ModelSemanticColoring", () => {
             getLegend(): SemanticTokensLegend {
               return { tokenTypes: ["class2"], tokenModifiers: [] };
             }
-            async provideDocumentSemanticTokens(
+            provideDocumentSemanticTokens(
               _model: ITextModel,
               _lastResultId: string | null,
               _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
-              callCount++;
-              return null;
+              return asPromise(() => {
+                callCount++;
+                return null;
+              });
             }
             releaseDocumentSemanticTokens(
               _resultId: string | undefined,

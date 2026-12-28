@@ -21,7 +21,7 @@ import * as marked from "../../src/common/marked/marked.js";
 import { parse } from "../../src/common/marshalling.js";
 import { isWeb } from "../../src/common/platform.js";
 import { URI } from "../../src/common/uri.js";
-import { DeferredPromise } from "../../src/common/async.js";
+import { asPromise, DeferredPromise } from "../../src/common/async.js";
 import { FileAccess } from "../../src/common/network.js";
 import { addDisposableListener } from "../../src/browser/dom.js";
 import { errorHandler } from "../../src/common/errors.js";
@@ -223,13 +223,14 @@ suite("MarkdownRenderer", () => {
       let resolutions = 0;
       store.add(
         FileAccess.registerBrowserUriProvider("test-filesystem", {
-          resolve: async () => {
-            resolutions++;
-            return {
-              object: URI.parse("data:image/png;base64,AA=="),
-              dispose: () => {},
-            };
-          },
+          resolve: () =>
+            asPromise(() => {
+              resolutions++;
+              return {
+                object: URI.parse("data:image/png;base64,AA=="),
+                dispose: () => {},
+              };
+            }),
         }),
       );
       const result = store.add(
@@ -262,9 +263,10 @@ suite("MarkdownRenderer", () => {
       const error = new Error("Image file is unavailable");
       store.add(
         FileAccess.registerBrowserUriProvider("test-filesystem", {
-          resolve: async () => {
-            throw error;
-          },
+          resolve: () =>
+            asPromise(() => {
+              throw error;
+            }),
         }),
       );
       const result = store.add(

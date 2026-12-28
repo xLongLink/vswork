@@ -6,7 +6,11 @@
 import assert from "assert";
 import { stub } from "sinon";
 import type * as vscode from "vscode";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -117,8 +121,10 @@ suite("MainThreadTask custom execution startup", () => {
           override async $registerSupportedExecutions() {}
           override $registerTaskSystem() {}
           override async $registerTaskProvider() {}
-          override async $createTaskId(task: ITaskDTO) {
-            return task.name!;
+          override $createTaskId(task: ITaskDTO) {
+            return asPromise(() => {
+              return task.name!;
+            });
           }
           override $unregisterTaskProvider(handle: number) {
             return (unregistered = rpc
@@ -223,10 +229,12 @@ suite("MainThreadTask custom execution startup", () => {
     test(`accepted custom task owns its callback before Start and releases on completion (starts: ${starts})`, async () => {
       let called = 0;
       const h = createService(
-        createTask(async () => {
-          called++;
-          return pty;
-        }),
+        createTask(() =>
+          asPromise(() => {
+            called++;
+            return pty;
+          }),
+        ),
         true,
       );
       await h.provide();
@@ -271,10 +279,12 @@ suite("MainThreadTask custom execution startup", () => {
     test(`ending one instance during resolution preserves the other startup (${delayedDelivery ? "IPC" : "direct"})`, async () => {
       let called = 0;
       const h = createService(
-        createTask(async () => {
-          called++;
-          return pty;
-        }),
+        createTask(() =>
+          asPromise(() => {
+            called++;
+            return pty;
+          }),
+        ),
         delayedDelivery,
       );
       await h.provide();
@@ -356,10 +366,12 @@ suite("MainThreadTask custom execution startup", () => {
     test(`main-thread startup preserves callbacks when disposal precedes ${delayedDelivery ? "IPC delivery" : "variable resolution"}`, async () => {
       const definitions: vscode.TaskDefinition[] = [];
       const h = createService(
-        createTask(async (definition) => {
-          definitions.push(definition);
-          return pty;
-        }),
+        createTask((definition) =>
+          asPromise(() => {
+            definitions.push(definition);
+            return pty;
+          }),
+        ),
         delayedDelivery,
       );
       await h.provide();
@@ -392,10 +404,12 @@ suite("MainThreadTask custom execution startup", () => {
         let callbackCount = 0;
         let startCount = 0;
         const h = createService(
-          createTask(async () => {
-            callbackCount++;
-            return pty;
-          }),
+          createTask(() =>
+            asPromise(() => {
+              callbackCount++;
+              return pty;
+            }),
+          ),
           delayedDelivery,
         );
         await h.provide();
@@ -518,15 +532,17 @@ suite("MainThreadTask terminate", () => {
             override getActiveTasks() {
               return Promise.resolve([]);
             }
-            override async terminate(task: ContributedTask) {
-              terminated.push(
-                task === selected
-                  ? "selected"
-                  : task === other
-                    ? "other"
-                    : "requested",
-              );
-              return { success: true, task };
+            override terminate(task: ContributedTask) {
+              return asPromise(() => {
+                terminated.push(
+                  task === selected
+                    ? "selected"
+                    : task === other
+                      ? "other"
+                      : "requested",
+                );
+                return { success: true, task };
+              });
             }
           })(),
           new (class extends mock<IWorkspaceContextService>() {})(),

@@ -7,7 +7,11 @@ import assert from "assert";
 import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event as CommonEvent } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -99,10 +103,11 @@ suite("MobileFileContext", () => {
     const picker = new MobileFileContextValuePick(
       source,
       pickFiles ??
-        (async (accept) => {
-          filters.push(accept);
-          return fileList(files);
-        }),
+        ((accept) =>
+          asPromise(() => {
+            filters.push(accept);
+            return fileList(files);
+          })),
       resolver,
       notifications,
     );
@@ -158,10 +163,11 @@ suite("MobileFileContext", () => {
     instantiationService.stub(
       IChatImageCarouselService,
       upcastPartial<IChatImageCarouselService>({
-        openCarouselAtResource: async (_resource, data) => {
-          assert.ok(data);
-          previewImages.push(data);
-        },
+        openCarouselAtResource: (_resource, data) =>
+          asPromise(() => {
+            assert.ok(data);
+            previewImages.push(data);
+          }),
       }),
     );
     instantiationService.stub(ILanguageModelsService, {
@@ -366,10 +372,12 @@ suite("MobileFileContext", () => {
           : [photo, text];
       const fixture = createFixture([first, second]);
       const contents = await second.arrayBuffer();
-      sinon.stub(second, "arrayBuffer").callsFake(async () => {
-        fixture.capabilities[capability] = false;
-        return contents;
-      });
+      sinon.stub(second, "arrayBuffer").callsFake(() =>
+        asPromise(() => {
+          fixture.capabilities[capability] = false;
+          return contents;
+        }),
+      );
 
       const attachments = await fixture.picker.asAttachment(fixture.widget);
       assert.deepStrictEqual(

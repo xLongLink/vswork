@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -265,10 +265,11 @@ suite("Media Preview - ImagePreviewEditor", () => {
     const fileService = instantiationService.get(
       IFileService,
     ) as TestFileService;
-    fileService.readFile = async (resource) => {
-      const value = versions[Math.min(reads++, 1)];
-      return { resource, value, size: value.byteLength } as IFileContent;
-    };
+    fileService.readFile = (resource) =>
+      asPromise(() => {
+        const value = versions[Math.min(reads++, 1)];
+        return { resource, value, size: value.byteLength } as IFileContent;
+      });
 
     const container = $("div");
     mainWindow.document.body.appendChild(container);
@@ -322,8 +323,15 @@ suite("Media Preview - ImagePreviewEditor", () => {
     const displayed = createPng(40, 20);
     let current = displayed;
     const fileService = instantiationService.get(IFileService);
-    fileService.readFile = async (resource) =>
-      ({ resource, value: current, size: current.byteLength }) as IFileContent;
+    fileService.readFile = (resource) =>
+      asPromise(
+        () =>
+          ({
+            resource,
+            value: current,
+            size: current.byteLength,
+          }) as IFileContent,
+      );
 
     const container = $("div");
     mainWindow.document.body.appendChild(container);
@@ -376,10 +384,19 @@ suite("Media Preview - ImagePreviewEditor", () => {
       "version https://git-lfs.github.com/spec/v1\noid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\nsize 12345\n",
     );
     const fileService = instantiationService.get(IFileService);
-    fileService.stat = async (resource) =>
-      ({ resource, size: pointer.byteLength }) as IFileStatWithMetadata;
-    fileService.readFile = async (resource) =>
-      ({ resource, value: pointer, size: pointer.byteLength }) as IFileContent;
+    fileService.stat = (resource) =>
+      asPromise(
+        () => ({ resource, size: pointer.byteLength }) as IFileStatWithMetadata,
+      );
+    fileService.readFile = (resource) =>
+      asPromise(
+        () =>
+          ({
+            resource,
+            value: pointer,
+            size: pointer.byteLength,
+          }) as IFileContent,
+      );
 
     const container = $("div");
     mainWindow.document.body.appendChild(container);

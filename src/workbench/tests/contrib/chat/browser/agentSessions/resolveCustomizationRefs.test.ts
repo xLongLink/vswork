@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { agentHostConnectionKinds } from "@vswork/agents/tests/common/testAgentHostResourceUriMappers.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -93,22 +94,26 @@ function makeConfigurationResolverService(
   resolutions: Record<string, string> = {},
 ): IConfigurationResolverService {
   return {
-    async resolveAsync(_folder: unknown, config: unknown) {
-      const expr = ConfigurationResolverExpression.parse(config as object);
-      for (const replacement of expr.unresolved()) {
-        if (Object.prototype.hasOwnProperty.call(resolutions, replacement.id)) {
-          expr.resolve(replacement, resolutions[replacement.id]);
-        } else if (
-          replacement.name === "input" ||
-          replacement.name === "command"
-        ) {
-          // Mirror the real resolver: without a value mapping, interactive
-          // variables "resolve" to their own literal text, dropping out of
-          // `unresolved()`.
-          expr.resolve(replacement, replacement.id);
+    resolveAsync(_folder: unknown, config: unknown) {
+      return asPromise(() => {
+        const expr = ConfigurationResolverExpression.parse(config as object);
+        for (const replacement of expr.unresolved()) {
+          if (
+            Object.prototype.hasOwnProperty.call(resolutions, replacement.id)
+          ) {
+            expr.resolve(replacement, resolutions[replacement.id]);
+          } else if (
+            replacement.name === "input" ||
+            replacement.name === "command"
+          ) {
+            // Mirror the real resolver: without a value mapping, interactive
+            // variables "resolve" to their own literal text, dropping out of
+            // `unresolved()`.
+            expr.resolve(replacement, replacement.id);
+          }
         }
-      }
-      return expr.toObject();
+        return expr.toObject();
+      });
     },
   } as unknown as IConfigurationResolverService;
 }
@@ -193,19 +198,23 @@ function makeFileService(
   contents: ReadonlyMap<string, string> = new Map(),
 ): IFileService {
   return {
-    async stat(uri: URI) {
-      const known = stats.get(uri.toString());
-      if (known) {
-        return known;
-      }
-      throw new Error(`no stat for ${uri.toString()}`);
+    stat(uri: URI) {
+      return asPromise(() => {
+        const known = stats.get(uri.toString());
+        if (known) {
+          return known;
+        }
+        throw new Error(`no stat for ${uri.toString()}`);
+      });
     },
-    async readFile(uri: URI) {
-      const content = contents.get(uri.toString());
-      if (content !== undefined) {
-        return { resource: uri, value: VSBuffer.fromString(content) };
-      }
-      throw new Error(`no content for ${uri.toString()}`);
+    readFile(uri: URI) {
+      return asPromise(() => {
+        const content = contents.get(uri.toString());
+        if (content !== undefined) {
+          return { resource: uri, value: VSBuffer.fromString(content) };
+        }
+        throw new Error(`no content for ${uri.toString()}`);
+      });
     },
   } as unknown as IFileService;
 }

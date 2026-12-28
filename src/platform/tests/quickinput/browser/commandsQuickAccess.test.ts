@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -27,8 +28,10 @@ import {
 class TestCommandsQuickAccessProvider extends AbstractCommandsQuickAccessProvider {
   commandPicks: ICommandQuickPick[] = [];
 
-  protected async getCommandPicks(): Promise<ICommandQuickPick[]> {
-    return this.commandPicks;
+  protected getCommandPicks(): Promise<ICommandQuickPick[]> {
+    return asPromise(() => {
+      return this.commandPicks;
+    });
   }
 
   protected hasAdditionalCommandPicks(): boolean {

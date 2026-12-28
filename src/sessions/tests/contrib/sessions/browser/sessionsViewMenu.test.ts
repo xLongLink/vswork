@@ -8,7 +8,12 @@ import { SubmenuAction } from "@vswork/core/common/actions.js";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { $, getActiveElement } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   errorHandler,
   setUnexpectedErrorHandler,
@@ -321,13 +326,15 @@ suite("Sessions - View Menu", () => {
       _mainWindowHost: { session: shown },
       sessionsService: {
         canOpenSession: (session: ISession) => canOpenSession(session),
-        openSession: async (resource: URI) => {
-          opened.push(
-            sessions.find(
-              (session) => session.resource.toString() === resource.toString(),
-            )?.sessionId ?? resource.toString(),
-          );
-        },
+        openSession: (resource: URI) =>
+          asPromise(() => {
+            opened.push(
+              sessions.find(
+                (session) =>
+                  session.resource.toString() === resource.toString(),
+              )?.sessionId ?? resource.toString(),
+            );
+          }),
       },
       _handleSessionOpened: () => {},
       // As the view offers it: with worktree grouping, which the Agents window doesn't offer
@@ -579,7 +586,7 @@ suite("Sessions - View Menu", () => {
     };
     select(workspace, "app");
     await retry(
-      async () => assert.strictEqual(workspace.textContent, "app"),
+      () => asPromise(() => assert.strictEqual(workspace.textContent, "app")),
       10,
       20,
     );
@@ -591,7 +598,10 @@ suite("Sessions - View Menu", () => {
     };
     select(environment, "Workstation");
     await retry(
-      async () => assert.strictEqual(environment.textContent, "Workstation"),
+      () =>
+        asPromise(() =>
+          assert.strictEqual(environment.textContent, "Workstation"),
+        ),
       10,
       20,
     );
@@ -612,15 +622,20 @@ suite("Sessions - View Menu", () => {
     select(workspace, "app");
     select(environment, "All Environments");
     await retry(
-      async () =>
-        assert.strictEqual(environment.textContent, "All Environments"),
+      () =>
+        asPromise(() =>
+          assert.strictEqual(environment.textContent, "All Environments"),
+        ),
       10,
       20,
     );
     const allEnvironments = { rows: rows(), workspace: workspace.textContent };
     select(workspace, "All Workspaces");
     await retry(
-      async () => assert.strictEqual(workspace.textContent, "All Workspaces"),
+      () =>
+        asPromise(() =>
+          assert.strictEqual(workspace.textContent, "All Workspaces"),
+        ),
       10,
       20,
     );
@@ -1893,8 +1908,10 @@ suite("Sessions - View Menu", () => {
         ICommandService,
         upcastPartial<ICommandService>({}),
         "executeCommand",
-        async (id: string) =>
-          CommandsRegistry.getCommand(id)!.handler(instantiationService),
+        (id: string) =>
+          asPromise(() =>
+            CommandsRegistry.getCommand(id)!.handler(instantiationService),
+          ),
       );
       instantiationService.stub(
         IMenuService,
@@ -1929,8 +1946,10 @@ suite("Sessions - View Menu", () => {
       );
       button().click();
       await retry(
-        async () =>
-          assert.strictEqual(button().getAttribute("aria-pressed"), "true"),
+        () =>
+          asPromise(() =>
+            assert.strictEqual(button().getAttribute("aria-pressed"), "true"),
+          ),
         10,
         30,
       );
@@ -1950,11 +1969,13 @@ suite("Sessions - View Menu", () => {
         }),
       );
       await retry(
-        async () =>
-          assert.strictEqual(
-            button().getAttribute("aria-pressed"),
-            "false",
-            JSON.stringify(snapshot()),
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              button().getAttribute("aria-pressed"),
+              "false",
+              JSON.stringify(snapshot()),
+            ),
           ),
         10,
         30,
@@ -1964,7 +1985,11 @@ suite("Sessions - View Menu", () => {
         SESSIONS_LIST_INBOX_ENABLED_SETTING,
         false,
       );
-      await retry(async () => assert.strictEqual(button(), null), 10, 30);
+      await retry(
+        () => asPromise(() => assert.strictEqual(button(), null)),
+        10,
+        30,
+      );
       assert.deepStrictEqual(
         { pointer, keyboard, disabledFocus: getActiveElement() === listFocus },
         {
@@ -2207,8 +2232,10 @@ suite("Sessions - View Menu", () => {
     services.stub(
       ICommandService,
       "executeCommand",
-      async (id: string, ...args: unknown[]) =>
-        CommandsRegistry.getCommand(id)!.handler(services, ...args),
+      (id: string, ...args: unknown[]) =>
+        asPromise(() =>
+          CommandsRegistry.getCommand(id)!.handler(services, ...args),
+        ),
     );
     let menu: IContextMenuDelegate | undefined;
     services.stub(IContextMenuService, {
@@ -2261,21 +2288,22 @@ suite("Sessions - View Menu", () => {
     const mark = action()!;
     await mark.run();
     await retry(
-      async () => {
-        const inbox = list
-          .getTreeSnapshot()
-          .find(
-            (node) =>
-              node.type === "section" &&
-              node.id === SessionInboxSection.ReadyForYou,
+      () =>
+        asPromise(() => {
+          const inbox = list
+            .getTreeSnapshot()
+            .find(
+              (node) =>
+                node.type === "section" &&
+                node.id === SessionInboxSection.ReadyForYou,
+            );
+          assert.deepStrictEqual(
+            inbox?.children?.flatMap((child) =>
+              child.type === "session" ? [child.session.sessionId] : [],
+            ),
+            ["older", "newer"],
           );
-        assert.deepStrictEqual(
-          inbox?.children?.flatMap((child) =>
-            child.type === "session" ? [child.session.sessionId] : [],
-          ),
-          ["older", "newer"],
-        );
-      },
+        }),
       10,
       100,
     );
@@ -2313,21 +2341,23 @@ suite("Sessions - View Menu", () => {
     inlineRemove.focus();
     inlineRemove.click();
     await retry(
-      async () =>
-        assert.deepStrictEqual(
-          {
-            flags: flags(),
-            opened,
-            treeFocused: getActiveElement()?.getAttribute("role"),
-          },
-          {
-            flags: [
-              [true, true],
-              [false, false],
-            ],
-            opened: [],
-            treeFocused: "tree",
-          },
+      () =>
+        asPromise(() =>
+          assert.deepStrictEqual(
+            {
+              flags: flags(),
+              opened,
+              treeFocused: getActiveElement()?.getAttribute("role"),
+            },
+            {
+              flags: [
+                [true, true],
+                [false, false],
+              ],
+              opened: [],
+              treeFocused: "tree",
+            },
+          ),
         ),
       10,
       100,
@@ -2503,10 +2533,12 @@ suite("Sessions - View Menu", () => {
       harness.instantiationService.stub(
         ICommandService,
         "executeCommand",
-        async (id: string, ...args: unknown[]) =>
-          CommandsRegistry.getCommand(id)!.handler(
-            harness.instantiationService,
-            ...args,
+        (id: string, ...args: unknown[]) =>
+          asPromise(() =>
+            CommandsRegistry.getCommand(id)!.handler(
+              harness.instantiationService,
+              ...args,
+            ),
           ),
       );
       harness.instantiationService.stub(
@@ -2585,7 +2617,8 @@ suite("Sessions - View Menu", () => {
           );
       const menu = showMenu(mixedSelection ? sessions : [historical]);
       await retry(
-        async () => assert.strictEqual(toolbarCanAcknowledge(), true),
+        () =>
+          asPromise(() => assert.strictEqual(toolbarCanAcknowledge(), true)),
         10,
         100,
       );
@@ -2749,7 +2782,7 @@ suite("Sessions - View Menu", () => {
       IQuickInputService,
       upcastPartial<IQuickInputService>({}),
       "pick",
-      async (items: IQuickPickItem[]) => items[0],
+      (items: IQuickPickItem[]) => asPromise(() => items[0]),
     );
     const counts: { notices: number; closed: number }[] = [];
     for (const action of [
@@ -3043,29 +3076,30 @@ suite("Sessions - View Menu", () => {
           : [{ session: session.resource }],
       );
       const button = await retry(
-        async () => {
-          list.focus();
-          assert.ok(
-            list.setFocusedItem({
-              session:
-                source === "toolbar click"
-                  ? existingAcknowledged.resource
-                  : session.resource,
-            }),
-          );
-          const row = list.getItemRow({ session: session.resource })!;
-          const action = row.querySelector<HTMLElement>(
-            '.session-title-toolbar [aria-label^="Acknowledge"]',
-          );
-          assert.ok(action);
-          if (source !== "toolbar click") {
-            assert.ok(row.closest(".monaco-list:focus-within"));
-            assert.ok(action.checkVisibility());
-            action.focus();
-            assert.strictEqual(getActiveElement(), action);
-          }
-          return action;
-        },
+        () =>
+          asPromise(() => {
+            list.focus();
+            assert.ok(
+              list.setFocusedItem({
+                session:
+                  source === "toolbar click"
+                    ? existingAcknowledged.resource
+                    : session.resource,
+              }),
+            );
+            const row = list.getItemRow({ session: session.resource })!;
+            const action = row.querySelector<HTMLElement>(
+              '.session-title-toolbar [aria-label^="Acknowledge"]',
+            );
+            assert.ok(action);
+            if (source !== "toolbar click") {
+              assert.ok(row.closest(".monaco-list:focus-within"));
+              assert.ok(action.checkVisibility());
+              action.focus();
+              assert.strictEqual(getActiveElement(), action);
+            }
+            return action;
+          }),
         10,
         100,
       );
@@ -3117,18 +3151,20 @@ suite("Sessions - View Menu", () => {
         await shown.actionRunner!.run(action, shown.getActionsContext?.());
       }
       await retry(
-        async () =>
-          assert.deepStrictEqual(
-            list
-              .getVisibleSessions()
-              .map((session) => session.sessionId)
-              .sort(),
-            [
-              ...(hasOther ? [other.sessionId] : []),
-              ...(acknowledgedExpanded
-                ? [session.sessionId, existingAcknowledged.sessionId]
-                : []),
-            ].sort(),
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(
+              list
+                .getVisibleSessions()
+                .map((session) => session.sessionId)
+                .sort(),
+              [
+                ...(hasOther ? [other.sessionId] : []),
+                ...(acknowledgedExpanded
+                  ? [session.sessionId, existingAcknowledged.sessionId]
+                  : []),
+              ].sort(),
+            ),
           ),
         10,
         100,
@@ -3264,10 +3300,15 @@ suite("Sessions - View Menu", () => {
     list.clearFocus();
     outside.focus();
     await retry(
-      async () =>
-        assert.strictEqual(
-          findOnboardingTarget(mainWindow, reveal.targetId)?.checkVisibility(),
-          true,
+      () =>
+        asPromise(() =>
+          assert.strictEqual(
+            findOnboardingTarget(
+              mainWindow,
+              reveal.targetId,
+            )?.checkVisibility(),
+            true,
+          ),
         ),
       10,
       100,
@@ -3278,20 +3319,24 @@ suite("Sessions - View Menu", () => {
     };
     list.update();
     await retry(
-      async () =>
-        assert.strictEqual(
-          findOnboardingTarget(mainWindow, firstId)?.checkVisibility(),
-          true,
+      () =>
+        asPromise(() =>
+          assert.strictEqual(
+            findOnboardingTarget(mainWindow, firstId)?.checkVisibility(),
+            true,
+          ),
         ),
       10,
       100,
     );
     reveal.dispose();
     await retry(
-      async () =>
-        assert.strictEqual(
-          findOnboardingTarget(mainWindow, firstId),
-          undefined,
+      () =>
+        asPromise(() =>
+          assert.strictEqual(
+            findOnboardingTarget(mainWindow, firstId),
+            undefined,
+          ),
         ),
       10,
       100,
@@ -3639,28 +3684,31 @@ suite("Sessions - View Menu", () => {
     list.layout(600, 400);
     list.reveal(session.resource);
     const row = list.getItemRow({ session: session.resource })!;
-    const select = async (sessions: readonly ISession[]) => {
-      assert.ok(
-        list.setSelectedItems(
-          sessions.map((session) => ({ session: session.resource })),
-        ),
-      );
-      row.dispatchEvent(
-        new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
-      );
-      assert.ok(shown);
-      return shown
-        .getActions()
-        .find(
-          (action) => action.id === "sessionsViewPane.inboxMergePullRequest",
-        )!;
-    };
+    const select = (sessions: readonly ISession[]) =>
+      asPromise(() => {
+        assert.ok(
+          list.setSelectedItems(
+            sessions.map((session) => ({ session: session.resource })),
+          ),
+        );
+        row.dispatchEvent(
+          new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+        );
+        assert.ok(shown);
+        return shown
+          .getActions()
+          .find(
+            (action) => action.id === "sessionsViewPane.inboxMergePullRequest",
+          )!;
+      });
     const single = (await select([session])).enabled;
     await retry(
-      async () =>
-        assert.ok(
-          row.querySelector(
-            '.session-title-toolbar [aria-label^="Acknowledge"]',
+      () =>
+        asPromise(() =>
+          assert.ok(
+            row.querySelector(
+              '.session-title-toolbar [aria-label^="Acknowledge"]',
+            ),
           ),
         ),
       10,
@@ -3752,8 +3800,8 @@ suite("Sessions - View Menu", () => {
           IQuickInputService,
           upcastPartial<IQuickInputService>({}),
           "pick",
-          async (items: IQuickPickItem[]) =>
-            items.find((item) => item.label === choice),
+          (items: IQuickPickItem[]) =>
+            asPromise(() => items.find((item) => item.label === choice)),
         );
         harness.instantiationService.stub(
           IQuickInputService,
@@ -3868,8 +3916,10 @@ suite("Sessions - View Menu", () => {
             IQuickInputService,
             upcastPartial<IQuickInputService>({}),
             "pick",
-            async (items: IQuickPickItem[]) =>
-              items.find((item) => item.label === `In ${minutes} Minutes`),
+            (items: IQuickPickItem[]) =>
+              asPromise(() =>
+                items.find((item) => item.label === `In ${minutes} Minutes`),
+              ),
           );
           const until = Date.now() + minutes * 60 * 1000;
           await CommandsRegistry.getCommand(
@@ -3901,10 +3951,11 @@ suite("Sessions - View Menu", () => {
       instantiationService.stub(
         IViewsService,
         upcastPartial<IViewsService>({
-          openView: async (id: string) => {
-            calls.push(`open ${id}`);
-            return registered ? (view("registered") as never) : null;
-          },
+          openView: (id: string) =>
+            asPromise(() => {
+              calls.push(`open ${id}`);
+              return registered ? (view("registered") as never) : null;
+            }),
         }),
       );
       instantiationService.stub(
@@ -4373,10 +4424,12 @@ suite("Sessions - View Menu", () => {
       await timeout(0);
     };
     const asked: string[] = [];
-    menu.setCanOpenSession(async (session) => {
-      asked.push(session.sessionId);
-      return false;
-    });
+    menu.setCanOpenSession((session) =>
+      asPromise(() => {
+        asked.push(session.sessionId);
+        return false;
+      }),
+    );
     await pick("first");
     const refused = {
       asked: [...asked],

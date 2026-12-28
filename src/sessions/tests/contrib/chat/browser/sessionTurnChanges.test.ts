@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   autorun,
   constObservable,
@@ -119,38 +119,42 @@ suite("SessionTurnChanges", () => {
       readonly activeSession = observableValue<
         ITestSessionWithChat | undefined
       >("activeSession", undefined);
-      override async openChat(
+      override openChat(
         targetSession: ISession,
         chatResource: URI,
         options?: { preserveFocus?: boolean },
       ): Promise<void> {
-        calls.push({
-          openChat: targetSession.resource.toString(),
-          chatResource: chatResource.toString(),
-          preserveFocus: options?.preserveFocus,
+        return asPromise(() => {
+          calls.push({
+            openChat: targetSession.resource.toString(),
+            chatResource: chatResource.toString(),
+            preserveFocus: options?.preserveFocus,
+          });
+          this.activeSession.set(session, undefined);
         });
-        this.activeSession.set(session, undefined);
       }
     })();
     const sessionChangesService =
       new (class extends mock<ISessionChangesService>() {
-        override async openChangesEditor(
+        override openChangesEditor(
           sessionResource: URI,
           options?: ISessionChangesEditorOptions,
         ): Promise<undefined> {
-          const selection = options?.changesetSelection;
-          calls.push({
-            openChangesEditor: sessionResource.toString(),
-            changesetId:
+          return asPromise(() => {
+            const selection = options?.changesetSelection;
+            calls.push({
+              openChangesEditor: sessionResource.toString(),
+              changesetId:
+                selection?.kind === "transient"
+                  ? selection.changeset.id
+                  : selection?.id,
+            });
+            selectedChanges =
               selection?.kind === "transient"
-                ? selection.changeset.id
-                : selection?.id,
+                ? selection.changeset.changes
+                : undefined;
+            return undefined;
           });
-          selectedChanges =
-            selection?.kind === "transient"
-              ? selection.changeset.changes
-              : undefined;
-          return undefined;
         }
       })();
     let changesVisible = false;
@@ -267,31 +271,33 @@ suite("SessionTurnChanges", () => {
     })();
     const sessionChangesService =
       new (class extends mock<ISessionChangesService>() {
-        override async openChangesEditor(
+        override openChangesEditor(
           sessionResource: URI,
           options?: ISessionChangesEditorOptions,
         ): Promise<undefined> {
-          const selection = options?.changesetSelection;
-          if (selection?.kind === "transient") {
-            calls.push({
-              sessionResource: sessionResource.toString(),
-              changeset: {
-                id: selection.changeset.id,
-                label: selection.changeset.label,
-                changes: selection.changeset.changes.get().map((change) => ({
-                  uri: isIChatSessionFileChange2(change)
-                    ? change.uri.toString()
-                    : undefined,
-                  originalUri: change.originalUri?.toString(),
-                  modifiedUri: change.modifiedUri?.toString(),
-                  insertions: change.insertions,
-                  deletions: change.deletions,
-                })),
-                operations: selection.changeset.operations.get(),
-              },
-            });
-          }
-          return undefined;
+          return asPromise(() => {
+            const selection = options?.changesetSelection;
+            if (selection?.kind === "transient") {
+              calls.push({
+                sessionResource: sessionResource.toString(),
+                changeset: {
+                  id: selection.changeset.id,
+                  label: selection.changeset.label,
+                  changes: selection.changeset.changes.get().map((change) => ({
+                    uri: isIChatSessionFileChange2(change)
+                      ? change.uri.toString()
+                      : undefined,
+                    originalUri: change.originalUri?.toString(),
+                    modifiedUri: change.modifiedUri?.toString(),
+                    insertions: change.insertions,
+                    deletions: change.deletions,
+                  })),
+                  operations: selection.changeset.operations.get(),
+                },
+              });
+            }
+            return undefined;
+          });
         }
       })();
     const layoutService =
@@ -413,19 +419,21 @@ suite("SessionTurnChanges", () => {
     })();
     const sessionChangesService =
       new (class extends mock<ISessionChangesService>() {
-        override async openChangesEditor(
+        override openChangesEditor(
           _sessionResource: URI,
           options?: ISessionChangesEditorOptions,
         ): Promise<undefined> {
-          const selection = options?.changesetSelection;
-          if (selection) {
-            selections.push(
-              selection.kind === "transient"
-                ? selection.changeset.id
-                : (selection.id ?? ""),
-            );
-          }
-          return undefined;
+          return asPromise(() => {
+            const selection = options?.changesetSelection;
+            if (selection) {
+              selections.push(
+                selection.kind === "transient"
+                  ? selection.changeset.id
+                  : (selection.id ?? ""),
+              );
+            }
+            return undefined;
+          });
         }
       })();
     const layoutService =
@@ -510,20 +518,22 @@ suite("SessionTurnChanges", () => {
           constObservable<ITestSessionWithChat | undefined>(session),
         ),
         new (class extends mock<ISessionChangesService>() {
-          override async openChangesEditor(
+          override openChangesEditor(
             sessionResource: URI,
             options?: ISessionChangesEditorOptions,
           ): Promise<undefined> {
-            const selection = options?.changesetSelection;
-            opened.push({
-              sessionResource: sessionResource.toString(),
-              chatResource: options?.chatResource?.toString(),
-              changesetId:
-                selection?.kind === "transient"
-                  ? selection.changeset.id
-                  : selection?.id,
+            return asPromise(() => {
+              const selection = options?.changesetSelection;
+              opened.push({
+                sessionResource: sessionResource.toString(),
+                chatResource: options?.chatResource?.toString(),
+                changesetId:
+                  selection?.kind === "transient"
+                    ? selection.changeset.id
+                    : selection?.id,
+              });
+              return undefined;
             });
-            return undefined;
           }
         })(),
         new (class extends mock<IAgentWorkbenchLayoutService>() {
@@ -633,8 +643,10 @@ suite("SessionTurnChanges", () => {
               }
             })(),
             new (class extends mock<ISessionsService>() {
-              override async openChat(): Promise<void> {
-                calls.push("main.openChat");
+              override openChat(): Promise<void> {
+                return asPromise(() => {
+                  calls.push("main.openChat");
+                });
               }
               override showSession(): void {
                 calls.push("main.showSession");
@@ -645,14 +657,16 @@ suite("SessionTurnChanges", () => {
               constObservable<ITestSessionWithChat | undefined>(otherSession),
             ),
             new (class extends mock<ISessionChangesService>() {
-              override async openChangesEditor(
+              override openChangesEditor(
                 _resource: URI,
                 _options?: ISessionChangesEditorOptions,
                 targetGroup?: unknown,
               ): Promise<undefined> {
-                calls.push("openChangesEditor");
-                openedIn = targetGroup;
-                return undefined;
+                return asPromise(() => {
+                  calls.push("openChangesEditor");
+                  openedIn = targetGroup;
+                  return undefined;
+                });
               }
             })(),
             new (class extends mock<IAgentWorkbenchLayoutService>() {
@@ -745,34 +759,36 @@ suite("SessionTurnChanges", () => {
           constObservable<ITestSessionWithChat | undefined>(session),
         ),
         new (class extends mock<ISessionChangesService>() {
-          override async openChangesEditor(
+          override openChangesEditor(
             _sessionResource: URI,
             options?: ISessionChangesEditorOptions,
           ): Promise<undefined> {
-            const selection = options?.changesetSelection;
-            if (selection) {
-              selections.push({
-                id:
-                  selection.kind === "transient"
-                    ? selection.changeset.id
-                    : selection.id,
-                label:
-                  selection.kind === "transient"
-                    ? selection.changeset.label
-                    : undefined,
-                uris:
-                  selection.kind === "transient"
-                    ? selection.changeset.changes
-                        .get()
-                        .map((change) =>
-                          isIChatSessionFileChange2(change)
-                            ? change.uri.toString()
-                            : undefined,
-                        )
-                    : undefined,
-              });
-            }
-            return undefined;
+            return asPromise(() => {
+              const selection = options?.changesetSelection;
+              if (selection) {
+                selections.push({
+                  id:
+                    selection.kind === "transient"
+                      ? selection.changeset.id
+                      : selection.id,
+                  label:
+                    selection.kind === "transient"
+                      ? selection.changeset.label
+                      : undefined,
+                  uris:
+                    selection.kind === "transient"
+                      ? selection.changeset.changes
+                          .get()
+                          .map((change) =>
+                            isIChatSessionFileChange2(change)
+                              ? change.uri.toString()
+                              : undefined,
+                          )
+                      : undefined,
+                });
+              }
+              return undefined;
+            });
           }
         })(),
         new (class extends mock<IAgentWorkbenchLayoutService>() {
@@ -826,9 +842,11 @@ suite("SessionTurnChanges", () => {
   test("falls back to a standalone multi-diff for non-Agents sessions", () => {
     let openCount = 0;
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(): Promise<undefined> {
-        openCount++;
-        return undefined;
+      override openEditor(): Promise<undefined> {
+        return asPromise(() => {
+          openCount++;
+          return undefined;
+        });
       }
     })();
     const service = disposables.add(

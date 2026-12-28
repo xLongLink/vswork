@@ -13,7 +13,7 @@ import { TerminalLocalLinkDetector } from "../../../../../src/contrib/terminalCo
 import { TerminalCapabilityStore } from "@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js";
 import { assertLinkHelper, TestFileService } from "./linkTestUtils.js";
 import type { Terminal } from "@xterm/xterm";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { strictEqual } from "assert";
 import { TerminalLinkResolver } from "../../../../../src/contrib/terminalContrib/links/browser/terminalLinkResolver.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
@@ -549,14 +549,16 @@ suite("Workbench - TerminalLocalLinkDetector", () => {
             remoteAuthority: undefined,
             userHome: "C:\\Home",
             backend: {
-              async getWslPath(
+              getWslPath(
                 original: string,
                 direction: "unix-to-win" | "win-to-unix",
               ) {
-                if (direction === "unix-to-win") {
-                  return wslUnixToWindowsPathMap.get(original) ?? original;
-                }
-                return original;
+                return asPromise(() => {
+                  if (direction === "unix-to-win") {
+                    return wslUnixToWindowsPathMap.get(original) ?? original;
+                  }
+                  return original;
+                });
               },
             },
           },

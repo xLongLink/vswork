@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -95,11 +96,11 @@ suite("ChatUrlFetchingConfirmationContribution", () => {
       defaultValue,
       userValue,
     }));
-    sinon
-      .stub(configurationService, "updateValue")
-      .callsFake(async (_key, value) => {
+    sinon.stub(configurationService, "updateValue").callsFake((_key, value) =>
+      asPromise(() => {
         userValue = value as Record<string, unknown>;
-      });
+      }),
+    );
     const instantiationService = store.add(new TestInstantiationService());
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IQuickInputService, {});
@@ -172,8 +173,8 @@ suite("ChatUrlFetchingConfirmationContribution", () => {
       store.add(configurationService.onDidChangeConfigurationEmitter);
       sinon
         .stub(configurationService, "updateValue")
-        .callsFake(
-          async (_key: string, value: unknown, writeTarget?: unknown) => {
+        .callsFake((_key: string, value: unknown, writeTarget?: unknown) =>
+          asPromise(() => {
             const approvals = value as Record<
               string,
               boolean | IUrlApprovalSettings
@@ -187,7 +188,7 @@ suite("ChatUrlFetchingConfirmationContribution", () => {
             } else if (writeTarget === ConfigurationTarget.WORKSPACE) {
               workspaceValue = approvals;
             }
-          },
+          }),
         );
       sinon.stub(configurationService, "getValue").callsFake(() => ({
         ...userValue,
@@ -259,13 +260,15 @@ suite("ChatUrlFetchingConfirmationContribution", () => {
     store.add(configurationService.onDidChangeConfigurationEmitter);
     sinon
       .stub(configurationService, "updateValue")
-      .callsFake(async (_key: string, value: unknown, target?: unknown) => {
-        userValue = value as Record<string, boolean | IUrlApprovalSettings>;
-        writes.push({
-          value: userValue,
-          target: target as ConfigurationTarget | undefined,
-        });
-      });
+      .callsFake((_key: string, value: unknown, target?: unknown) =>
+        asPromise(() => {
+          userValue = value as Record<string, boolean | IUrlApprovalSettings>;
+          writes.push({
+            value: userValue,
+            target: target as ConfigurationTarget | undefined,
+          });
+        }),
+      );
     sinon
       .stub(configurationService, "getValue")
       .callsFake(() => ({ ...defaultValue, ...userValue }));
@@ -276,7 +279,7 @@ suite("ChatUrlFetchingConfirmationContribution", () => {
     instantiationService.stub(IConfigurationService, configurationService);
     const inputs = Object.keys(defaultValue);
     instantiationService.stub(IQuickInputService, {
-      input: async () => inputs.shift(),
+      input: () => asPromise(() => inputs.shift()),
     });
     instantiationService.stub(IPreferencesService, {});
     const contribution = instantiationService.createInstance(
@@ -334,10 +337,11 @@ suite("ChatUrlFetchingConfirmationContribution", () => {
     ];
     let inputOptions: IInputOptions | undefined;
     instantiationService.stub(IQuickInputService, {
-      input: async (options) => {
-        inputOptions = options;
-        return inputs.shift();
-      },
+      input: (options) =>
+        asPromise(() => {
+          inputOptions = options;
+          return inputs.shift();
+        }),
     });
     instantiationService.stub(IPreferencesService, {});
     const contribution = instantiationService.createInstance(

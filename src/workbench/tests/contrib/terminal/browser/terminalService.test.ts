@@ -5,7 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { deepStrictEqual, fail, strictEqual } from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -453,24 +453,28 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
     color?: string;
   }[] = [];
 
-  async updateTitle(
+  updateTitle(
     _id: number,
     title: string,
     _titleSource: TitleEventSource,
   ): Promise<void> {
-    this.titleUpdateCount++;
-    this.lastTitle = title;
+    return asPromise(() => {
+      this.titleUpdateCount++;
+      this.lastTitle = title;
+    });
   }
 
-  async updateIcon(
+  updateIcon(
     id: number,
     userInitiated: boolean,
     icon: TerminalIcon,
     color?: string,
   ): Promise<void> {
-    this.iconUpdateCount++;
-    this.lastIconUserInitiated = userInitiated;
-    this.iconUpdates.push({ id, userInitiated, icon, color });
+    return asPromise(() => {
+      this.iconUpdateCount++;
+      this.lastIconUserInitiated = userInitiated;
+      this.iconUpdates.push({ id, userInitiated, icon, color });
+    });
   }
 }
 

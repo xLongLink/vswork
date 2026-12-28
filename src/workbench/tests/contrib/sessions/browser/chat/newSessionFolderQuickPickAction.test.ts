@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -115,24 +116,26 @@ suite("New Session Folder Quick Pick", () => {
         instantiationService.stub(
           IQuickInputService,
           upcastPartial<IQuickInputService>({
-            pick: async () => picked as never,
+            pick: () => asPromise(() => picked as never),
           }),
         );
         instantiationService.stub(
           ISessionsNavigationService,
           upcastPartial<ISessionsNavigationService>({
-            openNewSessionInFolder: async (folderUri, providerId) => {
-              calls.push({ openNewSessionInFolder: folderUri, providerId });
-            },
+            openNewSessionInFolder: (folderUri, providerId) =>
+              asPromise(() => {
+                calls.push({ openNewSessionInFolder: folderUri, providerId });
+              }),
           }),
         );
         instantiationService.stub(
           IChatWindowService,
           upcastPartial<IChatWindowService>({
             activeWindow,
-            openNewChat: async (window, options) => {
-              calls.push({ chatWindow: window.windowId, options });
-            },
+            openNewChat: (window, options) =>
+              asPromise(() => {
+                calls.push({ chatWindow: window.windowId, options });
+              }),
           }),
         );
         await instantiationService.invokeFunction((accessor) =>

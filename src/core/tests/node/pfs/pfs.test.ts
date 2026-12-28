@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as fs from "fs";
 import { tmpdir } from "os";
-import { timeout } from "../../../src/common/async.js";
+import { asPromise, timeout } from "../../../src/common/async.js";
 import { VSBuffer } from "../../../src/common/buffer.js";
 import { randomPath } from "../../../src/common/extpath.js";
 import { FileAccess } from "../../../src/common/network.js";
@@ -231,10 +231,12 @@ flakySuite("PFS", function () {
       const failure = Object.assign(new Error(code), { code });
       let attempts = 0;
       await assert.rejects(
-        Promises.renameAtomic(source, target, undefined, async () => {
-          attempts++;
-          throw failure;
-        }),
+        Promises.renameAtomic(source, target, undefined, () =>
+          asPromise(() => {
+            attempts++;
+            throw failure;
+          }),
+        ),
         (error) => error === failure,
       );
       assert.deepStrictEqual(

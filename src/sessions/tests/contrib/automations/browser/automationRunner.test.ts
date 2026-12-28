@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -117,11 +117,13 @@ suite("AutomationRunner", () => {
 
   test("dispatches through the host and observes completion without local lifecycle writes", async () => {
     const completion = new DeferredPromise<void>();
-    const { runner, calls, errors } = setup(async () => ({
-      kind: "dispatched",
-      run,
-      whenCompleted: completion.p,
-    }));
+    const { runner, calls, errors } = setup(() =>
+      asPromise(() => ({
+        kind: "dispatched",
+        run,
+        whenCompleted: completion.p,
+      })),
+    );
     const operation = runner.runOnce(automation);
     const dispatch = await operation.whenDispatched;
     let completed = false;
@@ -166,14 +168,16 @@ suite("AutomationRunner", () => {
       status: "completed",
       sessionResource: undefined,
     } as const;
-    const { runner, calls, errors } = setup(async () => {
-      token.cancel();
-      return {
-        kind: "dispatched",
-        run: queued,
-        whenCompleted: Promise.resolve(),
-      };
-    });
+    const { runner, calls, errors } = setup(() =>
+      asPromise(() => {
+        token.cancel();
+        return {
+          kind: "dispatched",
+          run: queued,
+          whenCompleted: Promise.resolve(),
+        };
+      }),
+    );
     const operation = runner.runOnce(
       {
         ...automation,
@@ -214,7 +218,7 @@ suite("AutomationRunner", () => {
       "Provider outcome unknown",
     );
     const token = disposables.add(new CancellationTokenSource());
-    const { runner, warnings, errors } = setup(async () => {
+    const { runner, warnings, errors } = setup(() => {
       token.cancel();
       throw error;
     });
@@ -418,11 +422,13 @@ suite("AutomationRunner", () => {
       sessionResource: undefined,
       errorMessage: "Unavailable model",
     } as const;
-    const { runner, errors } = setup(async () => ({
-      kind: "dispatched",
-      run: failed,
-      whenCompleted: Promise.resolve(),
-    }));
+    const { runner, errors } = setup(() =>
+      asPromise(() => ({
+        kind: "dispatched",
+        run: failed,
+        whenCompleted: Promise.resolve(),
+      })),
+    );
     const operation = runner.runOnce(automation);
     assert.deepStrictEqual(await operation.whenDispatched, {
       kind: "notStarted",

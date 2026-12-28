@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "../../src/common/async.js";
+import { asPromise, DeferredPromise } from "../../src/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -141,11 +141,12 @@ suite("JsonRpcProtocol", () => {
     let receivedToken: CancellationToken | undefined;
     let wasCanceledDuringHandler: boolean | undefined;
     const { protocol, sentMessages } = createProtocol({
-      handleRequest: async (request, token) => {
-        receivedToken = token;
-        wasCanceledDuringHandler = token.isCancellationRequested;
-        return `${request.method}:ok`;
-      },
+      handleRequest: (request, token) =>
+        asPromise(() => {
+          receivedToken = token;
+          wasCanceledDuringHandler = token.isCancellationRequested;
+          return `${request.method}:ok`;
+        }),
     });
 
     const replies = await protocol.handleMessage({

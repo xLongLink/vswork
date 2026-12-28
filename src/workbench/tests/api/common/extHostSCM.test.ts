@@ -5,7 +5,11 @@
 
 import * as assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -47,8 +51,10 @@ suite("ExtHostSCM", () => {
     rpc.set(
       MainContext.MainThreadSCM,
       new (class extends mock<MainThreadSCMShape>() {
-        override async $registerSourceControl(value: number): Promise<void> {
-          handle = value;
+        override $registerSourceControl(value: number): Promise<void> {
+          return asPromise(() => {
+            handle = value;
+          });
         }
         override async $unregisterSourceControl(): Promise<void> {}
         override async $updateSourceControl(): Promise<void> {}
@@ -284,14 +290,18 @@ suite("ExtHostSCM", () => {
     rpcProtocol.set(
       MainContext.MainThreadSCM,
       new (class extends mock<MainThreadSCMShape>() {
-        override async $registerSourceControl(handle: number): Promise<void> {
-          registrations.push(handle);
+        override $registerSourceControl(handle: number): Promise<void> {
+          return asPromise(() => {
+            registrations.push(handle);
+          });
         }
-        override async $updateSourceControl(
+        override $updateSourceControl(
           handle: number,
           features: SCMProviderFeatures,
         ): Promise<void> {
-          updates.push({ handle, features });
+          return asPromise(() => {
+            updates.push({ handle, features });
+          });
         }
         override async $unregisterSourceControl(): Promise<void> {}
       })(),
@@ -366,11 +376,15 @@ suite("ExtHostSCM", () => {
         new (class extends mock<MainThreadSCMShape>() {
           override async $registerSourceControl(): Promise<void> {}
           override async $registerGroups(): Promise<void> {}
-          override async $unregisterGroup(): Promise<void> {
-            calls.push("unregister group");
+          override $unregisterGroup(): Promise<void> {
+            return asPromise(() => {
+              calls.push("unregister group");
+            });
           }
-          override async $unregisterSourceControl(): Promise<void> {
-            calls.push("unregister source control");
+          override $unregisterSourceControl(): Promise<void> {
+            return asPromise(() => {
+              calls.push("unregister source control");
+            });
           }
         })(),
       );
@@ -431,21 +445,25 @@ suite("ExtHostSCM", () => {
         MainContext.MainThreadSCM,
         new (class extends mock<MainThreadSCMShape>() {
           override async $registerSourceControl(): Promise<void> {}
-          override async $registerGroups(
+          override $registerGroups(
             _handle: number,
             groups: [number, string, string, SCMGroupFeatures, boolean][],
             splices: SCMRawResourceSplices[],
           ): Promise<void> {
-            groups.forEach(([handle, id]) => groupIds.set(handle, id));
-            calls.push(
-              `${Date.now()} ms: add ${groups.map(([, id]) => id).join(", ")} with ${describeStates(splices)}`,
-            );
+            return asPromise(() => {
+              groups.forEach(([handle, id]) => groupIds.set(handle, id));
+              calls.push(
+                `${Date.now()} ms: add ${groups.map(([, id]) => id).join(", ")} with ${describeStates(splices)}`,
+              );
+            });
           }
-          override async $spliceResourceStates(
+          override $spliceResourceStates(
             _handle: number,
             splices: SCMRawResourceSplices[],
           ): Promise<void> {
-            calls.push(`${Date.now()} ms: splice ${describeStates(splices)}`);
+            return asPromise(() => {
+              calls.push(`${Date.now()} ms: splice ${describeStates(splices)}`);
+            });
           }
           override async $unregisterSourceControl(): Promise<void> {}
         })(),

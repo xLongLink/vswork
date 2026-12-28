@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import {
@@ -135,9 +136,10 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const calls: string[] = [];
     const service = createService(
       createLocalGitStub({
-        clone: async (_operationId, url, path, ref) => {
-          calls.push(`clone:${url}:${path}:${ref}`);
-        },
+        clone: (_operationId, url, path, ref) =>
+          asPromise(() => {
+            calls.push(`clone:${url}:${path}:${ref}`);
+          }),
       }),
     );
 
@@ -155,10 +157,11 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
   test("cloneRepository does not look up a GitHub session before native success", async () => {
     let sessionLookups = 0;
     const authenticationService: Partial<IAuthenticationService> = {
-      getSessions: async () => {
-        sessionLookups++;
-        return [];
-      },
+      getSessions: () =>
+        asPromise(() => {
+          sessionLookups++;
+          return [];
+        }),
     };
     const service = createService(
       createLocalGitStub(),
@@ -191,19 +194,21 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     let deleted = false;
     const service = createService(
       createLocalGitStub({
-        clone: async (_operationId, _url, _path, _ref, options) => {
-          authentications.push(options?.authentication);
-          if (!options?.authentication) {
-            throw createSerializedAuthenticationError();
-          }
-        },
+        clone: (_operationId, _url, _path, _ref, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            if (!options?.authentication) {
+              throw createSerializedAuthenticationError();
+            }
+          }),
       }),
       "github-token",
       createFileService({
         exists: () => Promise.resolve(true),
-        del: async () => {
-          deleted = true;
-        },
+        del: () =>
+          asPromise(() => {
+            deleted = true;
+          }),
       }),
       createAuthenticationService("github-token"),
       logService,
@@ -248,12 +253,13 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     ]);
     const service = createService(
       createLocalGitStub({
-        clone: async (_operationId, _url, _path, _ref, options) => {
-          authentications.push(options?.authentication);
-          if (!options?.authentication) {
-            throw createSerializedAuthenticationError();
-          }
-        },
+        clone: (_operationId, _url, _path, _ref, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            if (!options?.authentication) {
+              throw createSerializedAuthenticationError();
+            }
+          }),
       }),
       undefined,
       createFileService(),
@@ -289,12 +295,13 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     };
     const service = createService(
       createLocalGitStub({
-        clone: async (_operationId, _url, _path, _ref, options) => {
-          authentication = options?.authentication;
-          if (!authentication) {
-            throw createAuthenticationError();
-          }
-        },
+        clone: (_operationId, _url, _path, _ref, options) =>
+          asPromise(() => {
+            authentication = options?.authentication;
+            if (!authentication) {
+              throw createAuthenticationError();
+            }
+          }),
       }),
       undefined,
       createFileService(),
@@ -327,12 +334,13 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
       const authentications: (IGitAuthentication | undefined)[] = [];
       const service = createService(
         createLocalGitStub({
-          clone: async (_operationId, _url, _path, _ref, options) => {
-            authentications.push(options?.authentication);
-            if (!options?.authentication) {
-              throw createHttpAuthenticationError(status);
-            }
-          },
+          clone: (_operationId, _url, _path, _ref, options) =>
+            asPromise(() => {
+              authentications.push(options?.authentication);
+              if (!options?.authentication) {
+                throw createHttpAuthenticationError(status);
+              }
+            }),
         }),
         "github-token",
       );
@@ -368,10 +376,11 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     };
     const service = createService(
       createLocalGitStub({
-        clone: async (_operationId, _url, _path, _ref, options) => {
-          authentications.push(options?.authentication);
-          throw createAuthenticationError();
-        },
+        clone: (_operationId, _url, _path, _ref, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            throw createAuthenticationError();
+          }),
       }),
       undefined,
       createFileService(),
@@ -393,12 +402,13 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const authentications: (IGitAuthentication | undefined)[] = [];
     const service = createService(
       createLocalGitStub({
-        clone: async (_operationId, _url, _path, _ref, options) => {
-          authentications.push(options?.authentication);
-          if (!options?.authentication) {
-            throw createAuthenticationError();
-          }
-        },
+        clone: (_operationId, _url, _path, _ref, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            if (!options?.authentication) {
+              throw createAuthenticationError();
+            }
+          }),
       }),
       "github-token",
     );
@@ -430,17 +440,19 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     let deleted = false;
     const service = createService(
       createLocalGitStub({
-        clone: async (_operationId, _url, _path, _ref, options) => {
-          authentications.push(options?.authentication);
-          throw createNonAuthenticationError();
-        },
+        clone: (_operationId, _url, _path, _ref, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            throw createNonAuthenticationError();
+          }),
       }),
       "github-token",
       createFileService({
         exists: () => Promise.resolve(true),
-        del: async () => {
-          deleted = true;
-        },
+        del: () =>
+          asPromise(() => {
+            deleted = true;
+          }),
       }),
     );
 
@@ -462,11 +474,12 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     let skipDetachedHead: boolean | undefined;
     const service = createService(
       createLocalGitStub({
-        pull: async (_operationId, _repoPath, options) => {
-          allowHardResetOnDivergence = options?.allowHardResetOnDivergence;
-          skipDetachedHead = options?.skipDetachedHead;
-          return true;
-        },
+        pull: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            allowHardResetOnDivergence = options?.allowHardResetOnDivergence;
+            skipDetachedHead = options?.skipDetachedHead;
+            return true;
+          }),
       }),
     );
 
@@ -487,19 +500,21 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
       createLocalGitStub({
         getRemoteUrl: () =>
           Promise.resolve("https://github.com/test/private.git"),
-        pull: async (_operationId, _repoPath, options) => {
-          authentications.push(options?.authentication);
-          if (!options?.authentication) {
-            throw createAuthenticationError();
-          }
-          return false;
-        },
-        fetch: async (_operationId, _repoPath, options) => {
-          authentications.push(options?.authentication);
-          if (!options?.authentication) {
-            throw createAuthenticationError();
-          }
-        },
+        pull: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            if (!options?.authentication) {
+              throw createAuthenticationError();
+            }
+            return false;
+          }),
+        fetch: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            if (!options?.authentication) {
+              throw createAuthenticationError();
+            }
+          }),
       }),
       "github-token",
     );
@@ -527,14 +542,16 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
       createLocalGitStub({
         getRemoteUrl: () =>
           Promise.resolve("https://gitlab.com/test/private.git"),
-        pull: async (_operationId, _repoPath, options) => {
-          authentications.push(options?.authentication);
-          throw createAuthenticationError();
-        },
-        fetch: async (_operationId, _repoPath, options) => {
-          authentications.push(options?.authentication);
-          throw createAuthenticationError();
-        },
+        pull: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            throw createAuthenticationError();
+          }),
+        fetch: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            throw createAuthenticationError();
+          }),
       }),
       "github-token",
     );
@@ -554,17 +571,20 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const remoteLogErrors: (boolean | undefined)[] = [];
     const service = createService(
       createLocalGitStub({
-        getRemoteUrl: async (_operationId, _repoPath, options) => {
-          remoteLogErrors.push(options?.logErrors);
-          throw new Error("No origin remote");
-        },
-        pull: async (_operationId, _repoPath, options) => {
-          authentications.push(options?.authentication);
-          return false;
-        },
-        fetch: async (_operationId, _repoPath, options) => {
-          authentications.push(options?.authentication);
-        },
+        getRemoteUrl: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            remoteLogErrors.push(options?.logErrors);
+            throw new Error("No origin remote");
+          }),
+        pull: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+            return false;
+          }),
+        fetch: (_operationId, _repoPath, options) =>
+          asPromise(() => {
+            authentications.push(options?.authentication);
+          }),
       }),
       "github-token",
     );
@@ -586,9 +606,10 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const calls: string[] = [];
     const service = createService(
       createLocalGitStub({
-        checkout: async (_operationId, _path, treeish, detached) => {
-          calls.push(`checkout:${treeish}:${detached}`);
-        },
+        checkout: (_operationId, _path, treeish, detached) =>
+          asPromise(() => {
+            calls.push(`checkout:${treeish}:${detached}`);
+          }),
       }),
     );
 
@@ -600,9 +621,10 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const calls: string[] = [];
     const service = createService(
       createLocalGitStub({
-        checkoutCommit: async (_operationId, path, commit) => {
-          calls.push(`checkoutCommit:${path}:${commit}`);
-        },
+        checkoutCommit: (_operationId, path, commit) =>
+          asPromise(() => {
+            calls.push(`checkoutCommit:${path}:${commit}`);
+          }),
       }),
     );
 
@@ -632,9 +654,10 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const calls: string[] = [];
     const service = createService(
       createLocalGitStub({
-        fetch: async (_operationId, path) => {
-          calls.push(`fetch:${path}`);
-        },
+        fetch: (_operationId, path) =>
+          asPromise(() => {
+            calls.push(`fetch:${path}`);
+          }),
       }),
     );
 
@@ -647,9 +670,10 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const calls: string[] = [];
     const service = createService(
       createLocalGitStub({
-        fetch: async (_operationId, path) => {
-          calls.push(`fetch:${path}`);
-        },
+        fetch: (_operationId, path) =>
+          asPromise(() => {
+            calls.push(`fetch:${path}`);
+          }),
       }),
     );
 
@@ -680,27 +704,31 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
       let cancellationCalls = 0;
       const service = createService(
         createLocalGitStub({
-          clone: async () => {
-            cloneCalls++;
-            throw createAuthenticationError();
-          },
-          cancel: async () => {
-            cancellationCalls++;
-          },
+          clone: () =>
+            asPromise(() => {
+              cloneCalls++;
+              throw createAuthenticationError();
+            }),
+          cancel: () =>
+            asPromise(() => {
+              cancellationCalls++;
+            }),
         }),
         "github-token",
         createFileService({
-          exists: async () => {
-            if (cleanupStep === "exists") {
-              cts.cancel();
-            }
-            return true;
-          },
-          del: async () => {
-            if (cleanupStep === "delete") {
-              cts.cancel();
-            }
-          },
+          exists: () =>
+            asPromise(() => {
+              if (cleanupStep === "exists") {
+                cts.cancel();
+              }
+              return true;
+            }),
+          del: () =>
+            asPromise(() => {
+              if (cleanupStep === "delete") {
+                cts.cancel();
+              }
+            }),
         }),
       );
 
@@ -729,9 +757,10 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     })();
     const service = createService(
       createLocalGitStub({
-        clone: async () => {
-          throw new CancellationError();
-        },
+        clone: () =>
+          asPromise(() => {
+            throw new CancellationError();
+          }),
       }),
       undefined,
       createFileService(),
@@ -765,9 +794,10 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
             cloneResolve = resolve;
           });
         },
-        cancel: async (id) => {
-          cancelledIds.push(id);
-        },
+        cancel: (id) =>
+          asPromise(() => {
+            cancelledIds.push(id);
+          }),
       }),
     );
 

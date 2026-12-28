@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -191,31 +192,33 @@ suite("debugConfigurationManager", () => {
 
   test("uses remote target OS when computing visible configurations", async () => {
     class LinuxRemoteAgentService extends TestRemoteAgentService {
-      override async getEnvironment(): Promise<IRemoteAgentEnvironment> {
-        return {
-          pid: 1,
-          connectionToken: "token",
-          appRoot: URI.file("/remote/app"),
-          execPath: "/remote/app/node",
-          tmpDir: URI.file("/remote/tmp"),
-          settingsPath: URI.file("/remote/settings.json"),
-          mcpResource: URI.file("/remote/mcp.json"),
-          logsPath: URI.file("/remote/logs"),
-          extensionHostLogsPath: URI.file("/remote/ext-logs"),
-          globalStorageHome: URI.file("/remote/global-storage"),
-          workspaceStorageHome: URI.file("/remote/workspace-storage"),
-          localHistoryHome: URI.file("/remote/local-history"),
-          userHome: URI.file("/remote/home"),
-          os: OperatingSystem.Linux,
-          arch: "x64",
-          marks: [],
-          useHostProxy: false,
-          profiles: {
-            all: [],
-            home: URI.file("/remote/profiles"),
-          },
-          isUnsupportedGlibc: false,
-        };
+      override getEnvironment(): Promise<IRemoteAgentEnvironment> {
+        return asPromise(() => {
+          return {
+            pid: 1,
+            connectionToken: "token",
+            appRoot: URI.file("/remote/app"),
+            execPath: "/remote/app/node",
+            tmpDir: URI.file("/remote/tmp"),
+            settingsPath: URI.file("/remote/settings.json"),
+            mcpResource: URI.file("/remote/mcp.json"),
+            logsPath: URI.file("/remote/logs"),
+            extensionHostLogsPath: URI.file("/remote/ext-logs"),
+            globalStorageHome: URI.file("/remote/global-storage"),
+            workspaceStorageHome: URI.file("/remote/workspace-storage"),
+            localHistoryHome: URI.file("/remote/local-history"),
+            userHome: URI.file("/remote/home"),
+            os: OperatingSystem.Linux,
+            arch: "x64",
+            marks: [],
+            useHostProxy: false,
+            profiles: {
+              all: [],
+              home: URI.file("/remote/profiles"),
+            },
+            isUnsupportedGlibc: false,
+          };
+        });
       }
     }
 

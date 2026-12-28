@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   setupInstantiationService,
@@ -113,9 +114,10 @@ suite("Notebook Outline", function () {
 
       const testOutlineEntryFactory: NotebookOutlineEntryFactory =
         instantiationService.createInstance(NotebookOutlineEntryFactory);
-      testOutlineEntryFactory.cacheSymbols = async () => {
-        symbolsCached = true;
-      };
+      testOutlineEntryFactory.cacheSymbols = () =>
+        asPromise(() => {
+          symbolsCached = true;
+        });
       instantiationService.stub(
         INotebookOutlineEntryFactory,
         testOutlineEntryFactory,

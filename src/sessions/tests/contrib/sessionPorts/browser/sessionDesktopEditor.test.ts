@@ -6,7 +6,7 @@
 import assert from "assert";
 import { Dimension } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -177,13 +177,16 @@ suite("SessionDesktopEditor", () => {
         return new SessionDesktopViewer(container, item, onDidChangeState, {
           ports,
           interactive,
-          loadRfb: async () =>
-            class extends TestRfb {
-              constructor(container: HTMLElement, url: string) {
-                super(container, url);
-                rfbs.push(this);
-              }
-            },
+          loadRfb: () =>
+            asPromise(
+              () =>
+                class extends TestRfb {
+                  constructor(container: HTMLElement, url: string) {
+                    super(container, url);
+                    rfbs.push(this);
+                  }
+                },
+            ),
         });
       }
     }
@@ -1049,14 +1052,16 @@ suite("SessionDesktopEditor", () => {
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          const input = args[0] as EditorInput;
-          const options = args[1] as IEditorOptions | undefined;
-          if (!editors.includes(input)) {
-            editors.push(store.add(input));
-          }
-          opened.push({ input, options });
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            const input = args[0] as EditorInput;
+            const options = args[1] as IEditorOptions | undefined;
+            if (!editors.includes(input)) {
+              editors.push(store.add(input));
+            }
+            opened.push({ input, options });
+            return undefined;
+          });
         }
       })(),
     );

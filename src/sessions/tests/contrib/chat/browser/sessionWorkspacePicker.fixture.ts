@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -237,8 +238,10 @@ async function renderPicker(
     onDidChangeFileSystemProviderRegistrations: Event.None,
     hasProvider: () => true,
     exists: () => Promise.resolve(true),
-    stat: async () =>
-      upcastPartial<IFileStatWithPartialMetadata>({ isDirectory: true }),
+    stat: () =>
+      asPromise(() =>
+        upcastPartial<IFileStatWithPartialMetadata>({ isDirectory: true }),
+      ),
   });
   instantiationService.stub(IDialogService, {});
   instantiationService.stub(IProgressService, {});

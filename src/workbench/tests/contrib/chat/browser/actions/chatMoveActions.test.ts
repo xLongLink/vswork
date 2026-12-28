@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { NullManagedSettingsService } from "@vswork/platform/policy/common/copilotManagedSettings.js";
@@ -100,26 +101,29 @@ suite("Chat move actions", () => {
         model,
       }),
       getInputState: () => undefined,
-      async clear() {
-        sourceRef.dispose();
-        state.cleared = true;
-        if (options.failure === "clear") {
-          throw error;
-        }
+      clear() {
+        return asPromise(() => {
+          sourceRef.dispose();
+          state.cleared = true;
+          if (options.failure === "clear") {
+            throw error;
+          }
+        });
       },
       onDidFocus: Event.None,
       onDidShow: Event.None,
       onDidHide: Event.None,
       onDidChangeViewModel: Event.None,
     });
-    const open = async () => {
-      state.disposalCountWhenOpening = disposalCount;
-      if (options.failure === "open") {
-        throw error;
-      }
-      destinationRef.value = references.acquire(resource.toString());
-      state.opened = true;
-    };
+    const open = () =>
+      asPromise(() => {
+        state.disposalCountWhenOpening = disposalCount;
+        if (options.failure === "open") {
+          throw error;
+        }
+        destinationRef.value = references.acquire(resource.toString());
+        state.opened = true;
+      });
     const view = upcastPartial<ChatViewPane>({
       widget,
       async loadSession() {
@@ -170,15 +174,17 @@ suite("Chat move actions", () => {
       sourceGroup = upcastPartial<IEditorGroup>({
         id: 1,
         editors: [sourceEditor],
-        async closeEditor() {
-          if (options.editorClose === "error") {
-            throw error;
-          }
-          if (options.editorClose === "cancel") {
-            return false;
-          }
-          sourceEditor!.dispose();
-          return true;
+        closeEditor() {
+          return asPromise(() => {
+            if (options.editorClose === "error") {
+              throw error;
+            }
+            if (options.editorClose === "cancel") {
+              return false;
+            }
+            sourceEditor!.dispose();
+            return true;
+          });
         },
       });
     }

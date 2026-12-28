@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -70,10 +71,11 @@ suite("RenameTool", () => {
   function createMockTextModelService(model: unknown): ITextModelService {
     return {
       _serviceBrand: undefined,
-      createModelReference: async () => ({
-        object: { textEditorModel: model },
-        dispose: () => {},
-      }),
+      createModelReference: () =>
+        asPromise(() => ({
+          object: { textEditorModel: model },
+          dispose: () => {},
+        })),
       registerTextModelContentProvider: () => ({ dispose: () => {} }),
       canHandleResource: () => false,
     } as unknown as ITextModelService;
@@ -109,10 +111,11 @@ suite("RenameTool", () => {
     const appliedEdits: WorkspaceEdit[] = [];
     return {
       _serviceBrand: undefined,
-      apply: async (edit: WorkspaceEdit): Promise<IBulkEditResult> => {
-        appliedEdits.push(edit);
-        return { ariaSummary: "", isApplied: true };
-      },
+      apply: (edit: WorkspaceEdit): Promise<IBulkEditResult> =>
+        asPromise(() => {
+          appliedEdits.push(edit);
+          return { ariaSummary: "", isApplied: true };
+        }),
       appliedEdits,
     } as unknown as IBulkEditService & { appliedEdits: WorkspaceEdit[] };
   }
@@ -486,13 +489,14 @@ suite("RenameTool", () => {
       const requestedUris: URI[] = [];
       const textModelService = {
         _serviceBrand: undefined,
-        createModelReference: async (uri: URI) => {
-          requestedUris.push(uri);
-          return {
-            object: { textEditorModel: outsideModel },
-            dispose: () => {},
-          };
-        },
+        createModelReference: (uri: URI) =>
+          asPromise(() => {
+            requestedUris.push(uri);
+            return {
+              object: { textEditorModel: outsideModel },
+              dispose: () => {},
+            };
+          }),
         registerTextModelContentProvider: () => ({ dispose: () => {} }),
         canHandleResource: () => false,
       } as unknown as ITextModelService;
@@ -547,13 +551,14 @@ suite("RenameTool", () => {
       const requestedUris: URI[] = [];
       const textModelService = {
         _serviceBrand: undefined,
-        createModelReference: async (uri: URI) => {
-          requestedUris.push(uri);
-          return {
-            object: { textEditorModel: outsideModel },
-            dispose: () => {},
-          };
-        },
+        createModelReference: (uri: URI) =>
+          asPromise(() => {
+            requestedUris.push(uri);
+            return {
+              object: { textEditorModel: outsideModel },
+              dispose: () => {},
+            };
+          }),
         registerTextModelContentProvider: () => ({ dispose: () => {} }),
         canHandleResource: () => false,
       } as unknown as ITextModelService;

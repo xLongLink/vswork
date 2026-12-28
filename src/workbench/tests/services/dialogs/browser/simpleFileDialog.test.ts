@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { posix, win32 } from "@vswork/core/common/path.js";
@@ -404,10 +404,11 @@ suite("SimpleFileDialog", () => {
       allowFolderSelection: true,
       allowFileSelection: false,
       isWindows: options.isWindows ?? false,
-      yesNoPrompt: async (uri: URI) => {
-        promptedUri = uri;
-        return true;
-      },
+      yesNoPrompt: (uri: URI) =>
+        asPromise(() => {
+          promptedUri = uri;
+          return true;
+        }),
     });
 
     return {
@@ -437,10 +438,11 @@ suite("SimpleFileDialog", () => {
         userEnteredPathSegment: "",
         autoCompletePathSegment: "",
         setActiveItems: (value: string) => filteredValues.push(value),
-        tryUpdateItems: async (value: string, folder: URI) => {
-          navigatedFolders.push({ value, path: folder.path });
-          return 0;
-        },
+        tryUpdateItems: (value: string, folder: URI) =>
+          asPromise(() => {
+            navigatedFolders.push({ value, path: folder.path });
+            return 0;
+          }),
       });
 
       await dialog.handleValueChange(value);
@@ -609,10 +611,11 @@ suite("SimpleFileDialog", () => {
       scheme: Schemas.file,
       onBusyChangeEmitter: { fire: () => {} },
       insertText: (wholeValue: string) => (insertedValue = wholeValue),
-      tryUpdateItems: async () => {
-        triedToUpdateItems = true;
-        return 3;
-      },
+      tryUpdateItems: () =>
+        asPromise(() => {
+          triedToUpdateItems = true;
+          return 3;
+        }),
       validate: () => Promise.resolve(false),
     }) as {
       handleValueChange(value: string): Promise<void>;
@@ -650,10 +653,11 @@ suite("SimpleFileDialog", () => {
       separator: "/",
       isWindows: false,
       scheme: Schemas.inMemory,
-      tryUpdateItems: async (value: string, folder: URI) => {
-        update = { value, folder };
-        return 0;
-      },
+      tryUpdateItems: (value: string, folder: URI) =>
+        asPromise(() => {
+          update = { value, folder };
+          return 0;
+        }),
       setActiveItems: () => {},
     }) as {
       handleValueChange(value: string): Promise<void>;
@@ -685,10 +689,11 @@ suite("SimpleFileDialog", () => {
         },
       },
       pathService: {
-        getPath: async (uri: URI) => {
-          semanticRequests.push(`path:${uri.toString()}`);
-          return win32;
-        },
+        getPath: (uri: URI) =>
+          asPromise(() => {
+            semanticRequests.push(`path:${uri.toString()}`);
+            return win32;
+          }),
       },
     }) as unknown as {
       resolvePathFormatting(): Promise<void>;

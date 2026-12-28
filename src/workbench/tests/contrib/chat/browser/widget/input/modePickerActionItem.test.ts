@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
-import { retry } from "@vswork/core/common/async.js";
+import { asPromise, retry } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   MutableDisposable,
@@ -310,10 +310,12 @@ suite("ModePickerActionItem Add Context", () => {
       );
     const settle = () =>
       retry(
-        async () =>
-          assert.strictEqual(
-            actionIds().includes(OpenModePickerAction.ID),
-            !placement.get(),
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              actionIds().includes(OpenModePickerAction.ID),
+              !placement.get(),
+            ),
           ),
         1,
         100,

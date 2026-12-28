@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -337,11 +337,12 @@ suite("GitHub request metadata", () => {
     const attempts: RequestInit[] = [];
     const transport = store.add(
       new GitHubTransport(
-        async (_url, init) => {
-          assert.ok(init);
-          attempts.push(init);
-          return new Response("{}", { status: 503 });
-        },
+        (_url, init) =>
+          asPromise(() => {
+            assert.ok(init);
+            attempts.push(init);
+            return new Response("{}", { status: 503 });
+          }),
         scheduler,
         false,
         undefined,
@@ -409,20 +410,21 @@ suite("GitHub request metadata", () => {
     const attempts: RequestInit[] = [];
     const transport = store.add(
       new GitHubTransport(
-        async (url, init) => {
-          assert.ok(init);
-          paths.push(String(url).slice(apiBaseUri.length));
-          attempts.push(init);
-          if (attempts.length === 1) {
-            return new Response(null, {
-              status: 302,
-              headers: { Location: "/repos/o/renamed" },
-            });
-          }
-          return attempts.length === 3
-            ? new Response(null, { status: 304 })
-            : new Response("{}", { headers: { ETag: '"version-1"' } });
-        },
+        (url, init) =>
+          asPromise(() => {
+            assert.ok(init);
+            paths.push(String(url).slice(apiBaseUri.length));
+            attempts.push(init);
+            if (attempts.length === 1) {
+              return new Response(null, {
+                status: 302,
+                headers: { Location: "/repos/o/renamed" },
+              });
+            }
+            return attempts.length === 3
+              ? new Response(null, { status: 304 })
+              : new Response("{}", { headers: { ETag: '"version-1"' } });
+          }),
         undefined,
         false,
         undefined,
@@ -467,22 +469,23 @@ suite("GitHub request metadata", () => {
     const attempts: RequestInit[] = [];
     const transport = store.add(
       new GitHubTransport(
-        async (_url, init) => {
-          assert.ok(init);
-          attempts.push(init);
-          if (attempts.length < 3) {
-            return new Response(null, {
-              status: 302,
-              headers: {
-                Location:
-                  attempts.length === 1
-                    ? "/download/redirected"
-                    : "https://storage.example.test/log?sig=private",
-              },
-            });
-          }
-          return new Response("log");
-        },
+        (_url, init) =>
+          asPromise(() => {
+            assert.ok(init);
+            attempts.push(init);
+            if (attempts.length < 3) {
+              return new Response(null, {
+                status: 302,
+                headers: {
+                  Location:
+                    attempts.length === 1
+                      ? "/download/redirected"
+                      : "https://storage.example.test/log?sig=private",
+                },
+              });
+            }
+            return new Response("log");
+          }),
         undefined,
         false,
         undefined,

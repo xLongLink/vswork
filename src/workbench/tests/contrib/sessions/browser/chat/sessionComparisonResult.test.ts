@@ -6,7 +6,7 @@
 import assert from "assert";
 import { IRenderedMarkdown } from "@vswork/core/browser/markdownRenderer.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { IMarkdownString } from "@vswork/core/common/htmlContent.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -234,22 +234,25 @@ suite("Sessions - Comparison Result", () => {
         override getComparison(): ISessionComparison {
           return { ...comparison, synthesisPlan };
         }
-        override async synthesize(): Promise<void> {
-          synthesized++;
+        override synthesize(): Promise<void> {
+          return asPromise(() => {
+            synthesized++;
+          });
         }
       })(),
     );
     instantiationService.stub(
       ISessionsService,
       new (class extends mock<ISessionsService>() {
-        override async openSession(resource: URI): Promise<void> {
-          opened = resource;
+        override openSession(resource: URI): Promise<void> {
+          return asPromise(() => {
+            opened = resource;
+          });
         }
-        override async openChat(
-          _session: ISession,
-          resource: URI,
-        ): Promise<void> {
-          opened = resource;
+        override openChat(_session: ISession, resource: URI): Promise<void> {
+          return asPromise(() => {
+            opened = resource;
+          });
         }
       })(),
     );

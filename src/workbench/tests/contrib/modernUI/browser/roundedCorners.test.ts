@@ -9,7 +9,7 @@ import { Dialog } from "@vswork/core/browser/ui/dialog/dialog.js";
 import { List } from "@vswork/core/browser/ui/list/listWidget.js";
 import { ResizableHTMLElement } from "@vswork/core/browser/ui/resizable/resizable.js";
 import { range } from "@vswork/core/common/arrays.js";
-import { retry } from "@vswork/core/common/async.js";
+import { asPromise, retry } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
@@ -130,8 +130,10 @@ suite("Suggestion menu corners", () => {
     try {
       // Browser CSS imports can still be loading when the module resolves.
       await retry(
-        async () =>
-          assert.deepStrictEqual(corners(row), ["8px", "8px", "4px", "4px"]),
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(corners(row), ["8px", "8px", "4px", "4px"]),
+          ),
         10,
         100,
       );

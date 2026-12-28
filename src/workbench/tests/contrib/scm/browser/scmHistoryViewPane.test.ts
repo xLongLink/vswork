@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { AsyncDataTree } from "@vswork/core/browser/ui/tree/asyncDataTree.js";
@@ -234,42 +235,44 @@ suite("SCMHistoryTreeDataSource", () => {
     override hasChildren(): boolean {
       return true;
     }
-    override async getChildren(
+    override getChildren(
       change: SCMHistoryItemChangeViewModelTreeElement,
     ): Promise<
       readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[]
     > {
-      let result = this.results.get(change);
-      if (!result) {
-        const name = basename(change.historyItemChange.uri.path);
-        this.computed.push(name);
-        if (!this.expanded.has(change)) {
-          this.expanded.add(change);
-          this.reported.push(name);
-        }
-        const range = new Range(1, 1, 3, 1);
-        result = [
-          {
-            type: "structuralDiff",
-            id: `structuralDiff:${change.historyItemChange.uri.path}`,
-            generation: 1,
-            resource: change,
-            parent: change,
-            order: 0,
-            children: [],
-            node: {
-              id: "method",
-              originalItem: { name: "run", kind: SymbolKind.Method, range },
-              modifiedItem: { name: "run", kind: SymbolKind.Method, range },
-              originalChanges: [],
-              modifiedChanges: [],
+      return asPromise(() => {
+        let result = this.results.get(change);
+        if (!result) {
+          const name = basename(change.historyItemChange.uri.path);
+          this.computed.push(name);
+          if (!this.expanded.has(change)) {
+            this.expanded.add(change);
+            this.reported.push(name);
+          }
+          const range = new Range(1, 1, 3, 1);
+          result = [
+            {
+              type: "structuralDiff",
+              id: `structuralDiff:${change.historyItemChange.uri.path}`,
+              generation: 1,
+              resource: change,
+              parent: change,
+              order: 0,
               children: [],
+              node: {
+                id: "method",
+                originalItem: { name: "run", kind: SymbolKind.Method, range },
+                modifiedItem: { name: "run", kind: SymbolKind.Method, range },
+                originalChanges: [],
+                modifiedChanges: [],
+                children: [],
+              },
             },
-          },
-        ];
-        this.results.set(change, result);
-      }
-      return result;
+          ];
+          this.results.set(change, result);
+        }
+        return result;
+      });
     }
     override setVisible(visible: boolean): void {
       if (!visible) {

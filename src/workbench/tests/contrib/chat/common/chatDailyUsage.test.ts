@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
@@ -24,23 +25,27 @@ class WindowStorageService extends InMemoryStorageService {
     super();
   }
 
-  override async readApplicationSharedValue(
+  override readApplicationSharedValue(
     key: string,
   ): Promise<string | undefined> {
-    return this.shared.get(key);
+    return asPromise(() => {
+      return this.shared.get(key);
+    });
   }
 
-  override async compareAndSwapApplicationSharedValue(
+  override compareAndSwapApplicationSharedValue(
     key: string,
     expectedValue: string | undefined,
     newValue: string,
   ): Promise<{ swapped: boolean; currentValue: string | undefined }> {
-    const currentValue = this.shared.get(key);
-    if (currentValue !== expectedValue) {
-      return { swapped: false, currentValue };
-    }
-    this.shared.set(key, newValue);
-    return { swapped: true, currentValue: newValue };
+    return asPromise(() => {
+      const currentValue = this.shared.get(key);
+      if (currentValue !== expectedValue) {
+        return { swapped: false, currentValue };
+      }
+      this.shared.set(key, newValue);
+      return { swapped: true, currentValue: newValue };
+    });
   }
 }
 

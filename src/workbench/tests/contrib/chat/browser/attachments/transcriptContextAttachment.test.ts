@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -24,12 +25,14 @@ suite("TranscriptContextAttachment", () => {
       options: OpenInternalOptions | OpenExternalOptions | undefined;
     }[] = [];
     const openerService = new (class extends mock<IOpenerService>() {
-      override async open(
+      override open(
         resource: URI | string,
         options?: OpenInternalOptions | OpenExternalOptions,
       ): Promise<boolean> {
-        calls.push({ resource: resource.toString(), options });
-        return true;
+        return asPromise(() => {
+          calls.push({ resource: resource.toString(), options });
+          return true;
+        });
       }
     })();
     const attachment: IChatRequestTranscriptContextVariableEntry = {

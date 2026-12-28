@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -164,26 +165,30 @@ class FakeSessionsTasksService implements Partial<ISessionsTasksService> {
     this._tasks.set(sessionId, tasks);
   }
 
-  async getSessionTasksOnce(
+  getSessionTasksOnce(
     session: ISession,
   ): Promise<readonly ISessionTaskWithTarget[]> {
-    return this._tasks.get(session.sessionId) ?? [];
+    return asPromise(() => {
+      return this._tasks.get(session.sessionId) ?? [];
+    });
   }
 
-  async runTask(
+  runTask(
     task: ITaskEntry,
     session: ISession,
   ): Promise<IDisposable | undefined> {
-    this.ranTasks.push({ label: task.label, sessionId: session.sessionId });
-    if (this.runTaskFails) {
-      throw new Error("simulated launch failure");
-    }
-    return toDisposable(() =>
-      this.stoppedTasks.push({
-        label: task.label,
-        sessionId: session.sessionId,
-      }),
-    );
+    return asPromise(() => {
+      this.ranTasks.push({ label: task.label, sessionId: session.sessionId });
+      if (this.runTaskFails) {
+        throw new Error("simulated launch failure");
+      }
+      return toDisposable(() =>
+        this.stoppedTasks.push({
+          label: task.label,
+          sessionId: session.sessionId,
+        }),
+      );
+    });
   }
 }
 

@@ -15,7 +15,11 @@ import {
   observableValue,
 } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
@@ -202,98 +206,110 @@ suite("Scheduled chat handoffs", () => {
       override getAutomation(id: string) {
         return automations.get().find((automation) => automation.id === id);
       }
-      override async refresh() {
-        calls.push("refresh");
+      override refresh() {
+        return asPromise(() => {
+          calls.push("refresh");
+        });
       }
-      override async createAutomation(
+      override createAutomation(
         options: ICreateAutomationOptions,
         guard?: AutomationMutationGuard,
       ): Promise<IAutomationDescriptor> {
-        guard?.();
-        assert.ok(
-          storage.get("sessions.scheduledChatHandoffs", StorageScope.PROFILE),
-          "The complete handoff must be durable before dispatch",
-        );
-        const { onWillCreate, ...request } = options;
-        onWillCreate?.("opaque:definition");
-        requests.push(request);
-        assert.strictEqual(
-          JSON.parse(
-            storage.get(
-              "sessions.scheduledChatHandoffs",
-              StorageScope.PROFILE,
-            )!,
-          ).handoffs.at(-1).requestedAutomationId,
-          "opaque:definition",
-        );
-        const definition: IAutomationDescriptor = {
-          ...options,
-          id: "opaque:definition",
-          enabled: options.enabled ?? true,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-        if (!failCreate || publishBeforeFailure) {
-          automations.set([definition], undefined);
-        }
-        if (failCreate) {
-          throw new Error("Acknowledgement lost");
-        }
-        return definition;
+        return asPromise(() => {
+          guard?.();
+          assert.ok(
+            storage.get("sessions.scheduledChatHandoffs", StorageScope.PROFILE),
+            "The complete handoff must be durable before dispatch",
+          );
+          const { onWillCreate, ...request } = options;
+          onWillCreate?.("opaque:definition");
+          requests.push(request);
+          assert.strictEqual(
+            JSON.parse(
+              storage.get(
+                "sessions.scheduledChatHandoffs",
+                StorageScope.PROFILE,
+              )!,
+            ).handoffs.at(-1).requestedAutomationId,
+            "opaque:definition",
+          );
+          const definition: IAutomationDescriptor = {
+            ...options,
+            id: "opaque:definition",
+            enabled: options.enabled ?? true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          if (!failCreate || publishBeforeFailure) {
+            automations.set([definition], undefined);
+          }
+          if (failCreate) {
+            throw new Error("Acknowledgement lost");
+          }
+          return definition;
+        });
       }
-      override async updateAutomationIfUnchanged(
+      override updateAutomationIfUnchanged(
         id: string,
         patch: IUpdateAutomationOptions,
         expected: IAutomationDescriptor,
         guard?: AutomationMutationGuard,
       ) {
-        guard?.();
-        if (expected.purpose === "scheduledChat" && !expected.enabled) {
-          throw new Error("Cancelled scheduled chats cannot be updated");
-        }
-        calls.push(patch.enabled === false ? "disable" : "update");
-        if (conflict) {
-          return { kind: "conflict" as const, current: expected };
-        }
-        const updated = {
-          ...expected,
-          enabled: patch.enabled ?? expected.enabled,
-          name: patch.name ?? expected.name,
-          prompt: patch.prompt ?? expected.prompt,
-          request: patch.request ?? expected.request,
-          schedule: patch.schedule ?? expected.schedule,
-          target: patch.target ?? expected.target,
-          sessionTemplate: patch.sessionTemplate ?? expected.sessionTemplate,
-        };
-        automations.set([updated], undefined);
-        return { kind: "updated" as const, automation: updated };
+        return asPromise(() => {
+          guard?.();
+          if (expected.purpose === "scheduledChat" && !expected.enabled) {
+            throw new Error("Cancelled scheduled chats cannot be updated");
+          }
+          calls.push(patch.enabled === false ? "disable" : "update");
+          if (conflict) {
+            return { kind: "conflict" as const, current: expected };
+          }
+          const updated = {
+            ...expected,
+            enabled: patch.enabled ?? expected.enabled,
+            name: patch.name ?? expected.name,
+            prompt: patch.prompt ?? expected.prompt,
+            request: patch.request ?? expected.request,
+            schedule: patch.schedule ?? expected.schedule,
+            target: patch.target ?? expected.target,
+            sessionTemplate: patch.sessionTemplate ?? expected.sessionTemplate,
+          };
+          automations.set([updated], undefined);
+          return { kind: "updated" as const, automation: updated };
+        });
       }
-      override async deleteAutomation() {
-        calls.push("delete");
-        if (failDelete) {
-          throw new Error("Deletion failed");
-        }
-        automations.set([], undefined);
+      override deleteAutomation() {
+        return asPromise(() => {
+          calls.push("delete");
+          if (failDelete) {
+            throw new Error("Deletion failed");
+          }
+          automations.set([], undefined);
+        });
       }
-      override async runAutomation(id: string) {
-        const automation = this.getAutomation(id);
-        assert.ok(automation);
-        calls.push("run");
-        dispatched.push(automation);
-        return runResult;
+      override runAutomation(id: string) {
+        return asPromise(() => {
+          const automation = this.getAutomation(id);
+          assert.ok(automation);
+          calls.push("run");
+          dispatched.push(automation);
+          return runResult;
+        });
       }
     })();
     const drafts = new (class extends mock<ISessionDraftsService>() {
       override readonly enabled = constObservable(savedDrafts);
-      override async preview(
+      override preview(
         input: IChatDraft,
         target: ISavedSessionDraftTarget,
         scheduled: IScheduledSessionDraft,
       ) {
-        previewInputs.push(input);
-        previewTargets.push(target);
-        preview = scheduled.request;
-        scheduledDraft = scheduled;
+        return asPromise(() => {
+          previewInputs.push(input);
+          previewTargets.push(target);
+          preview = scheduled.request;
+          scheduledDraft = scheduled;
+        });
       }
       override save(input: IChatDraft, target: ISavedSessionDraftTarget) {
         calls.push("save");
@@ -306,15 +322,19 @@ suite("Scheduled chat handoffs", () => {
           updatedAt: 0,
         };
       }
-      override async open(...args: Parameters<ISessionDraftsService["open"]>) {
-        calls.push("open");
-        openedDrafts.push(args);
+      override open(...args: Parameters<ISessionDraftsService["open"]>) {
+        return asPromise(() => {
+          calls.push("open");
+          openedDrafts.push(args);
+        });
       }
-      override async restoreRecovery() {
-        calls.push("recover");
-        if (occupied) {
-          throw new Error("Composer occupied");
-        }
+      override restoreRecovery() {
+        return asPromise(() => {
+          calls.push("recover");
+          if (occupied) {
+            throw new Error("Composer occupied");
+          }
+        });
       }
     })();
     // What the fixture chooses when asked when to send: to send now, the calendar, or the first future time.
@@ -467,44 +487,48 @@ suite("Scheduled chat handoffs", () => {
           }
         })(),
         new (class extends mock<IChatService>() {
-          override async acquireOrLoadSession(resource: URI) {
-            calls.push("load");
-            loadedChats.push(resource);
-            return {
-              object: upcastPartial<IChatModel>({
-                inputModel: upcastPartial<IChatModel["inputModel"]>({
-                  state: constObservable<IChatModelInputState | undefined>(
-                    occupied
-                      ? {
-                          inputText: "already typing",
-                          attachments: [],
-                          contrib: {},
-                          mode: { id: "agent", kind: undefined },
-                          selectedModel: undefined,
-                          selections: [],
-                        }
-                      : undefined,
-                  ),
-                  setState: (state) => {
-                    calls.push("restore");
-                    recoveredInputs.push(state);
-                  },
+          override acquireOrLoadSession(resource: URI) {
+            return asPromise(() => {
+              calls.push("load");
+              loadedChats.push(resource);
+              return {
+                object: upcastPartial<IChatModel>({
+                  inputModel: upcastPartial<IChatModel["inputModel"]>({
+                    state: constObservable<IChatModelInputState | undefined>(
+                      occupied
+                        ? {
+                            inputText: "already typing",
+                            attachments: [],
+                            contrib: {},
+                            mode: { id: "agent", kind: undefined },
+                            selectedModel: undefined,
+                            selections: [],
+                          }
+                        : undefined,
+                    ),
+                    setState: (state) => {
+                      calls.push("restore");
+                      recoveredInputs.push(state);
+                    },
+                  }),
                 }),
-              }),
-              dispose: () => {
-                calls.push("release");
-              },
-            };
+                dispose: () => {
+                  calls.push("release");
+                },
+              };
+            });
           }
         })(),
         new (class extends mock<ISessionsService>() {
-          override async openChat(_session: ISession, resource: URI) {
-            calls.push("openChat");
-            if (openChatError) {
-              throw openChatError;
-            }
-            openedChats.push(resource);
-            onOpenChat?.(resource);
+          override openChat(_session: ISession, resource: URI) {
+            return asPromise(() => {
+              calls.push("openChat");
+              if (openChatError) {
+                throw openChatError;
+              }
+              openedChats.push(resource);
+              onOpenChat?.(resource);
+            });
           }
         })(),
         new (class extends mock<ISessionGroupsService>() {
@@ -995,7 +1019,7 @@ suite("Scheduled chat handoffs", () => {
     source.visible = false;
     fixture.openChatError = new Error("Navigation failed");
     await assert.rejects(
-      async () => fixture.service.items.get()[0].editAction!.run(),
+      () => asPromise(() => fixture.service.items.get()[0].editAction!.run()),
       /Navigation failed/,
     );
     assert.strictEqual(
@@ -1052,7 +1076,7 @@ suite("Scheduled chat handoffs", () => {
     );
     fixture.openChatError = new Error("Could not open the conversation");
     await assert.rejects(
-      async () => fixture.service.items.get()[0].editAction!.run(),
+      () => asPromise(() => fixture.service.items.get()[0].editAction!.run()),
       /Could not open the conversation/,
     );
     assert.deepStrictEqual(
@@ -1959,7 +1983,10 @@ suite("Scheduled chat handoffs", () => {
       .get()[0]
       .actions.find((action) => action.id === "sessions.scheduled.edit")!;
     fixture.conflict = true;
-    await assert.rejects(async () => action.run(), /changed or has started/);
+    await assert.rejects(
+      () => asPromise(() => action.run()),
+      /changed or has started/,
+    );
     const conflictCalls = [...fixture.calls];
     fixture.conflict = false;
     await action.run();
@@ -2280,11 +2307,13 @@ suite("Scheduled chat handoffs", () => {
     await fixture.service.schedule(input, target, session, "composition");
     fixture.occupied = true;
     await assert.rejects(
-      async () =>
-        fixture.service.items
-          .get()[0]
-          .actions.find((action) => action.id === "sessions.scheduled.edit")!
-          .run(),
+      () =>
+        asPromise(() =>
+          fixture.service.items
+            .get()[0]
+            .actions.find((action) => action.id === "sessions.scheduled.edit")!
+            .run(),
+        ),
       /Composer occupied/,
     );
     assert.deepStrictEqual(
@@ -2377,7 +2406,7 @@ suite("Scheduled chat handoffs", () => {
       (action) => action.id === "sessions.scheduled.edit",
     )!;
     await assert.rejects(
-      async () => edit.run(),
+      () => asPromise(() => edit.run()),
       /Original conversation unavailable/,
     );
     assert.deepStrictEqual(
@@ -2397,11 +2426,13 @@ suite("Scheduled chat handoffs", () => {
     await fixture.service.schedule(input, target, session, "composition");
     fixture.failDelete = true;
     await assert.rejects(
-      async () =>
-        fixture.service.items
-          .get()[0]
-          .actions.find((action) => action.id === "sessions.scheduled.edit")!
-          .run(),
+      () =>
+        asPromise(() =>
+          fixture.service.items
+            .get()[0]
+            .actions.find((action) => action.id === "sessions.scheduled.edit")!
+            .run(),
+        ),
       /Deletion failed/,
     );
     fixture.failDelete = false;

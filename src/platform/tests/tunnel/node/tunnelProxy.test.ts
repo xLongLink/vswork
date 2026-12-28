@@ -27,6 +27,7 @@ import {
   SocketCloseEventType,
 } from "@vswork/core/parts/ipc/common/ipc.net.js";
 import {
+  asPromise,
   DeferredPromise,
   raceTimeout,
   timeout,
@@ -216,9 +217,10 @@ function pullByteStream(socket: import("net").Socket): ITunnelByteStream {
       new Promise<void>((resolve, reject) => {
         socket.write(data.buffer, (err) => (err ? reject(err) : resolve()));
       }),
-    end: async () => {
-      socket.end();
-    },
+    end: () =>
+      asPromise(() => {
+        socket.end();
+      }),
     dispose: () => socket.destroy(),
   };
 }

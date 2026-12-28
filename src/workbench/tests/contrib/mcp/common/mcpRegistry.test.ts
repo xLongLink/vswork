@@ -5,7 +5,11 @@
 
 import * as assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   ISettableObservable,
@@ -552,9 +556,10 @@ suite("Workbench - MCP - Registry", () => {
       ...testCollection,
       lazy: {
         isCached: true,
-        load: async () => {
-          throw error;
-        },
+        load: () =>
+          asPromise(() => {
+            throw error;
+          }),
       },
     };
     store.add(registry.registerCollection(collection));
@@ -795,11 +800,13 @@ suite("Workbench - MCP - Registry", () => {
       const delegate = new TestMcpHostDelegate();
       const expand = sinon
         .stub(delegate, "expandEnvironmentVariables")
-        .callsFake(async (def, launch) =>
-          expandEnvironmentVariablesInLaunch(
-            launch,
-            def.environmentVariableExpansion!,
-            { env: hostEnv, caseInsensitive: false },
+        .callsFake((def, launch) =>
+          asPromise(() =>
+            expandEnvironmentVariablesInLaunch(
+              launch,
+              def.environmentVariableExpansion!,
+              { env: hostEnv, caseInsensitive: false },
+            ),
           ),
         );
       store.add(registry.registerDelegate(delegate));
@@ -918,12 +925,13 @@ suite("Workbench - MCP - Registry", () => {
     // Create a collection with custom launch resolver
     const customCollection: McpCollectionDefinition = {
       ...testCollection,
-      resolveServerLanch: async (def) => {
-        return {
-          ...(def.launch as McpServerTransportStdio),
-          env: { CUSTOM_ENV: "value" },
-        };
-      },
+      resolveServerLanch: (def) =>
+        asPromise(() => {
+          return {
+            ...(def.launch as McpServerTransportStdio),
+            env: { CUSTOM_ENV: "value" },
+          };
+        }),
     };
 
     // Create a definition with variable replacement
@@ -1128,9 +1136,10 @@ suite("Workbench - MCP - Registry", () => {
         ...lazyCollection,
         lazy: {
           ...lazyCollection.lazy!,
-          load: async () => {
-            loadCalled = true;
-          },
+          load: () =>
+            asPromise(() => {
+              loadCalled = true;
+            }),
         },
       };
       store.add(registry.registerCollection(lazyCollection));

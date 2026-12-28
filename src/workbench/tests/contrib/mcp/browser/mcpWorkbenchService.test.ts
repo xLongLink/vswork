@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -216,22 +220,26 @@ class TestMcpGalleryService extends mock<IMcpGalleryService>() {
     };
   }
 
-  override async getMcpServersFromGallery(
+  override getMcpServersFromGallery(
     infos: Parameters<IMcpGalleryService["getMcpServersFromGallery"]>[0],
   ): Promise<IGalleryMcpServer[]> {
-    return this.queryItems.filter((server) =>
-      infos.some((info) => info.name === server.name),
-    );
+    return asPromise(() => {
+      return this.queryItems.filter((server) =>
+        infos.some((info) => info.name === server.name),
+      );
+    });
   }
 
-  override async getMcpServer(
+  override getMcpServer(
     url: string,
     _manifest?: IMcpGalleryManifest | null,
   ): Promise<IGalleryMcpServer | undefined> {
-    if (this.getMcpServerError) {
-      throw this.getMcpServerError;
-    }
-    return this.queryItems.find((server) => server.galleryUrl === url);
+    return asPromise(() => {
+      if (this.getMcpServerError) {
+        throw this.getMcpServerError;
+      }
+      return this.queryItems.find((server) => server.galleryUrl === url);
+    });
   }
 
   async nextRequest(): Promise<IResolveRequest> {
@@ -269,8 +277,10 @@ class TestMcpGalleryManifestService extends mock<IMcpGalleryManifestService>() {
     this.onDidChangeMcpGalleryManifestEmitter.fire(null);
   }
 
-  override async getMcpGalleryManifest(): Promise<IMcpGalleryManifest | null> {
-    return this.manifest;
+  override getMcpGalleryManifest(): Promise<IMcpGalleryManifest | null> {
+    return asPromise(() => {
+      return this.manifest;
+    });
   }
 }
 
@@ -341,18 +351,20 @@ class TestWorkbenchMcpManagementService extends mock<IWorkbenchMcpManagementServ
     return true;
   }
 
-  override async install(
+  override install(
     server: IInstallableMcpServer,
   ): Promise<IWorkbenchLocalMcpServer> {
-    const local = this.installResult;
-    if (!local) {
-      throw new Error("No install result configured");
-    }
-    this.installed.push(local);
-    this.fireInstall([
-      { name: server.name, local, mcpResource: local.mcpResource },
-    ]);
-    return local;
+    return asPromise(() => {
+      const local = this.installResult;
+      if (!local) {
+        throw new Error("No install result configured");
+      }
+      this.installed.push(local);
+      this.fireInstall([
+        { name: server.name, local, mcpResource: local.mcpResource },
+      ]);
+      return local;
+    });
   }
 
   override async installFromGallery(
@@ -532,12 +544,13 @@ suite("McpWorkbenchService", () => {
       [
         IEditorService,
         upcastPartial<IEditorService>({
-          openEditor: async (editor) => {
-            if (editor instanceof McpServerEditorInput) {
-              openedEditors.push(store.add(editor));
-            }
-            return undefined;
-          },
+          openEditor: (editor) =>
+            asPromise(() => {
+              if (editor instanceof McpServerEditorInput) {
+                openedEditors.push(store.add(editor));
+              }
+              return undefined;
+            }),
         }),
       ],
       [
@@ -575,25 +588,28 @@ suite("McpWorkbenchService", () => {
       [
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<T>(
+          override executeCommand<T>(
             id: string,
             target: IAICustomizationMarketplaceOpenTarget,
           ): Promise<T | undefined> {
-            assert.strictEqual(
-              id,
-              AICustomizationManagementCommands.OpenMarketplace,
-            );
-            marketplaceTargets.push(target);
-            return undefined;
+            return asPromise(() => {
+              assert.strictEqual(
+                id,
+                AICustomizationManagementCommands.OpenMarketplace,
+              );
+              marketplaceTargets.push(target);
+              return undefined;
+            });
           }
         })(),
       ],
       [
         IExtensionsWorkbenchService,
         upcastPartial<IExtensionsWorkbenchService>({
-          openSearch: async (searchValue, preserveFocus) => {
-            extensionSearches.push({ searchValue, preserveFocus });
-          },
+          openSearch: (searchValue, preserveFocus) =>
+            asPromise(() => {
+              extensionSearches.push({ searchValue, preserveFocus });
+            }),
         }),
       ],
       [IAllowedMcpServersService, allowedMcpServersService],
@@ -2148,7 +2164,7 @@ suite("McpWorkbenchService", () => {
         // Native WebCrypto completion is not controlled by the virtual clock.
         const launchHash = sinon
           .stub(McpServerLaunch, "hash")
-          .callsFake(async (launch) => JSON.stringify(launch));
+          .callsFake((launch) => asPromise(() => JSON.stringify(launch)));
         store.add(toDisposable(() => launchHash.restore()));
         const workspaceA = {
           ...createLocal("same", LocalMcpServerScope.Workspace),
@@ -2235,10 +2251,11 @@ suite("McpWorkbenchService", () => {
             service,
             registry,
             upcastPartial<ITextModelService>({
-              createModelReference: async () => {
-                sourceReads++;
-                throw new Error("No editor model");
-              },
+              createModelReference: () =>
+                asPromise(() => {
+                  sourceReads++;
+                  throw new Error("No editor model");
+                }),
             }),
             logService,
           ),

@@ -6,7 +6,11 @@
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   constObservable,
@@ -89,10 +93,12 @@ class TestGroup extends mock<IEditorGroup>() {
     (target as TestGroup).moved.push(editor);
     return true;
   }
-  override async openEditor(editor: EditorInput) {
-    this.activeEditor = editor;
-    this.activated.push(editor);
-    return undefined;
+  override openEditor(editor: EditorInput) {
+    return asPromise(() => {
+      this.activeEditor = editor;
+      this.activated.push(editor);
+      return undefined;
+    });
   }
   open(editor: EditorInput) {
     this.editors.push(editor);
@@ -157,8 +163,10 @@ function terminal(
       options.resource ?? URI.parse(`vscode-terminal:/1/${instanceId}`);
     override target: TerminalLocation | undefined =
       options.target ?? TerminalLocation.Panel;
-    override async focusWhenReady() {
-      options.calls?.push("focus");
+    override focusWhenReady() {
+      return asPromise(() => {
+        options.calls?.push("focus");
+      });
     }
   })();
 }
@@ -280,9 +288,11 @@ suite("Chat window terminals", () => {
             (instance) => instance.resource.toString() === resource?.toString(),
           );
         }
-        override async showBackgroundTerminal(instance: ITerminalInstance) {
-          foreground.push(instance);
-          calls.push("fromBackground");
+        override showBackgroundTerminal(instance: ITerminalInstance) {
+          return asPromise(() => {
+            foreground.push(instance);
+            calls.push("fromBackground");
+          });
         }
         override moveToEditor(instance: ITerminalInstance, groupId: number) {
           instance.target = TerminalLocation.Editor;
@@ -312,8 +322,10 @@ suite("Chat window terminals", () => {
             );
           }
         }
-        override async moveToTerminalView() {
-          calls.push("toTerminalView");
+        override moveToTerminalView() {
+          return asPromise(() => {
+            calls.push("toTerminalView");
+          });
         }
         override moveToBackground(instance: ITerminalInstance) {
           foreground.splice(foreground.indexOf(instance), 1);
@@ -326,9 +338,11 @@ suite("Chat window terminals", () => {
             );
           }
         }
-        override async createTerminal(createOptions?: ICreateTerminalOptions) {
-          calls.push(`new:${JSON.stringify(createOptions?.location)}`);
-          return terminal(100);
+        override createTerminal(createOptions?: ICreateTerminalOptions) {
+          return asPromise(() => {
+            calls.push(`new:${JSON.stringify(createOptions?.location)}`);
+            return terminal(100);
+          });
         }
       })(),
     );
@@ -434,16 +448,19 @@ suite("Chat window terminals", () => {
         );
         return instances;
       },
-      createChatWindowTerminal: async (
+      createChatWindowTerminal: (
         forSession: ISession,
         _chat: IChat | undefined,
         location?: ITerminalLocationOptions,
-      ) => {
-        calls.push(`newOf:${forSession.sessionId}:${JSON.stringify(location)}`);
-        const created = terminal(100);
-        owners.set(created.instanceId, forSession.sessionId);
-        return created;
-      },
+      ) =>
+        asPromise(() => {
+          calls.push(
+            `newOf:${forSession.sessionId}:${JSON.stringify(location)}`,
+          );
+          const created = terminal(100);
+          owners.set(created.instanceId, forSession.sessionId);
+          return created;
+        }),
       setShownInChatWindow: (instance, shown) =>
         shownInChatWindow.push(`${instance.instanceId}:${shown}`),
       trackChatWindowTerminal: (forSession, instance) => {
@@ -807,8 +824,10 @@ suite("Chat window terminals", () => {
     });
     const environment = createEnvironment({
       instances: [...first, second],
-      terminalsOf: async (forSession) =>
-        forSession.sessionId === "session-1" ? first : [second],
+      terminalsOf: (forSession) =>
+        asPromise(() =>
+          forSession.sessionId === "session-1" ? first : [second],
+        ),
     });
     const shown = () =>
       environment.terminalsGroup.editors.map(
@@ -866,8 +885,10 @@ suite("Chat window terminals", () => {
     });
     const environment = createEnvironment({
       instances: [first, second],
-      terminalsOf: async (forSession) =>
-        forSession.sessionId === "session-1" ? [first] : [second],
+      terminalsOf: (forSession) =>
+        asPromise(() =>
+          forSession.sessionId === "session-1" ? [first] : [second],
+        ),
     });
     await environment.terminals.show(environment.window, false);
     environment.terminals.hide(environment.window);
@@ -905,11 +926,12 @@ suite("Chat window terminals", () => {
       instances: [a, b, c],
       opensLater: true,
       openDelay: (instance) => (instance === b ? 50 : 10),
-      terminalsOf: async (forSession) => [
-        { "session-1": a, "session-2": b, "session-3": c }[
-          forSession.sessionId
-        ]!,
-      ],
+      terminalsOf: (forSession) =>
+        asPromise(() => [
+          { "session-1": a, "session-2": b, "session-3": c }[
+            forSession.sessionId
+          ]!,
+        ]),
     });
     await environment.terminals.show(environment.window, false);
 
@@ -942,9 +964,8 @@ suite("Chat window terminals", () => {
       instances: [a, b],
       opensLater: true,
       openDelay: (instance) => (instance === b ? 50 : 10),
-      terminalsOf: async (forSession) => [
-        forSession.sessionId === "session-1" ? a : b,
-      ],
+      terminalsOf: (forSession) =>
+        asPromise(() => [forSession.sessionId === "session-1" ? a : b]),
     });
     await environment.terminals.show(environment.window, false);
 
@@ -979,10 +1000,13 @@ suite("Chat window terminals", () => {
       opensLater: true,
       openDelay: (instance) =>
         ({ 5: 5, 6: 60, 7: 80, 8: 5 })[instance.instanceId]!,
-      terminalsOf: async (forSession) =>
-        ({ "session-1": [a1, a2], "session-2": [b], "session-3": [c] })[
-          forSession.sessionId
-        ]!,
+      terminalsOf: (forSession) =>
+        asPromise(
+          () =>
+            ({ "session-1": [a1, a2], "session-2": [b], "session-3": [c] })[
+              forSession.sessionId
+            ]!,
+        ),
     });
 
     // The first of A's terminals shows while the second is still on its way, as the window switches to B.
@@ -1032,8 +1056,10 @@ suite("Chat window terminals", () => {
       instances: [a, b1, b2],
       opensLater: true,
       openDelay: () => (slow ? 60 : 5),
-      terminalsOf: async (forSession) =>
-        forSession.sessionId === "session-1" ? [a] : [b1, b2],
+      terminalsOf: (forSession) =>
+        asPromise(() =>
+          forSession.sessionId === "session-1" ? [a] : [b1, b2],
+        ),
     });
     await environment.terminals.show(environment.window, false);
     environment.hostSession.set(sessionB, undefined);

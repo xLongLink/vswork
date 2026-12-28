@@ -7,7 +7,11 @@ import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -73,16 +77,17 @@ suite("AutomationsTour", () => {
       disposables.add(
         onboardingPresentationRegistry.register({
           kind,
-          run: async (scenario) => {
-            runs.push(scenario.id);
-            return {
-              outcome: OnboardingOutcome.Completed,
-              shown: true,
-              dismissReason: OnboardingDismissReason.Completed,
-              lastStepIndex: 0,
-              stepCount: 1,
-            };
-          },
+          run: (scenario) =>
+            asPromise(() => {
+              runs.push(scenario.id);
+              return {
+                outcome: OnboardingOutcome.Completed,
+                shown: true,
+                dismissReason: OnboardingDismissReason.Completed,
+                lastStepIndex: 0,
+                stepCount: 1,
+              };
+            }),
         }),
       );
       disposables.add(
@@ -155,16 +160,17 @@ suite("AutomationsTour", () => {
     disposables.add(
       onboardingPresentationRegistry.register({
         kind: "spotlight",
-        run: async (scenario) => {
-          runs.push(scenario.id);
-          return {
-            outcome: OnboardingOutcome.Completed,
-            shown: true,
-            dismissReason: OnboardingDismissReason.Completed,
-            lastStepIndex: 0,
-            stepCount: 1,
-          };
-        },
+        run: (scenario) =>
+          asPromise(() => {
+            runs.push(scenario.id);
+            return {
+              outcome: OnboardingOutcome.Completed,
+              shown: true,
+              dismissReason: OnboardingDismissReason.Completed,
+              lastStepIndex: 0,
+              stepCount: 1,
+            };
+          }),
       }),
     );
     const service = disposables.add(

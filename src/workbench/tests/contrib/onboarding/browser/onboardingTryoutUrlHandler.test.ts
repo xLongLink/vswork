@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -97,24 +97,27 @@ suite("Onboarding tryout URL handler", () => {
         confirmations.push(confirmation);
         return options.confirm?.(confirmation) ?? { confirmed: true };
       },
-      info: async (message, detail) => {
-        information.push({ message, detail });
-      },
+      info: (message, detail) =>
+        asPromise(() => {
+          information.push({ message, detail });
+        }),
     });
     const hostService = upcastPartial<IHostService>({
-      focus: async () => {
-        focusCount++;
-      },
+      focus: () =>
+        asPromise(() => {
+          focusCount++;
+        }),
     });
     const productService = upcastPartial<IProductService>({
       urlProtocol: "vscode",
       nameLong: "Visual Studio Code",
     });
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        commands.push({ id, args });
-        return undefined;
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        }),
     });
     const handler = disposables.add(
       new OnboardingTryoutUrlHandler(

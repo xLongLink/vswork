@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -61,19 +62,20 @@ suite("Chat scheduled request time", () => {
   test("accessible scheduled text uses the same relative and local send time", () =>
     runWithFakedTimers(
       { startTime: new Date(2026, 10, 16, 9).getTime(), useFakeTimers: true },
-      async () => {
-        const text = getChatScheduledRequestAccessibleText({
-          id: "later",
-          text: "Check the build",
-          description: "Raw timestamp with time zone",
-          runAt: new Date(2026, 10, 16, 12).toISOString(),
-          attachments: ["notes.txt"],
-          actions: [],
-        });
-        assert.strictEqual(
-          text.replace(/[^\S\n]/g, " "),
-          "Sends in 3 hours, Today at 12:00 PM\nCheck the build\nAttachments: notes.txt",
-        );
-      },
+      () =>
+        asPromise(() => {
+          const text = getChatScheduledRequestAccessibleText({
+            id: "later",
+            text: "Check the build",
+            description: "Raw timestamp with time zone",
+            runAt: new Date(2026, 10, 16, 12).toISOString(),
+            attachments: ["notes.txt"],
+            actions: [],
+          });
+          assert.strictEqual(
+            text.replace(/[^\S\n]/g, " "),
+            "Sends in 3 hours, Today at 12:00 PM\nCheck the build\nAttachments: notes.txt",
+          );
+        }),
     ));
 });

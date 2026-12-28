@@ -6,7 +6,11 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -140,15 +144,16 @@ suite("ChatSessionWorkingSet", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async <R>(id: string, ...args: unknown[]) => {
-          executed.push({
-            id,
-            resource: URI.isUri(args[0]) ? args[0].path : undefined,
-          });
-          return instantiationService.invokeFunction((accessor) =>
-            CommandsRegistry.getCommand(id)?.handler(accessor, ...args),
-          ) as R;
-        },
+        executeCommand: <R>(id: string, ...args: unknown[]) =>
+          asPromise(() => {
+            executed.push({
+              id,
+              resource: URI.isUri(args[0]) ? args[0].path : undefined,
+            });
+            return instantiationService.invokeFunction((accessor) =>
+              CommandsRegistry.getCommand(id)?.handler(accessor, ...args),
+            ) as R;
+          }),
       }),
     );
     instantiationService.stub(
@@ -159,19 +164,21 @@ suite("ChatSessionWorkingSet", () => {
     instantiationService.stub(
       IAccessibilitySignalService,
       upcastPartial<IAccessibilitySignalService>({
-        playSignal: async (signal) => {
-          signals.push(signal.name);
-        },
+        playSignal: (signal) =>
+          asPromise(() => {
+            signals.push(signal.name);
+          }),
       }),
     );
     const opened: (EditorInput | IUntypedEditorInput)[] = [];
     instantiationService.stub(IEditorService, {
-      openEditor: async (
+      openEditor: (
         input: EditorInput | IUntypedEditorInput,
-      ): Promise<ITextDiffEditorPane | undefined> => {
-        opened.push(input);
-        return openedPane;
-      },
+      ): Promise<ITextDiffEditorPane | undefined> =>
+        asPromise(() => {
+          opened.push(input);
+          return openedPane;
+        }),
     });
     const diffs = observableValue("sessionDiffs", initialDiffs);
     const collapsed = observableValue("collapsed", false);
@@ -270,10 +277,11 @@ suite("ChatSessionWorkingSet", () => {
         true,
         constObservable({
           enabled: constObservable(true),
-          undo: async (diffs) => {
-            undone.push(...diffs.map((diff) => diff.modifiedURI.path));
-            return true;
-          },
+          undo: (diffs) =>
+            asPromise(() => {
+              undone.push(...diffs.map((diff) => diff.modifiedURI.path));
+              return true;
+            }),
         }),
       );
     const read = () => ({
@@ -617,13 +625,14 @@ suite("ChatSessionWorkingSet", () => {
       constObservable({
         enabled: constObservable(true),
         // The first file's undo is cancelled.
-        undo: async (undoneDiffs, all) => {
-          undone.push({
-            files: undoneDiffs.map((diff) => diff.modifiedURI.path),
-            all,
-          });
-          return undoneDiffs[0] === second;
-        },
+        undo: (undoneDiffs, all) =>
+          asPromise(() => {
+            undone.push({
+              files: undoneDiffs.map((diff) => diff.modifiedURI.path),
+              all,
+            });
+            return undoneDiffs[0] === second;
+          }),
       }),
     );
     await timeout(0);
@@ -670,10 +679,11 @@ suite("ChatSessionWorkingSet", () => {
         undefined,
         undefined,
         undefined,
-        async () => {
-          openedOwn.push("own");
-          return opensOwn;
-        },
+        () =>
+          asPromise(() => {
+            openedOwn.push("own");
+            return opensOwn;
+          }),
       );
       headerButton("View All Edits").click();
       await timeout(0);
@@ -708,13 +718,14 @@ suite("ChatSessionWorkingSet", () => {
       true,
       constObservable({
         enabled: constObservable(true),
-        undo: async (undoneDiffs, all) => {
-          undone.push({
-            files: undoneDiffs.map((diff) => diff.modifiedURI.path),
-            all,
-          });
-          return true;
-        },
+        undo: (undoneDiffs, all) =>
+          asPromise(() => {
+            undone.push({
+              files: undoneDiffs.map((diff) => diff.modifiedURI.path),
+              all,
+            });
+            return true;
+          }),
       }),
     );
     headerButton("View All Edits").click();
@@ -805,10 +816,11 @@ suite("ChatSessionWorkingSet", () => {
       true,
       constObservable({
         enabled: constObservable(true),
-        undo: async () => {
-          undoCalls++;
-          return false;
-        },
+        undo: () =>
+          asPromise(() => {
+            undoCalls++;
+            return false;
+          }),
       }),
     );
     rows()[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -1154,9 +1166,10 @@ suite("ChatSessionWorkingSet", () => {
       supportsKeepUndo: constObservable(true),
       additionalReviewFiles: constObservable([snapshot]),
       getEntry: () => currentEntry,
-      show: async () => {
-        shown++;
-      },
+      show: () =>
+        asPromise(() => {
+          shown++;
+        }),
     });
     const { rows, fileAction, headerButton, opened } = createWorkingSet(
       [snapshot],
@@ -1263,9 +1276,10 @@ suite("ChatSessionWorkingSet", () => {
     const session = upcastPartial<IChatEditingSession>({
       supportsKeepUndo: constObservable(true),
       additionalReviewFiles: constObservable([]),
-      show: async () => {
-        liveOpened = true;
-      },
+      show: () =>
+        asPromise(() => {
+          liveOpened = true;
+        }),
     });
     const { headerButton, opened } = createWorkingSet(
       [snapshot],
@@ -1306,9 +1320,10 @@ suite("ChatSessionWorkingSet", () => {
       supportsKeepUndo: constObservable(true),
       additionalReviewFiles: constObservable([snapshot]),
       getEntry: () => undefined,
-      show: async () => {
-        liveOpened = true;
-      },
+      show: () =>
+        asPromise(() => {
+          liveOpened = true;
+        }),
     });
     const { headerButton, opened } = createWorkingSet(
       [snapshot],
@@ -1346,9 +1361,10 @@ suite("ChatSessionWorkingSet", () => {
         modifiedSnapshotURI: URI.parse("snapshot:/after/file.ts"),
       };
       const session = upcastPartial<IChatEditingSession>({
-        resolveEntry: async () => {
-          throw cancelled ? new CancellationError() : new Error("offline");
-        },
+        resolveEntry: () =>
+          asPromise(() => {
+            throw cancelled ? new CancellationError() : new Error("offline");
+          }),
       });
       const { rows, fileAction, opened, warnings } = createWorkingSet(
         [snapshot],
@@ -1410,10 +1426,11 @@ suite("ChatSessionWorkingSet", () => {
       true,
       constObservable({
         enabled: constObservable(true),
-        undo: async () => {
-          undone++;
-          return false;
-        },
+        undo: () =>
+          asPromise(() => {
+            undone++;
+            return false;
+          }),
       }),
     );
     rows()[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -1533,10 +1550,11 @@ suite("ChatSessionWorkingSet", () => {
       true,
       constObservable({
         enabled: constObservable(true),
-        undo: async (undoneDiffs) => {
-          undone.push(undoneDiffs.map((diff) => diff.modifiedURI.path));
-          return true;
-        },
+        undo: (undoneDiffs) =>
+          asPromise(() => {
+            undone.push(undoneDiffs.map((diff) => diff.modifiedURI.path));
+            return true;
+          }),
       }),
     );
     const sessionResource = URI.parse("agent-host-copilot:/session");
@@ -1559,9 +1577,10 @@ suite("ChatSessionWorkingSet", () => {
       upcastPartial<IChatEditingService>({
         getEditingSession: () =>
           upcastPartial<IChatEditingSession>({
-            accept: async (...uris: URI[]) => {
-              editingSessionKept.push(...uris.map((uri) => uri.path));
-            },
+            accept: (...uris: URI[]) =>
+              asPromise(() => {
+                editingSessionKept.push(...uris.map((uri) => uri.path));
+              }),
           }),
       }),
     );

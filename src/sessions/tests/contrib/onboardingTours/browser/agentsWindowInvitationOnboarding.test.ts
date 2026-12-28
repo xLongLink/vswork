@@ -11,7 +11,11 @@ import {
 } from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -313,13 +317,15 @@ suite("AgentsWindowInvitationOnboarding", () => {
       treatments,
       requestedTreatments,
       refetch: () => refetched.fire(),
-      handoff: async () => {
-        events.push("handoff");
-      },
-      resolveSession: async () => {
-        events.push("resolve");
-        return session;
-      },
+      handoff: () =>
+        asPromise(() => {
+          events.push("handoff");
+        }),
+      resolveSession: () =>
+        asPromise(() => {
+          events.push("resolve");
+          return session;
+        }),
       pending: () =>
         context.getContextKeyValue<boolean>(
           NewSessionOnboardingHandoffContext.key,

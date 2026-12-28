@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -432,7 +433,7 @@ suite("NotebookRangeMap with whitesspaces", () => {
     assert.strictEqual(rangeMap.indexAt(650), 1);
   });
 
-  test("Whitespace CRUD", async function () {
+  test("Whitespace CRUD", function () {
     const twenty = { size: 20 };
 
     const rangeMap = new NotebookCellsLayout(0);
@@ -609,56 +610,57 @@ suite("NotebookRangeMap with whitesspaces", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          cellLineNumberStates: {},
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
-
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        disposables.add(cellList);
-        cellList.attachViewModel(viewModel);
-
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
-        assert.strictEqual(cellList.scrollHeight, 350);
-
-        cellList.changeViewZones((accessor) => {
-          const first = accessor.addZone({
-            afterModelPosition: 0,
-            heightInPx: 20,
-            domNode: document.createElement("div"),
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            cellLineNumberStates: {},
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
           });
-          accessor.layoutZone(first);
 
-          const second = accessor.addZone({
-            afterModelPosition: 1,
-            heightInPx: 20,
-            domNode: document.createElement("div"),
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          disposables.add(cellList);
+          cellList.attachViewModel(viewModel);
+
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
+          assert.strictEqual(cellList.scrollHeight, 350);
+
+          cellList.changeViewZones((accessor) => {
+            const first = accessor.addZone({
+              afterModelPosition: 0,
+              heightInPx: 20,
+              domNode: document.createElement("div"),
+            });
+            accessor.layoutZone(first);
+
+            const second = accessor.addZone({
+              afterModelPosition: 1,
+              heightInPx: 20,
+              domNode: document.createElement("div"),
+            });
+            accessor.layoutZone(second);
+
+            assert.strictEqual(cellList.scrollHeight, 390);
+            assert.strictEqual(
+              cellList._getView().getWhitespacePosition(first),
+              0,
+            );
+            assert.strictEqual(
+              cellList._getView().getWhitespacePosition(second),
+              70,
+            );
+
+            accessor.removeZone(first);
+            accessor.removeZone(second);
           });
-          accessor.layoutZone(second);
-
-          assert.strictEqual(cellList.scrollHeight, 390);
-          assert.strictEqual(
-            cellList._getView().getWhitespacePosition(first),
-            0,
-          );
-          assert.strictEqual(
-            cellList._getView().getWhitespacePosition(second),
-            70,
-          );
-
-          accessor.removeZone(first);
-          accessor.removeZone(second);
-        });
-      },
+        }),
     );
   });
 
@@ -671,56 +673,57 @@ suite("NotebookRangeMap with whitesspaces", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          cellLineNumberStates: {},
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
-
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        disposables.add(cellList);
-        cellList.attachViewModel(viewModel);
-
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
-        assert.strictEqual(cellList.scrollHeight, 350);
-
-        cellList.changeViewZones((accessor) => {
-          const first = accessor.addZone({
-            afterModelPosition: 1,
-            heightInPx: 20,
-            domNode: document.createElement("div"),
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            cellLineNumberStates: {},
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
           });
-          accessor.layoutZone(first);
 
-          const second = accessor.addZone({
-            afterModelPosition: 2,
-            heightInPx: 20,
-            domNode: document.createElement("div"),
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          disposables.add(cellList);
+          cellList.attachViewModel(viewModel);
+
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
+          assert.strictEqual(cellList.scrollHeight, 350);
+
+          cellList.changeViewZones((accessor) => {
+            const first = accessor.addZone({
+              afterModelPosition: 1,
+              heightInPx: 20,
+              domNode: document.createElement("div"),
+            });
+            accessor.layoutZone(first);
+
+            const second = accessor.addZone({
+              afterModelPosition: 2,
+              heightInPx: 20,
+              domNode: document.createElement("div"),
+            });
+            accessor.layoutZone(second);
+
+            assert.strictEqual(cellList.scrollHeight, 390);
+            assert.strictEqual(
+              cellList._getView().getWhitespacePosition(first),
+              50,
+            );
+            assert.strictEqual(
+              cellList._getView().getWhitespacePosition(second),
+              170,
+            );
+
+            accessor.removeZone(first);
+            accessor.removeZone(second);
           });
-          accessor.layoutZone(second);
-
-          assert.strictEqual(cellList.scrollHeight, 390);
-          assert.strictEqual(
-            cellList._getView().getWhitespacePosition(first),
-            50,
-          );
-          assert.strictEqual(
-            cellList._getView().getWhitespacePosition(second),
-            170,
-          );
-
-          accessor.removeZone(first);
-          accessor.removeZone(second);
-        });
-      },
+        }),
     );
   });
 

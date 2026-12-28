@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   constObservable,
@@ -132,9 +132,11 @@ suite("SessionsVoiceBridgeContribution - input ownership", () => {
       override getInput() {
         return "Already typed";
       }
-      override async acceptInput(text?: string) {
-        inputs.push(text ?? "");
-        return upcastPartial<IChatResponseModel>({ id: "response" });
+      override acceptInput(text?: string) {
+        return asPromise(() => {
+          inputs.push(text ?? "");
+          return upcastPartial<IChatResponseModel>({ id: "response" });
+        });
       }
     })();
     const accept = registerBridge(widget, undefined);
@@ -168,12 +170,14 @@ suite("SessionsVoiceBridgeContribution - input ownership", () => {
         override getInput() {
           return "Typed draft";
         }
-        override async acceptInput(
+        override acceptInput(
           text?: string,
           options?: Parameters<IChatWidget["acceptInput"]>[1],
         ) {
-          inputs.push({ text, options });
-          return undefined;
+          return asPromise(() => {
+            inputs.push({ text, options });
+            return undefined;
+          });
         }
       })();
       await registerBridge(widget, undefined)(
@@ -207,12 +211,14 @@ suite("SessionsVoiceBridgeContribution - input ownership", () => {
         override getInput() {
           return "Typed draft";
         }
-        override async acceptInput(
+        override acceptInput(
           text?: string,
           options?: Parameters<IChatWidget["acceptInput"]>[1],
         ) {
-          inputs.push({ text, options });
-          return undefined;
+          return asPromise(() => {
+            inputs.push({ text, options });
+            return undefined;
+          });
         }
       })();
       await registerBridge(widget, undefined)(
@@ -242,10 +248,11 @@ suite("SessionsVoiceBridgeContribution - input ownership", () => {
   test("does not redirect an existing session turn to a new composer and reports a busy composer honestly", async () => {
     const sent: string[] = [];
     const composer = upcastPartial<INewChatVoiceComposer>({
-      sendQuery: async (text) => {
-        sent.push(text);
-        return false;
-      },
+      sendQuery: (text) =>
+        asPromise(() => {
+          sent.push(text);
+          return false;
+        }),
     });
     const accept = registerBridge(undefined, composer);
     const wrongTarget = await accept("Old session input", "chat-session:/a");
@@ -868,9 +875,11 @@ suite("SessionsVoiceNewComposerContribution", () => {
     let openOptions: IOpenNewSessionOptions | undefined;
     const sessionsService = new (class extends mock<ISessionsService>() {
       readonly activeSession = constObservable(activeSession);
-      override async openNewSession(options?: IOpenNewSessionOptions) {
-        openOptions = options;
-        return { session: createdSession, trustDeclined: false };
+      override openNewSession(options?: IOpenNewSessionOptions) {
+        return asPromise(() => {
+          openOptions = options;
+          return { session: createdSession, trustDeclined: false };
+        });
       }
     })();
     const sent: { session: ISession; query: string }[] = [];
@@ -882,11 +891,13 @@ suite("SessionsVoiceNewComposerContribution", () => {
         override isNewSessionTargetAvailable(): boolean {
           return false;
         }
-        override async sendNewChatRequest(
+        override sendNewChatRequest(
           session: ISession,
           options: { query: string },
         ): Promise<void> {
-          sent.push({ session, query: options.query });
+          return asPromise(() => {
+            sent.push({ session, query: options.query });
+          });
         }
       })();
     const targetSession = observableValue<URI | undefined>(
@@ -957,9 +968,11 @@ suite("SessionsVoiceNewComposerContribution", () => {
     let openOptions: IOpenNewSessionOptions | undefined;
     const sessionsService = new (class extends mock<ISessionsService>() {
       readonly activeSession = constObservable(activeSession);
-      override async openNewSession(options?: IOpenNewSessionOptions) {
-        openOptions = options;
-        return { session: createdSession, trustDeclined: false };
+      override openNewSession(options?: IOpenNewSessionOptions) {
+        return asPromise(() => {
+          openOptions = options;
+          return { session: createdSession, trustDeclined: false };
+        });
       }
     })();
     const sessionsManagementService =

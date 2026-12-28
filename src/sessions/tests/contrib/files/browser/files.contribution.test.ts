@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import { basename } from "@vswork/core/common/resources.js";
@@ -339,13 +340,14 @@ suite("Sessions Download Remote File action", () => {
     });
     const downloaded: URI[] = [];
     instantiationService.stub(IFileService, {
-      resolve: async (resource) => createFileStat(resource),
+      resolve: (resource) => asPromise(() => createFileStat(resource)),
     });
     instantiationService.stub(INotificationService, {});
     instantiationService.stubInstance(FileDownload, {
-      download: async (sources) => {
-        downloaded.push(...sources.map((source) => source.resource));
-      },
+      download: (sources) =>
+        asPromise(() => {
+          downloaded.push(...sources.map((source) => source.resource));
+        }),
     });
 
     await new DownloadRemoteFileAction().run(instantiationService, {
@@ -381,12 +383,13 @@ suite("Sessions Download Remote File action", () => {
       const error = new Error("Download failed");
       const notifications: Parameters<INotificationService["error"]>[0][] = [];
       instantiationService.stub(IFileService, {
-        resolve: async (resource) => {
-          if (failure === "resolve") {
-            throw error;
-          }
-          return createFileStat(resource);
-        },
+        resolve: (resource) =>
+          asPromise(() => {
+            if (failure === "resolve") {
+              throw error;
+            }
+            return createFileStat(resource);
+          }),
       });
       instantiationService.stub(INotificationService, {
         error: (error) => {
@@ -394,9 +397,10 @@ suite("Sessions Download Remote File action", () => {
         },
       });
       instantiationService.stubInstance(FileDownload, {
-        download: async () => {
-          throw error;
-        },
+        download: () =>
+          asPromise(() => {
+            throw error;
+          }),
       });
 
       await assert.rejects(

@@ -47,7 +47,7 @@ import {
   IConfigurationService,
 } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import {
   ISessionAttentionService,
@@ -3028,12 +3028,14 @@ suite("SessionsListModelService", () => {
         onDidChangeSessions: Event.None,
         onDidDeleteSession: disposables.add(new Emitter<ISession>()).event,
         onDidReplaceSession: Event.None,
-        markRead: async (session: ISession) => {
-          readMarks.push(session.sessionId);
-        },
-        markUnread: async (session: ISession) => {
-          unreadMarks.push(session.sessionId);
-        },
+        markRead: (session: ISession) =>
+          asPromise(() => {
+            readMarks.push(session.sessionId);
+          }),
+        markUnread: (session: ISession) =>
+          asPromise(() => {
+            unreadMarks.push(session.sessionId);
+          }),
       });
       const service = disposables.add(
         instantiationService.createInstance(SessionsListModelService),
@@ -3148,12 +3150,14 @@ suite("SessionsListModelService", () => {
           onDidChangeSessions: Event.None,
           onDidDeleteSession: disposables.add(new Emitter<ISession>()).event,
           onDidReplaceSession: Event.None,
-          markRead: async (session: ISession) => {
-            readMarks.push(session.sessionId);
-          },
-          markUnread: async (session: ISession) => {
-            unreadMarks.push(session.sessionId);
-          },
+          markRead: (session: ISession) =>
+            asPromise(() => {
+              readMarks.push(session.sessionId);
+            }),
+          markUnread: (session: ISession) =>
+            asPromise(() => {
+              unreadMarks.push(session.sessionId);
+            }),
         });
         return disposables.add(
           instantiationService.createInstance(SessionsListModelService),

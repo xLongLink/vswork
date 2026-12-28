@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { strictEqual } from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -117,9 +118,11 @@ class TestOsc99Host implements IOsc99NotificationHost {
     return handle;
   }
 
-  async updateEnableNotifications(value: boolean): Promise<void> {
-    this.enabled = value;
-    this.updatedEnableNotifications.push(value);
+  updateEnableNotifications(value: boolean): Promise<void> {
+    return asPromise(() => {
+      this.enabled = value;
+      this.updatedEnableNotifications.push(value);
+    });
   }
 
   logWarn(message: string): void {

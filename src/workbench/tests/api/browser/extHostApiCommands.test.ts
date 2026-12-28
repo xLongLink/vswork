@@ -88,7 +88,7 @@ import { IEnvironmentService } from "@vswork/platform/environment/common/environ
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { FormattingOptions } from "@vswork/editor/common/languages.js";
 
 function assertRejects(
@@ -204,20 +204,24 @@ suite("ExtHostLanguageFeatureCommands", function () {
     services.set(
       ITextModelService,
       new (class extends mock<ITextModelService>() {
-        override async createModelReference() {
-          return new ImmortalReference<IResolvedTextEditorModel>(
-            new (class extends mock<IResolvedTextEditorModel>() {
-              override textEditorModel = model;
-            })(),
-          );
+        override createModelReference() {
+          return asPromise(() => {
+            return new ImmortalReference<IResolvedTextEditorModel>(
+              new (class extends mock<IResolvedTextEditorModel>() {
+                override textEditorModel = model;
+              })(),
+            );
+          });
         }
       })(),
     );
     services.set(
       IEditorWorkerService,
       new (class extends mock<IEditorWorkerService>() {
-        override async computeMoreMinimalEdits(_uri: any, edits: any) {
-          return edits || undefined;
+        override computeMoreMinimalEdits(_uri: any, edits: any) {
+          return asPromise(() => {
+            return edits || undefined;
+          });
         }
       })(),
     );

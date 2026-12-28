@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -126,10 +127,11 @@ suite("LanguageStatus - detail rendering", () => {
       },
     });
     instantiationService.stub(IOpenerService, {
-      open: async (target) => {
-        opened.push(target.toString());
-        return true;
-      },
+      open: (target) =>
+        asPromise(() => {
+          opened.push(target.toString());
+          return true;
+        }),
     });
     instantiationService
       .get(IStorageService)

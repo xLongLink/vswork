@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -18,9 +19,11 @@ suite("EditorChatResponseFileChangesService", () => {
   test("opens request changes in a standalone multi-diff editor", () => {
     let opened: unknown;
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(...args: unknown[]): Promise<undefined> {
-        opened = args[0];
-        return undefined;
+      override openEditor(...args: unknown[]): Promise<undefined> {
+        return asPromise(() => {
+          opened = args[0];
+          return undefined;
+        });
       }
     })();
     const service = disposables.add(

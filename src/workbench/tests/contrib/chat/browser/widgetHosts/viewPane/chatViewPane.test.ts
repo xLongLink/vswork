@@ -13,6 +13,7 @@ import {
   CancellationError,
 } from "@vswork/core/common/errors.js";
 import {
+  asPromise,
   DeferredPromise,
   RunOnceScheduler,
   timeout,
@@ -819,13 +820,14 @@ suite("ChatViewPane sessions refresh", () => {
       {
         agentSessionsService: {
           model: {
-            resolve: async (
+            resolve: (
               _provider: string | undefined,
               _onError: undefined,
               reason?: ChatSessionRefreshReason,
-            ) => {
-              reasons.push(reason);
-            },
+            ) =>
+              asPromise(() => {
+                reasons.push(reason);
+              }),
           },
         },
         onDidChangeContentHeight: Event.None,
@@ -1300,9 +1302,10 @@ suite("ChatViewPane session transitions", () => {
 
     const restored = createPane();
     Object.assign(restored.pane, {
-      acquireTransferredOrPersistedSession: async () => ({
-        modelRef: restored.nextRef,
-      }),
+      acquireTransferredOrPersistedSession: () =>
+        asPromise(() => ({
+          modelRef: restored.nextRef,
+        })),
     });
     restored.pane.applyModel();
     await restored.pane.restoringSession;
@@ -1327,7 +1330,9 @@ suite("ChatViewPane session transitions", () => {
     restored.pane.reportOpened(nextResource.with({ path: "/committed" }));
     const committedOpened = shown(restored);
     Object.assign(restored.pane, {
-      chatService: { acquireOrLoadSession: async () => savedReference() },
+      chatService: {
+        acquireOrLoadSession: () => asPromise(() => savedReference()),
+      },
     });
     await restored.pane.loadSession(savedResource);
     const afterLoad = shown(restored);
@@ -1335,14 +1340,16 @@ suite("ChatViewPane session transitions", () => {
     const recalledResource = nextResource.with({ path: "/recalled" });
     Object.assign(restored.pane, {
       chatService: {
-        acquireOrLoadSession: async () =>
-          Object.assign(
-            toDisposable(() => {}),
-            {
-              object: upcastPartial<IChatModel>({
-                sessionResource: recalledResource,
-              }),
-            },
+        acquireOrLoadSession: () =>
+          asPromise(() =>
+            Object.assign(
+              toDisposable(() => {}),
+              {
+                object: upcastPartial<IChatModel>({
+                  sessionResource: recalledResource,
+                }),
+              },
+            ),
           ),
       },
     });
@@ -1357,10 +1364,13 @@ suite("ChatViewPane session transitions", () => {
     const activating = new DeferredPromise<void>();
     const superseded = createPane(activating.p);
     Object.assign(superseded.pane, {
-      acquireTransferredOrPersistedSession: async () => ({
-        modelRef: superseded.nextRef,
-      }),
-      chatService: { acquireOrLoadSession: async () => savedReference() },
+      acquireTransferredOrPersistedSession: () =>
+        asPromise(() => ({
+          modelRef: superseded.nextRef,
+        })),
+      chatService: {
+        acquireOrLoadSession: () => asPromise(() => savedReference()),
+      },
     });
     superseded.pane.applyModel();
     const restoration = superseded.pane.restoringSession;
@@ -1411,14 +1421,16 @@ suite("ChatViewPane session transitions", () => {
       );
     Object.assign(rig.pane, {
       chatService: {
-        acquireOrLoadSession: async (resource: URI) => reference(resource),
+        acquireOrLoadSession: (resource: URI) =>
+          asPromise(() => reference(resource)),
       },
     });
     const instantiationService = store.add(new TestInstantiationService());
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: (async () => rig.pane) as IViewsService["openView"],
+        openView: (() =>
+          asPromise(() => rig.pane)) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
         getViewWithId: <T>() => rig.pane as T,
       }),
@@ -1495,7 +1507,8 @@ suite("ChatViewPane session transitions", () => {
     const newChatStarted = new DeferredPromise<void>();
     Object.assign(rig.pane, {
       chatService: {
-        acquireOrLoadSession: async (resource: URI) => reference(resource),
+        acquireOrLoadSession: (resource: URI) =>
+          asPromise(() => reference(resource)),
       },
       acquireDefaultNewSession: () => {
         void newChatStarted.complete();
@@ -1507,7 +1520,8 @@ suite("ChatViewPane session transitions", () => {
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: (async () => rig.pane) as IViewsService["openView"],
+        openView: (() =>
+          asPromise(() => rig.pane)) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
         getViewWithId: <T>() => rig.pane as T,
         isViewVisible: () => true,
@@ -1577,7 +1591,8 @@ suite("ChatViewPane session transitions", () => {
     const startedA = new DeferredPromise<void>();
     Object.assign(rig.pane, {
       chatService: {
-        acquireOrLoadSession: async (resource: URI) => reference(resource),
+        acquireOrLoadSession: (resource: URI) =>
+          asPromise(() => reference(resource)),
       },
       acquireDefaultNewSession: () => {
         void startedA.complete();
@@ -1589,7 +1604,8 @@ suite("ChatViewPane session transitions", () => {
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: (async () => rig.pane) as IViewsService["openView"],
+        openView: (() =>
+          asPromise(() => rig.pane)) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
         getViewWithId: <T>() => rig.pane as T,
         isViewVisible: () => true,
@@ -1662,7 +1678,7 @@ suite("ChatViewPane session transitions", () => {
     const restoring = new DeferredPromise<void>();
     const opening = new DeferredPromise<void>();
     const loads = [
-      async () => reference(),
+      () => asPromise(() => reference()),
       async () => {
         await restoring.p;
         return reference();
@@ -1679,7 +1695,8 @@ suite("ChatViewPane session transitions", () => {
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: (async () => rig.pane) as IViewsService["openView"],
+        openView: (() =>
+          asPromise(() => rig.pane)) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
         getViewWithId: <T>() => rig.pane as T,
       }),
@@ -1737,7 +1754,8 @@ suite("ChatViewPane session transitions", () => {
       );
     Object.assign(rig.pane, {
       chatService: {
-        acquireOrLoadSession: async (resource: URI) => reference(resource),
+        acquireOrLoadSession: (resource: URI) =>
+          asPromise(() => reference(resource)),
       },
       focus: () => {},
     });
@@ -1745,7 +1763,8 @@ suite("ChatViewPane session transitions", () => {
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: (async () => rig.pane) as IViewsService["openView"],
+        openView: (() =>
+          asPromise(() => rig.pane)) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
         getViewWithId: <T>() => rig.pane as T,
       }),
@@ -2015,9 +2034,10 @@ suite("ChatViewPane persisted session restore", () => {
       },
       logService: new NullLogService(),
       chatService: {
-        acquireOrLoadSession: async () => {
-          throw error;
-        },
+        acquireOrLoadSession: () =>
+          asPromise(() => {
+            throw error;
+          }),
       },
     });
   }
@@ -2101,15 +2121,16 @@ suite("ChatViewPane managed permission rules", () => {
               localStarts++;
               return localModel;
             },
-            acquireOrLoadSession: async (
+            acquireOrLoadSession: (
               resource: URI,
-            ): Promise<IChatModelReference | undefined> => {
-              selected.push(getChatSessionType(resource));
-              if (result === "error") {
-                throw new Error("host unavailable");
-              }
-              return undefined;
-            },
+            ): Promise<IChatModelReference | undefined> =>
+              asPromise(() => {
+                selected.push(getChatSessionType(resource));
+                if (result === "error") {
+                  throw new Error("host unavailable");
+                }
+                return undefined;
+              }),
           },
         });
         const pending = pane.acquireDefaultNewSession(CancellationToken.None);
@@ -2186,15 +2207,16 @@ suite("ChatViewPane managed permission rules", () => {
               localStarts++;
               return localModel;
             },
-            acquireOrLoadSession: async (
+            acquireOrLoadSession: (
               resource: URI,
-            ): Promise<IChatModelReference | undefined> => {
-              selected.push(getChatSessionType(resource));
-              if (result === "error") {
-                throw new Error("host unavailable");
-              }
-              return undefined;
-            },
+            ): Promise<IChatModelReference | undefined> =>
+              asPromise(() => {
+                selected.push(getChatSessionType(resource));
+                if (result === "error") {
+                  throw new Error("host unavailable");
+                }
+                return undefined;
+              }),
           },
         });
         const pending = pane.acquireDefaultNewSession(CancellationToken.None);
@@ -2285,10 +2307,10 @@ suite("ChatViewPane chat open diagnostics", () => {
             : undefined;
         },
       },
-      showModel: async (
+      showModel: (
         _token: CancellationToken,
         modelRef: { object: IChatModel } | undefined,
-      ) => modelRef?.object,
+      ) => asPromise(() => modelRef?.object),
     });
     return { pane, events };
   }
@@ -2387,17 +2409,16 @@ suite("ChatViewPane restored chat with a harness disabled by policy", () => {
       localChatAvailabilityService: { hidden: constObservable(false) },
       chatService: {
         transferredSessionResource: undefined,
-        acquireOrLoadSession: async (
-          resource: URI,
-        ): Promise<IChatModelReference> => ({
-          object: upcastPartial<IChatModel>({
-            sessionResource: resource,
-            hasRequests,
-          }),
-          dispose: () => {
-            disposed = true;
-          },
-        }),
+        acquireOrLoadSession: (resource: URI): Promise<IChatModelReference> =>
+          asPromise(() => ({
+            object: upcastPartial<IChatModel>({
+              sessionResource: resource,
+              hasRequests,
+            }),
+            dispose: () => {
+              disposed = true;
+            },
+          })),
       },
     });
     const { modelRef } = await pane.acquireTransferredOrPersistedSession(

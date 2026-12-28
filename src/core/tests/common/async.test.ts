@@ -431,10 +431,11 @@ suite("Async", () => {
         const activeError = new Error("Active task failed");
         const queuedError = new Error("Queued task failed");
         let queuedCalls = 0;
-        const factory = async () => {
-          queuedCalls++;
-          throw queuedError;
-        };
+        const factory = () =>
+          async.asPromise(() => {
+            queuedCalls++;
+            throw queuedError;
+          });
         const results = Promise.allSettled([
           throttler.queue(() => activeTask.p),
           throttler.queue(factory),
@@ -511,9 +512,11 @@ suite("Async", () => {
       let queuedCalls = 0;
 
       const active = throttler.queue(() => activeTask.p);
-      const queued = throttler.queue(async () => {
-        queuedCalls++;
-      });
+      const queued = throttler.queue(() =>
+        async.asPromise(() => {
+          queuedCalls++;
+        }),
+      );
       throttler.dispose();
       const retainedAfterDispose = (
         throttler as unknown as { queuedPromiseFactory: unknown }
@@ -639,7 +642,9 @@ suite("Async", () => {
         );
         let taskCalls = 0;
 
-        const canceled = throttledDelayer.trigger(async () => ++taskCalls);
+        const canceled = throttledDelayer.trigger(() =>
+          async.asPromise(() => ++taskCalls),
+        );
         throttledDelayer.cancel();
         const retainedAfterCancel = getDelayerTask(
           (throttledDelayer as unknown as { delayer: async.Delayer<unknown> })
@@ -1096,7 +1101,7 @@ suite("Async", () => {
       queue.dispose();
     });
 
-    test("clear and drain (2)", async function () {
+    test("clear and drain (2)", function () {
       const queue = new async.Queue();
 
       let didFire = false;
@@ -1289,18 +1294,22 @@ suite("Async", () => {
 
       let done1 = false;
       Promise.resolve(
-        queue.queueFor(URI.file("/some/path"), async () => {
-          done1 = true;
-        }),
+        queue.queueFor(URI.file("/some/path"), () =>
+          async.asPromise(() => {
+            done1 = true;
+          }),
+        ),
       ).catch(onUnexpectedError);
       await queue.whenDrained(); // returns immediately since no work scheduled
       assert.strictEqual(done1, true);
 
       let done2 = false;
       Promise.resolve(
-        queue.queueFor(URI.file("/some/other/path"), async () => {
-          done2 = true;
-        }),
+        queue.queueFor(URI.file("/some/other/path"), () =>
+          async.asPromise(() => {
+            done2 = true;
+          }),
+        ),
       ).catch(onUnexpectedError);
       await queue.whenDrained(); // returns immediately since no work scheduled
       assert.strictEqual(done2, true);
@@ -1568,7 +1577,7 @@ suite("Async", () => {
       assert.ok(thirdDone);
     });
 
-    test("cancel executing", async function () {
+    test("cancel executing", function () {
       const sequentializer = new async.TaskSequentializer();
       const ctsTimeout = store.add(new CancellationTokenSource());
 
@@ -2033,13 +2042,17 @@ suite("Async", () => {
 
   suite("Promises.withAsyncBody", () => {
     test("basics", async () => {
-      const p1 = async.Promises.withAsyncBody(async (resolve, _reject) => {
-        resolve(1);
-      });
+      const p1 = async.Promises.withAsyncBody((resolve, _reject) =>
+        async.asPromise(() => {
+          resolve(1);
+        }),
+      );
 
-      const p2 = async.Promises.withAsyncBody(async (resolve, reject) => {
-        reject(new Error("error"));
-      });
+      const p2 = async.Promises.withAsyncBody((resolve, reject) =>
+        async.asPromise(() => {
+          reject(new Error("error"));
+        }),
+      );
 
       const p3 = async.Promises.withAsyncBody((_resolve, _reject) => {
         return Promise.reject(new Error("error"));
@@ -2363,9 +2376,11 @@ suite("Async", () => {
       const promises = [];
       for (let i = 0; i < 5; i++) {
         promises.push(
-          limitedQueue.queue(async () => {
-            counter = i;
-          }),
+          limitedQueue.queue(() =>
+            async.asPromise(() => {
+              counter = i;
+            }),
+          ),
         );
       }
 
@@ -2751,11 +2766,11 @@ suite("Async", () => {
 
     test("async executor throws error", async () => {
       const expectedError = new Error("executor error");
-      const producer = new async.AsyncIterableProducer<number>(
-        async (emitter) => {
+      const producer = new async.AsyncIterableProducer<number>((emitter) =>
+        async.asPromise(() => {
           emitter.emitOne(1);
           throw expectedError;
-        },
+        }),
       );
 
       const result: number[] = [];
@@ -3121,7 +3136,7 @@ suite("Async", () => {
       assert.strictEqual(reader.peekBufferedOrThrow(), 1); // Should return same value
     });
 
-    test("peekSyncOrThrow - throws when no data available", async () => {
+    test("peekSyncOrThrow - throws when no data available", () => {
       const reader = new async.AsyncReader(createAsyncIterator([1]));
 
       // Should throw since buffer is empty and we haven't loaded anything
@@ -3172,9 +3187,10 @@ suite("Async", () => {
 
       await reader.readWhile(
         (value) => value < 4,
-        async (value) => {
-          collected.push(value);
-        },
+        (value) =>
+          async.asPromise(() => {
+            collected.push(value);
+          }),
       );
 
       assert.deepStrictEqual(collected, [1, 2, 3]);
@@ -3189,9 +3205,10 @@ suite("Async", () => {
 
       await reader.readWhile(
         (value) => value < 10, // Always true
-        async (value) => {
-          collected.push(value);
-        },
+        (value) =>
+          async.asPromise(() => {
+            collected.push(value);
+          }),
       );
 
       assert.deepStrictEqual(collected, [1, 2, 3]);
@@ -3204,9 +3221,10 @@ suite("Async", () => {
 
       await reader.readWhile(
         (_value) => true,
-        async (value) => {
-          collected.push(value);
-        },
+        (value) =>
+          async.asPromise(() => {
+            collected.push(value);
+          }),
       );
 
       assert.deepStrictEqual(collected, []);
@@ -3218,9 +3236,10 @@ suite("Async", () => {
 
       await reader.readWhile(
         (_value) => false, // Always false
-        async (value) => {
-          collected.push(value);
-        },
+        (value) =>
+          async.asPromise(() => {
+            collected.push(value);
+          }),
       );
 
       assert.deepStrictEqual(collected, []);
@@ -3292,7 +3311,7 @@ suite("Async", () => {
       const collected: number[] = [];
       await reader.readWhile(
         (value) => value <= 5,
-        async (value) => collected.push(value),
+        (value) => async.asPromise(() => collected.push(value)),
       );
       assert.deepStrictEqual(collected, [3, 4, 5]);
 

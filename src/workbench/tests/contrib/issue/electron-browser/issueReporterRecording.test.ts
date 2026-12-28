@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { isMacintosh } from "@vswork/core/common/platform.js";
@@ -61,12 +61,14 @@ suite("Issue reporter recording recovery", () => {
       stopGate: DeferredPromise<void> | undefined;
       discards = 0;
 
-      override async getScreenCapturePermissionStatus(): Promise<PermissionStatus> {
-        calls.push("status");
-        if (this.statusError) {
-          throw this.statusError;
-        }
-        return this.permission;
+      override getScreenCapturePermissionStatus(): Promise<PermissionStatus> {
+        return asPromise(() => {
+          calls.push("status");
+          if (this.statusError) {
+            throw this.statusError;
+          }
+          return this.permission;
+        });
       }
 
       override async requestScreenCapturePermission(): Promise<boolean> {
@@ -114,11 +116,13 @@ suite("Issue reporter recording recovery", () => {
         this.state = RecordingState.Idle;
       }
 
-      override async openScreenCapturePermissionSettings(): Promise<void> {
-        calls.push("settings");
-        if (this.settingsError) {
-          throw this.settingsError;
-        }
+      override openScreenCapturePermissionSettings(): Promise<void> {
+        return asPromise(() => {
+          calls.push("settings");
+          if (this.settingsError) {
+            throw this.settingsError;
+          }
+        });
       }
     })();
     const wizard = new (class extends mock<IssueReporterOverlay>() {

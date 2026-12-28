@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -53,9 +53,10 @@ suite("MCP Dev Mode", () => {
         startCalls++;
         return upcastPartial({});
       },
-      stop: async () => {
-        stopCalls++;
-      },
+      stop: () =>
+        asPromise(() => {
+          stopCalls++;
+        }),
     });
     const fileService = upcastPartial<IFileService>({
       watch: (resource, options) => {

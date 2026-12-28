@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -316,22 +316,24 @@ class TestFileCountSearchService extends mock<ISearchService>() {
     super();
   }
 
-  override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-    const folders = query.folderQueries.map(
-      (folderQuery) => folderQuery.folder.path,
-    );
-    this.requests.push({ folders, maxResults: query.maxResults });
-    const available = folders.reduce(
-      (sum, folder) => sum + (this._fileCounts.get(folder) ?? 100_000),
-      0,
-    );
-    const resultCount = Math.min(available, query.maxResults ?? available);
-    const resource = URI.file("/file");
-    return {
-      results: Array.from({ length: resultCount }, () => ({ resource })),
-      messages: [],
-      limitHit: resultCount < available,
-    };
+  override fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+    return asPromise(() => {
+      const folders = query.folderQueries.map(
+        (folderQuery) => folderQuery.folder.path,
+      );
+      this.requests.push({ folders, maxResults: query.maxResults });
+      const available = folders.reduce(
+        (sum, folder) => sum + (this._fileCounts.get(folder) ?? 100_000),
+        0,
+      );
+      const resultCount = Math.min(available, query.maxResults ?? available);
+      const resource = URI.file("/file");
+      return {
+        results: Array.from({ length: resultCount }, () => ({ resource })),
+        messages: [],
+        limitHit: resultCount < available,
+      };
+    });
   }
 }
 

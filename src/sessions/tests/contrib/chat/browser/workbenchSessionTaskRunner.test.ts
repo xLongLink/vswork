@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import {
@@ -112,19 +113,25 @@ suite("WorkbenchSessionTaskRunner", () => {
     instantiationService.stub(
       ITaskService,
       new (class extends mock<ITaskService>() {
-        override async getTask(_workspaceFolder: any, alias: string | any) {
-          const label = typeof alias === "string" ? alias : "";
-          return tasksByLabel.get(label);
+        override getTask(_workspaceFolder: any, alias: string | any) {
+          return asPromise(() => {
+            const label = typeof alias === "string" ? alias : "";
+            return tasksByLabel.get(label);
+          });
         }
-        override async run(task: Task | undefined) {
-          if (task) {
-            ranTasks.push({ label: task._label });
-          }
-          return undefined;
+        override run(task: Task | undefined) {
+          return asPromise(() => {
+            if (task) {
+              ranTasks.push({ label: task._label });
+            }
+            return undefined;
+          });
         }
-        override async terminate(task: Task) {
-          terminatedTasks.push({ label: task._label });
-          return { success: true, task };
+        override terminate(task: Task) {
+          return asPromise(() => {
+            terminatedTasks.push({ label: task._label });
+            return { success: true, task };
+          });
         }
       })(),
     );

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -188,19 +192,20 @@ suite("SessionsSideChatProviderContribution", () => {
     const requests: ISendRequestOptions[] = [];
     const contextInheritance: (boolean | undefined)[] = [];
     const openReferences: (string | undefined)[] = [];
-    const sendRequest: ISessionsManagementService["sendRequest"] = async (
+    const sendRequest: ISessionsManagementService["sendRequest"] = (
       _session,
       chat,
       requestOptions,
-    ) => {
-      callOrder.push(
-        `send:${chat.resource.toString()}:${requestOptions.query}`,
-      );
-      requests.push(requestOptions);
-      if (options.fail === "send") {
-        throw new Error("Send failed");
-      }
-    };
+    ) =>
+      asPromise(() => {
+        callOrder.push(
+          `send:${chat.resource.toString()}:${requestOptions.query}`,
+        );
+        requests.push(requestOptions);
+        if (options.fail === "send") {
+          throw new Error("Send failed");
+        }
+      });
     instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({

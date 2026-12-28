@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
 import { FileService } from "@vswork/platform/files/common/fileService.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -94,9 +95,10 @@ suite("Files - NativeTextFileService i/o", function () {
       return { service, testDir };
     },
 
-    teardown: async () => {
-      disposables.clear();
-    },
+    teardown: () =>
+      asPromise(() => {
+        disposables.clear();
+      }),
 
     exists,
     stat,

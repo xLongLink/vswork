@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -41,7 +42,7 @@ function createProvider(
     id: "test",
     label: "Test",
     getSessions: () => Promise.resolve([]),
-    createSession: async () => createSession(),
+    createSession: () => asPromise(() => createSession()),
     removeSession: async () => {},
     ...overrides,
   };
@@ -492,10 +493,11 @@ suite("AuthenticationService", () => {
     test("getSessions - base case", async () => {
       let isCalled = false;
       const provider = createProvider({
-        getSessions: async () => {
-          isCalled = true;
-          return [createSession()];
-        },
+        getSessions: () =>
+          asPromise(() => {
+            isCalled = true;
+            return [createSession()];
+          }),
       });
       authenticationService.registerAuthenticationProvider(
         provider.id,
@@ -510,10 +512,11 @@ suite("AuthenticationService", () => {
     test("getSessions - authorization server is not registered", async () => {
       let isCalled = false;
       const provider = createProvider({
-        getSessions: async () => {
-          isCalled = true;
-          return [createSession()];
-        },
+        getSessions: () =>
+          asPromise(() => {
+            isCalled = true;
+            return [createSession()];
+          }),
       });
       authenticationService.registerAuthenticationProvider(
         provider.id,
@@ -533,11 +536,12 @@ suite("AuthenticationService", () => {
       const emitter = new Emitter<AuthenticationSessionsChangeEvent>();
       const provider = createProvider({
         onDidChangeSessions: emitter.event,
-        createSession: async () => {
-          const session = createSession();
-          emitter.fire({ added: [session], removed: [], changed: [] });
-          return session;
-        },
+        createSession: () =>
+          asPromise(() => {
+            const session = createSession();
+            emitter.fire({ added: [session], removed: [], changed: [] });
+            return session;
+          }),
       });
       const changed = Event.toPromise(
         authenticationService.onDidChangeSessions,
@@ -563,10 +567,11 @@ suite("AuthenticationService", () => {
     test("getSessions - forwards resource option to provider", async () => {
       let receivedResource: string | undefined;
       const provider = createProvider({
-        getSessions: async (_scopes, options) => {
-          receivedResource = options.resource;
-          return [createSession()];
-        },
+        getSessions: (_scopes, options) =>
+          asPromise(() => {
+            receivedResource = options.resource;
+            return [createSession()];
+          }),
       });
       authenticationService.registerAuthenticationProvider(
         provider.id,
@@ -582,10 +587,11 @@ suite("AuthenticationService", () => {
     test("createSession - forwards resource option to provider", async () => {
       let receivedResource: string | undefined;
       const provider = createProvider({
-        createSession: async (_scopes, options) => {
-          receivedResource = options.resource;
-          return createSession();
-        },
+        createSession: (_scopes, options) =>
+          asPromise(() => {
+            receivedResource = options.resource;
+            return createSession();
+          }),
       });
       authenticationService.registerAuthenticationProvider(
         provider.id,
@@ -603,8 +609,10 @@ suite("AuthenticationService", () => {
       const session = createSession();
       const provider = createProvider({
         onDidChangeSessions: emitter.event,
-        removeSession: async () =>
-          emitter.fire({ added: [], removed: [session], changed: [] }),
+        removeSession: () =>
+          asPromise(() =>
+            emitter.fire({ added: [], removed: [session], changed: [] }),
+          ),
       });
       const changed = Event.toPromise(
         authenticationService.onDidChangeSessions,
@@ -704,7 +712,7 @@ suite("AuthenticationService - tryActivateProvider", () => {
     );
 
     const provider = createProvider({
-      getSessions: async () => [createSession()],
+      getSessions: () => asPromise(() => [createSession()]),
     });
 
     // Start getSessions — this calls tryActivateProvider which fires activateByEvent.
@@ -722,7 +730,7 @@ suite("AuthenticationService - tryActivateProvider", () => {
 
   test("should resolve when activateByEvent completes and provider is already registered", async () => {
     const provider = createProvider({
-      getSessions: async () => [createSession()],
+      getSessions: () => asPromise(() => [createSession()]),
     });
     authenticationService.registerAuthenticationProvider(provider.id, provider);
 

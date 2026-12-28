@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationError,
   isCancellationError,
@@ -132,8 +136,10 @@ suite("Sessions - Bulk archive undo", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm() {
-          return { confirmed: state.confirmed };
+        override confirm() {
+          return asPromise(() => {
+            return { confirmed: state.confirmed };
+          });
         }
       })(),
     );
@@ -195,15 +201,21 @@ suite("Sessions - Bulk archive undo", () => {
             targets.map((session) => this.archiveSession(session)),
           );
         }
-        override async unarchiveSession(session: ISession) {
-          if (session.sessionId === state.failRestore) {
-            throw new Error("restore failed");
-          }
-          restored.push(session.sessionId);
-          sessions
-            .find((entry) => entry.session === session)!
-            .isArchived.set(false, undefined);
-          sessionsChanged.fire({ added: [], removed: [], changed: [session] });
+        override unarchiveSession(session: ISession) {
+          return asPromise(() => {
+            if (session.sessionId === state.failRestore) {
+              throw new Error("restore failed");
+            }
+            restored.push(session.sessionId);
+            sessions
+              .find((entry) => entry.session === session)!
+              .isArchived.set(false, undefined);
+            sessionsChanged.fire({
+              added: [],
+              removed: [],
+              changed: [session],
+            });
+          });
         }
       })();
     instantiationService.stub(ISessionsManagementService, managementService);
@@ -854,9 +866,10 @@ suite("Sessions - Bulk archive undo", () => {
   test("multiple archive failures retain their causes with a concise summary", async () => {
     const harness = setup();
     const failure = new Error("archive failed");
-    harness.managementService.archiveSession = async () => {
-      throw failure;
-    };
+    harness.managementService.archiveSession = () =>
+      asPromise(() => {
+        throw failure;
+      });
 
     const error = await harness.run().then(
       () => assert.fail("Expected archive failures"),
@@ -1218,13 +1231,14 @@ suite("Sessions - Delete session undo", () => {
     });
     const harness = createListHarness(store, [...sessions]);
     const deleted: string[] = [];
-    harness.managementService.deleteSessions = async (targets) => {
-      deleted.push(...targets.map((session) => session.sessionId));
-      harness.managementService.sessions =
-        harness.managementService.sessions.filter(
-          (session) => !targets.includes(session),
-        );
-    };
+    harness.managementService.deleteSessions = (targets) =>
+      asPromise(() => {
+        deleted.push(...targets.map((session) => session.sessionId));
+        harness.managementService.sessions =
+          harness.managementService.sessions.filter(
+            (session) => !targets.includes(session),
+          );
+      });
     const list = harness.store.add(
       harness.instantiationService.createInstance(
         SessionsList,
@@ -1243,18 +1257,21 @@ suite("Sessions - Delete session undo", () => {
     harness.instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(confirmation: IConfirmation) {
-          confirmations.push(confirmation);
-          return { confirmed: true };
+        override confirm(confirmation: IConfirmation) {
+          return asPromise(() => {
+            confirmations.push(confirmation);
+            return { confirmed: true };
+          });
         }
       })(),
     );
     harness.instantiationService.stub(
       ISessionsNavigationService,
       upcastPartial<ISessionsNavigationService>({
-        closeSession: async (session) => {
-          closed.push(session.sessionId);
-        },
+        closeSession: (session) =>
+          asPromise(() => {
+            closed.push(session.sessionId);
+          }),
       }),
     );
     harness.instantiationService.stub(
@@ -1322,16 +1339,19 @@ suite("Sessions - Delete session undo", () => {
     // The harness's Undo service has no Sessions view to offer Undo in.
     const harness = createListHarness(store, [...sessions]);
     const deleted: string[] = [];
-    harness.managementService.deleteSessions = async (targets) => {
-      deleted.push(...targets.map((session) => session.sessionId));
-    };
+    harness.managementService.deleteSessions = (targets) =>
+      asPromise(() => {
+        deleted.push(...targets.map((session) => session.sessionId));
+      });
     const confirmations: IConfirmation[] = [];
     harness.instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(confirmation: IConfirmation) {
-          confirmations.push(confirmation);
-          return { confirmed: true };
+        override confirm(confirmation: IConfirmation) {
+          return asPromise(() => {
+            confirmations.push(confirmation);
+            return { confirmed: true };
+          });
         }
       })(),
     );
@@ -1339,9 +1359,10 @@ suite("Sessions - Delete session undo", () => {
     harness.instantiationService.stub(
       ISessionsNavigationService,
       upcastPartial<ISessionsNavigationService>({
-        closeSession: async (session) => {
-          closed.push(session.sessionId);
-        },
+        closeSession: (session) =>
+          asPromise(() => {
+            closed.push(session.sessionId);
+          }),
       }),
     );
 

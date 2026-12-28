@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -67,8 +68,10 @@ suite("Chat window: moving editors", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async error(message: string): Promise<void> {
-          errors.push(message);
+        override error(message: string): Promise<void> {
+          return asPromise(() => {
+            errors.push(message);
+          });
         }
       })(),
     );
@@ -418,14 +421,15 @@ suite("Chat window: moving editors", () => {
     await reopenChatWindow(
       window,
       instantiationService,
-      async (chat, options) => {
-        events.push(
-          `open ${chat.toString()} editors ${options.editors?.editors?.map((editor) => editor.resource?.path).join(",")} active ${options.editors?.activeEditor?.resource?.path} terminals ${options.showTerminals}`,
-        );
-        events.push(
-          `chat part ${options.chatPart === chatPart} created ${options.createdParts?.map((created) => created.editors?.map((editor) => editor.resource?.path).join(",")).join("|")}`,
-        );
-      },
+      (chat, options) =>
+        asPromise(() => {
+          events.push(
+            `open ${chat.toString()} editors ${options.editors?.editors?.map((editor) => editor.resource?.path).join(",")} active ${options.editors?.activeEditor?.resource?.path} terminals ${options.showTerminals}`,
+          );
+          events.push(
+            `chat part ${options.chatPart === chatPart} created ${options.createdParts?.map((created) => created.editors?.map((editor) => editor.resource?.path).join(",")).join("|")}`,
+          );
+        }),
       { chatPart, createdParts: [createdPart, emptyCreatedPart] },
     );
 
@@ -500,11 +504,12 @@ suite("Chat window: moving editors", () => {
     await reopenChatWindow(
       window,
       instantiationService,
-      async (_chat, options) => {
-        opened.push(
-          `editors ${options.editors?.editors?.map((editor) => editor.resource?.path).join(",")} chat part ${options.chatPart !== undefined}`,
-        );
-      },
+      (_chat, options) =>
+        asPromise(() => {
+          opened.push(
+            `editors ${options.editors?.editors?.map((editor) => editor.resource?.path).join(",")} chat part ${options.chatPart !== undefined}`,
+          );
+        }),
       {
         chatPart: { state: { groups: "captured" }, chatGroup: 0 },
         createdParts: [],

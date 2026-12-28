@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -52,9 +53,10 @@ suite("Mic button menu actions", () => {
     const updated: [string, unknown][] = [];
     const configurationService = upcastPartial<IConfigurationService>({
       getValue: () => false,
-      updateValue: async (key: string, value: unknown) => {
-        updated.push([key, value]);
-      },
+      updateValue: (key: string, value: unknown) =>
+        asPromise(() => {
+          updated.push([key, value]);
+        }),
     });
     const actions = getVoiceModeContextMenuActions(
       commandService,
@@ -78,9 +80,10 @@ suite("Mic button menu actions", () => {
     const updated: [string, unknown][] = [];
     const configurationService = upcastPartial<IConfigurationService>({
       getValue: () => false,
-      updateValue: async (key: string, value: unknown) => {
-        updated.push([key, value]);
-      },
+      updateValue: (key: string, value: unknown) =>
+        asPromise(() => {
+          updated.push([key, value]);
+        }),
     });
     const actions = getVoiceModeContextMenuActions(
       commandService,
@@ -131,9 +134,10 @@ suite("Mic button menu actions", () => {
     const updated: [string, unknown][] = [];
     const configurationService = upcastPartial<IConfigurationService>({
       getValue: () => false,
-      updateValue: async (key: string, value: unknown) => {
-        updated.push([key, value]);
-      },
+      updateValue: (key: string, value: unknown) =>
+        asPromise(() => {
+          updated.push([key, value]);
+        }),
     });
     const actions = getDictationContextMenuActions(
       commandService,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -152,15 +153,19 @@ suite("ChatModelFeedbackSurveyService", () => {
       _serviceBrand: undefined,
       onDidRefetchAssignments: options.onDidRefetchAssignments ?? Event.None,
       getCurrentExperiments: () => Promise.resolve([]),
-      getTreatmentWithAssignment: async () => ({
-        value: undefined,
-        hasAssignment: Promise.resolve(false),
-      }),
+      getTreatmentWithAssignment: () =>
+        asPromise(() => ({
+          value: undefined,
+          hasAssignment: Promise.resolve(false),
+        })),
       addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void {},
-      getTreatment: async <T extends string | number | boolean>() =>
-        (options.getTreatment
-          ? options.getTreatment()
-          : (options.treatment ?? payload)) as T | undefined,
+      getTreatment: <T extends string | number | boolean>() =>
+        asPromise(
+          () =>
+            (options.getTreatment
+              ? options.getTreatment()
+              : (options.treatment ?? payload)) as T | undefined,
+        ),
     } satisfies IWorkbenchAssignmentService);
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(
@@ -177,12 +182,13 @@ suite("ChatModelFeedbackSurveyService", () => {
       },
     } as unknown as ITelemetryService);
     instantiationService.stub(ICommandService, {
-      executeCommand: async (
+      executeCommand: (
         _id: string,
         event: IChatModelFeedbackSurveyTelemetryEvent,
-      ) => {
-        events.push(event);
-      },
+      ) =>
+        asPromise(() => {
+          events.push(event);
+        }),
     } as unknown as ICommandService);
     instantiationService.stub(ILanguageModelsService, {
       lookupLanguageModel: (id: string) => options.models?.[id],

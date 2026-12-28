@@ -6,7 +6,7 @@
 import assert from "assert";
 import sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { Language } from "@vswork/core/common/platform.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -184,10 +184,12 @@ class TestRtcPeerConnection extends mock<IGptLivePeerConnection>() {
 
   override async setLocalDescription(): Promise<void> {}
 
-  override async setRemoteDescription(
+  override setRemoteDescription(
     description: RTCSessionDescriptionInit,
   ): Promise<void> {
-    this.remoteDescription = description;
+    return asPromise(() => {
+      this.remoteDescription = description;
+    });
   }
 
   override addEventListener(
@@ -1789,12 +1791,14 @@ suite("VoiceClientService", () => {
         return source;
       },
       createGain: () => gain,
-      resume: async () => {
-        resumes++;
-      },
-      close: async () => {
-        contextCloses++;
-      },
+      resume: () =>
+        asPromise(() => {
+          resumes++;
+        }),
+      close: () =>
+        asPromise(() => {
+          contextCloses++;
+        }),
     });
     const peer = new TestRtcPeerConnection();
     const service = store.add(
@@ -2862,13 +2866,15 @@ suite("VoiceClientService", () => {
       "OpenAI GPT-Live session creation failed with status 429: You exceeded your current quota, please check your plan and billing details.";
     const service = store.add(
       new (class extends TestGptLiveVoiceClientService {
-        protected override async _executeGptLiveSessionCommand(
+        protected override _executeGptLiveSessionCommand(
           sdp?: string,
         ): Promise<GptLiveSessionCommandResult> {
-          if (sdp === undefined) {
-            return { available: true };
-          }
-          throw new Error(reason);
+          return asPromise(() => {
+            if (sdp === undefined) {
+              return { available: true };
+            }
+            throw new Error(reason);
+          });
         }
       })(peer, mic, productService),
     );
@@ -2932,13 +2938,15 @@ suite("VoiceClientService", () => {
       const track = new TestMediaStreamTrack();
       const service = store.add(
         new (class extends TestGptLiveVoiceClientService {
-          protected override async _executeGptLiveSessionCommand(
+          protected override _executeGptLiveSessionCommand(
             sdp?: string,
           ): Promise<GptLiveSessionCommandResult> {
-            if (selected && sdp === undefined) {
-              return { available: true };
-            }
-            throw new Error("provider unavailable");
+            return asPromise(() => {
+              if (selected && sdp === undefined) {
+                return { available: true };
+              }
+              throw new Error("provider unavailable");
+            });
           }
         })(
           peer,

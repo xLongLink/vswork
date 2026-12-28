@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { withRuntimePluginEnablement } from "@vswork/agents/common/meta/pluginEnablementMeta.js";
 import { getCustomizationDisabledReason } from "@vswork/agents/common/customizationEnablement.js";
@@ -109,10 +110,12 @@ suite("AgentPluginActions", () => {
   test("creates uninstall action for a removable local plugin", async () => {
     let removeCount = 0;
     const action = createUninstallPluginAction(
-      createPlugin(async () => {
-        removeCount++;
-        return true;
-      }),
+      createPlugin(() =>
+        asPromise(() => {
+          removeCount++;
+          return true;
+        }),
+      ),
     );
 
     assert.ok(action);
@@ -142,10 +145,10 @@ suite("AgentPluginActions", () => {
       })();
     const pluginInstallService =
       new (class extends mock<IPluginInstallService>() {
-        override async installPlugin(
-          plugin: IMarketplacePlugin,
-        ): Promise<void> {
-          checkPluginSourceSupported(plugin.sourceDescriptor.kind);
+        override installPlugin(plugin: IMarketplacePlugin): Promise<void> {
+          return asPromise(() => {
+            checkPluginSourceSupported(plugin.sourceDescriptor.kind);
+          });
         }
       })();
     const action = store.add(
@@ -183,10 +186,12 @@ suite("AgentPluginActions", () => {
 
   test("routes an exactly recorded plugin through marketplace uninstall", async () => {
     let directRemoveCount = 0;
-    const plugin = createPlugin(async () => {
-      directRemoveCount++;
-      return true;
-    });
+    const plugin = createPlugin(() =>
+      asPromise(() => {
+        directRemoveCount++;
+        return true;
+      }),
+    );
     const resource: ICustomizationMarketplaceResource = {
       sourceId: "testSource",
       identifier: "local-plugin",
@@ -212,10 +217,12 @@ suite("AgentPluginActions", () => {
             },
           ]),
         );
-        override async uninstall(
+        override uninstall(
           candidate: ICustomizationMarketplaceResource,
         ): Promise<void> {
-          uninstallCalls.push(candidate);
+          return asPromise(() => {
+            uninstallCalls.push(candidate);
+          });
         }
       })();
     const action = createUninstallPluginAction(plugin, () =>
@@ -233,10 +240,12 @@ suite("AgentPluginActions", () => {
 
   test("retains direct removal for an unrecorded plugin", async () => {
     let directRemoveCount = 0;
-    const plugin = createPlugin(async () => {
-      directRemoveCount++;
-      return true;
-    });
+    const plugin = createPlugin(() =>
+      asPromise(() => {
+        directRemoveCount++;
+        return true;
+      }),
+    );
     const marketplaceInstallService =
       new (class extends mock<ICustomizationMarketplaceInstallService>() {
         override readonly onDidChange = Event.None;
@@ -262,10 +271,14 @@ suite("AgentPluginActions", () => {
   test("creates a disabled uninstall action that explains organization control for a required plugin", async () => {
     let removeCount = 0;
     const action = createUninstallPluginAction(
-      createPlugin(async () => {
-        removeCount++;
-        return true;
-      }, true),
+      createPlugin(
+        () =>
+          asPromise(() => {
+            removeCount++;
+            return true;
+          }),
+        true,
+      ),
     );
 
     assert.ok(action);
@@ -292,10 +305,14 @@ suite("AgentPluginActions", () => {
   test(`keeps a required plugin's Uninstall keyboard-reachable and explained in an action bar that skips disabled items`, async () => {
     let removeCount = 0;
     const action = createUninstallPluginAction(
-      createPlugin(async () => {
-        removeCount++;
-        return true;
-      }, true),
+      createPlugin(
+        () =>
+          asPromise(() => {
+            removeCount++;
+            return true;
+          }),
+        true,
+      ),
     )!;
     const otherDisabled = store.add(
       new Action("test.disabled", "Other", undefined, false),
@@ -646,10 +663,12 @@ suite("AgentPluginActions", () => {
       override canSetRuntimePluginEnablement(): boolean {
         return true;
       }
-      override async setRuntimePluginEnablement(
+      override setRuntimePluginEnablement(
         ...args: [URI, string, "global" | "repository", boolean | null]
       ): Promise<void> {
-        calls.push(args);
+        return asPromise(() => {
+          calls.push(args);
+        });
       }
     })();
     const actions = getAgentHostPluginEnablementActions(
@@ -701,10 +720,12 @@ suite("AgentPluginActions", () => {
     const reason = getCustomizationDisabledReason({}, plugin);
     assert.ok(reason?.source === "plugin");
     const service = new (class extends mock<IAgentHostCustomizationService>() {
-      override async setRuntimePluginEnablement(
+      override setRuntimePluginEnablement(
         ...args: [URI, string, "global" | "repository", boolean]
       ): Promise<void> {
-        calls.push(args);
+        return asPromise(() => {
+          calls.push(args);
+        });
       }
       override setCustomizationEnablement(): void {
         throw new Error("Legacy enablement must not be used");
@@ -747,10 +768,12 @@ suite("AgentPluginActions", () => {
           override canSetRuntimePluginEnablement(): boolean {
             return true;
           }
-          override async setRuntimePluginEnablement(
+          override setRuntimePluginEnablement(
             ...args: [URI, string, "global" | "repository", boolean | null]
           ): Promise<void> {
-            calls.push(args);
+            return asPromise(() => {
+              calls.push(args);
+            });
           }
         })();
       const [toggle] = getAgentHostPluginEnablementActions(
@@ -907,10 +930,12 @@ suite("AgentPluginActions", () => {
       override canSetRuntimePluginEnablement(): boolean {
         return true;
       }
-      override async setRuntimePluginEnablement(
+      override setRuntimePluginEnablement(
         ...args: [URI, string, "global" | "repository", boolean | null]
       ): Promise<void> {
-        calls.push(args);
+        return asPromise(() => {
+          calls.push(args);
+        });
       }
     })();
     const results = [];

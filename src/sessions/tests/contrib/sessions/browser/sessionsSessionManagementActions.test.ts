@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { decodeKeybinding } from "@vswork/core/common/keybindings.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -199,13 +199,11 @@ suite("Sessions - Session management actions", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (
-          commandId: string,
-          target: { sessionResource: URI },
-        ) => {
-          calls.push({ commandId, target });
-          return undefined;
-        },
+        executeCommand: (commandId: string, target: { sessionResource: URI }) =>
+          asPromise(() => {
+            calls.push({ commandId, target });
+            return undefined;
+          }),
       }),
     );
     const session = createTestSession("Selected").session;
@@ -217,7 +215,7 @@ suite("Sessions - Session management actions", () => {
     await handler(instantiationService, [session]);
     for (const target of [undefined, [], [session, other]]) {
       await assert.rejects(
-        async () => handler(instantiationService, target),
+        () => asPromise(() => handler(instantiationService, target)),
         /Select a single session/,
       );
     }
@@ -311,18 +309,20 @@ suite("Sessions - Session management actions", () => {
       target.instantiationService.stub(
         ISessionsManagementService,
         upcastPartial<ISessionsManagementService>({
-          markRead: async (session) => {
-            calls.push({
-              commandId: MARK_SESSION_READ_COMMAND_ID,
-              sessionId: session.sessionId,
-            });
-          },
-          markUnread: async (session) => {
-            calls.push({
-              commandId: MARK_SESSION_UNREAD_COMMAND_ID,
-              sessionId: session.sessionId,
-            });
-          },
+          markRead: (session) =>
+            asPromise(() => {
+              calls.push({
+                commandId: MARK_SESSION_READ_COMMAND_ID,
+                sessionId: session.sessionId,
+              });
+            }),
+          markUnread: (session) =>
+            asPromise(() => {
+              calls.push({
+                commandId: MARK_SESSION_UNREAD_COMMAND_ID,
+                sessionId: session.sessionId,
+              });
+            }),
         }),
       );
     }
@@ -362,9 +362,10 @@ suite("Sessions - Session management actions", () => {
       ICommandService,
       new (class extends mock<ICommandService>() {})(),
       "executeCommand",
-      async (commandId: string, ...args: ISession[]) => {
-        calls.push({ commandId, args });
-      },
+      (commandId: string, ...args: ISession[]) =>
+        asPromise(() => {
+          calls.push({ commandId, args });
+        }),
     );
     for (const commandId of [
       "sessionsViewPane.markRead",
@@ -392,20 +393,26 @@ suite("Sessions - Session management actions", () => {
     harness.instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        markRead: async (session) => {
-          calls.push(`markRead ${session.sessionId}`);
-        },
-        markUnread: async (session) => {
-          calls.push(`markUnread ${session.sessionId}`);
-        },
-        markChatRead: async (session, chat) => {
-          calls.push(`markChatRead ${session.sessionId} ${chat.resource.path}`);
-        },
-        markChatUnread: async (session, chat) => {
-          calls.push(
-            `markChatUnread ${session.sessionId} ${chat.resource.path}`,
-          );
-        },
+        markRead: (session) =>
+          asPromise(() => {
+            calls.push(`markRead ${session.sessionId}`);
+          }),
+        markUnread: (session) =>
+          asPromise(() => {
+            calls.push(`markUnread ${session.sessionId}`);
+          }),
+        markChatRead: (session, chat) =>
+          asPromise(() => {
+            calls.push(
+              `markChatRead ${session.sessionId} ${chat.resource.path}`,
+            );
+          }),
+        markChatUnread: (session, chat) =>
+          asPromise(() => {
+            calls.push(
+              `markChatUnread ${session.sessionId} ${chat.resource.path}`,
+            );
+          }),
       }),
     );
 
@@ -486,20 +493,22 @@ suite("Sessions - Session management actions", () => {
     harness.instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        markChatRead: async (session, chat) => {
-          calls.push({
-            sessionId: session.sessionId,
-            chat: chat.resource.toString(),
-            read: true,
-          });
-        },
-        markChatUnread: async (session, chat) => {
-          calls.push({
-            sessionId: session.sessionId,
-            chat: chat.resource.toString(),
-            read: false,
-          });
-        },
+        markChatRead: (session, chat) =>
+          asPromise(() => {
+            calls.push({
+              sessionId: session.sessionId,
+              chat: chat.resource.toString(),
+              read: true,
+            });
+          }),
+        markChatUnread: (session, chat) =>
+          asPromise(() => {
+            calls.push({
+              sessionId: session.sessionId,
+              chat: chat.resource.toString(),
+              read: false,
+            });
+          }),
       }),
     );
 
@@ -673,26 +682,30 @@ suite("Sessions - Session management actions", () => {
     harness.instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        markRead: async (session) => {
-          calls.push({ method: "markRead", sessionId: session.sessionId });
-        },
-        markUnread: async (session) => {
-          calls.push({ method: "markUnread", sessionId: session.sessionId });
-        },
-        markChatRead: async (session, chat) => {
-          calls.push({
-            method: "markChatRead",
-            sessionId: session.sessionId,
-            chat: chat.resource.toString(),
-          });
-        },
-        markChatUnread: async (session, chat) => {
-          calls.push({
-            method: "markChatUnread",
-            sessionId: session.sessionId,
-            chat: chat.resource.toString(),
-          });
-        },
+        markRead: (session) =>
+          asPromise(() => {
+            calls.push({ method: "markRead", sessionId: session.sessionId });
+          }),
+        markUnread: (session) =>
+          asPromise(() => {
+            calls.push({ method: "markUnread", sessionId: session.sessionId });
+          }),
+        markChatRead: (session, chat) =>
+          asPromise(() => {
+            calls.push({
+              method: "markChatRead",
+              sessionId: session.sessionId,
+              chat: chat.resource.toString(),
+            });
+          }),
+        markChatUnread: (session, chat) =>
+          asPromise(() => {
+            calls.push({
+              method: "markChatUnread",
+              sessionId: session.sessionId,
+              chat: chat.resource.toString(),
+            });
+          }),
       }),
     );
 
@@ -967,11 +980,13 @@ suite("Sessions - Session management actions", () => {
     const dialogService = new (class extends mock<IDialogService>() {
       readonly confirmations: IConfirmation[] = [];
 
-      override async confirm(
+      override confirm(
         confirmation: IConfirmation,
       ): Promise<IConfirmationResult> {
-        this.confirmations.push(confirmation);
-        return { confirmed: false };
+        return asPromise(() => {
+          this.confirmations.push(confirmation);
+          return { confirmed: false };
+        });
       }
     })();
     const inlineRenamedSessions: ISession[] = [];
@@ -1081,8 +1096,10 @@ suite("Sessions - Session management actions", () => {
     instantiationService.stub(
       IAccessibilitySignalService,
       new (class extends mock<IAccessibilitySignalService>() {
-        override async playSignal(signal: AccessibilitySignal): Promise<void> {
-          playedSignals.push(signal);
+        override playSignal(signal: AccessibilitySignal): Promise<void> {
+          return asPromise(() => {
+            playedSignals.push(signal);
+          });
         }
       })(),
     );

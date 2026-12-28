@@ -372,7 +372,7 @@ suite("Types", () => {
       }, errorMessage);
     });
 
-    test("should throw assertion error by default", async () => {
+    test("should throw assertion error by default", () => {
       const errorMessage = "Uggh ohh!";
       let thrownError: Error | undefined;
       try {

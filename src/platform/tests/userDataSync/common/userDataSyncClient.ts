@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
@@ -576,39 +577,41 @@ export class UserDataSyncTestServer implements IRequestService {
     return this.toResponse(501);
   }
 
-  private async getManifest(_headers?: IHeaders): Promise<IRequestContext> {
-    if (this.session) {
-      const latest: Record<ServerResource, string> = Object.create({});
-      this.data.forEach((value, key) => (latest[key] = value.ref));
-      let collections: IUserDataCollectionManifest | undefined = undefined;
-      if (this.collectionCounter) {
-        collections = {};
-        for (
-          let collectionId = 1;
-          collectionId <= this.collectionCounter;
-          collectionId++
-        ) {
-          const collectionData = this.collections.get(`${collectionId}`);
-          if (collectionData) {
-            const latest: Record<ServerResource, string> = Object.create({});
-            collectionData.forEach((value, key) => (latest[key] = value.ref));
-            collections[`${collectionId}`] = { latest };
+  private getManifest(_headers?: IHeaders): Promise<IRequestContext> {
+    return asPromise(() => {
+      if (this.session) {
+        const latest: Record<ServerResource, string> = Object.create({});
+        this.data.forEach((value, key) => (latest[key] = value.ref));
+        let collections: IUserDataCollectionManifest | undefined = undefined;
+        if (this.collectionCounter) {
+          collections = {};
+          for (
+            let collectionId = 1;
+            collectionId <= this.collectionCounter;
+            collectionId++
+          ) {
+            const collectionData = this.collections.get(`${collectionId}`);
+            if (collectionData) {
+              const latest: Record<ServerResource, string> = Object.create({});
+              collectionData.forEach((value, key) => (latest[key] = value.ref));
+              collections[`${collectionId}`] = { latest };
+            }
           }
         }
+        const manifest: IUserDataManifest = {
+          session: this.session,
+          latest,
+          collections,
+          ref: "1",
+        };
+        return this.toResponse(
+          200,
+          { "Content-Type": "application/json", etag: `${this.manifestRef++}` },
+          JSON.stringify(manifest),
+        );
       }
-      const manifest: IUserDataManifest = {
-        session: this.session,
-        latest,
-        collections,
-        ref: "1",
-      };
-      return this.toResponse(
-        200,
-        { "Content-Type": "application/json", etag: `${this.manifestRef++}` },
-        JSON.stringify(manifest),
-      );
-    }
-    return this.toResponse(204, { etag: `${this.manifestRef++}` });
+      return this.toResponse(204, { etag: `${this.manifestRef++}` });
+    });
   }
 
   private async getResourceData(
@@ -699,18 +702,22 @@ export class UserDataSyncTestServer implements IRequestService {
     return this.toResponse(404);
   }
 
-  private async createCollection(): Promise<IRequestContext> {
-    const collectionId = `${++this.collectionCounter}`;
-    this.collections.set(collectionId, new Map());
-    return this.toResponse(200, {}, collectionId);
+  private createCollection(): Promise<IRequestContext> {
+    return asPromise(() => {
+      const collectionId = `${++this.collectionCounter}`;
+      this.collections.set(collectionId, new Map());
+      return this.toResponse(200, {}, collectionId);
+    });
   }
 
-  async clear(_headers?: IHeaders): Promise<IRequestContext> {
-    this.collections.clear();
-    this.data.clear();
-    this.session = null;
-    this.collectionCounter = 0;
-    return this.toResponse(204);
+  clear(_headers?: IHeaders): Promise<IRequestContext> {
+    return asPromise(() => {
+      this.collections.clear();
+      this.data.clear();
+      this.session = null;
+      this.collectionCounter = 0;
+      return this.toResponse(204);
+    });
   }
 
   private toResponse(
@@ -731,18 +738,22 @@ export class UserDataSyncTestServer implements IRequestService {
 export class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
   _serviceBrand: undefined;
 
-  async resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
-    return getDefaultIgnoredSettings();
+  resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
+    return asPromise(() => {
+      return getDefaultIgnoredSettings();
+    });
   }
 
-  async resolveUserBindings(
+  resolveUserBindings(
     userbindings: string[],
   ): Promise<IStringDictionary<string>> {
-    const keys: IStringDictionary<string> = {};
-    for (const keybinding of userbindings) {
-      keys[keybinding] = keybinding;
-    }
-    return keys;
+    return asPromise(() => {
+      const keys: IStringDictionary<string> = {};
+      for (const keybinding of userbindings) {
+        keys[keybinding] = keybinding;
+      }
+      return keys;
+    });
   }
 
   resolveFormattingOptions(_file?: URI): Promise<FormattingOptions> {

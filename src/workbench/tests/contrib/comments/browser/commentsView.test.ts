@@ -204,7 +204,7 @@ suite("Comments View", function () {
     );
   });
 
-  test("collapse all", async function () {
+  test("collapse all", function () {
     const view = instantiationService.createInstance(CommentsPanel, {
       id: "comments",
       title: "Comments",
@@ -225,7 +225,7 @@ suite("Comments View", function () {
     view.dispose();
   });
 
-  test("expand all", async function () {
+  test("expand all", function () {
     const view = instantiationService.createInstance(CommentsPanel, {
       id: "comments",
       title: "Comments",
@@ -247,7 +247,7 @@ suite("Comments View", function () {
     view.dispose();
   });
 
-  test("filter by text", async function () {
+  test("filter by text", function () {
     const view = instantiationService.createInstance(CommentsPanel, {
       id: "comments",
       title: "Comments",

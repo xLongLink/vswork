@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -38,29 +39,34 @@ suite("ExtensionResourceLoaderService", () => {
       extensionGalleryManifestStatus: ExtensionGalleryManifestStatus.Available,
       onDidChangeExtensionGalleryManifestStatus: Event.None,
       onDidChangeExtensionGalleryManifest: Event.None,
-      getExtensionGalleryManifest: async () => ({
-        version: "1.0",
-        resources: [
-          {
-            id: resourceUrlTemplate,
-            type: ExtensionGalleryResourceType.ExtensionResourceUri,
-          },
-        ],
-        capabilities: { extensionQuery: {} },
-      }),
-      getAccessToken: async (targetUrl) =>
-        URI.parse(targetUrl).authority === "marketplace.example.com"
-          ? "resource-token"
-          : undefined,
+      getExtensionGalleryManifest: () =>
+        asPromise(() => ({
+          version: "1.0",
+          resources: [
+            {
+              id: resourceUrlTemplate,
+              type: ExtensionGalleryResourceType.ExtensionResourceUri,
+            },
+          ],
+          capabilities: { extensionQuery: {} },
+        })),
+      getAccessToken: (targetUrl) =>
+        asPromise(() =>
+          URI.parse(targetUrl).authority === "marketplace.example.com"
+            ? "resource-token"
+            : undefined,
+        ),
     };
     let requestOptions: IRequestOptions | undefined;
     const requestService = new (class extends mock<IRequestService>() {
-      override async request(options: IRequestOptions) {
-        requestOptions = options;
-        return {
-          res: { statusCode: 200, headers: {} },
-          stream: bufferToStream(VSBuffer.fromString("{}")),
-        };
+      override request(options: IRequestOptions) {
+        return asPromise(() => {
+          requestOptions = options;
+          return {
+            res: { statusCode: 200, headers: {} },
+            stream: bufferToStream(VSBuffer.fromString("{}")),
+          };
+        });
       }
     })();
     const productService: IProductService = {

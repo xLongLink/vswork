@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ResourceMap, ResourceSet } from "@vswork/core/common/map.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -76,7 +77,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         ),
       };
     }
-    test("Keep first inserted", async function () {
+    test("Keep first inserted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -392,7 +393,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       return true;
     }
 
-    test("Delete first inserted", async function () {
+    test("Delete first inserted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -1705,7 +1706,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete a cell from an unchanged notebook", async function () {
+    test("Delete a cell from an unchanged notebook", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -1760,7 +1761,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete last cell from an unchanged notebook", async function () {
+    test("Delete last cell from an unchanged notebook", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2670,7 +2671,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
     function createOriginalModel(id: string): ObservablePromise<ITextModel> {
       return `Original:${id}` as any;
     }
-    test("Swap first two inserted cells in a previously empty notebook", async function () {
+    test("Swap first two inserted cells in a previously empty notebook", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -3874,13 +3875,14 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         originalModel: { uri: notebookUri, cells: [] },
         modifiedResourceRef: {
           object: {
-            save: async (options: {
+            save: (options: {
               reason: SaveReason;
               skipSaveParticipants: boolean;
-            }) => {
-              saveOptions = options;
-              return true;
-            },
+            }) =>
+              asPromise(() => {
+                saveOptions = options;
+                return true;
+              }),
           },
         },
         editedCells: new ResourceSet(),

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -1166,16 +1167,20 @@ export function createTestHarness(
       override isViewContainerActive(id: string): boolean {
         return harness.activeAuxViewContainerIds.includes(id);
       }
-      override async openViewContainer(id: string) {
-        harness.openedViewContainers.push(id);
-        revealAuxiliaryBar();
-        return null;
+      override openViewContainer(id: string) {
+        return asPromise(() => {
+          harness.openedViewContainers.push(id);
+          revealAuxiliaryBar();
+          return null;
+        });
       }
       override closeViewContainer() {}
-      override async openView(id: string) {
-        harness.openedViews.push(id);
-        revealAuxiliaryBar();
-        return null;
+      override openView(id: string) {
+        return asPromise(() => {
+          harness.openedViews.push(id);
+          revealAuxiliaryBar();
+          return null;
+        });
       }
     })(),
   );
@@ -1247,13 +1252,15 @@ export function createTestHarness(
         }
         return undefined;
       }
-      override async openPaneComposite(
+      override openPaneComposite(
         id: string | undefined,
         location: ViewContainerLocation,
       ): Promise<IPaneComposite | undefined> {
-        harness.openPaneCompositeCalls.push({ id, location });
-        harness.activePaneCompositeId = id;
-        return undefined;
+        return asPromise(() => {
+          harness.openPaneCompositeCalls.push({ id, location });
+          harness.activePaneCompositeId = id;
+          return undefined;
+        });
       }
       override getPinnedPaneCompositeIds(
         _location: ViewContainerLocation,
@@ -1292,50 +1299,54 @@ export function createTestHarness(
         const editor = { resource: harness.activeEditorResource };
         return editor as IEditorService["activeEditor"];
       }
-      override async openEditor(...args: unknown[]): Promise<undefined> {
-        const editor = args[0];
-        if (
-          editor instanceof EditorInput &&
-          !harness.activeGroupEditors.includes(editor)
-        ) {
-          const options = args[1] as { index?: number } | undefined;
-          const index = options?.index;
+      override openEditor(...args: unknown[]): Promise<undefined> {
+        return asPromise(() => {
+          const editor = args[0];
           if (
-            typeof index === "number" &&
-            index >= 0 &&
-            index <= harness.activeGroupEditors.length
+            editor instanceof EditorInput &&
+            !harness.activeGroupEditors.includes(editor)
           ) {
-            harness.activeGroupEditors.splice(index, 0, store.add(editor));
-          } else {
-            harness.activeGroupEditors.push(store.add(editor));
-          }
-          harness.onDidEditorsChange.fire();
-        }
-        return undefined;
-      }
-      override async openEditors(
-        editors: readonly IUntypedEditorInput[],
-      ): Promise<never[]> {
-        for (const editor of editors) {
-          harness.openedEditors.push(editor);
-          const resource = isResourceEditorInput(editor)
-            ? editor.resource
-            : undefined;
-          if (resource) {
-            const stub = store.add(new TestStubEditorInput(resource));
-            const index = editor.options?.index;
+            const options = args[1] as { index?: number } | undefined;
+            const index = options?.index;
             if (
               typeof index === "number" &&
               index >= 0 &&
               index <= harness.activeGroupEditors.length
             ) {
-              harness.activeGroupEditors.splice(index, 0, stub);
+              harness.activeGroupEditors.splice(index, 0, store.add(editor));
             } else {
-              harness.activeGroupEditors.push(stub);
+              harness.activeGroupEditors.push(store.add(editor));
+            }
+            harness.onDidEditorsChange.fire();
+          }
+          return undefined;
+        });
+      }
+      override openEditors(
+        editors: readonly IUntypedEditorInput[],
+      ): Promise<never[]> {
+        return asPromise(() => {
+          for (const editor of editors) {
+            harness.openedEditors.push(editor);
+            const resource = isResourceEditorInput(editor)
+              ? editor.resource
+              : undefined;
+            if (resource) {
+              const stub = store.add(new TestStubEditorInput(resource));
+              const index = editor.options?.index;
+              if (
+                typeof index === "number" &&
+                index >= 0 &&
+                index <= harness.activeGroupEditors.length
+              ) {
+                harness.activeGroupEditors.splice(index, 0, stub);
+              } else {
+                harness.activeGroupEditors.push(stub);
+              }
             }
           }
-        }
-        return [];
+          return [];
+        });
       }
       override async closeEditors(
         editors: readonly { editor: EditorInput }[],
@@ -1424,25 +1435,27 @@ export function createTestHarness(
           dispose: () => editors.forEach((editor) => editor.dispose()),
         };
       }
-      override async applyWorkingSet(workingSet: IEditorWorkingSet | "empty") {
-        harness.applyWorkingSetCalls.push(workingSet);
-        const contents =
-          workingSet === "empty"
-            ? { resources: [], activeResource: undefined }
-            : workingSetContents.get(workingSet.id);
-        if (contents) {
-          harness.activeGroupEditors = contents.resources.map((resource) =>
-            store.add(new TestStubEditorInput(resource)),
-          );
-          harness.activeEditorInput = contents.activeResource
-            ? harness.activeGroupEditors.find((editor) =>
-                isEqual(editor.resource, contents.activeResource),
-              )
-            : undefined;
-          harness.onDidEditorsChange.fire();
-        }
-        harness.onApplyWorkingSet?.(workingSet);
-        return true;
+      override applyWorkingSet(workingSet: IEditorWorkingSet | "empty") {
+        return asPromise(() => {
+          harness.applyWorkingSetCalls.push(workingSet);
+          const contents =
+            workingSet === "empty"
+              ? { resources: [], activeResource: undefined }
+              : workingSetContents.get(workingSet.id);
+          if (contents) {
+            harness.activeGroupEditors = contents.resources.map((resource) =>
+              store.add(new TestStubEditorInput(resource)),
+            );
+            harness.activeEditorInput = contents.activeResource
+              ? harness.activeGroupEditors.find((editor) =>
+                  isEqual(editor.resource, contents.activeResource),
+                )
+              : undefined;
+            harness.onDidEditorsChange.fire();
+          }
+          harness.onApplyWorkingSet?.(workingSet);
+          return true;
+        });
       }
       override registerContextKeyProvider<T extends ContextKeyValue>(
         provider: IEditorGroupContextKeyProvider<T>,
@@ -1489,12 +1502,14 @@ export function createTestHarness(
               }
             })();
           }
-          override async revert() {
-            harness.revertedUntitledResources.push(resource);
-            harness.activeGroupEditors = harness.activeGroupEditors.filter(
-              (editor) => !isEqual(editor.resource, resource),
-            );
-            harness.onDidEditorsChange.fire();
+          override revert() {
+            return asPromise(() => {
+              harness.revertedUntitledResources.push(resource);
+              harness.activeGroupEditors = harness.activeGroupEditors.filter(
+                (editor) => !isEqual(editor.resource, resource),
+              );
+              harness.onDidEditorsChange.fire();
+            });
           }
         })();
       }

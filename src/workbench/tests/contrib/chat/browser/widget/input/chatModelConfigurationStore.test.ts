@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
@@ -157,12 +158,13 @@ suite("ChatModelConfigurationStore", () => {
         includeDefaults && registered
           ? { ...extractSchemaDefaults(configurationSchema), ...global }
           : global,
-      setModelConfiguration: async (
+      setModelConfiguration: (
         modelId: string,
         values: IStringDictionary<unknown>,
-      ) => {
-        setConfigCalls.push({ modelId, values });
-      },
+      ) =>
+        asPromise(() => {
+          setConfigCalls.push({ modelId, values });
+        }),
     } as unknown as ILanguageModelsService;
     return {
       service,

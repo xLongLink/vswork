@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { AsyncIterableProducer } from "@vswork/core/common/async.js";
+import { asPromise, AsyncIterableProducer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -251,8 +251,10 @@ suite("NotebookExecutionService", () => {
           this.id = "mySpecialId";
         }
 
-        override async executeNotebookCellsRequest() {
-          didExecute = true;
+        override executeNotebookCellsRequest() {
+          return asPromise(() => {
+            didExecute = true;
+          });
         }
       })();
 

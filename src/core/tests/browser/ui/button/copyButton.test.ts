@@ -13,7 +13,7 @@ import {
 } from "../../../../src/browser/dom.js";
 import { CopyButton } from "../../../../src/browser/ui/button/copyButton.js";
 import { CopyFeedback } from "../../../../src/browser/ui/button/copyFeedback.js";
-import { DeferredPromise } from "../../../../src/common/async.js";
+import { asPromise, DeferredPromise } from "../../../../src/common/async.js";
 import { toDisposable } from "../../../../src/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
 
@@ -115,9 +115,10 @@ suite("CopyButton", () => {
     let copies = 0;
     const button = store.add(
       new CopyButton(container, {
-        copy: async () => {
-          copies++;
-        },
+        copy: () =>
+          asPromise(() => {
+            copies++;
+          }),
       }),
     );
     const parentClick = sinon.spy();

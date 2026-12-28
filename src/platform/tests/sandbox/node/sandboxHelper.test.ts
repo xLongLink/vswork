@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, strictEqual } from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { SandboxHelperService } from "../../../src/sandbox/node/sandboxHelper.js";
@@ -13,10 +14,11 @@ suite("SandboxHelperService", () => {
   test("does not inspect sandbox dependencies on non-Linux platforms", async () => {
     let findCalled = false;
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async () => {
-        findCalled = true;
-        return undefined;
-      },
+      () =>
+        asPromise(() => {
+          findCalled = true;
+          return undefined;
+        }),
       false,
     );
 
@@ -27,12 +29,14 @@ suite("SandboxHelperService", () => {
   test("reports missing bubblewrap without running its capability probe", async () => {
     let probeCalled = false;
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) => (command === "socat" ? "/usr/bin/socat" : undefined),
+      (command) =>
+        asPromise(() => (command === "socat" ? "/usr/bin/socat" : undefined)),
       true,
-      async () => {
-        probeCalled = true;
-        return { usable: true };
-      },
+      () =>
+        asPromise(() => {
+          probeCalled = true;
+          return { usable: true };
+        }),
     );
 
     strictEqual(probeCalled, false);
@@ -44,12 +48,13 @@ suite("SandboxHelperService", () => {
   test("reports bubblewrap usable when its capability probe succeeds", async () => {
     let probedCommand: string | undefined;
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) => `/usr/bin/${command}`,
+      (command) => asPromise(() => `/usr/bin/${command}`),
       true,
-      async (command) => {
-        probedCommand = command;
-        return { usable: true };
-      },
+      (command) =>
+        asPromise(() => {
+          probedCommand = command;
+          return { usable: true };
+        }),
     );
 
     strictEqual(probedCommand, "/usr/bin/bwrap");
@@ -64,7 +69,7 @@ suite("SandboxHelperService", () => {
 
   test("reports the probe error when bubblewrap is unusable", async () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) => `/usr/bin/${command}`,
+      (command) => asPromise(() => `/usr/bin/${command}`),
       true,
       () =>
         Promise.resolve({
@@ -96,12 +101,14 @@ suite("SandboxHelperService", () => {
   ] as const) {
     test(`detects ${packageManager} for dependency installation`, async () => {
       const result = await SandboxHelperService.checkSandboxDependenciesWith(
-        async (command) =>
-          command === "socat" ||
-          command === "sudo" ||
-          command === packageManager
-            ? `/usr/bin/${command}`
-            : undefined,
+        (command) =>
+          asPromise(() =>
+            command === "socat" ||
+            command === "sudo" ||
+            command === packageManager
+              ? `/usr/bin/${command}`
+              : undefined,
+          ),
         true,
         undefined,
         () =>
@@ -114,10 +121,12 @@ suite("SandboxHelperService", () => {
 
   test("uses ID_LIKE to detect a derivative distribution", async () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) =>
-        ["socat", "sudo", "dnf"].includes(command)
-          ? `/usr/bin/${command}`
-          : undefined,
+      (command) =>
+        asPromise(() =>
+          ["socat", "sudo", "dnf"].includes(command)
+            ? `/usr/bin/${command}`
+            : undefined,
+        ),
       true,
       undefined,
       () =>
@@ -132,10 +141,12 @@ suite("SandboxHelperService", () => {
 
   test("uses the native package manager when multiple managers are available", async () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) =>
-        ["socat", "sudo", "apt-get", "pacman"].includes(command)
-          ? `/usr/bin/${command}`
-          : undefined,
+      (command) =>
+        asPromise(() =>
+          ["socat", "sudo", "apt-get", "pacman"].includes(command)
+            ? `/usr/bin/${command}`
+            : undefined,
+        ),
       true,
       undefined,
       () => Promise.resolve({ distributionIds: ["arch"], isRoot: false }),
@@ -149,8 +160,12 @@ suite("SandboxHelperService", () => {
 
   test("does not use sudo when running as root", async () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) =>
-        ["socat", "apk"].includes(command) ? `/usr/bin/${command}` : undefined,
+      (command) =>
+        asPromise(() =>
+          ["socat", "apk"].includes(command)
+            ? `/usr/bin/${command}`
+            : undefined,
+        ),
       true,
       undefined,
       () => Promise.resolve({ distributionIds: ["alpine"], isRoot: true }),
@@ -161,10 +176,12 @@ suite("SandboxHelperService", () => {
 
   test("does not use sudo for chained apt-get commands when running as root", async () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) =>
-        ["socat", "apt-get"].includes(command)
-          ? `/usr/bin/${command}`
-          : undefined,
+      (command) =>
+        asPromise(() =>
+          ["socat", "apt-get"].includes(command)
+            ? `/usr/bin/${command}`
+            : undefined,
+        ),
       true,
       undefined,
       () => Promise.resolve({ distributionIds: ["debian"], isRoot: true }),
@@ -178,10 +195,12 @@ suite("SandboxHelperService", () => {
 
   test("does not offer dependency installation to a non-root user without sudo", async () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) =>
-        ["socat", "pacman"].includes(command)
-          ? `/usr/bin/${command}`
-          : undefined,
+      (command) =>
+        asPromise(() =>
+          ["socat", "pacman"].includes(command)
+            ? `/usr/bin/${command}`
+            : undefined,
+        ),
       true,
       undefined,
       () => Promise.resolve({ distributionIds: ["arch"], isRoot: false }),
@@ -192,7 +211,8 @@ suite("SandboxHelperService", () => {
 
   test("does not offer dependency installation without a supported package manager", async () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      async (command) => (command === "socat" ? "/usr/bin/socat" : undefined),
+      (command) =>
+        asPromise(() => (command === "socat" ? "/usr/bin/socat" : undefined)),
       true,
       undefined,
       () => Promise.resolve({ distributionIds: ["unknown"], isRoot: false }),

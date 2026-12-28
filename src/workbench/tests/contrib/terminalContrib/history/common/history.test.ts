@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, strictEqual, ok } from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -175,11 +176,13 @@ suite("Terminal history", () => {
     setup(() => {
       instantiationService = new TestInstantiationService();
       instantiationService.stub(IFileService, {
-        async readFile(resource: URI) {
-          const expected = URI.from({ scheme: fileScheme, path: filePath });
-          strictEqual(resource.scheme, expected.scheme);
-          strictEqual(resource.path, expected.path);
-          return { value: VSBuffer.fromString(fileContent) };
+        readFile(resource: URI) {
+          return asPromise(() => {
+            const expected = URI.from({ scheme: fileScheme, path: filePath });
+            strictEqual(resource.scheme, expected.scheme);
+            strictEqual(resource.path, expected.path);
+            return { value: VSBuffer.fromString(fileContent) };
+          });
         },
       } as Pick<IFileService, "readFile">);
       instantiationService.stub(IRemoteAgentService, {
@@ -310,11 +313,16 @@ suite("Terminal history", () => {
         setup(() => {
           instantiationService = new TestInstantiationService();
           instantiationService.stub(IFileService, {
-            async readFile(resource: URI) {
-              const expected = URI.from({ scheme: fileScheme, path: filePath });
-              strictEqual(resource.scheme, expected.scheme);
-              strictEqual(resource.path, expected.path);
-              return { value: VSBuffer.fromString(content) };
+            readFile(resource: URI) {
+              return asPromise(() => {
+                const expected = URI.from({
+                  scheme: fileScheme,
+                  path: filePath,
+                });
+                strictEqual(resource.scheme, expected.scheme);
+                strictEqual(resource.path, expected.path);
+                return { value: VSBuffer.fromString(content) };
+              });
             },
           } as Pick<IFileService, "readFile">);
           instantiationService.stub(IRemoteAgentService, {
@@ -426,18 +434,20 @@ suite("Terminal history", () => {
     setup(() => {
       instantiationService = new TestInstantiationService();
       instantiationService.stub(IFileService, {
-        async readFile(resource: URI) {
-          const expected = URI.from({
-            scheme: fileScheme,
-            authority: remoteConnection?.remoteAuthority,
-            path: URI.file(filePath).path,
+        readFile(resource: URI) {
+          return asPromise(() => {
+            const expected = URI.from({
+              scheme: fileScheme,
+              authority: remoteConnection?.remoteAuthority,
+              path: URI.file(filePath).path,
+            });
+            // Sanitize the encoded `/` chars as they don't impact behavior
+            strictEqual(
+              resource.toString().replaceAll("%5C", "/"),
+              expected.toString().replaceAll("%5C", "/"),
+            );
+            return { value: VSBuffer.fromString(fileContent) };
           });
-          // Sanitize the encoded `/` chars as they don't impact behavior
-          strictEqual(
-            resource.toString().replaceAll("%5C", "/"),
-            expected.toString().replaceAll("%5C", "/"),
-          );
-          return { value: VSBuffer.fromString(fileContent) };
         },
       } as Pick<IFileService, "readFile">);
       instantiationService.stub(IRemoteAgentService, {
@@ -579,11 +589,13 @@ suite("Terminal history", () => {
     setup(() => {
       instantiationService = new TestInstantiationService();
       instantiationService.stub(IFileService, {
-        async readFile(resource: URI) {
-          const expected = URI.from({ scheme: fileScheme, path: filePath });
-          strictEqual(resource.scheme, expected.scheme);
-          strictEqual(resource.path, expected.path);
-          return { value: VSBuffer.fromString(fileContent) };
+        readFile(resource: URI) {
+          return asPromise(() => {
+            const expected = URI.from({ scheme: fileScheme, path: filePath });
+            strictEqual(resource.scheme, expected.scheme);
+            strictEqual(resource.path, expected.path);
+            return { value: VSBuffer.fromString(fileContent) };
+          });
         },
       } as Pick<IFileService, "readFile">);
       instantiationService.stub(IRemoteAgentService, {

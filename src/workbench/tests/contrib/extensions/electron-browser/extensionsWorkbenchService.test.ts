@@ -7,7 +7,11 @@ import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as sinon from "sinon";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/virtualScheduling/index.js";
 import {
@@ -223,19 +227,22 @@ suite("ExtensionsWorkbenchServiceTest", () => {
           publisherMapping: {},
         });
       },
-      async updateMetadata(
+      updateMetadata(
         local: Mutable<ILocalExtension>,
         metadata: Partial<Metadata>,
       ) {
-        local.identifier.uuid = metadata.id;
-        local.publisherDisplayName = metadata.publisherDisplayName!;
-        local.publisherId = metadata.publisherId!;
-        return local;
+        return asPromise(() => {
+          local.identifier.uuid = metadata.id;
+          local.publisherDisplayName = metadata.publisherDisplayName!;
+          local.publisherId = metadata.publisherId!;
+          return local;
+        });
       },
       canInstall() {
         return Promise.resolve(true);
       },
-      getTargetPlatform: async () => getTargetPlatform(platform, arch),
+      getTargetPlatform: () =>
+        asPromise(() => getTargetPlatform(platform, arch)),
       async resetPinnedStateForAllUserExtensions(_pinned: boolean) {},
     });
 
@@ -619,8 +626,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       "getInstalled",
       [local],
     );
-    instantiationService.stub(IExtensionGalleryService, "query", async () =>
-      aPage(gallery),
+    instantiationService.stub(IExtensionGalleryService, "query", () =>
+      asPromise(() => aPage(gallery)),
     );
     instantiationService.stubPromise(
       IExtensionGalleryService,
@@ -803,8 +810,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       "getInstalled",
       [local],
     );
-    instantiationService.stub(IExtensionGalleryService, "query", async () =>
-      aPage(gallery),
+    instantiationService.stub(IExtensionGalleryService, "query", () =>
+      asPromise(() => aPage(gallery)),
     );
     instantiationService.stubPromise(
       IExtensionGalleryService,
@@ -891,12 +898,14 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     };
     const legacy: IDeprecationInfo = { additionalInfo: "Legacy message" };
     let queries = 0;
-    instantiationService.stub(IExtensionGalleryService, "query", async () => {
-      queries++;
-      return aPage(
-        aGalleryExtension("deprecated", { deprecationInfo: marketplace }),
-      );
-    });
+    instantiationService.stub(IExtensionGalleryService, "query", () =>
+      asPromise(() => {
+        queries++;
+        return aPage(
+          aGalleryExtension("deprecated", { deprecationInfo: marketplace }),
+        );
+      }),
+    );
     instantiationService.stubPromise(
       IWorkbenchExtensionManagementService,
       "getExtensionsControlManifest",
@@ -978,18 +987,17 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         instantiationService.stub(
           IExtensionGalleryService,
           "getExtensions",
-          async () => {
-            requests++;
-            return [gallery];
-          },
+          () =>
+            asPromise(() => {
+              requests++;
+              return [gallery];
+            }),
         );
-        instantiationService.stub(
-          IExtensionGalleryService,
-          "query",
-          async () => {
+        instantiationService.stub(IExtensionGalleryService, "query", () =>
+          asPromise(() => {
             requests++;
             return aPage(gallery);
-          },
+          }),
         );
         testObject = await aWorkbenchService();
         const refresh = async () => {
@@ -1235,12 +1243,14 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       instantiationService.stub(
         IExtensionGalleryService,
         "getExtensions",
-        async (_infos: IExtensionInfo[], options: IExtensionQueryOptions) =>
-          options.queryAllVersions
-            ? hasCompatibleVersion
-              ? [compatible]
-              : []
-            : [latest],
+        (_infos: IExtensionInfo[], options: IExtensionQueryOptions) =>
+          asPromise(() =>
+            options.queryAllVersions
+              ? hasCompatibleVersion
+                ? [compatible]
+                : []
+              : [latest],
+          ),
       );
       testObject = await aWorkbenchService();
       const previousGallery = hasCompatibleVersion
@@ -1294,16 +1304,17 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IExtensionGalleryService,
       "getExtensions",
-      async (_infos: IExtensionInfo[], options: IExtensionQueryOptions) => {
-        if (options.queryAllVersions) {
-          if (failCompatibleLookup) {
-            failedLookups++;
-            throw new Error("Compatible-version lookup unavailable");
+      (_infos: IExtensionInfo[], options: IExtensionQueryOptions) =>
+        asPromise(() => {
+          if (options.queryAllVersions) {
+            if (failCompatibleLookup) {
+              failedLookups++;
+              throw new Error("Compatible-version lookup unavailable");
+            }
+            return [compatible];
           }
-          return [compatible];
-        }
-        return [latest];
-      },
+          return [latest];
+        }),
     );
     testObject = await aWorkbenchService();
     const query = async () => {
@@ -1461,8 +1472,10 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IExtensionGalleryService,
       "getExtensions",
-      async (_infos: IExtensionInfo[], options: IExtensionQueryOptions) =>
-        options.includeBlockedVersions ? [installedGallery] : [gallery],
+      (_infos: IExtensionInfo[], options: IExtensionQueryOptions) =>
+        asPromise(() =>
+          options.includeBlockedVersions ? [installedGallery] : [gallery],
+        ),
     );
     testObject = await aWorkbenchService();
     await testObject.checkForUpdates();
@@ -1520,8 +1533,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       "getInstalled",
       [local],
     );
-    instantiationService.stub(IExtensionGalleryService, "query", async () =>
-      aPage(gallery),
+    instantiationService.stub(IExtensionGalleryService, "query", () =>
+      asPromise(() => aPage(gallery)),
     );
     instantiationService.stubPromise(
       IExtensionGalleryService,
@@ -1649,15 +1662,17 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IExtensionGalleryService,
       "getExtensions",
-      async (
+      (
         _extensionInfos: ReadonlyArray<IExtensionInfo>,
         options: CancellationToken | IExtensionQueryOptions,
       ) =>
-        CancellationToken.isCancellationToken(options)
-          ? [gallery]
-          : options.includeBlockedVersions
-            ? [installedGallery]
-            : [gallery],
+        asPromise(() =>
+          CancellationToken.isCancellationToken(options)
+            ? [gallery]
+            : options.includeBlockedVersions
+              ? [installedGallery]
+              : [gallery],
+        ),
     );
     testObject = await aWorkbenchService();
 
@@ -1719,15 +1734,17 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IExtensionGalleryService,
       "getExtensions",
-      async (
+      (
         _extensionInfos: ReadonlyArray<IExtensionInfo>,
         options: CancellationToken | IExtensionQueryOptions,
       ) =>
-        CancellationToken.isCancellationToken(options)
-          ? [gallery]
-          : options.includeBlockedVersions
-            ? [installedGallery]
-            : [gallery],
+        asPromise(() =>
+          CancellationToken.isCancellationToken(options)
+            ? [gallery]
+            : options.includeBlockedVersions
+              ? [installedGallery]
+              : [gallery],
+        ),
     );
     testObject = await aWorkbenchService();
 
@@ -1772,18 +1789,19 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IExtensionGalleryService,
       "getExtensions",
-      async (
+      (
         _extensionInfos: ReadonlyArray<IExtensionInfo>,
         options: CancellationToken | IExtensionQueryOptions,
-      ) => {
-        if (
-          !CancellationToken.isCancellationToken(options) &&
-          options.includeBlockedVersions
-        ) {
-          exactVersionRequests++;
-        }
-        return [gallery];
-      },
+      ) =>
+        asPromise(() => {
+          if (
+            !CancellationToken.isCancellationToken(options) &&
+            options.includeBlockedVersions
+          ) {
+            exactVersionRequests++;
+          }
+          return [gallery];
+        }),
     );
     testObject = await aWorkbenchService();
 
@@ -1826,22 +1844,23 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IExtensionGalleryService,
       "getExtensions",
-      async (
+      (
         _extensionInfos: ReadonlyArray<IExtensionInfo>,
         options: CancellationToken | IExtensionQueryOptions,
-      ) => {
-        if (
-          !CancellationToken.isCancellationToken(options) &&
-          options.includeBlockedVersions
-        ) {
-          exactVersionRequestCount++;
-          if (exactVersionRequestCount === 1) {
-            return [];
+      ) =>
+        asPromise(() => {
+          if (
+            !CancellationToken.isCancellationToken(options) &&
+            options.includeBlockedVersions
+          ) {
+            exactVersionRequestCount++;
+            if (exactVersionRequestCount === 1) {
+              return [];
+            }
+            throw new Error("Unavailable");
           }
-          throw new Error("Unavailable");
-        }
-        return [gallery];
-      },
+          return [gallery];
+        }),
     );
     testObject = await aWorkbenchService();
     const blockingInfo = {
@@ -1895,15 +1914,17 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IExtensionGalleryService,
       "getExtensions",
-      async (
+      (
         _extensionInfos: ReadonlyArray<IExtensionInfo>,
         options: CancellationToken | IExtensionQueryOptions,
       ) =>
-        CancellationToken.isCancellationToken(options)
-          ? [gallery]
-          : options.includeBlockedVersions
-            ? [installedGallery]
-            : [gallery],
+        asPromise(() =>
+          CancellationToken.isCancellationToken(options)
+            ? [gallery]
+            : options.includeBlockedVersions
+              ? [installedGallery]
+              : [gallery],
+        ),
     );
     testObject = await aWorkbenchService();
     (testObject.local[0] as Extension).setInstalledBlockingInfo({
@@ -1924,8 +1945,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       "getInstalled",
       [local],
     );
-    instantiationService.stub(IExtensionGalleryService, "query", async () =>
-      aPage(gallery),
+    instantiationService.stub(IExtensionGalleryService, "query", () =>
+      asPromise(() => aPage(gallery)),
     );
     instantiationService.stubPromise(
       IExtensionGalleryService,
@@ -2237,10 +2258,11 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         instantiationService.stub(
           IExtensionGalleryService,
           "getExtensions",
-          async () => {
-            updateCheckCount++;
-            return [gallery];
-          },
+          () =>
+            asPromise(() => {
+              updateCheckCount++;
+              return [gallery];
+            }),
         );
 
         testObject = await aWorkbenchService();
@@ -2400,8 +2422,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         additionalInfo: "Publisher advice",
       },
     });
-    instantiationService.stub(IExtensionGalleryService, "query", async () =>
-      aPage(gallery),
+    instantiationService.stub(IExtensionGalleryService, "query", () =>
+      asPromise(() => aPage(gallery)),
     );
     instantiationService.stubPromise(
       IWorkbenchExtensionManagementService,
@@ -2525,8 +2547,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         instantiationService.stub(IProgressService, {
           withProgress: (_options, task) => task({ report() {} }),
         });
-        const installFromGallery = sinon.spy(
-          async (extension: IGalleryExtension) => {
+        const installFromGallery = sinon.spy((extension: IGalleryExtension) =>
+          asPromise(() => {
             const installed = aLocalExtension(
               extension.name,
               { version: extension.version },
@@ -2545,7 +2567,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
               },
             ]);
             return installed;
-          },
+          }),
         );
         instantiationService.stub(
           IWorkbenchExtensionManagementService,
@@ -5079,17 +5101,18 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       getValue: (key?: any) => {
         return key ? values[key] : undefined;
       },
-      updateValue: async (key: string, value: any) => {
-        values[key] = value;
-        emitter.fire({
-          affectedKeys: new Set([key]),
-          source: ConfigurationTarget.USER,
-          change: { keys: [], overrides: [] },
-          affectsConfiguration(configuration, _overrides) {
-            return configuration === key;
-          },
-        });
-      },
+      updateValue: (key: string, value: any) =>
+        asPromise(() => {
+          values[key] = value;
+          emitter.fire({
+            affectedKeys: new Set([key]),
+            source: ConfigurationTarget.USER,
+            change: { keys: [], overrides: [] },
+            affectsConfiguration(configuration, _overrides) {
+              return configuration === key;
+            },
+          });
+        }),
       inspect: (_key: string) => {
         return {};
       },
@@ -5207,24 +5230,28 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       getInstalled: () => Promise.resolve<ILocalExtension[]>(installed),
       installFromGallery: (_extension: IGalleryExtension) =>
         Promise.reject(new Error("not supported")),
-      updateMetadata: async (
+      updateMetadata: (
         local: Mutable<ILocalExtension>,
         metadata: Partial<Metadata>,
         _profileLocation: URI,
-      ) => {
-        local.identifier.uuid = metadata.id;
-        local.publisherDisplayName = metadata.publisherDisplayName!;
-        local.publisherId = metadata.publisherId!;
-        return local;
-      },
-      getTargetPlatform: async () => getTargetPlatform(platform, arch),
-      async getExtensionsControlManifest() {
-        return <IExtensionsControlManifest>{
-          malicious: [],
-          deprecated: {},
-          search: [],
-          publisherMapping: {},
-        };
+      ) =>
+        asPromise(() => {
+          local.identifier.uuid = metadata.id;
+          local.publisherDisplayName = metadata.publisherDisplayName!;
+          local.publisherId = metadata.publisherId!;
+          return local;
+        }),
+      getTargetPlatform: () =>
+        asPromise(() => getTargetPlatform(platform, arch)),
+      getExtensionsControlManifest() {
+        return asPromise(() => {
+          return <IExtensionsControlManifest>{
+            malicious: [],
+            deprecated: {},
+            search: [],
+            publisherMapping: {},
+          };
+        });
       },
       async resetPinnedStateForAllUserExtensions(_pinned: boolean) {},
     });

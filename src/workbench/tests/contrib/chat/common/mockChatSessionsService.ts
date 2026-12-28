@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -296,8 +297,10 @@ export class MockChatSessionsService implements IChatSessionsService {
     };
   }
 
-  async canResolveContentProvider(chatSessionType: string): Promise<boolean> {
-    return this.contentProviders.has(chatSessionType);
+  canResolveContentProvider(chatSessionType: string): Promise<boolean> {
+    return asPromise(() => {
+      return this.contentProviders.has(chatSessionType);
+    });
   }
 
   async getOrCreateChatSession(
@@ -337,8 +340,10 @@ export class MockChatSessionsService implements IChatSessionsService {
     }
   }
 
-  async canResolveChatSession(sessionType: string): Promise<boolean> {
-    return this.contentProviders.has(sessionType);
+  canResolveChatSession(sessionType: string): Promise<boolean> {
+    return asPromise(() => {
+      return this.contentProviders.has(sessionType);
+    });
   }
 
   async provideChatInputCompletions(

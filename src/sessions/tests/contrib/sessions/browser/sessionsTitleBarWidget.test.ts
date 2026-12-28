@@ -7,7 +7,7 @@ import assert from "assert";
 import { registerWindow } from "@vswork/core/browser/dom.js";
 import { ensureCodeWindow, mainWindow } from "@vswork/core/browser/window.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -303,9 +303,11 @@ suite("SessionsTitleBarWidget", () => {
           onDidChangeProviders: Event.None,
         }),
         upcastPartial<ICommandService>({
-          executeCommand: async (commandId) => {
-            commands.push(commandId);
-          },
+          executeCommand: (commandId) =>
+            asPromise(() => {
+              commands.push(commandId);
+              return undefined;
+            }),
         }),
         contextViewService,
         upcastPartial<IWorkbenchLayoutService>({
@@ -1435,11 +1437,12 @@ suite("SessionsTitleBarWidget", () => {
       widget,
       "sessionsService",
       upcastPartial<ISessionsService>({
-        openSessionToSide: async (_session, openOptions) => {
-          if (openOptions) {
-            options.push(openOptions);
-          }
-        },
+        openSessionToSide: (_session, openOptions) =>
+          asPromise(() => {
+            if (openOptions) {
+              options.push(openOptions);
+            }
+          }),
       }),
     );
 
@@ -1464,28 +1467,31 @@ suite("SessionsTitleBarWidget", () => {
     const pending: Promise<unknown>[] = [];
     const sessionsService = upcastPartial<ISessionsService>({
       slotPanes: constObservable([]),
-      openSession: async () => {
-        opened.push("main window");
-      },
-      openSessionToSide: async () => {
-        opened.push("main window to the side");
-      },
+      openSession: () =>
+        asPromise(() => {
+          opened.push("main window");
+        }),
+      openSessionToSide: () =>
+        asPromise(() => {
+          opened.push("main window to the side");
+        }),
     });
     // The main window shows another session: no editors of its own go along
     const services = new Map<ServiceIdentifier<unknown>, unknown>([
       [
         IChatWindowService,
         upcastPartial<IChatWindowService>({
-          open: async (chat, options) => {
-            opened.push({
-              chat: chat.toString(),
-              window: options?.window === chatWindow,
-              preserveFocus: options?.preserveFocus,
-              beside: options?.beside?.toString(),
-              moveFrom: options?.editors?.moveFrom,
-            });
-            return undefined;
-          },
+          open: (chat, options) =>
+            asPromise(() => {
+              opened.push({
+                chat: chat.toString(),
+                window: options?.window === chatWindow,
+                preserveFocus: options?.preserveFocus,
+                beside: options?.beside?.toString(),
+                moveFrom: options?.editors?.moveFrom,
+              });
+              return undefined;
+            }),
         }),
       ],
       [ISessionsService, sessionsService],

@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -257,10 +257,11 @@ suite("Quick Chat session routing", () => {
       onDidChangeViewModel: onDidChangeViewModel.event,
       onDidChangeHeight: Event.None,
       focusInput: () => {},
-      acceptInput: async (): Promise<IChatResponseModel | undefined> => {
-        submissions.push(inputState.inputText ?? "");
-        return undefined;
-      },
+      acceptInput: (): Promise<IChatResponseModel | undefined> =>
+        asPromise(() => {
+          submissions.push(inputState.inputText ?? "");
+          return undefined;
+        }),
       render: () => {},
       setVisible: () => {},
       setDynamicChatTreeItemLayout: () => {},
@@ -441,24 +442,26 @@ suite("Quick Chat session routing", () => {
     fixture.instantiationService.stub(
       IChatWidgetService,
       "openSession",
-      async (resource: URI, target?: typeof ChatViewPaneTarget) => {
-        opened.push({ resource, target });
-        fixture.setInputState({ inputText: "" });
-        return upcastPartial<IChatWidget>({
-          viewModel: upcastPartial<IChatWidget["viewModel"]>({
-            sessionResource: materializedResource,
-            model,
-          }),
-          focusInput: () => (focused = true),
-        });
-      },
+      (resource: URI, target?: typeof ChatViewPaneTarget) =>
+        asPromise(() => {
+          opened.push({ resource, target });
+          fixture.setInputState({ inputText: "" });
+          return upcastPartial<IChatWidget>({
+            viewModel: upcastPartial<IChatWidget["viewModel"]>({
+              sessionResource: materializedResource,
+              model,
+            }),
+            focusInput: () => (focused = true),
+          });
+        }),
     );
     renderQuickChat(fixture);
     await fixture.chat.whenReady();
-    fixture.widget.acceptInput = async () => {
-      fixture.widget.setModel(model);
-      return undefined;
-    };
+    fixture.widget.acceptInput = () =>
+      asPromise(() => {
+        fixture.widget.setModel(model);
+        return undefined;
+      });
     await fixture.chat.acceptInput();
     const draft = {
       inputText: "follow-up",
@@ -599,19 +602,16 @@ suite("Quick Chat session routing", () => {
     fixture.instantiationService.stub(
       IChatService,
       "sendRequest",
-      async (
-        resource: URI,
-        query: string,
-        options?: IChatSendRequestOptions,
-      ) => {
-        submitted.push({
-          resource,
-          query,
-          mode: options?.modeInfo?.kind,
-          agentUri: options?.modeInfo?.modeInstructions?.uri,
-        });
-        return { kind: "rejected", reason: "Captured submission" };
-      },
+      (resource: URI, query: string, options?: IChatSendRequestOptions) =>
+        asPromise(() => {
+          submitted.push({
+            resource,
+            query,
+            mode: options?.modeInfo?.kind,
+            agentUri: options?.modeInfo?.modeInstructions?.uri,
+          });
+          return { kind: "rejected", reason: "Captured submission" };
+        }),
     );
     Object.assign(fixture.widget, {
       _viewModel: fixture.widget.viewModel,

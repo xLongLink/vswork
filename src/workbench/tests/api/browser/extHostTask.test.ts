@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise, raceTimeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  raceTimeout,
+} from "@vswork/core/common/async.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -103,9 +107,10 @@ suite("ExtHostTask", () => {
     const expected = new Error("task ID failed");
     const service = createTaskService(
       { provideTasks: () => [customTask()], resolveTask: () => undefined },
-      async () => {
-        throw expected;
-      },
+      () =>
+        asPromise(() => {
+          throw expected;
+        }),
     );
     const result = await raceTimeout(
       service.$provideTasks(0, { test: true }).then(

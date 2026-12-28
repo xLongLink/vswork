@@ -17,7 +17,7 @@ import {
 } from "@vswork/core/browser/ui/hover/hover.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   appendEscapedMarkdownInlineCode,
@@ -111,12 +111,14 @@ suite("ChatSystemNotificationContentPart", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           command: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          calls.push({ command, args });
-          return undefined;
+          return asPromise(() => {
+            calls.push({ command, args });
+            return undefined;
+          });
         }
       })(),
     );
@@ -361,12 +363,14 @@ suite("ChatSystemNotificationContentPart", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           command: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          calls.push(`${command} ${JSON.stringify(args)}`);
-          return undefined;
+          return asPromise(() => {
+            calls.push(`${command} ${JSON.stringify(args)}`);
+            return undefined;
+          });
         }
       })(),
     );
@@ -635,8 +639,10 @@ suite("ChatSystemNotificationContentPart", () => {
     instantiationService.stub(
       IClipboardService,
       new (class extends mock<IClipboardService>() {
-        override async writeText(text: string): Promise<void> {
-          copied.push(text);
+        override writeText(text: string): Promise<void> {
+          return asPromise(() => {
+            copied.push(text);
+          });
         }
       })(),
     );

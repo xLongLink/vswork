@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -86,16 +86,18 @@ class TestChatSessionsService extends mock<IChatSessionsService>() {
     return this.contribution;
   }
 
-  override async createNewChatSessionItem(
+  override createNewChatSessionItem(
     _chatSessionType: string,
     request: IChatNewSessionRequest,
   ): Promise<IChatSessionItem | undefined> {
-    this.creationCalls++;
-    this.request = request;
-    if (this.error) {
-      throw this.error;
-    }
-    return this.item;
+    return asPromise(() => {
+      this.creationCalls++;
+      this.request = request;
+      if (this.error) {
+        throw this.error;
+      }
+      return this.item;
+    });
   }
 }
 

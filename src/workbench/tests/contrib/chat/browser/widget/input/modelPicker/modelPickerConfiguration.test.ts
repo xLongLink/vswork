@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
@@ -108,9 +109,10 @@ function createAccess(
   return {
     getModelConfiguration: () => configuration,
     getModelConfigurationSchema: () => schema,
-    setModelConfiguration: async (_modelId, values) => {
-      Object.assign(configuration, values);
-    },
+    setModelConfiguration: (_modelId, values) =>
+      asPromise(() => {
+        Object.assign(configuration, values);
+      }),
     getModelConfigurationActions: () => [],
   };
 }
@@ -178,9 +180,10 @@ suite("ModelPickerConfiguration", () => {
           properties: Object.fromEntries(entries),
         }),
         getModelConfiguration: () => ({ autoTier: "fast", tier: "efficiency" }),
-        setModelConfiguration: async (_id, values) => {
-          writes.push(values);
-        },
+        setModelConfiguration: (_id, values) =>
+          asPromise(() => {
+            writes.push(values);
+          }),
         getModelConfigurationActions: () => [],
       };
       snapshots.push(
@@ -217,10 +220,11 @@ suite("ModelPickerConfiguration", () => {
         },
       }),
       getModelConfiguration: () => configuration,
-      setModelConfiguration: async (_id, values) => {
-        writes.push(values);
-        configuration = { ...configuration, ...values };
-      },
+      setModelConfiguration: (_id, values) =>
+        asPromise(() => {
+          writes.push(values);
+          configuration = { ...configuration, ...values };
+        }),
       getModelConfigurationActions: () => [],
     };
     const omitted = getModelConfigProperty(model, access, "navigation")?.value;

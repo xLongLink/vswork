@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "../../../src/common/async.js";
 import { handleAsync } from "../../../src/common/errors.js";
 import assert from "assert";
 import { CancellationTokenSource } from "../../../src/common/cancellation.js";
@@ -496,19 +497,23 @@ suite("virtualScheduling - runWithFakedTimers", () => {
   test("drains queue after fn() resolves", async () => {
     const log: string[] = [];
     // asserts that the drain runs after fn() resolves, which is only observable outside the call
-    await runWithFakedTimers({}, async () => {
-      setTimeout(() => log.push("a"), 100);
-      setTimeout(() => log.push("b"), 50);
-    });
+    await runWithFakedTimers({}, () =>
+      asPromise(() => {
+        setTimeout(() => log.push("a"), 100);
+        setTimeout(() => log.push("b"), 50);
+      }),
+    );
     assert.deepStrictEqual(log, ["b", "a"]);
   });
 
   test("useFakeTimers=false bypasses virtual time", async () => {
     const before = globalThis.setTimeout;
     // captures the real setTimeout before the call to assert useFakeTimers=false leaves it in place
-    await runWithFakedTimers({ useFakeTimers: false }, async () => {
-      assert.strictEqual(globalThis.setTimeout, before);
-    });
+    await runWithFakedTimers({ useFakeTimers: false }, () =>
+      asPromise(() => {
+        assert.strictEqual(globalThis.setTimeout, before);
+      }),
+    );
   });
 
   test("promise chains awaited inside fn() resolve deterministically", async () => {

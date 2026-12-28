@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   IStorage,
@@ -43,28 +44,36 @@ class WindowApplicationStorageDatabase implements IStorageDatabase {
     _shared.windows.add(this);
   }
 
-  async getItems(): Promise<Map<string, string>> {
-    return new Map(this._shared.items);
+  getItems(): Promise<Map<string, string>> {
+    return asPromise(() => {
+      return new Map(this._shared.items);
+    });
   }
 
-  async updateItems(request: IUpdateRequest): Promise<void> {
-    request.insert?.forEach((value, key) => this._shared.items.set(key, value));
-    request.delete?.forEach((key) => this._shared.items.delete(key));
-    for (const other of this._shared.windows) {
-      if (other !== this) {
-        other._onDidChangeItemsExternal.fire({
-          changed: request.insert ? new Map(request.insert) : undefined,
-          deleted: request.delete ? new Set(request.delete) : undefined,
-        });
+  updateItems(request: IUpdateRequest): Promise<void> {
+    return asPromise(() => {
+      request.insert?.forEach((value, key) =>
+        this._shared.items.set(key, value),
+      );
+      request.delete?.forEach((key) => this._shared.items.delete(key));
+      for (const other of this._shared.windows) {
+        if (other !== this) {
+          other._onDidChangeItemsExternal.fire({
+            changed: request.insert ? new Map(request.insert) : undefined,
+            deleted: request.delete ? new Set(request.delete) : undefined,
+          });
+        }
       }
-    }
+    });
   }
 
   async optimize(): Promise<void> {}
 
-  async close(): Promise<void> {
-    this._shared.windows.delete(this);
-    this._onDidChangeItemsExternal.dispose();
+  close(): Promise<void> {
+    return asPromise(() => {
+      this._shared.windows.delete(this);
+      this._onDidChangeItemsExternal.dispose();
+    });
   }
 }
 

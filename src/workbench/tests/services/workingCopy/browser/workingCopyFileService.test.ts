@@ -28,7 +28,7 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 
 suite("WorkingCopyFileService", () => {
@@ -422,13 +422,14 @@ suite("WorkingCopyFileService", () => {
 
     disposables.add(
       accessor.workingCopyFileService.addFileOperationParticipant({
-        participate: async (files, operation) => {
-          assert.strictEqual(files.length, 1);
-          const file = files[0];
-          assert.strictEqual(file.target.toString(), resource.toString());
-          assert.strictEqual(operation, FileOperation.CREATE);
-          eventCounter++;
-        },
+        participate: (files, operation) =>
+          asPromise(() => {
+            assert.strictEqual(files.length, 1);
+            const file = files[0];
+            assert.strictEqual(file.target.toString(), resource.toString());
+            assert.strictEqual(operation, FileOperation.CREATE);
+            eventCounter++;
+          }),
       }),
     );
 
@@ -536,9 +537,10 @@ suite("WorkingCopyFileService", () => {
 
     const participant =
       accessor.workingCopyFileService.addFileOperationParticipant({
-        participate: async (_files) => {
-          eventCounter++;
-        },
+        participate: (_files) =>
+          asPromise(() => {
+            eventCounter++;
+          }),
       });
 
     const listener1 =
@@ -611,28 +613,29 @@ suite("WorkingCopyFileService", () => {
 
     const participant =
       accessor.workingCopyFileService.addFileOperationParticipant({
-        participate: async (files, operation) => {
-          for (let i = 0; i < files.length; i++) {
-            const { target, source } = files[i];
-            const { targetModel, sourceModel } = models[i];
+        participate: (files, operation) =>
+          asPromise(() => {
+            for (let i = 0; i < files.length; i++) {
+              const { target, source } = files[i];
+              const { targetModel, sourceModel } = models[i];
+
+              assert.strictEqual(
+                target.toString(),
+                targetModel.resource.toString(),
+              );
+              assert.strictEqual(
+                source?.toString(),
+                sourceModel.resource.toString(),
+              );
+            }
+
+            eventCounter++;
 
             assert.strictEqual(
-              target.toString(),
-              targetModel.resource.toString(),
+              operation,
+              move ? FileOperation.MOVE : FileOperation.COPY,
             );
-            assert.strictEqual(
-              source?.toString(),
-              sourceModel.resource.toString(),
-            );
-          }
-
-          eventCounter++;
-
-          assert.strictEqual(
-            operation,
-            move ? FileOperation.MOVE : FileOperation.COPY,
-          );
-        },
+          }),
       });
 
     let correlationId: number;
@@ -758,18 +761,19 @@ suite("WorkingCopyFileService", () => {
 
     const participant =
       accessor.workingCopyFileService.addFileOperationParticipant({
-        participate: async (files, operation) => {
-          for (let i = 0; i < models.length; i++) {
-            const model = models[i];
-            const file = files[i];
-            assert.strictEqual(
-              file.target.toString(),
-              model.resource.toString(),
-            );
-          }
-          assert.strictEqual(operation, FileOperation.DELETE);
-          eventCounter++;
-        },
+        participate: (files, operation) =>
+          asPromise(() => {
+            for (let i = 0; i < models.length; i++) {
+              const model = models[i];
+              const file = files[i];
+              assert.strictEqual(
+                file.target.toString(),
+                model.resource.toString(),
+              );
+            }
+            assert.strictEqual(operation, FileOperation.DELETE);
+            eventCounter++;
+          }),
       });
 
     const listener1 =
@@ -833,13 +837,17 @@ suite("WorkingCopyFileService", () => {
 
     disposables.add(
       accessor.workingCopyFileService.addFileOperationParticipant({
-        participate: async (files, operation) => {
-          assert.strictEqual(files.length, 1);
-          const file = files[0];
-          assert.strictEqual(file.target.toString(), model.resource.toString());
-          assert.strictEqual(operation, FileOperation.CREATE);
-          eventCounter++;
-        },
+        participate: (files, operation) =>
+          asPromise(() => {
+            assert.strictEqual(files.length, 1);
+            const file = files[0];
+            assert.strictEqual(
+              file.target.toString(),
+              model.resource.toString(),
+            );
+            assert.strictEqual(operation, FileOperation.CREATE);
+            eventCounter++;
+          }),
       }),
     );
 

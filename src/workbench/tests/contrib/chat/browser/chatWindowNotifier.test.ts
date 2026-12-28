@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -59,12 +59,14 @@ class TestHostService extends mock<IHostService>() {
     _options?: { mode?: FocusMode },
   ): Promise<void> {}
 
-  override async showToast(
+  override showToast(
     options: IToastOptions,
     _token: CancellationToken,
   ): Promise<IToastResult> {
-    this.toasts.push(options);
-    return { supported: true, clicked: false };
+    return asPromise(() => {
+      this.toasts.push(options);
+      return { supported: true, clicked: false };
+    });
   }
 }
 

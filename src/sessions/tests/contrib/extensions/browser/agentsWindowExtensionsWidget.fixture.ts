@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as DOM from "@vswork/core/browser/dom.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -337,13 +337,17 @@ function renderWidget(
         new (class extends mock<IExtensionsWorkbenchService>() {
           override readonly local = local;
           override readonly onChange = Event.None;
-          override async queryGallery() {
-            return singlePagePager(marketplace);
+          override queryGallery() {
+            return asPromise(() => {
+              return singlePagePager(marketplace);
+            });
           }
-          override async canInstall(extension: IExtension) {
-            return (
-              installBlockers.get(extension.identifier.id) ?? (true as const)
-            );
+          override canInstall(extension: IExtension) {
+            return asPromise(() => {
+              return (
+                installBlockers.get(extension.identifier.id) ?? (true as const)
+              );
+            });
           }
           override canSetLanguage() {
             return false;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -126,13 +127,14 @@ suite("AnythingQuickAccess - links", () => {
       getLinkHandlers: () => Promise.resolve(linkHandlers),
     });
     instantiationService.stub(IOpenerService, {
-      open: async (resource, options) => {
-        opened.push({ resource, options });
-        if (openError) {
-          throw openError;
-        }
-        return handled;
-      },
+      open: (resource, options) =>
+        asPromise(() => {
+          opened.push({ resource, options });
+          if (openError) {
+            throw openError;
+          }
+          return handled;
+        }),
     });
     instantiationService.stub(INotificationService, {
       warn: (message) => {
@@ -199,10 +201,11 @@ suite("AnythingQuickAccess - links", () => {
       id,
       label: `Label ${id}`,
       isDefault,
-      open: async (options) => {
-        calls.push({ open: id, options });
-        return true;
-      },
+      open: (options) =>
+        asPromise(() => {
+          calls.push({ open: id, options });
+          return true;
+        }),
     };
   }
 
@@ -396,14 +399,15 @@ suite("AnythingQuickAccess - links", () => {
     }[] = [];
     store.add(
       openerService.registerExternalOpener({
-        openExternal: async (href, context) => {
-          targets.push({
-            href,
-            sourceUri: context.sourceUri.toString(),
-            viewColumn: context.viewColumn,
-          });
-          return true;
-        },
+        openExternal: (href, context) =>
+          asPromise(() => {
+            targets.push({
+              href,
+              sourceUri: context.sourceUri.toString(),
+              viewColumn: context.viewColumn,
+            });
+            return true;
+          }),
       }),
     );
     instantiationService.stub(IOpenerService, openerService);

@@ -45,7 +45,7 @@ import { importAMDNodeModule } from "@vswork/core/amdX.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { TestXtermLogger } from "@vswork/platform/tests/terminal/common/terminalTestHelpers.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -72,24 +72,26 @@ const defaultTerminalConfig: Partial<ITerminalConfiguration> = {
 
 class TestLinkManager extends TerminalLinkManager {
   private _links: IDetectedLinks | undefined;
-  protected override async _getLinksForType(
+  protected override _getLinksForType(
     y: number,
     type: "word" | "url" | "localFile",
   ): Promise<ILink[] | undefined> {
-    switch (type) {
-      case "word":
-        return this._links?.wordLinks?.[y]
-          ? [this._links?.wordLinks?.[y]]
-          : undefined;
-      case "url":
-        return this._links?.webLinks?.[y]
-          ? [this._links?.webLinks?.[y]]
-          : undefined;
-      case "localFile":
-        return this._links?.fileLinks?.[y]
-          ? [this._links?.fileLinks?.[y]]
-          : undefined;
-    }
+    return asPromise(() => {
+      switch (type) {
+        case "word":
+          return this._links?.wordLinks?.[y]
+            ? [this._links?.wordLinks?.[y]]
+            : undefined;
+        case "url":
+          return this._links?.webLinks?.[y]
+            ? [this._links?.webLinks?.[y]]
+            : undefined;
+        case "localFile":
+          return this._links?.fileLinks?.[y]
+            ? [this._links?.fileLinks?.[y]]
+            : undefined;
+      }
+    });
   }
   setLinks(links: IDetectedLinks): void {
     this._links = links;
@@ -133,10 +135,11 @@ suite("TerminalLinkManager", () => {
     instantiationService.set(IProductService, TestProductService);
     openedUrls = [];
     instantiationService.stub(IOpenerService, {
-      open: async (target) => {
-        openedUrls.push(target.toString());
-        return true;
-      },
+      open: (target) =>
+        asPromise(() => {
+          openedUrls.push(target.toString());
+          return true;
+        }),
     });
     instantiationService.stub(ITerminalConfigurationService, {
       config: upcastPartial<ITerminalConfiguration>({

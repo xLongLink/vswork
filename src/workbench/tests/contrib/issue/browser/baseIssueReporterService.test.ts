@@ -6,7 +6,11 @@
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event as VSCodeEvent } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -104,9 +108,10 @@ suite("BaseIssueReporterService", () => {
     instantiationService.stub(IIssueFormService, {
       searchGitHubIssues,
       createGitHubIssue: submission.createGitHubIssue,
-      closeReporter: async () => {
-        events.push("close");
-      },
+      closeReporter: () =>
+        asPromise(() => {
+          events.push("close");
+        }),
     });
     instantiationService.stub(IThemeService, {
       onDidProductIconThemeChange: VSCodeEvent.None,
@@ -120,11 +125,12 @@ suite("BaseIssueReporterService", () => {
       getSessions: submission.getSessions ?? (() => Promise.resolve([])),
     });
     instantiationService.stub(IOpenerService, {
-      open: async (uri, options) => {
-        assert.deepStrictEqual(options, { openExternal: true });
-        events.push(uri.toString());
-        return true;
-      },
+      open: (uri, options) =>
+        asPromise(() => {
+          assert.deepStrictEqual(options, { openExternal: true });
+          events.push(uri.toString());
+          return true;
+        }),
     });
     const warnings: string[] = [];
     const errors: string[] = [];
@@ -208,22 +214,24 @@ suite("BaseIssueReporterService", () => {
       const { reporter, events } = createReporter(undefined, undefined, {
         accessToken: selected.accessToken,
         authorization,
-        getSessions: async () => {
-          if (!renewed) {
-            renewed = true;
-            changes.fire();
-          }
-          return [other, renewedSession];
-        },
+        getSessions: () =>
+          asPromise(() => {
+            if (!renewed) {
+              renewed = true;
+              changes.fire();
+            }
+            return [other, renewedSession];
+          }),
         onDidChangeSessions: VSCodeEvent.map(changes.event, () => ({
           providerId: "github",
           label: "GitHub",
           event: { added: [], removed: [], changed: [renewedSession] },
         })),
-        createGitHubIssue: async (...args) => {
-          requests.push(args);
-          return currentIssue.html_url;
-        },
+        createGitHubIssue: (...args) =>
+          asPromise(() => {
+            requests.push(args);
+            return currentIssue.html_url;
+          }),
       });
       const result = await reporter.submitToGitHub(
         "Report title",
@@ -268,11 +276,13 @@ suite("BaseIssueReporterService", () => {
         {
           accessToken: selected.accessToken,
           authorization,
-          getSessions: async () => [other, { ...selected, scopes: ["repo"] }],
-          createGitHubIssue: async () => {
-            calls++;
-            return currentIssue.html_url;
-          },
+          getSessions: () =>
+            asPromise(() => [other, { ...selected, scopes: ["repo"] }]),
+          createGitHubIssue: () =>
+            asPromise(() => {
+              calls++;
+              return currentIssue.html_url;
+            }),
         },
       );
       await assert.rejects(
@@ -305,10 +315,11 @@ suite("BaseIssueReporterService", () => {
             accessToken: selected.accessToken,
             authorization,
             getSessions: () => Promise.resolve([selected]),
-            createGitHubIssue: async () => {
-              calls++;
-              throw error;
-            },
+            createGitHubIssue: () =>
+              asPromise(() => {
+                calls++;
+                throw error;
+              }),
           },
         );
         const submission = reporter.submitToGitHub("Title", "Body", {
@@ -440,12 +451,11 @@ suite("BaseIssueReporterService", () => {
   test("renders current product duplicate results without cancelling their request", () =>
     runWithFakedTimers({}, async () => {
       let request: RequestInit | undefined;
-      const { reporter, results } = createReporter(
-        undefined,
-        async (_url, init) => {
+      const { reporter, results } = createReporter(undefined, (_url, init) =>
+        asPromise(() => {
           request = init;
           return createDuplicateResponse([currentIssue]);
-        },
+        }),
       );
       reporter.searchVSCodeIssues("Current title", "Current description");
       await timeout(301);
@@ -476,10 +486,11 @@ suite("BaseIssueReporterService", () => {
       let duplicateCalls = 0;
       const { reporter, title, description, results } = createReporter(
         undefined,
-        async () => {
-          duplicateCalls++;
-          return createDuplicateResponse([staleIssue]);
-        },
+        () =>
+          asPromise(() => {
+            duplicateCalls++;
+            return createDuplicateResponse([staleIssue]);
+          }),
       );
       reporter.issueReporterModel.update({
         fileOnExtension: false,
@@ -543,14 +554,16 @@ suite("BaseIssueReporterService", () => {
         runWithFakedTimers({}, async () => {
           let calls = 0;
           const { reporter } = createReporter(
-            async () => {
-              calls++;
-              return [];
-            },
-            async () => {
-              calls++;
-              return createDuplicateResponse([]);
-            },
+            () =>
+              asPromise(() => {
+                calls++;
+                return [];
+              }),
+            () =>
+              asPromise(() => {
+                calls++;
+                return createDuplicateResponse([]);
+              }),
           );
           reporter.searchIssues("Title", false, backend === "github");
           if (action === "clear") {

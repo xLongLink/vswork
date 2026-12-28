@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -163,8 +163,10 @@ suite("GetStartedTourRunner", () => {
     instantiationService.stub(
       IViewsService,
       new (class extends mock<IViewsService>() {
-        override async openView<T extends IView>(): Promise<T | null> {
-          return view as unknown as T;
+        override openView<T extends IView>(): Promise<T | null> {
+          return asPromise(() => {
+            return view as unknown as T;
+          });
         }
       })(),
     );
@@ -172,17 +174,21 @@ suite("GetStartedTourRunner", () => {
       ISessionsService,
       new (class extends mock<ISessionsService>() {
         readonly activeSession = activeSession;
-        override async openSession(resource: URI): Promise<void> {
-          events.push(`open session ${resource.authority}`);
-          const opened = scenario.sessions.find((candidate) =>
-            extUri.isEqual(candidate.resource, resource),
-          );
-          activeSession.set(opened && toActiveSession(opened), undefined);
+        override openSession(resource: URI): Promise<void> {
+          return asPromise(() => {
+            events.push(`open session ${resource.authority}`);
+            const opened = scenario.sessions.find((candidate) =>
+              extUri.isEqual(candidate.resource, resource),
+            );
+            activeSession.set(opened && toActiveSession(opened), undefined);
+          });
         }
-        override async openNewSession(): Promise<IOpenNewSessionResult> {
-          events.push("open new session");
-          activeSession.set(undefined, undefined);
-          return { session: undefined, trustDeclined: false };
+        override openNewSession(): Promise<IOpenNewSessionResult> {
+          return asPromise(() => {
+            events.push("open new session");
+            activeSession.set(undefined, undefined);
+            return { session: undefined, trustDeclined: false };
+          });
         }
       })(),
     );
@@ -210,9 +216,11 @@ suite("GetStartedTourRunner", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(id: string): Promise<R | undefined> {
-          events.push(`run ${id}`);
-          return undefined;
+        override executeCommand<R>(id: string): Promise<R | undefined> {
+          return asPromise(() => {
+            events.push(`run ${id}`);
+            return undefined;
+          });
         }
       })(),
     );

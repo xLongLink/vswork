@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter } from "@vswork/core/common/event.js";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
@@ -371,9 +372,10 @@ suite("Debug - Utils", () => {
       const { session, onDidEndSession, log, hasEnded } = setup();
       const done = stopSessionsAndWaitForEnd(
         [session],
-        async () => {
-          log.push("stopped");
-        },
+        () =>
+          asPromise(() => {
+            log.push("stopped");
+          }),
         onDidEndSession.event,
         hasEnded,
       ).then(() => log.push("done"));
@@ -393,9 +395,10 @@ suite("Debug - Utils", () => {
       before.ended.add(before.session);
       await stopSessionsAndWaitForEnd(
         [before.session],
-        async () => {
-          before.log.push("stopped");
-        },
+        () =>
+          asPromise(() => {
+            before.log.push("stopped");
+          }),
         before.onDidEndSession.event,
         before.hasEnded,
       );
@@ -403,9 +406,10 @@ suite("Debug - Utils", () => {
       const during = setup();
       await stopSessionsAndWaitForEnd(
         [during.session],
-        async () => {
-          during.ended.add(during.session);
-        },
+        () =>
+          asPromise(() => {
+            during.ended.add(during.session);
+          }),
         during.onDidEndSession.event,
         during.hasEnded,
       );

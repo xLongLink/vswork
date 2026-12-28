@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -193,38 +193,40 @@ class TestAuthProvider implements AuthenticationProvider {
     return { dispose() {} };
   };
   constructor(private readonly authProviderName: string) {}
-  async getSessions(
-    scopes?: readonly string[],
-  ): Promise<AuthenticationSession[]> {
-    if (!scopes) {
-      return [...this.sessions.values()];
-    }
+  getSessions(scopes?: readonly string[]): Promise<AuthenticationSession[]> {
+    return asPromise(() => {
+      if (!scopes) {
+        return [...this.sessions.values()];
+      }
 
-    if (scopes[0] === "return multiple") {
-      return [...this.sessions.values()];
-    }
-    const sessions = this.sessions.get(scopes.join(" "));
-    return sessions ? [sessions] : [];
+      if (scopes[0] === "return multiple") {
+        return [...this.sessions.values()];
+      }
+      const sessions = this.sessions.get(scopes.join(" "));
+      return sessions ? [sessions] : [];
+    });
   }
-  async createSession(
-    scopes: readonly string[],
-  ): Promise<AuthenticationSession> {
-    const scopesStr = scopes.join(" ");
-    const session = {
-      scopes,
-      id: `${this.id}`,
-      account: {
-        label: this.authProviderName,
+  createSession(scopes: readonly string[]): Promise<AuthenticationSession> {
+    return asPromise(() => {
+      const scopesStr = scopes.join(" ");
+      const session = {
+        scopes,
         id: `${this.id}`,
-      },
-      accessToken: Math.random() + "",
-    };
-    this.sessions.set(scopesStr, session);
-    this.id++;
-    return session;
+        account: {
+          label: this.authProviderName,
+          id: `${this.id}`,
+        },
+        accessToken: Math.random() + "",
+      };
+      this.sessions.set(scopesStr, session);
+      this.id++;
+      return session;
+    });
   }
-  async removeSession(sessionId: string): Promise<void> {
-    this.sessions.delete(sessionId);
+  removeSession(sessionId: string): Promise<void> {
+    return asPromise(() => {
+      this.sessions.delete(sessionId);
+    });
   }
 }
 
@@ -289,16 +291,18 @@ class ContextAuthProvider extends Disposable implements AuthenticationProvider {
     return session;
   }
 
-  async removeSession(sessionId: string): Promise<void> {
-    const index = this.sessions.findIndex(
-      (entry) => entry.session.id === sessionId,
-    );
-    assert.notStrictEqual(index, -1);
-    const [removed] = this.sessions.splice(index, 1);
-    this.sessionChanges.fire({
-      added: [],
-      removed: [removed.session],
-      changed: [],
+  removeSession(sessionId: string): Promise<void> {
+    return asPromise(() => {
+      const index = this.sessions.findIndex(
+        (entry) => entry.session.id === sessionId,
+      );
+      assert.notStrictEqual(index, -1);
+      const [removed] = this.sessions.splice(index, 1);
+      this.sessionChanges.fire({
+        added: [],
+        removed: [removed.session],
+        changed: [],
+      });
     });
   }
 }
@@ -562,14 +566,15 @@ suite("ExtHostAuthentication", () => {
             provider.getSessions(constraint.fallbackScopes, options),
           createSessionFromChallenges: (constraint, options) =>
             provider.createSession(constraint.fallbackScopes ?? [], options),
-          removeSession: async (sessionId) => {
-            const index = storedSessions.findIndex(
-              (session) => session.id === sessionId,
-            );
-            assert.notStrictEqual(index, -1);
-            const removed = storedSessions.splice(index, 1);
-            changes.fire({ added: [], changed: [], removed });
-          },
+          removeSession: (sessionId) =>
+            asPromise(() => {
+              const index = storedSessions.findIndex(
+                (session) => session.id === sessionId,
+              );
+              assert.notStrictEqual(index, -1);
+              const removed = storedSessions.splice(index, 1);
+              changes.fire({ added: [], changed: [], removed });
+            }),
         };
         registerProvider(
           "multi-server-provider",
@@ -890,9 +895,10 @@ suite("ExtHostAuthentication", () => {
 
       test("provider cancellation preserves the previous account preference", async () => {
         const { provider } = await registerSessionProvider();
-        provider.createSession = async () => {
-          throw new CancellationError();
-        };
+        provider.createSession = () =>
+          asPromise(() => {
+            throw new CancellationError();
+          });
         const preferences = mainInstantiationService.get(
           IAuthenticationExtensionsService,
         );
@@ -1870,12 +1876,16 @@ suite("ExtHostAuthentication", () => {
               },
             ],
             undefined,
-            async () => {
-              refreshRequests++;
-              return new Response(JSON.stringify({ error: "invalid_client" }), {
-                status: 400,
-              });
-            },
+            () =>
+              asPromise(() => {
+                refreshRequests++;
+                return new Response(
+                  JSON.stringify({ error: "invalid_client" }),
+                  {
+                    status: 400,
+                  },
+                );
+              }),
           ),
         );
         registerProvider("context-provider", provider);
@@ -2443,13 +2453,14 @@ suite("ExtHostAuthentication", () => {
     const expectedError = new Error("Session lookup failed");
     let lookupAttempts = 0;
 
-    provider.getSessions = async () => {
-      lookupAttempts++;
-      if (lookupAttempts === 1) {
-        throw expectedError;
-      }
-      return [expectedSession];
-    };
+    provider.getSessions = () =>
+      asPromise(() => {
+        lookupAttempts++;
+        if (lookupAttempts === 1) {
+          throw expectedError;
+        }
+        return [expectedSession];
+      });
 
     disposables.add(
       extHostAuthentication.registerAuthenticationProvider(
@@ -2513,10 +2524,11 @@ suite("ExtHostAuthentication", () => {
       let reads = 0;
       const provider: AuthenticationProvider = {
         onDidChangeSessions: changes.event,
-        getSessions: async () => {
-          reads++;
-          return [session];
-        },
+        getSessions: () =>
+          asPromise(() => {
+            reads++;
+            return [session];
+          }),
         createSession: () => Promise.resolve(session),
         removeSession: async () => {},
       };
@@ -2589,11 +2601,13 @@ suite("ExtHostAuthentication", () => {
             void started.complete();
             await registered.p;
           }
-          override async $sendDidChangeSessions(
+          override $sendDidChangeSessions(
             _id: string,
             event: AuthenticationProviderAuthenticationSessionsChangeEvent,
           ): Promise<void> {
-            received.push(event);
+            return asPromise(() => {
+              received.push(event);
+            });
           }
           override async $unregisterAuthenticationProvider(): Promise<void> {}
         })(),
@@ -2624,15 +2638,21 @@ suite("ExtHostAuthentication", () => {
       rpcProtocol.set(
         MainContext.MainThreadAuthentication,
         new (class extends mock<MainThreadAuthenticationShape>() {
-          override async $registerAuthenticationProvider(): Promise<void> {
-            operations.push("register");
+          override $registerAuthenticationProvider(): Promise<void> {
+            return asPromise(() => {
+              operations.push("register");
+            });
           }
-          override async $sendDidChangeSessions(): Promise<void> {
-            operations.push("event");
+          override $sendDidChangeSessions(): Promise<void> {
+            return asPromise(() => {
+              operations.push("event");
+            });
           }
-          override async $unregisterAuthenticationProvider(): Promise<void> {
-            operations.push("unregister");
-            void unregistered.complete();
+          override $unregisterAuthenticationProvider(): Promise<void> {
+            return asPromise(() => {
+              operations.push("unregister");
+              void unregistered.complete();
+            });
           }
         })(),
       );
@@ -2664,17 +2684,21 @@ suite("ExtHostAuthentication", () => {
       rpcProtocol.set(
         MainContext.MainThreadAuthentication,
         new (class extends mock<MainThreadAuthenticationShape>() {
-          override async $registerAuthenticationProvider(): Promise<void> {
-            if (++attempts === 1) {
-              throw new Error("Registration failed");
-            }
+          override $registerAuthenticationProvider(): Promise<void> {
+            return asPromise(() => {
+              if (++attempts === 1) {
+                throw new Error("Registration failed");
+              }
+            });
           }
-          override async $sendDidChangeSessions(
+          override $sendDidChangeSessions(
             _id: string,
             event: AuthenticationProviderAuthenticationSessionsChangeEvent,
           ): Promise<void> {
-            received.push(event);
-            void notified.complete();
+            return asPromise(() => {
+              received.push(event);
+              void notified.complete();
+            });
           }
           override async $unregisterAuthenticationProvider(): Promise<void> {}
         })(),
@@ -2722,14 +2746,18 @@ suite("ExtHostAuthentication", () => {
               await registered.p;
             }
           }
-          override async $sendDidChangeSessions(
+          override $sendDidChangeSessions(
             _id: string,
             event: AuthenticationProviderAuthenticationSessionsChangeEvent,
           ): Promise<void> {
-            received.push(...(event.added ?? []).map((session) => session.id));
-            if (received.length === 2) {
-              void notified.complete();
-            }
+            return asPromise(() => {
+              received.push(
+                ...(event.added ?? []).map((session) => session.id),
+              );
+              if (received.length === 2) {
+                void notified.complete();
+              }
+            });
           }
           override async $unregisterAuthenticationProvider(): Promise<void> {}
         })(),

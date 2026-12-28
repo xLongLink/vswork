@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
@@ -124,24 +125,26 @@ suite("MainThreadAuthentication", () => {
       let stopped = false;
       const proxy = upcastPartial<Proxied<ExtHostAuthenticationShape>>({
         $onDidChangeAuthenticationSessions: async () => {},
-        $onDidUnregisterAuthenticationProvider: async (id) => {
-          unregistered.push(id);
-        },
-        $getSessions: async () => {
-          assert.strictEqual(
-            stopped,
-            false,
-            "must not use the stopped extension host",
-          );
-          return [
-            {
-              id: sessionId,
-              accessToken: "test-token",
-              scopes: [],
-              account: { id: "account", label: "Account" },
-            },
-          ];
-        },
+        $onDidUnregisterAuthenticationProvider: (id) =>
+          asPromise(() => {
+            unregistered.push(id);
+          }),
+        $getSessions: () =>
+          asPromise(() => {
+            assert.strictEqual(
+              stopped,
+              false,
+              "must not use the stopped extension host",
+            );
+            return [
+              {
+                id: sessionId,
+                accessToken: "test-token",
+                scopes: [],
+                account: { id: "account", label: "Account" },
+              },
+            ];
+          }),
       });
       const context = upcastPartial<IExtHostContext>({
         getProxy: rpc
@@ -152,9 +155,10 @@ suite("MainThreadAuthentication", () => {
       const dynamicStorage =
         upcastPartial<IDynamicAuthenticationProviderStorageService>({
           onDidChangeTokens: Event.None,
-          storeClientRegistration: async () => {
-            clientRegistrationWrites++;
-          },
+          storeClientRegistration: () =>
+            asPromise(() => {
+              clientRegistrationWrites++;
+            }),
         });
       const mainThread = disposables.add(
         new MainThreadAuthentication(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $, EventType } from "@vswork/core/browser/dom.js";
 import { DataTransfers } from "@vswork/core/browser/dnd.js";
@@ -68,17 +69,21 @@ suite("AutomationImportDropTarget", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async error(message: string): Promise<void> {
-          dialogErrors.push(message);
+        override error(message: string): Promise<void> {
+          return asPromise(() => {
+            dialogErrors.push(message);
+          });
         }
       })(),
     );
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(id: string): Promise<T> {
-          commands.push(id);
-          return undefined as T;
+        override executeCommand<T>(id: string): Promise<T> {
+          return asPromise(() => {
+            commands.push(id);
+            return undefined as T;
+          });
         }
       })(),
     );

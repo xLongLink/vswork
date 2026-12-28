@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -38,12 +39,14 @@ suite("Open URL action", () => {
     instantiationService.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(
+        override open(
           resource: Parameters<IOpenerService["open"]>[0],
           options?: OpenOptions,
         ): Promise<boolean> {
-          opened.push({ resource, options });
-          return true;
+          return asPromise(() => {
+            opened.push({ resource, options });
+            return true;
+          });
         }
       })(),
     );

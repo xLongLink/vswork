@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -25,10 +26,11 @@ suite("Search Chat Context", () => {
     const instantiationService = store.add(new TestInstantiationService());
     let actualMaxResults: number | undefined;
     instantiationService.stub(ISearchService, {
-      fileSearch: async (query: IFileQuery) => {
-        actualMaxResults = query.maxResults;
-        return { results: [], messages: [] };
-      },
+      fileSearch: (query: IFileQuery) =>
+        asPromise(() => {
+          actualMaxResults = query.maxResults;
+          return { results: [], messages: [] };
+        }),
     });
 
     await searchFilesAndFolders(

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -272,9 +272,10 @@ suite("Canvas instance identifiers", () => {
         owner("main"),
         type,
         canvases,
-        async (instanceId) => {
-          allocated = instanceId;
-        },
+        (instanceId) =>
+          asPromise(() => {
+            allocated = instanceId;
+          }),
       );
       return allocated;
     };

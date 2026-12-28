@@ -24,7 +24,7 @@ import {
 } from "@vswork/platform/log/common/log.js";
 import { MutableObservableWorkspace } from "./editTelemetry.test.js";
 import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 
 suite("AiContributionFeature", () => {
@@ -318,14 +318,16 @@ suite("AiContributionFeature", () => {
     }));
 
   test("returns false for unknown URIs", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      assert.strictEqual(
-        hasAiContributions([URI.parse("file:///unknown.ts")], "all"),
-        false,
-      );
-      disposables.dispose();
-    }));
+    runWithFakedTimers({}, () =>
+      asPromise(() => {
+        setup();
+        assert.strictEqual(
+          hasAiContributions([URI.parse("file:///unknown.ts")], "all"),
+          false,
+        );
+        disposables.dispose();
+      }),
+    ));
 
   test("checks multiple resources", () =>
     runWithFakedTimers({}, async () => {

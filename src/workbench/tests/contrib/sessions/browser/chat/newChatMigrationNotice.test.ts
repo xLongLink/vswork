@@ -6,7 +6,11 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -174,25 +178,26 @@ suite("NewChatMigrationNotice", () => {
         enabledTypes.length > 0,
     });
     const migrations = new TestMigrationService(changed.event);
-    migrations.result = async () => {
-      const counts =
-        configuration.getValue<boolean>(
-          ChatConfiguration.ChatCustomizationsMigrationEnabled,
-        ) === true
-          ? enabledTypes.map((type) => ({ type, count: 1 }))
-          : [];
-      const count = counts.length;
-      return count > 0
-        ? {
-            migrationFlowId: "hint",
-            message:
-              count === 1
-                ? "1 agent customization needs an update to keep working."
-                : `${count} agent customizations need an update to keep working.`,
-            counts,
-          }
-        : undefined;
-    };
+    migrations.result = () =>
+      asPromise(() => {
+        const counts =
+          configuration.getValue<boolean>(
+            ChatConfiguration.ChatCustomizationsMigrationEnabled,
+          ) === true
+            ? enabledTypes.map((type) => ({ type, count: 1 }))
+            : [];
+        const count = counts.length;
+        return count > 0
+          ? {
+              migrationFlowId: "hint",
+              message:
+                count === 1
+                  ? "1 agent customization needs an update to keep working."
+                  : `${count} agent customizations need an update to keep working.`,
+              counts,
+            }
+          : undefined;
+      });
     const migrationTelemetry = new TestMigrationTelemetryService();
     store.add(configuration.onDidChangeConfigurationEmitter);
     const commands: { id: string; args: readonly unknown[] }[] = [];
@@ -218,9 +223,11 @@ suite("NewChatMigrationNotice", () => {
     instantiation.stub(IUriIdentityService, { extUri });
     instantiation.stub(IChatEntitlementService, { sentimentObs: sentiment });
     instantiation.stub(ICommandService, {
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        commands.push({ id, args });
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        }),
     });
     instantiation.stub(ILogService, {
       error: (...args: unknown[]) => {
@@ -514,17 +521,19 @@ suite("NewChatMigrationNotice", () => {
         ),
       ]),
     );
-    env.migrations.result = async (_resource, ignoredGroups) =>
-      ignoredGroups.length === 0
-        ? {
-            migrationFlowId: "hint",
-            message:
-              "1 workspace customization needs an update to keep working.",
-            counts: [
-              { type: CustomizationMigrationType.PromptFiles, count: 1 },
-            ],
-          }
-        : undefined;
+    env.migrations.result = (_resource, ignoredGroups) =>
+      asPromise(() =>
+        ignoredGroups.length === 0
+          ? {
+              migrationFlowId: "hint",
+              message:
+                "1 workspace customization needs an update to keep working.",
+              counts: [
+                { type: CustomizationMigrationType.PromptFiles, count: 1 },
+              ],
+            }
+          : undefined,
+      );
     const notice = env.create();
     await timeout(0);
 
@@ -728,9 +737,10 @@ suite("NewChatMigrationNotice", () => {
   test("logs discovery failures rather than showing a successful count", async () => {
     const env = setup([CustomizationMigrationType.PromptFiles]);
     const error = new Error("Discovery failed");
-    env.migrations.result = async () => {
-      throw error;
-    };
+    env.migrations.result = () =>
+      asPromise(() => {
+        throw error;
+      });
     const notice = env.create();
     await timeout(0);
     assert.deepStrictEqual(

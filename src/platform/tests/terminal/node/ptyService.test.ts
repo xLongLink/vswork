@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, rejects, strictEqual } from "assert";
 import { SerializeAddon } from "@xterm/addon-serialize";
 import pkg from "@xterm/headless";
@@ -131,9 +132,10 @@ suite("PtyService", () => {
     > = Reflect.get(service, "_ptys");
     ptys.set(1, {
       pid: 1234,
-      attach: async () => {
-        attachCount++;
-      },
+      attach: () =>
+        asPromise(() => {
+          attachCount++;
+        }),
       shutdown: () => {},
     });
 

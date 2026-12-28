@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -125,8 +126,10 @@ suite("Markdown Editor promotion accessibility", () => {
         assert.fail("Screen-reader mode must not set the default editor"),
     });
     instantiation.stub(ICommandService, {
-      executeCommand: async () =>
-        assert.fail("Screen-reader mode must not reopen the editor"),
+      executeCommand: () =>
+        asPromise(() =>
+          assert.fail("Screen-reader mode must not reopen the editor"),
+        ),
     });
     instantiation.stub(IOnboardingScenarioService, {
       onDidReachWouldShow: Event.None,

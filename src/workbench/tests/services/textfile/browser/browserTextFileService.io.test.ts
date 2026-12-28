@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   workbenchInstantiationService,
   TestInMemoryFileSystemProvider,
@@ -101,9 +102,10 @@ if (isWeb) {
         return { service, testDir };
       },
 
-      teardown: async () => {
-        disposables.clear();
-      },
+      teardown: () =>
+        asPromise(() => {
+          disposables.clear();
+        }),
 
       exists,
       stat,

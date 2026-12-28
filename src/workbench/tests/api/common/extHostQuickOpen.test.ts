@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import * as sinon from "sinon";
 import { Event } from "@vswork/core/common/event.js";
@@ -28,13 +29,15 @@ suite("ExtHostQuickOpen", () => {
     const updates: TransferQuickInput[] = [];
     const disposedIds: number[] = [];
     const proxy = new (class extends mock<MainThreadQuickOpenShape>() {
-      override async $createOrUpdate(
-        update: TransferQuickInput,
-      ): Promise<void> {
-        updates.push(update);
+      override $createOrUpdate(update: TransferQuickInput): Promise<void> {
+        return asPromise(() => {
+          updates.push(update);
+        });
       }
-      override async $dispose(id: number): Promise<void> {
-        disposedIds.push(id);
+      override $dispose(id: number): Promise<void> {
+        return asPromise(() => {
+          disposedIds.push(id);
+        });
       }
     })();
     const quickOpen = store.add(

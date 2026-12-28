@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -259,8 +260,8 @@ suite("ChatExternalPathConfirmationContribution", () => {
 
   test("stored workspace grants are automatic and do not override the working directory", async () => {
     const storage = disposables.add(new InMemoryStorageService());
-    const contribution = createContribution(undefined, storage, async () =>
-      URI.file("/allowed"),
+    const contribution = createContribution(undefined, storage, () =>
+      asPromise(() => URI.file("/allowed")),
     );
     const addPath = contribution
       .getManageActions()
@@ -336,8 +337,8 @@ suite("ChatExternalPathConfirmationContribution", () => {
 
   test("combines stored workspace and session grants while preserving working directory precedence", async () => {
     const storage = disposables.add(new InMemoryStorageService());
-    const contribution = createContribution(undefined, storage, async () =>
-      URI.file("/workspace-allowed"),
+    const contribution = createContribution(undefined, storage, () =>
+      asPromise(() => URI.file("/workspace-allowed")),
     );
     const addPath = contribution
       .getManageActions()

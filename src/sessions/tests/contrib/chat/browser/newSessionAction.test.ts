@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { isEqual } from "@vswork/core/common/resources.js";
@@ -321,13 +322,14 @@ suite("NewChatInSessionsWindowAction", () => {
             ),
           }),
         ),
-        openNewSession: async (options) => {
-          opened.push(options);
-          return {
-            session: upcastPartial<ITestSessionWithChat>({ resource }),
-            trustDeclined: false,
-          };
-        },
+        openNewSession: (options) =>
+          asPromise(() => {
+            opened.push(options);
+            return {
+              session: upcastPartial<ITestSessionWithChat>({ resource }),
+              trustDeclined: false,
+            };
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -346,8 +348,10 @@ suite("NewChatInSessionsWindowAction", () => {
   test("does not fall back to another provider when the explicit target is unavailable", async () => {
     const fixture = createCommand({ available: false, active: true });
     await assert.rejects(
-      async () =>
-        fixture.run({ noWorkspace: true, agentHostProvider: "copilotcli" }),
+      () =>
+        asPromise(() =>
+          fixture.run({ noWorkspace: true, agentHostProvider: "copilotcli" }),
+        ),
       /unavailable/,
     );
     assert.deepStrictEqual(fixture.opened, []);
@@ -379,10 +383,11 @@ suite("NewChatInSessionsWindowAction", () => {
       ISessionsService,
       upcastPartial<ITestSessionsService>({
         activeSession: constObservable(undefined),
-        openNewSession: async () => {
-          calls.push("open");
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: () =>
+          asPromise(() => {
+            calls.push("open");
+            return { session: undefined, trustDeclined: false };
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -397,8 +402,10 @@ suite("NewChatInSessionsWindowAction", () => {
   test("surfaces failure to create an explicitly targeted session", async () => {
     const fixture = createCommand({ creationFailed: true });
     await assert.rejects(
-      async () =>
-        fixture.run({ noWorkspace: true, agentHostProvider: "copilotcli" }),
+      () =>
+        asPromise(() =>
+          fixture.run({ noWorkspace: true, agentHostProvider: "copilotcli" }),
+        ),
       /Could not create a session/,
     );
   });

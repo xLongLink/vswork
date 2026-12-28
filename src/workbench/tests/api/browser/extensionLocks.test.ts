@@ -5,7 +5,11 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -42,8 +46,10 @@ class TestExtensionLockService
     return this.queue.acquire(requestId, extensionId);
   }
 
-  async release(requestId: string): Promise<void> {
-    this.queue.release(requestId);
+  release(requestId: string): Promise<void> {
+    return asPromise(() => {
+      this.queue.release(requestId);
+    });
   }
 }
 
@@ -272,8 +278,10 @@ suite("ExtensionLocks", () => {
         override acquire(): Promise<void> {
           return Promise.reject(new Error("the lock service failed"));
         }
-        override async release(): Promise<void> {
-          log.push("the request is released");
+        override release(): Promise<void> {
+          return asPromise(() => {
+            log.push("the request is released");
+          });
         }
       })(),
     );

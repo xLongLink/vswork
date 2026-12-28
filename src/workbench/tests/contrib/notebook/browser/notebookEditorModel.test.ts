@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   bufferToStream,
@@ -101,11 +102,13 @@ suite("NotebookFileWorkingCopyModel", function () {
                 transientDocumentMetadata: {},
                 cellContentMetadata: {},
               };
-              override async notebookToData(notebook: NotebookData) {
-                callCount += 1;
-                assert.strictEqual(notebook.cells.length, 1);
-                assert.strictEqual(notebook.cells[0].outputs.length, 0);
-                return VSBuffer.fromString("");
+              override notebookToData(notebook: NotebookData) {
+                return asPromise(() => {
+                  callCount += 1;
+                  assert.strictEqual(notebook.cells.length, 1);
+                  assert.strictEqual(notebook.cells[0].outputs.length, 0);
+                  return VSBuffer.fromString("");
+                });
               }
             })(),
           ),
@@ -134,11 +137,13 @@ suite("NotebookFileWorkingCopyModel", function () {
                 transientDocumentMetadata: {},
                 cellContentMetadata: {},
               };
-              override async notebookToData(notebook: NotebookData) {
-                callCount += 1;
-                assert.strictEqual(notebook.cells.length, 1);
-                assert.strictEqual(notebook.cells[0].outputs.length, 1);
-                return VSBuffer.fromString("");
+              override notebookToData(notebook: NotebookData) {
+                return asPromise(() => {
+                  callCount += 1;
+                  assert.strictEqual(notebook.cells.length, 1);
+                  assert.strictEqual(notebook.cells[0].outputs.length, 1);
+                  return VSBuffer.fromString("");
+                });
               }
             })(),
           ),
@@ -192,11 +197,13 @@ suite("NotebookFileWorkingCopyModel", function () {
                 transientDocumentMetadata: { bar: true },
                 cellContentMetadata: {},
               };
-              override async notebookToData(notebook: NotebookData) {
-                callCount += 1;
-                assert.strictEqual(notebook.metadata.foo, 123);
-                assert.strictEqual(notebook.metadata.bar, undefined);
-                return VSBuffer.fromString("");
+              override notebookToData(notebook: NotebookData) {
+                return asPromise(() => {
+                  callCount += 1;
+                  assert.strictEqual(notebook.metadata.foo, 123);
+                  assert.strictEqual(notebook.metadata.bar, undefined);
+                  return VSBuffer.fromString("");
+                });
               }
             })(),
           ),
@@ -225,11 +232,13 @@ suite("NotebookFileWorkingCopyModel", function () {
                 transientDocumentMetadata: {},
                 cellContentMetadata: {},
               };
-              override async notebookToData(notebook: NotebookData) {
-                callCount += 1;
-                assert.strictEqual(notebook.metadata.foo, 123);
-                assert.strictEqual(notebook.metadata.bar, 456);
-                return VSBuffer.fromString("");
+              override notebookToData(notebook: NotebookData) {
+                return asPromise(() => {
+                  callCount += 1;
+                  assert.strictEqual(notebook.metadata.foo, 123);
+                  assert.strictEqual(notebook.metadata.bar, 456);
+                  return VSBuffer.fromString("");
+                });
               }
             })(),
           ),
@@ -283,11 +292,16 @@ suite("NotebookFileWorkingCopyModel", function () {
                 transientCellMetadata: { bar: true },
                 cellContentMetadata: {},
               };
-              override async notebookToData(notebook: NotebookData) {
-                callCount += 1;
-                assert.strictEqual(notebook.cells[0].metadata!.foo, 123);
-                assert.strictEqual(notebook.cells[0].metadata!.bar, undefined);
-                return VSBuffer.fromString("");
+              override notebookToData(notebook: NotebookData) {
+                return asPromise(() => {
+                  callCount += 1;
+                  assert.strictEqual(notebook.cells[0].metadata!.foo, 123);
+                  assert.strictEqual(
+                    notebook.cells[0].metadata!.bar,
+                    undefined,
+                  );
+                  return VSBuffer.fromString("");
+                });
               }
             })(),
           ),
@@ -316,11 +330,13 @@ suite("NotebookFileWorkingCopyModel", function () {
                 transientDocumentMetadata: {},
                 cellContentMetadata: {},
               };
-              override async notebookToData(notebook: NotebookData) {
-                callCount += 1;
-                assert.strictEqual(notebook.cells[0].metadata!.foo, 123);
-                assert.strictEqual(notebook.cells[0].metadata!.bar, 456);
-                return VSBuffer.fromString("");
+              override notebookToData(notebook: NotebookData) {
+                return asPromise(() => {
+                  callCount += 1;
+                  assert.strictEqual(notebook.cells[0].metadata!.foo, 123);
+                  assert.strictEqual(notebook.cells[0].metadata!.bar, 456);
+                  return VSBuffer.fromString("");
+                });
               }
             })(),
           ),
@@ -386,11 +402,13 @@ suite("NotebookFileWorkingCopyModel", function () {
               transientCellMetadata: { bar: true },
               cellContentMetadata: {},
             };
-            override async notebookToData(notebook: NotebookData) {
-              callCount += 1;
-              assert.strictEqual(notebook.cells[0].metadata!.foo, 123);
-              assert.strictEqual(notebook.cells[0].metadata!.bar, undefined);
-              return VSBuffer.fromString("");
+            override notebookToData(notebook: NotebookData) {
+              return asPromise(() => {
+                callCount += 1;
+                assert.strictEqual(notebook.cells[0].metadata!.foo, 123);
+                assert.strictEqual(notebook.cells[0].metadata!.bar, undefined);
+                return VSBuffer.fromString("");
+              });
             }
           })(),
           configurationService,

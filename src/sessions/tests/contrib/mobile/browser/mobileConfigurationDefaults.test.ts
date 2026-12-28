@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -57,18 +57,17 @@ suite("Mobile configuration defaults", () => {
         new ConfigurationDefaultOverridesContribution(
           upcastPartial<IWorkbenchAssignmentService>({
             onDidRefetchAssignments: Event.None,
-            getTreatmentWithAssignment: async <
-              T extends string | number | boolean,
-            >(
+            getTreatmentWithAssignment: <T extends string | number | boolean>(
               name: string,
-            ): Promise<ITreatmentWithAssignment<T>> => {
-              requested.push(name);
-              const assigned = keys.some((key) => name === `config.${key}`);
-              return {
-                value: assigned ? (true as T) : undefined,
-                hasAssignment: Promise.resolve(assigned),
-              };
-            },
+            ): Promise<ITreatmentWithAssignment<T>> =>
+              asPromise(() => {
+                requested.push(name);
+                const assigned = keys.some((key) => name === `config.${key}`);
+                return {
+                  value: assigned ? (true as T) : undefined,
+                  hasAssignment: Promise.resolve(assigned),
+                };
+              }),
           }),
           upcastPartial<IExtensionService>({
             whenInstalledExtensionsRegistered: () => Promise.resolve(true),

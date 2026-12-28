@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -68,24 +69,28 @@ suite("RunTaskTool", () => {
       }[] = [];
       const tool = createTool(
         upcastPartial<ITaskService>({
-          getWorkspaceTasks: async () =>
-            new Map([
-              [
-                folder.toString(),
-                {
-                  workspaceFolder,
-                  set: { tasks: [task] },
-                  configurations: undefined,
-                  hasErrors: false,
-                },
-              ],
-            ]),
+          getWorkspaceTasks: () =>
+            asPromise(
+              () =>
+                new Map([
+                  [
+                    folder.toString(),
+                    {
+                      workspaceFolder,
+                      set: { tasks: [task] },
+                      configurations: undefined,
+                      hasErrors: false,
+                    },
+                  ],
+                ]),
+            ),
           getActiveTasks: () => Promise.resolve([]),
           getBusyTasks: () => Promise.resolve([]),
-          run: async (task, _options, source) => {
-            runs.push({ task, source });
-            return undefined;
-          },
+          run: (task, _options, source) =>
+            asPromise(() => {
+              runs.push({ task, source });
+              return undefined;
+            }),
           getTerminalsForTasks: () => [],
         }),
       );

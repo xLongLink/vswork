@@ -5,7 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/virtualScheduling/index.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { ExtensionsListView } from "../../../../src/contrib/extensions/browser/extensionsViews.js";
@@ -237,8 +237,10 @@ suite("ExtensionsViews Tests", () => {
           publisherMapping: {},
         });
       },
-      async getTargetPlatform() {
-        return getTargetPlatform(platform, arch);
+      getTargetPlatform() {
+        return asPromise(() => {
+          return getTargetPlatform(platform, arch);
+        });
       },
       updateMetadata(local) {
         return Promise.resolve(local);
@@ -365,18 +367,19 @@ suite("ExtensionsViews Tests", () => {
       getCompatibleExtension: (gallery) => {
         return Promise.resolve(gallery);
       },
-      getExtensions: async (infos) => {
-        const result: IGalleryExtension[] = [];
-        for (const info of infos) {
-          const extension = galleryExtensions.find(
-            (e) => e.identifier.id === info.id,
-          );
-          if (extension) {
-            result.push(extension);
+      getExtensions: (infos) =>
+        asPromise(() => {
+          const result: IGalleryExtension[] = [];
+          for (const info of infos) {
+            const extension = galleryExtensions.find(
+              (e) => e.identifier.id === info.id,
+            );
+            if (extension) {
+              result.push(extension);
+            }
           }
-        }
-        return result;
-      },
+          return result;
+        }),
       isEnabled: () => true,
       isExtensionCompatible: () => Promise.resolve(true),
     });

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -173,12 +174,14 @@ suite("Sessions - Appearance tools", () => {
         dispose: () => {},
       }),
       getSourceFoldersInDiscoveryOrder: () => Promise.resolve([]),
-      listFilesWithSource: async (type, storage) =>
-        type === PromptsType.skill
-          ? localSkills
-              .filter((skill) => skill.storage === storage)
-              .map(({ uri, source }) => ({ uri, source }))
-          : [],
+      listFilesWithSource: (type, storage) =>
+        asPromise(() =>
+          type === PromptsType.skill
+            ? localSkills
+                .filter((skill) => skill.storage === storage)
+                .map(({ uri, source }) => ({ uri, source }))
+            : [],
+        ),
       findAgentSkills: () => Promise.resolve(localSkills),
     });
     await Promise.all(
@@ -684,10 +687,11 @@ suite("Sessions - Appearance tools", () => {
       t.instantiationService.stub(
         ICommandService,
         upcastPartial<ICommandService>({
-          executeCommand: async (id: string, ...args: unknown[]) => {
-            executed.push([id, ...args]);
-            return undefined;
-          },
+          executeCommand: (id: string, ...args: unknown[]) =>
+            asPromise(() => {
+              executed.push([id, ...args]);
+              return undefined;
+            }),
         }),
       );
       t.instantiationService.stub(

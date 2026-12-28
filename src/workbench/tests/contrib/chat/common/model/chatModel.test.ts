@@ -6,7 +6,7 @@
 import assert from "assert";
 import { createTestArtifactRequestPresentation } from "@vswork/platform/tests/artifactIntegrations/common/artifactIntegrationTestUtils.js";
 import * as sinon from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -738,7 +738,7 @@ suite("ChatModel", () => {
     assert.strictEqual(model.getRequests().length, 0);
   });
 
-  test("adoptRequest", async function () {
+  test("adoptRequest", function () {
     const model1 = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.EditorInline,
@@ -788,7 +788,7 @@ suite("ChatModel", () => {
     assert.strictEqual(request1.response.response.toString(), "Hello");
   });
 
-  test("acceptResponseProgress applies usage to response metadata", async function () {
+  test("acceptResponseProgress applies usage to response metadata", function () {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -2644,7 +2644,7 @@ suite("ChatModel", () => {
     );
   });
 
-  test("addCompleteRequest", async function () {
+  test("addCompleteRequest", function () {
     const model1 = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -2813,7 +2813,7 @@ suite("ChatModel", () => {
     ]);
   });
 
-  test("inputModel.setState preserves contrib keys owned by other writers", async function () {
+  test("inputModel.setState preserves contrib keys owned by other writers", function () {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -5051,7 +5051,7 @@ suite("ChatResponseModel", () => {
         "",
         "Accept",
         undefined,
-        async () => ElicitationState.Accepted,
+        () => asPromise(() => ElicitationState.Accepted),
       );
       const response = createResponse([confirmation, carousel, plan]);
       response.updateContent(elicitation);
@@ -5169,7 +5169,7 @@ suite("ChatResponseModel", () => {
           "",
           "Accept",
           undefined,
-          async () => ElicitationState.Accepted,
+          () => asPromise(() => ElicitationState.Accepted),
         );
         response.updateContent(elicitation);
         response.updateContent({

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IPager } from "@vswork/core/common/paging.js";
@@ -30,7 +31,8 @@ suite("SearchExtensionsTool", () => {
     const allowed = anExtension("pub.allowed");
     const extensionWorkbenchService = <IExtensionsWorkbenchService>(
       Object.create({
-        queryGallery: async (): Promise<IPager<IExtension>> => aPage(),
+        queryGallery: (): Promise<IPager<IExtension>> =>
+          asPromise(() => aPage()),
         getExtensions: (): Promise<IExtension[]> =>
           Promise.resolve([blocked, allowed]),
       })

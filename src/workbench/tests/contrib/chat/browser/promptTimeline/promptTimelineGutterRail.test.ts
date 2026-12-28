@@ -10,7 +10,11 @@ import {
   append,
   getWindow,
 } from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -99,9 +103,11 @@ suite("PromptTimelineGutterRail", () => {
     const complete = visible();
     panel.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
     let loads = 0;
-    rail.setOlderHistoryLoader(async () => {
-      loads++;
-    });
+    rail.setOlderHistoryLoader(() =>
+      asPromise(() => {
+        loads++;
+      }),
+    );
     const closed = visible();
     hover();
     const atTop = visible();
@@ -363,9 +369,11 @@ suite("PromptTimelineGutterRail", () => {
   test("a page without user prompts still offers paging without inventing a prompt row", () => {
     const rail = createRail([]);
     let loads = 0;
-    rail.setOlderHistoryLoader(async () => {
-      loads++;
-    });
+    rail.setOlderHistoryLoader(() =>
+      asPromise(() => {
+        loads++;
+      }),
+    );
     const handle = rail.domNode.querySelector<HTMLButtonElement>(
       ".prompt-timeline-gutter-rest",
     )!;
@@ -388,12 +396,14 @@ suite("PromptTimelineGutterRail", () => {
       ".prompt-timeline-gutter-panel",
     )!;
     let attempts = 0;
-    rail.setOlderHistoryLoader(async () => {
-      if (++attempts === 1) {
-        throw new Error("offline");
-      }
-      rail.setTicks([tick(89), tick(90), tick(91)]);
-    });
+    rail.setOlderHistoryLoader(() =>
+      asPromise(() => {
+        if (++attempts === 1) {
+          throw new Error("offline");
+        }
+        rail.setTicks([tick(89), tick(90), tick(91)]);
+      }),
+    );
     panel.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
     const wheel = (timeStamp: number) => {
       const event = new WheelEvent("wheel", { deltaY: -1, bubbles: true });

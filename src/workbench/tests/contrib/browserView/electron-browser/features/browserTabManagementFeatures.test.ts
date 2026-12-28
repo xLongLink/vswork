@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -112,10 +113,11 @@ suite("Browser Duplicate Tab", () => {
     instantiationService.stub(
       IEditorService,
       "openEditor",
-      async (editor: EditorInput, options?: IEditorOptions, group?: number) => {
-        opened = { editor, options, group };
-        return undefined;
-      },
+      (editor: EditorInput, options?: IEditorOptions, group?: number) =>
+        asPromise(() => {
+          opened = { editor, options, group };
+          return undefined;
+        }),
     );
     await instantiationService.invokeFunction((accessor) =>
       CommandsRegistry.getCommand(BrowserViewCommandId.DuplicateTab)!.handler(

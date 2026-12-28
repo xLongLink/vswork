@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -245,12 +245,14 @@ suite("ScmHistoryItemResolver", () => {
     const originalUri = URI.file("original.ts");
     const modifiedUri = URI.file("modified.ts");
     const historyProvider = new (class extends mock<ISCMHistoryProvider>() {
-      override async provideHistoryItemChanges(
+      override provideHistoryItemChanges(
         historyItemId: string,
         historyItemParentId: string | undefined,
       ) {
-        calls.push([historyItemId, historyItemParentId]);
-        return [{ uri: modifiedUri, originalUri, modifiedUri }];
+        return asPromise(() => {
+          calls.push([historyItemId, historyItemParentId]);
+          return [{ uri: modifiedUri, originalUri, modifiedUri }];
+        });
       }
     })();
     const provider = new (class extends mock<ISCMProvider>() {

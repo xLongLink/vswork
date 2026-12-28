@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { TreeVisibility } from "@vswork/core/browser/ui/tree/tree.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -26,9 +27,11 @@ suite("CustomEditorOutline", () => {
     const revealed: { version: number; id: number; preserveFocus: boolean }[] =
       [];
     const outline = store.add(
-      new CustomEditorOutline(async (version, id, preserveFocus) => {
-        revealed.push({ version, id, preserveFocus });
-      }),
+      new CustomEditorOutline((version, id, preserveFocus) =>
+        asPromise(() => {
+          revealed.push({ version, id, preserveFocus });
+        }),
+      ),
     );
     const willReveal: IEditorOptions[] = [];
     const model = store.add(

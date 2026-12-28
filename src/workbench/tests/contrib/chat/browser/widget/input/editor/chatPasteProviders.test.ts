@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { decodeBase64 } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -92,13 +93,13 @@ suite("Chat Paste Providers", () => {
       id: "1",
       name: "diagram #1.png",
       uri: URI.parse("C:\\Screenshots\\diagram #1.png"),
-      data: async () => new Uint8Array(),
+      data: () => asPromise(() => new Uint8Array()),
     };
     const rawBitmap: IDataTransferFile = {
       id: "2",
       name: "image.png",
       uri: undefined,
-      data: async () => new Uint8Array(),
+      data: () => asPromise(() => new Uint8Array()),
     };
     assert.deepStrictEqual(
       {
@@ -385,11 +386,15 @@ suite("Chat Paste Providers", () => {
         override exists(): Promise<boolean> {
           return Promise.resolve(true);
         }
-        override async resolve(): Promise<IFileStatWithMetadata> {
-          return upcastPartial<IFileStatWithMetadata>({ children: [] });
+        override resolve(): Promise<IFileStatWithMetadata> {
+          return asPromise(() => {
+            return upcastPartial<IFileStatWithMetadata>({ children: [] });
+          });
         }
-        override async writeFile(): Promise<IFileStatWithMetadata> {
-          return upcastPartial<IFileStatWithMetadata>({});
+        override writeFile(): Promise<IFileStatWithMetadata> {
+          return asPromise(() => {
+            return upcastPartial<IFileStatWithMetadata>({});
+          });
         }
       })(),
       new (class extends mock<IEnvironmentService>() {

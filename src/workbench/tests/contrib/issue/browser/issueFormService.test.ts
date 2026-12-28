@@ -10,7 +10,7 @@ import {
 import assert from "assert";
 import { restore, stub } from "sinon";
 import { CodeWindow, mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -119,13 +119,15 @@ suite("IssueFormService", () => {
     instantiationService.stub(
       IWorkbenchGitHubService,
       new (class extends mock<IWorkbenchGitHubService>() {
-        override async acquireAnonymousApiClient() {
-          leases.acquired++;
-          return upcastPartial<IGitHubAnonymousClient>({
-            search: { issues: search },
-            dispose: () => {
-              leases.released++;
-            },
+        override acquireAnonymousApiClient() {
+          return asPromise(() => {
+            leases.acquired++;
+            return upcastPartial<IGitHubAnonymousClient>({
+              search: { issues: search },
+              dispose: () => {
+                leases.released++;
+              },
+            });
           });
         }
       })(),
@@ -194,15 +196,17 @@ suite("IssueFormService", () => {
       })(),
     );
     instantiationService.stub(IDialogService, {
-      error: async (message) => {
-        errors.shown.push(message);
-      },
+      error: (message) =>
+        asPromise(() => {
+          errors.shown.push(message);
+        }),
     });
     instantiationService.stub(IOpenerService, {
-      open: async (resource) => {
-        opened.push(resource.toString());
-        return true;
-      },
+      open: (resource) =>
+        asPromise(() => {
+          opened.push(resource.toString());
+          return true;
+        }),
     });
     instantiationService.stub(IFileService, {
       readFile: async (resource) => {
@@ -852,13 +856,14 @@ suite("IssueFormService", () => {
           attachments: [attachedFile(file)],
           contents,
         });
-      controls.upload = async () => {
-        if (payloads.at(-1)?.contentType !== contentType) {
-          throw new Error(
-            'Policy request failed 422: {"message":"Validation Failed","errors":[{"resource":"RepositoryFile","code":"custom","field":"content_type","message":"content_type is not included in the list"}]}',
-          );
-        }
-      };
+      controls.upload = () =>
+        asPromise(() => {
+          if (payloads.at(-1)?.contentType !== contentType) {
+            throw new Error(
+              'Policy request failed 422: {"message":"Validation Failed","errors":[{"resource":"RepositoryFile","code":"custom","field":"content_type","message":"content_type is not included in the list"}]}',
+            );
+          }
+        });
 
       const result = await service.submitIssue(
         host,
@@ -1747,10 +1752,11 @@ suite("IssueFormService", () => {
     const { service, host, data, opened, repositories } =
       createSubmissionService(true);
     let sessionLookups = 0;
-    data.getGitHubAccessToken = async () => {
-      sessionLookups++;
-      return "unused";
-    };
+    data.getGitHubAccessToken = () =>
+      asPromise(() => {
+        sessionLookups++;
+        return "unused";
+      });
     await service.submitIssue(
       host,
       {
@@ -1807,10 +1813,11 @@ suite("IssueFormService", () => {
         },
       ];
       const { service, leases } = createSearchService(
-        async (query, _signal, options) => {
-          requests.push({ query, options });
-          return { total_count: 1, incomplete_results: false, items };
-        },
+        (query, _signal, options) =>
+          asPromise(() => {
+            requests.push({ query, options });
+            return { total_count: 1, incomplete_results: false, items };
+          }),
       );
       const query = "title & labels #1";
       const results = await Promise.all([
@@ -1840,9 +1847,11 @@ suite("IssueFormService", () => {
       new SchemaError("Malformed search response"),
     ];
     let calls = 0;
-    const { service, leases } = createSearchService(async () => {
-      throw errors[calls++];
-    });
+    const { service, leases } = createSearchService(() =>
+      asPromise(() => {
+        throw errors[calls++];
+      }),
+    );
     for (const [index, expected] of errors.entries()) {
       await assert.rejects(
         service.searchGitHubIssues(
@@ -1857,8 +1866,8 @@ suite("IssueFormService", () => {
   });
 
   test("cancelled and disposed reporters do not issue search requests", async () => {
-    const { service, leases } = createSearchService(async () =>
-      assert.fail("Cancelled reporters must not search"),
+    const { service, leases } = createSearchService(() =>
+      asPromise(() => assert.fail("Cancelled reporters must not search")),
     );
     const controller = store.add(new CancellationTokenSource());
     controller.cancel();
@@ -1929,10 +1938,11 @@ suite("IssueFormService", () => {
     test("uses a disposable typed account client and preserves the destination and payload", async () => {
       const calls: Parameters<IGitHubAccountClient["issues"]["create"]>[] = [];
       const { service, acquisitions, signals, leases } = createService(
-        async (...args) => {
-          calls.push(args);
-          return upcastPartial<Issue>({ html_url: issueUrl });
-        },
+        (...args) =>
+          asPromise(() => {
+            calls.push(args);
+            return upcastPartial<Issue>({ html_url: issueUrl });
+          }),
       );
       const result = await service.createGitHubIssue(
         "github",
@@ -1972,10 +1982,12 @@ suite("IssueFormService", () => {
     test("releases the client and propagates a failed write without retrying", async () => {
       let calls = 0;
       const error = new GitHubRequestError("Connection lost", "network");
-      const { service, acquisitions, leases } = createService(async () => {
-        calls++;
-        throw error;
-      });
+      const { service, acquisitions, leases } = createService(() =>
+        asPromise(() => {
+          calls++;
+          throw error;
+        }),
+      );
       await assert.rejects(
         service.createGitHubIssue(
           "github",
@@ -2000,7 +2012,7 @@ suite("IssueFormService", () => {
       const started = new DeferredPromise<void>();
       const pending = new DeferredPromise<void>();
       const { service, signals, leases } = createService(
-        async () => assert.fail("Unexpected issue creation"),
+        () => asPromise(() => assert.fail("Unexpected issue creation")),
         () => {
           void started.complete();
           return pending.p;
@@ -2037,15 +2049,18 @@ suite("IssueFormService", () => {
     const targetWindow = iframe.contentWindow as CodeWindow;
     const events: string[] = [];
     instantiationService.stub(IAuxiliaryWindowService, {
-      open: async () =>
-        new (class extends mock<IAuxiliaryWindow>() {
-          override readonly window = targetWindow;
-          override readonly container = document.createElement("div");
-          override readonly whenStylesHaveLoaded = Promise.resolve();
-          override dispose(): void {
-            events.push("window disposed");
-          }
-        })(),
+      open: () =>
+        asPromise(
+          () =>
+            new (class extends mock<IAuxiliaryWindow>() {
+              override readonly window = targetWindow;
+              override readonly container = document.createElement("div");
+              override readonly whenStylesHaveLoaded = Promise.resolve();
+              override dispose(): void {
+                events.push("window disposed");
+              }
+            })(),
+        ),
     });
     instantiationService.stubInstance(IssueWebReporter, {
       render: () => {

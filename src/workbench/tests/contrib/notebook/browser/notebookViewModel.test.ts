@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -430,47 +431,49 @@ suite("NotebookViewModel Decorations", () => {
     );
   });
 
-  test("diff hidden ranges", async function () {
-    assert.deepStrictEqual(
-      getVisibleCells<number>([1, 2, 3, 4, 5], []),
-      [1, 2, 3, 4, 5],
-    );
+  test("diff hidden ranges", function () {
+    return asPromise(() => {
+      assert.deepStrictEqual(
+        getVisibleCells<number>([1, 2, 3, 4, 5], []),
+        [1, 2, 3, 4, 5],
+      );
 
-    assert.deepStrictEqual(
-      getVisibleCells<number>([1, 2, 3, 4, 5], [{ start: 1, end: 2 }]),
-      [1, 4, 5],
-    );
+      assert.deepStrictEqual(
+        getVisibleCells<number>([1, 2, 3, 4, 5], [{ start: 1, end: 2 }]),
+        [1, 4, 5],
+      );
 
-    assert.deepStrictEqual(
-      getVisibleCells<number>(
+      assert.deepStrictEqual(
+        getVisibleCells<number>(
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [
+            { start: 1, end: 2 },
+            { start: 4, end: 5 },
+          ],
+        ),
+        [1, 4, 7, 8, 9],
+      );
+
+      const original = getVisibleCells<number>(
         [1, 2, 3, 4, 5, 6, 7, 8, 9],
         [
           { start: 1, end: 2 },
           { start: 4, end: 5 },
         ],
-      ),
-      [1, 4, 7, 8, 9],
-    );
+      );
 
-    const original = getVisibleCells<number>(
-      [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      [
-        { start: 1, end: 2 },
-        { start: 4, end: 5 },
-      ],
-    );
+      const modified = getVisibleCells<number>(
+        [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        [{ start: 2, end: 4 }],
+      );
 
-    const modified = getVisibleCells<number>(
-      [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      [{ start: 2, end: 4 }],
-    );
-
-    assert.deepStrictEqual(
-      diff<number>(original, modified, (a) => {
-        return original.indexOf(a) >= 0;
-      }),
-      [{ start: 1, deleteCount: 1, toInsert: [2, 6] }],
-    );
+      assert.deepStrictEqual(
+        diff<number>(original, modified, (a) => {
+          return original.indexOf(a) >= 0;
+        }),
+        [{ start: 1, deleteCount: 1, toInsert: [2, 6] }],
+      );
+    });
   });
 });
 

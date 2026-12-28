@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -245,11 +245,12 @@ suite("PluginInstallService", () => {
         }
         return state.fileExistsResult;
       },
-      resolve: async (resource: URI) => ({
-        resource,
-        isDirectory: state.resolveIsDirectory,
-        isSymbolicLink: state.resolveIsSymbolicLink,
-      }),
+      resolve: (resource: URI) =>
+        asPromise(() => ({
+          resource,
+          isDirectory: state.resolveIsDirectory,
+          isSymbolicLink: state.resolveIsSymbolicLink,
+        })),
     } as unknown as IFileService);
 
     // INotificationService
@@ -280,38 +281,42 @@ suite("PluginInstallService", () => {
     // ITerminalService — the mock coordinates runCommand and onCommandFinished
     // so the command ID matches, just like a real terminal would.
     instantiationService.stub(ITerminalService, {
-      createTerminal: async () => {
-        let finishedCallback:
-          ((cmd: { id: string; exitCode: number }) => void) | undefined;
-        return {
-          processReady: Promise.resolve(),
-          dispose: () => {},
-          runCommand: (command: string, _addNewLine?: boolean) => {
-            state.terminalCommands.push(command);
-            // Simulate command completing after runCommand is called
-            if (finishedCallback) {
-              finishedCallback({
-                id: "command",
-                exitCode: state.terminalExitCode,
-              });
-            }
-          },
-          capabilities: {
-            get: () =>
-              state.terminalCompletes
-                ? {
-                    onCommandFinished: (
-                      callback: (cmd: { id: string; exitCode: number }) => void,
-                    ) => {
-                      finishedCallback = callback;
-                      return { dispose() {} };
-                    },
-                  }
-                : undefined,
-            onDidAddCommandDetectionCapability: () => ({ dispose() {} }),
-          },
-        };
-      },
+      createTerminal: () =>
+        asPromise(() => {
+          let finishedCallback:
+            ((cmd: { id: string; exitCode: number }) => void) | undefined;
+          return {
+            processReady: Promise.resolve(),
+            dispose: () => {},
+            runCommand: (command: string, _addNewLine?: boolean) => {
+              state.terminalCommands.push(command);
+              // Simulate command completing after runCommand is called
+              if (finishedCallback) {
+                finishedCallback({
+                  id: "command",
+                  exitCode: state.terminalExitCode,
+                });
+              }
+            },
+            capabilities: {
+              get: () =>
+                state.terminalCompletes
+                  ? {
+                      onCommandFinished: (
+                        callback: (cmd: {
+                          id: string;
+                          exitCode: number;
+                        }) => void,
+                      ) => {
+                        finishedCallback = callback;
+                        return { dispose() {} };
+                      },
+                    }
+                  : undefined,
+              onDidAddCommandDetectionCapability: () => ({ dispose() {} }),
+            },
+          };
+        }),
       setActiveInstance: () => {},
     } as unknown as ITerminalService);
 
@@ -332,7 +337,7 @@ suite("PluginInstallService", () => {
       kind,
       getCleanupTarget: () => URI.file("/mock-cleanup"),
       getInstallUri: () => URI.file("/mock"),
-      ensure: async () => state.ensurePluginSourceResult,
+      ensure: () => asPromise(() => state.ensurePluginSourceResult),
       update: () => Promise.resolve(true),
       getLabel: (d) =>
         kind === PluginSourceKind.Npm
@@ -444,7 +449,7 @@ suite("PluginInstallService", () => {
           kind: PluginSourceKind.GitHub,
           getCleanupTarget: () => URI.file("/mock"),
           getInstallUri: () => URI.file("/mock"),
-          ensure: async () => URI.file("/mock"),
+          ensure: () => asPromise(() => URI.file("/mock")),
           update: () => Promise.resolve(true),
           getLabel: (d) => (d as { repo: string }).repo,
         },
@@ -455,7 +460,7 @@ suite("PluginInstallService", () => {
           kind: PluginSourceKind.GitUrl,
           getCleanupTarget: () => URI.file("/mock"),
           getInstallUri: () => URI.file("/mock"),
-          ensure: async () => URI.file("/mock"),
+          ensure: () => asPromise(() => URI.file("/mock")),
           update: () => Promise.resolve(true),
           getLabel: (d) => (d as { url: string }).url,
         },
@@ -485,12 +490,13 @@ suite("PluginInstallService", () => {
           ? state.onEnsureRepository(options?.token)
           : state.ensureRepositoryResult;
       },
-      pullRepository: async (
+      pullRepository: (
         marketplace: IMarketplaceReference,
         options?: IPullRepositoryOptions,
-      ) => {
-        state.pullRepositoryCalls.push({ marketplace, options });
-      },
+      ) =>
+        asPromise(() => {
+          state.pullRepositoryCalls.push({ marketplace, options });
+        }),
       getPluginSourceInstallUri: (descriptor: IPluginSourceDescriptor) => {
         const key = descriptor.kind;
         return (
@@ -514,15 +520,16 @@ suite("PluginInstallService", () => {
           : state.updatePluginSourceResult;
       },
       getPluginSource: (kind: PluginSourceKind) => mockSourceRepos.get(kind)!,
-      cleanupPluginSource: async (
+      cleanupPluginSource: (
         plugin: IMarketplacePlugin,
         otherInstalledDescriptors?: readonly IPluginSourceDescriptor[],
-      ) => {
-        state.cleanupPluginSourceCalls.push({
-          plugin,
-          otherInstalledDescriptors: otherInstalledDescriptors ?? [],
-        });
-      },
+      ) =>
+        asPromise(() => {
+          state.cleanupPluginSourceCalls.push({
+            plugin,
+            otherInstalledDescriptors: otherInstalledDescriptors ?? [],
+          });
+        }),
     } as unknown as IAgentPluginRepositoryService);
 
     // IPluginMarketplaceService
@@ -578,29 +585,31 @@ suite("PluginInstallService", () => {
         (state.strictMarketplacePolicyActive ?? false),
       isMarketplaceAutoUpdateEnabled: (ref: IMarketplaceReference) =>
         state.autoUpdateByMarketplace.get(ref.canonicalId) ?? true,
-      fetchMarketplacePlugins: async (
+      fetchMarketplacePlugins: (
         _token: CancellationToken,
         marketplaceIds?: ReadonlySet<string>,
         options?: IFetchMarketplacePluginsOptions,
-      ) => {
-        state.fetchMarketplaceCalls.push([...(marketplaceIds ?? [])]);
-        state.fetchMarketplaceOptions.push(options);
-        return state.fetchedMarketplacePlugins.filter(
-          (plugin) =>
-            !marketplaceIds ||
-            marketplaceIds.has(plugin.marketplaceReference.canonicalId),
-        );
-      },
+      ) =>
+        asPromise(() => {
+          state.fetchMarketplaceCalls.push([...(marketplaceIds ?? [])]);
+          state.fetchMarketplaceOptions.push(options);
+          return state.fetchedMarketplacePlugins.filter(
+            (plugin) =>
+              !marketplaceIds ||
+              marketplaceIds.has(plugin.marketplaceReference.canonicalId),
+          );
+        }),
       clearUpdatesAvailable: () => state.clearUpdatesAvailableCalls++,
       trustMarketplace: (ref: IMarketplaceReference) => {
         state.trustedMarketplaces.push(ref.canonicalId);
       },
-      readPluginsFromDirectory: async () => state.readPluginsResult,
-      readSinglePluginManifest: async (directory: URI) => {
-        state.singlePluginManifestDirectories.push(directory);
-        return state.singlePluginManifestResult;
-      },
-      isPluginDirectory: async () => state.isPluginDirectoryResult,
+      readPluginsFromDirectory: () => asPromise(() => state.readPluginsResult),
+      readSinglePluginManifest: (directory: URI) =>
+        asPromise(() => {
+          state.singlePluginManifestDirectories.push(directory);
+          return state.singlePluginManifestResult;
+        }),
+      isPluginDirectory: () => asPromise(() => state.isPluginDirectoryResult),
     } as unknown as IPluginMarketplaceService);
 
     // IConfigurationService
@@ -635,30 +644,32 @@ suite("PluginInstallService", () => {
           policyValue: undefined,
         };
       },
-      updateValue: async (key: string, value: unknown) => {
-        if (key === ChatConfiguration.PluginMarketplaces) {
-          state.updatedMarketplaces = value as string[];
-        }
-        if (key === ChatConfiguration.PluginLocations) {
-          state.updatedPluginLocations = value as Record<string, boolean>;
-        }
-      },
+      updateValue: (key: string, value: unknown) =>
+        asPromise(() => {
+          if (key === ChatConfiguration.PluginMarketplaces) {
+            state.updatedMarketplaces = value as string[];
+          }
+          if (key === ChatConfiguration.PluginLocations) {
+            state.updatedPluginLocations = value as Record<string, boolean>;
+          }
+        }),
     } as unknown as IConfigurationService);
 
     // IPathService
     instantiationService.stub(IPathService, {
-      userHome: async () => URI.file(state.userHome),
+      userHome: () => asPromise(() => URI.file(state.userHome)),
     } as unknown as IPathService);
 
     // IQuickInputService
     instantiationService.stub(IQuickInputService, {
-      input: async () => state.quickInputResult,
-      pick: async (picks: { label: string }[]) => {
-        if (!state.quickPickResult) {
-          return undefined;
-        }
-        return picks.find((p) => p.label === state.quickPickResult!.label);
-      },
+      input: () => asPromise(() => state.quickInputResult),
+      pick: (picks: { label: string }[]) =>
+        asPromise(() => {
+          if (!state.quickPickResult) {
+            return undefined;
+          }
+          return picks.find((p) => p.label === state.quickPickResult!.label);
+        }),
     } as unknown as IQuickInputService);
 
     const service = instantiationService.createInstance(PluginInstallService);
@@ -1450,10 +1461,11 @@ suite("PluginInstallService", () => {
       const installed = { pluginUri: URI.file("/cache/old-sha"), plugin };
       const { service, state } = createService({
         installedPlugins: [installed],
-        onEnsurePluginSource: async () => {
-          cancellation.cancel();
-          return URI.file("/cache/new-sha");
-        },
+        onEnsurePluginSource: () =>
+          asPromise(() => {
+            cancellation.cancel();
+            return URI.file("/cache/new-sha");
+          }),
       });
 
       await assert.rejects(
@@ -2049,10 +2061,11 @@ suite("PluginInstallService", () => {
       const cancellation = store.add(new CancellationTokenSource());
       let repositoryToken: CancellationToken | undefined;
       const { service, state } = createService({
-        onEnsureRepository: async (token) => {
-          repositoryToken = token;
-          return URI.file("/cache/agentPlugins/github.com/microsoft/vscode");
-        },
+        onEnsureRepository: (token) =>
+          asPromise(() => {
+            repositoryToken = token;
+            return URI.file("/cache/agentPlugins/github.com/microsoft/vscode");
+          }),
         fileExistsResult: async () => {
           await checking.complete();
           return exists.p;
@@ -2498,7 +2511,7 @@ suite("PluginInstallService", () => {
     test("does not report a subdirectory install as successful when the owning installer did not register it", async () => {
       let existsChecks = 0;
       const { service, state } = createService({
-        fileExistsResult: async () => ++existsChecks === 1,
+        fileExistsResult: () => asPromise(() => ++existsChecks === 1),
         singlePluginManifestResult: createPlugin({
           sourceDescriptor: {
             kind: PluginSourceKind.GitHub,

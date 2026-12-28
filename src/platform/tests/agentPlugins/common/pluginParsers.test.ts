@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -1264,11 +1265,13 @@ suite("pluginParsers", () => {
               super.capabilities | FileSystemProviderCapabilities.FileRealpath
             );
           }
-          async realpath(resource: URI): Promise<string> {
-            return resource.path.includes("/escape") ||
-              resource.path.endsWith("/hooks/hooks.json")
-              ? `/outside/${resource.path.split("/").at(-1)}`
-              : resource.path;
+          realpath(resource: URI): Promise<string> {
+            return asPromise(() => {
+              return resource.path.includes("/escape") ||
+                resource.path.endsWith("/hooks/hooks.json")
+                ? `/outside/${resource.path.split("/").at(-1)}`
+                : resource.path;
+            });
           }
         }
 

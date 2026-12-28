@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, raceTimeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  raceTimeout,
+} from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -88,11 +92,12 @@ suite("Chat setup dialog external sign-in", () => {
     };
     const context = upcastPartial<ChatEntitlementContext>({
       state,
-      update: async (update) => {
-        if (hasKey(update, { completed: true })) {
-          completed = update.completed;
-        }
-      },
+      update: (update) =>
+        asPromise(() => {
+          if (hasKey(update, { completed: true })) {
+            completed = update.completed;
+          }
+        }),
     });
     const controller = new Lazy(() =>
       upcastPartial<ChatSetupController>({

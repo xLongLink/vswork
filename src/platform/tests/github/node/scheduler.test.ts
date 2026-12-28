@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { MAX_TIMEOUT_DELAY } from "@vswork/core/common/async.js";
+import { asPromise, MAX_TIMEOUT_DELAY } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -77,10 +77,11 @@ suite("GitHub system scheduler", () => {
       async () => {
         const transport = disposables.add(
           new GitHubTransport(
-            async () => {
-              dispatchTimes.push(systemRequestScheduler.now());
-              return new Response("{}");
-            },
+            () =>
+              asPromise(() => {
+                dispatchTimes.push(systemRequestScheduler.now());
+                return new Response("{}");
+              }),
             systemRequestScheduler,
             false,
             undefined,

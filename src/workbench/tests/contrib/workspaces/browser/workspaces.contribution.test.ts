@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -55,23 +56,25 @@ suite("WorkspacesFinderContribution", () => {
           new TestContextService(testWorkspace(folder)),
           notificationService,
           new (class extends mock<IFileService>() {
-            override async resolve(
-              resource: URI,
-            ): Promise<IFileStatWithMetadata> {
-              return createFileStat(
-                resource,
-                false,
-                false,
-                true,
-                false,
-                files.map((name) => ({ resource: joinPath(folder, name) })),
-              );
+            override resolve(resource: URI): Promise<IFileStatWithMetadata> {
+              return asPromise(() => {
+                return createFileStat(
+                  resource,
+                  false,
+                  false,
+                  true,
+                  false,
+                  files.map((name) => ({ resource: joinPath(folder, name) })),
+                );
+              });
             }
           })(),
           new (class extends mock<IQuickInputService>() {})(),
           new (class extends mock<IHostService>() {
-            override async openWindow(): Promise<void> {
-              opened = true;
+            override openWindow(): Promise<void> {
+              return asPromise(() => {
+                opened = true;
+              });
             }
           })(),
           storageService,

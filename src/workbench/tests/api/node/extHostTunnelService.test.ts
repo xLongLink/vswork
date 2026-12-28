@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { once } from "events";
@@ -362,12 +363,14 @@ suite("NodeExtHostTunnelService", () => {
         new NullLogService(),
         new (class extends mock<ISignService>() {})(),
         new (class extends mock<IExtHostConfiguration>() {
-          override async getConfigProvider(): Promise<ExtHostConfigProvider> {
-            return new (class extends mock<ExtHostConfigProvider>() {
-              override getConfiguration() {
-                return configuration;
-              }
-            })();
+          override getConfigProvider(): Promise<ExtHostConfigProvider> {
+            return asPromise(() => {
+              return new (class extends mock<ExtHostConfigProvider>() {
+                override getConfiguration() {
+                  return configuration;
+                }
+              })();
+            });
           }
         })(),
       ),

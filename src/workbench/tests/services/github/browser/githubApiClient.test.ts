@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -77,26 +77,28 @@ suite("GitHubApiClient", () => {
       override resolveGitHubUrl() {
         return enterpriseUrl;
       }
-      override async signIn(
+      override signIn(
         options?: Parameters<IDefaultAccountService["signIn"]>[0],
       ) {
-        signIns.push(options);
-        if (signInError) {
-          throw signInError;
-        }
-        if (!signInResult) {
-          return null;
-        }
-        available = true;
-        if (!microsoftDefault) {
-          account = upcastPartial<IDefaultAccount>({
-            sessionId: "repository",
-            authenticationProvider: provider,
-          });
-          changed.fire(account);
-        }
-        defaultClientChanged.fire();
-        return account;
+        return asPromise(() => {
+          signIns.push(options);
+          if (signInError) {
+            throw signInError;
+          }
+          if (!signInResult) {
+            return null;
+          }
+          available = true;
+          if (!microsoftDefault) {
+            account = upcastPartial<IDefaultAccount>({
+              sessionId: "repository",
+              authenticationProvider: provider,
+            });
+            changed.fire(account);
+          }
+          defaultClientChanged.fire();
+          return account;
+        });
       }
     })();
     const client = store.add(new GitHubApiClient(workbench, defaults));
@@ -155,17 +157,19 @@ suite("GitHubApiClient", () => {
     const setup = setupClient();
     const gate = new DeferredPromise<void>();
     setup.delayAcquisition(gate.p);
-    const first = setup.client.withClient(
-      async (client) => client === setup.facade,
+    const first = setup.client.withClient((client) =>
+      asPromise(() => client === setup.facade),
     );
-    const second = setup.client.withClient(
-      async (client) => client === setup.facade,
+    const second = setup.client.withClient((client) =>
+      asPromise(() => client === setup.facade),
     );
     await gate.complete();
     const results = await Promise.all([
       first,
       second,
-      setup.client.withClient(async (client) => client === setup.facade),
+      setup.client.withClient((client) =>
+        asPromise(() => client === setup.facade),
+      ),
     ]);
     setup.repeatAccount();
     setup.client.dispose();
@@ -339,8 +343,8 @@ suite("GitHubApiClient", () => {
     const gate = new DeferredPromise<void>();
     setup.delayAcquisition(gate.p);
     const rejected = assert.rejects(
-      setup.client.withClient(async () =>
-        assert.fail("No old-account request expected"),
+      setup.client.withClient(() =>
+        asPromise(() => assert.fail("No old-account request expected")),
       ),
       isCancellationError,
     );
@@ -357,8 +361,8 @@ suite("GitHubApiClient", () => {
     const gate = new DeferredPromise<void>();
     setup.delayAcquisition(gate.p);
     const rejected = assert.rejects(
-      setup.client.withClient(async () =>
-        assert.fail("No stale request expected"),
+      setup.client.withClient(() =>
+        asPromise(() => assert.fail("No stale request expected")),
       ),
       isCancellationError,
     );

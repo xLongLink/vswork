@@ -13,6 +13,7 @@ import {
 } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
+  asPromise,
   DeferredPromise,
   disposableTimeout,
   timeout,
@@ -538,11 +539,13 @@ suite("SpotlightPresentation", () => {
       container.style.setProperty("--vscode-focusBorder", "#0078d4");
       const dimming: boolean[] = [];
       const host = new (class extends TestHostService {
-        override async setWindowDimmed(
+        override setWindowDimmed(
           _window: Window,
           dimmed: boolean,
         ): Promise<void> {
-          dimming.push(dimmed);
+          return asPromise(() => {
+            dimming.push(dimmed);
+          });
         }
       })();
       const contextKeys = disposables.add(
@@ -2346,11 +2349,13 @@ suite("SpotlightPresentation", () => {
         const dialogService = createDialogService();
         const dimming: boolean[] = [];
         const host = new (class extends TestHostService {
-          override async setWindowDimmed(
+          override setWindowDimmed(
             _window: Window,
             dimmed: boolean,
           ): Promise<void> {
-            dimming.push(dimmed);
+            return asPromise(() => {
+              dimming.push(dimmed);
+            });
           }
         })();
         const contextKeyService = disposables.add(
@@ -2530,11 +2535,13 @@ suite("SpotlightPresentation", () => {
         const quickInput = createQuickInputService();
         const dimming: boolean[] = [];
         const host = new (class extends TestHostService {
-          override async setWindowDimmed(
+          override setWindowDimmed(
             _window: Window,
             dimmed: boolean,
           ): Promise<void> {
-            dimming.push(dimmed);
+            return asPromise(() => {
+              dimming.push(dimmed);
+            });
           }
         })();
         const contextKeyService = disposables.add(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -42,26 +43,29 @@ suite("ChatRequestOrigin", () => {
     const calls: string[] = [];
     store.add(
       service.registerOpener({
-        open: async () => {
-          calls.push("first");
-          return false;
-        },
+        open: () =>
+          asPromise(() => {
+            calls.push("first");
+            return false;
+          }),
       }),
     );
     store.add(
       service.registerOpener({
-        open: async () => {
-          calls.push("second");
-          return true;
-        },
+        open: () =>
+          asPromise(() => {
+            calls.push("second");
+            return true;
+          }),
       }),
     );
     store.add(
       service.registerOpener({
-        open: async () => {
-          calls.push("third");
-          return true;
-        },
+        open: () =>
+          asPromise(() => {
+            calls.push("third");
+            return true;
+          }),
       }),
     );
 

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -83,8 +87,10 @@ class MemoryStorage implements IArtifactIntegrationStorage {
   barrier: DeferredPromise<void> | undefined;
   beforeWrite: ((value: string) => Promise<void>) | undefined;
 
-  async read() {
-    return this.value;
+  read() {
+    return asPromise(() => {
+      return this.value;
+    });
   }
 
   async write(value: string): Promise<void> {
@@ -132,9 +138,11 @@ class TestPromptHandle extends Disposable implements IArtifactPromptHandle {
     ));
   }
 
-  async cancel(_token: CancellationToken): Promise<void> {
-    this.cancelCalls++;
-    this.state.set({ kind: "cancelled", reason: "Cancelled" }, undefined);
+  cancel(_token: CancellationToken): Promise<void> {
+    return asPromise(() => {
+      this.cancelCalls++;
+      this.state.set({ kind: "cancelled", reason: "Cancelled" }, undefined);
+    });
   }
 
   override dispose(): void {
@@ -204,12 +212,13 @@ const codeAction: ArtifactAction = {
   iconId: "play",
   kind: "code",
   executionScope: "resource",
-  prepare: async () => ({
-    kind: "ready",
-    value: {
-      run: () => Promise.resolve({ kind: "completed", summary: "Done" }),
-    },
-  }),
+  prepare: () =>
+    asPromise(() => ({
+      kind: "ready",
+      value: {
+        run: () => Promise.resolve({ kind: "completed", summary: "Done" }),
+      },
+    })),
 };
 
 function fixture(
@@ -265,12 +274,13 @@ function fixture(
       await authenticationHook?.(token);
       return { resource: resource.toString(), scopes: ["read"] };
     },
-    createResource: async () => {
-      resources++;
-      const resource = new DisposableStore();
-      resource.add(toDisposable(() => disposedResources++));
-      return resource;
-    },
+    createResource: () =>
+      asPromise(() => {
+        resources++;
+        const resource = new DisposableStore();
+        resource.add(toDisposable(() => disposedResources++));
+        return resource;
+      }),
     createBinding: (_resource, context) => {
       const binding = new TestBinding(context, [action], options);
       bindings.push(binding);
@@ -320,44 +330,48 @@ function fixture(
     available,
     enabled,
     isOwner: () => !store.isDisposed,
-    acquireSession: async (id) => {
-      sessionLeases.push(id);
-      return {
-        object: session,
-        dispose: () => {
-          sessionLeases.splice(sessionLeases.indexOf(id), 1);
-        },
-      };
-    },
-    isSessionArchived: async (id) => archivedSessions.has(id),
+    acquireSession: (id) =>
+      asPromise(() => {
+        sessionLeases.push(id);
+        return {
+          object: session,
+          dispose: () => {
+            sessionLeases.splice(sessionLeases.indexOf(id), 1);
+          },
+        };
+      }),
+    isSessionArchived: (id) => asPromise(() => archivedSessions.has(id)),
     onDidChangeSessionArchived: archivedChanges.event,
     onDidDeleteSession: deletedSessions.event,
     authorize: () => Promise.resolve({ kind: "allowed" }),
-    postNotice: async (notice) => {
-      notices.push(notice);
-    },
+    postNotice: (notice) =>
+      asPromise(() => {
+        notices.push(notice);
+      }),
     chat: {
       admission: "bestEffort",
       observeChat: () => ({
         state: constObservable({ available: true, busy: false }),
         dispose() {},
       }),
-      submit: async (request) => {
-        submitted.push(request);
-        return {
-          kind: "accepted",
-          handle: createHandle(request, {
-            kind: "queued",
-            queuedMessageId: request.requestId,
-          }),
-        };
-      },
-      recover: async (request, receipt) => {
-        recovered.push({ requestId: request.requestId, receipt });
-        return receipt
-          ? { kind: "attached", handle: createHandle(request, receipt) }
-          : { kind: "indeterminate", reason: "No acknowledgement" };
-      },
+      submit: (request) =>
+        asPromise(() => {
+          submitted.push(request);
+          return {
+            kind: "accepted",
+            handle: createHandle(request, {
+              kind: "queued",
+              queuedMessageId: request.requestId,
+            }),
+          };
+        }),
+      recover: (request, receipt) =>
+        asPromise(() => {
+          recovered.push({ requestId: request.requestId, receipt });
+          return receipt
+            ? { kind: "attached", handle: createHandle(request, receipt) }
+            : { kind: "indeterminate", reason: "No acknowledgement" };
+        }),
     },
   };
   const logService = store.add(new RunLogService());
@@ -705,15 +719,17 @@ suite("Artifact Integrations", () => {
       let effects = 0;
       const f = fixture(store, {
         ...codeAction,
-        prepare: async () => ({
-          kind: "ready",
-          value: {
-            run: async () => {
-              effects++;
-              return { kind: "completed", summary: "Done" };
+        prepare: () =>
+          asPromise(() => ({
+            kind: "ready",
+            value: {
+              run: () =>
+                asPromise(() => {
+                  effects++;
+                  return { kind: "completed", summary: "Done" };
+                }),
             },
-          },
-        }),
+          })),
       });
       const reference = store.add(
         await f.service.acquireArtifact("session", artifact.id),
@@ -1035,12 +1051,13 @@ suite("Artifact Integrations", () => {
                 credentialScope: "self-account",
               };
             },
-            signIn: async (resource) => {
-              signIns.push(resource.toString());
-              signedIn = true;
-              changed.fire();
-            },
-            createResource: async () => new DisposableStore(),
+            signIn: (resource) =>
+              asPromise(() => {
+                signIns.push(resource.toString());
+                signedIn = true;
+                changed.fire();
+              }),
+            createResource: () => asPromise(() => new DisposableStore()),
             createBinding: (_resource, context) =>
               new TestBinding(context, [], []),
           },
@@ -1245,13 +1262,17 @@ suite("Artifact Integrations", () => {
   test("losing credentials between matching and resource creation also exposes recovery", () =>
     run(async (store) => {
       const f = fixture(store);
-      f.integration.createResource = async () => {
-        throw new ArtifactAuthenticationRequiredError("Credentials expired.", {
-          label: "Resource",
-          icon: { id: "link" },
-          detailsId: "main",
+      f.integration.createResource = () =>
+        asPromise(() => {
+          throw new ArtifactAuthenticationRequiredError(
+            "Credentials expired.",
+            {
+              label: "Resource",
+              icon: { id: "link" },
+              detailsId: "main",
+            },
+          );
         });
-      };
       const model = store.add(
         await f.service.acquireArtifact("session", artifact.id),
       ).object;
@@ -1768,15 +1789,17 @@ suite("Artifact Integrations", () => {
       let effects = 0;
       const f = fixture(store, {
         ...codeAction,
-        prepare: async () => ({
-          kind: "ready",
-          value: {
-            run: async () => {
-              effects++;
-              return { kind: "completed", summary: "Done" };
+        prepare: () =>
+          asPromise(() => ({
+            kind: "ready",
+            value: {
+              run: () =>
+                asPromise(() => {
+                  effects++;
+                  return { kind: "completed", summary: "Done" };
+                }),
             },
-          },
-        }),
+          })),
       });
       const reference = store.add(
         await f.service.acquireArtifact("session", artifact.id),
@@ -2042,10 +2065,11 @@ suite("Artifact Integrations", () => {
           return {
             kind: "ready",
             value: {
-              run: async () => {
-                effects++;
-                return { kind: "completed", summary: "Done" };
-              },
+              run: () =>
+                asPromise(() => {
+                  effects++;
+                  return { kind: "completed", summary: "Done" };
+                }),
             },
           };
         },
@@ -2089,10 +2113,11 @@ suite("Artifact Integrations", () => {
           return {
             kind: "ready",
             value: {
-              run: async () => {
-                effects++;
-                return { kind: "completed", summary: "Done" };
-              },
+              run: () =>
+                asPromise(() => {
+                  effects++;
+                  return { kind: "completed", summary: "Done" };
+                }),
             },
           };
         },
@@ -2281,15 +2306,17 @@ suite("Artifact Integrations", () => {
       let effects = 0;
       const f = fixture(store, {
         ...codeAction,
-        prepare: async () => ({
-          kind: "ready",
-          value: {
-            run: async () => {
-              effects++;
-              throw new Error("Unknown result");
+        prepare: () =>
+          asPromise(() => ({
+            kind: "ready",
+            value: {
+              run: () =>
+                asPromise(() => {
+                  effects++;
+                  throw new Error("Unknown result");
+                }),
             },
-          },
-        }),
+          })),
       });
       f.setCanonicalKey("canonical-resource");
       const alias = {
@@ -3375,16 +3402,17 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "graph",
         kind: "prompt",
-        prepare: async () => ({
-          kind: "ready",
-          value: {
-            text: "Analyse",
-            details: [
-              promptDetails,
-              { title: "Invalid" } as unknown as ArtifactDetails,
-            ],
-          },
-        }),
+        prepare: () =>
+          asPromise(() => ({
+            kind: "ready",
+            value: {
+              text: "Analyse",
+              details: [
+                promptDetails,
+                { title: "Invalid" } as unknown as ArtifactDetails,
+              ],
+            },
+          })),
       });
       const model = store.add(
         await f.service.acquireArtifact("session", artifact.id),
@@ -3462,10 +3490,11 @@ suite("Artifact Integrations", () => {
           iconId: "sparkle",
           activityLabel: "Fixing Issues",
           kind: "prompt",
-          prepare: async () => ({
-            kind: "ready",
-            value: { text: `Fix #${itemId}` },
-          }),
+          prepare: () =>
+            asPromise(() => ({
+              kind: "ready",
+              value: { text: `Fix #${itemId}` },
+            })),
         });
         const model = store.add(
           await f.service.acquireArtifact("session", artifact.id),
@@ -4231,14 +4260,15 @@ suite("Artifact Integrations", () => {
               }
             : {
                 ...codeAction,
-                prepare: async () => ({
-                  kind: "ready",
-                  value: {
-                    run: () => {
-                      return Promise.reject(new Error("Unknown effect"));
+                prepare: () =>
+                  asPromise(() => ({
+                    kind: "ready",
+                    value: {
+                      run: () => {
+                        return Promise.reject(new Error("Unknown effect"));
+                      },
                     },
-                  },
-                }),
+                  })),
               };
         const first = fixture(firstStore, action);
         const reference = firstStore.add(
@@ -4362,15 +4392,17 @@ suite("Artifact Integrations", () => {
       let effects = 0;
       const action: ArtifactAction = {
         ...codeAction,
-        prepare: async () => ({
-          kind: "ready",
-          value: {
-            run: async () => {
-              effects++;
-              throw new Error("Connection lost after effect");
+        prepare: () =>
+          asPromise(() => ({
+            kind: "ready",
+            value: {
+              run: () =>
+                asPromise(() => {
+                  effects++;
+                  throw new Error("Connection lost after effect");
+                }),
             },
-          },
-        }),
+          })),
         reconcile: () =>
           Promise.resolve({
             kind: "completed",
@@ -4427,19 +4459,21 @@ suite("Artifact Integrations", () => {
       let effects = 0;
       const action: ArtifactAction = {
         ...codeAction,
-        prepare: async () => ({
-          kind: "ready",
-          value: {
-            run: async () => {
-              if (++effects === 1) {
-                throw new ArtifactActionRejectedError(
-                  "Base branch was modified",
-                );
-              }
-              return { kind: "completed", summary: "Done" };
+        prepare: () =>
+          asPromise(() => ({
+            kind: "ready",
+            value: {
+              run: () =>
+                asPromise(() => {
+                  if (++effects === 1) {
+                    throw new ArtifactActionRejectedError(
+                      "Base branch was modified",
+                    );
+                  }
+                  return { kind: "completed", summary: "Done" };
+                }),
             },
-          },
-        }),
+          })),
       };
       const f = fixture(store, action);
       const reference = store.add(

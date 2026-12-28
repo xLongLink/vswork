@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { SinonSpy, spy } from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -168,44 +172,54 @@ suite("CopilotConnectorsService", () => {
             initialAccount.authenticationProvider
           );
         }
-        override async signIn(
+        override signIn(
           ...args: Parameters<IDefaultAccountService["signIn"]>
         ): Promise<IDefaultAccount | null> {
-          signInCalls.push(args);
-          account = initialAccount;
-          sessions = [{ ...initialSession, scopes: ["read:user"] }];
-          accountChanged.fire(account);
-          return account;
+          return asPromise(() => {
+            signInCalls.push(args);
+            account = initialAccount;
+            sessions = [{ ...initialSession, scopes: ["read:user"] }];
+            accountChanged.fire(account);
+            return account;
+          });
         }
       })();
     const authenticationService =
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = sessionsChanged.event;
-        override async getSessions(
+        override getSessions(
           ...args: Parameters<IAuthenticationService["getSessions"]>
         ) {
-          authenticationCalls.push(args);
-          return sessions;
+          return asPromise(() => {
+            authenticationCalls.push(args);
+            return sessions;
+          });
         }
-        override async createSession(
+        override createSession(
           ...args: Parameters<IAuthenticationService["createSession"]>
         ) {
-          consentCalls.push(args);
-          const [, scopes, options] = args;
-          assert.ok(Array.isArray(scopes));
-          const session: AuthenticationSession = {
-            id: "authorized-session",
-            accessToken: "authorized-token",
-            account: options?.account ?? initialSession.account,
-            scopes,
-          };
-          sessions.push(session);
-          sessionsChanged.fire({
-            providerId: "github",
-            label: "GitHub",
-            event: { added: [session], changed: undefined, removed: undefined },
+          return asPromise(() => {
+            consentCalls.push(args);
+            const [, scopes, options] = args;
+            assert.ok(Array.isArray(scopes));
+            const session: AuthenticationSession = {
+              id: "authorized-session",
+              accessToken: "authorized-token",
+              account: options?.account ?? initialSession.account,
+              scopes,
+            };
+            sessions.push(session);
+            sessionsChanged.fire({
+              providerId: "github",
+              label: "GitHub",
+              event: {
+                added: [session],
+                changed: undefined,
+                removed: undefined,
+              },
+            });
+            return session;
           });
-          return session;
         }
       })();
     const productService = new (class extends mock<IProductService>() {
@@ -219,9 +233,11 @@ suite("CopilotConnectorsService", () => {
     store.add(configurationService.onDidChangeConfigurationEmitter);
     const opened: string[] = [];
     const openerService = new (class extends mock<IOpenerService>() {
-      override async open(resource: URI) {
-        opened.push(resource.toString(true));
-        return true;
+      override open(resource: URI) {
+        return asPromise(() => {
+          opened.push(resource.toString(true));
+          return true;
+        });
       }
     })();
     const telemetryService = new TestDataTelemetryService();
@@ -282,46 +298,51 @@ suite("CopilotConnectorsService", () => {
       }),
     );
     const gitHubService = new (class extends mock<IWorkbenchGitHubService>() {
-      override async acquireAccountApiClient(
+      override acquireAccountApiClient(
         ...args: Parameters<IWorkbenchGitHubService["acquireAccountApiClient"]>
       ): Promise<IGitHubAccountClient> {
-        assert.ok(args.length === 3);
-        const [providerId, session, cancellationToken] = args;
-        const authorization = toGitHubAuthorizationContext(providerId, session);
-        CancellationToken.throwIfCanceled(cancellationToken);
-        grants.push(authorization);
-        if (
-          !sessions.some(
-            (session) =>
-              session.id === authorization.sessionId &&
-              session.account.id === authorization.accountId,
-          )
-        ) {
-          throw new GitHubRequestError(
-            "The selected session is unavailable",
-            "authentication",
+        return asPromise(() => {
+          assert.ok(args.length === 3);
+          const [providerId, session, cancellationToken] = args;
+          const authorization = toGitHubAuthorizationContext(
+            providerId,
+            session,
           );
-        }
-        const reference = scope.acquireClient({
-          authorization,
-          apiBaseUri: "https://api.github.com",
-          graphQlUri: "https://api.github.com/graphql",
+          CancellationToken.throwIfCanceled(cancellationToken);
+          grants.push(authorization);
+          if (
+            !sessions.some(
+              (session) =>
+                session.id === authorization.sessionId &&
+                session.account.id === authorization.accountId,
+            )
+          ) {
+            throw new GitHubRequestError(
+              "The selected session is unavailable",
+              "authentication",
+            );
+          }
+          const reference = scope.acquireClient({
+            authorization,
+            apiBaseUri: "https://api.github.com",
+            graphQlUri: "https://api.github.com/graphql",
+          });
+          const provider = reference.object.connectors!;
+          if (!requestSpies.has(provider)) {
+            const requestSpy = spy(provider, "request");
+            store.add(toDisposable(() => requestSpy.restore()));
+            requestSpies.set(provider, requestSpy);
+          }
+          leases.acquired++;
+          return new AccountClient(
+            authorization,
+            reference.object,
+            toDisposable(() => {
+              reference.dispose();
+              leases.released++;
+            }),
+          );
         });
-        const provider = reference.object.connectors!;
-        if (!requestSpies.has(provider)) {
-          const requestSpy = spy(provider, "request");
-          store.add(toDisposable(() => requestSpy.restore()));
-          requestSpies.set(provider, requestSpy);
-        }
-        leases.acquired++;
-        return new AccountClient(
-          authorization,
-          reference.object,
-          toDisposable(() => {
-            reference.dispose();
-            leases.released++;
-          }),
-        );
       }
     })();
     const service = store.add(
@@ -1602,21 +1623,22 @@ suite("CopilotConnectorsService", () => {
       const fixture = createFixture([{ body: catalogResponse("connected") }]);
       const oldSession = { ...fixture.initialSession, scopes: ["read:user"] };
       fixture.setSessions([oldSession]);
-      fixture.authenticationService.createSession = async () => {
-        switch (outcome) {
-          case "cancelled":
-            throw new CancellationError();
-          case "denied":
-            throw new Error("Permission denied");
-          case "wrong-account":
-            return {
-              ...fixture.initialSession,
-              account: { id: "other-account", label: "someone-else" },
-            };
-          default:
-            return oldSession;
-        }
-      };
+      fixture.authenticationService.createSession = () =>
+        asPromise(() => {
+          switch (outcome) {
+            case "cancelled":
+              throw new CancellationError();
+            case "denied":
+              throw new Error("Permission denied");
+            case "wrong-account":
+              return {
+                ...fixture.initialSession,
+                account: { id: "other-account", label: "someone-else" },
+              };
+            default:
+              return oldSession;
+          }
+        });
       await assert.rejects(
         fixture.service.authorize(CancellationToken.None),
         outcome === "cancelled"
@@ -1949,10 +1971,11 @@ suite("CopilotConnectorsService", () => {
   test("initial account resolution happens before pinning the catalog context", async () => {
     const fixture = createFixture([{ body: catalogResponse("not_connected") }]);
     fixture.setAccount(null);
-    fixture.defaultAccountService.getDefaultAccount = async () => {
-      fixture.setAccount(fixture.initialAccount);
-      return fixture.initialAccount;
-    };
+    fixture.defaultAccountService.getDefaultAccount = () =>
+      asPromise(() => {
+        fixture.setAccount(fixture.initialAccount);
+        return fixture.initialAccount;
+      });
     const snapshot = await fixture.service.getConnectorsSnapshot(
       CancellationToken.None,
     );

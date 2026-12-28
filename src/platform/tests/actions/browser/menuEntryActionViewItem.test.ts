@@ -10,7 +10,11 @@ import { Menu, unthemedMenuStyles } from "@vswork/core/browser/ui/menu/menu.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { Separator, toAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { isLinux, isWindows } from "@vswork/core/common/platform.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
@@ -161,11 +165,13 @@ suite("Context menu alternative actions", () => {
           undefined,
           new MockContextKeyService(),
           new (class extends mock<ICommandService>() {
-            override async executeCommand<T>(
+            override executeCommand<T>(
               ...args: unknown[]
             ): Promise<T | undefined> {
-              commands.push(args);
-              return undefined;
+              return asPromise(() => {
+                commands.push(args);
+                return undefined;
+              });
             }
           })(),
         );

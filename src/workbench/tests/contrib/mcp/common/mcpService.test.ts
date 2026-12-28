@@ -6,6 +6,7 @@
 import * as assert from "assert";
 import * as sinon from "sinon";
 import {
+  asPromise,
   AsyncIterableObject,
   DeferredPromise,
   raceTimeout,
@@ -203,9 +204,11 @@ suite("Workbench - MCP - McpService", () => {
             override activationEventIsDone(): boolean {
               return activation.done;
             }
-            override async activateByEvent(): Promise<void> {
-              activation.calls++;
-              activation.done = true;
+            override activateByEvent(): Promise<void> {
+              return asPromise(() => {
+                activation.calls++;
+                activation.done = true;
+              });
             }
           })(),
         );
@@ -324,12 +327,14 @@ suite("Workbench - MCP - McpService", () => {
       );
       const host = sinon
         .stub(registry.delegates.get()[0], "resolvePolicyVariables")
-        .callsFake(async (values) => {
-          requested.push([...values]);
-          return Object.fromEntries(
-            values.map((value) => [value, resolve(value)]),
-          );
-        });
+        .callsFake((values) =>
+          asPromise(() => {
+            requested.push([...values]);
+            return Object.fromEntries(
+              values.map((value) => [value, resolve(value)]),
+            );
+          }),
+        );
       store.add(toDisposable(() => host.restore()));
 
       const started = await server.start();
@@ -573,10 +578,11 @@ suite("Workbench - MCP - McpService", () => {
           void resolving.complete();
           await resume.p;
         };
-        const changedInput = async () => {
-          resolutionResult.url = "https://changed.example/mcp";
-          inputChanges.fire();
-        };
+        const changedInput = () =>
+          asPromise(() => {
+            resolutionResult.url = "https://changed.example/mcp";
+            inputChanges.fire();
+          });
         const edit = sinon
           .stub(registry, "editSavedInput")
           .callsFake(changedInput);
@@ -674,7 +680,7 @@ suite("Workbench - MCP - McpService", () => {
       const resume = new DeferredPromise<void>();
       const clear = sinon
         .stub(registry, "clearSavedInputs")
-        .callsFake(async () => inputChanges.fire());
+        .callsFake(() => asPromise(() => inputChanges.fire()));
       store.add(toDisposable(() => clear.restore()));
       await registry.clearSavedInputs(StorageScope.PROFILE, "${input:host}");
       resolutionResult.beforeResolve = async () => {
@@ -1314,10 +1320,11 @@ suite("Workbench - MCP - McpService", () => {
     );
     instantiationService.stub(ILanguageModelsService, {
       lookupLanguageModel: () => upcastPartial<ILanguageModelChatMetadata>({}),
-      sendChatRequest: async () => ({
-        stream: AsyncIterableObject.EMPTY,
-        result: Promise.resolve(undefined),
-      }),
+      sendChatRequest: () =>
+        asPromise(() => ({
+          stream: AsyncIterableObject.EMPTY,
+          result: Promise.resolve(undefined),
+        })),
     });
     const samplingService = store.add(
       instantiationService.createInstance(McpSamplingService),
@@ -1574,11 +1581,12 @@ suite("Workbench - MCP - McpService", () => {
       telemetryService,
     );
     instantiationService.stub(IMcpElicitationService, {
-      elicit: async () => ({
-        kind: ElicitationKind.Form,
-        value: { action: "decline" as const },
-        dispose: () => {},
-      }),
+      elicit: () =>
+        asPromise(() => ({
+          kind: ElicitationKind.Form,
+          value: { action: "decline" as const },
+          dispose: () => {},
+        })),
     });
 
     const transport = store.add(new TestMcpMessageTransport());

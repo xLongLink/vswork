@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { URI, type UriComponents } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -44,13 +44,15 @@ suite("MainThreadGitExtensionService", () => {
         return Promise.resolve(false);
       }
 
-      override async $openRepository() {
-        openRepositoryCalls++;
-        const state =
-          openRepositoryCalls === 1
-            ? createState("main", "abc123")
-            : createState("feature", "def456");
-        return { handle: 1, rootUri, state };
+      override $openRepository() {
+        return asPromise(() => {
+          openRepositoryCalls++;
+          const state =
+            openRepositoryCalls === 1
+              ? createState("main", "abc123")
+              : createState("feature", "def456");
+          return { handle: 1, rootUri, state };
+        });
       }
     })();
     const service = disposables.add(
@@ -155,32 +157,40 @@ suite("MainThreadGitExtensionService", () => {
         return Promise.resolve(false);
       }
 
-      override async $openRepository() {
-        return {
-          handle: 7,
-          rootUri,
-          state: {
-            HEAD: { type: GitRefTypeDto.Head, name: "main", commit: "abc123" },
-            remotes: [],
-            mergeChanges: [],
-            indexChanges: [],
-            workingTreeChanges: [],
-            untrackedChanges: [],
-          },
-        };
+      override $openRepository() {
+        return asPromise(() => {
+          return {
+            handle: 7,
+            rootUri,
+            state: {
+              HEAD: {
+                type: GitRefTypeDto.Head,
+                name: "main",
+                commit: "abc123",
+              },
+              remotes: [],
+              mergeChanges: [],
+              indexChanges: [],
+              workingTreeChanges: [],
+              untrackedChanges: [],
+            },
+          };
+        });
       }
 
-      override async $commitFiles(
+      override $commitFiles(
         handle: number,
         files: UriComponents[],
         message: string,
         options?: GitCommitOptionsDto,
       ): Promise<void> {
-        commits.push({
-          handle,
-          files: files.map((file) => URI.revive(file).path),
-          message,
-          options,
+        return asPromise(() => {
+          commits.push({
+            handle,
+            files: files.map((file) => URI.revive(file).path),
+            message,
+            options,
+          });
         });
       }
     })();

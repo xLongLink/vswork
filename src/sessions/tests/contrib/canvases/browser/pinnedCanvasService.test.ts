@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
@@ -282,33 +286,37 @@ suite("PinnedCanvasService", () => {
             canvasResource: canvas.resource,
           });
         },
-        archiveSession: async (session) => {
-          lifecycle.push(`archive session ${session.resource}`);
-          (session.isArchived as ISettableObservable<boolean>).set(
-            true,
-            undefined,
-          );
-        },
-        archiveChat: async (_session, chat) => {
-          lifecycle.push(`archive chat ${chat.resource}`);
-        },
+        archiveSession: (session) =>
+          asPromise(() => {
+            lifecycle.push(`archive session ${session.resource}`);
+            (session.isArchived as ISettableObservable<boolean>).set(
+              true,
+              undefined,
+            );
+          }),
+        archiveChat: (_session, chat) =>
+          asPromise(() => {
+            lifecycle.push(`archive chat ${chat.resource}`);
+          }),
       }),
     );
     instantiationService.stub(
       ISessionsNavigationService,
       upcastPartial<ISessionsNavigationService>({
-        closeArchivedChat: async (_session, chat) => {
-          lifecycle.push(`close archived chat ${chat.resource}`);
-        },
+        closeArchivedChat: (_session, chat) =>
+          asPromise(() => {
+            lifecycle.push(`close archived chat ${chat.resource}`);
+          }),
       }),
     );
     instantiationService.stub(
       ISessionsService,
       upcastPartial<ITestSessionsService>({
         activeSession: constObservable(options.activeSession),
-        openChat: async (_session, chatResource) => {
-          openedChats.push(chatResource.toString());
-        },
+        openChat: (_session, chatResource) =>
+          asPromise(() => {
+            openedChats.push(chatResource.toString());
+          }),
       }),
     );
     instantiationService.stub(IStorageService, storage);
@@ -1875,12 +1883,13 @@ suite("PinnedCanvasService", () => {
     const { harness, entry, chat } = createRestoredHarness(
       createCanvas("plan"),
       {
-        openCanvas: async () => {
-          if (opens++ === 0) {
-            throw new CanvasExtensionConsentDeniedError(consent, true);
-          }
-          publish();
-        },
+        openCanvas: () =>
+          asPromise(() => {
+            if (opens++ === 0) {
+              throw new CanvasExtensionConsentDeniedError(consent, true);
+            }
+            publish();
+          }),
       },
     );
     publish = () => harness.setChatCanvases(chat.resource, [reopened]);

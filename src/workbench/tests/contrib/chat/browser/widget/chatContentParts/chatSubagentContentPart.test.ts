@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $, EventType, isHTMLElement } from "@vswork/core/browser/dom.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -873,10 +873,11 @@ suite("ChatSubagentContentPart", () => {
         IChatWidgetService,
         upcastPartial<IChatWidgetService>({
           getWidgetBySessionResource: () => undefined,
-          openSession: async () => {
-            opened++;
-            return undefined;
-          },
+          openSession: () =>
+            asPromise(() => {
+              opened++;
+              return undefined;
+            }),
         }),
       );
       const context: ISubagentPhaseContext = {
@@ -2850,10 +2851,11 @@ suite("ChatSubagentContentPart", () => {
           IChatWidgetService,
           upcastPartial<IChatWidgetService>({
             getWidgetBySessionResource: () => undefined,
-            openSession: async (resource) => {
-              openedResources.push(resource);
-              return undefined;
-            },
+            openSession: (resource) =>
+              asPromise(() => {
+                openedResources.push(resource);
+                return undefined;
+              }),
           }),
         );
         const chatResource =
@@ -3089,10 +3091,11 @@ suite("ChatSubagentContentPart", () => {
           IChatWidgetService,
           upcastPartial<IChatWidgetService>({
             getWidgetBySessionResource: () => undefined,
-            openSession: async (...args) => {
-              opened.push(args);
-              return undefined;
-            },
+            openSession: (...args) =>
+              asPromise(() => {
+                opened.push(args);
+                return undefined;
+              }),
           }),
         );
         const context: IOpenSubagentChatContext = {
@@ -3145,14 +3148,15 @@ suite("ChatSubagentContentPart", () => {
             upcastPartial<IChatWidget>({
               viewContext: { viewId: "workbench.panel.chat.view.copilot" },
             }),
-          openSession: async (...args) => {
-            opened.push(args);
-            return upcastPartial<IChatWidget>({
-              viewModel: upcastPartial<IChatViewModel>({
-                sessionResource: shown,
-              }),
-            });
-          },
+          openSession: (...args) =>
+            asPromise(() => {
+              opened.push(args);
+              return upcastPartial<IChatWidget>({
+                viewModel: upcastPartial<IChatViewModel>({
+                  sessionResource: shown,
+                }),
+              });
+            }),
           revealRequest: (resource, requestId) =>
             revealed.push([resource.toString(), requestId]),
         }),
@@ -3195,10 +3199,11 @@ suite("ChatSubagentContentPart", () => {
         IChatWidgetService,
         upcastPartial<IChatWidgetService>({
           getWidgetBySessionResource: () => undefined,
-          openSession: async (...args) => {
-            opened.push(args);
-            return undefined;
-          },
+          openSession: (...args) =>
+            asPromise(() => {
+              opened.push(args);
+              return undefined;
+            }),
         }),
       );
       const context: IOpenSubagentChatContext = {
@@ -3422,13 +3427,14 @@ suite("ChatSubagentContentPart", () => {
         override?: ITextEditorOptions["override"];
       }[] = [];
       instantiationService.stub(IOpenerService, {
-        open: async (resource, options?: OpenOptions) => {
-          opened.push({
-            resource: resource.toString(),
-            override: options?.editorOptions?.override,
-          });
-          return true;
-        },
+        open: (resource, options?: OpenOptions) =>
+          asPromise(() => {
+            opened.push({
+              resource: resource.toString(),
+              override: options?.editorOptions?.override,
+            });
+            return true;
+          }),
       });
       instantiationService.stub(
         IMarkdownRendererService,
@@ -4533,10 +4539,11 @@ suite("ChatSubagentContentPart", () => {
         const contexts: unknown[] = [];
         instantiationService.stub(IChatWidgetService, {
           getWidgetBySessionResource: () => undefined,
-          openSession: async (...args) => {
-            opened.push(args);
-            return undefined;
-          },
+          openSession: (...args) =>
+            asPromise(() => {
+              opened.push(args);
+              return undefined;
+            }),
         });
         const action = store.add(
           new Action(

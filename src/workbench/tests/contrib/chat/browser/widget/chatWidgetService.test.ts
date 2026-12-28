@@ -6,7 +6,11 @@
 import { stubChatViewHostServiceDependencies } from "../../common/chatViewSessionsListServiceTestUtils.js";
 import assert from "assert";
 import { stub } from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -245,10 +249,11 @@ suite("ChatWidgetService", () => {
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: async (id: string, focus?: boolean) => {
-          calls.push(`openView ${id} focus=${focus}`);
-          return null;
-        },
+        openView: (id: string, focus?: boolean) =>
+          asPromise(() => {
+            calls.push(`openView ${id} focus=${focus}`);
+            return null;
+          }),
         getViewWithId: () => null,
       }),
     );
@@ -266,17 +271,19 @@ suite("ChatWidgetService", () => {
     instantiationService.stub(
       IChatViewHostService,
       upcastPartial<IChatViewHostService>({
-        reveal: async (preserveFocus) => {
-          calls.push(`reveal preserveFocus=${preserveFocus}`);
-          return undefined;
-        },
+        reveal: (preserveFocus) =>
+          asPromise(() => {
+            calls.push(`reveal preserveFocus=${preserveFocus}`);
+            return undefined;
+          }),
         revealIfShowing: () => Promise.resolve(undefined),
-        openSession: async (sessionResource, options) => {
-          calls.push(
-            `openSession ${sessionResource.toString()} preserveFocus=${options?.preserveFocus} reason=${options?.sessionTypeSelectionReason}`,
-          );
-          return undefined;
-        },
+        openSession: (sessionResource, options) =>
+          asPromise(() => {
+            calls.push(
+              `openSession ${sessionResource.toString()} preserveFocus=${options?.preserveFocus} reason=${options?.sessionTypeSelectionReason}`,
+            );
+            return undefined;
+          }),
       }),
     );
     const service = store.add(
@@ -306,10 +313,11 @@ suite("ChatWidgetService", () => {
     instantiationService.stub(IEditorGroupsService, { groups: [] });
     instantiationService.stub(IViewsService, {
       getViewWithId: () => null,
-      openView: async (id: string) => {
-        openedViews.push(id);
-        return null;
-      },
+      openView: (id: string) =>
+        asPromise(() => {
+          openedViews.push(id);
+          return null;
+        }),
     });
     instantiationService.stub(IQuickChatService, {
       sessionResource: undefined,
@@ -403,9 +411,10 @@ suite("ChatWidgetService", () => {
         widget: oldWidget,
         shownSession: constObservable(undefined),
         focus: () => calls.push("view.focus"),
-        loadSession: async () => {
-          calls.push("view.loadSession");
-        },
+        loadSession: () =>
+          asPromise(() => {
+            calls.push("view.loadSession");
+          }),
         reportShown: (_resource: URI, reason: string) =>
           calls.push(`view.reportShown ${reason}`),
       };
@@ -414,20 +423,22 @@ suite("ChatWidgetService", () => {
         onDidChangeViewVisibility: Event.None,
         getViewWithId: (() =>
           view) as unknown as IViewsService["getViewWithId"],
-        openView: (async (id: string) => {
-          calls.push(`openView ${id}`);
-          return view;
-        }) as unknown as IViewsService["openView"],
+        openView: ((id: string) =>
+          asPromise(() => {
+            calls.push(`openView ${id}`);
+            return view;
+          })) as unknown as IViewsService["openView"],
       });
       instantiationService.stub(IQuickChatService, {
         sessionResource: undefined,
       });
       instantiationService.stub(ILayoutService, {});
       instantiationService.stub(IEditorService, {
-        openEditor: async () => {
-          calls.push("editor.openEditor");
-          return undefined;
-        },
+        openEditor: () =>
+          asPromise(() => {
+            calls.push("editor.openEditor");
+            return undefined;
+          }),
       });
       instantiationService.stub(IChatService, {
         acquireExistingSession: () => undefined,
@@ -479,14 +490,16 @@ suite("ChatWidgetService", () => {
       store.add(
         hostService.register({
           host: upcastPartial<IChatViewHost>({
-            reveal: async () => {
-              calls.push("host.reveal");
-              return hostWidget;
-            },
-            openSession: async () => {
-              calls.push("host.openSession");
-              return hostWidget;
-            },
+            reveal: () =>
+              asPromise(() => {
+                calls.push("host.reveal");
+                return hostWidget;
+              }),
+            openSession: () =>
+              asPromise(() => {
+                calls.push("host.openSession");
+                return hostWidget;
+              }),
           }),
         }),
       );
@@ -516,10 +529,11 @@ suite("ChatWidgetService", () => {
       store.add(
         hostService.register({
           host: upcastPartial<IChatViewHost>({
-            reveal: async () => {
-              calls.push("host.reveal");
-              return undefined;
-            },
+            reveal: () =>
+              asPromise(() => {
+                calls.push("host.reveal");
+                return undefined;
+              }),
           }),
         }),
       );

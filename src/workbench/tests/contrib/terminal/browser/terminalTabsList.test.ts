@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { spy } from "sinon";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
@@ -293,9 +294,10 @@ suite("TerminalTabbedView", () => {
         return upcastDeepPartial<ITerminalInstance>({
           instanceId,
           domElement,
-          handleMouseEvent: async () => {
-            received.push(instanceId);
-          },
+          handleMouseEvent: () =>
+            asPromise(() => {
+              received.push(instanceId);
+            }),
         });
       });
       groupService.instances = split;

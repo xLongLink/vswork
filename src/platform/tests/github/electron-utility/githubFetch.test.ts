@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -35,13 +35,17 @@ suite("Shared process GitHub fetch", () => {
     const lookups: string[] = [];
     const fetch = createFetch(
       new (class extends mock<INativeHostService>() {
-        override async resolveProxy(): Promise<string> {
-          lookups.push("proxy");
-          return "DIRECT";
+        override resolveProxy(): Promise<string> {
+          return asPromise(() => {
+            lookups.push("proxy");
+            return "DIRECT";
+          });
         }
-        override async loadCertificates(): Promise<string[]> {
-          lookups.push("certificates");
-          return [];
+        override loadCertificates(): Promise<string[]> {
+          return asPromise(() => {
+            lookups.push("certificates");
+            return [];
+          });
         }
       })(),
       configuration,

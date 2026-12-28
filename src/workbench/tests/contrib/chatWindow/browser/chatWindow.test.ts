@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -284,17 +288,19 @@ suite("Chat window", () => {
         this.fireCloseEditor(active);
       }
     }
-    override async closeEditor(editor?: EditorInput): Promise<boolean> {
-      if (this.vetoClose) {
-        return false;
-      }
-      const closed =
-        editor &&
-        this.testEditors.find((candidate) => candidate.matches(editor));
-      if (closed) {
-        this.fireCloseEditor(closed);
-      }
-      return true;
+    override closeEditor(editor?: EditorInput): Promise<boolean> {
+      return asPromise(() => {
+        if (this.vetoClose) {
+          return false;
+        }
+        const closed =
+          editor &&
+          this.testEditors.find((candidate) => candidate.matches(editor));
+        if (closed) {
+          this.fireCloseEditor(closed);
+        }
+        return true;
+      });
     }
     override moveEditors(
       editors: { editor: EditorInput }[],
@@ -572,8 +578,8 @@ suite("Chat window", () => {
     const { window, state, main } = createWindow();
     state.setLayoutMode(ChatWindowLayoutMode.ChatOnly);
     const restoredEditor = editor();
-    await window.restoreMainPartEditor(restoredEditor, async () =>
-      main.group.open(restoredEditor),
+    await window.restoreMainPartEditor(restoredEditor, () =>
+      asPromise(() => main.group.open(restoredEditor)),
     );
     const restored = window.layoutMode.get();
     main.group.open(editor());
@@ -1123,9 +1129,10 @@ suite("Chat window", () => {
       instantiationService.stub(
         IDialogService,
         upcastPartial<IDialogService>({
-          error: async (message: string) => {
-            events.push(`error ${message}`);
-          },
+          error: (message: string) =>
+            asPromise(() => {
+              events.push(`error ${message}`);
+            }),
         }),
       );
     }
@@ -1168,17 +1175,19 @@ suite("Chat window", () => {
           ...(moveVeto
             ? {
                 moveVeto,
-                moveToMainWindow: async (moved: readonly URI[]) => {
-                  events.push(
-                    `to main window ${moved.map((chat) => chat.path).join(", ")}`,
-                  );
-                },
+                moveToMainWindow: (moved: readonly URI[]) =>
+                  asPromise(() => {
+                    events.push(
+                      `to main window ${moved.map((chat) => chat.path).join(", ")}`,
+                    );
+                  }),
               }
             : {}),
-          resolveContent: async (chat) => {
-            events.push(`new window ${chat.path}`);
-            return undefined;
-          },
+          resolveContent: (chat) =>
+            asPromise(() => {
+              events.push(`new window ${chat.path}`);
+              return undefined;
+            }),
         }),
       ),
     );
@@ -1199,9 +1208,11 @@ suite("Chat window", () => {
         })();
       // What the window resolves a chat it shows to: a view of its own of the chat
       const content = new (class extends mock<IChatWindowContent>() {
-        override async resolveChat(resource: URI) {
-          events.push(`${name} takes ${resource.path}`);
-          return chatOf(resource, store.add(new ChatViewInput(resource)));
+        override resolveChat(resource: URI) {
+          return asPromise(() => {
+            events.push(`${name} takes ${resource.path}`);
+            return chatOf(resource, store.add(new ChatViewInput(resource)));
+          });
         }
       })();
       const state = new ChatWindowState(
@@ -1269,11 +1280,12 @@ suite("Chat window", () => {
         upcastPartial<IChatWindowProvider>({
           onDidRemoveChats: Event.None,
           restoreEnabled: constObservable(false),
-          openNewChat: async (window, options) => {
-            opened.push(
-              `${window.windowId}${options?.beside ? " beside" : ""}${options?.preserveFocus ? " preserving focus" : ""}`,
-            );
-          },
+          openNewChat: (window, options) =>
+            asPromise(() => {
+              opened.push(
+                `${window.windowId}${options?.beside ? " beside" : ""}${options?.preserveFocus ? " preserving focus" : ""}`,
+              );
+            }),
         }),
       ),
     );
@@ -1613,18 +1625,20 @@ suite("Chat window", () => {
         revealed = chat.path;
       });
       // The window resolves the chat to nothing, or to the chat the other window shows, such as the main chat of its session
-      Reflect.set(target.window.content, "resolveChat", async () => {
-        // The group the editors came from goes away while the window takes the chat
-        if (when === "source gone") {
-          parts.splice(parts.indexOf(mainWindow.part), 1);
-        }
-        return resolvesTo === "nothing"
-          ? undefined
-          : upcastPartial<IChatWindowChat>({
-              chat: constObservable(URI.parse("test:/b")),
-              dispose: () => {},
-            });
-      });
+      Reflect.set(target.window.content, "resolveChat", () =>
+        asPromise(() => {
+          // The group the editors came from goes away while the window takes the chat
+          if (when === "source gone") {
+            parts.splice(parts.indexOf(mainWindow.part), 1);
+          }
+          return resolvesTo === "nothing"
+            ? undefined
+            : upcastPartial<IChatWindowChat>({
+                chat: constObservable(URI.parse("test:/b")),
+                dispose: () => {},
+              });
+        }),
+      );
       const result = await service.open(URI.parse("test:/session-b"), {
         window: target.window,
         editors: { moveFrom: [mainWindow.group] },
@@ -1750,9 +1764,11 @@ suite("Chat window", () => {
           resolveContent: async () => {
             await gate.p;
             return new (class extends mock<IChatWindowContent>() {
-              override async resolveChat(_resource: URI, exactChat?: boolean) {
-                resolved.push(exactChat);
-                return undefined;
+              override resolveChat(_resource: URI, exactChat?: boolean) {
+                return asPromise(() => {
+                  resolved.push(exactChat);
+                  return undefined;
+                });
               }
               override dispose() {}
             })();
@@ -1812,17 +1828,22 @@ suite("Chat window", () => {
         upcastPartial<IChatWindowProvider>({
           onDidRemoveChats: Event.None,
           restoreEnabled: constObservable(false),
-          resolveContent: async () =>
-            new (class extends mock<IChatWindowContent>() {
-              // Both the default and the exact resolution give the main chat
-              override async resolveChat() {
-                return new (class extends mock<IChatWindowChat>() {
-                  override readonly chat = constObservable(main);
+          resolveContent: () =>
+            asPromise(
+              () =>
+                new (class extends mock<IChatWindowContent>() {
+                  // Both the default and the exact resolution give the main chat
+                  override resolveChat() {
+                    return asPromise(() => {
+                      return new (class extends mock<IChatWindowChat>() {
+                        override readonly chat = constObservable(main);
+                        override dispose() {}
+                      })();
+                    });
+                  }
                   override dispose() {}
-                })();
-              }
-              override dispose() {}
-            })(),
+                })(),
+            ),
         }),
       ),
     );
@@ -1898,21 +1919,26 @@ suite("Chat window", () => {
         upcastPartial<IChatWindowProvider>({
           onDidRemoveChats: Event.None,
           restoreEnabled: constObservable(false),
-          resolveContent: async () =>
-            new (class extends mock<IChatWindowContent>() {
-              // A session resolves to a chat of its own: the one that a window shows
-              override async resolveChat(resource: URI) {
-                return new (class extends mock<IChatWindowChat>() {
-                  override readonly chat = constObservable(
-                    resource.path === "/session-b"
-                      ? URI.parse("test:/b")
-                      : resource,
-                  );
+          resolveContent: () =>
+            asPromise(
+              () =>
+                new (class extends mock<IChatWindowContent>() {
+                  // A session resolves to a chat of its own: the one that a window shows
+                  override resolveChat(resource: URI) {
+                    return asPromise(() => {
+                      return new (class extends mock<IChatWindowChat>() {
+                        override readonly chat = constObservable(
+                          resource.path === "/session-b"
+                            ? URI.parse("test:/b")
+                            : resource,
+                        );
+                        override dispose() {}
+                      })();
+                    });
+                  }
                   override dispose() {}
-                })();
-              }
-              override dispose() {}
-            })(),
+                })(),
+            ),
         }),
       ),
     );
@@ -2304,11 +2330,15 @@ suite("Chat window", () => {
         if (shownAs === "another chat") {
           // The provider resolves the chat as the one the window shows
           const content = new (class extends mock<IChatWindowContent>() {
-            override async resolveChat() {
-              return new (class extends mock<IChatWindowChat>() {
-                override readonly chat = constObservable(URI.parse("test:/a"));
-                override dispose() {}
-              })();
+            override resolveChat() {
+              return asPromise(() => {
+                return new (class extends mock<IChatWindowChat>() {
+                  override readonly chat = constObservable(
+                    URI.parse("test:/a"),
+                  );
+                  override dispose() {}
+                })();
+              });
             }
             override dispose() {}
           })();
@@ -2481,9 +2511,10 @@ suite("Chat window", () => {
             asked.push(chats.map((chat) => chat.path));
             return undefined;
           },
-          moveToMainWindow: async (chats) => {
-            moved.push(chats.map((chat) => chat.path));
-          },
+          moveToMainWindow: (chats) =>
+            asPromise(() => {
+              moved.push(chats.map((chat) => chat.path));
+            }),
         }),
       ),
     );
@@ -2510,12 +2541,13 @@ suite("Chat window", () => {
     await reopenChatWindow(
       a.window,
       instantiationService,
-      async (chat, options) => {
-        reopened.push([
-          chat.path,
-          ...(options.chats ?? []).map((other) => other.path),
-        ]);
-      },
+      (chat, options) =>
+        asPromise(() => {
+          reopened.push([
+            chat.path,
+            ...(options.chats ?? []).map((other) => other.path),
+          ]);
+        }),
       { chatPart: undefined, createdParts: [] },
     );
     await opened();

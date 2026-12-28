@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Action } from "@vswork/core/common/actions.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -672,12 +673,14 @@ suite("ChatTurnPills", () => {
         }
       | undefined;
     const openerService = new (class extends mock<IOpenerService>() {
-      override async open(
+      override open(
         resource: string | URI,
         options?: OpenInternalOptions | OpenExternalOptions,
       ): Promise<boolean> {
-        opened = { resource: resource.toString(), options };
-        return true;
+        return asPromise(() => {
+          opened = { resource: resource.toString(), options };
+          return true;
+        });
       }
     })();
     const configurationService = new TestConfigurationService({
@@ -735,12 +738,14 @@ suite("ChatTurnPills", () => {
         }
       | undefined;
     const openerService = new (class extends mock<IOpenerService>() {
-      override async open(
+      override open(
         resource: string | URI,
         options?: OpenInternalOptions | OpenExternalOptions,
       ): Promise<boolean> {
-        opened = { resource: resource.toString(), options };
-        return true;
+        return asPromise(() => {
+          opened = { resource: resource.toString(), options };
+          return true;
+        });
       }
     })();
 
@@ -770,12 +775,14 @@ suite("ChatTurnPills", () => {
         }
       | undefined;
     const openerService = new (class extends mock<IOpenerService>() {
-      override async open(
+      override open(
         resource: string | URI,
         options?: OpenInternalOptions | OpenExternalOptions,
       ): Promise<boolean> {
-        opened = { resource: resource.toString(), options };
-        return true;
+        return asPromise(() => {
+          opened = { resource: resource.toString(), options };
+          return true;
+        });
       }
     })();
     const configurationService = new TestConfigurationService({

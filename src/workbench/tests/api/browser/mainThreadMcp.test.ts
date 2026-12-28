@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   onUnexpectedError,
   isCancellationError,
@@ -432,13 +432,15 @@ suite("MainThreadMcp - launch", () => {
       ExtHostMcpShape["$expandEnvironmentVariables"]
     >[] = [];
     const proxy: Partial<ExtHostMcpShape> = {
-      async $expandEnvironmentVariables(launch, expansion) {
-        requests.push([launch, expansion]);
-        return {
-          ...launch,
-          uri: URI.parse("https://expanded.example/mcp").toJSON(),
-          headers: [["Authorization", "Bearer expanded"]],
-        } as McpServerLaunch.Serialized;
+      $expandEnvironmentVariables(launch, expansion) {
+        return asPromise(() => {
+          requests.push([launch, expansion]);
+          return {
+            ...launch,
+            uri: URI.parse("https://expanded.example/mcp").toJSON(),
+            headers: [["Authorization", "Bearer expanded"]],
+          } as McpServerLaunch.Serialized;
+        });
       },
       $onDidChangeMcpServerDefinitions() {},
     };
@@ -571,17 +573,19 @@ suite("MainThreadMcp - re-validation", () => {
             override readonly supportsMultipleAccounts = false;
           })();
         }
-        override async getSessions(
+        override getSessions(
           _id: string,
           _scopes?:
             ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
           options?: IAuthenticationGetSessionsOptions,
         ): Promise<ReadonlyArray<AuthenticationSession>> {
-          getSessionsOptions.push(options);
-          if (getSessionsOptions.length > 1) {
-            void revalidated.complete();
-          }
-          return [session];
+          return asPromise(() => {
+            getSessionsOptions.push(options);
+            if (getSessionsOptions.length > 1) {
+              void revalidated.complete();
+            }
+            return [session];
+          });
         }
       })();
 
@@ -624,9 +628,11 @@ suite("MainThreadMcp - re-validation", () => {
         services.stub(IAuthenticationMcpUsageService, { addAccountUsage() {} });
         services.stub(IConfigurationService, configurationService);
         services.stub(ISecretStorageService, {
-          async get(key: string) {
-            secretStorageReads.push(key);
-            return secrets.get(key);
+          get(key: string) {
+            return asPromise(() => {
+              secretStorageReads.push(key);
+              return secrets.get(key);
+            });
           },
         });
       },
@@ -778,11 +784,13 @@ suite("MainThreadMcp - request policy", () => {
         },
         $sendMessage() {},
         $onDidChangeMcpServerDefinitions() {},
-        async $resolveMcpPolicyVariables(values) {
-          const resolve = createEnvVarResolver(options.env, false);
-          return Object.fromEntries(
-            values.map((value) => [value, resolve(value)]),
-          );
+        $resolveMcpPolicyVariables(values) {
+          return asPromise(() => {
+            const resolve = createEnvVarResolver(options.env, false);
+            return Object.fromEntries(
+              values.map((value) => [value, resolve(value)]),
+            );
+          });
         },
       },
       registry,
@@ -820,17 +828,19 @@ suite("MainThreadMcp - request policy", () => {
     const destination = options.destination ?? redirectedUrl;
     const httpHandle = disposables.add(
       new (class extends McpHTTPHandle {
-        protected override async _fetchInternal(
+        protected override _fetchInternal(
           url: string,
           _init?: CommonRequestInit,
         ): Promise<CommonResponse> {
-          requests.push(url);
-          return url === initialUrl
-            ? new Response(null, {
-                status: 307,
-                headers: { location: destination },
-              })
-            : new Response(null, { status: 202 });
+          return asPromise(() => {
+            requests.push(url);
+            return url === initialUrl
+              ? new Response(null, {
+                  status: 307,
+                  headers: { location: destination },
+                })
+              : new Response(null, { status: 202 });
+          });
         }
       })(1, launch, mainThread, new NullLogService()),
     );

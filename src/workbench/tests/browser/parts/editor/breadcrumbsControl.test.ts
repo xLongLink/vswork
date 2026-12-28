@@ -8,7 +8,11 @@ import { restore, SinonSpy, spy, stub } from "sinon";
 import { Dimension } from "@vswork/core/browser/dom.js";
 import { BreadcrumbsWidget } from "@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -651,8 +655,8 @@ suite("BreadcrumbsControl", () => {
 
   test("Alt-clicking a folder only expands the hierarchy", async () => {
     const folder = URI.file("/path/folder");
-    stub(instantiationService.get(IFileService), "resolve").callsFake(
-      async (uri) =>
+    stub(instantiationService.get(IFileService), "resolve").callsFake((uri) =>
+      asPromise(() =>
         createFileStat(
           uri,
           false,
@@ -663,6 +667,7 @@ suite("BreadcrumbsControl", () => {
             ? [{ resource }]
             : [{ resource: folder, isFile: false, isDirectory: true }],
         ),
+      ),
     );
     await createControl();
     const openEditor = spy(

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -88,14 +88,16 @@ suite("CustomAgentUsageContribution", () => {
       new CustomAgentUsageContribution(
         upcastPartial<IChatService>({ onDidAcceptRequest: accepted.event }),
         upcastPartial<ICustomizationHarnessService>({
-          getCustomAgents: async () =>
-            agents.map(({ uri, source, sourceUri }) =>
-              upcastPartial<ICustomAgent>({
-                id: uri,
-                uri: URI.parse(uri),
-                source,
-                sourceUri: sourceUri ? URI.parse(sourceUri) : undefined,
-              }),
+          getCustomAgents: () =>
+            asPromise(() =>
+              agents.map(({ uri, source, sourceUri }) =>
+                upcastPartial<ICustomAgent>({
+                  id: uri,
+                  uri: URI.parse(uri),
+                  source,
+                  sourceUri: sourceUri ? URI.parse(sourceUri) : undefined,
+                }),
+              ),
             ),
         }),
         upcastPartial<IProductService>({

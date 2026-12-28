@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Dimension, getWindow } from "@vswork/core/browser/dom.js";
 import { toAction } from "@vswork/core/common/actions.js";
@@ -538,10 +539,11 @@ suite("Notification telemetry UI", () => {
     const ui = await createUI();
     let opened = 0;
     ui.instantiation.stub(IOpenerService, {
-      open: async () => {
-        opened++;
-        return true;
-      },
+      open: () =>
+        asPromise(() => {
+          opened++;
+          return true;
+        }),
     });
     ui.notifications.notify({
       severity: Severity.Info,

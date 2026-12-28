@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -81,9 +82,10 @@ suite("BrowserViewModel", () => {
       });
     let infoCalls = 0;
     const dialogService = upcastPartial<IDialogService>({
-      info: async () => {
-        infoCalls++;
-      },
+      info: () =>
+        asPromise(() => {
+          infoCalls++;
+        }),
     });
     const zoomService = upcastPartial<IBrowserZoomService>({
       onDidChangeZoom: Event.None,

@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -216,9 +220,10 @@ suite("Session Artifacts", () => {
     }[] = [];
     let removalError: Error | undefined;
     const copied: string[] = [];
-    let writeText = async (text: string) => {
-      copied.push(text);
-    };
+    let writeText = (text: string) =>
+      asPromise(() => {
+        copied.push(text);
+      });
     const gitHubInfo = observableValue<IGitHubInfo | undefined>(
       "gitHubInfo",
       info,
@@ -321,42 +326,50 @@ suite("Session Artifacts", () => {
           }
         })(),
         new (class extends mock<IOpenerService>() {
-          override async open(resource: URI): Promise<boolean> {
-            openedResources.push(resource);
-            return true;
+          override open(resource: URI): Promise<boolean> {
+            return asPromise(() => {
+              openedResources.push(resource);
+              return true;
+            });
           }
         })(),
         new (class extends mock<ISessionsManagementService>() {
           override readonly onDidChangeSessions = Event.None;
-          override async acquireArtifactIntegration(
+          override acquireArtifactIntegration(
             _session: ITestSessionWithChat,
             artifactId: string,
           ) {
-            return withIntegrations
-              ? {
-                  object: upcastPartial<IArtifactModel>({
-                    snapshot: constObservable(
-                      typeof integrations === "function"
-                        ? integrations(artifactId)
-                        : integratedSnapshot(artifactId, "integration"),
-                    ),
-                  }),
-                  dispose() {},
-                }
-              : undefined;
+            return asPromise(() => {
+              return withIntegrations
+                ? {
+                    object: upcastPartial<IArtifactModel>({
+                      snapshot: constObservable(
+                        typeof integrations === "function"
+                          ? integrations(artifactId)
+                          : integratedSnapshot(artifactId, "integration"),
+                      ),
+                    }),
+                    dispose() {},
+                  }
+                : undefined;
+            });
           }
-          override async removeSessionArtifact(
+          override removeSessionArtifact(
             _session: ITestSessionWithChat,
             artifactId: string,
           ): Promise<void> {
-            removed.push(artifactId);
-            if (removalError) {
-              throw removalError;
-            }
-            artifacts.set(
-              artifacts.get().filter((artifact) => artifact.id !== artifactId),
-              undefined,
-            );
+            return asPromise(() => {
+              removed.push(artifactId);
+              if (removalError) {
+                throw removalError;
+              }
+              artifacts.set(
+                artifacts
+                  .get()
+                  .filter((artifact) => artifact.id !== artifactId),
+                undefined,
+              );
+            });
           }
         })(),
         new (class extends mock<IWorkspaceContextService>() {
@@ -372,15 +385,16 @@ suite("Session Artifacts", () => {
           override createInstance = ((ctor: unknown, model?: IArtifactModel) =>
             ctor === FileDownload
               ? {
-                  download: async (
+                  download: (
                     sources: {
                       resource: URI;
                       name: string;
                       isDirectory: boolean;
                     }[],
-                  ) => {
-                    resourceDownloads.push(sources);
-                  },
+                  ) =>
+                    asPromise(() => {
+                      resourceDownloads.push(sources);
+                    }),
                 }
               : {
                   snapshot: model?.snapshot,
@@ -401,45 +415,52 @@ suite("Session Artifacts", () => {
         })(),
         upcastPartial<IChatService>({ chatModels }),
         upcastPartial<IChatImageCarouselService>({
-          openCarouselAtResource: async (resource, _data, options) => {
-            openedImages.push({ resource, options });
-          },
+          openCarouselAtResource: (resource, _data, options) =>
+            asPromise(() => {
+              openedImages.push({ resource, options });
+            }),
         }),
         upcastPartial<IFileService>({
-          readFile: async (resource) => {
-            downloadedResources.push(resource);
-            if (downloadError) {
-              throw downloadError;
-            }
-            return upcastPartial<IFileContent>({
-              value: VSBuffer.fromString("original image bytes"),
-            });
-          },
-          resolve: async (resource) =>
-            upcastPartial<IFileStatWithMetadata>({
-              resource,
-              name: basename(resource),
-              isDirectory: !extname(resource),
+          readFile: (resource) =>
+            asPromise(() => {
+              downloadedResources.push(resource);
+              if (downloadError) {
+                throw downloadError;
+              }
+              return upcastPartial<IFileContent>({
+                value: VSBuffer.fromString("original image bytes"),
+              });
             }),
-          writeFile: async (resource, content) => {
-            assert.ok(content instanceof VSBuffer);
-            savedImages.push({ resource, data: content.toString() });
-            return upcastPartial<IFileStatWithMetadata>({ resource });
-          },
+          resolve: (resource) =>
+            asPromise(() =>
+              upcastPartial<IFileStatWithMetadata>({
+                resource,
+                name: basename(resource),
+                isDirectory: !extname(resource),
+              }),
+            ),
+          writeFile: (resource, content) =>
+            asPromise(() => {
+              assert.ok(content instanceof VSBuffer);
+              savedImages.push({ resource, data: content.toString() });
+              return upcastPartial<IFileStatWithMetadata>({ resource });
+            }),
         }),
         upcastPartial<IFileDialogService>({
-          defaultFilePath: async () => URI.file("/downloads"),
-          showSaveDialog: async (options) =>
-            cancelDownload ? undefined : options.defaultUri,
+          defaultFilePath: () => asPromise(() => URI.file("/downloads")),
+          showSaveDialog: (options) =>
+            asPromise(() => (cancelDownload ? undefined : options.defaultUri)),
         }),
         new NullSharedWebContentExtractorService(),
         new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(
+          override executeCommand<R>(
             id: string,
             ...args: unknown[]
           ): Promise<R | undefined> {
-            executedCommands.push({ id, args });
-            return undefined;
+            return asPromise(() => {
+              executedCommands.push({ id, args });
+              return undefined;
+            });
           }
         })(),
         upcastPartial<ISessionsService>({
@@ -963,9 +984,10 @@ suite("Session Artifacts", () => {
       artifacts,
       {
         ...actions,
-        downloadImage: async (uri, name) => {
-          downloaded.push({ uri, name });
-        },
+        downloadImage: (uri, name) =>
+          asPromise(() => {
+            downloaded.push({ uri, name });
+          }),
       },
       labelService,
       false,
@@ -1083,12 +1105,14 @@ suite("Session Artifacts", () => {
       {
         ...actions,
         revealInOS: (uri) => revealed.push(uri),
-        downloadResource: async (uri, name) => {
-          downloaded.push({ uri, name });
-        },
-        downloadImage: async (uri) => {
-          downloadedImages.push(uri);
-        },
+        downloadResource: (uri, name) =>
+          asPromise(() => {
+            downloaded.push({ uri, name });
+          }),
+        downloadImage: (uri) =>
+          asPromise(() => {
+            downloadedImages.push(uri);
+          }),
       },
       labelService,
       true,
@@ -2010,10 +2034,11 @@ suite("Session Artifacts", () => {
       false,
       upcastPartial<IWorkbenchGitHubService>({
         onDidChangeDefaultClient: Event.None,
-        acquireDefaultAccountClient: async () => {
-          acquisitions++;
-          throw new Error("offline");
-        },
+        acquireDefaultAccountClient: () =>
+          asPromise(() => {
+            acquisitions++;
+            throw new Error("offline");
+          }),
       }),
     );
     await timeout(0);
@@ -3217,9 +3242,11 @@ suite("Session Artifacts", () => {
     await oldCopy;
     states.push(state());
 
-    harness.setWriteText(async (text) => {
-      harness.copied.push(text);
-    });
+    harness.setWriteText((text) =>
+      asPromise(() => {
+        harness.copied.push(text);
+      }),
+    );
     await updated.run();
     states.push(state());
     harness.setWriteText(() => {
@@ -3646,13 +3673,14 @@ suite("Session Artifacts", () => {
       [artifact],
       undefined,
       undefined,
-      async () => {
-        attempts++;
-        if (attempts === 1) {
-          throw new Error("offline");
-        }
-        return commit;
-      },
+      () =>
+        asPromise(() => {
+          attempts++;
+          if (attempts === 1) {
+            throw new Error("offline");
+          }
+          return commit;
+        }),
     );
     let label: string | undefined;
     disposables.add(

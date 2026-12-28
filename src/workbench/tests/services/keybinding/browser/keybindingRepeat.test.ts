@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { addDisposableListener, EventType } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -97,10 +98,11 @@ suite("Keybinding repeat", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (command: string) => {
-          ran.push(command);
-          return undefined;
-        },
+        executeCommand: (command: string) =>
+          asPromise(() => {
+            ran.push(command);
+            return undefined;
+          }),
       }),
     );
     const contextKeyService = instantiationService.stub(

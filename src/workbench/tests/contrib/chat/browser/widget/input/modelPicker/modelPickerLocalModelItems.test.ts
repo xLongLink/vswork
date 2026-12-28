@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -325,9 +326,10 @@ function createConfigurationAccess(
   const values = new Map(Object.entries(initial));
   return {
     getModelConfiguration: (modelId) => values.get(modelId),
-    setModelConfiguration: async (modelId, next) => {
-      values.set(modelId, { ...values.get(modelId), ...next });
-    },
+    setModelConfiguration: (modelId, next) =>
+      asPromise(() => {
+        values.set(modelId, { ...values.get(modelId), ...next });
+      }),
     getModelConfigurationActions: () => [],
   };
 }
@@ -377,9 +379,10 @@ function createLocalModelService(
       calls.push(`setContextSize:${familyId}:${tokens}`);
       return true;
     },
-    setUseInAuto: async (value: boolean) => {
-      calls.push(`setUseInAuto:${value}`);
-    },
+    setUseInAuto: (value: boolean) =>
+      asPromise(() => {
+        calls.push(`setUseInAuto:${value}`);
+      }),
   });
   return { service, calls, consents };
 }

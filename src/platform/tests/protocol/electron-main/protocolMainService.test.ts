@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ipcRenderer } from "electron";
 import { FileAccess, Schemas } from "@vswork/core/common/network.js";
@@ -35,14 +36,18 @@ suite("ProtocolMainService", () => {
 
   test("loads workbench requests with an empty referrer", async () => {
     const requested: URI[] = [];
-    const handler = createManagedRemoteResourceRequestHandler(async (url) => {
-      requested.push(url);
-      return {
-        statusCode: 200,
-        body: Buffer.from("content").toString("base64"),
-        mimeType: "text/plain",
-      };
-    }, store.add(new NullLogService()));
+    const handler = createManagedRemoteResourceRequestHandler(
+      (url) =>
+        asPromise(() => {
+          requested.push(url);
+          return {
+            statusCode: 200,
+            body: Buffer.from("content").toString("base64"),
+            mimeType: "text/plain",
+          };
+        }),
+      store.add(new NullLogService()),
+    );
 
     const response = await handler(createRequest("window:7"));
 
@@ -64,10 +69,14 @@ suite("ProtocolMainService", () => {
 
   test("returns buffer data for error responses", async () => {
     let requestCount = 0;
-    const handler = createManagedRemoteResourceRequestHandler(async () => {
-      requestCount++;
-      throw new Error("failed");
-    }, store.add(new NullLogService()));
+    const handler = createManagedRemoteResourceRequestHandler(
+      () =>
+        asPromise(() => {
+          requestCount++;
+          throw new Error("failed");
+        }),
+      store.add(new NullLogService()),
+    );
 
     const notFound = await handler(createRequest("invalid"));
     const failed = await handler(createRequest("window:7"));

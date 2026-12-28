@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -141,12 +142,14 @@ suite("RetryChatAction", () => {
       override getSession(_sessionResource: URI) {
         return mockChatModel as IChatModel;
       }
-      override async resendRequest(
+      override resendRequest(
         _request: IChatRequestModel,
         options?: IChatSendRequestOptions,
       ) {
-        resendCalled = true;
-        resendOptions = options;
+        return asPromise(() => {
+          resendCalled = true;
+          resendOptions = options;
+        });
       }
     })();
 
@@ -236,12 +239,14 @@ suite("RetryChatAction", () => {
       override getSession(_sessionResource: URI) {
         return mockChatModel as IChatModel;
       }
-      override async resendRequest(
+      override resendRequest(
         _request: IChatRequestModel,
         options?: IChatSendRequestOptions,
       ) {
-        resendCalled = true;
-        resendOptions = options;
+        return asPromise(() => {
+          resendCalled = true;
+          resendOptions = options;
+        });
       }
     })();
 

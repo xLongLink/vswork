@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -168,9 +172,11 @@ suite("WorkbenchAssignmentService polling", () => {
         override getDefaultAccountAuthenticationProvider() {
           return authenticationProvider;
         }
-        override async refresh() {
-          refreshAccount();
-          return this.currentDefaultAccount;
+        override refresh() {
+          return asPromise(() => {
+            refreshAccount();
+            return this.currentDefaultAccount;
+          });
         }
       })();
     instantiationService.stub(IDefaultAccountService, defaultAccountService);
@@ -833,10 +839,12 @@ suite("WorkbenchAssignmentService polling", () => {
       const { service, ready, requestedUrls, setResponse, changeAccount } =
         createService(true, "signedOut");
       let workingEndpoint: string | undefined;
-      setResponse(async (options) =>
-        options.url === workingEndpoint
-          ? response(200, '{"featureVariables":{},"assignmentContext":""}')
-          : response(503, "Unavailable"),
+      setResponse((options) =>
+        asPromise(() =>
+          options.url === workingEndpoint
+            ? response(200, '{"featureVariables":{},"assignmentContext":""}')
+            : response(503, "Unavailable"),
+        ),
       );
       try {
         await ready();

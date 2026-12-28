@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -145,8 +149,10 @@ suite("MainThreadCustomEditors", () => {
         return extHost.createCustomDocument({ path, attempt, token });
       }
 
-      override async $disposeCustomDocument(resource: UriComponents) {
-        calls.push(`$disposeCustomDocument(${URI.revive(resource).path})`);
+      override $disposeCustomDocument(resource: UriComponents) {
+        return asPromise(() => {
+          calls.push(`$disposeCustomDocument(${URI.revive(resource).path})`);
+        });
       }
 
       override $resolveCustomEditor(resource: UriComponents, handle: string) {
@@ -156,14 +162,16 @@ suite("MainThreadCustomEditors", () => {
         return extHost.resolveCustomEditor?.() ?? Promise.resolve();
       }
 
-      override async $resolveCustomEditorInlineDiff(
+      override $resolveCustomEditorInlineDiff(
         originalResource: UriComponents,
         modifiedResource: UriComponents,
         handle: string,
       ) {
-        calls.push(
-          `$resolveCustomEditorInlineDiff(${URI.revive(originalResource).path}, ${URI.revive(modifiedResource).path}, ${handleName(handle)})`,
-        );
+        return asPromise(() => {
+          calls.push(
+            `$resolveCustomEditorInlineDiff(${URI.revive(originalResource).path}, ${URI.revive(modifiedResource).path}, ${handleName(handle)})`,
+          );
+        });
       }
 
       override async $resolveCustomTextEditorNavigation(
@@ -279,12 +287,13 @@ suite("MainThreadCustomEditors", () => {
       onDidFilesChange: Event.None,
       onDidChangeFileSystemProviderRegistrations: Event.None,
       onDidChangeFileSystemProviderCapabilities: Event.None,
-      copy: async (source: URI, target: URI, overwrite?: boolean) => {
-        copies.push(
-          `copy(${source.path}, ${target.path}, overwrite: ${overwrite})`,
-        );
-        return undefined!;
-      },
+      copy: (source: URI, target: URI, overwrite?: boolean) =>
+        asPromise(() => {
+          copies.push(
+            `copy(${source.path}, ${target.path}, overwrite: ${overwrite})`,
+          );
+          return undefined!;
+        }),
     });
     instantiationService.stub(ILabelService, {
       onDidChangeFormatters: Event.None,
@@ -321,10 +330,11 @@ suite("MainThreadCustomEditors", () => {
         }
       })();
       instantiationService.stub(ITextModelService, {
-        createModelReference: async () => ({
-          object: resolved,
-          dispose: () => {},
-        }),
+        createModelReference: () =>
+          asPromise(() => ({
+            object: resolved,
+            dispose: () => {},
+          })),
       });
       instantiationService.stub(ITextFileService, {
         files: new (class extends mock<ITextFileEditorModelManager>() {
@@ -726,10 +736,11 @@ suite("MainThreadCustomEditors", () => {
       createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
-      resolveNavigation: async (panelHandle) => {
-        handle = panelHandle;
-        return { selection: undefined };
-      },
+      resolveNavigation: (panelHandle) =>
+        asPromise(() => {
+          handle = panelHandle;
+          return { selection: undefined };
+        }),
     });
     const { input } = fixture.createInput();
     await input.resolve();

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Range } from "@vswork/editor/common/core/range.js";
 import {
@@ -440,41 +441,42 @@ suite("Notebook Find", () => {
         ["# header 1", "markdown", CellKind.Markup, [], {}],
         ["print(1)", "typescript", CellKind.Code, [], {}],
       ],
-      async (editor) => {
-        const mdCell = editor.cellAt(0);
-        const mdModel = new CellFindMatchModel(mdCell, 0, [], []);
-        assert.strictEqual(mdModel.length, 0);
+      (editor) =>
+        asPromise(() => {
+          const mdCell = editor.cellAt(0);
+          const mdModel = new CellFindMatchModel(mdCell, 0, [], []);
+          assert.strictEqual(mdModel.length, 0);
 
-        mdModel.contentMatches.push(new FindMatch(new Range(1, 1, 1, 2), []));
-        assert.strictEqual(mdModel.length, 1);
-        mdModel.webviewMatches.push(
-          {
-            index: 0,
-            searchPreviewInfo: {
-              line: "",
-              range: {
-                start: 0,
-                end: 0,
+          mdModel.contentMatches.push(new FindMatch(new Range(1, 1, 1, 2), []));
+          assert.strictEqual(mdModel.length, 1);
+          mdModel.webviewMatches.push(
+            {
+              index: 0,
+              searchPreviewInfo: {
+                line: "",
+                range: {
+                  start: 0,
+                  end: 0,
+                },
               },
             },
-          },
-          {
-            index: 1,
-            searchPreviewInfo: {
-              line: "",
-              range: {
-                start: 0,
-                end: 0,
+            {
+              index: 1,
+              searchPreviewInfo: {
+                line: "",
+                range: {
+                  start: 0,
+                  end: 0,
+                },
               },
             },
-          },
-        );
+          );
 
-        assert.strictEqual(mdModel.length, 3);
-        assert.strictEqual(mdModel.getMatch(0), mdModel.contentMatches[0]);
-        assert.strictEqual(mdModel.getMatch(1), mdModel.webviewMatches[0]);
-        assert.strictEqual(mdModel.getMatch(2), mdModel.webviewMatches[1]);
-      },
+          assert.strictEqual(mdModel.length, 3);
+          assert.strictEqual(mdModel.getMatch(0), mdModel.contentMatches[0]);
+          assert.strictEqual(mdModel.getMatch(1), mdModel.webviewMatches[0]);
+          assert.strictEqual(mdModel.getMatch(2), mdModel.webviewMatches[1]);
+        }),
     );
   });
 });

@@ -7,7 +7,11 @@ import assert from "assert";
 import { $, Dimension } from "@vswork/core/browser/dom.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -103,8 +107,10 @@ suite("ExtensionEditor", () => {
         override canSetLanguage() {
           return false;
         }
-        override async canInstall() {
-          return true as const;
+        override canInstall() {
+          return asPromise(() => {
+            return true as const;
+          });
         }
         override isAutoUpdateEnabledFor() {
           return false;

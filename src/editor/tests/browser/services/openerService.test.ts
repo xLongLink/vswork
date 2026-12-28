@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -271,17 +272,21 @@ suite("OpenerService", function () {
 
     store.add(
       openerService.registerExternalUriResolver({
-        async resolveExternalUri() {
-          calls.push("resolve");
-          return { resolved: resolvedUri, dispose() {} };
+        resolveExternalUri() {
+          return asPromise(() => {
+            calls.push("resolve");
+            return { resolved: resolvedUri, dispose() {} };
+          });
         },
       }),
     );
     store.add(
       openerService.registerOpener({
-        async open() {
-          calls.push("opener");
-          return false;
+        open() {
+          return asPromise(() => {
+            calls.push("opener");
+            return false;
+          });
         },
       }),
     );
@@ -295,9 +300,11 @@ suite("OpenerService", function () {
     );
     store.add(
       openerService.registerExternalOpener({
-        async openExternal(href, context) {
-          calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
-          return true;
+        openExternal(href, context) {
+          return asPromise(() => {
+            calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
+            return true;
+          });
         },
       }),
     );
@@ -328,9 +335,11 @@ suite("OpenerService", function () {
     const contexts: Parameters<IExternalOpener["openExternal"]>[1][] = [];
     store.add(
       openerService.registerExternalOpener({
-        async openExternal(_href, context) {
-          contexts.push(context);
-          return true;
+        openExternal(_href, context) {
+          return asPromise(() => {
+            contexts.push(context);
+            return true;
+          });
         },
       }),
     );
@@ -387,15 +396,19 @@ suite("OpenerService", function () {
     const opened: { href: string; sourceHref: string }[] = [];
     store.add(
       openerService.registerExternalUriResolver({
-        async resolveExternalUri() {
-          return { resolved: forwardedUri, dispose() {} };
+        resolveExternalUri() {
+          return asPromise(() => {
+            return { resolved: forwardedUri, dispose() {} };
+          });
         },
       }),
     );
     const opener: IExternalOpener = {
-      async openExternal(href, context) {
-        opened.push({ href, sourceHref: context.sourceHref });
-        return true;
+      openExternal(href, context) {
+        return asPromise(() => {
+          opened.push({ href, sourceHref: context.sourceHref });
+          return true;
+        });
       },
     };
     store.add(openerService.registerExternalOpener(opener));
@@ -433,17 +446,21 @@ suite("OpenerService", function () {
 
     store.add(
       openerService.registerExternalUriResolver({
-        async resolveExternalUri() {
-          calls.push("resolve");
-          return { resolved: resolvedUri, dispose() {} };
+        resolveExternalUri() {
+          return asPromise(() => {
+            calls.push("resolve");
+            return { resolved: resolvedUri, dispose() {} };
+          });
         },
       }),
     );
     store.add(
       openerService.registerExternalOpener({
-        async openExternal(href, context) {
-          calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
-          return false;
+        openExternal(href, context) {
+          return asPromise(() => {
+            calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
+            return false;
+          });
         },
       }),
     );
@@ -457,16 +474,20 @@ suite("OpenerService", function () {
     );
     store.add(
       openerService.registerOpener({
-        async open() {
-          calls.push("opener");
-          return true;
+        open() {
+          return asPromise(() => {
+            calls.push("opener");
+            return true;
+          });
         },
       }),
     );
     openerService.setDefaultExternalOpener({
-      async openExternal(href) {
-        calls.push(`default:${href}`);
-        return true;
+      openExternal(href) {
+        return asPromise(() => {
+          calls.push(`default:${href}`);
+          return true;
+        });
       },
     });
 
@@ -498,9 +519,11 @@ suite("OpenerService", function () {
 
     store.add(
       openerService.registerExternalOpener({
-        async openExternal() {
-          calls.push("contributed");
-          return true;
+        openExternal() {
+          return asPromise(() => {
+            calls.push("contributed");
+            return true;
+          });
         },
       }),
     );
@@ -514,9 +537,11 @@ suite("OpenerService", function () {
     );
     store.add(
       openerService.registerOpener({
-        async open() {
-          calls.push("opener");
-          return true;
+        open() {
+          return asPromise(() => {
+            calls.push("opener");
+            return true;
+          });
         },
       }),
     );
@@ -545,9 +570,11 @@ suite("OpenerService", function () {
 
     store.add(
       openerService.registerExternalOpener({
-        async openExternal() {
-          calls.push("contributed");
-          return true;
+        openExternal() {
+          return asPromise(() => {
+            calls.push("contributed");
+            return true;
+          });
         },
       }),
     );
@@ -561,16 +588,20 @@ suite("OpenerService", function () {
     );
     store.add(
       openerService.registerOpener({
-        async open() {
-          calls.push("opener");
-          return false;
+        open() {
+          return asPromise(() => {
+            calls.push("opener");
+            return false;
+          });
         },
       }),
     );
     openerService.setDefaultExternalOpener({
-      async openExternal(href) {
-        calls.push(`default:${href}`);
-        return true;
+      openExternal(href) {
+        return asPromise(() => {
+          calls.push(`default:${href}`);
+          return true;
+        });
       },
     });
 
@@ -602,9 +633,11 @@ suite("OpenerService", function () {
 
     store.add(
       openerService.registerExternalOpener({
-        async openExternal() {
-          calls.push("contributed");
-          return false;
+        openExternal() {
+          return asPromise(() => {
+            calls.push("contributed");
+            return false;
+          });
         },
       }),
     );
@@ -617,9 +650,11 @@ suite("OpenerService", function () {
       }),
     );
     openerService.setDefaultExternalOpener({
-      async openExternal(href) {
-        calls.push(`default:${href}`);
-        return true;
+      openExternal(href) {
+        return asPromise(() => {
+          calls.push(`default:${href}`);
+          return true;
+        });
       },
     });
 
@@ -765,8 +800,10 @@ suite("OpenerService", function () {
     }
 
     const disposable = openerService.registerExternalUriResolver({
-      async resolveExternalUri(uri) {
-        return { resolved: uri, dispose() {} };
+      resolveExternalUri(uri) {
+        return asPromise(() => {
+          return { resolved: uri, dispose() {} };
+        });
       },
     });
 
@@ -786,9 +823,11 @@ suite("OpenerService", function () {
     const actual: string[] = [];
 
     openerService.setDefaultExternalOpener({
-      async openExternal(href) {
-        actual.push(href);
-        return true;
+      openExternal(href) {
+        return asPromise(() => {
+          actual.push(href);
+          return true;
+        });
       },
     });
 

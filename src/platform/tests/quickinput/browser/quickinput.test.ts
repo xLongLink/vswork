@@ -20,6 +20,7 @@ import { unthemedListStyles } from "@vswork/core/browser/ui/list/listWidget.js";
 import { unthemedToggleStyles } from "@vswork/core/browser/ui/toggle/toggle.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
+  asPromise,
   DeferredPromise,
   raceTimeout,
   timeout,
@@ -1477,27 +1478,29 @@ suite("QuickInput", () => {
       anchor: false,
       position: undefined as string | undefined,
     };
-    await controller.withQuickInputAnchor(anchor, "below", async () => {
-      const input = store.add(controller.createInputBox());
-      input.show();
-      input.hide();
-      const explicit = store.add(controller.createQuickPick());
-      explicit.anchor = explicitAnchor;
-      explicit.anchorPosition = "above";
-      explicit.show();
-      explicitState = {
-        anchor: explicit.anchor === explicitAnchor,
-        position: explicit.anchorPosition,
-      };
-      explicit.hide();
-      const inherited = store.add(controller.createQuickPick());
-      inherited.show();
-      inheritedState = {
-        anchor: inherited.anchor === anchor,
-        position: inherited.anchorPosition,
-      };
-      inherited.hide();
-    });
+    await controller.withQuickInputAnchor(anchor, "below", () =>
+      asPromise(() => {
+        const input = store.add(controller.createInputBox());
+        input.show();
+        input.hide();
+        const explicit = store.add(controller.createQuickPick());
+        explicit.anchor = explicitAnchor;
+        explicit.anchorPosition = "above";
+        explicit.show();
+        explicitState = {
+          anchor: explicit.anchor === explicitAnchor,
+          position: explicit.anchorPosition,
+        };
+        explicit.hide();
+        const inherited = store.add(controller.createQuickPick());
+        inherited.show();
+        inheritedState = {
+          anchor: inherited.anchor === anchor,
+          position: inherited.anchorPosition,
+        };
+        inherited.hide();
+      }),
+    );
     const subsequent = store.add(controller.createQuickPick());
     subsequent.show();
 
@@ -1543,17 +1546,15 @@ suite("QuickInput", () => {
       },
     );
     await firstStarted.p;
-    const second = controller.withQuickInputAnchor(
-      secondAnchor,
-      "above",
-      async () => {
+    const second = controller.withQuickInputAnchor(secondAnchor, "above", () =>
+      asPromise(() => {
         order.push("second:start");
         const picker = store.add(controller.createQuickPick());
         picker.show();
         secondPickerAnchored = picker.anchor === secondAnchor;
         picker.hide();
         order.push("second:end");
-      },
+      }),
     );
     await Promise.resolve();
     const orderWhileFirstIsPending = order.slice();

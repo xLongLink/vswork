@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -331,8 +332,10 @@ suite("resolveTaskCommand", () => {
   });
 
   test("resolveVariables is applied to args before quoting (plain path needs no quoting)", async () => {
-    const resolveVariables = async (value: string) =>
-      value.replace("${workspaceFolder}", "/home/user/worktree");
+    const resolveVariables = (value: string) =>
+      asPromise(() =>
+        value.replace("${workspaceFolder}", "/home/user/worktree"),
+      );
     const task: ITaskEntry = {
       label: "run",
       type: "shell",
@@ -346,8 +349,10 @@ suite("resolveTaskCommand", () => {
   });
 
   test("resolveVariables result containing spaces is strong-quoted", async () => {
-    const resolveVariables = async (value: string) =>
-      value.replace("${workspaceFolder}", "/Users/me/my worktree");
+    const resolveVariables = (value: string) =>
+      asPromise(() =>
+        value.replace("${workspaceFolder}", "/Users/me/my worktree"),
+      );
     const task: ITaskEntry = {
       label: "run",
       type: "shell",
@@ -361,8 +366,8 @@ suite("resolveTaskCommand", () => {
   });
 
   test("resolveVariables is applied to the command string", async () => {
-    const resolveVariables = async (value: string) =>
-      value.replace("${workspaceRoot}", "/repo");
+    const resolveVariables = (value: string) =>
+      asPromise(() => value.replace("${workspaceRoot}", "/repo"));
     const task: ITaskEntry = {
       label: "run",
       type: "shell",

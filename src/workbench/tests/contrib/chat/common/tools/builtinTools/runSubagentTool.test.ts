@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -172,15 +172,17 @@ suite("RunSubagentTool", () => {
           ? NonNullable<R>
           : never;
       },
-      async invokeAgent(
+      invokeAgent(
         _id: string,
         request: IChatAgentRequest,
         _progress: (parts: IChatProgress[]) => void,
         _history: IChatAgentHistoryEntry[],
         _token: CancellationToken,
       ): Promise<IChatAgentResult> {
-        opts.capturedRequests.push(request);
-        return {};
+        return asPromise(() => {
+          opts.capturedRequests.push(request);
+          return {};
+        });
       },
     };
 
@@ -300,19 +302,20 @@ suite("RunSubagentTool", () => {
       capturedProgress,
     });
     const uri = URI.file("/workspace/edited.ts");
-    mockChatAgentService.invokeAgent = async (_id, _request, progress) => {
-      progress([
-        { kind: "codeblockUri", uri, isEdit: true },
-        { kind: "codeblockUri", uri, isEdit: true },
-      ]);
-      progress([
-        {
-          kind: "markdownContent",
-          content: new MarkdownString("The edits succeeded."),
-        },
-      ]);
-      return {};
-    };
+    mockChatAgentService.invokeAgent = (_id, _request, progress) =>
+      asPromise(() => {
+        progress([
+          { kind: "codeblockUri", uri, isEdit: true },
+          { kind: "codeblockUri", uri, isEdit: true },
+        ]);
+        progress([
+          {
+            kind: "markdownContent",
+            content: new MarkdownString("The edits succeeded."),
+          },
+        ]);
+        return {};
+      });
     const invocation = {
       ...createInvocation(URI.parse("test://session")),
       chatStreamToolCallId: 'agent/" & %',
@@ -2639,13 +2642,15 @@ suite("RunSubagentTool", () => {
             ? NonNullable<R>
             : never;
         },
-        async invokeAgent(
+        invokeAgent(
           _id: string,
           _request: IChatAgentRequest,
           progress: (parts: IChatProgress[]) => void,
         ): Promise<IChatAgentResult> {
-          progress(usageParts);
-          return result;
+          return asPromise(() => {
+            progress(usageParts);
+            return result;
+          });
         },
       };
 

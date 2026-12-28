@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -44,14 +45,16 @@ suite("Chat Export Zip", () => {
     instantiationService.stub(
       IFileDialogService,
       upcastPartial<IFileDialogService>({
-        defaultFilePath: async (schemeFilter) => {
-          defaultFilePathScheme = schemeFilter;
-          return URI.file("/local");
-        },
-        showSaveDialog: async (options) => {
-          dialogOptions = options;
-          return undefined;
-        },
+        defaultFilePath: (schemeFilter) =>
+          asPromise(() => {
+            defaultFilePathScheme = schemeFilter;
+            return URI.file("/local");
+          }),
+        showSaveDialog: (options) =>
+          asPromise(() => {
+            dialogOptions = options;
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(IChatService, upcastPartial<IChatService>({}));

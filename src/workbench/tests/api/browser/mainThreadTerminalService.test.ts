@@ -6,7 +6,7 @@
 import assert from "assert";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -155,16 +155,18 @@ suite("MainThreadTerminalService", () => {
             "$startExtensionTerminal" | "$acceptProcessInput"
           >
         >({
-          $startExtensionTerminal: async (id) => {
-            const cwd = terminals.getInstanceFromId(id)?.shellLaunchConfig.cwd;
-            service.$sendProcessReady(
-              id,
-              -1,
-              typeof cwd === "string" ? cwd : "",
-              undefined,
-            );
-            return undefined;
-          },
+          $startExtensionTerminal: (id) =>
+            asPromise(() => {
+              const cwd =
+                terminals.getInstanceFromId(id)?.shellLaunchConfig.cwd;
+              service.$sendProcessReady(
+                id,
+                -1,
+                typeof cwd === "string" ? cwd : "",
+                undefined,
+              );
+              return undefined;
+            }),
           $acceptProcessInput: (_id, data) => input.push(data),
         }),
       ),

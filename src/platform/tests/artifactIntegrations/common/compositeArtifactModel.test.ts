@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   constObservable,
@@ -61,23 +62,28 @@ suite("Composite artifact model", () => {
     });
     const model = upcastPartial<IArtifactModel>({
       snapshot,
-      invoke: async (_integration, action, chat) => {
-        calls.push(`invoke:${action}:${chat}`);
-        return run(id, 1);
-      },
-      configure: async (_integration, revision) => {
-        calls.push(`configure:${revision}`);
-      },
-      requestAuthentication: async () => {
-        calls.push("authenticate");
-        return { resource: "https://example.test" };
-      },
-      cancel: async (id) => {
-        calls.push(`cancel:${id}`);
-      },
-      reconcile: async (id) => {
-        calls.push(`reconcile:${id}`);
-      },
+      invoke: (_integration, action, chat) =>
+        asPromise(() => {
+          calls.push(`invoke:${action}:${chat}`);
+          return run(id, 1);
+        }),
+      configure: (_integration, revision) =>
+        asPromise(() => {
+          calls.push(`configure:${revision}`);
+        }),
+      requestAuthentication: () =>
+        asPromise(() => {
+          calls.push("authenticate");
+          return { resource: "https://example.test" };
+        }),
+      cancel: (id) =>
+        asPromise(() => {
+          calls.push(`cancel:${id}`);
+        }),
+      reconcile: (id) =>
+        asPromise(() => {
+          calls.push(`reconcile:${id}`);
+        }),
       getRuns: async (before, limit = 50) => {
         const start = before
           ? runs.findIndex((run) => run.id === before) + 1

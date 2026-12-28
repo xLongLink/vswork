@@ -10,7 +10,11 @@ import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { Gesture } from "@vswork/core/browser/touch.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -489,9 +493,10 @@ suite("Sessions - pending list items", () => {
     const opened: string[] = [];
     let discarded = 0;
     const first = item("first", {
-      open: async () => {
-        opened.push("pending");
-      },
+      open: () =>
+        asPromise(() => {
+          opened.push("pending");
+        }),
       actions: [
         toAction({
           id: "discard",
@@ -593,9 +598,10 @@ suite("Sessions - pending list items", () => {
     const harness = createListHarness(disposables, []);
     const invoked: string[] = [];
     const draft = item("draft", {
-      open: async () => {
-        invoked.push("open");
-      },
+      open: () =>
+        asPromise(() => {
+          invoked.push("open");
+        }),
       actions: [
         toAction({
           id: "sessions.drafts.resume",

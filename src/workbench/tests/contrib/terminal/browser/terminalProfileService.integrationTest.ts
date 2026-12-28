@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual } from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -151,19 +152,20 @@ class TestTerminalContributionService implements ITerminalContributionService {
 class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
   private _profiles: Map<string, ITerminalProfile[]> = new Map();
   private _hasReturnedNone = true;
-  async getBackend(
-    remoteAuthority: string | undefined,
-  ): Promise<ITerminalBackend> {
-    return {
-      getProfiles: async () => {
-        if (this._hasReturnedNone) {
-          return this._profiles.get(remoteAuthority ?? "") || [];
-        } else {
-          this._hasReturnedNone = true;
-          return [];
-        }
-      },
-    } satisfies Partial<ITerminalBackend> as unknown as ITerminalBackend;
+  getBackend(remoteAuthority: string | undefined): Promise<ITerminalBackend> {
+    return asPromise(() => {
+      return {
+        getProfiles: () =>
+          asPromise(() => {
+            if (this._hasReturnedNone) {
+              return this._profiles.get(remoteAuthority ?? "") || [];
+            } else {
+              this._hasReturnedNone = true;
+              return [];
+            }
+          }),
+      } satisfies Partial<ITerminalBackend> as unknown as ITerminalBackend;
+    });
   }
   setProfiles(
     remoteAuthority: string | undefined,
@@ -181,10 +183,12 @@ class TestRemoteAgentService implements Partial<IRemoteAgentService> {
   setEnvironment(os: OperatingSystem) {
     this._os = os;
   }
-  async getEnvironment(): Promise<IRemoteAgentEnvironment | null> {
-    return {
-      os: this._os,
-    } satisfies Partial<IRemoteAgentEnvironment> as unknown as IRemoteAgentEnvironment;
+  getEnvironment(): Promise<IRemoteAgentEnvironment | null> {
+    return asPromise(() => {
+      return {
+        os: this._os,
+      } satisfies Partial<IRemoteAgentEnvironment> as unknown as IRemoteAgentEnvironment;
+    });
   }
 }
 
@@ -493,7 +497,7 @@ suite("TerminalProfileService", () => {
     let quickInputService: MockQuickInputService;
     let mockTerminalProfileService: MockTerminalProfileService;
     let terminalProfileQuickpick: TestTerminalProfileQuickpick;
-    setup(async () => {
+    setup(() => {
       quickInputService = new MockQuickInputService();
       mockTerminalProfileService = new MockTerminalProfileService();
       instantiationService.stub(IQuickInputService, quickInputService);

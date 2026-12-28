@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -58,8 +59,10 @@ export class MockChatModeService implements IChatModeService {
     return this._modesView;
   }
 
-  async getLocalModes(): Promise<IChatModes> {
-    return this._modesView;
+  getLocalModes(): Promise<IChatModes> {
+    return asPromise(() => {
+      return this._modesView;
+    });
   }
 
   /** Test helper to fire the change event for the cached modes view. */

@@ -7,7 +7,7 @@ import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ClickAnimation } from "@vswork/core/browser/ui/animations/animations.js";
 import { ActionRunner } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { TestAccessibilityService } from "@vswork/platform/tests/accessibility/common/testAccessibilityService.js";
 import {
@@ -334,10 +334,11 @@ suite("SessionActionViewItem", () => {
       });
       let checkedContext: unknown;
       const viewItem = createArchiveActionViewItem(
-        async () => {
-          viewItem.dispose();
-          viewItem.setActionContext(undefined);
-        },
+        () =>
+          asPromise(() => {
+            viewItem.dispose();
+            viewItem.setActionContext(undefined);
+          }),
         getSessionArchiveActionViewItemOptions(
           {},
           configurationService,

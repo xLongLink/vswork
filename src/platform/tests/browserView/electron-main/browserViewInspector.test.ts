@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { EventEmitter } from "events";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -92,9 +92,11 @@ suite("BrowserViewInspector", () => {
       override get knownTargets(): ReadonlyMap<string, CDPTargetInfo> {
         return new Map(knownTargets.map((t) => [t.targetId, t]));
       }
-      override async attachToTarget(): Promise<ICDPConnection> {
-        attachCalls.targets++;
-        return child;
+      override attachToTarget(): Promise<ICDPConnection> {
+        return asPromise(() => {
+          attachCalls.targets++;
+          return child;
+        });
       }
       override async attach(): Promise<ICDPConnection> {
         attachCalls.count++;

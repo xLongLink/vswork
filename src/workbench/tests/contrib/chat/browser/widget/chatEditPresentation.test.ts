@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -71,8 +71,10 @@ suite("Entry-selected chat edit presentation", () => {
         320,
         {
           _serviceBrand: undefined,
-          createModel: async () =>
-            assert.fail("Only the selected renderer may request models"),
+          createModel: () =>
+            asPromise(() =>
+              assert.fail("Only the selected renderer may request models"),
+            ),
         },
         presenter,
       ),
@@ -98,11 +100,12 @@ suite("Entry-selected chat edit presentation", () => {
       const widths: number[] = [];
       const codeBlock = upcastPartial<CodeCompareBlockPart>({
         element: dom.$("div"),
-        render: async (value, width, token) => {
-          data = value;
-          widths.push(width);
-          renderToken = token;
-        },
+        render: (value, width, token) =>
+          asPromise(() => {
+            data = value;
+            widths.push(width);
+            renderToken = token;
+          }),
         layout: (width) => {
           assert.ok(width !== undefined);
           widths.push(width);
@@ -208,17 +211,19 @@ suite("Entry-selected chat edit presentation", () => {
       const opened = sinon.stub(editor, "openEditor").resolves(undefined);
       let referencesDisposed = 0;
       const textModels = new (class extends mock<ITextModelService>() {
-        override async createModelReference() {
-          return {
-            object: upcastPartial<IResolvedTextEditorModel>({
-              textEditorModel: upcastPartial<ITextModel>({
-                getValueLength: () => scenario.originalLength,
+        override createModelReference() {
+          return asPromise(() => {
+            return {
+              object: upcastPartial<IResolvedTextEditorModel>({
+                textEditorModel: upcastPartial<ITextModel>({
+                  getValueLength: () => scenario.originalLength,
+                }),
               }),
-            }),
-            dispose: () => {
-              referencesDisposed++;
-            },
-          };
+              dispose: () => {
+                referencesDisposed++;
+              },
+            };
+          });
         }
       })();
       const presenter = new DefaultChatEditPresentationService(

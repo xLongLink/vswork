@@ -7,7 +7,12 @@ import assert from "assert";
 import { addDisposableListener } from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -229,15 +234,16 @@ async function waitForRowLabels(
 ): Promise<string[]> {
   // Browser tests load component CSS asynchronously, and the tree only renders its rows once the CSS gives it a height.
   return retry(
-    async () => {
-      const labels = [
-        ...container.querySelectorAll<HTMLElement>(".monaco-list-row"),
-      ]
-        .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index))
-        .map((row) => row.getAttribute("aria-label") ?? "");
-      assert.ok(predicate(labels), labels.join("\n"));
-      return labels;
-    },
+    () =>
+      asPromise(() => {
+        const labels = [
+          ...container.querySelectorAll<HTMLElement>(".monaco-list-row"),
+        ]
+          .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index))
+          .map((row) => row.getAttribute("aria-label") ?? "");
+        assert.ok(predicate(labels), labels.join("\n"));
+        return labels;
+      }),
     100,
     30,
   );
@@ -610,18 +616,20 @@ suite("AgentsWindowExtensionsWidget", () => {
       new (class extends mock<IExtensionsWorkbenchService>() {
         override readonly local = local;
         override readonly onChange = Event.None;
-        override async setEnablement(
+        override setEnablement(
           extension: IExtension | IExtension[],
           enablementState: EnablementState,
         ) {
-          const { id } = (Array.isArray(extension) ? extension[0] : extension)
-            .identifier;
-          requested.push(
-            `${id}: ${enablementState === EnablementState.EnabledWorkspace ? "enable" : "disable"}`,
-          );
-          if (id === "pub.cancelled") {
-            throw new CancellationError();
-          }
+          return asPromise(() => {
+            const { id } = (Array.isArray(extension) ? extension[0] : extension)
+              .identifier;
+            requested.push(
+              `${id}: ${enablementState === EnablementState.EnabledWorkspace ? "enable" : "disable"}`,
+            );
+            if (id === "pub.cancelled") {
+              throw new CancellationError();
+            }
+          });
         }
       })(),
     );
@@ -686,13 +694,14 @@ suite("AgentsWindowExtensionsWidget", () => {
     for (const name of ["Tools", "Theme", "Cancelled"]) {
       // Browser tests load component CSS asynchronously, and the tree only renders its rows once the CSS gives it a height.
       const toggle = await retry(
-        async () => {
-          const element = container.querySelector<HTMLElement>(
-            `[aria-label="Run ${name} in the Agents window"]`,
-          );
-          assert.ok(element, name);
-          return element;
-        },
+        () =>
+          asPromise(() => {
+            const element = container.querySelector<HTMLElement>(
+              `[aria-label="Run ${name} in the Agents window"]`,
+            );
+            assert.ok(element, name);
+            return element;
+          }),
         10,
         100,
       );
@@ -759,8 +768,10 @@ suite("AgentsWindowExtensionsWidget", () => {
       new (class extends mock<IExtensionsWorkbenchService>() {
         override readonly local = local;
         override readonly onChange = Event.None;
-        override async updateRunningExtensions() {
-          runs.push("restartExtensions");
+        override updateRunningExtensions() {
+          return asPromise(() => {
+            runs.push("restartExtensions");
+          });
         }
       })(),
     );
@@ -792,8 +803,10 @@ suite("AgentsWindowExtensionsWidget", () => {
     instantiationService.stub(
       IHostService,
       new (class extends mock<IHostService>() {
-        override async reload() {
-          runs.push("reloadWindow");
+        override reload() {
+          return asPromise(() => {
+            runs.push("reloadWindow");
+          });
         }
       })(),
     );
@@ -818,15 +831,16 @@ suite("AgentsWindowExtensionsWidget", () => {
 
     // Browser tests load component CSS asynchronously, and the tree only renders its rows once the CSS gives it a height.
     const rows = await retry(
-      async () => {
-        const elements = [
-          ...container.querySelectorAll<HTMLElement>(
-            ".agents-window-extension-row",
-          ),
-        ];
-        assert.strictEqual(elements.length, local.length);
-        return elements;
-      },
+      () =>
+        asPromise(() => {
+          const elements = [
+            ...container.querySelectorAll<HTMLElement>(
+              ".agents-window-extension-row",
+            ),
+          ];
+          assert.strictEqual(elements.length, local.length);
+          return elements;
+        }),
       10,
       100,
     );
@@ -944,48 +958,50 @@ suite("AgentsWindowExtensionsWidget", () => {
       new (class extends mock<IExtensionsWorkbenchService>() {
         override readonly local = local;
         override readonly onChange = Event.None;
-        override async queryGallery(
-          options: IQueryOptions | CancellationToken,
-        ) {
-          assert.ok(!CancellationToken.isCancellationToken(options));
-          queries.push(options);
-          return singlePagePager([
-            prettier,
-            updating,
-            anExtension("pub.black", {
-              displayName: "Black Formatter",
-              publisher: "Microsoft",
-              state: ExtensionState.Uninstalled,
-              installed: false,
-              marketplace: {
-                installCount: 500,
-                rating: 4.4,
-                ratingCount: 10,
-                verified: true,
-              },
-              contributes: { views: { explorer: [{}] }, debuggers: [{}] },
-            }),
-            downloading,
-            anExtension("pub.blocked", {
-              displayName: "Blocked Formatter",
-              state: ExtensionState.Uninstalled,
-              installed: false,
-              contributes: { walkthroughs: [{}] },
-            }),
-            anExtension("pub.builtInFormatter", {
-              displayName: "Built-in Formatter",
-              state: ExtensionState.Uninstalled,
-              installed: false,
-              isBuiltin: true,
-            }),
-          ]);
+        override queryGallery(options: IQueryOptions | CancellationToken) {
+          return asPromise(() => {
+            assert.ok(!CancellationToken.isCancellationToken(options));
+            queries.push(options);
+            return singlePagePager([
+              prettier,
+              updating,
+              anExtension("pub.black", {
+                displayName: "Black Formatter",
+                publisher: "Microsoft",
+                state: ExtensionState.Uninstalled,
+                installed: false,
+                marketplace: {
+                  installCount: 500,
+                  rating: 4.4,
+                  ratingCount: 10,
+                  verified: true,
+                },
+                contributes: { views: { explorer: [{}] }, debuggers: [{}] },
+              }),
+              downloading,
+              anExtension("pub.blocked", {
+                displayName: "Blocked Formatter",
+                state: ExtensionState.Uninstalled,
+                installed: false,
+                contributes: { walkthroughs: [{}] },
+              }),
+              anExtension("pub.builtInFormatter", {
+                displayName: "Built-in Formatter",
+                state: ExtensionState.Uninstalled,
+                installed: false,
+                isBuiltin: true,
+              }),
+            ]);
+          });
         }
-        override async canInstall(extension: IExtension) {
-          return extension.identifier.id === "pub.blocked"
-            ? new MarkdownString(
-                "Your organization does not allow this extension.",
-              )
-            : (true as const);
+        override canInstall(extension: IExtension) {
+          return asPromise(() => {
+            return extension.identifier.id === "pub.blocked"
+              ? new MarkdownString(
+                  "Your organization does not allow this extension.",
+                )
+              : (true as const);
+          });
         }
         override canSetLanguage() {
           return false;
@@ -1092,40 +1108,48 @@ suite("AgentsWindowExtensionsWidget", () => {
       new (class extends mock<IExtensionsWorkbenchService>() {
         override readonly local = local;
         override readonly onChange = onChange.event;
-        override async queryGallery() {
-          return singlePagePager([marketplaceTools]);
+        override queryGallery() {
+          return asPromise(() => {
+            return singlePagePager([marketplaceTools]);
+          });
         }
-        override async canInstall() {
-          return true as const;
+        override canInstall() {
+          return asPromise(() => {
+            return true as const;
+          });
         }
         override canSetLanguage() {
           return false;
         }
-        override async open(extension: IExtension | string) {
-          calls.push(
-            `open ${typeof extension === "string" ? extension : extension.identifier.id}`,
-          );
+        override open(extension: IExtension | string) {
+          return asPromise(() => {
+            calls.push(
+              `open ${typeof extension === "string" ? extension : extension.identifier.id}`,
+            );
+          });
         }
-        override async install(
+        override install(
           extension: IExtension | URI | string,
           options?: InstallExtensionOptions,
         ) {
-          assert.ok(typeof extension !== "string" && !URI.isUri(extension));
-          calls.push(
-            `install ${extension.identifier.id}${options?.installPreReleaseVersion ? " (pre-release)" : ""}${options?.enable ? " and enable" : ""}`,
-          );
-          // Like the extensions service, which enables extensions that are disabled by default as it installs them when requested.
-          const installed = anExtension("pub.tools", {
-            displayName: "Tools",
-            contributes: { languageModelTools: [{}] },
-            enablementState: options?.enable
-              ? EnablementState.EnabledWorkspace
-              : EnablementState.DisabledWorkspace,
+          return asPromise(() => {
+            assert.ok(typeof extension !== "string" && !URI.isUri(extension));
+            calls.push(
+              `install ${extension.identifier.id}${options?.installPreReleaseVersion ? " (pre-release)" : ""}${options?.enable ? " and enable" : ""}`,
+            );
+            // Like the extensions service, which enables extensions that are disabled by default as it installs them when requested.
+            const installed = anExtension("pub.tools", {
+              displayName: "Tools",
+              contributes: { languageModelTools: [{}] },
+              enablementState: options?.enable
+                ? EnablementState.EnabledWorkspace
+                : EnablementState.DisabledWorkspace,
+            });
+            local.push(installed);
+            onChange.fire(installed);
+            // Returns the Marketplace extension, so the Install action doesn't wait for the installed extension to run.
+            return marketplaceTools;
           });
-          local.push(installed);
-          onChange.fire(installed);
-          // Returns the Marketplace extension, so the Install action doesn't wait for the installed extension to run.
-          return marketplaceTools;
         }
       })(),
     );
@@ -1179,17 +1203,18 @@ suite("AgentsWindowExtensionsWidget", () => {
 
     widget.setSearchQuery("tools");
     const row = await retry(
-      async () => {
-        const element = [
-          ...container.querySelectorAll<HTMLElement>(".monaco-list-row"),
-        ].find(
-          (row) =>
-            row.getAttribute("aria-label")?.startsWith("Tools,") &&
-            row.querySelector(".action-label.install:not(.disabled)"),
-        );
-        assert.ok(element);
-        return element;
-      },
+      () =>
+        asPromise(() => {
+          const element = [
+            ...container.querySelectorAll<HTMLElement>(".monaco-list-row"),
+          ].find(
+            (row) =>
+              row.getAttribute("aria-label")?.startsWith("Tools,") &&
+              row.querySelector(".action-label.install:not(.disabled)"),
+          );
+          assert.ok(element);
+          return element;
+        }),
       100,
       30,
     );
@@ -1198,7 +1223,7 @@ suite("AgentsWindowExtensionsWidget", () => {
     )!.textContent;
     install(row);
     // Installing finishes once the extension is installed and enabled.
-    await retry(async () => assert.ok(events.length), 100, 30);
+    await retry(() => asPromise(() => assert.ok(events.length)), 100, 30);
     return { button, menus, calls, events };
   }
 
@@ -1288,16 +1313,18 @@ suite("AgentsWindowExtensionsWidget", () => {
       new (class extends mock<IExtensionsWorkbenchService>() {
         override readonly local = [];
         override readonly onChange = Event.None;
-        override async queryGallery(query: IQueryOptions | CancellationToken) {
-          assert.ok(!CancellationToken.isCancellationToken(query));
-          queries.push(query);
-          return singlePagePager([
-            anExtension("pub.tools", {
-              displayName: "Tools",
-              state: ExtensionState.Uninstalled,
-              installed: false,
-            }),
-          ]);
+        override queryGallery(query: IQueryOptions | CancellationToken) {
+          return asPromise(() => {
+            assert.ok(!CancellationToken.isCancellationToken(query));
+            queries.push(query);
+            return singlePagePager([
+              anExtension("pub.tools", {
+                displayName: "Tools",
+                state: ExtensionState.Uninstalled,
+                installed: false,
+              }),
+            ]);
+          });
         }
         override async canInstall() {
           return options.canInstall ? options.canInstall() : (true as const);
@@ -1343,16 +1370,18 @@ suite("AgentsWindowExtensionsWidget", () => {
     predicate: (row: HTMLElement) => boolean = () => true,
   ): Promise<HTMLElement> {
     return retry(
-      async () => {
-        const row = [
-          ...container.querySelectorAll<HTMLElement>(".monaco-list-row"),
-        ].find(
-          (row) =>
-            row.getAttribute("aria-label")?.startsWith(label) && predicate(row),
-        );
-        assert.ok(row, label);
-        return row;
-      },
+      () =>
+        asPromise(() => {
+          const row = [
+            ...container.querySelectorAll<HTMLElement>(".monaco-list-row"),
+          ].find(
+            (row) =>
+              row.getAttribute("aria-label")?.startsWith(label) &&
+              predicate(row),
+          );
+          assert.ok(row, label);
+          return row;
+        }),
       100,
       30,
     );
@@ -1415,29 +1444,31 @@ suite("AgentsWindowExtensionsWidget", () => {
     widget.setVisible(true);
     const rows = (predicate: (labels: readonly string[]) => boolean) =>
       retry(
-        async () => {
-          const rendered = [
-            ...container.querySelectorAll<HTMLElement>(
-              ".agents-window-extension-row",
-            ),
-          ].map((row) => ({
-            label:
-              row.closest(".monaco-list-row")?.getAttribute("aria-label") ?? "",
-            statistics: [
-              ...row.querySelectorAll(
-                ".agents-window-extension-install-count, .agents-window-extension-rating",
+        () =>
+          asPromise(() => {
+            const rendered = [
+              ...container.querySelectorAll<HTMLElement>(
+                ".agents-window-extension-row",
               ),
-            ]
-              .map((element) => element.textContent)
-              .filter(Boolean),
-          }));
-          assert.ok(
-            rendered.length === 2 &&
-              predicate(rendered.map((row) => row.label)),
-            JSON.stringify(rendered),
-          );
-          return rendered;
-        },
+            ].map((row) => ({
+              label:
+                row.closest(".monaco-list-row")?.getAttribute("aria-label") ??
+                "",
+              statistics: [
+                ...row.querySelectorAll(
+                  ".agents-window-extension-install-count, .agents-window-extension-rating",
+                ),
+              ]
+                .map((element) => element.textContent)
+                .filter(Boolean),
+            }));
+            assert.ok(
+              rendered.length === 2 &&
+                predicate(rendered.map((row) => row.label)),
+              JSON.stringify(rendered),
+            );
+            return rendered;
+          }),
         100,
         30,
       );
@@ -1488,7 +1519,11 @@ suite("AgentsWindowExtensionsWidget", () => {
       )
     ).getAttribute("aria-expanded");
     widget.setSearchQuery("tool");
-    await retry(async () => assert.strictEqual(queries.length, 2), 100, 30);
+    await retry(
+      () => asPromise(() => assert.strictEqual(queries.length, 2)),
+      100,
+      30,
+    );
     const labels = await waitForRowLabels(container, (labels) =>
       labels.some((label) => label.startsWith("Tools,")),
     );
@@ -1533,7 +1568,11 @@ suite("AgentsWindowExtensionsWidget", () => {
     focusRow(unfocused.row);
     const focused = await installButtonTabIndex((tabIndex) => tabIndex === 0);
     widget.setSearchQuery("tool");
-    await retry(async () => assert.strictEqual(queries.length, 2), 100, 30);
+    await retry(
+      () => asPromise(() => assert.strictEqual(queries.length, 2)),
+      100,
+      30,
+    );
     // The list loses its focus when the new search replaces the focused row while it searches.
     const searchedAgain = await installButtonTabIndex(() => true);
     focusRow(searchedAgain.row);
@@ -1570,8 +1609,10 @@ suite("AgentsWindowExtensionsWidget", () => {
     };
     await installable.complete(true);
     await retry(
-      async () =>
-        assert.ok(!installButton(row)!.classList.contains("disabled")),
+      () =>
+        asPromise(() =>
+          assert.ok(!installButton(row)!.classList.contains("disabled")),
+        ),
       100,
       30,
     );
@@ -1611,11 +1652,12 @@ suite("AgentsWindowExtensionsWidget", () => {
 
     widget.setSearchQuery("tools");
     const requiresSignIn = await retry(
-      async () => {
-        const state = searchBox();
-        assert.ok(state.message);
-        return state;
-      },
+      () =>
+        asPromise(() => {
+          const state = searchBox();
+          assert.ok(state.message);
+          return state;
+        }),
       100,
       30,
     );
@@ -1686,24 +1728,26 @@ suite("AgentsWindowExtensionsWidget", () => {
       new (class extends mock<IExtensionsWorkbenchService>() {
         override readonly local = local;
         override readonly onChange = onChange.event;
-        override async uninstall(extension: IExtension) {
-          calls.push(`uninstall ${extension.identifier.id}`);
-          // Like the extensions service, uninstalls the extensions of a pack with it.
-          for (const uninstalled of extension === tools
-            ? [tools, toolsServer]
-            : [theme]) {
-            local.splice(local.indexOf(uninstalled), 1);
-            uninstalled.state = ExtensionState.Uninstalled;
-          }
-          if (extension === tools) {
-            // The extension in the pack is running, so it keeps running until extensions restart.
-            toolsServer.runtimeState = {
-              action: ExtensionRuntimeActionType.RestartExtensions,
-              reason:
-                "Please restart extensions to complete the uninstallation of this extension.",
-            };
-          }
-          onChange.fire(extension);
+        override uninstall(extension: IExtension) {
+          return asPromise(() => {
+            calls.push(`uninstall ${extension.identifier.id}`);
+            // Like the extensions service, uninstalls the extensions of a pack with it.
+            for (const uninstalled of extension === tools
+              ? [tools, toolsServer]
+              : [theme]) {
+              local.splice(local.indexOf(uninstalled), 1);
+              uninstalled.state = ExtensionState.Uninstalled;
+            }
+            if (extension === tools) {
+              // The extension in the pack is running, so it keeps running until extensions restart.
+              toolsServer.runtimeState = {
+                action: ExtensionRuntimeActionType.RestartExtensions,
+                reason:
+                  "Please restart extensions to complete the uninstallation of this extension.",
+              };
+            }
+            onChange.fire(extension);
+          });
         }
       })(),
     );
@@ -1736,11 +1780,13 @@ suite("AgentsWindowExtensionsWidget", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(confirmation: IConfirmation) {
-          dialogs.push(
-            `${confirmation.message} ${confirmation.detail} [${confirmation.checkbox?.label}]`,
-          );
-          return answers.shift() ?? { confirmed: false };
+        override confirm(confirmation: IConfirmation) {
+          return asPromise(() => {
+            dialogs.push(
+              `${confirmation.message} ${confirmation.detail} [${confirmation.checkbox?.label}]`,
+            );
+            return answers.shift() ?? { confirmed: false };
+          });
         }
       })(),
     );
@@ -1781,30 +1827,37 @@ suite("AgentsWindowExtensionsWidget", () => {
     const toolsMoreActions = await moreActions("Tools,");
     const ariaLabel = toolsMoreActions.getAttribute("aria-label");
     toolsMoreActions.click();
-    await retry(async () => assert.strictEqual(dialogs.length, 1), 100, 30);
+    await retry(
+      () => asPromise(() => assert.strictEqual(dialogs.length, 1)),
+      100,
+      30,
+    );
     toolsMoreActions.click();
     await retry(
-      async () =>
-        assert.deepStrictEqual(calls, [
-          "set extensions.experimental.agentsWindowConfirmUninstall to false",
-          "uninstall pub.tools",
-        ]),
+      () =>
+        asPromise(() =>
+          assert.deepStrictEqual(calls, [
+            "set extensions.experimental.agentsWindowConfirmUninstall to false",
+            "uninstall pub.tools",
+          ]),
+        ),
       100,
       30,
     );
     (await moreActions("Theme,")).click();
     const restart = await retry(
-      async () => {
-        const button = container.querySelector<HTMLElement>(
-          ".agents-window-extensions-title-row > .monaco-button",
-        );
-        assert.ok(
-          calls.includes("uninstall pub.theme") &&
-            button &&
-            button.style.display !== "none",
-        );
-        return button.textContent;
-      },
+      () =>
+        asPromise(() => {
+          const button = container.querySelector<HTMLElement>(
+            ".agents-window-extensions-title-row > .monaco-button",
+          );
+          assert.ok(
+            calls.includes("uninstall pub.theme") &&
+              button &&
+              button.style.display !== "none",
+          );
+          return button.textContent;
+        }),
       100,
       30,
     );
@@ -1884,8 +1937,10 @@ suite("AgentsWindowExtensionsWidget", () => {
     instantiationService.stubInstance(
       AgentsWindowExtensionPage,
       new (class extends mock<AgentsWindowExtensionPage>() {
-        override async show(extension: IExtension) {
-          pages.push(`show ${extension.identifier.id}`);
+        override show(extension: IExtension) {
+          return asPromise(() => {
+            pages.push(`show ${extension.identifier.id}`);
+          });
         }
         override clear() {
           pages.push("clear");
@@ -2143,8 +2198,10 @@ suite("AgentsWindowExtensionsWidget", () => {
     instantiationService.stubInstance(
       AgentsWindowExtensionPage,
       new (class extends mock<AgentsWindowExtensionPage>() {
-        override async show(extension: IExtension) {
-          pages.push(`show ${extension.identifier.id}`);
+        override show(extension: IExtension) {
+          return asPromise(() => {
+            pages.push(`show ${extension.identifier.id}`);
+          });
         }
         override clear() {
           pages.push("clear");

@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mapArrayOrNot } from "@vswork/core/common/arrays.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { revive } from "@vswork/core/common/marshalling.js";
@@ -216,24 +216,28 @@ suite("ExtHostSearch", () => {
             })(),
             new URITransformerService(null),
             new (class extends mock<IExtHostConfiguration>() {
-              override async getConfigProvider(): Promise<ExtHostConfigProvider> {
-                return {
-                  onDidChangeConfiguration(
-                    _listener: (event: vscode.ConfigurationChangeEvent) => void,
-                  ) {},
-                  getConfiguration(): vscode.WorkspaceConfiguration {
-                    return {
-                      get() {},
-                      has() {
-                        return false;
-                      },
-                      inspect() {
-                        return undefined;
-                      },
-                      async update() {},
-                    };
-                  },
-                } as ExtHostConfigProvider;
+              override getConfigProvider(): Promise<ExtHostConfigProvider> {
+                return asPromise(() => {
+                  return {
+                    onDidChangeConfiguration(
+                      _listener: (
+                        event: vscode.ConfigurationChangeEvent,
+                      ) => void,
+                    ) {},
+                    getConfiguration(): vscode.WorkspaceConfiguration {
+                      return {
+                        get() {},
+                        has() {
+                          return false;
+                        },
+                        inspect() {
+                          return undefined;
+                        },
+                        async update() {},
+                      };
+                    },
+                  } as ExtHostConfigProvider;
+                });
               }
             })(),
             logService,

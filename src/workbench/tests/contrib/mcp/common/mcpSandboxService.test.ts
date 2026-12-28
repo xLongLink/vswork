@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -85,13 +86,15 @@ suite("MCP Sandbox Service", () => {
     );
     instantiationService.stub(IMcpResourceScannerService, scanner);
     instantiationService.stub(IRemoteAgentService, {
-      getEnvironment: async () =>
-        upcastPartial<IRemoteAgentEnvironment>({
-          os: OperatingSystem.Linux,
-          appRoot: URI.file("/app"),
-          tmpDir: URI.file("/tmp"),
-          userHome: URI.file("/home/test"),
-        }),
+      getEnvironment: () =>
+        asPromise(() =>
+          upcastPartial<IRemoteAgentEnvironment>({
+            os: OperatingSystem.Linux,
+            appRoot: URI.file("/app"),
+            tmpDir: URI.file("/tmp"),
+            userHome: URI.file("/home/test"),
+          }),
+        ),
     });
     const service = store.add(
       instantiationService.createInstance(McpSandboxService),

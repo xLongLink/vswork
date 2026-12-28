@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -188,12 +189,14 @@ export function setupModalHistoryServices(
   instantiationService.stub(
     IOpenerService,
     new (class extends mock<IOpenerService>() {
-      override async open(
+      override open(
         resource: URI | string,
         options?: OpenOptions,
       ): Promise<boolean> {
-        opened.push({ resource: resource.toString(), options });
-        return true;
+        return asPromise(() => {
+          opened.push({ resource: resource.toString(), options });
+          return true;
+        });
       }
     })(),
   );

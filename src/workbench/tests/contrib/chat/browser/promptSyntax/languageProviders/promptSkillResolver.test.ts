@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -34,17 +35,18 @@ suite("PromptSkillResolver", () => {
       customAgentTarget: Target.GitHubCopilot,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () => [
-          {
-            uri: URI.parse("test:/skills/review/SKILL.md"),
-            type: PromptsType.skill,
-            name: "review",
-            source: AICustomizationSources.local,
-            extensionId: undefined,
-            pluginUri: undefined,
-            enabled: true,
-          },
-        ],
+        provideChatSessionCustomizations: () =>
+          asPromise(() => [
+            {
+              uri: URI.parse("test:/skills/review/SKILL.md"),
+              type: PromptsType.skill,
+              name: "review",
+              source: AICustomizationSources.local,
+              extensionId: undefined,
+              pluginUri: undefined,
+              enabled: true,
+            },
+          ]),
       },
     };
     const providerlessDescriptor = {

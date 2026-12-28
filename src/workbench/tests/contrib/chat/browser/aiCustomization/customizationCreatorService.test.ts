@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -85,18 +86,19 @@ suite("customizationCreatorService", () => {
             itemProvider: {
               onDidChange: Event.None,
               provideChatSessionCustomizations: () => Promise.resolve([]),
-              provideSourceFolders: async () => [
-                {
-                  uri: targetDirectory,
-                  label: "Workspace",
-                  source: PromptsStorage.local,
-                },
-                {
-                  uri: URI.file("/user/agents"),
-                  label: "User",
-                  source: PromptsStorage.user,
-                },
-              ],
+              provideSourceFolders: () =>
+                asPromise(() => [
+                  {
+                    uri: targetDirectory,
+                    label: "Workspace",
+                    source: PromptsStorage.local,
+                  },
+                  {
+                    uri: URI.file("/user/agents"),
+                    label: "User",
+                    source: PromptsStorage.user,
+                  },
+                ]),
             },
           };
         }
@@ -136,19 +138,20 @@ suite("customizationCreatorService", () => {
             itemProvider: {
               onDidChange: Event.None,
               provideChatSessionCustomizations: () => Promise.resolve([]),
-              provideSourceFolders: async () => [
-                {
-                  uri: workspace,
-                  label: "Workspace",
-                  source: PromptsStorage.local,
-                },
-                { uri: user, label: "User", source: PromptsStorage.user },
-                {
-                  uri: URI.file("/extension/skills"),
-                  label: "Extension",
-                  source: PromptsStorage.extension,
-                },
-              ],
+              provideSourceFolders: () =>
+                asPromise(() => [
+                  {
+                    uri: workspace,
+                    label: "Workspace",
+                    source: PromptsStorage.local,
+                  },
+                  { uri: user, label: "User", source: PromptsStorage.user },
+                  {
+                    uri: URI.file("/extension/skills"),
+                    label: "Extension",
+                    source: PromptsStorage.extension,
+                  },
+                ]),
             },
           };
         }
@@ -204,26 +207,27 @@ suite("customizationCreatorService", () => {
             itemProvider: {
               onDidChange: Event.None,
               provideChatSessionCustomizations: () => Promise.resolve([]),
-              provideSourceFolders: async () => [
-                {
-                  uri: URI.joinPath(firstRoot, ".github/skills"),
-                  label: "First GitHub",
-                  source: PromptsStorage.local,
-                  workspaceGroupId: firstRoot.toString(),
-                },
-                {
-                  uri: secondGitHub,
-                  label: "Second GitHub",
-                  source: PromptsStorage.local,
-                  workspaceGroupId: secondRoot.toString(),
-                },
-                {
-                  uri: secondAgents,
-                  label: "Second Agents",
-                  source: PromptsStorage.local,
-                  workspaceGroupId: secondRoot.toString(),
-                },
-              ],
+              provideSourceFolders: () =>
+                asPromise(() => [
+                  {
+                    uri: URI.joinPath(firstRoot, ".github/skills"),
+                    label: "First GitHub",
+                    source: PromptsStorage.local,
+                    workspaceGroupId: firstRoot.toString(),
+                  },
+                  {
+                    uri: secondGitHub,
+                    label: "Second GitHub",
+                    source: PromptsStorage.local,
+                    workspaceGroupId: secondRoot.toString(),
+                  },
+                  {
+                    uri: secondAgents,
+                    label: "Second Agents",
+                    source: PromptsStorage.local,
+                    workspaceGroupId: secondRoot.toString(),
+                  },
+                ]),
             },
           };
         }

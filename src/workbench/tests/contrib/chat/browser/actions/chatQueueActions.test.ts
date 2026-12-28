@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { getActiveDocument } from "@vswork/core/browser/dom.js";
 import {
@@ -231,10 +232,11 @@ suite("ChatSteerWithMessageAction", () => {
         lastFocusedWidget: upcastPartial<IChatWidget>({
           isTranscriptProgressActive: preparing,
           getInput: () => "follow up",
-          acceptInput: async (_query, options) => {
-            queue = options?.queue;
-            return undefined;
-          },
+          acceptInput: (_query, options) =>
+            asPromise(() => {
+              queue = options?.queue;
+              return undefined;
+            }),
           viewModel: upcastPartial<IChatViewModel>({
             model: upcastPartial<IChatModel>({
               requestInProgress: constObservable(true),
@@ -309,13 +311,14 @@ suite("ChatAskInSideChatAction", () => {
       IChatSideChatService,
       upcastPartial<IChatSideChatService>({
         canAskInSideChat: () => options.canAsk ?? true,
-        askInSideChat: async (resource, query) => {
-          if (options.askFails) {
-            asked.push("failed");
-            throw new Error("nope");
-          }
-          asked.push(`${resource.toString()}:${query}`);
-        },
+        askInSideChat: (resource, query) =>
+          asPromise(() => {
+            if (options.askFails) {
+              asked.push("failed");
+              throw new Error("nope");
+            }
+            asked.push(`${resource.toString()}:${query}`);
+          }),
       }),
     );
     instantiationService.stub(
@@ -414,18 +417,19 @@ suite("Suggested request actions", () => {
     const sends: unknown[] = [];
     const widget = upcastPartial<IChatWidget>({
       viewModel,
-      acceptInput: async (query, options) => {
-        sends.push([
-          query,
-          options?.suggestedRequestId,
-          options?.queue,
-          options?.preserveInput,
-        ]);
-        if (sends.length === 2) {
-          throw new Error("Rejected");
-        }
-        return undefined;
-      },
+      acceptInput: (query, options) =>
+        asPromise(() => {
+          sends.push([
+            query,
+            options?.suggestedRequestId,
+            options?.queue,
+            options?.preserveInput,
+          ]);
+          if (sends.length === 2) {
+            throw new Error("Rejected");
+          }
+          return undefined;
+        }),
     });
     instantiationService.stub(
       IChatWidgetService,

@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { extUri } from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -167,10 +171,11 @@ suite("FolderLocationPersistenceContribution", () => {
         {
           setFolderLocation:
             options.setFolderLocation ??
-            (async (l: URI) => {
-              returns.push(l);
-              folderUri = l;
-            }),
+            ((l: URI) =>
+              asPromise(() => {
+                returns.push(l);
+                folderUri = l;
+              })),
         } as unknown as IWorkspaceEditingService,
         {
           setWindowFolderLocation: (

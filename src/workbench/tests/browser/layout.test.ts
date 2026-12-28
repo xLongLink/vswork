@@ -16,7 +16,11 @@ import {
 } from "@vswork/core/browser/ui/grid/grid.js";
 import { LayoutPriority } from "@vswork/core/browser/ui/splitview/splitview.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   errorHandler,
   setUnexpectedErrorHandler,
@@ -3404,12 +3408,13 @@ suite("Workbench layout chat part", () => {
             getPaneComposite: (id: string) =>
               viewContainers.has(id) ? {} : undefined,
             getVisiblePaneCompositeIds: () => [],
-            openPaneComposite: async (id: string | undefined) => {
-              if (id) {
-                opened.push(id);
-              }
-              return id ? {} : undefined;
-            },
+            openPaneComposite: (id: string | undefined) =>
+              asPromise(() => {
+                if (id) {
+                  opened.push(id);
+                }
+                return id ? {} : undefined;
+              }),
           },
         });
         // Until the extensions register, the view container of an extension is not there, and so has no views
@@ -3486,10 +3491,11 @@ suite("Workbench layout chat part", () => {
             getPaneComposite: (id: string) =>
               viewContainers.has(id) ? {} : undefined,
             getVisiblePaneCompositeIds: () => [],
-            openPaneComposite: async (id: string | undefined) => {
-              active = id;
-              return id ? {} : undefined;
-            },
+            openPaneComposite: (id: string | undefined) =>
+              asPromise(() => {
+                active = id;
+                return id ? {} : undefined;
+              }),
           },
           // As focusing the secondary side bar focuses its active view container, if it has one
           focusPart: (part: Parts) => {

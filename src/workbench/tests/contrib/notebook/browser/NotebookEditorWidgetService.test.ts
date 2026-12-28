@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -117,78 +118,82 @@ suite("NotebookEditorWidgetService", () => {
     );
   });
 
-  test("Retrieve widget within group", async function () {
-    const notebookEditorInput = createNotebookInput("/test.np", "type1");
-    const notebookEditorService = disposables.add(
-      instantiationService.createInstance(TestNotebookEditorWidgetService),
-    );
-    const widget = notebookEditorService.retrieveWidget(
-      instantiationService,
-      1,
-      notebookEditorInput,
-    );
-    const value = widget.value;
-    const widget2 = notebookEditorService.retrieveWidget(
-      instantiationService,
-      1,
-      notebookEditorInput,
-    );
+  test("Retrieve widget within group", function () {
+    return asPromise(() => {
+      const notebookEditorInput = createNotebookInput("/test.np", "type1");
+      const notebookEditorService = disposables.add(
+        instantiationService.createInstance(TestNotebookEditorWidgetService),
+      );
+      const widget = notebookEditorService.retrieveWidget(
+        instantiationService,
+        1,
+        notebookEditorInput,
+      );
+      const value = widget.value;
+      const widget2 = notebookEditorService.retrieveWidget(
+        instantiationService,
+        1,
+        notebookEditorInput,
+      );
 
-    assert.notStrictEqual(widget2.value, undefined, "should create a widget");
-    assert.strictEqual(value, widget2.value, "should return the same widget");
-    assert.strictEqual(
-      widget.value,
-      undefined,
-      "initial borrow should no longer have widget",
-    );
+      assert.notStrictEqual(widget2.value, undefined, "should create a widget");
+      assert.strictEqual(value, widget2.value, "should return the same widget");
+      assert.strictEqual(
+        widget.value,
+        undefined,
+        "initial borrow should no longer have widget",
+      );
+    });
   });
 
-  test("Retrieve independent widgets", async function () {
-    const inputType1 = createNotebookInput("/test.np", "type1");
-    const inputType2 = createNotebookInput("/test.np", "type2");
-    const notebookEditorService = disposables.add(
-      instantiationService.createInstance(TestNotebookEditorWidgetService),
-    );
-    const widget = notebookEditorService.retrieveWidget(
-      instantiationService,
-      1,
-      inputType1,
-    );
-    const widgetDiffGroup = notebookEditorService.retrieveWidget(
-      instantiationService,
-      2,
-      inputType1,
-    );
-    const widgetDiffType = notebookEditorService.retrieveWidget(
-      instantiationService,
-      1,
-      inputType2,
-    );
+  test("Retrieve independent widgets", function () {
+    return asPromise(() => {
+      const inputType1 = createNotebookInput("/test.np", "type1");
+      const inputType2 = createNotebookInput("/test.np", "type2");
+      const notebookEditorService = disposables.add(
+        instantiationService.createInstance(TestNotebookEditorWidgetService),
+      );
+      const widget = notebookEditorService.retrieveWidget(
+        instantiationService,
+        1,
+        inputType1,
+      );
+      const widgetDiffGroup = notebookEditorService.retrieveWidget(
+        instantiationService,
+        2,
+        inputType1,
+      );
+      const widgetDiffType = notebookEditorService.retrieveWidget(
+        instantiationService,
+        1,
+        inputType2,
+      );
 
-    assert.notStrictEqual(widget.value, undefined, "should create a widget");
-    assert.notStrictEqual(
-      widgetDiffGroup.value,
-      undefined,
-      "should create a widget",
-    );
-    assert.notStrictEqual(
-      widgetDiffType.value,
-      undefined,
-      "should create a widget",
-    );
-    assert.notStrictEqual(
-      widget.value,
-      widgetDiffGroup.value,
-      "should return a different widget",
-    );
-    assert.notStrictEqual(
-      widget.value,
-      widgetDiffType.value,
-      "should return a different widget",
-    );
+      assert.notStrictEqual(widget.value, undefined, "should create a widget");
+      assert.notStrictEqual(
+        widgetDiffGroup.value,
+        undefined,
+        "should create a widget",
+      );
+      assert.notStrictEqual(
+        widgetDiffType.value,
+        undefined,
+        "should create a widget",
+      );
+      assert.notStrictEqual(
+        widget.value,
+        widgetDiffGroup.value,
+        "should return a different widget",
+      );
+      assert.notStrictEqual(
+        widget.value,
+        widgetDiffType.value,
+        "should return a different widget",
+      );
+    });
   });
 
-  test("Only relevant widgets get disposed", async function () {
+  test("Only relevant widgets get disposed", function () {
     const inputType1 = createNotebookInput("/test.np", "type1");
     const inputType2 = createNotebookInput("/test.np", "type2");
     const notebookEditorService = disposables.add(

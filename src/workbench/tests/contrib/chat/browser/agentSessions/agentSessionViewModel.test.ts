@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -147,8 +151,10 @@ suite("AgentSessions", () => {
           {
             onDidChangeChatSessionItems: Event.None,
             items: [],
-            async refresh(_token, reason) {
-              reasons.push(reason);
+            refresh(_token, reason) {
+              return asPromise(() => {
+                reasons.push(reason);
+              });
             },
           },
         ),
@@ -827,15 +833,16 @@ suite("AgentSessions", () => {
                 }
               }
             })([]);
-          mockChatSessionsService.resolveChatSessionItem = async () => {
-            const item = mockChatSessionsService
-              .getRegisteredChatSessionItemProviders()
-              .includes(chatSessionTestType)
-              ? controller.items[0]
-              : undefined;
-            resolvedLabels.push(item?.label);
-            return item;
-          };
+          mockChatSessionsService.resolveChatSessionItem = () =>
+            asPromise(() => {
+              const item = mockChatSessionsService
+                .getRegisteredChatSessionItemProviders()
+                .includes(chatSessionTestType)
+                ? controller.items[0]
+                : undefined;
+              resolvedLabels.push(item?.label);
+              return item;
+            });
 
           viewModel = createViewModel();
           viewModel.observeSession(initialItem.resource);
@@ -917,12 +924,14 @@ suite("AgentSessions", () => {
           let refreshCount = 0;
           const controller =
             new (class extends StaticChatSessionItemController {
-              override async refresh(): Promise<void> {
-                this.setItems([
-                  makeSimpleSessionItem("session-1", {
-                    label: `Refresh ${++refreshCount}`,
-                  }),
-                ]);
+              override refresh(): Promise<void> {
+                return asPromise(() => {
+                  this.setItems([
+                    makeSimpleSessionItem("session-1", {
+                      label: `Refresh ${++refreshCount}`,
+                    }),
+                  ]);
+                });
               }
             })([]);
 
@@ -1054,8 +1063,10 @@ suite("AgentSessions", () => {
             {
               onDidChangeChatSessionItems: Event.None,
               items: [],
-              async refresh() {
-                refreshCount++;
+              refresh() {
+                return asPromise(() => {
+                  refreshCount++;
+                });
               },
             },
           ),
@@ -1147,10 +1158,12 @@ suite("AgentSessions", () => {
             {
               onDidChangeChatSessionItems: Event.None,
               items: [],
-              async refresh() {
-                if (++refreshCount > 1) {
-                  throw refreshError;
-                }
+              refresh() {
+                return asPromise(() => {
+                  if (++refreshCount > 1) {
+                    throw refreshError;
+                  }
+                });
               },
             },
           ),
@@ -1323,12 +1336,13 @@ suite("AgentSessions", () => {
 
         const controller: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            _items = [];
-            for (let i = 0; i < sessionCount; i++) {
-              _items.push(makeSimpleSessionItem(`session-${i + 1}`));
-            }
-          },
+          refresh: () =>
+            asPromise(() => {
+              _items = [];
+              for (let i = 0; i < sessionCount; i++) {
+                _items.push(makeSimpleSessionItem(`session-${i + 1}`));
+              }
+            }),
           get items() {
             return _items;
           },
@@ -1409,9 +1423,10 @@ suite("AgentSessions", () => {
 
         const controller: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            controllerCallCount++;
-          },
+          refresh: () =>
+            asPromise(() => {
+              controllerCallCount++;
+            }),
           get items() {
             return [makeSimpleSessionItem("session-1")];
           },
@@ -1450,16 +1465,17 @@ suite("AgentSessions", () => {
 
         const controller1: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            controller1CallCount++;
-            _items1 = [
-              {
-                resource: URI.parse("test://session-1"),
-                label: `Session 1 (call ${controller1CallCount})`,
-                timing: makeNewSessionTiming(),
-              },
-            ];
-          },
+          refresh: () =>
+            asPromise(() => {
+              controller1CallCount++;
+              _items1 = [
+                {
+                  resource: URI.parse("test://session-1"),
+                  label: `Session 1 (call ${controller1CallCount})`,
+                  timing: makeNewSessionTiming(),
+                },
+              ];
+            }),
           get items() {
             return _items1;
           },
@@ -1467,16 +1483,17 @@ suite("AgentSessions", () => {
 
         const controller2: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            controller2CallCount++;
-            _items2 = [
-              {
-                resource: URI.parse("test://session-2"),
-                label: `Session 2 (call ${controller2CallCount})`,
-                timing: makeNewSessionTiming(),
-              },
-            ];
-          },
+          refresh: () =>
+            asPromise(() => {
+              controller2CallCount++;
+              _items2 = [
+                {
+                  resource: URI.parse("test://session-2"),
+                  label: `Session 2 (call ${controller2CallCount})`,
+                  timing: makeNewSessionTiming(),
+                },
+              ];
+            }),
           get items() {
             return _items2;
           },
@@ -1522,14 +1539,15 @@ suite("AgentSessions", () => {
 
         const controller1: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            controller1RefreshCount++;
-            _items1 = [
-              makeSimpleSessionItem("session-1", {
-                label: `Session 1 v${controller1RefreshCount}`,
-              }),
-            ];
-          },
+          refresh: () =>
+            asPromise(() => {
+              controller1RefreshCount++;
+              _items1 = [
+                makeSimpleSessionItem("session-1", {
+                  label: `Session 1 v${controller1RefreshCount}`,
+                }),
+              ];
+            }),
           get items() {
             return _items1;
           },
@@ -1537,14 +1555,15 @@ suite("AgentSessions", () => {
 
         const controller2: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            controller2RefreshCount++;
-            _items2 = [
-              makeSimpleSessionItem("session-2", {
-                label: `Session 2 v${controller2RefreshCount}`,
-              }),
-            ];
-          },
+          refresh: () =>
+            asPromise(() => {
+              controller2RefreshCount++;
+              _items2 = [
+                makeSimpleSessionItem("session-2", {
+                  label: `Session 2 v${controller2RefreshCount}`,
+                }),
+              ];
+            }),
           get items() {
             return _items2;
           },
@@ -1592,11 +1611,12 @@ suite("AgentSessions", () => {
 
         const controller1: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            resolveCount++;
-            resolvedProviders.push("type-1");
-            _items1 = [makeSimpleSessionItem("session-1")];
-          },
+          refresh: () =>
+            asPromise(() => {
+              resolveCount++;
+              resolvedProviders.push("type-1");
+              _items1 = [makeSimpleSessionItem("session-1")];
+            }),
           get items() {
             return _items1;
           },
@@ -1604,17 +1624,18 @@ suite("AgentSessions", () => {
 
         const controller2: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            resolveCount++;
-            resolvedProviders.push("type-2");
-            _items2 = [
-              {
-                resource: URI.parse("test://session-2"),
-                label: "Session 2",
-                timing: makeNewSessionTiming(),
-              },
-            ];
-          },
+          refresh: () =>
+            asPromise(() => {
+              resolveCount++;
+              resolvedProviders.push("type-2");
+              _items2 = [
+                {
+                  resource: URI.parse("test://session-2"),
+                  label: "Session 2",
+                  timing: makeNewSessionTiming(),
+                },
+              ];
+            }),
           get items() {
             return _items2;
           },
@@ -2195,10 +2216,12 @@ suite("AgentSessions", () => {
       );
       const opened: string[] = [];
       class RecordingOpener extends AgentSessionsWorktreeOpener {
-        protected override async openAgentSession(
+        protected override openAgentSession(
           session: IAgentSession,
         ): Promise<void> {
-          opened.push(session.resource.authority);
+          return asPromise(() => {
+            opened.push(session.resource.authority);
+          });
         }
       }
       const opener = disposables.add(
@@ -2304,10 +2327,12 @@ suite("AgentSessions", () => {
       );
       const opened: string[] = [];
       class RecordingOpener extends AgentSessionsWorktreeOpener {
-        protected override async openAgentSession(
+        protected override openAgentSession(
           session: IAgentSession,
         ): Promise<void> {
-          opened.push(session.resource.authority);
+          return asPromise(() => {
+            opened.push(session.resource.authority);
+          });
         }
       }
       const opener = disposables.add(
@@ -5156,16 +5181,17 @@ suite("AgentSessions", () => {
 
         const controller: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            _items = [
-              {
-                resource: URI.parse("test://session-1"),
-                label: "Test Session",
-                status: sessionStatus,
-                timing: makeNewSessionTiming(),
-              },
-            ];
-          },
+          refresh: () =>
+            asPromise(() => {
+              _items = [
+                {
+                  resource: URI.parse("test://session-1"),
+                  label: "Test Session",
+                  status: sessionStatus,
+                  timing: makeNewSessionTiming(),
+                },
+              ];
+            }),
           get items() {
             return _items;
           },
@@ -5202,13 +5228,14 @@ suite("AgentSessions", () => {
 
         const controller: IChatSessionItemController = {
           onDidChangeChatSessionItems: Event.None,
-          refresh: async () => {
-            if (includeSessions) {
-              _items = [makeSimpleSessionItem("session-1")];
-            } else {
-              _items = [];
-            }
-          },
+          refresh: () =>
+            asPromise(() => {
+              if (includeSessions) {
+                _items = [makeSimpleSessionItem("session-1")];
+              } else {
+                _items = [];
+              }
+            }),
           get items() {
             return _items;
           },

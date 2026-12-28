@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { isMacintosh } from "@vswork/core/common/platform.js";
@@ -83,13 +83,15 @@ suite("Chat Window Session Drop Target", () => {
         override getWindow() {
           return {} as ReturnType<IChatWindowService["getWindow"]>;
         }
-        override async open(chat: URI, options?: IChatWindowOpenOptions) {
-          opened.push({
-            chat: chat.toString(),
-            tabOf: options?.tabOf?.toString(),
-            exactChat: options?.exactChat,
+        override open(chat: URI, options?: IChatWindowOpenOptions) {
+          return asPromise(() => {
+            opened.push({
+              chat: chat.toString(),
+              tabOf: options?.tabOf?.toString(),
+              exactChat: options?.exactChat,
+            });
+            return undefined;
           });
-          return undefined;
         }
       })(),
     );

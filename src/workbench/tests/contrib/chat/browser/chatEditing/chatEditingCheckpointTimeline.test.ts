@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -112,22 +113,26 @@ suite("ChatEditingCheckpointTimeline", function () {
     fileContents = new ResourceMap<string>();
 
     fileDelegate = {
-      createFile: async (uri: URI, initialContent: string) => {
-        fileContents.set(uri, initialContent);
-      },
-      deleteFile: async (uri: URI) => {
-        fileContents.delete(uri);
-      },
-      renameFile: async (fromUri: URI, toUri: URI) => {
-        const content = fileContents.get(fromUri);
-        if (content !== undefined) {
-          fileContents.set(toUri, content);
-          fileContents.delete(fromUri);
-        }
-      },
-      setContents: async (uri: URI, content: string) => {
-        fileContents.set(uri, content);
-      },
+      createFile: (uri: URI, initialContent: string) =>
+        asPromise(() => {
+          fileContents.set(uri, initialContent);
+        }),
+      deleteFile: (uri: URI) =>
+        asPromise(() => {
+          fileContents.delete(uri);
+        }),
+      renameFile: (fromUri: URI, toUri: URI) =>
+        asPromise(() => {
+          const content = fileContents.get(fromUri);
+          if (content !== undefined) {
+            fileContents.set(toUri, content);
+            fileContents.delete(fromUri);
+          }
+        }),
+      setContents: (uri: URI, content: string) =>
+        asPromise(() => {
+          fileContents.set(uri, content);
+        }),
     };
 
     const collection = new ServiceCollection();

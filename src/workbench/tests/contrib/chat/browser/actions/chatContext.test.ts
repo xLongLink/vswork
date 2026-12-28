@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -90,11 +91,13 @@ class TestGitService extends mock<IGitService>() {
     super();
   }
 
-  override async openRepository(uri: URI): Promise<IGitRepository | undefined> {
-    this.openRepositoryCalls.push(uri);
-    return this.repositories.find(
-      (repository) => repository.rootUri.toString() === uri.toString(),
-    );
+  override openRepository(uri: URI): Promise<IGitRepository | undefined> {
+    return asPromise(() => {
+      this.openRepositoryCalls.push(uri);
+      return this.repositories.find(
+        (repository) => repository.rootUri.toString() === uri.toString(),
+      );
+    });
   }
 }
 
@@ -102,12 +105,14 @@ class TestCommandService extends mock<ICommandService>() {
   result: object | undefined;
   command: { id: string; repository: string | URI | undefined } | undefined;
 
-  override async executeCommand<T>(
+  override executeCommand<T>(
     id: string,
     repository?: string | URI,
   ): Promise<T> {
-    this.command = { id, repository };
-    return this.result as T;
+    return asPromise(() => {
+      this.command = { id, repository };
+      return this.result as T;
+    });
   }
 }
 
@@ -122,7 +127,7 @@ class TestGitHubContextValuePick extends GitHubContextValuePick {
     | undefined;
   selectedRepository: string | undefined;
 
-  protected override async pickRepository(
+  protected override pickRepository(
     repositories: readonly {
       readonly label: string;
       readonly description?: string;
@@ -138,12 +143,14 @@ class TestGitHubContextValuePick extends GitHubContextValuePick {
       }
     | undefined
   > {
-    this.repositoryPicks = repositories;
-    return repositories.find(
-      (repository) =>
-        (repository.repoId ?? repository.folderUri?.toString()) ===
-        this.selectedRepository,
-    );
+    return asPromise(() => {
+      this.repositoryPicks = repositories;
+      return repositories.find(
+        (repository) =>
+          (repository.repoId ?? repository.folderUri?.toString()) ===
+          this.selectedRepository,
+      );
+    });
   }
 }
 
@@ -223,10 +230,12 @@ suite("ChatContext", () => {
     for (const readOnEnable of [true, false]) {
       test(`reads only at the entry's selected time (${readOnEnable})`, async () => {
         let reads = 0;
-        const { pick, warnings } = createPick(readOnEnable, async () => {
-          reads++;
-          return image;
-        });
+        const { pick, warnings } = createPick(readOnEnable, () =>
+          asPromise(() => {
+            reads++;
+            return image;
+          }),
+        );
         const enabled = await pick.isEnabled(createWidget());
         const readsBeforeSelection = reads;
         const attachment = await pick.asAttachment();
@@ -251,8 +260,8 @@ suite("ChatContext", () => {
       });
 
       test(`capability checks never request clipboard access (${readOnEnable})`, async () => {
-        const { pick } = createPick(readOnEnable, async () =>
-          assert.fail("Clipboard must not be read"),
+        const { pick } = createPick(readOnEnable, () =>
+          asPromise(() => assert.fail("Clipboard must not be read")),
         );
         assert.deepStrictEqual(
           [
@@ -264,9 +273,8 @@ suite("ChatContext", () => {
       });
 
       test(`empty clipboard is reported after selection (${readOnEnable})`, async () => {
-        const { pick, warnings } = createPick(
-          readOnEnable,
-          async () => new Uint8Array(),
+        const { pick, warnings } = createPick(readOnEnable, () =>
+          asPromise(() => new Uint8Array()),
         );
         assert.deepStrictEqual(
           { attachment: await pick.asAttachment(), warnings },
@@ -468,43 +476,47 @@ suite("ChatContext", () => {
       focusCount = 0;
       pick = new FileContextValuePick(
         new (class extends mock<IFileDialogService>() {
-          override async showOpenDialog(
+          override showOpenDialog(
             dialogOptions: IOpenDialogOptions,
           ): Promise<URI[] | undefined> {
-            options = dialogOptions;
-            if (dialogError) {
-              throw dialogError;
-            }
-            return resources;
+            return asPromise(() => {
+              options = dialogOptions;
+              if (dialogError) {
+                throw dialogError;
+              }
+              return resources;
+            });
           }
         })(),
         new (class extends mock<IChatAttachmentResolveService>() {
-          override async resolveEditorAttachContext(
+          override resolveEditorAttachContext(
             editor: Parameters<
               IChatAttachmentResolveService["resolveEditorAttachContext"]
             >[0],
           ): Promise<IChatRequestVariableEntry | undefined> {
-            assert.ok(editor.resource);
-            resolved.push(editor.resource);
-            if (editor.resource.path.endsWith("unreadable.txt")) {
-              throw new Error("Read failed");
-            }
-            if (editor.resource.path.endsWith("missing.txt")) {
-              return undefined;
-            }
-            return editor.resource.path.endsWith(".webp")
-              ? {
-                  kind: "image",
-                  id: editor.resource.toString(),
-                  name: "screenshot.webp",
-                  value: new Uint8Array([1, 2, 3]),
-                }
-              : {
-                  kind: "file",
-                  id: editor.resource.toString(),
-                  name: "notes.txt",
-                  value: editor.resource,
-                };
+            return asPromise(() => {
+              assert.ok(editor.resource);
+              resolved.push(editor.resource);
+              if (editor.resource.path.endsWith("unreadable.txt")) {
+                throw new Error("Read failed");
+              }
+              if (editor.resource.path.endsWith("missing.txt")) {
+                return undefined;
+              }
+              return editor.resource.path.endsWith(".webp")
+                ? {
+                    kind: "image",
+                    id: editor.resource.toString(),
+                    name: "screenshot.webp",
+                    value: new Uint8Array([1, 2, 3]),
+                  }
+                : {
+                    kind: "file",
+                    id: editor.resource.toString(),
+                    name: "notes.txt",
+                    value: editor.resource,
+                  };
+            });
           }
         })(),
         new (class extends mock<INotificationService>() {

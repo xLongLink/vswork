@@ -45,7 +45,7 @@ import {
   SaveReason,
   SaveSourceRegistry,
 } from "../../../../src/common/editor.js";
-import { Promises, timeout } from "@vswork/core/common/async.js";
+import { asPromise, Promises, timeout } from "@vswork/core/common/async.js";
 import {
   consumeReadable,
   consumeStream,
@@ -90,18 +90,20 @@ export class TestStoredFileWorkingCopyModel
     this.throwOnSnapshot = true;
   }
 
-  async snapshot(
+  snapshot(
     _context: SnapshotContext,
     _token: CancellationToken,
   ): Promise<VSBufferReadableStream> {
-    if (this.throwOnSnapshot) {
-      throw new Error("Fail");
-    }
+    return asPromise(() => {
+      if (this.throwOnSnapshot) {
+        throw new Error("Fail");
+      }
 
-    const stream = newWriteableBufferStream();
-    stream.end(VSBuffer.fromString(this.contents));
+      const stream = newWriteableBufferStream();
+      stream.end(VSBuffer.fromString(this.contents));
 
-    return stream;
+      return stream;
+    });
   }
 
   async update(
@@ -1291,11 +1293,12 @@ suite("StoredFileWorkingCopy", function () {
 
     let participationCounter = 0;
     const disposable = accessor.workingCopyFileService.addSaveParticipant({
-      participate: async (wc) => {
-        if (workingCopy === wc) {
-          participationCounter++;
-        }
-      },
+      participate: (wc) =>
+        asPromise(() => {
+          if (workingCopy === wc) {
+            participationCounter++;
+          }
+        }),
     });
 
     assert.strictEqual(
@@ -1372,14 +1375,15 @@ suite("StoredFileWorkingCopy", function () {
 
     let e: Error | undefined = undefined;
     const disposable = accessor.workingCopyFileService.addSaveParticipant({
-      participate: async (wc, context) => {
-        try {
-          assert.strictEqual(context.reason, SaveReason.EXPLICIT);
-          assert.strictEqual(context.savedFrom?.toString(), from.toString());
-        } catch (error) {
-          e = error;
-        }
-      },
+      participate: (wc, context) =>
+        asPromise(() => {
+          try {
+            assert.strictEqual(context.reason, SaveReason.EXPLICIT);
+            assert.strictEqual(context.savedFrom?.toString(), from.toString());
+          } catch (error) {
+            e = error;
+          }
+        }),
     });
 
     assert.strictEqual(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -85,10 +86,12 @@ suite("BulkFileEdits", function () {
       }
     })();
     const textFileService = new (class extends mock<ITextFileService>() {
-      override async getEncodedReadable(): Promise<never> {
-        assert.fail(
-          "Undo must restore the original contents, not create an empty file",
-        );
+      override getEncodedReadable(): Promise<never> {
+        return asPromise(() => {
+          assert.fail(
+            "Undo must restore the original contents, not create an empty file",
+          );
+        });
       }
     })();
 
@@ -146,49 +149,62 @@ suite("BulkFileEdits", function () {
       contents?: number[];
     }[] = [];
     const fileService = new (class extends mock<IFileService>() {
-      override async resolve(resource: URI): Promise<IFileStatWithMetadata> {
-        return getFile(resource);
+      override resolve(resource: URI): Promise<IFileStatWithMetadata> {
+        return asPromise(() => {
+          return getFile(resource);
+        });
       }
 
       override hasCapability(): boolean {
         return false;
       }
 
-      override async readFile(resource: URI): Promise<IFileContent> {
-        operations.push({ kind: "read", resource: resource.path });
-        return getFile(resource);
+      override readFile(resource: URI): Promise<IFileContent> {
+        return asPromise(() => {
+          operations.push({ kind: "read", resource: resource.path });
+          return getFile(resource);
+        });
       }
     })();
 
     const workingCopyFileService =
       new (class extends mock<IWorkingCopyFileService>() {
-        override async delete(deletes: IDeleteOperation[]): Promise<void> {
-          for (const { resource } of deletes) {
-            operations.push({ kind: "delete", resource: resource.path });
-          }
+        override delete(deletes: IDeleteOperation[]): Promise<void> {
+          return asPromise(() => {
+            for (const { resource } of deletes) {
+              operations.push({ kind: "delete", resource: resource.path });
+            }
+          });
         }
 
-        override async create(
+        override create(
           creates: ICreateFileOperation[],
         ): Promise<readonly IFileStatWithMetadata[]> {
-          for (const { resource, contents } of creates) {
-            assert.ok(contents instanceof VSBuffer);
-            operations.push({
-              kind: "create",
-              resource: resource.path,
-              contents: Array.from(contents.buffer),
-            });
-          }
-          return [];
+          return asPromise(() => {
+            for (const { resource, contents } of creates) {
+              assert.ok(contents instanceof VSBuffer);
+              operations.push({
+                kind: "create",
+                resource: resource.path,
+                contents: Array.from(contents.buffer),
+              });
+            }
+            return [];
+          });
         }
 
-        override async createFolder(
+        override createFolder(
           creates: ICreateOperation[],
         ): Promise<readonly IFileStatWithMetadata[]> {
-          for (const { resource } of creates) {
-            operations.push({ kind: "createFolder", resource: resource.path });
-          }
-          return [];
+          return asPromise(() => {
+            for (const { resource } of creates) {
+              operations.push({
+                kind: "createFolder",
+                resource: resource.path,
+              });
+            }
+            return [];
+          });
         }
       })();
 
@@ -270,40 +286,56 @@ suite("BulkFileEdits", function () {
     const cts = store.add(new CancellationTokenSource());
     const operations: string[] = [];
     const fileService = new (class extends mock<IFileService>() {
-      override async resolve(resource: URI): Promise<IFileStatWithMetadata> {
-        return fileContent(resource, FileType.File, VSBuffer.fromString("abc"));
+      override resolve(resource: URI): Promise<IFileStatWithMetadata> {
+        return asPromise(() => {
+          return fileContent(
+            resource,
+            FileType.File,
+            VSBuffer.fromString("abc"),
+          );
+        });
       }
 
       override hasCapability(): boolean {
         return false;
       }
 
-      override async readFile(resource: URI): Promise<IFileContent> {
-        return fileContent(resource, FileType.File, VSBuffer.fromString("abc"));
+      override readFile(resource: URI): Promise<IFileContent> {
+        return asPromise(() => {
+          return fileContent(
+            resource,
+            FileType.File,
+            VSBuffer.fromString("abc"),
+          );
+        });
       }
     })();
 
     const workingCopyFileService =
       new (class extends mock<IWorkingCopyFileService>() {
-        override async copy(
+        override copy(
           copies: ICopyOperation[],
         ): Promise<readonly IFileStatWithMetadata[]> {
-          const [completed] = copies;
-          operations.push(`copy ${completed.file.target.path}`);
-          cts.cancel();
-          throw new WorkingCopyFileOperationCancellationError([
-            fileContent(
-              completed.file.target,
-              FileType.File,
-              VSBuffer.fromString("abc"),
-            ),
-          ]);
+          return asPromise(() => {
+            const [completed] = copies;
+            operations.push(`copy ${completed.file.target.path}`);
+            cts.cancel();
+            throw new WorkingCopyFileOperationCancellationError([
+              fileContent(
+                completed.file.target,
+                FileType.File,
+                VSBuffer.fromString("abc"),
+              ),
+            ]);
+          });
         }
 
-        override async delete(deletes: IDeleteOperation[]): Promise<void> {
-          operations.push(
-            ...deletes.map(({ resource }) => `delete ${resource.path}`),
-          );
+        override delete(deletes: IDeleteOperation[]): Promise<void> {
+          return asPromise(() => {
+            operations.push(
+              ...deletes.map(({ resource }) => `delete ${resource.path}`),
+            );
+          });
         }
       })();
 

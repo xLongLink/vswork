@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IAccessibleViewService } from "@vswork/platform/accessibility/browser/accessibleView.js";
 import { IHostService } from "../../../../src/services/host/browser/host.js";
 import * as DOM from "@vswork/core/browser/dom.js";
@@ -558,8 +559,10 @@ async function renderWorkspaceEditor(
           target.kind === "edit" ? [target.workspace] : [],
           true,
           {
-            updateWorkspace: async () =>
-              target.kind === "edit" ? target.workspace : AGENTS,
+            updateWorkspace: () =>
+              asPromise(() =>
+                target.kind === "edit" ? target.workspace : AGENTS,
+              ),
             createWorkspace: () => Promise.resolve(AGENTS),
           },
         ),
@@ -580,8 +583,10 @@ async function renderWorkspaceEditor(
         IFileDialogService,
         new (class extends mock<IFileDialogService>() {
           declare readonly _serviceBrand: undefined;
-          override async showOpenDialog(): Promise<URI[] | undefined> {
-            return interaction === "newReady" ? [vscode, docs] : undefined;
+          override showOpenDialog(): Promise<URI[] | undefined> {
+            return asPromise(() => {
+              return interaction === "newReady" ? [vscode, docs] : undefined;
+            });
           }
         })(),
       );

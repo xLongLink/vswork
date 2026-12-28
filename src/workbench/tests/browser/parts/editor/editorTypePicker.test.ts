@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { SubmenuAction } from "@vswork/core/common/actions.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -539,12 +540,14 @@ suite("Editor Type Picker", () => {
         }
       })();
     const commandService = new (class extends mock<ICommandService>() {
-      override async executeCommand<R = unknown>(
+      override executeCommand<R = unknown>(
         id: string,
         ...args: unknown[]
       ): Promise<R | undefined> {
-        commands.push({ id, args });
-        return undefined;
+        return asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        });
       }
     })();
     const actions = createEditorTypeActions(
@@ -718,21 +721,25 @@ suite("Editor Type Picker", () => {
         group,
         new (class extends mock<IEditorResolverService>() {})(),
         new (class extends mock<ICommandService>() {
-          override async executeCommand<T>(
+          override executeCommand<T>(
             ...args: unknown[]
           ): Promise<T | undefined> {
-            commands.push(args);
-            return undefined;
+            return asPromise(() => {
+              commands.push(args);
+              return undefined;
+            });
           }
         })(),
         new (class extends mock<IEditorService>() {
-          override async openEditor(
+          override openEditor(
             input: IUntypedEditorInput | EditorInput,
             target?: PreferredGroup | IEditorOptions,
           ) {
-            opens.push({ input, target, sourceGroupId: activeGroupId });
-            activeGroupId = 100;
-            return undefined;
+            return asPromise(() => {
+              opens.push({ input, target, sourceGroupId: activeGroupId });
+              activeGroupId = 100;
+              return undefined;
+            });
           }
         })(),
       );

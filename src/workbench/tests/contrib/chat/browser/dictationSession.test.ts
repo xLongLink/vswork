@@ -7,7 +7,11 @@ import assert from "assert";
 import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -256,9 +260,10 @@ suite("DictationSession", () => {
       createTestCodeEditor(store.add(createTextModel(""))),
     );
     let starts = 0;
-    service.start = async () => {
-      starts++;
-    };
+    service.start = () =>
+      asPromise(() => {
+        starts++;
+      });
 
     await startDictation(service, editor, mainWindow, new NullLogService());
     await startDictation(service, editor, mainWindow, new NullLogService());

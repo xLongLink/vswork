@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type * as vscode from "vscode";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
@@ -463,9 +464,11 @@ suite("ExtHostEditorTabs", function () {
       SingleProxyRPCProtocol(
         new (class extends mock<MainThreadEditorTabsShape>() {
           // override/implement $moveTab or $closeTab
-          override async $closeTab(tabIds: string[], _preserveFocus?: boolean) {
-            closedTabIds.push(tabIds);
-            return true;
+          override $closeTab(tabIds: string[], _preserveFocus?: boolean) {
+            return asPromise(() => {
+              closedTabIds.push(tabIds);
+              return true;
+            });
           }
         })(),
       ),
@@ -505,9 +508,11 @@ suite("ExtHostEditorTabs", function () {
       SingleProxyRPCProtocol(
         new (class extends mock<MainThreadEditorTabsShape>() {
           // override/implement $moveTab or $closeTab
-          override async $closeTab(tabIds: string[], _preserveFocus?: boolean) {
-            closedTabIds.push(tabIds);
-            return true;
+          override $closeTab(tabIds: string[], _preserveFocus?: boolean) {
+            return asPromise(() => {
+              closedTabIds.push(tabIds);
+              return true;
+            });
           }
         })(),
       ),

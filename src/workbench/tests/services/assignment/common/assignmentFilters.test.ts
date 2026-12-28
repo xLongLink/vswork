@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   ICopilotTokenInfo,
@@ -109,10 +110,12 @@ suite("CopilotAssignmentFilterProvider", () => {
     })();
     const extensionService = new (class extends mock<IExtensionService>() {
       override readonly onDidChangeExtensionsStatus = Event.None;
-      override async getExtension(
+      override getExtension(
         id: string,
       ): Promise<IExtensionDescription | undefined> {
-        return id === "github.copilot-chat" ? extension : undefined;
+        return asPromise(() => {
+          return id === "github.copilot-chat" ? extension : undefined;
+        });
       }
     })();
     const instantiationService = disposables.add(

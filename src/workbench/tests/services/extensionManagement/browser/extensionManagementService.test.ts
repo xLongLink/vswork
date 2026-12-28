@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
@@ -166,10 +167,11 @@ suite("ExtensionManagementService - publisher trust dialog", () => {
       getExtensions: () => Promise.resolve(otherExtensions),
     });
     instantiationService.stub(IDialogService, <Partial<IDialogService>>{
-      prompt: async <T>(prompt: IPrompt<T>) => {
-        prompts.push(prompt as IPrompt<void>);
-        return { result: undefined };
-      },
+      prompt: <T>(prompt: IPrompt<T>) =>
+        asPromise(() => {
+          prompts.push(prompt as IPrompt<void>);
+          return { result: undefined };
+        }),
     });
     testObject = disposables.add(
       instantiationService.createInstance(ExtensionManagementService),

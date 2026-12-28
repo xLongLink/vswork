@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   CancellationError,
@@ -73,13 +73,15 @@ suite("ExtensionsSlowActions", () => {
     instantiationService.stub(
       IWorkbenchGitHubService,
       new (class extends mock<IWorkbenchGitHubService>() {
-        override async acquireAnonymousApiClient() {
-          leases.acquired++;
-          return upcastPartial<IGitHubAnonymousClient>({
-            search: { issues: search },
-            dispose: () => {
-              leases.released++;
-            },
+        override acquireAnonymousApiClient() {
+          return asPromise(() => {
+            leases.acquired++;
+            return upcastPartial<IGitHubAnonymousClient>({
+              search: { issues: search },
+              dispose: () => {
+                leases.released++;
+              },
+            });
           });
         }
       })(),
@@ -99,14 +101,15 @@ suite("ExtensionsSlowActions", () => {
         }[] = [];
         const deadline = Date.now() + 10_000;
         const { instantiationService, leases, warnings } = createServices(
-          async (query, _signal, options) => {
-            requests.push({ query, options });
-            return {
-              total_count: totalCount,
-              incomplete_results: false,
-              items: [],
-            };
-          },
+          (query, _signal, options) =>
+            asPromise(() => {
+              requests.push({ query, options });
+              return {
+                total_count: totalCount,
+                incomplete_results: false,
+                items: [],
+              };
+            }),
         );
 
         const action = await instantiationService.invokeFunction(
@@ -141,10 +144,12 @@ suite("ExtensionsSlowActions", () => {
 
   test("uses the repository URL when no issue URL is supplied", async () => {
     const requests: string[] = [];
-    const { instantiationService, leases } = createServices(async (query) => {
-      requests.push(query);
-      return { total_count: 0, incomplete_results: false, items: [] };
-    });
+    const { instantiationService, leases } = createServices((query) =>
+      asPromise(() => {
+        requests.push(query);
+        return { total_count: 0, incomplete_results: false, items: [] };
+      }),
+    );
     const action = await instantiationService.invokeFunction(
       createSlowExtensionAction,
       {
@@ -169,8 +174,8 @@ suite("ExtensionsSlowActions", () => {
   });
 
   test("does not acquire a client for an unsupported issue tracker", async () => {
-    const { instantiationService, leases, warnings } = createServices(
-      async () => assert.fail("Unsupported repositories must not search"),
+    const { instantiationService, leases, warnings } = createServices(() =>
+      asPromise(() => assert.fail("Unsupported repositories must not search")),
     );
     const action = await instantiationService.invokeFunction(
       createSlowExtensionAction,
@@ -196,10 +201,10 @@ suite("ExtensionsSlowActions", () => {
       new SchemaError("Malformed search response"),
     ];
     let requests = 0;
-    const { instantiationService, leases, warnings } = createServices(
-      async () => {
+    const { instantiationService, leases, warnings } = createServices(() =>
+      asPromise(() => {
         throw errors[requests++];
-      },
+      }),
     );
     const actions = [];
     for (const error of errors) {
@@ -232,14 +237,16 @@ suite("ExtensionsSlowActions", () => {
 
   test("logs acquisition failures without searching or using another client", async () => {
     const failure = new Error("Shared process unavailable");
-    const { instantiationService, leases, warnings } = createServices(
-      async () => assert.fail("Failed acquisitions must not search"),
+    const { instantiationService, leases, warnings } = createServices(() =>
+      asPromise(() => assert.fail("Failed acquisitions must not search")),
     );
     instantiationService.stub(
       IWorkbenchGitHubService,
       new (class extends mock<IWorkbenchGitHubService>() {
-        override async acquireAnonymousApiClient(): Promise<IGitHubAnonymousClient> {
-          throw failure;
+        override acquireAnonymousApiClient(): Promise<IGitHubAnonymousClient> {
+          return asPromise(() => {
+            throw failure;
+          });
         }
       })(),
     );
@@ -266,8 +273,8 @@ suite("ExtensionsSlowActions", () => {
   test("cancels stalled client acquisition after ten seconds", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const start = Date.now();
-      const { instantiationService, leases, warnings } = createServices(
-        async () => assert.fail("Cancelled acquisitions must not search"),
+      const { instantiationService, leases, warnings } = createServices(() =>
+        asPromise(() => assert.fail("Cancelled acquisitions must not search")),
       );
       instantiationService.stub(
         IWorkbenchGitHubService,
@@ -365,10 +372,11 @@ suite("ExtensionsSlowActions", () => {
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       let cancellationToken: CancellationToken | undefined;
       const { instantiationService, leases, warnings } = createServices(
-        async (_query, requestToken) => {
-          cancellationToken = requestToken;
-          return { total_count: 0, incomplete_results: false, items: [] };
-        },
+        (_query, requestToken) =>
+          asPromise(() => {
+            cancellationToken = requestToken;
+            return { total_count: 0, incomplete_results: false, items: [] };
+          }),
       );
       const action = await instantiationService.invokeFunction(
         createSlowExtensionAction,

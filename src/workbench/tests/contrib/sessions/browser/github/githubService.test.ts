@@ -30,7 +30,7 @@ import {
   PullRequestIconCache,
 } from "../../../../../src/contrib/sessions/browser/github/pullRequestIconCache.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import {
   GITHUB_REMOTE_FILE_SCHEME,
@@ -118,63 +118,67 @@ suite("GitHubService", () => {
             onDidInvalidate: Event.None,
             dispose: () => {},
             repositories: upcastPartial<IGitHubAccountClient["repositories"]>({
-              getCommit: async (repository, sha, _signal, options) => {
-                domainCalls.push({
-                  operation: "repositories.getCommit",
-                  args: [repository, sha, options],
-                });
-                return upcastPartial<Commit>({
-                  sha,
-                  html_url: "https://github.com/o/r/commit/abc",
-                  author: null,
-                  commit: {
-                    message: "Message",
-                    author: { name: "Author", date: "2026-10-14T00:00:00Z" },
-                    committer: null,
-                    tree: { sha: "tree", url: "https://api.github.com/tree" },
-                  },
-                });
-              },
+              getCommit: (repository, sha, _signal, options) =>
+                asPromise(() => {
+                  domainCalls.push({
+                    operation: "repositories.getCommit",
+                    args: [repository, sha, options],
+                  });
+                  return upcastPartial<Commit>({
+                    sha,
+                    html_url: "https://github.com/o/r/commit/abc",
+                    author: null,
+                    commit: {
+                      message: "Message",
+                      author: { name: "Author", date: "2026-10-14T00:00:00Z" },
+                      committer: null,
+                      tree: { sha: "tree", url: "https://api.github.com/tree" },
+                    },
+                  });
+                }),
             }),
             content: upcastPartial<IGitHubAccountClient["content"]>({
-              getContent: async (repository, path, _signal, options) => {
-                domainCalls.push({
-                  operation: "content.getContent",
-                  args: [repository, path, options],
-                });
-                return upcastPartial<FileContent>({
-                  type: "file",
-                  encoding: "base64",
-                  content: "aGVsbG8=",
-                });
-              },
+              getContent: (repository, path, _signal, options) =>
+                asPromise(() => {
+                  domainCalls.push({
+                    operation: "content.getContent",
+                    args: [repository, path, options],
+                  });
+                  return upcastPartial<FileContent>({
+                    type: "file",
+                    encoding: "base64",
+                    content: "aGVsbG8=",
+                  });
+                }),
             }),
             reviews: upcastPartial<IGitHubAccountClient["reviews"]>({
               list: () => Promise.resolve([]),
             }),
             pullRequests: upcastPartial<IGitHubAccountClient["pullRequests"]>({
-              get: async (repository, prNumber) => {
-                pullRequestGets.push(repository.repo);
-                return upcastPartial<PullRequest>({
-                  number: prNumber,
-                  state: "open",
-                  user: null,
-                  head: upcastPartial<PullRequest["head"]>({
-                    ref: "topic",
-                    sha:
-                      headShas.get(repository.repo) ??
-                      `${repository.repo}-head`,
-                  }),
-                  base: upcastPartial<PullRequest["base"]>({ ref: "main" }),
-                });
-              },
-              list: async (repository, _signal, options) => {
-                domainCalls.push({
-                  operation: "pullRequests.list",
-                  args: [repository, options],
-                });
-                return [upcastPartial<PullRequestSummary>({ number: 42 })];
-              },
+              get: (repository, prNumber) =>
+                asPromise(() => {
+                  pullRequestGets.push(repository.repo);
+                  return upcastPartial<PullRequest>({
+                    number: prNumber,
+                    state: "open",
+                    user: null,
+                    head: upcastPartial<PullRequest["head"]>({
+                      ref: "topic",
+                      sha:
+                        headShas.get(repository.repo) ??
+                        `${repository.repo}-head`,
+                    }),
+                    base: upcastPartial<PullRequest["base"]>({ ref: "main" }),
+                  });
+                }),
+              list: (repository, _signal, options) =>
+                asPromise(() => {
+                  domainCalls.push({
+                    operation: "pullRequests.list",
+                    args: [repository, options],
+                  });
+                  return [upcastPartial<PullRequestSummary>({ number: 42 })];
+                }),
             }),
           });
         }

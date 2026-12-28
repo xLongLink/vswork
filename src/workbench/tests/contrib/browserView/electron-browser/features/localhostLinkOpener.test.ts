@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
@@ -56,21 +57,24 @@ suite("Localhost Link Opener", () => {
     );
     instantiationService.stub(IBrowserViewWorkbenchService, {
       resolveNetwork: () => (remote ? { authority: "remote-host" } : undefined),
-      getPreferredGroup: async (preferredGroup, sourceWindowId) => {
-        placements.push({ preferredGroup, sourceWindowId });
-        return preferredGroup;
-      },
+      getPreferredGroup: (preferredGroup, sourceWindowId) =>
+        asPromise(() => {
+          placements.push({ preferredGroup, sourceWindowId });
+          return preferredGroup;
+        }),
     });
     instantiationService.stub(
       IEditorService,
       "openEditor",
-      async (input: IResourceEditorInput, group?: PreferredGroup) => {
-        opened.push({
-          url: (input.options?.viewState as { url?: unknown } | undefined)?.url,
-          group,
-        });
-        return undefined;
-      },
+      (input: IResourceEditorInput, group?: PreferredGroup) =>
+        asPromise(() => {
+          opened.push({
+            url: (input.options?.viewState as { url?: unknown } | undefined)
+              ?.url,
+            group,
+          });
+          return undefined;
+        }),
     );
     const contribution = store.add(
       instantiationService.createInstance(LocalhostLinkOpenerContribution),

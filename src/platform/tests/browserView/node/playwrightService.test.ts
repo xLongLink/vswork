@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -19,10 +20,11 @@ suite("PlaywrightService", () => {
   test("creates pages for an agent session on the session network", async () => {
     const targetContexts: IBrowserViewCreationContext["session"][] = [];
     const groups = upcastPartial<IBrowserViewGroupRemoteService>({
-      createGroup: async (_filter, targetContext) => {
-        targetContexts.push(targetContext.session);
-        throw new Error("stop after group creation");
-      },
+      createGroup: (_filter, targetContext) =>
+        asPromise(() => {
+          targetContexts.push(targetContext.session);
+          throw new Error("stop after group creation");
+        }),
     });
     const service = store.add(
       new PlaywrightService(

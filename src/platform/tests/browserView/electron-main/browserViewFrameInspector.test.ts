@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { EventEmitter } from "events";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -40,25 +40,27 @@ suite("BrowserViewFrameInspector remote element handles", () => {
     const connection = new (class extends mock<ICDPConnection>() {
       override readonly onEvent = Event.None;
       override readonly onClose = Event.None;
-      override async sendCommand(
+      override sendCommand(
         method: string,
         params?: { objectId?: string },
       ): Promise<object> {
-        if (method === "Runtime.evaluate") {
-          return {
-            result: options.missingElement
-              ? {}
-              : { objectId: `element-${++nextId}` },
-          };
-        }
-        if (method === "Runtime.releaseObject") {
-          assert.ok(params?.objectId);
-          released.push(params.objectId);
-          if (options.releaseError) {
-            throw options.releaseError;
+        return asPromise(() => {
+          if (method === "Runtime.evaluate") {
+            return {
+              result: options.missingElement
+                ? {}
+                : { objectId: `element-${++nextId}` },
+            };
           }
-        }
-        return {};
+          if (method === "Runtime.releaseObject") {
+            assert.ok(params?.objectId);
+            released.push(params.objectId);
+            if (options.releaseError) {
+              throw options.releaseError;
+            }
+          }
+          return {};
+        });
       }
     })();
     const frame = new (class extends mock<Electron.WebFrameMain>() {
@@ -97,9 +99,10 @@ suite("BrowserViewFrameInspector remote element handles", () => {
   test("releases the temporary handle when extraction fails", async () => {
     const error = new Error("Node removed during extraction");
     const { inspector, released } = createInspector({
-      extract: async () => {
-        throw error;
-      },
+      extract: () =>
+        asPromise(() => {
+          throw error;
+        }),
     });
     await assert.rejects(
       inspector.extractNodeDataById("selected"),
@@ -137,9 +140,10 @@ suite("BrowserViewFrameInspector remote element handles", () => {
     const error = new Error("Extraction failed");
     const { inspector, released } = createInspector({
       releaseError: new Error("Context destroyed"),
-      extract: async () => {
-        throw error;
-      },
+      extract: () =>
+        asPromise(() => {
+          throw error;
+        }),
     });
     await assert.rejects(
       inspector.extractNodeDataById("selected"),

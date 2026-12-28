@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { $ } from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -536,7 +537,7 @@ function renderActionBar({
         "Save",
         ThemeIcon.asClassName(Codicon.save),
         true,
-        async () => console.log("Save"),
+        () => asPromise(() => console.log("Save")),
       ),
     ),
     disposableStore.add(
@@ -545,7 +546,7 @@ function renderActionBar({
         "Undo",
         ThemeIcon.asClassName(Codicon.discard),
         true,
-        async () => console.log("Undo"),
+        () => asPromise(() => console.log("Undo")),
       ),
     ),
     disposableStore.add(
@@ -554,7 +555,7 @@ function renderActionBar({
         "Redo",
         ThemeIcon.asClassName(Codicon.redo),
         true,
-        async () => console.log("Redo"),
+        () => asPromise(() => console.log("Redo")),
       ),
     ),
     new Separator(),
@@ -564,7 +565,7 @@ function renderActionBar({
         "Find",
         ThemeIcon.asClassName(Codicon.search),
         true,
-        async () => console.log("Find"),
+        () => asPromise(() => console.log("Find")),
       ),
     ),
     disposableStore.add(
@@ -573,7 +574,7 @@ function renderActionBar({
         "Replace",
         ThemeIcon.asClassName(Codicon.replaceAll),
         true,
-        async () => console.log("Replace"),
+        () => asPromise(() => console.log("Replace")),
       ),
     ),
   ]);

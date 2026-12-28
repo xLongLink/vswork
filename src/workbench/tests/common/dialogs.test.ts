@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -33,9 +34,10 @@ suite("Workspace remote in About", () => {
     let result: typeof about | undefined;
     await showAboutDialog(
       upcastPartial<IDialogHandler>({
-        about: async (title, details, detailsToCopy) => {
-          result = { title, details, detailsToCopy };
-        },
+        about: (title, details, detailsToCopy) =>
+          asPromise(() => {
+            result = { title, details, detailsToCopy };
+          }),
       }),
       about,
       upcastPartial(remote),
@@ -46,13 +48,15 @@ suite("Workspace remote in About", () => {
   test("adds only the OS family and architecture to both outputs", async () => {
     const result = await getDetails({
       getConnection: () => connection,
-      getEnvironment: async () =>
-        upcastPartial<IRemoteAgentEnvironment>({
-          os: OperatingSystem.Linux,
-          arch: "arm64",
-          connectionToken: "private-token",
-          execPath: "/private/bin/code",
-        }),
+      getEnvironment: () =>
+        asPromise(() =>
+          upcastPartial<IRemoteAgentEnvironment>({
+            os: OperatingSystem.Linux,
+            arch: "arm64",
+            connectionToken: "private-token",
+            execPath: "/private/bin/code",
+          }),
+        ),
     });
     assert.deepStrictEqual(result, {
       title: "About",
@@ -70,11 +74,13 @@ suite("Workspace remote in About", () => {
           ...connection,
           remoteAuthority: "private-host.example.com:1234",
         }),
-      getEnvironment: async () =>
-        upcastPartial<IRemoteAgentEnvironment>({
-          os: OperatingSystem.Windows,
-          arch: "x64\nprivate-host",
-        }),
+      getEnvironment: () =>
+        asPromise(() =>
+          upcastPartial<IRemoteAgentEnvironment>({
+            os: OperatingSystem.Windows,
+            arch: "x64\nprivate-host",
+          }),
+        ),
     });
     assert.deepStrictEqual(result, {
       title: "About",

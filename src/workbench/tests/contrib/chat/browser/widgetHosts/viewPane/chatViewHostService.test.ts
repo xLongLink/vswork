@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -84,20 +88,18 @@ suite("ChatViewHostService", () => {
         accesses++;
         return created.p;
       },
-      loadSession: async (
-        resource: URI,
-        reason?: string,
-        showReason?: string,
-      ) => {
-        calls.push(
-          `loadSession ${resource.toString()} reason=${reason}${showReason && showReason !== "open" ? ` ${showReason}` : ""}`,
-        );
-        return undefined;
-      },
-      startNewLocalSession: async () => {
-        calls.push("startNewLocalSession");
-        return undefined;
-      },
+      loadSession: (resource: URI, reason?: string, showReason?: string) =>
+        asPromise(() => {
+          calls.push(
+            `loadSession ${resource.toString()} reason=${reason}${showReason && showReason !== "open" ? ` ${showReason}` : ""}`,
+          );
+          return undefined;
+        }),
+      startNewLocalSession: () =>
+        asPromise(() => {
+          calls.push("startNewLocalSession");
+          return undefined;
+        }),
       focus: () => {
         calls.push("focus");
       },
@@ -262,10 +264,11 @@ suite("ChatViewHostService", () => {
     const reveals: string[] = [];
     const host = (name: string) =>
       upcastPartial<IChatViewHost>({
-        reveal: async () => {
-          reveals.push(name);
-          return undefined;
-        },
+        reveal: () =>
+          asPromise(() => {
+            reveals.push(name);
+            return undefined;
+          }),
       });
     const active = async () => {
       reveals.length = 0;
@@ -306,10 +309,11 @@ suite("ChatViewHostService", () => {
       service,
       upcastPartial<IChatViewHost>({
         canShow: (resource) => resource.scheme !== left.scheme,
-        openSession: async (resource) => {
-          opened.push(resource.toString());
-          return undefined;
-        },
+        openSession: (resource) =>
+          asPromise(() => {
+            opened.push(resource.toString());
+            return undefined;
+          }),
       }),
     );
     const replacedWhile = service.replaced.get();
@@ -358,10 +362,11 @@ suite("ChatViewHostService", () => {
     const withNewChat = registerHost(
       service,
       upcastPartial<IChatViewHost>({
-        newChat: async () => {
-          started++;
-          return true;
-        },
+        newChat: () =>
+          asPromise(() => {
+            started++;
+            return true;
+          }),
       }),
     );
     results.push(await service.newChat());
@@ -378,23 +383,25 @@ suite("ChatViewHostService", () => {
   test("a new chat of its own that the host in use leaves to the Chat view starts in the Chat view, which it shows", async () => {
     const { service, view, calls } = createService();
     Object.assign(view, {
-      newChat: async (
+      newChat: (
         target: IChatViewNewChatTarget | undefined,
         options: IChatViewHostNewChatOptions | undefined,
-      ) => {
-        calls.push(
-          `view.newChat ${target?.folder?.path} ownChat=${options?.ownChat}`,
-        );
-        return true;
-      },
+      ) =>
+        asPromise(() => {
+          calls.push(
+            `view.newChat ${target?.folder?.path} ownChat=${options?.ownChat}`,
+          );
+          return true;
+        }),
     });
     const registration = registerHost(
       service,
       upcastPartial<IChatViewHost>({
-        newChat: async () => {
-          calls.push("host.newChat");
-          return false;
-        },
+        newChat: () =>
+          asPromise(() => {
+            calls.push("host.newChat");
+            return false;
+          }),
       }),
     );
 
@@ -561,10 +568,11 @@ suite("ChatViewHostService", () => {
     const localDraft = URI.parse("vscode-chat-session://local/draft");
     // The Chat view starts a new chat of its own, such as New Session of a sessions list, and shows it
     Object.assign(view, {
-      newChat: async () => {
-        shownSession.set({ resource: localDraft, reason: "open" }, undefined);
-        return true;
-      },
+      newChat: () =>
+        asPromise(() => {
+          shownSession.set({ resource: localDraft, reason: "open" }, undefined);
+          return true;
+        }),
     });
     await service.newChat(undefined, { ownChat: true });
     const steps = [service.chatViewHosts.get()];
@@ -758,10 +766,11 @@ suite("ChatViewHostService", () => {
     const { service, view, calls, showView } = createService();
     showView();
     Object.assign(view, {
-      newChat: async () => {
-        calls.push("chat view newChat");
-        return true;
-      },
+      newChat: () =>
+        asPromise(() => {
+          calls.push("chat view newChat");
+          return true;
+        }),
     });
     const declined = new DeferredPromise<boolean>();
     const registration = registerHost(service, {
@@ -968,20 +977,18 @@ suite("ChatViewHostService", () => {
     let drafts = 0;
     // As the Chat view does: its new chat shows an untitled chat
     Object.assign(view, {
-      newChat: async (
-        _target: unknown,
-        options?: IChatViewHostNewChatOptions,
-      ) => {
-        steps.push(`view.newChat ownChat=${options?.ownChat}`);
-        shownSession.set(
-          {
-            resource: URI.parse(`agent-host-copilot:/untitled-${++drafts}`),
-            reason: "open",
-          },
-          undefined,
-        );
-        return true;
-      },
+      newChat: (_target: unknown, options?: IChatViewHostNewChatOptions) =>
+        asPromise(() => {
+          steps.push(`view.newChat ownChat=${options?.ownChat}`);
+          shownSession.set(
+            {
+              resource: URI.parse(`agent-host-copilot:/untitled-${++drafts}`),
+              reason: "open",
+            },
+            undefined,
+          );
+          return true;
+        }),
     });
     const accessor = upcastPartial<ServicesAccessor>({
       get: (<T>(id: unknown) =>
@@ -1015,16 +1022,17 @@ suite("ChatViewHostService", () => {
     });
     showView();
     Object.assign(view, {
-      newChat: async () => {
-        shownSession.set(
-          {
-            resource: URI.parse("agent-host-copilot:/untitled-1"),
-            reason: "open",
-          },
-          undefined,
-        );
-        return true;
-      },
+      newChat: () =>
+        asPromise(() => {
+          shownSession.set(
+            {
+              resource: URI.parse("agent-host-copilot:/untitled-1"),
+              reason: "open",
+            },
+            undefined,
+          );
+          return true;
+        }),
     });
     const elsewhere = service.register({ chatsOpenElsewhere: true });
     const reported: string[] = [];
@@ -1173,10 +1181,11 @@ suite("ChatViewHostService", () => {
       firstOpenView: opening.p,
     });
     Object.assign(view, {
-      newChat: async () => {
-        calls.push("view.newChat");
-        return true;
-      },
+      newChat: () =>
+        asPromise(() => {
+          calls.push("view.newChat");
+          return true;
+        }),
     });
     const newChat = service.newChat(undefined, { ownChat: true });
     await service.openSession(URI.parse("test:/newer"));

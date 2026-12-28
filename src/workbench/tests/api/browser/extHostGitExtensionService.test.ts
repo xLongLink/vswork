@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -49,23 +50,29 @@ suite("ExtHostGitExtensionService", () => {
         untrackedChanges: [],
         onDidChange: Event.None,
       },
-      async status() {
-        calls.push("status");
+      status() {
+        return asPromise(() => {
+          calls.push("status");
+        });
       },
-      async add(paths: string[]) {
-        calls.push(`add ${paths.join(",")}`);
-        if (options.addError) {
-          throw options.addError;
-        }
+      add(paths: string[]) {
+        return asPromise(() => {
+          calls.push(`add ${paths.join(",")}`);
+          if (options.addError) {
+            throw options.addError;
+          }
+        });
       },
-      async commit(
+      commit(
         message: string,
         opts?: { noVerify?: boolean; signCommit?: boolean },
       ) {
-        calls.push(`commit ${message} ${JSON.stringify(opts)}`);
-        if (options.commitError) {
-          throw options.commitError;
-        }
+        return asPromise(() => {
+          calls.push(`commit ${message} ${JSON.stringify(opts)}`);
+          if (options.commitError) {
+            throw options.commitError;
+          }
+        });
       },
     };
 

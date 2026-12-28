@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -54,14 +55,16 @@ export class TestUserDataProfileStorageService
   readonly onDidChange = Event.None;
   private databases = new Map<string, InMemoryStorageDatabase>();
 
-  protected async createStorageDatabase(
+  protected createStorageDatabase(
     profile: IUserDataProfile,
   ): Promise<InMemoryStorageDatabase> {
-    let database = this.databases.get(profile.id);
-    if (!database) {
-      this.databases.set(profile.id, (database = new TestStorageDatabase()));
-    }
-    return database;
+    return asPromise(() => {
+      let database = this.databases.get(profile.id);
+      if (!database) {
+        this.databases.set(profile.id, (database = new TestStorageDatabase()));
+      }
+      return database;
+    });
   }
 
   setupStorageDatabase(

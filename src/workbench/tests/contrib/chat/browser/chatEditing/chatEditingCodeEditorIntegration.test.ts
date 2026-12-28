@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { IRunEvent } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -203,10 +207,12 @@ suite("ChatEditingCodeEditorIntegration", () => {
       new (class extends mock<ICommandService>() {
         override readonly onWillExecuteCommand = Event.None;
         override readonly onDidExecuteCommand = Event.None;
-        override async executeCommand<T>(id: string): Promise<T> {
-          const command = CommandsRegistry.getCommand(id);
-          assert.ok(command);
-          return instantiationService.invokeFunction(command.handler) as T;
+        override executeCommand<T>(id: string): Promise<T> {
+          return asPromise(() => {
+            const command = CommandsRegistry.getCommand(id);
+            assert.ok(command);
+            return instantiationService.invokeFunction(command.handler) as T;
+          });
         }
       })(),
     );

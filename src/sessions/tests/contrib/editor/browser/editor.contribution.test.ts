@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Dimension } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -1009,15 +1010,17 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.set(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          const editor = args[0];
-          if (editor instanceof EditorInput) {
-            opened.push({
-              editor: store.add(editor),
-              options: args[1] as IEditorOptions | undefined,
-            });
-          }
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            const editor = args[0];
+            if (editor instanceof EditorInput) {
+              opened.push({
+                editor: store.add(editor),
+                options: args[1] as IEditorOptions | undefined,
+              });
+            }
+            return undefined;
+          });
         }
       })(),
     );
@@ -1405,10 +1408,12 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       ISearchService,
       new (class extends mock<ISearchService>() {
-        override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-          queries.push(query);
-          onDidSearch.fire();
-          return { results: [], messages: [], limitHit: false };
+        override fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+          return asPromise(() => {
+            queries.push(query);
+            onDidSearch.fire();
+            return { results: [], messages: [], limitHit: false };
+          });
         }
         override async clearCache(): Promise<void> {}
       })(),
@@ -1570,22 +1575,32 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       ISearchService,
       new (class extends mock<ISearchService>() {
-        override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-          queries.push(query);
-          return {
-            results: query.filePattern?.startsWith("#")
-              ? [{ resource: URI.file("/repo/.worktrees/session/src/#app.ts") }]
-              : [
-                  { resource: URI.file("/repo/.worktrees/session/src/app.ts") },
-                  {
-                    resource: URI.file(
-                      "/repo/.worktrees/session/test/app.test.ts",
-                    ),
-                  },
-                ],
-            messages: [],
-            limitHit: false,
-          };
+        override fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+          return asPromise(() => {
+            queries.push(query);
+            return {
+              results: query.filePattern?.startsWith("#")
+                ? [
+                    {
+                      resource: URI.file(
+                        "/repo/.worktrees/session/src/#app.ts",
+                      ),
+                    },
+                  ]
+                : [
+                    {
+                      resource: URI.file("/repo/.worktrees/session/src/app.ts"),
+                    },
+                    {
+                      resource: URI.file(
+                        "/repo/.worktrees/session/test/app.test.ts",
+                      ),
+                    },
+                  ],
+              messages: [],
+              limitHit: false,
+            };
+          });
         }
         override clearCache(cacheKey: string): Promise<void> {
           clearedCacheKeys.push(cacheKey);
@@ -1597,19 +1612,21 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          const editor = args[0];
-          if (hasResource(editor)) {
-            const options = Reflect.get(editor, "options") as
-              IEditorOptions | undefined;
-            opened.push({
-              resource: editor.resource,
-              preserveFocus: options?.preserveFocus,
-              pinned: options?.pinned,
-            });
-            onDidOpen.fire();
-          }
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            const editor = args[0];
+            if (hasResource(editor)) {
+              const options = Reflect.get(editor, "options") as
+                IEditorOptions | undefined;
+              opened.push({
+                resource: editor.resource,
+                preserveFocus: options?.preserveFocus,
+                pinned: options?.pinned,
+              });
+              onDidOpen.fire();
+            }
+            return undefined;
+          });
         }
       })(),
     );
@@ -1850,14 +1867,18 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       ISearchService,
       new (class extends mock<ISearchService>() {
-        override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-          queries.push(query);
-          onDidSearch.fire();
-          return {
-            results: [{ resource: URI.file(`/repo/${query.filePattern}.ts`) }],
-            messages: [],
-            limitHit: false,
-          };
+        override fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+          return asPromise(() => {
+            queries.push(query);
+            onDidSearch.fire();
+            return {
+              results: [
+                { resource: URI.file(`/repo/${query.filePattern}.ts`) },
+              ],
+              messages: [],
+              limitHit: false,
+            };
+          });
         }
         override async clearCache(): Promise<void> {}
       })(),
@@ -1990,10 +2011,12 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       ISearchService,
       new (class extends mock<ISearchService>() {
-        override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-          queries.push(query);
-          onDidSearch.fire();
-          return { results: [], messages: [], limitHit: false };
+        override fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+          return asPromise(() => {
+            queries.push(query);
+            onDidSearch.fire();
+            return { results: [], messages: [], limitHit: false };
+          });
         }
         override clearCache(): Promise<void> {
           return Promise.resolve();
@@ -2111,34 +2134,44 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       IFileService,
       new (class extends mock<IFileService>() {
-        override async resolve(candidate: URI) {
-          if (candidate.toString() === root.toString()) {
-            return createFileStat(root, false, false, true, false, [
-              { resource: source, isFile: false, isDirectory: true },
-              { resource: excluded, isFile: false, isDirectory: true },
-              { resource: removed, isFile: false, isDirectory: true },
-            ]);
-          }
-          if (candidate.toString() === source.toString()) {
-            return createFileStat(source, false, false, true, false, [
-              { resource, isFile: true, isDirectory: false },
-              { resource: generatedResource, isFile: true, isDirectory: false },
-              { resource: root, isFile: false, isDirectory: true },
-            ]);
-          }
-          if (candidate.toString() === removed.toString()) {
-            throw new FileOperationError(
-              "Removed while indexing",
-              FileOperationResult.FILE_NOT_FOUND,
-            );
-          }
-          if (candidate.toString() === excluded.toString()) {
-            excludedResolved = true;
-            return createFileStat(excluded, false, false, true, false, [
-              { resource: excludedResource, isFile: true, isDirectory: false },
-            ]);
-          }
-          return createFileStat(candidate);
+        override resolve(candidate: URI) {
+          return asPromise(() => {
+            if (candidate.toString() === root.toString()) {
+              return createFileStat(root, false, false, true, false, [
+                { resource: source, isFile: false, isDirectory: true },
+                { resource: excluded, isFile: false, isDirectory: true },
+                { resource: removed, isFile: false, isDirectory: true },
+              ]);
+            }
+            if (candidate.toString() === source.toString()) {
+              return createFileStat(source, false, false, true, false, [
+                { resource, isFile: true, isDirectory: false },
+                {
+                  resource: generatedResource,
+                  isFile: true,
+                  isDirectory: false,
+                },
+                { resource: root, isFile: false, isDirectory: true },
+              ]);
+            }
+            if (candidate.toString() === removed.toString()) {
+              throw new FileOperationError(
+                "Removed while indexing",
+                FileOperationResult.FILE_NOT_FOUND,
+              );
+            }
+            if (candidate.toString() === excluded.toString()) {
+              excludedResolved = true;
+              return createFileStat(excluded, false, false, true, false, [
+                {
+                  resource: excludedResource,
+                  isFile: true,
+                  isDirectory: false,
+                },
+              ]);
+            }
+            return createFileStat(candidate);
+          });
         }
       })(),
     );
@@ -2151,22 +2184,26 @@ suite("Sessions - Editor Contribution", () => {
         override clearCache(): Promise<void> {
           return Promise.resolve();
         }
-        override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-          searchQueries.push(query);
-          return { results: [], messages: [], limitHit: false };
+        override fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+          return asPromise(() => {
+            searchQueries.push(query);
+            return { results: [], messages: [], limitHit: false };
+          });
         }
       })(),
     );
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          const editor = args[0];
-          if (hasResource(editor)) {
-            opened.push(editor.resource);
-            onDidOpen.fire();
-          }
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            const editor = args[0];
+            if (hasResource(editor)) {
+              opened.push(editor.resource);
+              onDidOpen.fire();
+            }
+            return undefined;
+          });
         }
       })(),
     );
@@ -2230,9 +2267,11 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       IFileService,
       new (class extends mock<IFileService>() {
-        override async resolve(): Promise<never> {
-          virtualResolveAttempts++;
-          throw new Error("Virtual provider unavailable");
+        override resolve(): Promise<never> {
+          return asPromise(() => {
+            virtualResolveAttempts++;
+            throw new Error("Virtual provider unavailable");
+          });
         }
       })(),
     );
@@ -2253,15 +2292,19 @@ suite("Sessions - Editor Contribution", () => {
         override clearCache(): Promise<void> {
           return Promise.resolve();
         }
-        override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-          fileSearchPatterns.push(query.filePattern ?? "");
-          return {
-            results: [
-              { resource: URI.joinPath(nativeRoot, `${query.filePattern}.ts`) },
-            ],
-            messages: [],
-            limitHit: false,
-          };
+        override fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+          return asPromise(() => {
+            fileSearchPatterns.push(query.filePattern ?? "");
+            return {
+              results: [
+                {
+                  resource: URI.joinPath(nativeRoot, `${query.filePattern}.ts`),
+                },
+              ],
+              messages: [],
+              limitHit: false,
+            };
+          });
         }
       })(),
     );
@@ -2345,26 +2388,25 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(
-          ...args: unknown[]
-        ): Promise<ITextDiffEditorPane> {
-          opened.push({
-            editor: args[0],
-            options: args[1] as IEditorOptions | undefined,
+        override openEditor(...args: unknown[]): Promise<ITextDiffEditorPane> {
+          return asPromise(() => {
+            opened.push({
+              editor: args[0],
+              options: args[1] as IEditorOptions | undefined,
+            });
+            return browserPane;
           });
-          return browserPane;
         }
       })(),
     );
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
-          id: string,
-          ...args: unknown[]
-        ): Promise<R> {
-          commands.push({ id, args });
-          return undefined as R;
+        override executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
+          return asPromise(() => {
+            commands.push({ id, args });
+            return undefined as R;
+          });
         }
       })(),
     );
@@ -2440,27 +2482,31 @@ suite("Sessions - Editor Contribution", () => {
       instantiationService.stub(
         IEditorService,
         new (class extends mock<IEditorService>() {
-          override async openEditor(
+          override openEditor(
             ...args: unknown[]
           ): Promise<ITextDiffEditorPane> {
-            calls.push({
-              openEditor: name(args[0]),
-              options: args[1],
-              group: name(args[2]),
+            return asPromise(() => {
+              calls.push({
+                openEditor: name(args[0]),
+                options: args[1],
+                group: name(args[2]),
+              });
+              return browserPane;
             });
-            return browserPane;
           }
         })(),
       );
       instantiationService.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(
+          override executeCommand<R>(
             id: string,
             ...args: unknown[]
           ): Promise<R> {
-            calls.push({ command: id, editorPane: name(args[0]) });
-            return undefined as R;
+            return asPromise(() => {
+              calls.push({ command: id, editorPane: name(args[0]) });
+              return undefined as R;
+            });
           }
         })(),
       );
@@ -3114,12 +3160,14 @@ suite("Sessions - Editor Contribution", () => {
         override getChangesEditorResource(sessionResource: URI): URI {
           return changesEditorResource(sessionResource);
         }
-        override async openChangesEditor(
+        override openChangesEditor(
           sessionResource: URI,
           options?: IEditorOptions,
         ): Promise<undefined> {
-          opened.push({ resource: sessionResource, index: options?.index });
-          return undefined;
+          return asPromise(() => {
+            opened.push({ resource: sessionResource, index: options?.index });
+            return undefined;
+          });
         }
       })(),
     );
@@ -3151,12 +3199,14 @@ suite("Sessions - Editor Contribution", () => {
         override getChangesEditorResource(sessionResource: URI): URI {
           return changesEditorResource(sessionResource);
         }
-        override async openChangesEditor(
+        override openChangesEditor(
           sessionResource: URI,
           options?: IEditorOptions,
         ): Promise<undefined> {
-          opened.push({ resource: sessionResource, index: options?.index });
-          return undefined;
+          return asPromise(() => {
+            opened.push({ resource: sessionResource, index: options?.index });
+            return undefined;
+          });
         }
       })(),
     );
@@ -3181,9 +3231,11 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       ISessionChangesService,
       new (class extends mock<ISessionChangesService>() {
-        override async openChangesEditor(): Promise<undefined> {
-          opened = true;
-          return undefined;
+        override openChangesEditor(): Promise<undefined> {
+          return asPromise(() => {
+            opened = true;
+            return undefined;
+          });
         }
       })(),
     );
@@ -3232,27 +3284,31 @@ suite("Sessions - Editor Contribution", () => {
         override getChangesEditorResource(sessionResource: URI): URI {
           return changesEditorResource(sessionResource);
         }
-        override async openChangesEditor(
+        override openChangesEditor(
           _sessionResource: URI,
           options?: IEditorOptions,
         ): Promise<undefined> {
-          opened.push({ kind: "changes", index: options?.index });
-          return undefined;
+          return asPromise(() => {
+            opened.push({ kind: "changes", index: options?.index });
+            return undefined;
+          });
         }
       })(),
     );
     instantiationService.set(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          if (args[0] instanceof EditorInput) {
-            store.add(args[0]);
-          }
-          opened.push({
-            kind: "files",
-            index: (args[1] as IEditorOptions | undefined)?.index,
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            if (args[0] instanceof EditorInput) {
+              store.add(args[0]);
+            }
+            opened.push({
+              kind: "files",
+              index: (args[1] as IEditorOptions | undefined)?.index,
+            });
+            return undefined;
           });
-          return undefined;
         }
       })(),
     );
@@ -3488,11 +3544,10 @@ suite("Sessions - Editor Contribution", () => {
       instantiationService.stub(
         IConfigurationService,
         new (class extends mock<IConfigurationService>() {
-          override async updateValue(
-            key: string,
-            value: unknown,
-          ): Promise<void> {
-            log.push(`set ${key} ${value}`);
+          override updateValue(key: string, value: unknown): Promise<void> {
+            return asPromise(() => {
+              log.push(`set ${key} ${value}`);
+            });
           }
         })(),
       );
@@ -3510,8 +3565,10 @@ suite("Sessions - Editor Contribution", () => {
       instantiationService.stub(
         IDialogService,
         new (class extends mock<IDialogService>() {
-          override async error(message: string): Promise<void> {
-            log.push(`veto: ${message}`);
+          override error(message: string): Promise<void> {
+            return asPromise(() => {
+              log.push(`veto: ${message}`);
+            });
           }
         })(),
       );
@@ -3617,9 +3674,10 @@ suite("Sessions - Editor Contribution", () => {
         instantiationService,
         log,
         upcastPartial<ChangesViewPane>({
-          openChanges: async (resource) => {
-            log.push(`open changes ${resource?.path}`);
-          },
+          openChanges: (resource) =>
+            asPromise(() => {
+              log.push(`open changes ${resource?.path}`);
+            }),
         }),
       );
       instantiationService.stub(
@@ -3776,9 +3834,11 @@ suite("Sessions - Editor Contribution", () => {
               };
             })()
           : undefined;
-        override async closeEditor(): Promise<boolean> {
-          log.push("close first editor");
-          return true;
+        override closeEditor(): Promise<boolean> {
+          return asPromise(() => {
+            log.push("close first editor");
+            return true;
+          });
         }
       })();
       const modalPart = new (class extends mock<IModalEditorPart>() {
@@ -3811,9 +3871,11 @@ suite("Sessions - Editor Contribution", () => {
       instantiationService.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(id: string): Promise<R> {
-            log.push(`run ${id}`);
-            return options.moved as R;
+          override executeCommand<R>(id: string): Promise<R> {
+            return asPromise(() => {
+              log.push(`run ${id}`);
+              return options.moved as R;
+            });
           }
         })(),
       );
@@ -3821,9 +3883,10 @@ suite("Sessions - Editor Contribution", () => {
         instantiationService,
         log,
         upcastPartial<ChangesViewPane>({
-          openChanges: async (resource) => {
-            log.push(`open changes ${resource?.path}`);
-          },
+          openChanges: (resource) =>
+            asPromise(() => {
+              log.push(`open changes ${resource?.path}`);
+            }),
         }),
       );
 
@@ -3880,9 +3943,11 @@ suite("Sessions - Editor Contribution", () => {
               },
             };
           })();
-        override async closeEditor(): Promise<boolean> {
-          log.push("close first editor");
-          return true;
+        override closeEditor(): Promise<boolean> {
+          return asPromise(() => {
+            log.push("close first editor");
+            return true;
+          });
         }
       })();
       const modalPart = new (class extends mock<IModalEditorPart>() {
@@ -3915,9 +3980,11 @@ suite("Sessions - Editor Contribution", () => {
       instantiationService.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(id: string): Promise<R> {
-            log.push(`run ${id}`);
-            return true as R;
+          override executeCommand<R>(id: string): Promise<R> {
+            return asPromise(() => {
+              log.push(`run ${id}`);
+              return true as R;
+            });
           }
         })(),
       );
@@ -3925,9 +3992,10 @@ suite("Sessions - Editor Contribution", () => {
         instantiationService,
         log,
         upcastPartial<ChangesViewPane>({
-          openChanges: async (resource) => {
-            log.push(`open changes ${resource?.path}`);
-          },
+          openChanges: (resource) =>
+            asPromise(() => {
+              log.push(`open changes ${resource?.path}`);
+            }),
         }),
       );
       instantiationService.stub(

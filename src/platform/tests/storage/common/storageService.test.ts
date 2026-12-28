@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, ok, strictEqual } from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -550,7 +551,7 @@ suite("StorageService (in-memory)", function () {
   });
 
   createSuite<InMemoryStorageService>({
-    setup: async () => disposables.add(new InMemoryStorageService()),
+    setup: () => asPromise(() => disposables.add(new InMemoryStorageService())),
     teardown: async () => {},
   });
 

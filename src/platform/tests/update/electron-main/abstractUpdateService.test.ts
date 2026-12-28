@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -132,8 +136,10 @@ class TestUpdateService extends AbstractUpdateService {
     this._checkCount++;
   }
 
-  protected override async doDownloadUpdate(): Promise<void> {
-    this._downloadCount++;
+  protected override doDownloadUpdate(): Promise<void> {
+    return asPromise(() => {
+      this._downloadCount++;
+    });
   }
 
   checkLatestVersionExplicitly(): Promise<boolean | undefined> {

@@ -6,7 +6,11 @@
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import {
   errorHandler,
@@ -424,14 +428,18 @@ class TestSessionsService extends mock<ISessionsService>() {
     this.activeSession.set(session, undefined);
   }
 
-  override async closeChat(session: ISession, chat: IChat): Promise<void> {
-    this.closedChats.push(chat.resource.toString());
-    if (session instanceof TestActiveSession) {
-      session.visibleChatTabs.set(
-        session.visibleChatTabs.get().filter((candidate) => candidate !== chat),
-        undefined,
-      );
-    }
+  override closeChat(session: ISession, chat: IChat): Promise<void> {
+    return asPromise(() => {
+      this.closedChats.push(chat.resource.toString());
+      if (session instanceof TestActiveSession) {
+        session.visibleChatTabs.set(
+          session.visibleChatTabs
+            .get()
+            .filter((candidate) => candidate !== chat),
+          undefined,
+        );
+      }
+    });
   }
 
   override closeSession(session: ISession | undefined): void {
@@ -517,8 +525,8 @@ interface IChatGroupsHarness {
   readonly configurationService: TestConfigurationService;
   readonly chatHostOpenerService: ChatHostOpenerService;
   readonly view: ChatGroupsView;
-  show(session: LegacyFakePaneState): void;
-  renderedGroups(): {
+  readonly show: (session: LegacyFakePaneState) => void;
+  readonly renderedGroups: () => {
     element: HTMLElement;
     active: string;
     chats: string[];
@@ -2281,15 +2289,17 @@ suite("Sessions - ChatGroupsView", () => {
           chatHostOpenerService.register({
             showsChat: (shown) =>
               inWindow && shown.toString() === peer.resource.toString(),
-            reveal: async (shown) => {
-              calls.push(`reveal ${shown.path}`);
-            },
+            reveal: (shown) =>
+              asPromise(() => {
+                calls.push(`reveal ${shown.path}`);
+              }),
             openBeside: async () => {},
-            close: async (closed) => {
-              calls.push(`close ${closed.path}`);
-              inWindow = vetoed;
-              return vetoed ? undefined : { restore: async () => {} };
-            },
+            close: (closed) =>
+              asPromise(() => {
+                calls.push(`close ${closed.path}`);
+                inWindow = vetoed;
+                return vetoed ? undefined : { restore: async () => {} };
+              }),
           }),
         );
 
@@ -3808,23 +3818,24 @@ suite("Sessions - ChatGroupsView", () => {
       view.element.querySelectorAll<HTMLElement>(".chat-group-view"),
     );
     const labelByChat = Object.fromEntries(
-      groups.map((group) => [
-        group.querySelector<HTMLElement>(".chat-composite-bar-tab")?.dataset
-          .chatResource,
-        {
-          label: group.getAttribute("aria-label"),
-          primary: chatViewFactory.views.find(
-            (candidate) =>
-              candidate.element.parentElement ===
-              group.querySelector(".chat-group-view-content"),
-          )?.primary,
-          split: chatViewFactory.views.find(
-            (candidate) =>
-              candidate.element.parentElement ===
-              group.querySelector(".chat-group-view-content"),
-          )?.split,
-        },
-      ]),
+      groups.map((group) => {
+        const resource = group.querySelector<HTMLElement>(
+          ".chat-composite-bar-tab",
+        )?.dataset.chatResource;
+        assert.ok(resource);
+        const content = group.querySelector(".chat-group-view-content");
+        const chat = chatViewFactory.views.find(
+          (candidate) => candidate.element.parentElement === content,
+        );
+        return [
+          resource,
+          {
+            label: group.getAttribute("aria-label"),
+            primary: chat?.primary,
+            split: chat?.split,
+          },
+        ] as const;
+      }),
     );
     assert.deepStrictEqual(labelByChat, {
       [secondary.resource.toString()]: {
@@ -4825,9 +4836,10 @@ suite("Sessions - ChatGroupsView", () => {
     const { sessionsProvidersService, view, show } = createHarness(disposables);
     const provider = new TestAgentHostProvider();
     let showLogCalls = 0;
-    provider.showConnectionLog = async () => {
-      showLogCalls++;
-    };
+    provider.showConnectionLog = () =>
+      asPromise(() => {
+        showLogCalls++;
+      });
     sessionsProvidersService.provider = provider;
     const session = new TestActiveSession(
       [createChat("main")],
@@ -5843,12 +5855,14 @@ suite("Sessions - ChatGroupsView", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           id: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          commands.push({ id, args });
-          return undefined;
+          return asPromise(() => {
+            commands.push({ id, args });
+            return undefined;
+          });
         }
       })(),
     );

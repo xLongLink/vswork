@@ -70,7 +70,11 @@ import {
   KeybindingsEditingService,
 } from "../../../../src/services/keybinding/common/keybindingEditing.js";
 import { IWorkbenchEnvironmentService } from "../../../../src/services/environment/common/environmentService.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -166,12 +170,13 @@ suite("ConfigurationDefaultOverridesContribution", () => {
     contribution.logService = new NullLogService();
     contribution.configurationRegistry = configurationRegistry;
     contribution.workbenchAssignmentService = {
-      getTreatmentWithAssignment: async <T extends string | number | boolean>(
+      getTreatmentWithAssignment: <T extends string | number | boolean>(
         name: string,
-      ) => ({
-        value: treatments[name] as T | undefined,
-        hasAssignment: Promise.resolve(treatments[name] !== undefined),
-      }),
+      ) =>
+        asPromise(() => ({
+          value: treatments[name] as T | undefined,
+          hasAssignment: Promise.resolve(treatments[name] !== undefined),
+        })),
     };
     contribution.environmentService = { isSessionsWindow: false };
     return contribution;
@@ -570,12 +575,13 @@ suite("ConfigurationDefaultOverridesContribution", () => {
     let treatment: boolean | undefined = true;
     const assignmentService = {
       onDidRefetchAssignments: onDidRefetchAssignments.event,
-      getTreatmentWithAssignment: async (name: string) => ({
-        value: name === `config.${key}` ? treatment : undefined,
-        hasAssignment: Promise.resolve(
-          name === `config.${key}` && treatment !== undefined,
-        ),
-      }),
+      getTreatmentWithAssignment: (name: string) =>
+        asPromise(() => ({
+          value: name === `config.${key}` ? treatment : undefined,
+          hasAssignment: Promise.resolve(
+            name === `config.${key}` && treatment !== undefined,
+          ),
+        })),
     } as unknown as IWorkbenchAssignmentService;
     const defaults = [configurationService.inspect<boolean>(key).defaultValue];
     const globalValues: (boolean | undefined)[] = [];
@@ -883,12 +889,13 @@ suite("ConfigurationDefaultOverridesContribution", () => {
   test("applies developer override defaults without waiting for assignment metadata", async () => {
     const contribution = createTestContribution({});
     const assignment = new DeferredPromise<boolean>();
-    contribution.workbenchAssignmentService.getTreatmentWithAssignment = async <
+    contribution.workbenchAssignmentService.getTreatmentWithAssignment = <
       T extends string | number | boolean,
-    >() => ({
-      value: "override" as T,
-      hasAssignment: assignment.p,
-    });
+    >() =>
+      asPromise(() => ({
+        value: "override" as T,
+        hasAssignment: assignment.p,
+      }));
     configurationRegistry.registerConfiguration(configuration);
     store.add(
       toDisposable(() => {
@@ -1022,8 +1029,10 @@ suite("ConfigurationDefaultOverridesContribution", () => {
         ),
       );
       await contribution.processExperimentalSettings([firstSetting], false);
-      contribution.workbenchAssignmentService.getTreatmentWithAssignment =
-        async <T extends string | number | boolean>() => {
+      contribution.workbenchAssignmentService.getTreatmentWithAssignment = <
+        T extends string | number | boolean,
+      >() =>
+        asPromise(() => {
           if (!metadataOnly) {
             throw new CancellationError();
           }
@@ -1031,7 +1040,7 @@ suite("ConfigurationDefaultOverridesContribution", () => {
             value: "control" as T,
             hasAssignment: Promise.reject(new CancellationError()),
           };
-        };
+        });
       await contribution.processExperimentalSettings([firstSetting], true);
       assert.deepStrictEqual(
         {
@@ -1063,10 +1072,10 @@ suite("ConfigurationDefaultOverridesContribution", () => {
     });
     const readTreatment =
       contribution.workbenchAssignmentService.getTreatmentWithAssignment;
-    contribution.workbenchAssignmentService.getTreatmentWithAssignment =
-      async () => {
+    contribution.workbenchAssignmentService.getTreatmentWithAssignment = () =>
+      asPromise(() => {
         throw new CancellationError();
-      };
+      });
     configurationRegistry.registerConfiguration(startupConfiguration);
     store.add(
       toDisposable(() =>
@@ -1168,12 +1177,13 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       testFirstAutoExperimentalSetting: "control",
     });
     const assignment = new DeferredPromise<boolean>();
-    contribution.workbenchAssignmentService.getTreatmentWithAssignment = async <
+    contribution.workbenchAssignmentService.getTreatmentWithAssignment = <
       T extends string | number | boolean,
-    >() => ({
-      value: "control" as T,
-      hasAssignment: assignment.p,
-    });
+    >() =>
+      asPromise(() => ({
+        value: "control" as T,
+        hasAssignment: assignment.p,
+      }));
     configurationRegistry.registerConfiguration(configuration);
 
     store.add(
@@ -1186,11 +1196,11 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       false,
     );
     await timeout(0);
-    contribution.workbenchAssignmentService.getTreatmentWithAssignment =
-      async () => ({
+    contribution.workbenchAssignmentService.getTreatmentWithAssignment = () =>
+      asPromise(() => ({
         value: undefined,
         hasAssignment: Promise.resolve(false),
-      });
+      }));
     await contribution.processExperimentalSettings([firstSetting], true);
     await assignment.complete(true);
     await first;
@@ -1436,10 +1446,11 @@ suite("ConfigurationDefaultOverridesContribution", () => {
     // wiring is exercised end to end (rather than calling processExperimentalSettings directly).
     const workbenchAssignmentService = {
       onDidRefetchAssignments: onDidRefetchAssignments.event,
-      getTreatmentWithAssignment: async (name: string) => ({
-        value: treatments[name],
-        hasAssignment: Promise.resolve(treatments[name] !== undefined),
-      }),
+      getTreatmentWithAssignment: (name: string) =>
+        asPromise(() => ({
+          value: treatments[name],
+          hasAssignment: Promise.resolve(treatments[name] !== undefined),
+        })),
     } as unknown as IWorkbenchAssignmentService;
     const extensionService = {
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
@@ -1447,9 +1458,10 @@ suite("ConfigurationDefaultOverridesContribution", () => {
     // The constructor's initial resolution ends by reloading the defaults.
     const initialResolution = new DeferredPromise<void>();
     const workspaceService = {
-      reloadConfiguration: async () => {
-        void initialResolution.complete();
-      },
+      reloadConfiguration: () =>
+        asPromise(() => {
+          void initialResolution.complete();
+        }),
     } as unknown as WorkspaceService;
     const environmentService = {
       isSessionsWindow: false,
@@ -1781,22 +1793,22 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       new ConfigurationDefaultOverridesContribution(
         upcastPartial<IWorkbenchAssignmentService>({
           onDidRefetchAssignments: Event.None,
-          getTreatmentWithAssignment: async <
-            T extends string | number | boolean,
-          >(
+          getTreatmentWithAssignment: <T extends string | number | boolean>(
             name: string,
-          ) => ({
-            value: treatments[name] as T | undefined,
-            hasAssignment: Promise.resolve(treatments[name] !== undefined),
-          }),
+          ) =>
+            asPromise(() => ({
+              value: treatments[name] as T | undefined,
+              hasAssignment: Promise.resolve(treatments[name] !== undefined),
+            })),
         }),
         upcastPartial<IExtensionService>({
           whenInstalledExtensionsRegistered: () => Promise.resolve(true),
         }),
         upcastPartial<WorkspaceService>({
-          reloadConfiguration: async () => {
-            void initialResolution.complete();
-          },
+          reloadConfiguration: () =>
+            asPromise(() => {
+              void initialResolution.complete();
+            }),
         }),
         upcastPartial<IWorkbenchEnvironmentService>({
           isSessionsWindow: false,
@@ -6655,18 +6667,20 @@ suite("WorkspaceConfigurationService - Profiles", () => {
   });
 
   test("initialize", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      assert.strictEqual(
-        testObject.getValue(
-          "configurationService.profiles.applicationSetting2",
-        ),
-        "applicationValue",
-      );
-      assert.strictEqual(
-        testObject.getValue("configurationService.profiles.testSetting2"),
-        "profileValue",
-      );
-    }));
+    runWithFakedTimers<void>({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        assert.strictEqual(
+          testObject.getValue(
+            "configurationService.profiles.applicationSetting2",
+          ),
+          "applicationValue",
+        );
+        assert.strictEqual(
+          testObject.getValue("configurationService.profiles.testSetting2"),
+          "profileValue",
+        );
+      }),
+    ));
 
   test("inspect", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {

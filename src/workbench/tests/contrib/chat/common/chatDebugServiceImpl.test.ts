@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -445,15 +446,16 @@ suite("ChatDebugServiceImpl", () => {
     test("should register and unregister a provider", async () => {
       const extSession = URI.parse("vscode-chat-session://local/ext-session");
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => [
-          {
-            kind: "generic",
-            sessionResource: extSession,
-            created: new Date(),
-            name: "from-provider",
-            level: ChatDebugLogLevel.Info,
-          },
-        ],
+        provideChatDebugLog: () =>
+          asPromise(() => [
+            {
+              kind: "generic",
+              sessionResource: extSession,
+              created: new Date(),
+              name: "from-provider",
+              level: ChatDebugLogLevel.Info,
+            },
+          ]),
       };
 
       const reg = service.registerProvider(provider);
@@ -511,18 +513,20 @@ suite("ChatDebugServiceImpl", () => {
       // CLI) must not wipe the events currently shown.
       let succeed = true;
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () =>
-          succeed
-            ? [
-                {
-                  kind: "generic",
-                  sessionResource: sessionGeneric,
-                  created: new Date(),
-                  name: "provider-event",
-                  level: ChatDebugLogLevel.Info,
-                },
-              ]
-            : undefined,
+        provideChatDebugLog: () =>
+          asPromise(() =>
+            succeed
+              ? [
+                  {
+                    kind: "generic",
+                    sessionResource: sessionGeneric,
+                    created: new Date(),
+                    name: "provider-event",
+                    level: ChatDebugLogLevel.Info,
+                  },
+                ]
+              : undefined,
+          ),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -538,26 +542,28 @@ suite("ChatDebugServiceImpl", () => {
 
     test("should invoke multiple providers and merge events", async () => {
       const providerA: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => [
-          {
-            kind: "generic",
-            sessionResource: sessionGeneric,
-            created: new Date(),
-            name: "from-A",
-            level: ChatDebugLogLevel.Info,
-          },
-        ],
+        provideChatDebugLog: () =>
+          asPromise(() => [
+            {
+              kind: "generic",
+              sessionResource: sessionGeneric,
+              created: new Date(),
+              name: "from-A",
+              level: ChatDebugLogLevel.Info,
+            },
+          ]),
       };
       const providerB: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => [
-          {
-            kind: "generic",
-            sessionResource: sessionGeneric,
-            created: new Date(),
-            name: "from-B",
-            level: ChatDebugLogLevel.Info,
-          },
-        ],
+        provideChatDebugLog: () =>
+          asPromise(() => [
+            {
+              kind: "generic",
+              sessionResource: sessionGeneric,
+              created: new Date(),
+              name: "from-B",
+              level: ChatDebugLogLevel.Info,
+            },
+          ]),
       };
 
       disposables.add(service.registerProvider(providerA));
@@ -575,10 +581,11 @@ suite("ChatDebugServiceImpl", () => {
       let cancelledToken: CancellationToken | undefined;
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async (_sessionResource, token) => {
-          cancelledToken = token;
-          return [];
-        },
+        provideChatDebugLog: (_sessionResource, token) =>
+          asPromise(() => {
+            cancelledToken = token;
+            return [];
+          }),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -601,15 +608,16 @@ suite("ChatDebugServiceImpl", () => {
       );
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async (sessionResource) => [
-          {
-            kind: "generic",
-            sessionResource,
-            created: new Date(),
-            name: "provider-event",
-            level: ChatDebugLogLevel.Info,
-          },
-        ],
+        provideChatDebugLog: (sessionResource) =>
+          asPromise(() => [
+            {
+              kind: "generic",
+              sessionResource,
+              created: new Date(),
+              name: "provider-event",
+              level: ChatDebugLogLevel.Info,
+            },
+          ]),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -639,10 +647,11 @@ suite("ChatDebugServiceImpl", () => {
       const tokens: Map<string, CancellationToken> = new Map();
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async (sessionResource, token) => {
-          tokens.set(sessionResource.toString(), token);
-          return [];
-        },
+        provideChatDebugLog: (sessionResource, token) =>
+          asPromise(() => {
+            tokens.set(sessionResource.toString(), token);
+            return [];
+          }),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -662,18 +671,19 @@ suite("ChatDebugServiceImpl", () => {
       let providerCalled = false;
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => {
-          providerCalled = true;
-          return [
-            {
-              kind: "generic",
-              sessionResource: nonLocalSession,
-              created: new Date(),
-              name: "should-not-appear",
-              level: ChatDebugLogLevel.Info,
-            },
-          ];
-        },
+        provideChatDebugLog: () =>
+          asPromise(() => {
+            providerCalled = true;
+            return [
+              {
+                kind: "generic",
+                sessionResource: nonLocalSession,
+                created: new Date(),
+                name: "should-not-appear",
+                level: ChatDebugLogLevel.Info,
+              },
+            ];
+          }),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -687,18 +697,19 @@ suite("ChatDebugServiceImpl", () => {
       let providerCalled = false;
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => {
-          providerCalled = true;
-          return [
-            {
-              kind: "generic",
-              sessionResource: copilotCliSession,
-              created: new Date(),
-              name: "cli-provider-event",
-              level: ChatDebugLogLevel.Info,
-            },
-          ];
-        },
+        provideChatDebugLog: () =>
+          asPromise(() => {
+            providerCalled = true;
+            return [
+              {
+                kind: "generic",
+                sessionResource: copilotCliSession,
+                created: new Date(),
+                name: "cli-provider-event",
+                level: ChatDebugLogLevel.Info,
+              },
+            ];
+          }),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -719,17 +730,18 @@ suite("ChatDebugServiceImpl", () => {
       // Now register a new provider — it should be invoked for the active session
       const lateEvents: IChatDebugEvent[] = [];
       const lateProvider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => {
-          const event: IChatDebugGenericEvent = {
-            kind: "generic",
-            sessionResource: sessionGeneric,
-            created: new Date(),
-            name: "late-provider-event",
-            level: ChatDebugLogLevel.Info,
-          };
-          lateEvents.push(event);
-          return [event];
-        },
+        provideChatDebugLog: () =>
+          asPromise(() => {
+            const event: IChatDebugGenericEvent = {
+              kind: "generic",
+              sessionResource: sessionGeneric,
+              created: new Date(),
+              name: "late-provider-event",
+              level: ChatDebugLogLevel.Info,
+            };
+            lateEvents.push(event);
+            return [event];
+          }),
       };
 
       disposables.add(service.registerProvider(lateProvider));
@@ -755,12 +767,13 @@ suite("ChatDebugServiceImpl", () => {
 
       const provider: IChatDebugLogProvider = {
         provideChatDebugLog: () => Promise.resolve(undefined),
-        resolveChatDebugLogEvent: async (eventId) => {
-          if (eventId === "my-event") {
-            return resolved;
-          }
-          return undefined;
-        },
+        resolveChatDebugLogEvent: (eventId) =>
+          asPromise(() => {
+            if (eventId === "my-event") {
+              return resolved;
+            }
+            return undefined;
+          }),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -816,10 +829,11 @@ suite("ChatDebugServiceImpl", () => {
       let capturedToken: CancellationToken | undefined;
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async (_sessionResource, token) => {
-          capturedToken = token;
-          return [];
-        },
+        provideChatDebugLog: (_sessionResource, token) =>
+          asPromise(() => {
+            capturedToken = token;
+            return [];
+          }),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -849,10 +863,11 @@ suite("ChatDebugServiceImpl", () => {
 
       let lateCalled = false;
       const lateProvider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => {
-          lateCalled = true;
-          return [];
-        },
+        provideChatDebugLog: () =>
+          asPromise(() => {
+            lateCalled = true;
+            return [];
+          }),
       };
       disposables.add(service.registerProvider(lateProvider));
 
@@ -872,10 +887,11 @@ suite("ChatDebugServiceImpl", () => {
       let capturedToken: CancellationToken | undefined;
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async (_sessionResource, token) => {
-          capturedToken = token;
-          return [];
-        },
+        provideChatDebugLog: (_sessionResource, token) =>
+          asPromise(() => {
+            capturedToken = token;
+            return [];
+          }),
       };
 
       disposables.add(service.registerProvider(provider));

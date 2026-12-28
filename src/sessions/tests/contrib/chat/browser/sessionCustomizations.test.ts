@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { autorun, constObservable } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -171,9 +172,10 @@ suite("Session Customizations", () => {
     instantiation.set(IContextKeyService, context);
     const failure = new Error("Management unavailable");
     instantiation.stub(ICommandService, {
-      executeCommand: async () => {
-        throw failure;
-      },
+      executeCommand: () =>
+        asPromise(() => {
+          throw failure;
+        }),
     });
     const notifications: Parameters<INotificationService["error"]>[0][] = [];
     instantiation.stub(INotificationService, {

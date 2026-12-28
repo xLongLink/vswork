@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -72,12 +73,14 @@ suite("Chat customization actions", () => {
     instantiation.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(
+        override executeCommand<T>(
           commandId: string,
           options: IChatViewOpenOptions,
         ): Promise<T | undefined> {
-          calls.push({ commandId, options });
-          return undefined;
+          return asPromise(() => {
+            calls.push({ commandId, options });
+            return undefined;
+          });
         }
       })(),
     );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -487,19 +488,20 @@ suite("CustomizationHarnessService", () => {
             icon: ThemeIcon.fromId("extensions"),
             itemProvider: {
               onDidChange: emitter.event,
-              provideChatSessionCustomizations: async () => [
-                {
-                  uri,
-                  type: PromptsType.skill,
-                  source: "local",
-                  name: "init",
-                  argumentHint,
-                  enabled: true,
-                  extensionId: undefined,
-                  pluginUri: undefined,
-                  userInvocable: undefined,
-                },
-              ],
+              provideChatSessionCustomizations: () =>
+                asPromise(() => [
+                  {
+                    uri,
+                    type: PromptsType.skill,
+                    source: "local",
+                    name: "init",
+                    argumentHint,
+                    enabled: true,
+                    extensionId: undefined,
+                    pluginUri: undefined,
+                    userInvocable: undefined,
+                  },
+                ]),
             },
           },
         ],
@@ -522,55 +524,56 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [
-            {
-              uri: URI.parse("file:///workspace/.test/prompts/fix.prompt.md"),
-              type: PromptsType.prompt,
-              source: "local",
-              name: "fix",
-              description: "Fix something",
-              extensionId: undefined,
-              pluginUri: undefined,
-              userInvocable: undefined,
-            },
-            {
-              uri: URI.parse("file:///workspace/.test/skills/lint/SKILL.md"),
-              type: PromptsType.skill,
-              source: "local",
-              name: "lint",
-              description: "Lint skill",
-              extensionId: undefined,
-              pluginUri: undefined,
-              userInvocable: undefined,
-            },
-            {
-              uri: URI.parse(
-                "file:///workspace/.test/instructions/rule.instructions.md",
-              ),
-              type: PromptsType.instructions,
-              source: "local",
-              name: "rule",
-              description: "Ignore me",
-              extensionId: undefined,
-              pluginUri: undefined,
-              userInvocable: undefined,
-            },
-            {
-              uri: URI.parse(
-                "file:///workspace/.test/skills/disabled/SKILL.md",
-              ),
-              type: PromptsType.skill,
-              source: "local",
-              name: "disabled",
-              enabled: false,
-              extensionId: undefined,
-              pluginUri: undefined,
-              userInvocable: undefined,
-            },
-          ],
+          ) =>
+            asPromise(() => [
+              {
+                uri: URI.parse("file:///workspace/.test/prompts/fix.prompt.md"),
+                type: PromptsType.prompt,
+                source: "local",
+                name: "fix",
+                description: "Fix something",
+                extensionId: undefined,
+                pluginUri: undefined,
+                userInvocable: undefined,
+              },
+              {
+                uri: URI.parse("file:///workspace/.test/skills/lint/SKILL.md"),
+                type: PromptsType.skill,
+                source: "local",
+                name: "lint",
+                description: "Lint skill",
+                extensionId: undefined,
+                pluginUri: undefined,
+                userInvocable: undefined,
+              },
+              {
+                uri: URI.parse(
+                  "file:///workspace/.test/instructions/rule.instructions.md",
+                ),
+                type: PromptsType.instructions,
+                source: "local",
+                name: "rule",
+                description: "Ignore me",
+                extensionId: undefined,
+                pluginUri: undefined,
+                userInvocable: undefined,
+              },
+              {
+                uri: URI.parse(
+                  "file:///workspace/.test/skills/disabled/SKILL.md",
+                ),
+                type: PromptsType.skill,
+                source: "local",
+                name: "disabled",
+                enabled: false,
+                extensionId: undefined,
+                pluginUri: undefined,
+                userInvocable: undefined,
+              },
+            ]),
         },
       });
 
@@ -602,22 +605,23 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [
-            {
-              uri: URI.joinPath(pluginUri, "skills", "ddsetup", "SKILL.md"),
-              type: PromptsType.skill,
-              source: "plugin",
-              name: "ddsetup",
-              description: "Set up Datadog",
-              extensionId: undefined,
-              pluginUri,
-              pluginLabel: "datadog",
-              userInvocable: undefined,
-            },
-          ],
+          ) =>
+            asPromise(() => [
+              {
+                uri: URI.joinPath(pluginUri, "skills", "ddsetup", "SKILL.md"),
+                type: PromptsType.skill,
+                source: "plugin",
+                name: "ddsetup",
+                description: "Set up Datadog",
+                extensionId: undefined,
+                pluginUri,
+                pluginLabel: "datadog",
+                userInvocable: undefined,
+              },
+            ]),
         },
       });
 
@@ -646,28 +650,30 @@ suite("CustomizationHarnessService", () => {
       const testSessionResource = URI.parse("test-session-type://session");
       const otherSessionResource = URI.parse("other-session-type://session");
       const promptsService = new (class extends MockPromptsService {
-        override async getPromptSlashCommands() {
-          return [
-            {
-              uri: URI.parse(
-                "file:///workspace/.github/prompts/explain.prompt.md",
-              ),
-              name: "explain",
-              type: PromptsType.prompt,
-              storage: PromptsStorage.local,
-              userInvocable: false,
-              sessionTypes: [testSessionType],
-            },
-            {
-              uri: URI.parse(
-                "file:///workspace/.github/skills/review/SKILL.md",
-              ),
-              name: "review",
-              type: PromptsType.skill,
-              storage: PromptsStorage.user,
-              userInvocable: true,
-            },
-          ];
+        override getPromptSlashCommands() {
+          return asPromise(() => {
+            return [
+              {
+                uri: URI.parse(
+                  "file:///workspace/.github/prompts/explain.prompt.md",
+                ),
+                name: "explain",
+                type: PromptsType.prompt,
+                storage: PromptsStorage.local,
+                userInvocable: false,
+                sessionTypes: [testSessionType],
+              },
+              {
+                uri: URI.parse(
+                  "file:///workspace/.github/skills/review/SKILL.md",
+                ),
+                name: "review",
+                type: PromptsType.skill,
+                storage: PromptsStorage.user,
+                userInvocable: true,
+              },
+            ];
+          });
         }
         override isValidSlashCommandName() {
           return true;
@@ -862,8 +868,10 @@ suite("CustomizationHarnessService", () => {
 
     test("propagates cancellation while resolving file-backed command content", async () => {
       const promptsService = new (class extends MockPromptsService {
-        override async parseNew(): Promise<never> {
-          throw new CancellationError();
+        override parseNew(): Promise<never> {
+          return asPromise(() => {
+            throw new CancellationError();
+          });
         }
       })();
       const service = createSlashCommandService(
@@ -969,35 +977,36 @@ suite("CustomizationHarnessService", () => {
             icon: ThemeIcon.fromId("extensions"),
             itemProvider: {
               onDidChange: emitter.event,
-              provideChatSessionCustomizations: async (
+              provideChatSessionCustomizations: (
                 _sessionResource: URI,
                 _token: CancellationToken,
-              ) => [
-                {
-                  uri: URI.parse(
-                    "file:///workspace/.test/agents/enabled.agent.md",
-                  ),
-                  type: PromptsType.agent,
-                  source: "local",
-                  name: "enabled",
-                  enabled: true,
-                  extensionId: undefined,
-                  pluginUri: undefined,
-                  userInvocable: undefined,
-                },
-                {
-                  uri: URI.parse(
-                    "file:///workspace/.test/agents/disabled.agent.md",
-                  ),
-                  type: PromptsType.agent,
-                  source: "local",
-                  name: "disabled",
-                  enabled: false,
-                  extensionId: undefined,
-                  pluginUri: undefined,
-                  userInvocable: undefined,
-                },
-              ],
+              ) =>
+                asPromise(() => [
+                  {
+                    uri: URI.parse(
+                      "file:///workspace/.test/agents/enabled.agent.md",
+                    ),
+                    type: PromptsType.agent,
+                    source: "local",
+                    name: "enabled",
+                    enabled: true,
+                    extensionId: undefined,
+                    pluginUri: undefined,
+                    userInvocable: undefined,
+                  },
+                  {
+                    uri: URI.parse(
+                      "file:///workspace/.test/agents/disabled.agent.md",
+                    ),
+                    type: PromptsType.agent,
+                    source: "local",
+                    name: "disabled",
+                    enabled: false,
+                    extensionId: undefined,
+                    pluginUri: undefined,
+                    userInvocable: undefined,
+                  },
+                ]),
             },
           },
         ],

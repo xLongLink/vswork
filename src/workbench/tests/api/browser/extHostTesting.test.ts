@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { errorHandler } from "@vswork/core/common/errors.js";
@@ -2659,10 +2663,12 @@ suite("ExtHost Testing", () => {
         try {
           const calls: string[] = [];
           proxy.$applyTestRunUpdates.callsFake(() => calls.push("updates"));
-          proxy.$executeCommand.callsFake(async (id) => {
-            calls.push(id);
-            return undefined;
-          });
+          proxy.$executeCommand.callsFake((id) =>
+            asPromise(() => {
+              calls.push(id);
+              return undefined;
+            }),
+          );
           run.failed(item, new TestMessage("failure"));
           await commands.executeCommand("unrelated.command");
           await commands.executeCommand(command, "ctrl\0test");

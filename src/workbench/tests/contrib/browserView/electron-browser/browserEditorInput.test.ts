@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -90,8 +91,10 @@ class TestBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
     return { scheme: "vscode-remote", caseSensitive: true };
   }
 
-  async acquireNetwork(): Promise<IReference<undefined>> {
-    return { object: undefined, dispose: () => {} };
+  acquireNetwork(): Promise<IReference<undefined>> {
+    return asPromise(() => {
+      return { object: undefined, dispose: () => {} };
+    });
   }
 
   getNetworkStatus(network: IBrowserViewNetwork): IBrowserViewNetworkStatus {
@@ -548,12 +551,13 @@ suite("BrowserEditorInput", () => {
       instantiationService.createInstance(
         BrowserEditorInput,
         { id: "retry" },
-        async () => {
-          if (++attempts === 1) {
-            throw new Error("The browser network proxy did not start.");
-          }
-          return model;
-        },
+        () =>
+          asPromise(() => {
+            if (++attempts === 1) {
+              throw new Error("The browser network proxy did not start.");
+            }
+            return model;
+          }),
       ),
     );
 

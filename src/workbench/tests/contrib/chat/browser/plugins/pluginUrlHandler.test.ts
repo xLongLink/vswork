@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { encodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -65,17 +65,19 @@ suite("PluginUrlHandler", () => {
     const errors: string[] = [];
     const commands: { id: string; args: unknown[] }[] = [];
     instantiationService.stub(IPluginInstallService, {
-      ensureMarketplaceTrusted: async (reference) => {
-        calls.push(["trustMarketplace", reference.rawValue]);
-        return options.marketplaceTrusted ?? true;
-      },
-      installPluginFromSource: async (source, installOptions) => {
-        calls.push(["vscodeInstall", source, installOptions]);
-        if (options.cancelled) {
-          throw new CancellationError();
-        }
-        return options.installResult ?? { success: true };
-      },
+      ensureMarketplaceTrusted: (reference) =>
+        asPromise(() => {
+          calls.push(["trustMarketplace", reference.rawValue]);
+          return options.marketplaceTrusted ?? true;
+        }),
+      installPluginFromSource: (source, installOptions) =>
+        asPromise(() => {
+          calls.push(["vscodeInstall", source, installOptions]);
+          if (options.cancelled) {
+            throw new CancellationError();
+          }
+          return options.installResult ?? { success: true };
+        }),
     });
     instantiationService.stub(IURLService, {
       registerHandler: () => ({ dispose() {} }),
@@ -122,10 +124,11 @@ suite("PluginUrlHandler", () => {
     instantiationService.stub(
       ICommandService,
       "executeCommand",
-      async (id: string, ...args: unknown[]) => {
-        assert.strictEqual(id, AICustomizationManagementCommands.OpenEditor);
-        commands.push({ id, args });
-      },
+      (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          assert.strictEqual(id, AICustomizationManagementCommands.OpenEditor);
+          commands.push({ id, args });
+        }),
     );
     instantiationService.stub(IWorkspaceTrustManagementService, {
       isWorkspaceTrusted: () => false,

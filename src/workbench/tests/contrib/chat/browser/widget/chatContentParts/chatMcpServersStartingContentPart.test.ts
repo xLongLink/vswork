@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   errorHandler,
   setUnexpectedErrorHandler,
@@ -309,25 +313,28 @@ suite("ChatMcpServersStartingContentPart", () => {
         id: "a",
         name: "alpha",
         blocking: true,
-        background: async () => {
-          requests.push("alpha");
-        },
+        background: () =>
+          asPromise(() => {
+            requests.push("alpha");
+          }),
       },
       {
         id: "b",
         name: "beta",
         blocking: true,
-        background: async () => {
-          requests.push("beta");
-        },
+        background: () =>
+          asPromise(() => {
+            requests.push("beta");
+          }),
       },
       {
         id: "c",
         name: "gamma",
         blocking: false,
-        background: async () => {
-          requests.push("gamma");
-        },
+        background: () =>
+          asPromise(() => {
+            requests.push("gamma");
+          }),
       },
     ]);
 
@@ -424,10 +431,11 @@ suite("ChatMcpServersStartingContentPart", () => {
           id: "a",
           name: "alpha",
           blocking: true,
-          background: async () => {
-            requests++;
-            throw new Error("background failed");
-          },
+          background: () =>
+            asPromise(() => {
+              requests++;
+              throw new Error("background failed");
+            }),
         },
       ]);
 
@@ -515,9 +523,10 @@ suite("ChatMcpServersStartingContentPart", () => {
         id: "a",
         name: "alpha",
         blocking: true,
-        background: async () => {
-          staleRequests++;
-        },
+        background: () =>
+          asPromise(() => {
+            staleRequests++;
+          }),
       },
     ]);
 
@@ -530,9 +539,10 @@ suite("ChatMcpServersStartingContentPart", () => {
           id: "b",
           name: "beta",
           blocking: true,
-          background: async () => {
-            currentRequests++;
-          },
+          background: () =>
+            asPromise(() => {
+              currentRequests++;
+            }),
         },
       ],
       undefined,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -154,20 +155,21 @@ suite("MainThreadSearch", () => {
     const count = 25005;
     const { customer, provider } = createSearch(
       SearchProviderType.file,
-      async (session) => {
-        for (let start = 0; start < count; start += 512) {
-          customer.$handleFileMatch(
-            0,
-            session,
-            Array.from({ length: Math.min(512, count - start) }, (_, index) =>
-              folder
-                .with({ path: `/workspace/file-${start + index}.txt` })
-                .toJSON(),
-            ),
-          );
-        }
-        return { messages: [] };
-      },
+      (session) =>
+        asPromise(() => {
+          for (let start = 0; start < count; start += 512) {
+            customer.$handleFileMatch(
+              0,
+              session,
+              Array.from({ length: Math.min(512, count - start) }, (_, index) =>
+                folder
+                  .with({ path: `/workspace/file-${start + index}.txt` })
+                  .toJSON(),
+              ),
+            );
+          }
+          return { messages: [] };
+        }),
     );
 
     const result = await provider.fileSearch({
@@ -193,21 +195,22 @@ suite("MainThreadSearch", () => {
     let retainedTypes: string[] = [];
     const { customer, provider } = createSearch(
       SearchProviderType.file,
-      async (session) => {
-        customer.$handleFileMatch(
-          0,
-          session,
-          resources.map((uri) => uri.toJSON()),
-        );
-        const searches: Map<
-          number,
-          { matches: Map<string, IFileMatch | string | undefined> }
-        > = Reflect.get(provider, "_searches");
-        retainedTypes = [...searches.get(session)!.matches.values()].map(
-          (value) => typeof value,
-        );
-        return { messages: [] };
-      },
+      (session) =>
+        asPromise(() => {
+          customer.$handleFileMatch(
+            0,
+            session,
+            resources.map((uri) => uri.toJSON()),
+          );
+          const searches: Map<
+            number,
+            { matches: Map<string, IFileMatch | string | undefined> }
+          > = Reflect.get(provider, "_searches");
+          retainedTypes = [...searches.get(session)!.matches.values()].map(
+            (value) => typeof value,
+          );
+          return { messages: [] };
+        }),
     );
 
     const result = await provider.fileSearch({
@@ -231,21 +234,22 @@ suite("MainThreadSearch", () => {
     const progress: IFileMatch[] = [];
     const { customer, provider } = createSearch(
       SearchProviderType.text,
-      async (session) => {
-        customer.$handleTextMatch(0, session, [
-          {
-            resource: resource.toJSON(),
-            results: [{ text: "first", lineNumber: 1 }],
-          },
-        ]);
-        customer.$handleTextMatch(0, session, [
-          {
-            resource: resource.toJSON(),
-            results: [{ text: "second", lineNumber: 2 }],
-          },
-        ]);
-        return { messages: [] };
-      },
+      (session) =>
+        asPromise(() => {
+          customer.$handleTextMatch(0, session, [
+            {
+              resource: resource.toJSON(),
+              results: [{ text: "first", lineNumber: 1 }],
+            },
+          ]);
+          customer.$handleTextMatch(0, session, [
+            {
+              resource: resource.toJSON(),
+              results: [{ text: "second", lineNumber: 2 }],
+            },
+          ]);
+          return { messages: [] };
+        }),
     );
 
     const result = await provider.textSearch(

@@ -7,7 +7,7 @@ import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import "@vswork/core/browser/ui/codicons/codiconStyles.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { retry, timeout } from "@vswork/core/common/async.js";
+import { asPromise, retry, timeout } from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import Severity from "@vswork/core/common/severity.js";
@@ -100,18 +100,19 @@ suite("Extensions viewlet notification layout", () => {
 
     // Browser unit tests load CSS imports asynchronously.
     await retry(
-      async () => {
-        assert.strictEqual(
-          mainWindow.getComputedStyle(notification).display,
-          "grid",
-        );
-        if (action) {
+      () =>
+        asPromise(() => {
           assert.strictEqual(
-            mainWindow.getComputedStyle(action).lineHeight,
-            "16px",
+            mainWindow.getComputedStyle(notification).display,
+            "grid",
           );
-        }
-      },
+          if (action) {
+            assert.strictEqual(
+              mainWindow.getComputedStyle(action).lineHeight,
+              "16px",
+            );
+          }
+        }),
       10,
       100,
     );
@@ -327,10 +328,11 @@ suite("Extensions viewlet notification layout", () => {
             },
           },
           dismiss: {
-            run: async () => {
-              calls.push("dismiss");
-              throw new Error("dismiss failed");
-            },
+            run: () =>
+              asPromise(() => {
+                calls.push("dismiss");
+                throw new Error("dismiss failed");
+              }),
           },
         },
         NullOpenerService,
@@ -375,13 +377,15 @@ suite("Extensions viewlet notification layout", () => {
     }> = [];
     const opener: IOpenerService = {
       ...NullOpenerService,
-      async open(resource, options) {
-        opened.push({
-          resource: resource.toString(),
-          allowCommands: (options as OpenInternalOptions | undefined)
-            ?.allowCommands,
+      open(resource, options) {
+        return asPromise(() => {
+          opened.push({
+            resource: resource.toString(),
+            allowCommands: (options as OpenInternalOptions | undefined)
+              ?.allowCommands,
+          });
+          return true;
         });
-        return true;
       },
     };
     const message = new MarkdownString("[Open](command:extensions.test)", {

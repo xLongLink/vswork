@@ -6,7 +6,7 @@
 import assert from "assert";
 import sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { errorHandler } from "@vswork/core/common/errors.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import {
@@ -334,14 +334,12 @@ suite("DesktopLayoutController", () => {
             revealed = true;
           }
         })();
-        harness.instaService.stub(
-          IViewsService,
-          "openView",
-          async (id: string) => {
+        harness.instaService.stub(IViewsService, "openView", (id: string) =>
+          asPromise(() => {
             opened.push(id);
             harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
             return view;
-          },
+          }),
         );
         const handler = CommandsRegistry.getCommand(
           REVEAL_CI_CHECKS_COMMAND_ID,

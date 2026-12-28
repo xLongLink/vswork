@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -130,7 +134,7 @@ suite("Chat implicit custom editor context", () => {
       editingSessionsObs: constObservable([]),
     });
     instantiation.stub(ILanguageModelIgnoredFilesService, {
-      fileIsIgnored: async () => options.ignored ?? false,
+      fileIsIgnored: () => asPromise(() => options.ignored ?? false),
     });
     instantiation.stub(IChatContextService, {
       contextForResource:
@@ -390,10 +394,11 @@ suite("Chat implicit custom editor context", () => {
   test("coalesces selection, content, language and webview events into one provider request", async () => {
     let calls = 0;
     const fixture = setupContext({
-      contextForResource: async () => {
-        calls++;
-        return undefined;
-      },
+      contextForResource: () =>
+        asPromise(() => {
+          calls++;
+          return undefined;
+        }),
     });
     fixture.input.navigation = fixture.navigation;
     await timeout(0);

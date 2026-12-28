@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -56,15 +56,19 @@ suite("ChatThinkingTitleService", () => {
     store.add(configuration.onDidChangeConfigurationEmitter);
     storage = store.add(new InMemoryStorageService());
     models = new (class extends mock<ILanguageModelsService>() {
-      override async selectLanguageModels() {
-        selected++;
-        return ["utility"];
+      override selectLanguageModels() {
+        return asPromise(() => {
+          selected++;
+          return ["utility"];
+        });
       }
     })();
     utility = new (class extends mock<IChatUtilityModelService>() {
-      override async sendRequest(request: IChatUtilityModelRequest) {
-        requests.push(request);
-        return "Reviewed the implementation";
+      override sendRequest(request: IChatUtilityModelRequest) {
+        return asPromise(() => {
+          requests.push(request);
+          return "Reviewed the implementation";
+        });
       }
     })();
   });

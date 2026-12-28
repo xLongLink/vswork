@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { singlePagePager } from "@vswork/core/common/paging.js";
@@ -91,15 +91,15 @@ suite("AgentsWindowMarketplaceSearch", () => {
     instantiationService.stub(
       IExtensionsWorkbenchService,
       new (class extends mock<IExtensionsWorkbenchService>() {
-        override async queryGallery(
-          options: IQueryOptions | CancellationToken,
-        ) {
-          assert.ok(!CancellationToken.isCancellationToken(options));
-          queries.push(options);
-          if (options.text === "offline") {
-            throw new Error("The Marketplace is unreachable.");
-          }
-          return singlePagePager([aGalleryExtension(`pub.${options.text}`)]);
+        override queryGallery(options: IQueryOptions | CancellationToken) {
+          return asPromise(() => {
+            assert.ok(!CancellationToken.isCancellationToken(options));
+            queries.push(options);
+            if (options.text === "offline") {
+              throw new Error("The Marketplace is unreachable.");
+            }
+            return singlePagePager([aGalleryExtension(`pub.${options.text}`)]);
+          });
         }
       })(),
     );
@@ -264,30 +264,38 @@ suite("Installing from the Agents window", () => {
     instantiationService.stub(
       IExtensionsWorkbenchService,
       new (class extends mock<IExtensionsWorkbenchService>() {
-        override async canInstall() {
-          return true as const;
+        override canInstall() {
+          return asPromise(() => {
+            return true as const;
+          });
         }
         override canSetLanguage() {
           return false;
         }
-        override async open(extension: IExtension | string) {
-          opened.push(
-            typeof extension === "string" ? extension : extension.identifier.id,
-          );
+        override open(extension: IExtension | string) {
+          return asPromise(() => {
+            opened.push(
+              typeof extension === "string"
+                ? extension
+                : extension.identifier.id,
+            );
+          });
         }
-        override async install(
+        override install(
           extension: IExtension | URI | string,
           options?: InstallExtensionOptions,
         ) {
-          assert.ok(typeof extension !== "string" && !URI.isUri(extension));
-          const failed = !!installError && installed.length === 0;
-          installed.push(
-            `${extension.identifier.id}${options?.installPreReleaseVersion ? " (pre-release)" : ""}${options?.donotVerifySignature ? " (unverified)" : ""}${options?.enable ? " (enable)" : ""}${failed ? " failed" : ""}`,
-          );
-          if (failed) {
-            throw installError;
-          }
-          return extension;
+          return asPromise(() => {
+            assert.ok(typeof extension !== "string" && !URI.isUri(extension));
+            const failed = !!installError && installed.length === 0;
+            installed.push(
+              `${extension.identifier.id}${options?.installPreReleaseVersion ? " (pre-release)" : ""}${options?.donotVerifySignature ? " (unverified)" : ""}${options?.enable ? " (enable)" : ""}${failed ? " failed" : ""}`,
+            );
+            if (failed) {
+              throw installError;
+            }
+            return extension;
+          });
         }
       })(),
     );

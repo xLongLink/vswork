@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { ITreeNode } from "@vswork/core/browser/ui/tree/tree.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -441,7 +445,7 @@ suite("Files - ExplorerView", () => {
     await timeout(0);
   });
 
-  test("getContext", async function () {
+  test("getContext", function () {
     const d = new Date().getTime();
     const s1 = createStat.call(this, "/", "/", true, false, 8096, d);
     const s2 = createStat.call(this, "/path", "path", true, false, 8096, d);
@@ -1150,7 +1154,7 @@ suite("Files - ExplorerView", () => {
     });
   });
 
-  test("decoration provider", async function () {
+  test("decoration provider", function () {
     const d = new Date().getTime();
     const s1 = createStat.call(this, "/path", "path", true, false, 8096, d);
     s1.error = new Error("A test error");
@@ -1201,57 +1205,61 @@ suite("Files - ExplorerView", () => {
     });
   });
 
-  test("preserves workspace name case only for user named workspaces", async function () {
-    const untitledWorkspacesHome =
-      TestEnvironmentService.untitledWorkspacesHome;
-    function workspace(configuration: URI | null): IWorkspace {
-      return testIWorkspace({ id: "test", folders: [], configuration });
-    }
+  test("preserves workspace name case only for user named workspaces", function () {
+    return asPromise(() => {
+      const untitledWorkspacesHome =
+        TestEnvironmentService.untitledWorkspacesHome;
+      function workspace(configuration: URI | null): IWorkspace {
+        return testIWorkspace({ id: "test", folders: [], configuration });
+      }
 
-    assert.deepStrictEqual(
-      {
-        empty: shouldPreserveWorkspaceNameCase(
-          WorkbenchState.EMPTY,
-          workspace(null),
-          TestEnvironmentService,
-        ),
-        folder: shouldPreserveWorkspaceNameCase(
-          WorkbenchState.FOLDER,
-          workspace(null),
-          TestEnvironmentService,
-        ),
-        untitled: shouldPreserveWorkspaceNameCase(
-          WorkbenchState.WORKSPACE,
-          workspace(joinPath(untitledWorkspacesHome, "1234", "workspace.json")),
-          TestEnvironmentService,
-        ),
-        untitledDifferentCase: shouldPreserveWorkspaceNameCase(
-          WorkbenchState.WORKSPACE,
-          workspace(
-            joinPath(
-              untitledWorkspacesHome.with({
-                path: untitledWorkspacesHome.path.toUpperCase(),
-              }),
-              "1234",
-              "workspace.json",
-            ),
+      assert.deepStrictEqual(
+        {
+          empty: shouldPreserveWorkspaceNameCase(
+            WorkbenchState.EMPTY,
+            workspace(null),
+            TestEnvironmentService,
           ),
-          TestEnvironmentService,
-        ),
-        named: shouldPreserveWorkspaceNameCase(
-          WorkbenchState.WORKSPACE,
-          workspace(URI.file("/some/path/myWorkspace.code-workspace")),
-          TestEnvironmentService,
-        ),
-      },
-      {
-        empty: false,
-        folder: true,
-        untitled: false,
-        untitledDifferentCase: false,
-        named: true,
-      },
-    );
+          folder: shouldPreserveWorkspaceNameCase(
+            WorkbenchState.FOLDER,
+            workspace(null),
+            TestEnvironmentService,
+          ),
+          untitled: shouldPreserveWorkspaceNameCase(
+            WorkbenchState.WORKSPACE,
+            workspace(
+              joinPath(untitledWorkspacesHome, "1234", "workspace.json"),
+            ),
+            TestEnvironmentService,
+          ),
+          untitledDifferentCase: shouldPreserveWorkspaceNameCase(
+            WorkbenchState.WORKSPACE,
+            workspace(
+              joinPath(
+                untitledWorkspacesHome.with({
+                  path: untitledWorkspacesHome.path.toUpperCase(),
+                }),
+                "1234",
+                "workspace.json",
+              ),
+            ),
+            TestEnvironmentService,
+          ),
+          named: shouldPreserveWorkspaceNameCase(
+            WorkbenchState.WORKSPACE,
+            workspace(URI.file("/some/path/myWorkspace.code-workspace")),
+            TestEnvironmentService,
+          ),
+        },
+        {
+          empty: false,
+          folder: true,
+          untitled: false,
+          untitledDifferentCase: false,
+          named: true,
+        },
+      );
+    });
   });
 
   test("compressed navigation controller", async function () {

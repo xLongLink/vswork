@@ -16,7 +16,11 @@ import {
 import { EventType as TouchEventType } from "@vswork/core/browser/touch.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { SubmenuAction, toAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event as CommonEvent } from "@vswork/core/common/event.js";
@@ -2651,12 +2655,13 @@ suite("ActionListWidget", () => {
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const filters: string[] = [];
       const widget = createActionListWidget(disposables, {
-        onFilter: async (filter) => {
-          filters.push(filter);
-          return [
-            action(`server-${filter === "ma" ? "ranked" : filter}-result`),
-          ];
-        },
+        onFilter: (filter) =>
+          asPromise(() => {
+            filters.push(filter);
+            return [
+              action(`server-${filter === "ma" ? "ranked" : filter}-result`),
+            ];
+          }),
       });
 
       typeFilter(widget, "m");
@@ -2720,10 +2725,11 @@ suite("ActionListWidget", () => {
   test("does not filter while an IME composition is in progress", () => {
     const filters: string[] = [];
     const widget = createActionListWidget(disposables, {
-      onFilter: async (filter) => {
-        filters.push(filter);
-        return [action(`result-${filter}`)];
-      },
+      onFilter: (filter) =>
+        asPromise(() => {
+          filters.push(filter);
+          return [action(`result-${filter}`)];
+        }),
     });
 
     assert.ok(widget.filterInput);

@@ -8,7 +8,12 @@ import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import "@vswork/core/browser/ui/codicons/codiconStyles.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Action } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -171,12 +176,14 @@ suite("ChatInputPart", () => {
       instantiationService.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<T>(
+          override executeCommand<T>(
             id: string,
             ...args: unknown[]
           ): Promise<T | undefined> {
-            calls.push({ id, args });
-            return undefined;
+            return asPromise(() => {
+              calls.push({ id, args });
+              return undefined;
+            });
           }
         })(),
       );
@@ -1903,10 +1910,13 @@ suite("ChatInputPart", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async <R>(id: string, ...args: unknown[]) =>
-          instantiationService.invokeFunction((accessor) =>
-            CommandsRegistry.getCommand(id)?.handler(accessor, ...args),
-          ) as R,
+        executeCommand: <R>(id: string, ...args: unknown[]) =>
+          asPromise(
+            () =>
+              instantiationService.invokeFunction((accessor) =>
+                CommandsRegistry.getCommand(id)?.handler(accessor, ...args),
+              ) as R,
+          ),
       }),
     );
     instantiationService.stub(
@@ -1917,9 +1927,10 @@ suite("ChatInputPart", () => {
     instantiationService.stub(
       IAccessibilitySignalService,
       upcastPartial<IAccessibilitySignalService>({
-        playSignal: async (signal) => {
-          signals.push(signal.name);
-        },
+        playSignal: (signal) =>
+          asPromise(() => {
+            signals.push(signal.name);
+          }),
       }),
     );
     hasUndecidedChatEditingResourceContextKey
@@ -1927,10 +1938,11 @@ suite("ChatInputPart", () => {
       .set(true);
     const opened: (EditorInput | IUntypedEditorInput)[] = [];
     instantiationService.stub(IEditorService, {
-      openEditor: async (input: EditorInput | IUntypedEditorInput) => {
-        opened.push(input);
-        return upcastPartial<ITextDiffEditorPane>({});
-      },
+      openEditor: (input: EditorInput | IUntypedEditorInput) =>
+        asPromise(() => {
+          opened.push(input);
+          return upcastPartial<ITextDiffEditorPane>({});
+        }),
     });
     const container = dom.$(".chat-editing-session");
     document.body.appendChild(container);
@@ -2642,10 +2654,11 @@ suite("ChatInputPart", () => {
         undefined,
         constObservable({
           enabled: keepEnabled,
-          keep: async (diffs) => {
-            kept.push(...diffs.map((diff) => diff.modifiedURI.path));
-            return true;
-          },
+          keep: (diffs) =>
+            asPromise(() => {
+              kept.push(...diffs.map((diff) => diff.modifiedURI.path));
+              return true;
+            }),
         }),
       ),
     );
@@ -2908,9 +2921,10 @@ suite("ChatInputPart", () => {
       let edited = false;
       const imageEditor: IChatImageAttachmentEditor | undefined = editing
         ? {
-            edit: async (model, entry) => {
-              edited = model === attachmentModel && entry === attachment;
-            },
+            edit: (model, entry) =>
+              asPromise(() => {
+                edited = model === attachmentModel && entry === attachment;
+              }),
             createMarkUp: () =>
               assert.fail("The input action must not open carousel markup"),
           }
@@ -3168,10 +3182,12 @@ suite("ChatInputPart", () => {
       dom.$(".chat-input-working-border.chat-input-working-border-glow"),
     );
     await retry(
-      async () =>
-        assert.strictEqual(
-          mainWindow.getComputedStyle(beam).position,
-          "absolute",
+      () =>
+        asPromise(() =>
+          assert.strictEqual(
+            mainWindow.getComputedStyle(beam).position,
+            "absolute",
+          ),
         ),
       10,
       100,
@@ -3257,10 +3273,12 @@ suite("ChatInputPart", () => {
         input.classList.toggle("working", working);
         input.style.cssText = "width: 400px; height: 40px;";
         await retry(
-          async () =>
-            assert.strictEqual(
-              mainWindow.getComputedStyle(input).position,
-              "relative",
+          () =>
+            asPromise(() =>
+              assert.strictEqual(
+                mainWindow.getComputedStyle(input).position,
+                "relative",
+              ),
             ),
           10,
           100,

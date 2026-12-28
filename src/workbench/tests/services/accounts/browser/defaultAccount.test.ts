@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -93,11 +97,13 @@ suite("DefaultAccountProvider", () => {
   ];
 
   test("cached settings perform one startup compatibility fetch", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({
-        forceRemoteSettingsRefresh: true,
-        permissions: { disableBypassPermissionsMode: "disable" },
-      }),
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        jsonResponse({
+          forceRemoteSettingsRefresh: true,
+          permissions: { disableBypassPermissionsMode: "disable" },
+        }),
+      ),
     );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(true);
@@ -125,10 +131,12 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("settings without a refresh requirement use the cache without fetching", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({
-        permissions: { disableBypassPermissionsMode: "disable" },
-      }),
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        jsonResponse({
+          permissions: { disableBypassPermissionsMode: "disable" },
+        }),
+      ),
     );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(false);
@@ -151,10 +159,12 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("forceRefresh fetches fresh even when the cache is fresh, without it the cache is honored", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({
-        permissions: { disableBypassPermissionsMode: "disable" },
-      }),
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        jsonResponse({
+          permissions: { disableBypassPermissionsMode: "disable" },
+        }),
+      ),
     );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(false);
@@ -196,14 +206,16 @@ suite("DefaultAccountProvider", () => {
       analytics_tracking_id: "tracking-id",
     };
     let initial = true;
-    const requestService = new TestRequestService(async (options) =>
-      options.callSite === "defaultAccount.entitlements"
-        ? jsonResponse(
-            initial
-              ? { ...freshEntitlements, copilot_plan: "individual" }
-              : freshEntitlements,
-          )
-        : jsonResponse({ forceRemoteSettingsRefresh: true }),
+    const requestService = new TestRequestService((options) =>
+      asPromise(() =>
+        options.callSite === "defaultAccount.entitlements"
+          ? jsonResponse(
+              initial
+                ? { ...freshEntitlements, copilot_plan: "individual" }
+                : freshEntitlements,
+            )
+          : jsonResponse({ forceRemoteSettingsRefresh: true }),
+      ),
     );
     const provider = await createProvider(requestService, {}, {}, undefined, {
       getSessions: () => Promise.resolve(sessions),
@@ -245,7 +257,9 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("settings without a refresh requirement refetch only after the cache becomes stale", async () => {
-    const requestService = new TestRequestService(async () => jsonResponse({}));
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({})),
+    );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(false);
 
@@ -261,10 +275,12 @@ suite("DefaultAccountProvider", () => {
 
   test("outstanding compatibility error revalidates instead of serving a fresh cache", async () => {
     let outdated = true;
-    const requestService = new TestRequestService(async () =>
-      outdated
-        ? jsonResponse({ error_code: "client_update_required" }, 466)
-        : jsonResponse({}),
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        outdated
+          ? jsonResponse({ error_code: "client_update_required" }, 466)
+          : jsonResponse({}),
+      ),
     );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(false);
@@ -287,10 +303,12 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("a fresh cache from a different scope is not reused", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({
-        permissions: { disableBypassPermissionsMode: "disable" },
-      }),
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        jsonResponse({
+          permissions: { disableBypassPermissionsMode: "disable" },
+        }),
+      ),
     );
     const client = createPolicyClient(requestService);
     const cachedPolicy = {
@@ -416,8 +434,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("fresh 404 clears a cached server requirement", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({}, 404),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({}, 404)),
     );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(true);
@@ -443,8 +461,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("managed settings 404 does not retry with another authentication session", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({}, 404),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({}, 404)),
     );
     const client = createPolicyClient(requestService);
 
@@ -468,8 +486,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("fresh 404 satisfies a native refresh requirement", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({}, 404),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({}, 404)),
     );
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
@@ -491,15 +509,17 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("466 blocks and does not fall back to cached server managed settings", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse(
-        {
-          error_code: "client_update_required",
-          client_id: "vscode",
-          client_version: "1.132.0",
-          minimum_client_version: "1.133.0",
-        },
-        466,
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        jsonResponse(
+          {
+            error_code: "client_update_required",
+            client_id: "vscode",
+            client_version: "1.132.0",
+            minimum_client_version: "1.133.0",
+          },
+          466,
+        ),
       ),
     );
     const client = createPolicyClient(requestService);
@@ -528,8 +548,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("malformed 466 still blocks without compatibility metadata", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({ error_code: "unexpected" }, 466),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({ error_code: "unexpected" }, 466)),
     );
     const client = createPolicyClient(requestService);
 
@@ -552,13 +572,15 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("466 is a blocked forced refresh and keeps cached restrictions", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse(
-        {
-          error_code: "client_update_required",
-          client_id: "vscode",
-        },
-        466,
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        jsonResponse(
+          {
+            error_code: "client_update_required",
+            client_id: "vscode",
+          },
+          466,
+        ),
       ),
     );
     const client = createPolicyClient(requestService);
@@ -731,21 +753,23 @@ suite("DefaultAccountProvider", () => {
 
   test("managed settings endpoint outage without a refresh requirement keeps freshness non-blocking", async () => {
     let managedSettingsRequestCount = 0;
-    const requestService = new TestRequestService(async (options) => {
-      if (options.url?.endsWith("/copilot_internal/user")) {
-        return jsonResponse({ chat_enabled: true });
-      }
-      if (options.url?.includes("/copilot_internal/managed_settings")) {
-        managedSettingsRequestCount++;
-        if (managedSettingsRequestCount === 1) {
-          return jsonResponse({
-            permissions: { disableBypassPermissionsMode: "disable" },
-          });
+    const requestService = new TestRequestService((options) =>
+      asPromise(() => {
+        if (options.url?.endsWith("/copilot_internal/user")) {
+          return jsonResponse({ chat_enabled: true });
         }
-        throw new Error("managed settings request timed out");
-      }
-      throw new Error(`Unexpected request: ${options.url}`);
-    });
+        if (options.url?.includes("/copilot_internal/managed_settings")) {
+          managedSettingsRequestCount++;
+          if (managedSettingsRequestCount === 1) {
+            return jsonResponse({
+              permissions: { disableBypassPermissionsMode: "disable" },
+            });
+          }
+          throw new Error("managed settings request timed out");
+        }
+        throw new Error(`Unexpected request: ${options.url}`);
+      }),
+    );
     const provider = await createProvider(
       requestService,
       {},
@@ -807,15 +831,17 @@ suite("DefaultAccountProvider", () => {
 
   test("refreshing to Local-only permission or empty settings clears cached raw governance", async () => {
     let response: IManagedSettingsResponse = { futureControl: {} };
-    const requestService = new TestRequestService(async (options) => {
-      if (options.url?.endsWith("/copilot_internal/user")) {
-        return jsonResponse({ chat_enabled: true });
-      }
-      if (options.url?.includes("/copilot_internal/managed_settings")) {
-        return jsonResponse(response);
-      }
-      throw new Error(`Unexpected request: ${options.url}`);
-    });
+    const requestService = new TestRequestService((options) =>
+      asPromise(() => {
+        if (options.url?.endsWith("/copilot_internal/user")) {
+          return jsonResponse({ chat_enabled: true });
+        }
+        if (options.url?.includes("/copilot_internal/managed_settings")) {
+          return jsonResponse(response);
+        }
+        throw new Error(`Unexpected request: ${options.url}`);
+      }),
+    );
     const provider = await createProvider(
       requestService,
       {},
@@ -851,22 +877,24 @@ suite("DefaultAccountProvider", () => {
 
   test("truthy non-boolean server refresh control remains non-blocking after an endpoint outage", async () => {
     let managedSettingsRequestCount = 0;
-    const requestService = new TestRequestService(async (options) => {
-      if (options.url?.endsWith("/copilot_internal/user")) {
-        return jsonResponse({ chat_enabled: true });
-      }
-      if (options.url?.includes("/copilot_internal/managed_settings")) {
-        managedSettingsRequestCount++;
-        if (managedSettingsRequestCount === 1) {
-          return jsonResponse({
-            forceRemoteSettingsRefresh: "true",
-            permissions: { disableBypassPermissionsMode: "disable" },
-          });
+    const requestService = new TestRequestService((options) =>
+      asPromise(() => {
+        if (options.url?.endsWith("/copilot_internal/user")) {
+          return jsonResponse({ chat_enabled: true });
         }
-        throw new Error("managed settings request timed out");
-      }
-      throw new Error(`Unexpected request: ${options.url}`);
-    });
+        if (options.url?.includes("/copilot_internal/managed_settings")) {
+          managedSettingsRequestCount++;
+          if (managedSettingsRequestCount === 1) {
+            return jsonResponse({
+              forceRemoteSettingsRefresh: "true",
+              permissions: { disableBypassPermissionsMode: "disable" },
+            });
+          }
+          throw new Error("managed settings request timed out");
+        }
+        throw new Error(`Unexpected request: ${options.url}`);
+      }),
+    );
     const provider = await createProvider(
       requestService,
       {},
@@ -916,8 +944,8 @@ suite("DefaultAccountProvider", () => {
     const outcomes = [];
 
     for (const failure of failures) {
-      const requestService = new TestRequestService(async () =>
-        failure.response(),
+      const requestService = new TestRequestService(() =>
+        asPromise(() => failure.response()),
       );
       const client = createPolicyClient(requestService);
       const cachedPolicy = createCachedPolicy(false);
@@ -1036,10 +1064,12 @@ suite("DefaultAccountProvider", () => {
 
   test("settings without a refresh requirement retain session fallback", async () => {
     let requestCount = 0;
-    const requestService = new TestRequestService(async () => {
-      requestCount++;
-      return requestCount === 1 ? jsonResponse({}, 401) : jsonResponse({});
-    });
+    const requestService = new TestRequestService(() =>
+      asPromise(() => {
+        requestCount++;
+        return requestCount === 1 ? jsonResponse({}, 401) : jsonResponse({});
+      }),
+    );
     const client = createPolicyClient(requestService);
 
     await client.getManagedSettings(
@@ -1051,8 +1081,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("public GitHub issuer metadata does not classify the account as enterprise", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({ chat_enabled: false }),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({ chat_enabled: false })),
     );
     const provider = await createProvider(requestService, {}, {}, undefined, {
       getSessions: () => Promise.resolve(sessions),
@@ -1099,10 +1129,12 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("first server response can establish and satisfy a refresh requirement", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({
-        forceRemoteSettingsRefresh: true,
-      }),
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        jsonResponse({
+          forceRemoteSettingsRefresh: true,
+        }),
+      ),
     );
     const client = createPolicyClient(requestService);
 
@@ -1340,13 +1372,15 @@ suite("DefaultAccountProvider", () => {
 
   test("successful retry clears a blocked requirement when the server removes it", async () => {
     let requestCount = 0;
-    const requestService = new TestRequestService(async () => {
-      requestCount++;
-      if (requestCount === 1) {
-        throw new Error("managed settings unavailable");
-      }
-      return jsonResponse({});
-    });
+    const requestService = new TestRequestService(() =>
+      asPromise(() => {
+        requestCount++;
+        if (requestCount === 1) {
+          throw new Error("managed settings unavailable");
+        }
+        return jsonResponse({});
+      }),
+    );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(true);
 
@@ -1374,15 +1408,17 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("sign-out closes a satisfied native refresh gate", async () => {
-    const requestService = new TestRequestService(async (options) => {
-      if (options.url?.endsWith("/copilot_internal/user")) {
-        return jsonResponse({ chat_enabled: true });
-      }
-      if (options.url?.includes("/copilot_internal/managed_settings")) {
-        return jsonResponse({});
-      }
-      throw new Error(`Unexpected request: ${options.url}`);
-    });
+    const requestService = new TestRequestService((options) =>
+      asPromise(() => {
+        if (options.url?.endsWith("/copilot_internal/user")) {
+          return jsonResponse({ chat_enabled: true });
+        }
+        if (options.url?.includes("/copilot_internal/managed_settings")) {
+          return jsonResponse({});
+        }
+        throw new Error(`Unexpected request: ${options.url}`);
+      }),
+    );
     let signedIn = true;
     const provider = await createProvider(
       requestService,
@@ -1412,25 +1448,28 @@ suite("DefaultAccountProvider", () => {
   test("a failed session lookup keeps the signed-in account and satisfied refresh gate", () =>
     runWithFakedTimers({}, async () => {
       let sessionLookupFails = false;
-      const requestService = new TestRequestService(async (options) => {
-        if (options.url?.endsWith("/copilot_internal/user")) {
-          return jsonResponse({ chat_enabled: true });
-        }
-        if (options.url?.includes("/copilot_internal/managed_settings")) {
-          return jsonResponse({
-            [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
-          });
-        }
-        throw new Error(`Unexpected request: ${options.url}`);
-      });
-      const provider = await createProvider(requestService, {}, {}, undefined, {
-        getSessions: async () => {
-          if (sessionLookupFails) {
-            // Mirrors the extension host restart race: the provider's RPC is torn down mid-lookup.
-            throw new CancellationError();
+      const requestService = new TestRequestService((options) =>
+        asPromise(() => {
+          if (options.url?.endsWith("/copilot_internal/user")) {
+            return jsonResponse({ chat_enabled: true });
           }
-          return sessions;
-        },
+          if (options.url?.includes("/copilot_internal/managed_settings")) {
+            return jsonResponse({
+              [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
+            });
+          }
+          throw new Error(`Unexpected request: ${options.url}`);
+        }),
+      );
+      const provider = await createProvider(requestService, {}, {}, undefined, {
+        getSessions: () =>
+          asPromise(() => {
+            if (sessionLookupFails) {
+              // Mirrors the extension host restart race: the provider's RPC is torn down mid-lookup.
+              throw new CancellationError();
+            }
+            return sessions;
+          }),
       });
       const observedSessionIds: Array<string | null> = [];
       disposables.add(
@@ -1483,16 +1522,19 @@ suite("DefaultAccountProvider", () => {
   test("a failed session lookup without a known account still reports a missing token", () =>
     runWithFakedTimers({}, async () => {
       const provider = await createProvider(
-        new TestRequestService(async (options) => {
-          throw new Error(`Unexpected request: ${options.url}`);
-        }),
+        new TestRequestService((options) =>
+          asPromise(() => {
+            throw new Error(`Unexpected request: ${options.url}`);
+          }),
+        ),
         { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true },
         {},
         undefined,
         {
-          getSessions: async () => {
-            throw new CancellationError();
-          },
+          getSessions: () =>
+            asPromise(() => {
+              throw new CancellationError();
+            }),
         },
       );
 
@@ -1537,8 +1579,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("file-delivered refresh requirement fails closed", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({}, 503),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({}, 503)),
     );
     const client = createPolicyClient(
       requestService,
@@ -1559,8 +1601,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("stale server scope cannot override a file-delivered refresh requirement", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({}, 503),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({}, 503)),
     );
     const client = createPolicyClient(
       requestService,
@@ -1589,8 +1631,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("rate-limited forced refresh blocks automatic retries", async () => {
-    const requestService = new TestRequestService(async () =>
-      jsonResponse({}, 429, { "retry-after": "60" }),
+    const requestService = new TestRequestService(() =>
+      asPromise(() => jsonResponse({}, 429, { "retry-after": "60" })),
     );
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
@@ -1626,10 +1668,12 @@ suite("DefaultAccountProvider", () => {
 
   test("shared backoff does not permanently latch managed settings without an attempted request", async () => {
     let throttled = true;
-    const requestService = new TestRequestService(async () =>
-      throttled
-        ? jsonResponse({}, 429, { "retry-after": "60" })
-        : jsonResponse({}),
+    const requestService = new TestRequestService(() =>
+      asPromise(() =>
+        throttled
+          ? jsonResponse({}, 429, { "retry-after": "60" })
+          : jsonResponse({}),
+      ),
     );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(true);
@@ -1653,10 +1697,12 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("malformed forced refresh response fails closed", async () => {
-    const requestService = new TestRequestService(async () => ({
-      res: { statusCode: 200, headers: {} },
-      stream: bufferToStream(VSBuffer.fromString("{")),
-    }));
+    const requestService = new TestRequestService(() =>
+      asPromise(() => ({
+        res: { statusCode: 200, headers: {} },
+        stream: bufferToStream(VSBuffer.fromString("{")),
+      })),
+    );
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
     });
@@ -1674,7 +1720,7 @@ suite("DefaultAccountProvider", () => {
 
   test("forced refresh without an endpoint fails closed", async () => {
     const client = createPolicyClient(
-      new TestRequestService(async () => jsonResponse({})),
+      new TestRequestService(() => asPromise(() => jsonResponse({}))),
       { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true },
       {},
       "",
@@ -1692,7 +1738,7 @@ suite("DefaultAccountProvider", () => {
 
   test("scoped cached server requirement fails closed when the endpoint is missing", async () => {
     const client = createPolicyClient(
-      new TestRequestService(async () => jsonResponse({})),
+      new TestRequestService(() => asPromise(() => jsonResponse({}))),
       {},
       {},
       "",
@@ -1754,7 +1800,7 @@ suite("DefaultAccountProvider", () => {
 
   test("forced refresh without authentication fails closed but leaves sign-in available", async () => {
     const provider = await createProvider(
-      new TestRequestService(async () => jsonResponse({})),
+      new TestRequestService(() => asPromise(() => jsonResponse({}))),
       { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true },
     );
     await provider.refresh();
@@ -1787,7 +1833,7 @@ suite("DefaultAccountProvider", () => {
 
     for (const failure of failures) {
       const client = createPolicyClient(
-        new TestRequestService(async () => failure.response()),
+        new TestRequestService(() => asPromise(() => failure.response())),
       );
       const whileFresh = await client.getManagedSettings(
         sessions,
@@ -1825,16 +1871,18 @@ suite("DefaultAccountProvider", () => {
 
   test("transient failure does not clear an update-required state", async () => {
     let requestCount = 0;
-    const requestService = new TestRequestService(async () => {
-      requestCount++;
-      if (requestCount === 1) {
-        return jsonResponse(
-          { error_code: "client_update_required", client_id: "vscode" },
-          466,
-        );
-      }
-      throw new Error("managed settings unavailable");
-    });
+    const requestService = new TestRequestService(() =>
+      asPromise(() => {
+        requestCount++;
+        if (requestCount === 1) {
+          return jsonResponse(
+            { error_code: "client_update_required", client_id: "vscode" },
+            466,
+          );
+        }
+        throw new Error("managed settings unavailable");
+      }),
+    );
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(false);
 
@@ -1860,15 +1908,17 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("successful full refresh clears a prior update-required state", async () => {
-    const requestService = new TestRequestService(async (options) => {
-      if (options.url?.endsWith("/copilot_internal/user")) {
-        return jsonResponse({ chat_enabled: true });
-      }
-      if (options.url?.includes("/copilot_internal/managed_settings")) {
-        return jsonResponse({});
-      }
-      throw new Error(`Unexpected request: ${options.url}`);
-    });
+    const requestService = new TestRequestService((options) =>
+      asPromise(() => {
+        if (options.url?.endsWith("/copilot_internal/user")) {
+          return jsonResponse({ chat_enabled: true });
+        }
+        if (options.url?.includes("/copilot_internal/managed_settings")) {
+          return jsonResponse({});
+        }
+        throw new Error(`Unexpected request: ${options.url}`);
+      }),
+    );
     const storage = disposables.add(new InMemoryStorageService());
     storage.store(
       "defaultAccount.cachedPolicyData",
@@ -1917,7 +1967,9 @@ suite("DefaultAccountProvider", () => {
     );
     let authenticationSessions = sessions;
     const provider = await createProvider(
-      new TestRequestService(async () => jsonResponse({ chat_enabled: true })),
+      new TestRequestService(() =>
+        asPromise(() => jsonResponse({ chat_enabled: true })),
+      ),
       {},
       {},
       "",
@@ -2066,7 +2118,7 @@ suite("DefaultAccountProvider", () => {
         "https://enrollment.ghe.com",
       );
       const provider = await createProvider(
-        new TestRequestService(async () => jsonResponse({})),
+        new TestRequestService(() => asPromise(() => jsonResponse({}))),
         {},
         {},
         undefined,
@@ -2223,7 +2275,7 @@ suite("DefaultAccountProvider", () => {
       {},
       {},
       undefined,
-      { getSessions: async () => [enterpriseSession("b")] },
+      { getSessions: () => asPromise(() => [enterpriseSession("b")]) },
       configuration,
     );
 
@@ -2257,8 +2309,8 @@ suite("DefaultAccountProvider", () => {
         "github-enterprise.uri",
         "https://enrollment.ghe.com",
       );
-      const requestService = new TestRequestService(async () =>
-        jsonResponse({ chat_enabled: false }),
+      const requestService = new TestRequestService(() =>
+        asPromise(() => jsonResponse({ chat_enabled: false })),
       );
       const provider = await createProvider(
         requestService,
@@ -2266,7 +2318,8 @@ suite("DefaultAccountProvider", () => {
         {},
         undefined,
         {
-          getSessions: async () => [{ ...sessions[0], authorizationServer }],
+          getSessions: () =>
+            asPromise(() => [{ ...sessions[0], authorizationServer }]),
         },
         configuration,
       );
@@ -2297,8 +2350,10 @@ suite("DefaultAccountProvider", () => {
         {},
         undefined,
         {
-          getSessions: async (providerId) =>
-            providerId === "github" ? sessions : [enterprise],
+          getSessions: (providerId) =>
+            asPromise(() =>
+              providerId === "github" ? sessions : [enterprise],
+            ),
         },
         configuration,
       );
@@ -2405,10 +2460,11 @@ suite("DefaultAccountProvider", () => {
         {},
         undefined,
         {
-          getSessions: async (id) => {
-            sessionLookups++;
-            return id === "github" ? sessions : [enterprise];
-          },
+          getSessions: (id) =>
+            asPromise(() => {
+              sessionLookups++;
+              return id === "github" ? sessions : [enterprise];
+            }),
         },
         configuration,
       );
@@ -2515,7 +2571,8 @@ suite("DefaultAccountProvider", () => {
           {},
           undefined,
           {
-            getSessions: async (id) => (id === providerId ? [session] : []),
+            getSessions: (id) =>
+              asPromise(() => (id === providerId ? [session] : [])),
           },
           configuration,
         );
@@ -2562,8 +2619,8 @@ suite("DefaultAccountProvider", () => {
         {},
         undefined,
         {
-          getSessions: async (id) =>
-            id === "github" ? sessions : [enterprise],
+          getSessions: (id) =>
+            asPromise(() => (id === "github" ? sessions : [enterprise])),
         },
         configuration,
       );
@@ -2679,7 +2736,7 @@ suite("DefaultAccountProvider", () => {
         {},
         {},
         undefined,
-        { getSessions: async () => [enterpriseSession("b")] },
+        { getSessions: () => asPromise(() => [enterpriseSession("b")]) },
         enterpriseConfiguration(),
         storage,
       );
@@ -2749,15 +2806,17 @@ suite("DefaultAccountProvider", () => {
       nativeManagedSettings: ManagedSettingsData,
       managedSettingsResponse: object,
     ) => {
-      const requestService = new TestRequestService(async (options) => {
-        if (options.url?.endsWith("/copilot_internal/user")) {
-          return jsonResponse({ chat_enabled: true });
-        }
-        if (options.url?.includes("/copilot_internal/managed_settings")) {
-          return jsonResponse(managedSettingsResponse);
-        }
-        throw new Error(`Unexpected request: ${options.url}`);
-      });
+      const requestService = new TestRequestService((options) =>
+        asPromise(() => {
+          if (options.url?.endsWith("/copilot_internal/user")) {
+            return jsonResponse({ chat_enabled: true });
+          }
+          if (options.url?.includes("/copilot_internal/managed_settings")) {
+            return jsonResponse(managedSettingsResponse);
+          }
+          throw new Error(`Unexpected request: ${options.url}`);
+        }),
+      );
       let signedIn = true;
       const provider = await createProvider(
         requestService,
@@ -2844,28 +2903,30 @@ suite("DefaultAccountProvider", () => {
     });
   }
 
-  async function enterpriseResponse(
+  function enterpriseResponse(
     request: IRequestOptions,
   ): Promise<IRequestContext> {
-    switch (request.callSite) {
-      case "defaultAccount.entitlements":
-        return jsonResponse({ chat_enabled: true });
-      case "defaultAccount.tokenEntitlements":
-        return jsonResponse({ token: "mcp=1;sn=test;st=proxima:signature" });
-      case "defaultAccount.managedSettings":
-        return jsonResponse({ model: new URL(request.url!).hostname });
-      case "defaultAccount.mcpRegistryProvider":
-        return jsonResponse({
-          mcp_registries: [
-            {
-              url: "https://registry.example.test",
-              registry_access: "registry_only",
-            },
-          ],
-        });
-      default:
-        throw new Error(`Unexpected request: ${request.callSite}`);
-    }
+    return asPromise(() => {
+      switch (request.callSite) {
+        case "defaultAccount.entitlements":
+          return jsonResponse({ chat_enabled: true });
+        case "defaultAccount.tokenEntitlements":
+          return jsonResponse({ token: "mcp=1;sn=test;st=proxima:signature" });
+        case "defaultAccount.managedSettings":
+          return jsonResponse({ model: new URL(request.url!).hostname });
+        case "defaultAccount.mcpRegistryProvider":
+          return jsonResponse({
+            mcp_registries: [
+              {
+                url: "https://registry.example.test",
+                registry_access: "registry_only",
+              },
+            ],
+          });
+        default:
+          throw new Error(`Unexpected request: ${request.callSite}`);
+      }
+    });
   }
 
   async function changeConfiguration(
@@ -3057,19 +3118,20 @@ suite("DefaultAccountProvider sign in scopes", () => {
       isAuthenticationProviderRegistered: () => true,
       getAccounts: () => Promise.resolve([]),
       getSessions: () => Promise.resolve([]),
-      createSession: async (
+      createSession: (
         _providerId: string,
         scopes: readonly string[],
         sessionOptions: Record<string, unknown>,
-      ) => {
-        calls.push({ scopes: [...scopes], options: sessionOptions });
-        return {
-          id: "session",
-          accessToken: "token",
-          account: { id: "account", label: "octocat" },
-          scopes: [...scopes],
-        };
-      },
+      ) =>
+        asPromise(() => {
+          calls.push({ scopes: [...scopes], options: sessionOptions });
+          return {
+            id: "session",
+            accessToken: "token",
+            account: { id: "account", label: "octocat" },
+            scopes: [...scopes],
+          };
+        }),
       onDidChangeDeclaredProviders: Event.None,
       onDidChangeSessions: Event.None,
       onDidRegisterAuthenticationProvider: Event.None,
@@ -3084,7 +3146,7 @@ suite("DefaultAccountProvider sign in scopes", () => {
     instantiationService.stub(IExtensionService, {});
     instantiationService.stub(
       IRequestService,
-      new TestRequestService(async () => jsonResponse({})),
+      new TestRequestService(() => asPromise(() => jsonResponse({}))),
     );
     instantiationService.stub(ILogService, new NullLogService());
     instantiationService.stub(IWorkbenchEnvironmentService, {

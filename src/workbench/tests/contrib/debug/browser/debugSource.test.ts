@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { isWindows } from "@vswork/core/common/platform.js";
@@ -176,10 +176,10 @@ suite("Debug - Source content", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   async function createSourceView(
-    computeMoreMinimalEdits: IEditorWorkerService["computeMoreMinimalEdits"] = async (
+    computeMoreMinimalEdits: IEditorWorkerService["computeMoreMinimalEdits"] = (
       _resource,
       edits,
-    ) => edits ?? undefined,
+    ) => asPromise(() => edits ?? undefined),
   ) {
     const services = workbenchInstantiationService(undefined, disposables);
     const debugModel = createMockDebugModel(disposables);

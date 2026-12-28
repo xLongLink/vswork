@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -441,16 +442,18 @@ suite("BrowserUrlBarWidget", () => {
     const { widget, picker, inputState } = harness;
     const applyCalls: BrowserEditorInput[] = [];
     mountSuggestionProvider(widget, {
-      async getSuggestions() {
-        return [
-          {
-            id: "sugg-1",
-            label: "Suggestion",
-            apply(input) {
-              applyCalls.push(input);
+      getSuggestions() {
+        return asPromise(() => {
+          return [
+            {
+              id: "sugg-1",
+              label: "Suggestion",
+              apply(input) {
+                applyCalls.push(input);
+              },
             },
-          },
-        ];
+          ];
+        });
       },
     });
 
@@ -661,15 +664,17 @@ suite("BrowserUrlBarWidget", () => {
       },
     };
     mountSuggestionProvider(widget, {
-      async getSuggestions() {
-        return [
-          {
-            id: "sugg-2",
-            label: "Bookmark",
-            apply() {},
-            actions: [itemAction],
-          },
-        ];
+      getSuggestions() {
+        return asPromise(() => {
+          return [
+            {
+              id: "sugg-2",
+              label: "Bookmark",
+              apply() {},
+              actions: [itemAction],
+            },
+          ];
+        });
       },
     });
     widget.openUrlPicker();
@@ -728,15 +733,17 @@ suite("BrowserUrlBarWidget", () => {
     let counter = 0;
     mountSuggestionProvider(widget, {
       onDidChange: refresh.event,
-      async getSuggestions() {
-        counter++;
-        return [
-          {
-            id: `sugg-${counter}`,
-            label: `Suggestion ${counter}`,
-            apply() {},
-          },
-        ];
+      getSuggestions() {
+        return asPromise(() => {
+          counter++;
+          return [
+            {
+              id: `sugg-${counter}`,
+              label: `Suggestion ${counter}`,
+              apply() {},
+            },
+          ];
+        });
       },
     });
 
@@ -758,13 +765,17 @@ suite("BrowserUrlBarWidget", () => {
   test("coalesces provider results into one picker render", async () => {
     const { widget, picker } = makeHarness();
     mountSuggestionProvider(widget, {
-      async getSuggestions() {
-        return [{ id: "sugg-1", label: "Suggestion 1", apply() {} }];
+      getSuggestions() {
+        return asPromise(() => {
+          return [{ id: "sugg-1", label: "Suggestion 1", apply() {} }];
+        });
       },
     });
     mountSuggestionProvider(widget, {
-      async getSuggestions() {
-        return [{ id: "sugg-2", label: "Suggestion 2", apply() {} }];
+      getSuggestions() {
+        return asPromise(() => {
+          return [{ id: "sugg-2", label: "Suggestion 2", apply() {} }];
+        });
       },
     });
 
@@ -839,8 +850,10 @@ suite("BrowserUrlBarWidget", () => {
   test("streamed-in suggestions are never auto-focused; the default item stays active", async () => {
     const { widget, picker } = makeHarness();
     mountSuggestionProvider(widget, {
-      async getSuggestions() {
-        return [{ id: "tab-1", label: "A tab", apply() {} }];
+      getSuggestions() {
+        return asPromise(() => {
+          return [{ id: "tab-1", label: "A tab", apply() {} }];
+        });
       },
     });
 
@@ -864,8 +877,10 @@ suite("BrowserUrlBarWidget", () => {
     store.add(refresh);
     mountSuggestionProvider(widget, {
       onDidChange: refresh.event,
-      async getSuggestions() {
-        return [{ id: "tab-1", label: "A tab", apply() {} }];
+      getSuggestions() {
+        return asPromise(() => {
+          return [{ id: "tab-1", label: "A tab", apply() {} }];
+        });
       },
     });
 

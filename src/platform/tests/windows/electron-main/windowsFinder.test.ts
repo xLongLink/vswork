@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -48,15 +49,16 @@ suite("WindowsFinder", () => {
     testWorkspace.configPath,
     extUriBiasedIgnorePathCase,
   );
-  const localWorkspaceResolver = async (workspace: IWorkspaceIdentifier) => {
-    return workspace === testWorkspace
-      ? {
-          id: testWorkspace.id,
-          configPath: workspace.configPath,
-          folders: testWorkspaceFolders,
-        }
-      : undefined;
-  };
+  const localWorkspaceResolver = (workspace: IWorkspaceIdentifier) =>
+    asPromise(() => {
+      return workspace === testWorkspace
+        ? {
+            id: testWorkspace.id,
+            configPath: workspace.configPath,
+            folders: testWorkspaceFolders,
+          }
+        : undefined;
+    });
 
   function createTestCodeWindow(options: {
     lastFocusTime: number;

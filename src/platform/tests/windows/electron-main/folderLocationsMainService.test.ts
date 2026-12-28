@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -20,11 +21,13 @@ import { ILogService, NullLogService } from "../../../src/log/common/log.js";
 import { FolderLocationsMainService } from "../../../src/windows/electron-main/folderLocationsMainService.js";
 
 class PermissionDeniedFileSystemProvider extends InMemoryFileSystemProvider {
-  override async stat(_resource: URI): Promise<IStat> {
-    throw createFileSystemProviderError(
-      "denied",
-      FileSystemProviderErrorCode.NoPermissions,
-    );
+  override stat(_resource: URI): Promise<IStat> {
+    return asPromise(() => {
+      throw createFileSystemProviderError(
+        "denied",
+        FileSystemProviderErrorCode.NoPermissions,
+      );
+    });
   }
 }
 

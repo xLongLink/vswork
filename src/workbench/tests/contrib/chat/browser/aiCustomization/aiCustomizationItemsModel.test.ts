@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -277,13 +281,15 @@ suite("AICustomizationItemsModel", () => {
         onDidChangeHooks: hooksDidChange.event,
         onDidChangeInstructions: Event.None,
         onDidChangeAgentInstructions: Event.None,
-        listPromptFiles: async (type: PromptsType) =>
-          listPromptFilesResult.filter((f) => f.type === type),
+        listPromptFiles: (type: PromptsType) =>
+          asPromise(() => listPromptFilesResult.filter((f) => f.type === type)),
         listPromptFilesForStorage: () => Promise.resolve([]),
-        getCustomAgents: async () =>
-          listPromptFilesResult
-            .filter((f) => f.type === PromptsType.agent)
-            .map(customAgentFromPromptPath),
+        getCustomAgents: () =>
+          asPromise(() =>
+            listPromptFilesResult
+              .filter((f) => f.type === PromptsType.agent)
+              .map(customAgentFromPromptPath),
+          ),
         findAgentSkills: () => Promise.resolve([]),
         getHooks: () => Promise.resolve(undefined),
         getInstructionFiles: () => Promise.resolve([]),

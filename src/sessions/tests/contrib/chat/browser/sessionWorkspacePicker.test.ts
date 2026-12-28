@@ -9,7 +9,11 @@ import { getWindow } from "@vswork/core/browser/dom.js";
 import { isManagedHoverTooltipMarkdownString } from "@vswork/core/browser/ui/hover/hover.js";
 import { getBaseLayerHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate2.js";
 import { SubmenuAction, toAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -963,10 +967,11 @@ suite("WorkspacePicker - Workspaces", () => {
         configuration: { [SESSIONS_WORKSPACES_ENABLED_SETTING]: enabled },
         quality,
         commandService: {
-          executeCommand: async (id: string, arg: unknown) => {
-            commands.push([id, arg]);
-            return undefined;
-          },
+          executeCommand: (id: string, arg: unknown) =>
+            asPromise(() => {
+              commands.push([id, arg]);
+              return undefined;
+            }),
         },
         sessionWorkspacesService,
       },
@@ -2081,10 +2086,11 @@ suite("WorkspacePicker - Workspaces", () => {
         notificationService,
         DispatchingWorkspacePicker,
         {
-          showOpenDialog: async (dialog) => {
-            dialogs.push(dialog);
-            return picked && [picked];
-          },
+          showOpenDialog: (dialog) =>
+            asPromise(() => {
+              dialogs.push(dialog);
+              return picked && [picked];
+            }),
         },
         undefined,
         undefined,
@@ -2104,12 +2110,13 @@ suite("WorkspacePicker - Workspaces", () => {
           })(),
           sessionWorkspacesService: new TestSessionWorkspacesService([], true, {
             managedWorkspaces: catalog,
-            openWorkspace: async (file) => {
-              opened.push(file.path);
-              const workspace = open(file);
-              catalog.set([workspace, ...catalog.get()], undefined);
-              return workspace;
-            },
+            openWorkspace: (file) =>
+              asPromise(() => {
+                opened.push(file.path);
+                const workspace = open(file);
+                catalog.set([workspace, ...catalog.get()], undefined);
+                return workspace;
+              }),
           }),
         },
       );
@@ -2264,13 +2271,14 @@ suite("WorkspacePicker - Workspaces", () => {
           configuration: { [SESSIONS_WORKSPACES_ENABLED_SETTING]: true },
           contextKeys,
           commandService: {
-            executeCommand: async <T>(id: string, arg: unknown) => {
-              commands.push([id, arg]);
-              if (created) {
-                catalog.set([created, ...catalog.get()], undefined);
-              }
-              return created as T;
-            },
+            executeCommand: <T>(id: string, arg: unknown) =>
+              asPromise(() => {
+                commands.push([id, arg]);
+                if (created) {
+                  catalog.set([created, ...catalog.get()], undefined);
+                }
+                return created as T;
+              }),
           },
           sessionWorkspacesService: new TestSessionWorkspacesService([], true, {
             managedWorkspaces: catalog,
@@ -2415,10 +2423,11 @@ suite("WorkspacePicker - session folders", () => {
       undefined,
       DispatchingWorkspacePicker,
       {
-        showOpenDialog: async (dialog) => {
-          dialogs.push(dialog);
-          return options.picked;
-        },
+        showOpenDialog: (dialog) =>
+          asPromise(() => {
+            dialogs.push(dialog);
+            return options.picked;
+          }),
       },
       undefined,
       undefined,
@@ -4270,22 +4279,25 @@ suite("WorkspacePicker - session folders", () => {
       },
       sessionsService: {
         // As the trust gate: an untrusted folder needs trust, which an automatic selection does not prompt for
-        openNewSession: async (options: {
+        openNewSession: (options: {
           folders?: readonly URI[];
           promptForTrust?: boolean;
-        }) => {
-          requests.push({
-            folders: options.folders?.map((folder) => folder.path),
-            promptForTrust: options.promptForTrust,
-          });
-          return options.folders?.some((folder) => extUri.isEqual(folder, lib))
-            ? {
-                session: undefined,
-                trustDeclined: false,
-                trustRequired: options.promptForTrust === false || undefined,
-              }
-            : { session: undefined, trustDeclined: false };
-        },
+        }) =>
+          asPromise(() => {
+            requests.push({
+              folders: options.folders?.map((folder) => folder.path),
+              promptForTrust: options.promptForTrust,
+            });
+            return options.folders?.some((folder) =>
+              extUri.isEqual(folder, lib),
+            )
+              ? {
+                  session: undefined,
+                  trustDeclined: false,
+                  trustRequired: options.promptForTrust === false || undefined,
+                }
+              : { session: undefined, trustDeclined: false };
+          }),
       },
       logService: {
         trace: () => {},
@@ -5054,10 +5066,11 @@ suite("WorkspacePicker - Environment", () => {
               {
                 ...makeBrowseAction(providerId, group, "Folders"),
                 icon: Codicon.remote,
-                run: async () => {
-                  calls.push("folder");
-                  return undefined;
-                },
+                run: () =>
+                  asPromise(() => {
+                    calls.push("folder");
+                    return undefined;
+                  }),
               },
             ]
           : [],
@@ -5072,10 +5085,11 @@ suite("WorkspacePicker - Environment", () => {
                   SESSION_WORKSPACE_GROUP_GITHUB,
                   "Work in Repository...",
                 ),
-                run: async () => {
-                  calls.push("repository");
-                  return undefined;
-                },
+                run: () =>
+                  asPromise(() => {
+                    calls.push("repository");
+                    return undefined;
+                  }),
               },
             ],
           }),
@@ -5104,10 +5118,11 @@ suite("WorkspacePicker - Environment", () => {
         undefined,
         DispatchingWorkspacePicker,
         {
-          showOpenDialog: async () => {
-            calls.push("folder");
-            return undefined;
-          },
+          showOpenDialog: () =>
+            asPromise(() => {
+              calls.push("folder");
+              return undefined;
+            }),
         },
         undefined,
         undefined,
@@ -5387,10 +5402,11 @@ suite("WorkspacePicker - Environment", () => {
         restoreFromSessions: false,
         configuration: {},
         commandService: {
-          executeCommand: async (id) => {
-            commands.push(id);
-            return undefined;
-          },
+          executeCommand: (id) =>
+            asPromise(() => {
+              commands.push(id);
+              return undefined;
+            }),
         },
       },
     );
@@ -6019,16 +6035,17 @@ suite("WorkspacePicker - Environment", () => {
           restoreFromSessions: false,
           configuration: {},
           commandService: {
-            executeCommand: async <T>(id: string, ...args: unknown[]) => {
-              calls.push({ id, args });
-              if (scenario.superseded) {
-                picker.setSelectedWorkspace(newerUri, { fireEvent: false });
-              }
-              if (scenario.error) {
-                throw scenario.error;
-              }
-              return scenario.result as T | undefined;
-            },
+            executeCommand: <T>(id: string, ...args: unknown[]) =>
+              asPromise(() => {
+                calls.push({ id, args });
+                if (scenario.superseded) {
+                  picker.setSelectedWorkspace(newerUri, { fireEvent: false });
+                }
+                if (scenario.error) {
+                  throw scenario.error;
+                }
+                return scenario.result as T | undefined;
+              }),
           },
         },
       );
@@ -6142,22 +6159,23 @@ suite("WorkspacePicker - Environment", () => {
           cloneRepository:
             scenario === "unsupported"
               ? undefined
-              : async (repository) => {
-                  calls.push(repository.toString());
-                  if (scenario === "failed") {
-                    throw new Error("Clone failed");
-                  }
-                  if (scenario === "cancelled") {
-                    throw new CancellationError();
-                  }
-                  if (scenario === "superseded") {
-                    picker.setSelectedWorkspace(newerUri, {
-                      fireEvent: false,
-                      providerId: "remote",
-                    });
-                  }
-                  return remote.resolveWorkspace(clonedUri)!;
-                },
+              : (repository) =>
+                  asPromise(() => {
+                    calls.push(repository.toString());
+                    if (scenario === "failed") {
+                      throw new Error("Clone failed");
+                    }
+                    if (scenario === "cancelled") {
+                      throw new CancellationError();
+                    }
+                    if (scenario === "superseded") {
+                      picker.setSelectedWorkspace(newerUri, {
+                        fireEvent: false,
+                        providerId: "remote",
+                      });
+                    }
+                    return remote.resolveWorkspace(clonedUri)!;
+                  }),
         },
       ]);
       const notifications = new RecordingNotificationService();
@@ -6432,9 +6450,11 @@ suite("WorkspacePicker - Environment", () => {
           SESSION_WORKSPACE_GROUP_LOCAL,
           "Browse",
         ),
-        run: async () =>
-          createMockProvider("local-agent-host").resolveWorkspace(
-            URI.file("/agent-host/unsupported"),
+        run: () =>
+          asPromise(() =>
+            createMockProvider("local-agent-host").resolveWorkspace(
+              URI.file("/agent-host/unsupported"),
+            ),
           ),
       },
     });
@@ -6584,13 +6604,14 @@ suite("WorkspacePicker - Environment", () => {
       ].map((label, index) => ({
         ...makeBrowseAction("github", SESSION_WORKSPACE_GROUP_GITHUB, label),
         attachesContext: index > 0,
-        run: async () => ({ ...repository, label }),
+        run: () => asPromise(() => ({ ...repository, label })),
       }));
       providers.setProviders([
         {
           ...execution,
           supportsLocalWorkspaces: !remote,
-          cloneRepository: async () => execution.resolveWorkspace(folder)!,
+          cloneRepository: () =>
+            asPromise(() => execution.resolveWorkspace(folder)!),
         },
         {
           ...createMockProvider("github", { browseActions: actions }),
@@ -6612,11 +6633,14 @@ suite("WorkspacePicker - Environment", () => {
           environment: constObservable(environment),
           restoreFromSessions: false,
           configuration: {},
-          commandService: { executeCommand: async <T>() => folder.fsPath as T },
-          canSelectWorkspace: async (_uri, providerId) => {
-            canSelect.push(providerId);
-            return true;
+          commandService: {
+            executeCommand: <T>() => asPromise(() => folder.fsPath as T),
           },
+          canSelectWorkspace: (_uri, providerId) =>
+            asPromise(() => {
+              canSelect.push(providerId);
+              return true;
+            }),
         },
       );
       assert.ok(picker instanceof DispatchingWorkspacePicker);
@@ -6678,10 +6702,12 @@ suite("WorkspacePicker - Environment", () => {
       providers.setProviders([
         {
           ...execution,
-          cloneRepository: async () =>
-            execution.resolveWorkspace(
-              URI.parse("vscode-agent-host://host/project"),
-            )!,
+          cloneRepository: () =>
+            asPromise(() =>
+              execution.resolveWorkspace(
+                URI.parse("vscode-agent-host://host/project"),
+              )!,
+            ),
           ...host,
         },
         {
@@ -6749,12 +6775,14 @@ suite("WorkspacePicker - Environment", () => {
     errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
     try {
       let shouldFail = true;
-      const picker = createEnvironmentPicker(containerEnvironment, async () => {
-        if (shouldFail) {
-          throw expectedError;
-        }
-        return true;
-      });
+      const picker = createEnvironmentPicker(containerEnvironment, () =>
+        asPromise(() => {
+          if (shouldFail) {
+            throw expectedError;
+          }
+          return true;
+        }),
+      );
       picker.getItems();
       await timeout(0);
       const failed = picker
@@ -6804,9 +6832,11 @@ suite("WorkspacePicker - Environment", () => {
           SESSION_WORKSPACE_GROUP_LOCAL,
           "Browse",
         ),
-        run: async () =>
-          createMockProvider("local-agent-host").resolveWorkspace(
-            URI.file("/agent-host/supported"),
+        run: () =>
+          asPromise(() =>
+            createMockProvider("local-agent-host").resolveWorkspace(
+              URI.file("/agent-host/supported"),
+            ),
           ),
       },
     });
@@ -6884,10 +6914,11 @@ suite("WorkspacePicker - Connection Status", () => {
               SESSION_WORKSPACE_GROUP_REMOTE,
               "Browse SSH",
             ),
-            run: async () => {
-              selectedBrowseProviders.push("agenthost-remote-1");
-              return undefined;
-            },
+            run: () =>
+              asPromise(() => {
+                selectedBrowseProviders.push("agenthost-remote-1");
+                return undefined;
+              }),
           },
         ],
       });
@@ -7200,10 +7231,11 @@ suite("WorkspacePicker - Connection Status", () => {
         SESSION_WORKSPACE_GROUP_REMOTE,
         "Browse Environment",
       ),
-      run: async () => {
-        browses++;
-        return undefined;
-      },
+      run: () =>
+        asPromise(() => {
+          browses++;
+          return undefined;
+        }),
     };
     const provider = createMockProvider("agenthost-mission-control", {
       connectionStatus: observableValue(
@@ -7212,9 +7244,10 @@ suite("WorkspacePicker - Connection Status", () => {
       ),
       isVisibleInEnvironmentPicker: visibility,
       canConnectOnDemand: true,
-      connect: async () => {
-        connects++;
-      },
+      connect: () =>
+        asPromise(() => {
+          connects++;
+        }),
       browseActions: [action],
     });
     providersService.setProviders([provider]);
@@ -7641,10 +7674,11 @@ suite("WorkspacePicker - Connection Status", () => {
       {
         ...createMockProvider("local-agent-host", {
           group: SESSION_WORKSPACE_GROUP_LOCAL,
-          isDevContainerWorkspaceAvailable: async () => {
-            availabilityChecks++;
-            return true;
-          },
+          isDevContainerWorkspaceAvailable: () =>
+            asPromise(() => {
+              availabilityChecks++;
+              return true;
+            }),
         }),
         supportsLocalWorkspaces: true,
       },
@@ -7724,8 +7758,8 @@ suite("WorkspacePicker - Connection Status", () => {
     const unavailableFolderUri = URI.file("/agent-host/without-config");
     const provider = createMockProvider("local-agent-host", {
       group: SESSION_WORKSPACE_GROUP_LOCAL,
-      isDevContainerWorkspaceAvailable: async (workspaceUri) =>
-        extUri.isEqual(workspaceUri, folderUri),
+      isDevContainerWorkspaceAvailable: (workspaceUri) =>
+        asPromise(() => extUri.isEqual(workspaceUri, folderUri)),
     });
     providersService.setProviders([provider]);
     const storage = disposables.add(new TestStorageService());
@@ -7856,8 +7890,8 @@ suite("WorkspacePicker - Connection Status", () => {
     const folderUri = URI.file("/agent-host/project");
     const agentHostProvider = createMockProvider("local-agent-host", {
       group: SESSION_WORKSPACE_GROUP_LOCAL,
-      isDevContainerWorkspaceAvailable: async (workspaceUri) =>
-        extUri.isEqual(workspaceUri, folderUri),
+      isDevContainerWorkspaceAvailable: (workspaceUri) =>
+        asPromise(() => extUri.isEqual(workspaceUri, folderUri)),
     });
     const recentProvider = {
       ...createMockProvider("default-copilot"),
@@ -7920,8 +7954,8 @@ suite("WorkspacePicker - Connection Status", () => {
             SESSION_WORKSPACE_GROUP_REMOTE,
           ),
         ],
-        isDevContainerWorkspaceAvailable: async (workspaceUri) =>
-          extUri.isEqual(workspaceUri, folderUri),
+        isDevContainerWorkspaceAvailable: (workspaceUri) =>
+          asPromise(() => extUri.isEqual(workspaceUri, folderUri)),
       });
       providersService.setProviders([provider]);
       const storage = disposables.add(new TestStorageService());
@@ -7987,10 +8021,11 @@ suite("WorkspacePicker - Connection Status", () => {
       group: SESSION_WORKSPACE_GROUP_LOCAL,
       onDidChangeDevContainerAvailability:
         onDidChangeDevContainerAvailability.event,
-      isDevContainerWorkspaceAvailable: async () => {
-        availabilityChecks++;
-        return available;
-      },
+      isDevContainerWorkspaceAvailable: () =>
+        asPromise(() => {
+          availabilityChecks++;
+          return available;
+        }),
     });
     providersService.setProviders([provider]);
     const storage = disposables.add(new TestStorageService());
@@ -8108,10 +8143,11 @@ suite("WorkspacePicker - Connection Status", () => {
     const checked: string[] = [];
     const provider = createMockProvider("local-agent-host", {
       group: SESSION_WORKSPACE_GROUP_LOCAL,
-      isDevContainerWorkspaceAvailable: async (uri) => {
-        checked.push(uri.path);
-        return false;
-      },
+      isDevContainerWorkspaceAvailable: (uri) =>
+        asPromise(() => {
+          checked.push(uri.path);
+          return false;
+        }),
     });
     providersService.setProviders([provider]);
     const picker = createTestablePicker(disposables, providersService, true, {
@@ -8876,10 +8912,11 @@ suite("WorkspacePicker - Connection Status", () => {
           dispose: () => {},
         }),
       hasProvider: () => true,
-      exists: async (resource) => {
-        checked.push(resource.toString());
-        return extUri.isEqual(resource, existing);
-      },
+      exists: (resource) =>
+        asPromise(() => {
+          checked.push(resource.toString());
+          return extUri.isEqual(resource, existing);
+        }),
     });
 
     const picker = createTestPicker(
@@ -9602,14 +9639,15 @@ suite("WorkspacePicker - Connection Status", () => {
       canConnectOnDemand: true,
       remoteAddress: "wsl:Ubuntu-24.04",
       onDidReportConnectProgress: progress.event,
-      connect: async () => {
-        connectCalls++;
-        progress.fire({
-          connectionKey: "wsl:Ubuntu-24.04",
-          message: "Opening WSL...",
-        });
-        throw new Error("boom");
-      },
+      connect: () =>
+        asPromise(() => {
+          connectCalls++;
+          progress.fire({
+            connectionKey: "wsl:Ubuntu-24.04",
+            message: "Opening WSL...",
+          });
+          throw new Error("boom");
+        }),
     });
     const notifications = new RecordingNotificationService();
 
@@ -9660,7 +9698,8 @@ suite("WorkspacePicker - Connection Status", () => {
           group: SESSION_WORKSPACE_GROUP_GITHUB,
           icon: Codicon.folderOpened,
           providerId: "second",
-          run: async () => secondBaseProvider.resolveWorkspace(folderUri),
+          run: () =>
+            asPromise(() => secondBaseProvider.resolveWorkspace(folderUri)),
         },
       ],
     } satisfies ISessionsProvider;
@@ -9970,17 +10009,18 @@ suite("WorkspacePicker - Selection diagnostics", () => {
     providersService.setProviders([createMockProvider("local-1")]);
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({
-        workspaces: [
-          {
-            workspace: {
-              id: "multi-root",
-              configPath: URI.file("/workspaces/recent.code-workspace"),
+      getRecentlyOpened: () =>
+        asPromise(() => ({
+          workspaces: [
+            {
+              workspace: {
+                id: "multi-root",
+                configPath: URI.file("/workspaces/recent.code-workspace"),
+              },
             },
-          },
-        ],
-        files: [],
-      }),
+          ],
+          files: [],
+        })),
       onDidChangeRecentlyOpened: Event.None,
     });
     const fileService = upcastPartial<IFileService>({
@@ -9991,14 +10031,16 @@ suite("WorkspacePicker - Selection diagnostics", () => {
           dispose: () => {},
         }),
       hasProvider: () => true,
-      readFile: async () =>
-        upcastPartial<IFileContent>({
-          value: VSBuffer.fromString(
-            JSON.stringify({
-              folders: [{ uri: URI.file("/local/project").toString() }],
-            }),
-          ),
-        }),
+      readFile: () =>
+        asPromise(() =>
+          upcastPartial<IFileContent>({
+            value: VSBuffer.fromString(
+              JSON.stringify({
+                folders: [{ uri: URI.file("/local/project").toString() }],
+              }),
+            ),
+          }),
+        ),
     });
     const recents = await createResolvedRecentWorkspacesService(
       disposables,
@@ -10475,9 +10517,10 @@ suite("WorkspacePicker - Selection diagnostics", () => {
     errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
     try {
       const workspacesService = upcastPartial<IWorkspacesService>({
-        getRecentlyOpened: async () => {
-          throw expectedError;
-        },
+        getRecentlyOpened: () =>
+          asPromise(() => {
+            throw expectedError;
+          }),
         onDidChangeRecentlyOpened: Event.None,
       });
       const picker = createTestPicker(
@@ -10608,9 +10651,10 @@ suite("WorkspacePicker - Path validation", () => {
     const workspacesService = upcastPartial<IWorkspacesService>({
       getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
-      removeRecentlyOpened: async (folders) => {
-        removed.push(...folders.map((folder) => folder.toString()));
-      },
+      removeRecentlyOpened: (folders) =>
+        asPromise(() => {
+          removed.push(...folders.map((folder) => folder.toString()));
+        }),
     });
     const recents = await createResolvedRecentWorkspacesService(
       disposables,
@@ -10712,9 +10756,10 @@ suite("WorkspacePicker - Path validation", () => {
       }),
       undefined,
       upcastPartial<IDialogService>({
-        info: async (message) => {
-          dialogs.push(message);
-        },
+        info: (message) =>
+          asPromise(() => {
+            dialogs.push(message);
+          }),
       }),
     );
     picker.setSelectedWorkspace(folder);
@@ -10760,9 +10805,10 @@ suite("WorkspacePicker - Path validation", () => {
       const workspacesService = upcastPartial<IWorkspacesService>({
         getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
         onDidChangeRecentlyOpened: Event.None,
-        removeRecentlyOpened: async (folders) => {
-          removed.push(...folders.map((folder) => folder.toString()));
-        },
+        removeRecentlyOpened: (folders) =>
+          asPromise(() => {
+            removed.push(...folders.map((folder) => folder.toString()));
+          }),
       });
       const recentWorkspacesService =
         await createResolvedRecentWorkspacesService(
@@ -10783,10 +10829,11 @@ suite("WorkspacePicker - Path validation", () => {
         workspacesService,
         recentWorkspacesService,
         {
-          canSelectWorkspace: async (folder) => {
-            trustRequests.push(folder.toString());
-            return true;
-          },
+          canSelectWorkspace: (folder) =>
+            asPromise(() => {
+              trustRequests.push(folder.toString());
+              return true;
+            }),
         },
         upcastPartial<IFileService>({
           onDidChangeFileSystemProviderRegistrations: Event.None,
@@ -10802,9 +10849,10 @@ suite("WorkspacePicker - Path validation", () => {
         }),
         undefined,
         upcastPartial<IDialogService>({
-          info: async (message, detail) => {
-            dialogs.push({ message, detail });
-          },
+          info: (message, detail) =>
+            asPromise(() => {
+              dialogs.push({ message, detail });
+            }),
         }),
       ) as DispatchingWorkspacePicker;
       picker.setSelectedWorkspace(
@@ -10920,10 +10968,11 @@ suite("WorkspacePicker - Path validation", () => {
       undefined,
       {
         restoreFromSessions: false,
-        canSelectWorkspace: async (folder) => {
-          trustRequests.push(folder.toString());
-          return true;
-        },
+        canSelectWorkspace: (folder) =>
+          asPromise(() => {
+            trustRequests.push(folder.toString());
+            return true;
+          }),
       },
       upcastPartial<IFileService>({
         onDidChangeFileSystemProviderRegistrations: Event.None,
@@ -10943,9 +10992,10 @@ suite("WorkspacePicker - Path validation", () => {
       }),
       undefined,
       upcastPartial<IDialogService>({
-        info: async (message) => {
-          dialogs.push(message);
-        },
+        info: (message) =>
+          asPromise(() => {
+            dialogs.push(message);
+          }),
       }),
     ) as DispatchingWorkspacePicker;
 
@@ -10994,9 +11044,10 @@ suite("WorkspacePicker - Path validation", () => {
     const workspacesService = upcastPartial<IWorkspacesService>({
       getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
-      removeRecentlyOpened: async (folders) => {
-        removed.push(...folders.map((folder) => folder.toString()));
-      },
+      removeRecentlyOpened: (folders) =>
+        asPromise(() => {
+          removed.push(...folders.map((folder) => folder.toString()));
+        }),
     });
     const recents = await createResolvedRecentWorkspacesService(
       disposables,
@@ -11077,9 +11128,10 @@ suite("WorkspacePicker - Path validation", () => {
     const workspacesService = upcastPartial<IWorkspacesService>({
       getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
-      removeRecentlyOpened: async (folders) => {
-        removed.push(...folders.map((folder) => folder.toString()));
-      },
+      removeRecentlyOpened: (folders) =>
+        asPromise(() => {
+          removed.push(...folders.map((folder) => folder.toString()));
+        }),
     });
     const recentWorkspacesService = await createResolvedRecentWorkspacesService(
       disposables,
@@ -11100,10 +11152,11 @@ suite("WorkspacePicker - Path validation", () => {
       recentWorkspacesService,
       {
         restoreFromSessions: false,
-        canSelectWorkspace: async (folder) => {
-          trustRequests.push(folder.toString());
-          return true;
-        },
+        canSelectWorkspace: (folder) =>
+          asPromise(() => {
+            trustRequests.push(folder.toString());
+            return true;
+          }),
       },
       upcastPartial<IFileService>({
         onDidChangeFileSystemProviderRegistrations: Event.None,
@@ -11124,9 +11177,10 @@ suite("WorkspacePicker - Path validation", () => {
       }),
       undefined,
       upcastPartial<IDialogService>({
-        info: async (message, detail) => {
-          dialogs.push({ message, detail });
-        },
+        info: (message, detail) =>
+          asPromise(() => {
+            dialogs.push({ message, detail });
+          }),
       }),
     ) as DispatchingWorkspacePicker;
     picker.setSelectedWorkspace(existingFolder);
@@ -12247,26 +12301,29 @@ suite("WorkspacePicker - Category Triggers", () => {
           icon: Codicon.repo,
           providerId: "repository-provider",
           attachesContext: false,
-          run: async () => {
-            const root = URI.parse("vscode-vfs://github/microsoft/vscode/HEAD");
-            return {
-              uri: root,
-              label: "microsoft/vscode",
-              icon: Codicon.repo,
-              group: SESSION_WORKSPACE_GROUP_GITHUB,
-              folders: [
-                {
-                  root,
-                  workingDirectory: root,
-                  name: "vscode",
-                  description: undefined,
-                  gitRepository: undefined,
-                },
-              ],
-              requiresWorkspaceTrust: false,
-              isVirtualWorkspace: true,
-            };
-          },
+          run: () =>
+            asPromise(() => {
+              const root = URI.parse(
+                "vscode-vfs://github/microsoft/vscode/HEAD",
+              );
+              return {
+                uri: root,
+                label: "microsoft/vscode",
+                icon: Codicon.repo,
+                group: SESSION_WORKSPACE_GROUP_GITHUB,
+                folders: [
+                  {
+                    root,
+                    workingDirectory: root,
+                    name: "vscode",
+                    description: undefined,
+                    gitRepository: undefined,
+                  },
+                ],
+                requiresWorkspaceTrust: false,
+                isVirtualWorkspace: true,
+              };
+            }),
         },
       ],
     });
@@ -12991,12 +13048,13 @@ suite("WorkspacePicker - Category Triggers", () => {
               "Issue...",
             ),
             attachesContext: true,
-            run: async () => {
-              pickerVisibilityWhenBrowseRuns.push(
-                actionWidgetService.isVisible,
-              );
-              return undefined;
-            },
+            run: () =>
+              asPromise(() => {
+                pickerVisibilityWhenBrowseRuns.push(
+                  actionWidgetService.isVisible,
+                );
+                return undefined;
+              }),
           },
         ],
       }),
@@ -13088,10 +13146,11 @@ suite("WorkspacePicker - Category Triggers", () => {
               "Repository...",
             ),
             attachesContext: false,
-            run: async () => {
-              browseCalls++;
-              return undefined;
-            },
+            run: () =>
+              asPromise(() => {
+                browseCalls++;
+                return undefined;
+              }),
           },
         ],
       }),
@@ -13291,14 +13350,15 @@ suite("WorkspacePicker - Category Triggers", () => {
           icon: Codicon.issues,
           providerId: "default-copilot",
           attachesContext: true,
-          run: async (workspace) => {
-            currentWorkspace = workspace;
-            return createGitHubContext(
-              "issues/332805",
-              "microsoft/vscode#332805",
-              Codicon.issues,
-            );
-          },
+          run: (workspace) =>
+            asPromise(() => {
+              currentWorkspace = workspace;
+              return createGitHubContext(
+                "issues/332805",
+                "microsoft/vscode#332805",
+                Codicon.issues,
+              );
+            }),
         },
         {
           label: "Pull Request...",
@@ -13306,14 +13366,15 @@ suite("WorkspacePicker - Category Triggers", () => {
           icon: Codicon.gitPullRequest,
           providerId: "default-copilot",
           attachesContext: true,
-          run: async (workspace) => {
-            currentWorkspace = workspace;
-            return createGitHubContext(
-              "pull/1",
-              "microsoft/vscode#1",
-              Codicon.gitPullRequest,
-            );
-          },
+          run: (workspace) =>
+            asPromise(() => {
+              currentWorkspace = workspace;
+              return createGitHubContext(
+                "pull/1",
+                "microsoft/vscode#1",
+                Codicon.gitPullRequest,
+              );
+            }),
         },
       ],
     });
@@ -13645,12 +13706,13 @@ suite("WorkspacePicker - Category Triggers", () => {
           providerId: "default-copilot",
           attachesContext: false,
           supportsContextAttachment: true,
-          run: async () => {
-            // Mirrors the real popup: the action widget hides while the
-            // repository quick pick is open, resetting the direct filter.
-            browseHook.onBrowse?.();
-            return createRepositoryWorkspace(repositoryId);
-          },
+          run: () =>
+            asPromise(() => {
+              // Mirrors the real popup: the action widget hides while the
+              // repository quick pick is open, resetting the direct filter.
+              browseHook.onBrowse?.();
+              return createRepositoryWorkspace(repositoryId);
+            }),
         },
       ],
     });
@@ -13978,10 +14040,11 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => {
-          pickCount++;
-          return repository;
-        },
+        pickWorkspace: () =>
+          asPromise(() => {
+            pickCount++;
+            return repository;
+          }),
         getWorkspaceTarget: (uri) =>
           extUri.isEqual(uri, folder) || extUri.isEqual(uri, repository)
             ? privateTarget
@@ -15710,15 +15773,17 @@ suite("AutomationsWorkspacePicker", () => {
         undefined,
         TestAutomationsWorkspacePicker,
         {
-          showOpenDialog: async () =>
-            outcome === "cancelled" ? undefined : [browsedFolder],
+          showOpenDialog: () =>
+            asPromise(() =>
+              outcome === "cancelled" ? undefined : [browsedFolder],
+            ),
         },
         undefined,
         undefined,
         {
           restoreFromSessions: false,
           canRestoreWorkspace: () => false,
-          canSelectWorkspace: async () => outcome !== "declined",
+          canSelectWorkspace: () => asPromise(() => outcome !== "declined"),
         },
       );
       assert.ok(picker instanceof TestAutomationsWorkspacePicker);
@@ -15809,10 +15874,11 @@ suite("AutomationsWorkspacePicker", () => {
       undefined,
       undefined,
       {
-        canSelectWorkspace: async (folderUri, providerId) => {
-          trustRequests.push({ folderUri: folderUri.toString(), providerId });
-          return false;
-        },
+        canSelectWorkspace: (folderUri, providerId) =>
+          asPromise(() => {
+            trustRequests.push({ folderUri: folderUri.toString(), providerId });
+            return false;
+          }),
       },
     ) as TestAutomationsWorkspacePicker;
     const model = new AutomationIsolationModel({
@@ -15990,10 +16056,11 @@ suite("AutomationsWorkspacePicker", () => {
       undefined,
       undefined,
       {
-        canSelectWorkspace: async (folderUri, providerId) => {
-          trustRequests.push({ folderUri: folderUri.toString(), providerId });
-          return true;
-        },
+        canSelectWorkspace: (folderUri, providerId) =>
+          asPromise(() => {
+            trustRequests.push({ folderUri: folderUri.toString(), providerId });
+            return true;
+          }),
       },
     ) as TestAutomationsWorkspacePicker;
     const model = new AutomationIsolationModel({
@@ -16094,10 +16161,11 @@ suite("AutomationsWorkspacePicker", () => {
       undefined,
       undefined,
       {
-        canSelectWorkspace: async () => {
-          trustRequestCount++;
-          return true;
-        },
+        canSelectWorkspace: () =>
+          asPromise(() => {
+            trustRequestCount++;
+            return true;
+          }),
       },
     ) as TestAutomationsWorkspacePicker;
     const model = new AutomationIsolationModel({
@@ -16268,10 +16336,11 @@ suite("AutomationsWorkspacePicker", () => {
       let importedFolders: URI[] = [];
       const workspacesService = upcastPartial<IWorkspacesService>({
         onDidChangeRecentlyOpened: historyChanged.event,
-        getRecentlyOpened: async () => ({
-          workspaces: importedFolders.map((folderUri) => ({ folderUri })),
-          files: [],
-        }),
+        getRecentlyOpened: () =>
+          asPromise(() => ({
+            workspaces: importedFolders.map((folderUri) => ({ folderUri })),
+            files: [],
+          })),
       });
       const recentWorkspacesService =
         await createResolvedRecentWorkspacesService(
@@ -16809,13 +16878,14 @@ suite("WebWorkspacePicker - Host scope updates", () => {
           group: SESSION_WORKSPACE_GROUP_GITHUB,
           label: "Repository",
           icon: Codicon.github,
-          run: async (_current, options) => {
-            cached = repo("after-sign-in");
-            suggestions.push(
-              options!.getRecentFolders().map((uri) => uri.path),
-            );
-            return undefined;
-          },
+          run: (_current, options) =>
+            asPromise(() => {
+              cached = repo("after-sign-in");
+              suggestions.push(
+                options!.getRecentFolders().map((uri) => uri.path),
+              );
+              return undefined;
+            }),
         },
       ],
     });
@@ -16873,12 +16943,13 @@ suite("WebWorkspacePicker - Host scope updates", () => {
             group: SESSION_WORKSPACE_GROUP_REMOTE,
             icon: Codicon.folder,
             label: "Folders",
-            run: async () => assert.fail("Unexpected folder dialog"),
-            listFolders: async (query) => {
-              queries.add(query);
-              const workspace = host.resolveWorkspace(URI.file("/projects"));
-              return workspace && query === "proj" ? [workspace] : [];
-            },
+            run: () => asPromise(() => assert.fail("Unexpected folder dialog")),
+            listFolders: (query) =>
+              asPromise(() => {
+                queries.add(query);
+                const workspace = host.resolveWorkspace(URI.file("/projects"));
+                return workspace && query === "proj" ? [workspace] : [];
+              }),
           },
         ],
       });
@@ -16890,7 +16961,7 @@ suite("WebWorkspacePicker - Host scope updates", () => {
             group: SESSION_WORKSPACE_GROUP_GITHUB,
             icon: Codicon.github,
             label: "Repository",
-            run: async () => assert.fail("Unexpected GitHub search"),
+            run: () => asPromise(() => assert.fail("Unexpected GitHub search")),
           },
         ],
       });
@@ -17766,10 +17837,11 @@ suite("WorkspacePicker - Tab discovery", () => {
               SESSION_WORKSPACE_GROUP_REMOTE,
               "Select Remote...",
             ),
-            run: async () => {
-              selectedActions.push("remote");
-              return undefined;
-            },
+            run: () =>
+              asPromise(() => {
+                selectedActions.push("remote");
+                return undefined;
+              }),
           },
         ],
       }),
@@ -18308,13 +18380,14 @@ suite("WorkspacePicker - Tab discovery", () => {
             "Add GitHub Repository...",
           ),
           attachesContext: false,
-          run: async () => {
-            actionRuns.push("add");
-            return {
-              ...provider.resolveWorkspace(URI.file("/github/local"))!,
-              group: SESSION_WORKSPACE_GROUP_LOCAL,
-            };
-          },
+          run: () =>
+            asPromise(() => {
+              actionRuns.push("add");
+              return {
+                ...provider.resolveWorkspace(URI.file("/github/local"))!,
+                group: SESSION_WORKSPACE_GROUP_LOCAL,
+              };
+            }),
         },
         {
           ...makeBrowseAction(
@@ -18324,13 +18397,14 @@ suite("WorkspacePicker - Tab discovery", () => {
           ),
           attachesContext: false,
           supportsContextAttachment: true,
-          run: async () => {
-            actionRuns.push("cloud");
-            return {
-              ...provider.resolveWorkspace(URI.file("/github/cloud"))!,
-              group: SESSION_WORKSPACE_GROUP_GITHUB,
-            };
-          },
+          run: () =>
+            asPromise(() => {
+              actionRuns.push("cloud");
+              return {
+                ...provider.resolveWorkspace(URI.file("/github/cloud"))!,
+                group: SESSION_WORKSPACE_GROUP_GITHUB,
+              };
+            }),
         },
       ],
     });
@@ -18556,9 +18630,11 @@ suite("WorkspacePicker - Tab discovery", () => {
             : undefined,
       },
       {
-        executeCommand: async (commandId) => {
-          executedCommands.push(commandId);
-        },
+        executeCommand: (commandId) =>
+          asPromise(() => {
+            executedCommands.push(commandId);
+            return undefined;
+          }),
       },
       storage,
     );

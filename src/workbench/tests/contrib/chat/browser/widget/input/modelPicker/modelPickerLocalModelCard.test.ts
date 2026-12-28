@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -492,9 +492,10 @@ suite("LocalModelCard", () => {
     };
     const configurationAccess: IModelConfigurationAccess = {
       getModelConfiguration: (modelId) => values.get(modelId),
-      setModelConfiguration: async (modelId, next) => {
-        values.set(modelId, { ...values.get(modelId), ...next });
-      },
+      setModelConfiguration: (modelId, next) =>
+        asPromise(() => {
+          values.set(modelId, { ...values.get(modelId), ...next });
+        }),
       getModelConfigurationActions: () => [],
     };
     const directModel: ILocalModelDirectModelConfig = {

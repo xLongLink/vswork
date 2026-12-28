@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -62,10 +63,14 @@ suite("New tab button entries", () => {
         (activeGroup = group as IEditorGroup),
     });
     instantiationService.stub(IEditorService, {
-      openEditor: async (editor: unknown, group?: unknown) => {
-        opened.push({ editor, group: (group as IEditorGroup | undefined)?.id });
-        return undefined;
-      },
+      openEditor: (editor: unknown, group?: unknown) =>
+        asPromise(() => {
+          opened.push({
+            editor,
+            group: (group as IEditorGroup | undefined)?.id,
+          });
+          return undefined;
+        }),
     });
     instantiationService.stub(IUntitledTextEditorService, {
       create: (options?: INewUntitledTextEditorOptions) => {

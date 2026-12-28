@@ -9,7 +9,7 @@ import {
   ContextViewDOMPosition,
 } from "@vswork/core/browser/ui/contextview/contextview.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import Severity from "@vswork/core/common/severity.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -65,10 +65,11 @@ suite("InlineEditInputBox", () => {
         container,
         {
           validationMessage: () => null,
-          onFinish: async (value, success) => {
-            finished.push([value, success]);
-            onDidFinish.fire();
-          },
+          onFinish: (value, success) =>
+            asPromise(() => {
+              finished.push([value, success]);
+              onDidFinish.fire();
+            }),
           ...editableData,
         },
         options,

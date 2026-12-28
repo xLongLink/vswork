@@ -6,7 +6,11 @@
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -201,10 +205,11 @@ suite("SessionChangesEditorInput", () => {
 
     let secondModelResolved = false;
     instantiationService.stubInstance(MultiDiffEditorInput, {
-      getViewModel: async () => {
-        secondModelResolved = true;
-        return viewModel;
-      },
+      getViewModel: () =>
+        asPromise(() => {
+          secondModelResolved = true;
+          return viewModel;
+        }),
       dispose: () => {},
     });
     await input.getViewModel();
@@ -355,9 +360,11 @@ suite("SessionChangesEditorInput", () => {
     class TestSessionChangesEditorInput extends SessionChangesEditorInput {
       viewModelRequested = false;
 
-      override async getViewModel(): Promise<MultiDiffEditorViewModel> {
-        this.viewModelRequested = true;
-        throw new Error("Canceled input must not be resolved");
+      override getViewModel(): Promise<MultiDiffEditorViewModel> {
+        return asPromise(() => {
+          this.viewModelRequested = true;
+          throw new Error("Canceled input must not be resolved");
+        });
       }
     }
 
@@ -403,13 +410,15 @@ suite("SessionChangesEditorInput", () => {
     class TestSessionChangesEditorInput extends SessionChangesEditorInput {
       viewModelRequests = 0;
 
-      override async getViewModel(): Promise<MultiDiffEditorViewModel> {
-        this.viewModelRequests++;
-        return new (class extends mock<MultiDiffEditorViewModel>() {
-          override readonly items = constObservable<
-            readonly DocumentDiffItemViewModel[]
-          >([]);
-        })();
+      override getViewModel(): Promise<MultiDiffEditorViewModel> {
+        return asPromise(() => {
+          this.viewModelRequests++;
+          return new (class extends mock<MultiDiffEditorViewModel>() {
+            override readonly items = constObservable<
+              readonly DocumentDiffItemViewModel[]
+            >([]);
+          })();
+        });
       }
     }
 
@@ -481,9 +490,11 @@ suite("SessionChangesEditorInput", () => {
     class TestSessionChangesEditorInput extends SessionChangesEditorInput {
       viewModelRequests = 0;
 
-      override async getViewModel(): Promise<MultiDiffEditorViewModel> {
-        this.viewModelRequests++;
-        return new (class extends mock<MultiDiffEditorViewModel>() {})();
+      override getViewModel(): Promise<MultiDiffEditorViewModel> {
+        return asPromise(() => {
+          this.viewModelRequests++;
+          return new (class extends mock<MultiDiffEditorViewModel>() {})();
+        });
       }
     }
 
@@ -573,9 +584,11 @@ suite("SessionChangesEditorInput", () => {
     class TestSessionChangesEditorInput extends SessionChangesEditorInput {
       viewModelRequests = 0;
 
-      override async getViewModel(): Promise<MultiDiffEditorViewModel> {
-        this.viewModelRequests++;
-        return viewModel;
+      override getViewModel(): Promise<MultiDiffEditorViewModel> {
+        return asPromise(() => {
+          this.viewModelRequests++;
+          return viewModel;
+        });
       }
     }
 

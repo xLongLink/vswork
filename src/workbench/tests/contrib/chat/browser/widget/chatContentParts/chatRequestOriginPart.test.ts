@@ -8,7 +8,7 @@ import {
   IManagedHover,
   IManagedHoverContentOrFactory,
 } from "@vswork/core/browser/ui/hover/hover.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -44,10 +44,11 @@ suite("ChatRequestOriginPart", () => {
     const sideChatService = disposables.add(new ChatSideChatService());
     disposables.add(
       originService.registerOpener({
-        open: async (origin) => {
-          void opened.complete(origin.sourceSessionResource);
-          return true;
-        },
+        open: (origin) =>
+          asPromise(() => {
+            void opened.complete(origin.sourceSessionResource);
+            return true;
+          }),
       }),
     );
     instantiationService.stub(IChatRequestOriginService, originService);

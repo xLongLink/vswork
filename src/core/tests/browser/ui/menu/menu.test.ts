@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "../../../../src/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import {
@@ -98,9 +99,10 @@ suite("Menu", () => {
             },
           };
         },
-        async () => {
-          runs.push("fallback");
-        },
+        () =>
+          asPromise(() => {
+            runs.push("fallback");
+          }),
       ),
     );
     const menu = disposables.add(
@@ -339,9 +341,10 @@ suite("Menu", () => {
               },
             };
           },
-          async () => {
-            runs.push(`fallback ${id}`);
-          },
+          () =>
+            asPromise(() => {
+              runs.push(`fallback ${id}`);
+            }),
         ),
       );
     const actions = [

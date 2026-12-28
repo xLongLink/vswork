@@ -5,7 +5,7 @@
 
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -181,10 +181,11 @@ suite("GitHub request lifecycle", () => {
         let calls = 0;
         const transport = store.add(
           new GitHubTransport(
-            async () => {
-              calls++;
-              return new Response('{"data":{}}');
-            },
+            () =>
+              asPromise(() => {
+                calls++;
+                return new Response('{"data":{}}');
+              }),
             scheduler,
             false,
             undefined,
@@ -236,12 +237,13 @@ suite("GitHub request lifecycle", () => {
       let calls = 0;
       const transport = store.add(
         new GitHubTransport(
-          async () => {
-            calls++;
-            return calls === 1
-              ? new Response("{}", { status: 503 })
-              : new Response('{"data":{}}');
-          },
+          () =>
+            asPromise(() => {
+              calls++;
+              return calls === 1
+                ? new Response("{}", { status: 503 })
+                : new Response('{"data":{}}');
+            }),
           scheduler,
           false,
           undefined,
@@ -371,8 +373,10 @@ suite("GitHub request lifecycle", () => {
     test(`${kind}: classifies oversized HTTP failures before the response size error`, async () => {
       const transport = store.add(
         new GitHubTransport(
-          async () =>
-            new Response("invalid credential details", { status: 401 }),
+          () =>
+            asPromise(
+              () => new Response("invalid credential details", { status: 401 }),
+            ),
           undefined,
           false,
           undefined,
@@ -485,7 +489,7 @@ suite("GitHub request lifecycle", () => {
       const bytes = new TextEncoder().encode(body).byteLength;
       const oversized = store.add(
         new GitHubTransport(
-          async () => new Response(body),
+          () => asPromise(() => new Response(body)),
           undefined,
           false,
           undefined,
@@ -497,7 +501,7 @@ suite("GitHub request lifecycle", () => {
       });
       const exact = store.add(
         new GitHubTransport(
-          async () => new Response(body),
+          () => asPromise(() => new Response(body)),
           undefined,
           false,
           undefined,
@@ -527,7 +531,7 @@ suite("GitHub request lifecycle", () => {
       );
       const transport = store.add(
         new GitHubTransport(
-          async () => new Response(body),
+          () => asPromise(() => new Response(body)),
           scheduler,
           false,
           undefined,
@@ -662,17 +666,18 @@ suite("GitHub request lifecycle", () => {
       let calls = 0;
       const transport = store.add(
         new GitHubTransport(
-          async () => {
-            calls++;
-            if (calls === 1) {
-              scheduler.advanceWallClockBy(60);
-              return new Response(null, {
-                status: 302,
-                headers: { Location: "/redirected" },
-              });
-            }
-            return new Response("{}");
-          },
+          () =>
+            asPromise(() => {
+              calls++;
+              if (calls === 1) {
+                scheduler.advanceWallClockBy(60);
+                return new Response(null, {
+                  status: 302,
+                  headers: { Location: "/redirected" },
+                });
+              }
+              return new Response("{}");
+            }),
           scheduler,
           false,
           undefined,
@@ -831,10 +836,14 @@ suite("GitHub request lifecycle", () => {
     const scheduler = store.add(new FakeScheduler());
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return new Response("log");
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            calls++;
+            return new Response("log");
+          }),
+        scheduler,
+      ),
     );
     transport.rateLimits.updateFromResponse(
       account,
@@ -861,21 +870,25 @@ suite("GitHub request lifecycle", () => {
       const scheduler = store.add(new FakeScheduler());
       const calls: number[] = [];
       const transport = store.add(
-        new GitHubTransport(async () => {
-          calls.push(scheduler.now());
-          return calls.length === 1
-            ? new Response(
-                '{"message":"You have exceeded a secondary rate limit. private-detail"}',
-                {
-                  status: 403,
-                  headers: {
-                    "Content-Type": "application/json",
-                    ...(hinted ? { "Retry-After": "120" } : {}),
-                  },
-                },
-              )
-            : new Response('{"data":{"value":"ok"}}');
-        }, scheduler),
+        new GitHubTransport(
+          () =>
+            asPromise(() => {
+              calls.push(scheduler.now());
+              return calls.length === 1
+                ? new Response(
+                    '{"message":"You have exceeded a secondary rate limit. private-detail"}',
+                    {
+                      status: 403,
+                      headers: {
+                        "Content-Type": "application/json",
+                        ...(hinted ? { "Retry-After": "120" } : {}),
+                      },
+                    },
+                  )
+                : new Response('{"data":{"value":"ok"}}');
+            }),
+          scheduler,
+        ),
       );
       await assert.rejects(
         transport.download(
@@ -923,23 +936,27 @@ suite("GitHub request lifecycle", () => {
     const calls: { path: string; at: number }[] = [];
     let discardedRedirects = 0;
     const transport = store.add(
-      new GitHubTransport(async (input) => {
-        const path = new URL(String(input)).pathname;
-        calls.push({ path, at: scheduler.now() });
-        return calls.length === 1
-          ? new Response(
-              new ReadableStream<Uint8Array>({
-                cancel() {
-                  discardedRedirects++;
-                },
-              }),
-              {
-                status: 302,
-                headers: { Location: "/redirected", "Retry-After": "120" },
-              },
-            )
-          : new Response("ok");
-      }, scheduler),
+      new GitHubTransport(
+        (input) =>
+          asPromise(() => {
+            const path = new URL(String(input)).pathname;
+            calls.push({ path, at: scheduler.now() });
+            return calls.length === 1
+              ? new Response(
+                  new ReadableStream<Uint8Array>({
+                    cancel() {
+                      discardedRedirects++;
+                    },
+                  }),
+                  {
+                    status: 302,
+                    headers: { Location: "/redirected", "Retry-After": "120" },
+                  },
+                )
+              : new Response("ok");
+          }),
+        scheduler,
+      ),
     );
     const download = () =>
       transport.download(
@@ -1002,7 +1019,7 @@ suite("GitHub request lifecycle", () => {
     );
     const transport = store.add(
       new GitHubTransport(
-        async () => new Response(body, { status: 403 }),
+        () => asPromise(() => new Response(body, { status: 403 })),
         scheduler,
       ),
     );
@@ -1048,30 +1065,34 @@ suite("GitHub request lifecycle", () => {
       const scheduler = store.add(new FakeScheduler());
       let calls = 0;
       const transport = store.add(
-        new GitHubTransport(async (_input, options) => {
-          calls++;
-          if (storage && calls === 1) {
-            return new Response(null, {
-              status: 302,
-              headers: {
-                Location: "https://storage.example.test/log?sig=private",
-              },
-            });
-          }
-          assert.strictEqual(
-            new Headers(options?.headers).has("Authorization"),
-            !storage,
-          );
-          return storage
-            ? new Response('{"message":"secondary rate limit"}', {
-                status: 403,
-                headers: { "Retry-After": "120" },
-              })
-            : new Response(
-                '{"message":"Resource not accessible by integration"}',
-                { status: 403 },
+        new GitHubTransport(
+          (_input, options) =>
+            asPromise(() => {
+              calls++;
+              if (storage && calls === 1) {
+                return new Response(null, {
+                  status: 302,
+                  headers: {
+                    Location: "https://storage.example.test/log?sig=private",
+                  },
+                });
+              }
+              assert.strictEqual(
+                new Headers(options?.headers).has("Authorization"),
+                !storage,
               );
-        }, scheduler),
+              return storage
+                ? new Response('{"message":"secondary rate limit"}', {
+                    status: 403,
+                    headers: { "Retry-After": "120" },
+                  })
+                : new Response(
+                    '{"message":"Resource not accessible by integration"}',
+                    { status: 403 },
+                  );
+            }),
+          scheduler,
+        ),
       );
       await assert.rejects(
         transport.download(
@@ -1116,7 +1137,7 @@ suite("GitHub request lifecycle", () => {
     );
     const transport = store.add(
       new GitHubTransport(
-        async () => new Response(body, { status: 403 }),
+        () => asPromise(() => new Response(body, { status: 403 })),
         scheduler,
       ),
     );
@@ -1145,10 +1166,14 @@ suite("GitHub request lifecycle", () => {
     const scheduler = store.add(new FakeScheduler());
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return new Response("{}");
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            calls++;
+            return new Response("{}");
+          }),
+        scheduler,
+      ),
     );
     const pending = request(transport, "rest");
     transport.rateLimits.updateFromResponse(
@@ -1212,7 +1237,7 @@ suite("GitHub request lifecycle", () => {
   test("account reuse cancels expiry cleanup without discarding its cooldown", async () => {
     const scheduler = store.add(new FakeScheduler());
     const transport = store.add(
-      new GitHubTransport(async () => new Response("{}"), scheduler),
+      new GitHubTransport(() => asPromise(() => new Response("{}")), scheduler),
     );
     transport.rateLimits.updateFromResponse(
       account,
@@ -1290,10 +1315,12 @@ suite("GitHub request lifecycle", () => {
   test("long GraphQL comments cannot trigger backtracking or hide the mutation operation", async () => {
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return new Response("{}", { status: 503 });
-      }),
+      new GitHubTransport(() =>
+        asPromise(() => {
+          calls++;
+          return new Response("{}", { status: 503 });
+        }),
+      ),
     );
     const comment = `#${"#".repeat(100_000)} query NotAnOperation`;
     await assert.rejects(
@@ -1313,10 +1340,12 @@ suite("GitHub request lifecycle", () => {
   test("does not retry mutations whose comments contain query keywords", async () => {
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return new Response("{}", { status: 503 });
-      }),
+      new GitHubTransport(() =>
+        asPromise(() => {
+          calls++;
+          return new Response("{}", { status: 503 });
+        }),
+      ),
     );
     await assert.rejects(
       transport.graphql(
@@ -1338,10 +1367,14 @@ suite("GitHub request lifecycle", () => {
     const scheduler = store.add(new FakeScheduler());
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return new Response("{}");
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            calls++;
+            return new Response("{}");
+          }),
+        scheduler,
+      ),
     );
     const controller = store.add(new CancellationTokenSource());
     controller.cancel();
@@ -1362,10 +1395,14 @@ suite("GitHub request lifecycle", () => {
     const scheduler = store.add(new FakeScheduler());
     const requests: string[] = [];
     const transport = store.add(
-      new GitHubTransport(async (input) => {
-        requests.push(String(input));
-        return new Response("{}");
-      }, scheduler),
+      new GitHubTransport(
+        (input) =>
+          asPromise(() => {
+            requests.push(String(input));
+            return new Response("{}");
+          }),
+        scheduler,
+      ),
     );
     transport.rateLimits.updateFromResponse(
       account,
@@ -1398,14 +1435,18 @@ suite("GitHub request lifecycle", () => {
     const scheduler = store.add(new FakeScheduler());
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        return ++calls === 1
-          ? new Response("{}", {
-              status: 503,
-              headers: { "Retry-After": new Date(5_000).toUTCString() },
-            })
-          : new Response("{}");
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            return ++calls === 1
+              ? new Response("{}", {
+                  status: 503,
+                  headers: { "Retry-After": new Date(5_000).toUTCString() },
+                })
+              : new Response("{}");
+          }),
+        scheduler,
+      ),
     );
     await assert.rejects(request(transport, "rest"), { kind: "server" });
     transport.invalidateAccount(account);
@@ -1424,12 +1465,16 @@ suite("GitHub request lifecycle", () => {
     const scheduler = store.add(new FakeScheduler());
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return new Response('{"data":{"rateLimit":{"remaining":100}}}', {
-          headers: { "Retry-After": "5" },
-        });
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            calls++;
+            return new Response('{"data":{"rateLimit":{"remaining":100}}}', {
+              headers: { "Retry-After": "5" },
+            });
+          }),
+        scheduler,
+      ),
     );
     await request(transport, "graphql");
     const delay = transport.rateLimits.getDelay(account, "graphql");
@@ -1465,10 +1510,14 @@ suite("GitHub request lifecycle", () => {
 
     let writes = 0;
     const mutations = store.add(
-      new GitHubTransport(async () => {
-        writes++;
-        return new Response("{}", { status: 503 });
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            writes++;
+            return new Response("{}", { status: 503 });
+          }),
+        scheduler,
+      ),
     );
     await assert.rejects(
       mutations.rest(

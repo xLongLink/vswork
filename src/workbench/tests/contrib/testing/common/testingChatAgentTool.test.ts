@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -157,8 +161,10 @@ suite("Workbench - RunTestTool", () => {
       extensions.map((extension) =>
         upcastPartial<IMainThreadTestController>({ id: extension.root.id }),
       );
-    fileService.stat = async (uri) =>
-      upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
+    fileService.stat = (uri) =>
+      asPromise(() =>
+        upcastPartial<IFileStatWithPartialMetadata>({ resource: uri }),
+      );
     return { collection, diffs, flush: () => apply(extension.collectDiff()) };
   }
 
@@ -175,18 +181,19 @@ suite("Workbench - RunTestTool", () => {
 
   function useCompletedRun(state = TestResultState.Passed) {
     const requests: AmbiguousRunTestsRequest[] = [];
-    testService.runTests = async (request) => {
-      requests.push(request);
-      const result = createResultWithTests(
-        request.tests.map((test) => ({
-          extId: test.item.extId,
-          label: test.item.label,
-          state,
-        })),
-      );
-      result.markComplete();
-      return result;
-    };
+    testService.runTests = (request) =>
+      asPromise(() => {
+        requests.push(request);
+        const result = createResultWithTests(
+          request.tests.map((test) => ({
+            extId: test.item.extId,
+            label: test.item.label,
+            state,
+          })),
+        );
+        result.markComplete();
+        return result;
+      });
     return requests;
   }
 
@@ -434,12 +441,13 @@ suite("Workbench - RunTestTool", () => {
     });
 
     fileService = upcastPartial<IFileService>({
-      stat: async () => {
-        throw new FileOperationError(
-          "File not found",
-          FileOperationResult.FILE_NOT_FOUND,
-        );
-      },
+      stat: () =>
+        asPromise(() => {
+          throw new FileOperationError(
+            "File not found",
+            FileOperationResult.FILE_NOT_FOUND,
+          );
+        }),
     });
     tool = new RunTestTool(
       testService,
@@ -644,8 +652,10 @@ suite("Workbench - RunTestTool", () => {
     for (const exists of [false, true]) {
       test(`reports ${exists ? "existing" : "missing"} file independently of controller registration`, async () => {
         if (exists) {
-          fileService.stat = async (uri) =>
-            upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
+          fileService.stat = (uri) =>
+            asPromise(() =>
+              upcastPartial<IFileStatWithPartialMetadata>({ resource: uri }),
+            );
         }
         const result = await invoke({ files: ["/workspace/a.ts"] });
         assert.deepStrictEqual(
@@ -684,9 +694,10 @@ suite("Workbench - RunTestTool", () => {
         new Error("Permission denied by remote provider"),
         FileSystemProviderErrorCode.NoPermissions,
       );
-      fileService.stat = async () => {
-        throw error;
-      };
+      fileService.stat = () =>
+        asPromise(() => {
+          throw error;
+        });
       const result = await invoke({ files: ["/workspace/a.ts"] });
       assert.deepStrictEqual(
         {
@@ -1103,10 +1114,11 @@ suite("Workbench - RunTestTool", () => {
 
     test("pre-cancelled requests do not check paths or start discovery", async () => {
       let checked = false;
-      fileService.stat = async () => {
-        checked = true;
-        throw new Error("should not be called");
-      };
+      fileService.stat = () =>
+        asPromise(() => {
+          checked = true;
+          throw new Error("should not be called");
+        });
       const result = await invoke(
         { files: ["/workspace/a.ts"] },
         CancellationToken.Cancelled,
@@ -1225,18 +1237,19 @@ suite("Workbench - RunTestTool", () => {
     test("uses completed descendant evidence for a selected suite without expanding it unnecessarily", async () => {
       useFile("/workspace/a.ts", "suite a");
       const requested: string[][] = [];
-      testService.runTests = async (request) => {
-        requested.push(request.tests.map((test) => test.item.label));
-        const completed = createResultWithTests([
-          {
-            extId: new TestId(["ctrlId", "a", "nested"]).toString(),
-            label: "descendant test",
-            state: TestResultState.Passed,
-          },
-        ]);
-        completed.markComplete();
-        return completed;
-      };
+      testService.runTests = (request) =>
+        asPromise(() => {
+          requested.push(request.tests.map((test) => test.item.label));
+          const completed = createResultWithTests([
+            {
+              extId: new TestId(["ctrlId", "a", "nested"]).toString(),
+              label: "descendant test",
+              state: TestResultState.Passed,
+            },
+          ]);
+          completed.markComplete();
+          return completed;
+        });
       const result = await invoke({
         files: ["/workspace/a.ts"],
         testNames: ["suite a", "descendant"],
@@ -1261,15 +1274,16 @@ suite("Workbench - RunTestTool", () => {
 
     test("runs matched files and reports missing and undiscovered files in mixed requests", async () => {
       useFile();
-      fileService.stat = async (uri) => {
-        if (uri.path.endsWith("missing.ts")) {
-          throw new FileOperationError(
-            "File not found",
-            FileOperationResult.FILE_NOT_FOUND,
-          );
-        }
-        return upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
-      };
+      fileService.stat = (uri) =>
+        asPromise(() => {
+          if (uri.path.endsWith("missing.ts")) {
+            throw new FileOperationError(
+              "File not found",
+              FileOperationResult.FILE_NOT_FOUND,
+            );
+          }
+          return upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
+        });
       const requests = useCompletedRun();
       const result = await invoke({
         files: [
@@ -1399,10 +1413,11 @@ suite("Workbench - RunTestTool", () => {
       );
       useCollection(extension);
       const checked: string[] = [];
-      fileService.stat = async (uri) => {
-        checked.push(uri.toString());
-        return upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
-      };
+      fileService.stat = (uri) =>
+        asPromise(() => {
+          checked.push(uri.toString());
+          return upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
+        });
       const requests = useCompletedRun();
       const result = await invoke({ files: ["/workspace/a.ts", "a.ts"] });
       assert.deepStrictEqual(
@@ -1489,10 +1504,11 @@ suite("Workbench - RunTestTool", () => {
           ctrlId: "ctrlId",
           running: true,
         });
-        testService.runTests = async () => {
-          void timeout(10).then(() => empty.markComplete());
-          return empty;
-        };
+        testService.runTests = () =>
+          asPromise(() => {
+            void timeout(10).then(() => empty.markComplete());
+            return empty;
+          });
         const updates: IToolProgressStep[] = [];
         const result = await tool.invoke(
           upcastPartial<IToolInvocation>({ parameters: {} }),
@@ -1541,11 +1557,12 @@ suite("Workbench - RunTestTool", () => {
         const results = ds.add(new Emitter<ResultChangeEvent>());
         resultService.onResultsChanged = results.event;
         const empty = createLiveTestResult();
-        testService.runTests = async () => {
-          results.fire({ started: empty });
-          empty.markComplete();
-          return empty;
-        };
+        testService.runTests = () =>
+          asPromise(() => {
+            results.fire({ started: empty });
+            empty.markComplete();
+            return empty;
+          });
         const result = await invoke({ files: ["/workspace/a.ts"] });
         assert.deepStrictEqual(
           {
@@ -1633,10 +1650,11 @@ suite("Workbench - RunTestTool", () => {
     test("rejects absolute and escaping relative paths outside the open workspace with shell-fallback guidance", async () => {
       useFile();
       let statCalls = 0;
-      fileService.stat = async (uri) => {
-        statCalls++;
-        return upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
-      };
+      fileService.stat = (uri) =>
+        asPromise(() => {
+          statCalls++;
+          return upcastPartial<IFileStatWithPartialMetadata>({ resource: uri });
+        });
       const absResult = await invoke({ files: ["/worktrees/feature-1/a.ts"] });
       const relResult = await invoke({ files: ["../other/a.ts"] });
       assert.deepStrictEqual(
@@ -1712,11 +1730,12 @@ suite("Workbench - RunTestTool", () => {
         const { item, flush } = useFile();
         const completed = createLiveTestResult();
         completed.markComplete();
-        testService.runTests = async () => {
-          item.set("error", "Cannot import generated output for this test");
-          flush();
-          return completed;
-        };
+        testService.runTests = () =>
+          asPromise(() => {
+            item.set("error", "Cannot import generated output for this test");
+            flush();
+            return completed;
+          });
         const result = await invoke({ files: ["/workspace/a.ts"] });
         assert.deepStrictEqual(
           {
@@ -1774,10 +1793,11 @@ suite("Workbench - RunTestTool", () => {
       ).set(coverage, undefined);
       completed.markComplete();
       let group: TestRunProfileBitset | undefined;
-      testService.runTests = async (request) => {
-        group = request.group;
-        return completed;
-      };
+      testService.runTests = (request) =>
+        asPromise(() => {
+          group = request.group;
+          return completed;
+        });
       const result = await invoke({
         files: ["/workspace/a.ts"],
         mode: "coverage",
@@ -1820,11 +1840,12 @@ suite("Workbench - RunTestTool", () => {
           state: TestResultState.Passed,
         },
       ]);
-      testService.runTests = async () => {
-        results.fire({ started: completed });
-        completed.markComplete();
-        return completed;
-      };
+      testService.runTests = () =>
+        asPromise(() => {
+          results.fire({ started: completed });
+          completed.markComplete();
+          return completed;
+        });
       const result = await invoke({ files: ["/workspace/a.ts"] });
       assert.deepStrictEqual(
         {
@@ -1892,10 +1913,11 @@ suite("Workbench - RunTestTool", () => {
             cancelled.push(id);
           }
         };
-        testService.runTests = async () => {
-          void timeout(10).then(() => token.cancel());
-          return running;
-        };
+        testService.runTests = () =>
+          asPromise(() => {
+            void timeout(10).then(() => token.cancel());
+            return running;
+          });
         const result = await invoke(
           { files: ["/workspace/a.ts"] },
           token.token,

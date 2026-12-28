@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IOpenerService } from "../../../src/opener/common/opener.js";
@@ -25,7 +26,9 @@ export const NullOpenerService = Object.freeze<IOpenerService>({
   open() {
     return Promise.resolve(false);
   },
-  async resolveExternalUri(uri: URI) {
-    return { resolved: uri, dispose() {} };
+  resolveExternalUri(uri: URI) {
+    return asPromise(() => {
+      return { resolved: uri, dispose() {} };
+    });
   },
 });

@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { retry } from "@vswork/core/common/async.js";
+import { asPromise, retry } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -903,7 +903,7 @@ suite("ChatWorkingLogo", () => {
     const waitForMotion = async () => {
       const before = paths();
       await retry(
-        async () => assert.notDeepStrictEqual(paths(), before),
+        () => asPromise(() => assert.notDeepStrictEqual(paths(), before)),
         10,
         100,
       );

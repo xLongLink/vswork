@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -79,10 +80,12 @@ function renderArchiveNudge(
       registration.defineInstance(
         IWorkbenchAssignmentService,
         new (class extends NullWorkbenchAssignmentService {
-          override async getTreatment<T extends string | number | boolean>(
+          override getTreatment<T extends string | number | boolean>(
             name: string,
           ): Promise<T | undefined> {
-            return treatments.get(name) as T | undefined;
+            return asPromise(() => {
+              return treatments.get(name) as T | undefined;
+            });
           }
         })(),
       );
@@ -133,7 +136,8 @@ function renderArchiveNudge(
         hasWorktree: options.hasWorktree,
         pullRequestCount: options.pullRequestCount ?? 1,
         compact: options.compact,
-        onArchive: async () => inputPart.setSessionArchiveNudge(undefined),
+        onArchive: () =>
+          asPromise(() => inputPart.setSessionArchiveNudge(undefined)),
         onDismiss: () => {},
         onOpenCleanupSettings: async () => {},
       });

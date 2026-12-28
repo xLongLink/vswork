@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -97,8 +97,8 @@ for (const host of ["node", "worker"] as const) {
     }
 
     function createService(
-      createTaskId: (task: ITaskDTO) => Promise<string> = async (task) =>
-        task.name!,
+      createTaskId: (task: ITaskDTO) => Promise<string> = (task) =>
+        asPromise(() => task.name!),
       unregister: (handle: number) => Promise<void> = async () => {},
     ) {
       let lastHandle = -1;
@@ -108,8 +108,10 @@ for (const host of ["node", "worker"] as const) {
       const proxy = new (class extends mock<MainThreadTaskShape>() {
         override async $registerSupportedExecutions() {}
         override $registerTaskSystem() {}
-        override async $registerTaskProvider(handle: number) {
-          lastHandle = handle;
+        override $registerTaskProvider(handle: number) {
+          return asPromise(() => {
+            lastHandle = handle;
+          });
         }
         override $unregisterTaskProvider(handle: number) {
           return (unregistered = unregister(handle));
@@ -119,12 +121,14 @@ for (const host of ["node", "worker"] as const) {
           knownTasks.set(id, { ...task, _id: id });
           return id;
         }
-        override async $getTaskExecution(value: ITaskDTO | ITaskHandleDTO) {
-          const task = hasKey(value, { id: true })
-            ? knownTasks.get(value.id)
-            : { ...value, _id: value.name! };
-          assert.ok(task);
-          return { id: task._id, task };
+        override $getTaskExecution(value: ITaskDTO | ITaskHandleDTO) {
+          return asPromise(() => {
+            const task = hasKey(value, { id: true })
+              ? knownTasks.get(value.id)
+              : { ...value, _id: value.name! };
+            assert.ok(task);
+            return { id: task._id, task };
+          });
         }
         override async $executeTask(value: ITaskDTO | ITaskHandleDTO) {
           return this.$getTaskExecution(value);
@@ -206,14 +210,18 @@ for (const host of ["node", "worker"] as const) {
       test(`owner disposal preserves a reserved callback unless fresh discovery replaces it (rediscover: ${rediscover})`, async () => {
         const h = createService();
         const called: string[] = [];
-        const first = createTask("same", async () => {
-          called.push("first");
-          return pty;
-        });
-        const second = createTask("same", async () => {
-          called.push("second");
-          return pty;
-        });
+        const first = createTask("same", () =>
+          asPromise(() => {
+            called.push("first");
+            return pty;
+          }),
+        );
+        const second = createTask("same", () =>
+          asPromise(() => {
+            called.push("second");
+            return pty;
+          }),
+        );
         const a = h.register(provider(first));
         const b = h.register(provider(second));
         await h.provide(a.handle);
@@ -592,20 +600,24 @@ for (const host of ["node", "worker"] as const) {
     test("a running task does not mask a newly provided callback with the same identity", async () => {
       const h = createService();
       const called: string[] = [];
-      let task = createTask("same", async () => {
-        called.push("first");
-        return pty;
-      });
+      let task = createTask("same", () =>
+        asPromise(() => {
+          called.push("first");
+          return pty;
+        }),
+      );
       const registration = h.register({
         provideTasks: () => [task],
         resolveTask: (value) => value,
       });
       await h.provide(registration.handle);
       await h.start(task);
-      task = createTask("same", async () => {
-        called.push("second");
-        return pty;
-      });
+      task = createTask("same", () =>
+        asPromise(() => {
+          called.push("second");
+          return pty;
+        }),
+      );
       await h.provide(registration.handle);
       await h.start(task);
       assert.deepStrictEqual(called, ["first", "second"]);
@@ -681,14 +693,18 @@ for (const host of ["node", "worker"] as const) {
     test("rediscovery cannot replace a pending direct execution callback", async () => {
       const h = createService();
       const called: string[] = [];
-      const direct = createTask("same", async () => {
-        called.push("direct");
-        return pty;
-      });
-      const provided = createTask("same", async () => {
-        called.push("provider");
-        return pty;
-      });
+      const direct = createTask("same", () =>
+        asPromise(() => {
+          called.push("direct");
+          return pty;
+        }),
+      );
+      const provided = createTask("same", () =>
+        asPromise(() => {
+          called.push("provider");
+          return pty;
+        }),
+      );
       await h.service.executeTask(extension, direct);
       const registration = h.register(provider(provided));
       await h.provide(registration.handle);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -116,7 +117,9 @@ suite("Sessions - Screenshot Window tool", () => {
       describe(await invoke(() => createJpeg(1600, 1000))),
       describe(await invoke(() => createJpeg(400, 300))),
       describe(
-        await invoke(async () => VSBuffer.fromString("undecodable capture")),
+        await invoke(() =>
+          asPromise(() => VSBuffer.fromString("undecodable capture")),
+        ),
       ),
     ];
 
@@ -169,7 +172,7 @@ suite("Sessions - Screenshot Window tool", () => {
   test("reports an error when the window cannot be captured", async () => {
     const results = [
       describe(await invoke(() => Promise.resolve(undefined))),
-      describe(await invoke(async () => VSBuffer.alloc(0))),
+      describe(await invoke(() => asPromise(() => VSBuffer.alloc(0)))),
       describe(
         await invoke(() => {
           return Promise.reject(new Error("Capture failed"));

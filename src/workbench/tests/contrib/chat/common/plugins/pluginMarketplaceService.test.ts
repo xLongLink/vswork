@@ -6,6 +6,7 @@
 import assert from "assert";
 import * as sinon from "sinon";
 import {
+  asPromise,
   DeferredPromise,
   installFakeRunWhenIdle,
   timeout,
@@ -169,10 +170,11 @@ function stubGitHubService(
     new GitHubService({ fetch }, new NullLogService(), NullTelemetryService),
   );
   instantiationService.stub(IWorkbenchGitHubService, {
-    acquireAnonymousApiClient: async (cancellationToken) => {
-      CancellationToken.throwIfCanceled(cancellationToken);
-      return service.acquireAnonymousClient();
-    },
+    acquireAnonymousApiClient: (cancellationToken) =>
+      asPromise(() => {
+        CancellationToken.throwIfCanceled(cancellationToken);
+        return service.acquireAnonymousClient();
+      }),
   });
   return service;
 }
@@ -400,29 +402,31 @@ suite("PluginMarketplaceService", () => {
       cacheHome: URI.file("/cache"),
     });
     instantiationService.stub(IFileService, {
-      readFile: async (resource: URI) => {
-        const value = VSBuffer.fromString('{"plugins":[]}');
-        return {
-          resource,
-          name: basename(resource),
-          value,
-          size: value.byteLength,
-          mtime: 0,
-          ctime: 0,
-          etag: "",
-          readonly: false,
-          locked: false,
-          executable: false,
-        };
-      },
+      readFile: (resource: URI) =>
+        asPromise(() => {
+          const value = VSBuffer.fromString('{"plugins":[]}');
+          return {
+            resource,
+            name: basename(resource),
+            value,
+            size: value.byteLength,
+            mtime: 0,
+            ctime: 0,
+            etag: "",
+            readonly: false,
+            locked: false,
+            executable: false,
+          };
+        }),
       createWatcher: () => ({ onDidChange: Event.None, dispose: () => {} }),
     });
     instantiationService.stub(IAgentPluginRepositoryService, {
       agentPluginsHome: URI.file("/agent-plugins"),
-      ensureRepository: async (reference: IMarketplaceReference) => {
-        clones.push(reference.cloneUrl);
-        return URI.file("/cache/marketplace");
-      },
+      ensureRepository: (reference: IMarketplaceReference) =>
+        asPromise(() => {
+          clones.push(reference.cloneUrl);
+          return URI.file("/cache/marketplace");
+        }),
     });
     instantiationService.stub(ILogService, new NullLogService());
     instantiationService.stub(IWorkbenchGitHubService, {
@@ -1103,28 +1107,29 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
       cacheHome: URI.file("/cache"),
     });
     const fileService = {
-      readFile: async (resource: URI) => {
-        const text = files.get(resource.path);
-        if (text === undefined) {
-          throw new FileOperationError(
-            "File not found",
-            FileOperationResult.FILE_NOT_FOUND,
-          );
-        }
-        const value = VSBuffer.fromString(text);
-        return {
-          resource,
-          name: basename(resource),
-          value,
-          size: value.byteLength,
-          mtime: 0,
-          ctime: 0,
-          etag: "",
-          readonly: false,
-          locked: false,
-          executable: false,
-        };
-      },
+      readFile: (resource: URI) =>
+        asPromise(() => {
+          const text = files.get(resource.path);
+          if (text === undefined) {
+            throw new FileOperationError(
+              "File not found",
+              FileOperationResult.FILE_NOT_FOUND,
+            );
+          }
+          const value = VSBuffer.fromString(text);
+          return {
+            resource,
+            name: basename(resource),
+            value,
+            size: value.byteLength,
+            mtime: 0,
+            ctime: 0,
+            etag: "",
+            readonly: false,
+            locked: false,
+            executable: false,
+          };
+        }),
       createWatcher: () => ({ onDidChange: Event.None, dispose: () => {} }),
     };
     instantiationService.stub(IFileService, fileService);
@@ -1169,27 +1174,28 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
     }));
     const requests: Request[] = [];
     const { service, ensureRepository } = createService(
-      async (input, init) => {
-        const request = new Request(input, init);
-        requests.push(request);
-        const catalog = catalogs.find((catalog) =>
-          request.url.includes(`/${catalog.repo}/`),
-        )!;
-        if (request.url.includes("/commits/")) {
-          return new Response(commit);
-        }
-        const definitionIndex = definitions.findIndex((definition) =>
-          request.url.endsWith(`/${commit}/${definition.path}`),
-        );
-        if (definitionIndex < catalogs.indexOf(catalog)) {
-          return new Response("", { status: 404 });
-        }
-        return new Response(
-          JSON.stringify({
-            plugins: [{ name: catalog.repo, source: "./plugin" }],
-          }),
-        );
-      },
+      (input, init) =>
+        asPromise(() => {
+          const request = new Request(input, init);
+          requests.push(request);
+          const catalog = catalogs.find((catalog) =>
+            request.url.includes(`/${catalog.repo}/`),
+          )!;
+          if (request.url.includes("/commits/")) {
+            return new Response(commit);
+          }
+          const definitionIndex = definitions.findIndex((definition) =>
+            request.url.endsWith(`/${commit}/${definition.path}`),
+          );
+          if (definitionIndex < catalogs.indexOf(catalog)) {
+            return new Response("", { status: 404 });
+          }
+          return new Response(
+            JSON.stringify({
+              plugins: [{ name: catalog.repo, source: "./plugin" }],
+            }),
+          );
+        }),
       catalogs.map(
         (catalog) => `${catalog.repo}${catalog.ref ? `#${catalog.ref}` : ""}`,
       ),
@@ -1241,17 +1247,18 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
     const clock = sinon.useFakeTimers({ toFake: ["Date"] });
     let revision = 0;
     const requests: Request[] = [];
-    const fetch: RequestFetch = async (input, init) => {
-      const request = new Request(input, init);
-      requests.push(request);
-      return request.url.includes("/commits/")
-        ? new Response(String(++revision).repeat(40), {
-            headers: { ETag: `"ref${revision}"` },
-          })
-        : new Response(
-            JSON.stringify({ plugins: [{ name: `plugin${revision}` }] }),
-          );
-    };
+    const fetch: RequestFetch = (input, init) =>
+      asPromise(() => {
+        const request = new Request(input, init);
+        requests.push(request);
+        return request.url.includes("/commits/")
+          ? new Response(String(++revision).repeat(40), {
+              headers: { ETag: `"ref${revision}"` },
+            })
+          : new Response(
+              JSON.stringify({ plugins: [{ name: `plugin${revision}` }] }),
+            );
+      });
     const first = createService(fetch);
     store.add(first.gitHubService.acquireAnonymousClient());
     const results = [
@@ -1306,13 +1313,15 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
 
   for (const priority of [undefined, "background"] as const) {
     test(`forwards ${priority ?? "default"} priority for both ref resolution and definitions on refresh`, async () => {
-      const { service, gitHubService } = createService(
-        async (input) =>
-          new Response(
-            String(input).includes("/commits/")
-              ? commit
-              : '{"plugins":[{"name":"plugin"}]}',
-          ),
+      const { service, gitHubService } = createService((input) =>
+        asPromise(
+          () =>
+            new Response(
+              String(input).includes("/commits/")
+                ? commit
+                : '{"plugins":[{"name":"plugin"}]}',
+            ),
+        ),
       );
       const client = store.add(gitHubService.acquireAnonymousClient());
       sinon.stub(gitHubService, "acquireAnonymousClient").returns(client);
@@ -1349,10 +1358,12 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
   for (const phase of ["ref", "definition"]) {
     test(`reports ${phase} HTTP failures without cloning`, () =>
       runWithFakedTimers({}, async () => {
-        const { service, ensureRepository } = createService(async (input) =>
-          phase === "definition" && String(input).includes("/commits/")
-            ? new Response(commit)
-            : new Response("", { status: 500 }),
+        const { service, ensureRepository } = createService((input) =>
+          asPromise(() =>
+            phase === "definition" && String(input).includes("/commits/")
+              ? new Response(commit)
+              : new Response("", { status: 500 }),
+          ),
         );
         const errors: string[] = [];
         const plugins = await service.fetchMarketplacePlugins(
@@ -1419,14 +1430,16 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
   test("falls back to cloning a private repository and invalidates its public catalog on refresh", async () => {
     let privateRepo = false;
     const { service, ensureRepository, files, repoDir } = createService(
-      async (input) =>
-        privateRepo
-          ? new Response("", { status: 404 })
-          : new Response(
-              String(input).includes("/commits/")
-                ? commit
-                : '{"plugins":[{"name":"public"}]}',
-            ),
+      (input) =>
+        asPromise(() =>
+          privateRepo
+            ? new Response("", { status: 404 })
+            : new Response(
+                String(input).includes("/commits/")
+                  ? commit
+                  : '{"plugins":[{"name":"public"}]}',
+              ),
+        ),
     );
     files.set(
       joinPath(repoDir, "marketplace.json").path,
@@ -1475,11 +1488,13 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
   });
 
   test("reports an unreadable cloned marketplace rather than a successful empty catalog", async () => {
-    const { service, fileService } = createService(
-      async (input) =>
-        new Response(String(input).includes("/commits/") ? commit : "", {
-          status: String(input).includes("/commits/") ? 200 : 404,
-        }),
+    const { service, fileService } = createService((input) =>
+      asPromise(
+        () =>
+          new Response(String(input).includes("/commits/") ? commit : "", {
+            status: String(input).includes("/commits/") ? 200 : 404,
+          }),
+      ),
     );
     sinon.stub(fileService, "readFile").rejects(new Error("Permission denied"));
     const errors: string[] = [];
@@ -1499,11 +1514,14 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
 
   test("a cancelled fetch does not clear the last fetched plugins", async () => {
     const { service, gitHubService, ensureRepository } = createService(
-      async (input) =>
-        new Response(
-          String(input).includes("/commits/")
-            ? commit
-            : '{"plugins":[{"name":"cached"}]}',
+      (input) =>
+        asPromise(
+          () =>
+            new Response(
+              String(input).includes("/commits/")
+                ? commit
+                : '{"plugins":[{"name":"cached"}]}',
+            ),
         ),
     );
     await service.fetchMarketplacePlugins(CancellationToken.None);
@@ -1529,13 +1547,15 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
       const json = '{"plugins":[{"name":"large"}]}';
       const text = json + " ".repeat(size - json.length);
       const paths: string[] = [];
-      const { service, ensureRepository } = createService(async (input) => {
-        if (String(input).includes("/commits/")) {
-          return new Response(commit);
-        }
-        paths.push(new URL(String(input)).pathname);
-        return new Response(text);
-      });
+      const { service, ensureRepository } = createService((input) =>
+        asPromise(() => {
+          if (String(input).includes("/commits/")) {
+            return new Response(commit);
+          }
+          paths.push(new URL(String(input)).pathname);
+          return new Response(text);
+        }),
+      );
       const errors: string[] = [];
       const plugins = await service.fetchMarketplacePlugins(
         CancellationToken.None,
@@ -1574,16 +1594,20 @@ suite("PluginMarketplaceService - Agent Plugin direct install probes", () => {
   class ProbeFileService {
     readonly files = new Map<string, string>();
 
-    async exists(resource: URI): Promise<boolean> {
-      return this.files.has(resource.toString());
+    exists(resource: URI): Promise<boolean> {
+      return asPromise(() => {
+        return this.files.has(resource.toString());
+      });
     }
 
-    async readFile(resource: URI): Promise<{ value: VSBuffer }> {
-      const value = this.files.get(resource.toString());
-      if (value === undefined) {
-        throw new Error(`Missing file: ${resource.toString()}`);
-      }
-      return { value: VSBuffer.fromString(value) };
+    readFile(resource: URI): Promise<{ value: VSBuffer }> {
+      return asPromise(() => {
+        const value = this.files.get(resource.toString());
+        if (value === undefined) {
+          throw new Error(`Missing file: ${resource.toString()}`);
+        }
+        return { value: VSBuffer.fromString(value) };
+      });
     }
 
     createWatcher(): IFileSystemWatcher {
@@ -2117,11 +2141,16 @@ suite("PluginMarketplaceService - installed plugins lifecycle", () => {
     let calls = 0;
     const fetch = sinon
       .stub(service, "fetchMarketplacePlugins")
-      .callsFake(async (_token, _marketplaceIds, options) => {
-        calls++;
-        options?.onMarketplaceError?.(marketplaceRef, new Error("Unavailable"));
-        return [first, second];
-      });
+      .callsFake((_token, _marketplaceIds, options) =>
+        asPromise(() => {
+          calls++;
+          options?.onMarketplaceError?.(
+            marketplaceRef,
+            new Error("Unavailable"),
+          );
+          return [first, second];
+        }),
+      );
     const query = {
       text: "description",
       pageSize: 1,
@@ -2310,10 +2339,11 @@ suite("PluginMarketplaceService - installed plugins lifecycle", () => {
     const service = createService({
       meteredConnectionService,
       pluginRepositoryService: {
-        fetchRepository: async () => {
-          fetchCount++;
-          return false;
-        },
+        fetchRepository: () =>
+          asPromise(() => {
+            fetchCount++;
+            return false;
+          }),
       },
     });
     service.addInstalledPlugin(
@@ -2350,7 +2380,7 @@ suite("PluginMarketplaceService - installed plugins lifecycle", () => {
     const service = createService({
       meteredConnectionService,
       pluginRepositoryService: {
-        fetchRepository: async () => ++fetchCount === 1,
+        fetchRepository: () => asPromise(() => ++fetchCount === 1),
       },
     });
     service.addInstalledPlugin(
@@ -2398,10 +2428,11 @@ suite("PluginMarketplaceService - installed plugins lifecycle", () => {
     const service = createService({
       meteredConnectionService,
       pluginRepositoryService: {
-        fetchRepository: async () => {
-          fetchCount++;
-          return false;
-        },
+        fetchRepository: () =>
+          asPromise(() => {
+            fetchCount++;
+            return false;
+          }),
       },
     });
     service.addInstalledPlugin(
@@ -2705,29 +2736,37 @@ suite("PluginMarketplaceService - hydration after restart", () => {
     readonly folders = new Set<string>();
     private readonly _onDidWriteFile = new Emitter<void>();
 
-    async exists(resource: URI): Promise<boolean> {
-      const key = resource.toString();
-      return this.files.has(key) || this.folders.has(key);
+    exists(resource: URI): Promise<boolean> {
+      return asPromise(() => {
+        const key = resource.toString();
+        return this.files.has(key) || this.folders.has(key);
+      });
     }
 
-    async readFile(resource: URI): Promise<{ value: VSBuffer }> {
-      const key = resource.toString();
-      const value = this.files.get(key);
-      if (value === undefined) {
-        throw new Error(`Missing file: ${key}`);
-      }
-      return { value: VSBuffer.fromString(value) };
+    readFile(resource: URI): Promise<{ value: VSBuffer }> {
+      return asPromise(() => {
+        const key = resource.toString();
+        const value = this.files.get(key);
+        if (value === undefined) {
+          throw new Error(`Missing file: ${key}`);
+        }
+        return { value: VSBuffer.fromString(value) };
+      });
     }
 
-    async writeFile(resource: URI, content: VSBuffer): Promise<unknown> {
-      this.files.set(resource.toString(), content.toString());
-      this._onDidWriteFile.fire();
-      return {};
+    writeFile(resource: URI, content: VSBuffer): Promise<unknown> {
+      return asPromise(() => {
+        this.files.set(resource.toString(), content.toString());
+        this._onDidWriteFile.fire();
+        return {};
+      });
     }
 
-    async createFolder(resource: URI): Promise<unknown> {
-      this.folders.add(resource.toString());
-      return {};
+    createFolder(resource: URI): Promise<unknown> {
+      return asPromise(() => {
+        this.folders.add(resource.toString());
+        return {};
+      });
     }
 
     createWatcher(): IFileSystemWatcher {
@@ -2913,23 +2952,28 @@ suite("PluginMarketplaceService - hydration after restart", () => {
       createPluginRepositoryStub(),
     );
     instantiationService.stub(ILogService, new NullLogService());
-    stubGitHubService(instantiationService, store, async (input) => {
-      if (String(input).includes("/commits/")) {
-        return new Response("a".repeat(40));
-      }
-      requests++;
-      return new Response(
-        JSON.stringify({
-          plugins: [
-            { name: "unsafe", source: { source: "github", repo: "owner/.." } },
-            {
-              name: "safe",
-              source: { source: "github", repo: "owner/plugin" },
-            },
-          ],
-        }),
-      );
-    });
+    stubGitHubService(instantiationService, store, (input) =>
+      asPromise(() => {
+        if (String(input).includes("/commits/")) {
+          return new Response("a".repeat(40));
+        }
+        requests++;
+        return new Response(
+          JSON.stringify({
+            plugins: [
+              {
+                name: "unsafe",
+                source: { source: "github", repo: "owner/.." },
+              },
+              {
+                name: "safe",
+                source: { source: "github", repo: "owner/plugin" },
+              },
+            ],
+          }),
+        );
+      }),
+    );
     instantiationService.stub(IStorageService, storageService);
     instantiationService.stub(IWorkspacePluginSettingsService, {
       extraMarketplaces: observableValue("test.extraMarketplaces", []),
@@ -3130,10 +3174,8 @@ suite("PluginMarketplaceService - hydration after restart", () => {
       ensureRepository: () => Promise.resolve(marketplaceUri),
     } as unknown as IAgentPluginRepositoryService);
     instantiationService.stub(ILogService, new NullLogService());
-    stubGitHubService(
-      instantiationService,
-      store,
-      async () => new Response("", { status: 404 }),
+    stubGitHubService(instantiationService, store, () =>
+      asPromise(() => new Response("", { status: 404 })),
     );
     instantiationService.stub(IStorageService, storageService);
     instantiationService.stub(IWorkspacePluginSettingsService, {

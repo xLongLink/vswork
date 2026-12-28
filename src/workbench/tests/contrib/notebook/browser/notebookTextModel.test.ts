@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -1867,53 +1868,54 @@ suite("NotebookTextModel", () => {
           {},
         ],
       ],
-      async (editor) => {
-        const notebook = editor.textModel;
+      (editor) =>
+        asPromise(() => {
+          const notebook = editor.textModel;
 
-        assert.strictEqual(notebook.cells[0].outputs.length, 1);
-        assert.strictEqual(notebook.cells[0].outputs[0].outputs.length, 1);
-        assert.deepStrictEqual(
-          notebook.cells[0].outputs[0].outputs[0].data,
-          valueBytesFromString("test"),
-        );
+          assert.strictEqual(notebook.cells[0].outputs.length, 1);
+          assert.strictEqual(notebook.cells[0].outputs[0].outputs.length, 1);
+          assert.deepStrictEqual(
+            notebook.cells[0].outputs[0].outputs[0].data,
+            valueBytesFromString("test"),
+          );
 
-        const edits: ICellEditOperation[] = [
-          {
-            editType: CellEditType.Output,
-            handle: 0,
-            outputs: [],
-          },
-          {
-            editType: CellEditType.Output,
-            handle: 0,
-            append: true,
-            outputs: [
-              {
-                outputId: "newOutput",
-                outputs: [
-                  { mime: Mimes.text, data: valueBytesFromString("cba") },
-                  {
-                    mime: "application/foo",
-                    data: valueBytesFromString("cba"),
-                  },
-                ],
-              },
-            ],
-          },
-        ];
+          const edits: ICellEditOperation[] = [
+            {
+              editType: CellEditType.Output,
+              handle: 0,
+              outputs: [],
+            },
+            {
+              editType: CellEditType.Output,
+              handle: 0,
+              append: true,
+              outputs: [
+                {
+                  outputId: "newOutput",
+                  outputs: [
+                    { mime: Mimes.text, data: valueBytesFromString("cba") },
+                    {
+                      mime: "application/foo",
+                      data: valueBytesFromString("cba"),
+                    },
+                  ],
+                },
+              ],
+            },
+          ];
 
-        editor.textModel.applyEdits(
-          edits,
-          true,
-          undefined,
-          () => undefined,
-          undefined,
-          true,
-        );
+          editor.textModel.applyEdits(
+            edits,
+            true,
+            undefined,
+            () => undefined,
+            undefined,
+            true,
+          );
 
-        assert.strictEqual(notebook.cells[0].outputs.length, 1);
-        assert.strictEqual(notebook.cells[0].outputs[0].outputs.length, 2);
-      },
+          assert.strictEqual(notebook.cells[0].outputs.length, 1);
+          assert.strictEqual(notebook.cells[0].outputs[0].outputs.length, 2);
+        }),
     );
   });
 
@@ -1957,55 +1959,59 @@ suite("NotebookTextModel", () => {
           {},
         ],
       ],
-      async (editor) => {
-        const notebook = editor.textModel;
+      (editor) =>
+        asPromise(() => {
+          const notebook = editor.textModel;
 
-        const edits: ICellEditOperation[] = [
-          {
-            editType: CellEditType.Output,
-            index: 0,
-            outputs: [],
-          },
-          {
-            editType: CellEditType.Replace,
-            index: 1,
-            count: 1,
-            cells: [],
-          },
-          {
-            editType: CellEditType.Output,
-            index: 2,
-            append: true,
-            outputs: [
-              {
-                outputId: "newOutput",
-                outputs: [
-                  { mime: Mimes.text, data: valueBytesFromString("cba") },
-                  {
-                    mime: "application/foo",
-                    data: valueBytesFromString("cba"),
-                  },
-                ],
-              },
-            ],
-          },
-        ];
+          const edits: ICellEditOperation[] = [
+            {
+              editType: CellEditType.Output,
+              index: 0,
+              outputs: [],
+            },
+            {
+              editType: CellEditType.Replace,
+              index: 1,
+              count: 1,
+              cells: [],
+            },
+            {
+              editType: CellEditType.Output,
+              index: 2,
+              append: true,
+              outputs: [
+                {
+                  outputId: "newOutput",
+                  outputs: [
+                    { mime: Mimes.text, data: valueBytesFromString("cba") },
+                    {
+                      mime: "application/foo",
+                      data: valueBytesFromString("cba"),
+                    },
+                  ],
+                },
+              ],
+            },
+          ];
 
-        editor.textModel.applyEdits(
-          edits,
-          true,
-          undefined,
-          () => undefined,
-          undefined,
-          true,
-        );
+          editor.textModel.applyEdits(
+            edits,
+            true,
+            undefined,
+            () => undefined,
+            undefined,
+            true,
+          );
 
-        assert.strictEqual(notebook.cells.length, 2);
-        assert.strictEqual(notebook.cells[0].outputs.length, 0);
-        assert.strictEqual(notebook.cells[1].outputs.length, 2);
-        assert.strictEqual(notebook.cells[1].outputs[0].outputId, "i44");
-        assert.strictEqual(notebook.cells[1].outputs[1].outputId, "newOutput");
-      },
+          assert.strictEqual(notebook.cells.length, 2);
+          assert.strictEqual(notebook.cells[0].outputs.length, 0);
+          assert.strictEqual(notebook.cells[1].outputs.length, 2);
+          assert.strictEqual(notebook.cells[1].outputs[0].outputId, "i44");
+          assert.strictEqual(
+            notebook.cells[1].outputs[1].outputId,
+            "newOutput",
+          );
+        }),
     );
   });
 

@@ -56,7 +56,7 @@ import {
 } from "../../../../src/services/editor/common/editorService.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import { FileEditorInput } from "../../../../src/contrib/files/browser/editors/fileEditorInput.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   FileOperationEvent,
   FileOperation,
@@ -2393,12 +2393,11 @@ suite("EditorService", () => {
     try {
       // Trust: cancel
       let trustEditorUris: URI[] = [];
-      accessor.workspaceTrustRequestService.requestOpenUrisHandler = async (
-        uris,
-      ) => {
-        trustEditorUris = uris;
-        return WorkspaceTrustUriResponse.Cancel;
-      };
+      accessor.workspaceTrustRequestService.requestOpenUrisHandler = (uris) =>
+        asPromise(() => {
+          trustEditorUris = uris;
+          return WorkspaceTrustUriResponse.Cancel;
+        });
 
       await service.openEditors(
         [{ editor: input1 }, { editor: input2 }, { editor: sideBySideInput }],
@@ -2433,9 +2432,8 @@ suite("EditorService", () => {
       );
 
       // Trust: open in new window
-      accessor.workspaceTrustRequestService.requestOpenUrisHandler = async (
-        _uris,
-      ) => WorkspaceTrustUriResponse.OpenInNewWindow;
+      accessor.workspaceTrustRequestService.requestOpenUrisHandler = (_uris) =>
+        asPromise(() => WorkspaceTrustUriResponse.OpenInNewWindow);
 
       await service.openEditors(
         [{ editor: input1 }, { editor: input2 }, { editor: sideBySideInput }],
@@ -2445,9 +2443,8 @@ suite("EditorService", () => {
       assert.strictEqual(part.activeGroup.count, 0);
 
       // Trust: allow
-      accessor.workspaceTrustRequestService.requestOpenUrisHandler = async (
-        _uris,
-      ) => WorkspaceTrustUriResponse.Open;
+      accessor.workspaceTrustRequestService.requestOpenUrisHandler = (_uris) =>
+        asPromise(() => WorkspaceTrustUriResponse.Open);
 
       await service.openEditors(
         [{ editor: input1 }, { editor: input2 }, { editor: sideBySideInput }],
@@ -2493,9 +2490,8 @@ suite("EditorService", () => {
 
     try {
       // Trust: cancel
-      accessor.workspaceTrustRequestService.requestOpenUrisHandler = async (
-        _uris,
-      ) => WorkspaceTrustUriResponse.Cancel;
+      accessor.workspaceTrustRequestService.requestOpenUrisHandler = (_uris) =>
+        asPromise(() => WorkspaceTrustUriResponse.Cancel);
 
       await service.openEditors([
         { editor: input1 },
@@ -3183,13 +3179,16 @@ suite("EditorService", () => {
 
     const rightGroup = part.addGroup(part.activeGroup, GroupDirection.RIGHT);
     await assertEditorsChangeEvent(
-      async () => rootGroup.moveEditor(input, rightGroup),
+      () => asPromise(() => rootGroup.moveEditor(input, rightGroup)),
       8,
     );
 
     // move group
     await assertEditorsChangeEvent(
-      async () => part.moveGroup(rightGroup, rootGroup, GroupDirection.LEFT),
+      () =>
+        asPromise(() =>
+          part.moveGroup(rightGroup, rootGroup, GroupDirection.LEFT),
+        ),
       9,
     );
   });
@@ -3671,9 +3670,11 @@ suite("EditorService", () => {
     let renameCalls = 0;
     const input = disposables.add(
       new (class extends TestFileEditorInput {
-        override async rename() {
-          renameCalls++;
-          return { editor: movedInput };
+        override rename() {
+          return asPromise(() => {
+            renameCalls++;
+            return { editor: movedInput };
+          });
         }
       })(resource, TEST_EDITOR_INPUT_ID),
     );

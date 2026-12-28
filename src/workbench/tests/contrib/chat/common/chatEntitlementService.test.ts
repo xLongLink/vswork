@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   IDefaultAccount,
@@ -996,7 +997,8 @@ suite("ChatEntitlementRequests with a Microsoft default account", () => {
       }),
     });
     instantiationService.stub(IAuthenticationService, {
-      getSessions: async () => [githubSession("g1"), githubSession("g2")],
+      getSessions: () =>
+        asPromise(() => [githubSession("g1"), githubSession("g2")]),
     });
     const context = store.add(
       new ChatEntitlementContext(

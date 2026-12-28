@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -88,7 +89,7 @@ suite("PromptsDebugContribution", () => {
       onDidDisposeSession: disposables.add(new Emitter()).event,
     } as Partial<IChatService>);
     promptsService = {
-      getDiscoveryInfo: async (type) => emptyDiscoveryInfo(type),
+      getDiscoveryInfo: (type) => asPromise(() => emptyDiscoveryInfo(type)),
     };
     instaService.stub(IPromptsService, promptsService);
   });
@@ -99,22 +100,23 @@ suite("PromptsDebugContribution", () => {
     const firedEvents: IChatDebugEvent[] = [];
     disposables.add(chatDebugService.onDidAddEvent((e) => firedEvents.push(e)));
 
-    promptsService.getDiscoveryInfo = async (type) => ({
-      type,
-      durationInMillis: 7,
-      files:
-        type === PromptsType.instructions
-          ? [
-              {
-                status: "loaded" as const,
-                promptPath: createLocalPromptPath(
-                  "/workspace/.github/instructions/test.instructions.md",
-                  "test.instructions.md",
-                ),
-              },
-            ]
-          : [],
-    });
+    promptsService.getDiscoveryInfo = (type) =>
+      asPromise(() => ({
+        type,
+        durationInMillis: 7,
+        files:
+          type === PromptsType.instructions
+            ? [
+                {
+                  status: "loaded" as const,
+                  promptPath: createLocalPromptPath(
+                    "/workspace/.github/instructions/test.instructions.md",
+                    "test.instructions.md",
+                  ),
+                },
+              ]
+            : [],
+      }));
 
     willInvokeAgentEmitter.fire({
       agentId: "test-agent",
@@ -163,10 +165,12 @@ suite("PromptsDebugContribution", () => {
       ],
     };
 
-    promptsService.getDiscoveryInfo = async (type) =>
-      type === PromptsType.instructions
-        ? discoveryInfo
-        : emptyDiscoveryInfo(type);
+    promptsService.getDiscoveryInfo = (type) =>
+      asPromise(() =>
+        type === PromptsType.instructions
+          ? discoveryInfo
+          : emptyDiscoveryInfo(type),
+      );
     willInvokeAgentEmitter.fire({
       agentId: "test-agent",
       request: {
@@ -209,7 +213,8 @@ suite("PromptsDebugContribution", () => {
     const firedEvents: IChatDebugEvent[] = [];
     disposables.add(chatDebugService.onDidAddEvent((e) => firedEvents.push(e)));
 
-    promptsService.getDiscoveryInfo = async (type) => emptyDiscoveryInfo(type);
+    promptsService.getDiscoveryInfo = (type) =>
+      asPromise(() => emptyDiscoveryInfo(type));
     willInvokeAgentEmitter.fire({
       agentId: "test-agent",
       request: {
@@ -253,10 +258,12 @@ suite("PromptsDebugContribution", () => {
       ],
     };
 
-    promptsService.getDiscoveryInfo = async (type) =>
-      type === PromptsType.instructions
-        ? discoveryInfo
-        : emptyDiscoveryInfo(type);
+    promptsService.getDiscoveryInfo = (type) =>
+      asPromise(() =>
+        type === PromptsType.instructions
+          ? discoveryInfo
+          : emptyDiscoveryInfo(type),
+      );
     willInvokeAgentEmitter.fire({
       agentId: "test-agent",
       request: {
@@ -285,7 +292,8 @@ suite("PromptsDebugContribution", () => {
     const firedEvents: IChatDebugEvent[] = [];
     disposables.add(chatDebugService.onDidAddEvent((e) => firedEvents.push(e)));
 
-    promptsService.getDiscoveryInfo = async (type) => emptyDiscoveryInfo(type);
+    promptsService.getDiscoveryInfo = (type) =>
+      asPromise(() => emptyDiscoveryInfo(type));
     willInvokeAgentEmitter.fire({
       agentId: "test-agent",
       request: {

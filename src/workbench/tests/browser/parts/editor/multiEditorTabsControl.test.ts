@@ -22,7 +22,7 @@ import {
   StorageScope,
   StorageTarget,
 } from "@vswork/platform/storage/common/storage.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -260,18 +260,20 @@ suite("MultiEditorTabsControl", () => {
       override getGroup() {
         return groupView;
       }
-      override async createAuxiliaryEditorPart(): Promise<IAuxiliaryEditorPart> {
-        newWindowTransfers.push("new window");
-        const targetGroup = new (class extends mock<IEditorGroup>() {
-          override readonly id = 4242;
-          override readonly isEmpty = true;
-          override focus(): void {}
-        })();
-        return new (class extends mock<IAuxiliaryEditorPart>() {
-          override readonly onWillClose = Event.None;
-          override readonly activeGroup = targetGroup;
-          override readonly groups = [targetGroup];
-        })();
+      override createAuxiliaryEditorPart(): Promise<IAuxiliaryEditorPart> {
+        return asPromise(() => {
+          newWindowTransfers.push("new window");
+          const targetGroup = new (class extends mock<IEditorGroup>() {
+            override readonly id = 4242;
+            override readonly isEmpty = true;
+            override focus(): void {}
+          })();
+          return new (class extends mock<IAuxiliaryEditorPart>() {
+            override readonly onWillClose = Event.None;
+            override readonly activeGroup = targetGroup;
+            override readonly groups = [targetGroup];
+          })();
+        });
       }
       override showTransferVeto(veto: IEditorTransferVeto): void {
         newWindowTransfers.push(`veto: ${veto.message}`);
@@ -2307,11 +2309,12 @@ suite("MultiEditorTabsControl", () => {
     });
     control.updateOptions(oldOptions, partOptions);
     // Mirror the editor group: clicking a tab activates it in the model, then reports the open back to the tabs
-    groupView.openEditor = async (editor) => {
-      model.openEditor(editor, { active: true });
-      control.openEditor(editor);
-      return undefined;
-    };
+    groupView.openEditor = (editor) =>
+      asPromise(() => {
+        model.openEditor(editor, { active: true });
+        control.openEditor(editor);
+        return undefined;
+      });
     const longName = `an-exceptionally-long-filename-${"with-more-details-".repeat(12)}.ts`;
     const [stickyEditor] = openNamedEditors([
       "pinned.ts",
@@ -2422,11 +2425,12 @@ suite("MultiEditorTabsControl", () => {
       editorActionsLocation: "hidden",
     };
     control.updateOptions(oldOptions, partOptions);
-    groupView.openEditor = async (editor) => {
-      model.openEditor(editor, { active: true });
-      control.openEditor(editor);
-      return undefined;
-    };
+    groupView.openEditor = (editor) =>
+      asPromise(() => {
+        model.openEditor(editor, { active: true });
+        control.openEditor(editor);
+        return undefined;
+      });
     const longName = `an-exceptionally-long-filename-${"with-more-details-".repeat(12)}.ts`;
     openNamedEditors([
       "short.ts",
@@ -9738,12 +9742,14 @@ suite("MultiEditorTabsControl", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           _id: string,
           ...args: unknown[]
         ): Promise<R> {
-          ran.push(args);
-          return undefined as R;
+          return asPromise(() => {
+            ran.push(args);
+            return undefined as R;
+          });
         }
       })(),
     );
@@ -9785,8 +9791,10 @@ suite("MultiEditorTabsControl", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(): Promise<R> {
-          return undefined as R;
+        override executeCommand<R>(): Promise<R> {
+          return asPromise(() => {
+            return undefined as R;
+          });
         }
       })(),
     );
@@ -9934,14 +9942,13 @@ suite("MultiEditorTabsControl", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
-          id: string,
-          ...args: unknown[]
-        ): Promise<R> {
-          executed.push(
-            `${id} in group ${(args[0] as IEditorCommandsContext | undefined)?.groupId}`,
-          );
-          return undefined as R;
+        override executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
+          return asPromise(() => {
+            executed.push(
+              `${id} in group ${(args[0] as IEditorCommandsContext | undefined)?.groupId}`,
+            );
+            return undefined as R;
+          });
         }
       })(),
     );

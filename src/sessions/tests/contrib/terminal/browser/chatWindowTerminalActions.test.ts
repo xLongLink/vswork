@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -142,11 +143,15 @@ suite("Chat window terminal actions", () => {
     instantiationService.stub(
       IChatWindowTerminalsService,
       new (class extends mock<IChatWindowTerminalsService>() {
-        override async toggle(window: IChatWindow) {
-          calls.push(`${window.windowId}:toggle`);
+        override toggle(window: IChatWindow) {
+          return asPromise(() => {
+            calls.push(`${window.windowId}:toggle`);
+          });
         }
-        override async addTerminal(window: IChatWindow) {
-          calls.push(`${window.windowId}:add`);
+        override addTerminal(window: IChatWindow) {
+          return asPromise(() => {
+            calls.push(`${window.windowId}:add`);
+          });
         }
       })(),
     );
@@ -399,13 +404,15 @@ suite("Chat window terminal actions", () => {
       instantiationService.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(
+          override executeCommand<R>(
             id: string,
             ...args: unknown[]
           ): Promise<R | undefined> {
-            return instantiationService.invokeFunction((accessor) =>
-              CommandsRegistry.getCommand(id)!.handler(accessor, ...args),
-            ) as R | undefined;
+            return asPromise(() => {
+              return instantiationService.invokeFunction((accessor) =>
+                CommandsRegistry.getCommand(id)!.handler(accessor, ...args),
+              ) as R | undefined;
+            });
           }
         })(),
       );

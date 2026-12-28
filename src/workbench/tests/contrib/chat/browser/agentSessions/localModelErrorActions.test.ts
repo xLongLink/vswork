@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -43,16 +44,18 @@ suite("localModelErrorActions", () => {
         },
       }),
       commandService: upcastPartial<ICommandService>({
-        executeCommand: async (id: string, ...args: unknown[]) => {
-          calls.push(`command:${id}:${args.join(",")}`);
-          return undefined;
-        },
+        executeCommand: (id: string, ...args: unknown[]) =>
+          asPromise(() => {
+            calls.push(`command:${id}:${args.join(",")}`);
+            return undefined;
+          }),
       }),
       openerService: upcastPartial<IOpenerService>({
-        open: async (target: URI | string, options?: OpenOptions) => {
-          calls.push(`open:${target.toString()}:${!!options?.openExternal}`);
-          return true;
-        },
+        open: (target: URI | string, options?: OpenOptions) =>
+          asPromise(() => {
+            calls.push(`open:${target.toString()}:${!!options?.openExternal}`);
+            return true;
+          }),
       }),
     };
     await runLocalModelErrorAction("retry", "op-1", context);

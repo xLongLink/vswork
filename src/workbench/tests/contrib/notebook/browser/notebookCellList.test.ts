@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -48,45 +49,46 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          cellLineNumberStates: {},
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            cellLineNumberStates: {},
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
 
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        cellList.attachViewModel(viewModel);
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
-        // scroll a bit, scrollTop to bottom: 5, 215
-        cellList.scrollTop = 5;
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
+          // scroll a bit, scrollTop to bottom: 5, 215
+          cellList.scrollTop = 5;
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
 
-        // reveal cell 1, top 50, bottom 150, which is fully visible in the viewport
-        cellList.revealCells({ start: 1, end: 2 });
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
+          // reveal cell 1, top 50, bottom 150, which is fully visible in the viewport
+          cellList.revealCells({ start: 1, end: 2 });
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
 
-        // reveal cell 2, top 150, bottom 200, which is fully visible in the viewport
-        cellList.revealCells({ start: 2, end: 3 });
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
+          // reveal cell 2, top 150, bottom 200, which is fully visible in the viewport
+          cellList.revealCells({ start: 2, end: 3 });
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
 
-        // reveal cell 3, top 200, bottom 300, which is partially visible in the viewport
-        cellList.revealCells({ start: 3, end: 4 });
-        assert.deepStrictEqual(cellList.scrollTop, 90);
-      },
+          // reveal cell 3, top 200, bottom 300, which is partially visible in the viewport
+          cellList.revealCells({ start: 3, end: 4 });
+          assert.deepStrictEqual(cellList.scrollTop, 90);
+        }),
     );
   });
 
@@ -99,42 +101,43 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
 
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        cellList.attachViewModel(viewModel);
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
 
-        // reveal cell 3, top 200, bottom 300, which is partially visible in the viewport
-        cellList.revealCells({ start: 3, end: 4 });
-        assert.deepStrictEqual(cellList.scrollTop, 90);
+          // reveal cell 3, top 200, bottom 300, which is partially visible in the viewport
+          cellList.revealCells({ start: 3, end: 4 });
+          assert.deepStrictEqual(cellList.scrollTop, 90);
 
-        // scroll to 5
-        cellList.scrollTop = 5;
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
+          // scroll to 5
+          cellList.scrollTop = 5;
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
 
-        // reveal cell 0, top 0, bottom 50
-        cellList.revealCells({ start: 0, end: 1 });
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-      },
+          // reveal cell 0, top 0, bottom 50
+          cellList.revealCells({ start: 0, end: 1 });
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+        }),
     );
   });
 
@@ -147,35 +150,36 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
 
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        // without paddingBottom, the last 20 px will always be hidden due to `topInsertToolbarHeight`
-        cellList.updateOptions({ paddingBottom: 100 });
-        cellList.attachViewModel(viewModel);
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          // without paddingBottom, the last 20 px will always be hidden due to `topInsertToolbarHeight`
+          cellList.updateOptions({ paddingBottom: 100 });
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
 
-        cellList.revealCells({ start: 4, end: 5 });
-        assert.deepStrictEqual(cellList.scrollTop, 140);
-        // assert.deepStrictEqual(cellList.getViewScrollBottom(), 330);
-      },
+          cellList.revealCells({ start: 4, end: 5 });
+          assert.deepStrictEqual(cellList.scrollTop, 140);
+          // assert.deepStrictEqual(cellList.getViewScrollBottom(), 330);
+        }),
     );
   });
 
@@ -188,40 +192,41 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
 
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        cellList.attachViewModel(viewModel);
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
 
-        cellList.updateElementHeight(0, 60);
-        assert.deepStrictEqual(cellList.scrollTop, 0);
+          cellList.updateElementHeight(0, 60);
+          assert.deepStrictEqual(cellList.scrollTop, 0);
 
-        // scroll to 5
-        cellList.scrollTop = 5;
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
+          // scroll to 5
+          cellList.scrollTop = 5;
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
 
-        cellList.updateElementHeight(0, 80);
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-      },
+          cellList.updateElementHeight(0, 80);
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+        }),
     );
   });
 
@@ -308,47 +313,48 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        cellList.attachViewModel(viewModel);
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
 
-        // scroll to 5
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 50);
-        cellList.scrollTop = 5;
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
+          // scroll to 5
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 50);
+          cellList.scrollTop = 5;
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 215);
 
-        cellList.setFocus([1]);
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 100);
-        assert.deepStrictEqual(cellList.scrollHeight, 400);
+          cellList.setFocus([1]);
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 100);
+          assert.deepStrictEqual(cellList.scrollHeight, 400);
 
-        // Any change in cell size should not affect the scroll height with scrollToReveal set to none
-        assert.deepStrictEqual(cellList.scrollTop, 5);
+          // Any change in cell size should not affect the scroll height with scrollToReveal set to none
+          assert.deepStrictEqual(cellList.scrollTop, 5);
 
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 50);
-        assert.deepStrictEqual(cellList.scrollTop, 5);
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 50);
+          assert.deepStrictEqual(cellList.scrollTop, 5);
 
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 250);
-        assert.deepStrictEqual(cellList.scrollTop, 5);
-      },
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 250);
+          assert.deepStrictEqual(cellList.scrollTop, 5);
+        }),
     );
   });
 
@@ -365,48 +371,49 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        cellList.attachViewModel(viewModel);
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
 
-        cellList.setFocus([1]);
+          cellList.setFocus([1]);
 
-        Promise.resolve(
-          editor.focusNotebookCell(cellList.viewModel?.cellAt(1)!, "editor"),
-        ).catch(onUnexpectedError);
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 100);
-        assert.deepStrictEqual(cellList.scrollHeight, 400);
+          Promise.resolve(
+            editor.focusNotebookCell(cellList.viewModel?.cellAt(1)!, "editor"),
+          ).catch(onUnexpectedError);
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 100);
+          assert.deepStrictEqual(cellList.scrollHeight, 400);
 
-        // We have the cell editor focused, so we should anchor to that cell
-        assert.deepStrictEqual(cellList.scrollTop, 50);
+          // We have the cell editor focused, so we should anchor to that cell
+          assert.deepStrictEqual(cellList.scrollTop, 50);
 
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 50);
-        assert.deepStrictEqual(cellList.scrollTop, 0);
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 50);
+          assert.deepStrictEqual(cellList.scrollTop, 0);
 
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 250);
-        assert.deepStrictEqual(
-          cellList.scrollTop,
-          250 + 100 - cellList.renderHeight,
-        );
-      },
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 250);
+          assert.deepStrictEqual(
+            cellList.scrollTop,
+            250 + 100 - cellList.renderHeight,
+          );
+        }),
     );
   });
 
@@ -419,34 +426,35 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
 
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        cellList.attachViewModel(viewModel);
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
 
-        cellList.setFocus([4]);
-        cellList.updateElementHeight2(viewModel.cellAt(1)!, 130);
-        // the focus cell is not in the viewport, the scrolltop should not change at all
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-      },
+          cellList.setFocus([4]);
+          cellList.updateElementHeight2(viewModel.cellAt(1)!, 130);
+          // the focus cell is not in the viewport, the scrolltop should not change at all
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+        }),
     );
   });
 
@@ -459,67 +467,43 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false, false, false, false, false],
-          editorViewStates: [null, null, null, null, null],
-          cellTotalHeights: [50, 100, 50, 100, 50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false, false, false, false, false],
+            editorViewStates: [null, null, null, null, null],
+            cellTotalHeights: [50, 100, 50, 100, 50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
 
-        const cellList = createNotebookCellList(
-          instantiationService,
-          disposables,
-        );
-        cellList.attachViewModel(viewModel);
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
 
-        // render height 210, it can render 3 full cells and 1 partial cell
-        cellList.layout(210, 100);
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(210, 100);
 
-        // init scrollTop and scrollBottom
-        assert.deepStrictEqual(cellList.scrollTop, 0);
-        assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
+          // init scrollTop and scrollBottom
+          assert.deepStrictEqual(cellList.scrollTop, 0);
+          assert.deepStrictEqual(cellList.getViewScrollBottom(), 210);
 
-        cellList.setFocus([1]);
-        cellList.scrollTop = 80;
-        assert.deepStrictEqual(cellList.scrollTop, 80);
+          cellList.setFocus([1]);
+          cellList.scrollTop = 80;
+          assert.deepStrictEqual(cellList.scrollTop, 80);
 
-        cellList.updateElementHeight2(viewModel.cellAt(0)!, 30);
-        assert.deepStrictEqual(cellList.scrollTop, 60);
-      },
+          cellList.updateElementHeight2(viewModel.cellAt(0)!, 30);
+          assert.deepStrictEqual(cellList.scrollTop, 60);
+        }),
     );
   });
 
   test("visibleRanges should be exclusive of end", async function () {
-    await withTestNotebook([], async (editor, viewModel, disposables) => {
-      const cellList = createNotebookCellList(
-        instantiationService,
-        disposables,
-      );
-      cellList.attachViewModel(viewModel);
-
-      // render height 210, it can render 3 full cells and 1 partial cell
-      cellList.layout(100, 100);
-
-      assert.deepStrictEqual(cellList.visibleRanges, []);
-    });
-  });
-
-  test("visibleRanges should be exclusive of end 2", async function () {
-    await withTestNotebook(
-      [["# header a", "markdown", CellKind.Markup, [], {}]],
-      async (editor, viewModel, disposables) => {
-        viewModel.restoreEditorViewState({
-          editingCells: [false],
-          editorViewStates: [null],
-          cellTotalHeights: [50],
-          cellLineNumberStates: {},
-          collapsedInputCells: {},
-          collapsedOutputCells: {},
-        });
-
+    await withTestNotebook([], (editor, viewModel, disposables) =>
+      asPromise(() => {
         const cellList = createNotebookCellList(
           instantiationService,
           disposables,
@@ -529,8 +513,38 @@ suite("NotebookCellList", () => {
         // render height 210, it can render 3 full cells and 1 partial cell
         cellList.layout(100, 100);
 
-        assert.deepStrictEqual(cellList.visibleRanges, [{ start: 0, end: 1 }]);
-      },
+        assert.deepStrictEqual(cellList.visibleRanges, []);
+      }),
+    );
+  });
+
+  test("visibleRanges should be exclusive of end 2", async function () {
+    await withTestNotebook(
+      [["# header a", "markdown", CellKind.Markup, [], {}]],
+      (editor, viewModel, disposables) =>
+        asPromise(() => {
+          viewModel.restoreEditorViewState({
+            editingCells: [false],
+            editorViewStates: [null],
+            cellTotalHeights: [50],
+            cellLineNumberStates: {},
+            collapsedInputCells: {},
+            collapsedOutputCells: {},
+          });
+
+          const cellList = createNotebookCellList(
+            instantiationService,
+            disposables,
+          );
+          cellList.attachViewModel(viewModel);
+
+          // render height 210, it can render 3 full cells and 1 partial cell
+          cellList.layout(100, 100);
+
+          assert.deepStrictEqual(cellList.visibleRanges, [
+            { start: 0, end: 1 },
+          ]);
+        }),
     );
   });
 

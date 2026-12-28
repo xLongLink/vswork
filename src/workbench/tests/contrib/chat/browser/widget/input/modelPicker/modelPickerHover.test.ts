@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -137,10 +138,11 @@ suite("ModelPickerHover", () => {
       options: Parameters<IOpenerService["open"]>[1];
     }[] = [];
     const openerService = upcastPartial<IOpenerService>({
-      open: async (resource, options) => {
-        opened.push({ url: resource.toString(), options });
-        return true;
-      },
+      open: (resource, options) =>
+        asPromise(() => {
+          opened.push({ url: resource.toString(), options });
+          return true;
+        }),
     });
     model.metadata = {
       ...model.metadata,

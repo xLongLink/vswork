@@ -5,7 +5,11 @@
 
 import * as assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -246,11 +250,13 @@ suite("Task system readiness", function () {
             }
             return new Map<string, IWorkspaceFolderTaskResult>();
           }
-          override async run(task: Task | undefined) {
-            if (task) {
-              launches.push(task);
-            }
-            return { exitCode: 0 };
+          override run(task: Task | undefined) {
+            return asPromise(() => {
+              if (task) {
+                launches.push(task);
+              }
+              return { exitCode: 0 };
+            });
           }
         })(),
       );

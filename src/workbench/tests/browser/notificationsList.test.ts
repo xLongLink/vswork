@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   NotificationAccessibilityProvider,
@@ -829,9 +830,11 @@ suite("NotificationRenderer", () => {
       instantiationService.stub(
         IOpenerService,
         new (class extends mock<IOpenerService>() {
-          override async open(resource: URI | string): Promise<boolean> {
-            opened.push(resource.toString());
-            return true;
+          override open(resource: URI | string): Promise<boolean> {
+            return asPromise(() => {
+              opened.push(resource.toString());
+              return true;
+            });
           }
         })(),
       );

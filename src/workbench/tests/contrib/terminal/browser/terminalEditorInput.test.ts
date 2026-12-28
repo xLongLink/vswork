@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -72,8 +73,10 @@ suite("TerminalEditorInput", () => {
       override dispose(reason?: TerminalExitReason) {
         calls.push(`dispose:${reason}`);
       }
-      override async detachProcessAndDispose(reason: TerminalExitReason) {
-        calls.push(`detach:${reason}`);
+      override detachProcessAndDispose(reason: TerminalExitReason) {
+        return asPromise(() => {
+          calls.push(`detach:${reason}`);
+        });
       }
     })();
     const input = disposables.add(

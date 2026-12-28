@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -60,14 +60,16 @@ suite("ChatErrorConfirmationContentPart", () => {
           return upcastPartial<IChatModel>({ getRequests: () => [request] });
         }
 
-        override async resendRequest(
+        override resendRequest(
           request: IChatRequestModel,
           options?: IChatSendRequestOptions,
           preserveRequestId?: boolean,
         ): Promise<void> {
-          resendCallCount++;
-          resendCall = { requestId: request.id, options, preserveRequestId };
-          void resend.complete();
+          return asPromise(() => {
+            resendCallCount++;
+            resendCall = { requestId: request.id, options, preserveRequestId };
+            void resend.complete();
+          });
         }
       })();
       const instantiationService = workbenchInstantiationService(

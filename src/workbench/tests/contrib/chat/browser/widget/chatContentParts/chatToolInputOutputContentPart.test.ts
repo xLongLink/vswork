@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, retry } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -237,12 +241,13 @@ suite("ChatCollapsibleInputOutputContentPart", () => {
         ".chat-tool-output-metadata",
       )!;
       await retry(
-        async () => {
-          assert.strictEqual(
-            mainWindow.getComputedStyle(footer).display,
-            "flex",
-          );
-        },
+        () =>
+          asPromise(() => {
+            assert.strictEqual(
+              mainWindow.getComputedStyle(footer).display,
+              "flex",
+            );
+          }),
         10,
         100,
       );

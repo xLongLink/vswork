@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer, bufferToStream } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -94,13 +95,15 @@ class RecordingRequestService implements IRequestService {
     private readonly response: (options: IRequestOptions) => IRequestContext,
   ) {}
 
-  async request(
+  request(
     options: IRequestOptions,
     _token: CancellationToken,
   ): Promise<IRequestContext> {
-    this.requests.push({ type: options.type, url: options.url });
-    this.authorizationHeaders.push(options.headers?.Authorization);
-    return this.response(options);
+    return asPromise(() => {
+      this.requests.push({ type: options.type, url: options.url });
+      this.authorizationHeaders.push(options.headers?.Authorization);
+      return this.response(options);
+    });
   }
 
   resolveProxy(_url: string): Promise<string | undefined> {
@@ -228,17 +231,21 @@ class TestExtensionGalleryManifestService implements IExtensionGalleryManifestSe
     this.serviceIndexUrl = serviceIndexUrl;
   }
 
-  async getAccessToken(targetUrl: string): Promise<string | undefined> {
-    return this.accessToken &&
-      this.serviceIndexUrl &&
-      URI.parse(targetUrl).authority ===
-        URI.parse(this.serviceIndexUrl).authority
-      ? this.accessToken
-      : undefined;
+  getAccessToken(targetUrl: string): Promise<string | undefined> {
+    return asPromise(() => {
+      return this.accessToken &&
+        this.serviceIndexUrl &&
+        URI.parse(targetUrl).authority ===
+          URI.parse(this.serviceIndexUrl).authority
+        ? this.accessToken
+        : undefined;
+    });
   }
 
-  async getExtensionGalleryManifest(): Promise<IExtensionGalleryManifest> {
-    return this.extensionGalleryManifest;
+  getExtensionGalleryManifest(): Promise<IExtensionGalleryManifest> {
+    return asPromise(() => {
+      return this.extensionGalleryManifest;
+    });
   }
 }
 

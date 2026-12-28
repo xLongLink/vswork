@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer, encodeBase64 } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
@@ -116,8 +120,10 @@ suite("GitHubFileSystemProvider", () => {
         override resolveGitHubUrl() {
           return "https://enterprise.example.test";
         }
-        override async signIn() {
-          return assert.fail("Filesystem reads must not prompt for sign-in");
+        override signIn() {
+          return asPromise(() => {
+            return assert.fail("Filesystem reads must not prompt for sign-in");
+          });
         }
       })(),
     );

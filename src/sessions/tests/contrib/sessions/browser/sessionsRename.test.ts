@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   constObservable,
   observableValue,
@@ -1418,20 +1422,21 @@ suite("Sessions rename", () => {
       );
       // The editor creates the group the user names, unless it fails to open
       let failure: Error | undefined;
-      harness.commandService.executeCommand = async <T>(
+      harness.commandService.executeCommand = <T>(
         commandId: string,
         ...args: unknown[]
-      ) => {
-        harness.commandService.calls.push({ commandId, args });
-        if (failure) {
-          throw failure;
-        }
-        return (
-          commandId === NEW_SESSION_GROUP_COMMAND_ID
-            ? { id: "created", name: "Named", createdAt: 2 }
-            : undefined
-        ) as T;
-      };
+      ) =>
+        asPromise(() => {
+          harness.commandService.calls.push({ commandId, args });
+          if (failure) {
+            throw failure;
+          }
+          return (
+            commandId === NEW_SESSION_GROUP_COMMAND_ID
+              ? { id: "created", name: "Named", createdAt: 2 }
+              : undefined
+          ) as T;
+        });
       let grouping = SessionsGrouping.Date;
       const list = harness.store.add(
         harness.instantiationService.createInstance(

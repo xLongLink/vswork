@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -115,10 +115,12 @@ suite("RepositoryPicker", () => {
   test("preserves the original plain, alphabetically sorted repository picker", async () => {
     const { picker, quickPicks } = createPicker();
     const queries: string[] = [];
-    const result = picker.pickRepository(async (query) => {
-      queries.push(query);
-      return ["microsoft/vscode-docs", "microsoft/vscode"];
-    });
+    const result = picker.pickRepository((query) =>
+      asPromise(() => {
+        queries.push(query);
+        return ["microsoft/vscode-docs", "microsoft/vscode"];
+      }),
+    );
 
     await clock.tickAsync(0);
     const quickPick = quickPicks[0];
@@ -266,10 +268,12 @@ suite("RepositoryPicker", () => {
   test("debounces searches and replaces the repository list", async () => {
     const { picker, quickPicks } = createPicker();
     const queries: string[] = [];
-    const result = picker.pickRepository(async (query) => {
-      queries.push(query);
-      return [query ? "microsoft/vscode" : "microsoft/typescript"];
-    });
+    const result = picker.pickRepository((query) =>
+      asPromise(() => {
+        queries.push(query);
+        return [query ? "microsoft/vscode" : "microsoft/typescript"];
+      }),
+    );
     await clock.tickAsync(0);
     const quickPick = quickPicks[0];
     quickPick.changeValue("vs");
@@ -371,10 +375,12 @@ suite("RepositoryPicker", () => {
   test("disposal cancels a scheduled search", async () => {
     const { picker, quickPicks } = createPicker();
     const queries: string[] = [];
-    const result = picker.pickRepository(async (query) => {
-      queries.push(query);
-      return [];
-    });
+    const result = picker.pickRepository((query) =>
+      asPromise(() => {
+        queries.push(query);
+        return [];
+      }),
+    );
     await clock.tickAsync(0);
     quickPicks[0].changeValue("vscode");
     picker.dispose();
@@ -414,12 +420,14 @@ suite("RepositoryPicker", () => {
 
   test("surfaces search errors and clears them when the user searches again", async () => {
     const { picker, quickPicks } = createPicker();
-    const result = picker.pickRepository(async (query) => {
-      if (!query) {
-        throw new Error("Search failed");
-      }
-      return ["owner/recovered"];
-    });
+    const result = picker.pickRepository((query) =>
+      asPromise(() => {
+        if (!query) {
+          throw new Error("Search failed");
+        }
+        return ["owner/recovered"];
+      }),
+    );
     await clock.tickAsync(0);
     const quickPick = quickPicks[0];
     const failure = {

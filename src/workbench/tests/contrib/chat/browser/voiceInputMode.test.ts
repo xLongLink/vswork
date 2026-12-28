@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -333,10 +334,11 @@ suite("VoiceInputModeActionViewItem", () => {
       setTargetSession: (resource) => events.push(`target:${resource}`),
       setDraftTarget: () => events.push("draft"),
       activateSession: (resource) => events.push(`activate:${resource}`),
-      connect: async () => {
-        events.push("connect");
-        isConnected.set(true, undefined);
-      },
+      connect: () =>
+        asPromise(() => {
+          events.push("connect");
+          isConnected.set(true, undefined);
+        }),
     });
     const chatSpeechToTextService = upcastPartial<IChatSpeechToTextService>({
       onDidChangeState: Event.None,
@@ -390,13 +392,11 @@ suite("VoiceInputModeActionViewItem", () => {
     test(`dictation and voice use the owning toolbar, not the focused input (${activation})`, async () => {
       const commands: { id: string; args: unknown[] }[] = [];
       const commandService = upcastPartial<ICommandService>({
-        executeCommand: async <T>(
-          id: string,
-          ...args: unknown[]
-        ): Promise<T> => {
-          commands.push({ id, args });
-          return "vscode-chat:/focused" as T;
-        },
+        executeCommand: <T>(id: string, ...args: unknown[]): Promise<T> =>
+          asPromise(() => {
+            commands.push({ id, args });
+            return "vscode-chat:/focused" as T;
+          }),
       });
       const ownsVoice = observableValue("ownsVoice", false);
       const pill = createPill({ isVoiceActive: ownsVoice }, commandService);

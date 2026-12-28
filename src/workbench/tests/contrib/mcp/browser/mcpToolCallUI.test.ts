@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -39,10 +40,11 @@ suite("McpToolCallUI", () => {
         inputSchema: { type: "object" },
       },
       visibility: McpToolVisibility.App,
-      call: async (args, context, _token, meta) => {
-        calls.push({ args, context, meta });
-        return { content: [] };
-      },
+      call: (args, context, _token, meta) =>
+        asPromise(() => {
+          calls.push({ args, context, meta });
+          return { content: [] };
+        }),
     });
     const hiddenTool = upcastPartial<IMcpTool>({
       ...tool,
@@ -52,7 +54,8 @@ suite("McpToolCallUI", () => {
     const server = upcastPartial<IMcpServer>({
       definition: { id: "server", label: "Server" },
       collection: { id: "collection", label: "Collection", order: 0 },
-      start: async () => ({ state: McpConnectionState.Kind.Running }),
+      start: () =>
+        asPromise(() => ({ state: McpConnectionState.Kind.Running })),
       connectionState: constObservable({
         state: McpConnectionState.Kind.Running,
       }),

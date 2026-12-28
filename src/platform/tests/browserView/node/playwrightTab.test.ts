@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -87,9 +88,11 @@ suite("PlaywrightTab", () => {
         let actionRan = false;
         let actionBlocked = false;
         try {
-          await tab.safeRunAgainstPage(async () => {
-            actionRan = true;
-          });
+          await tab.safeRunAgainstPage(() =>
+            asPromise(() => {
+              actionRan = true;
+            }),
+          );
         } catch {
           actionBlocked = true;
         }
@@ -212,9 +215,10 @@ class DialogPage extends TestPage {
     this.dialogListener?.({
       type: () => type,
       message: () => type,
-      accept: async () => {
-        this.accepted.push(type);
-      },
+      accept: () =>
+        asPromise(() => {
+          this.accepted.push(type);
+        }),
       dismiss: async () => {},
     } as never);
   }

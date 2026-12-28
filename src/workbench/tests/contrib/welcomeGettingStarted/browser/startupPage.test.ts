@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
@@ -68,10 +68,11 @@ suite("StartupPageRunnerContribution in Agents mode", () => {
     );
     instantiationService.stub(IEditorService, {
       onDidCloseEditor: Event.None,
-      openEditor: async () => {
-        opens++;
-        return undefined;
-      },
+      openEditor: () =>
+        asPromise(() => {
+          opens++;
+          return undefined;
+        }),
     });
     instantiationService.stub(IFileService, {});
     instantiationService.stub(IWorkspaceContextService, {

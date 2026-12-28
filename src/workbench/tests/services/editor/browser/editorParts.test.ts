@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IEditorOptions } from "@vswork/platform/editor/common/editor.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -1401,10 +1401,11 @@ suite("Editor Parts", () => {
     const fileDialogService = instantiationService.invokeFunction((accessor) =>
       accessor.get(IFileDialogService),
     );
-    fileDialogService.showSaveConfirm = async () => {
-      confirmations++;
-      return ConfirmResult.CANCEL;
-    };
+    fileDialogService.showSaveConfirm = () =>
+      asPromise(() => {
+        confirmations++;
+        return ConfirmResult.CANCEL;
+      });
 
     const only = disposables.add(
       new TestFileEditorInput(URI.file("/only.txt"), "testTypeId"),

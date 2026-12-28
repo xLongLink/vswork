@@ -75,7 +75,7 @@ suite("NotebookCellAnchor", () => {
     }
   }
 
-  test("Basic anchoring", async function () {
+  test("Basic anchoring", function () {
     focusedCell.focusMode = CellFocusMode.Editor;
     const listView =
       new MockListView() as unknown as IListView<CodeCellViewModel>;
@@ -126,7 +126,7 @@ suite("NotebookCellAnchor", () => {
     );
   });
 
-  test("Anchor during execution until user scrolls up", async function () {
+  test("Anchor during execution until user scrolls up", function () {
     const listView =
       new MockListView() as unknown as IListView<CodeCellViewModel>;
     const scrollDown = { oldScrollTop: 100, scrollTop: 150 } as ScrollEvent;
@@ -159,7 +159,7 @@ suite("NotebookCellAnchor", () => {
     );
   });
 
-  test("Only anchor during when the focused cell will be pushed out of view", async function () {
+  test("Only anchor during when the focused cell will be pushed out of view", function () {
     const mockListView = new MockListView();
     mockListView.focusedCellTop = 50;
     const listView = mockListView as unknown as IListView<CodeCellViewModel>;

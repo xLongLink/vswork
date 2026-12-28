@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -131,10 +132,12 @@ function createControl(
     override findEditors() {
       return [];
     }
-    override async openEditor(editor: object) {
-      browserOpenCount++;
-      openedBrowserId = browserIds.get(editor);
-      return undefined;
+    override openEditor(editor: object) {
+      return asPromise(() => {
+        browserOpenCount++;
+        openedBrowserId = browserIds.get(editor);
+        return undefined;
+      });
     }
   })();
 

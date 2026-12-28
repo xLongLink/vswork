@@ -14,7 +14,11 @@ import {
 } from "@vswork/platform/actions/common/actions.js";
 import { MenuService } from "@vswork/platform/actions/common/menuService.js";
 import { Event as BaseEvent } from "@vswork/core/common/event.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { useFakeTimers } from "sinon";
 import {
   DisposableStore,
@@ -150,17 +154,19 @@ suite("Automations modal table", () => {
         observableValue<AutomationCatalogueState>(this, "ready");
       override readonly isRefreshing = observableValue(this, false);
       conflict = false;
-      override async updateAutomationIfUnchanged(
+      override updateAutomationIfUnchanged(
         id: string,
         patch: IUpdateAutomationOptions,
         expected: IAutomationDescriptor,
         guard?: AutomationMutationGuard,
       ): Promise<IGuardedAutomationUpdateResult> {
-        guard?.();
-        updates.push({ id, patch, expected });
-        return this.conflict
-          ? { kind: "conflict", current: expected }
-          : { kind: "updated", automation: expected };
+        return asPromise(() => {
+          guard?.();
+          updates.push({ id, patch, expected });
+          return this.conflict
+            ? { kind: "conflict", current: expected }
+            : { kind: "updated", automation: expected };
+        });
       }
     })();
     if (initialAutomations) {
@@ -204,11 +210,15 @@ suite("Automations modal table", () => {
     services.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async error(message: string, detail?: string): Promise<void> {
-          errors.push(`${message} ${detail ?? ""}`);
+        override error(message: string, detail?: string): Promise<void> {
+          return asPromise(() => {
+            errors.push(`${message} ${detail ?? ""}`);
+          });
         }
-        override async info(message: string): Promise<void> {
-          errors.push(message);
+        override info(message: string): Promise<void> {
+          return asPromise(() => {
+            errors.push(message);
+          });
         }
       })(),
     );
@@ -304,9 +314,10 @@ suite("Automations modal table", () => {
       services.createInstance(
         AutomationsModalWidget,
         container,
-        async () => {
-          agentDrafts++;
-        },
+        () =>
+          asPromise(() => {
+            agentDrafts++;
+          }),
         async (resource) => {
           openedRuns.push(resource.toString());
           await runOpened.complete();
@@ -911,33 +922,37 @@ suite("Automations modal table", () => {
       services.stub(
         IConfigurationService,
         new (class extends TestConfigurationService {
-          override async updateValue(
+          override updateValue(
             key: string,
             value: unknown,
             target?: unknown,
           ): Promise<void> {
-            calls.push(
-              `write ${key} ${value} ${target === ConfigurationTarget.USER ? "user" : target}`,
-            );
-            if (writeFails) {
-              throw new Error("Unable to write into user settings");
-            }
+            return asPromise(() => {
+              calls.push(
+                `write ${key} ${value} ${target === ConfigurationTarget.USER ? "user" : target}`,
+              );
+              if (writeFails) {
+                throw new Error("Unable to write into user settings");
+              }
+            });
           }
         })(),
       );
       services.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<T>(id: string): Promise<T> {
-            calls.push(id);
-            registerAutomationCatalogueRefresh(
-              store.add(new DisposableStore()),
-              automations,
-              new NullLogService(),
-              undefined,
-              "cards",
-            );
-            return undefined as T;
+          override executeCommand<T>(id: string): Promise<T> {
+            return asPromise(() => {
+              calls.push(id);
+              registerAutomationCatalogueRefresh(
+                store.add(new DisposableStore()),
+                automations,
+                new NullLogService(),
+                undefined,
+                "cards",
+              );
+              return undefined as T;
+            });
           }
         })(),
       );
@@ -999,10 +1014,8 @@ suite("Automations modal table", () => {
     const other = new TableAutomationService();
     const clock = useFakeTimers({ toFake: ["Date"] });
     try {
-      await handOffAutomationCatalogueRefresh(
-        automations,
-        "modal",
-        async () => {
+      await handOffAutomationCatalogueRefresh(automations, "modal", () =>
+        asPromise(() => {
           clock.tick(10_000);
           registerAutomationCatalogueRefresh(
             store.add(new DisposableStore()),
@@ -1023,7 +1036,7 @@ suite("Automations modal table", () => {
             undefined,
             "modal",
           );
-        },
+        }),
       );
       const during = automations.refreshCalls;
       registerAutomationCatalogueRefresh(

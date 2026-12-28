@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
@@ -65,9 +66,10 @@ suite("Dictation onboarding", () => {
     );
     if (executed) {
       instantiationService.stub(ICommandService, {
-        executeCommand: async (id: string) => {
-          executed.push(id);
-        },
+        executeCommand: (id: string) =>
+          asPromise(() => {
+            executed.push(id);
+          }),
       } as unknown as ICommandService);
     }
     instantiationService.stub(
@@ -190,15 +192,17 @@ suite("Dictation onboarding", () => {
     let getUserMediaCalls = 0;
     const selectedDeviceIds: string[] = [];
     const mediaDevices = Object.assign(new EventTarget(), {
-      enumerateDevices: async () => [
-        device("audioinput", "default", "Default - Studio Mic"),
-        device("audioinput", "studio", "Studio Mic"),
-        device("audioinput", "built-in", "Built-in Mic"),
-      ],
-      getUserMedia: async (): Promise<MediaStream> => {
-        getUserMediaCalls++;
-        throw new Error("Automatic onboarding must not acquire a stream");
-      },
+      enumerateDevices: () =>
+        asPromise(() => [
+          device("audioinput", "default", "Default - Studio Mic"),
+          device("audioinput", "studio", "Studio Mic"),
+          device("audioinput", "built-in", "Built-in Mic"),
+        ]),
+      getUserMedia: (): Promise<MediaStream> =>
+        asPromise(() => {
+          getUserMediaCalls++;
+          throw new Error("Automatic onboarding must not acquire a stream");
+        }),
     });
     const instantiationService = workbenchInstantiationService(
       undefined,
@@ -221,10 +225,12 @@ suite("Dictation onboarding", () => {
       override readonly fftSize = 256;
       override getByteTimeDomainData(): void {}
     })();
-    await banner.refreshMicrophones(analyser, async (deviceId) => {
-      selectedDeviceIds.push(deviceId);
-      return analyser;
-    });
+    await banner.refreshMicrophones(analyser, (deviceId) =>
+      asPromise(() => {
+        selectedDeviceIds.push(deviceId);
+        return analyser;
+      }),
+    );
     const picker = host.container.querySelector<HTMLSelectElement>(
       ".dictation-onboarding-picker select",
     )!;
@@ -262,18 +268,20 @@ suite("Dictation onboarding", () => {
     const host = createHost(disposables);
     let labelled = false;
     const mediaDevices = Object.assign(new EventTarget(), {
-      enumerateDevices: async () =>
-        labelled
-          ? [
-              device("audioinput", "default", "Default - Studio Mic"),
-              device("audioinput", "studio", "Studio Mic"),
-              device("audioinput", "built-in", "Built-in Mic"),
-            ]
-          : [
-              device("audioinput", "default", ""),
-              device("audioinput", "studio", ""),
-              device("audioinput", "built-in", ""),
-            ],
+      enumerateDevices: () =>
+        asPromise(() =>
+          labelled
+            ? [
+                device("audioinput", "default", "Default - Studio Mic"),
+                device("audioinput", "studio", "Studio Mic"),
+                device("audioinput", "built-in", "Built-in Mic"),
+              ]
+            : [
+                device("audioinput", "default", ""),
+                device("audioinput", "studio", ""),
+                device("audioinput", "built-in", ""),
+              ],
+        ),
       getUserMedia: (): Promise<MediaStream> => {
         return Promise.reject(
           new Error("Automatic onboarding must not acquire a stream"),

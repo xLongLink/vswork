@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -187,28 +187,30 @@ suite("Suggest Widget Model", () => {
 const provider: CompletionItemProvider = {
   _debugDisplayName: "test",
   triggerCharacters: ["."],
-  async provideCompletionItems(model, pos) {
-    const word = model.getWordAtPosition(pos);
-    const range = word
-      ? {
-          startLineNumber: 1,
-          startColumn: word.startColumn,
-          endLineNumber: 1,
-          endColumn: word.endColumn,
-        }
-      : Range.fromPositions(pos);
+  provideCompletionItems(model, pos) {
+    return asPromise(() => {
+      const word = model.getWordAtPosition(pos);
+      const range = word
+        ? {
+            startLineNumber: 1,
+            startColumn: word.startColumn,
+            endLineNumber: 1,
+            endColumn: word.endColumn,
+          }
+        : Range.fromPositions(pos);
 
-    return {
-      suggestions: [
-        {
-          insertText: "hello",
-          kind: CompletionItemKind.Text,
-          label: "hello",
-          range,
-          commitCharacters: ["."],
-        },
-      ],
-    };
+      return {
+        suggestions: [
+          {
+            insertText: "hello",
+            kind: CompletionItemKind.Text,
+            label: "hello",
+            range,
+            commitCharacters: ["."],
+          },
+        ],
+      };
+    });
   },
 };
 

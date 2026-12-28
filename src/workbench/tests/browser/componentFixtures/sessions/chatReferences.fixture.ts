@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as dom from "@vswork/core/browser/dom.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -448,19 +448,21 @@ async function renderReferences(
             override hasProvider(): boolean {
               return true;
             }
-            override async readFile(resource: URI) {
-              return {
-                resource,
-                name: "reference-layout.svg",
-                mtime: 0,
-                ctime: 0,
-                etag: "fixture",
-                size: layoutPreview.byteLength,
-                readonly: true,
-                locked: false,
-                executable: false,
-                value: layoutPreview,
-              };
+            override readFile(resource: URI) {
+              return asPromise(() => {
+                return {
+                  resource,
+                  name: "reference-layout.svg",
+                  mtime: 0,
+                  ctime: 0,
+                  etag: "fixture",
+                  size: layoutPreview.byteLength,
+                  readonly: true,
+                  locked: false,
+                  executable: false,
+                  value: layoutPreview,
+                };
+              });
             }
           })(),
         );
@@ -490,32 +492,40 @@ async function renderReferences(
           IClipboardService,
           new (class extends mock<IClipboardService>() {
             private text = "";
-            override async writeText(text: string): Promise<void> {
-              this.text = text;
-              report(`Copied: ${text}`);
+            override writeText(text: string): Promise<void> {
+              return asPromise(() => {
+                this.text = text;
+                report(`Copied: ${text}`);
+              });
             }
-            override async readText(): Promise<string> {
-              return this.text;
+            override readText(): Promise<string> {
+              return asPromise(() => {
+                return this.text;
+              });
             }
           })(),
         );
         reg.defineInstance(
           IOpenerService,
           new (class extends mock<IOpenerService>() {
-            override async open(resource: URI | string): Promise<boolean> {
-              report(`Open: ${resource.toString()}`);
-              return true;
+            override open(resource: URI | string): Promise<boolean> {
+              return asPromise(() => {
+                report(`Open: ${resource.toString()}`);
+                return true;
+              });
             }
           })(),
         );
         reg.defineInstance(
           ICommandService,
           new (class extends mock<ICommandService>() {
-            override async executeCommand<T>(
+            override executeCommand<T>(
               command: string,
             ): Promise<T | undefined> {
-              report(`Command: ${command}`);
-              return undefined;
+              return asPromise(() => {
+                report(`Command: ${command}`);
+                return undefined;
+              });
             }
           })(),
         );

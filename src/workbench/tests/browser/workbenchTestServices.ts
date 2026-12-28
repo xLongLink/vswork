@@ -8,7 +8,7 @@ import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { IDimension } from "@vswork/core/browser/dom.js";
 import { Direction, IViewSize } from "@vswork/core/browser/ui/grid/grid.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   VSBuffer,
   VSBufferReadable,
@@ -2478,17 +2478,19 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
     editor: IResourceDiffEditorInput,
     group?: PreferredGroup,
   ): Promise<ITextDiffEditorPane | undefined>;
-  async openEditor(
+  openEditor(
     editor: EditorInput | IUntypedEditorInput,
     _optionsOrGroup?: IEditorOptions | PreferredGroup,
     _group?: PreferredGroup,
   ): Promise<IEditorPane | undefined> {
-    // openEditor takes ownership of the input, register it to the TestEditorService
-    // so it's not marked as leaked during tests.
-    if ("dispose" in editor) {
-      this._register(editor);
-    }
-    return undefined;
+    return asPromise(() => {
+      // openEditor takes ownership of the input, register it to the TestEditorService
+      // so it's not marked as leaked during tests.
+      if ("dispose" in editor) {
+        this._register(editor);
+      }
+      return undefined;
+    });
   }
   async closeEditor(
     _editor: IEditorIdentifier,
@@ -2912,8 +2914,10 @@ export class TestHostService implements IHostService {
   get hasFocus() {
     return this._hasFocus;
   }
-  async hadLastFocus(): Promise<boolean> {
-    return this._hasFocus;
+  hadLastFocus(): Promise<boolean> {
+    return asPromise(() => {
+      return this._hasFocus;
+    });
   }
 
   private _onDidChangeFocus = new Emitter<boolean>();
@@ -3260,29 +3264,35 @@ export class TestFileEditorInput
   setFailToOpen(): void {
     this.fails = true;
   }
-  override async save(
+  override save(
     _groupId: GroupIdentifier,
     _options?: ISaveOptions,
   ): Promise<EditorInput | undefined> {
-    this.gotSaved = true;
-    this.dirty = false;
-    return this;
+    return asPromise(() => {
+      this.gotSaved = true;
+      this.dirty = false;
+      return this;
+    });
   }
-  override async saveAs(
+  override saveAs(
     _groupId: GroupIdentifier,
     _options?: ISaveOptions,
   ): Promise<EditorInput | undefined> {
-    this.gotSavedAs = true;
-    return this;
+    return asPromise(() => {
+      this.gotSavedAs = true;
+      return this;
+    });
   }
-  override async revert(
+  override revert(
     _group: GroupIdentifier,
     _options?: IRevertOptions,
   ): Promise<void> {
-    this.gotReverted = true;
-    this.gotSaved = false;
-    this.gotSavedAs = false;
-    this.dirty = false;
+    return asPromise(() => {
+      this.gotReverted = true;
+      this.gotSaved = false;
+      this.gotSavedAs = false;
+      this.dirty = false;
+    });
   }
   override toUntyped(): IUntypedEditorInput | undefined {
     if (this.disableToUntyped) {
@@ -3310,8 +3320,10 @@ export class TestFileEditorInput
     this.gotDisposed = true;
   }
   movedEditor: IMoveResult | undefined = undefined;
-  override async rename(): Promise<IMoveResult | undefined> {
-    return this.movedEditor;
+  override rename(): Promise<IMoveResult | undefined> {
+    return asPromise(() => {
+      return this.movedEditor;
+    });
   }
 
   private moveDisabledReason: string | undefined = undefined;
@@ -3516,10 +3528,10 @@ export class TestPathService implements IPathService {
     return Promise.resolve(isWindows ? win32 : posix);
   }
 
-  async getOperatingSystem(
-    _resource: URI,
-  ): Promise<OperatingSystem | undefined> {
-    return isWindows ? OperatingSystem.Windows : OperatingSystem.Linux;
+  getOperatingSystem(_resource: URI): Promise<OperatingSystem | undefined> {
+    return asPromise(() => {
+      return isWindows ? OperatingSystem.Windows : OperatingSystem.Linux;
+    });
   }
 
   async getPath(_resource: URI) {
@@ -3542,8 +3554,10 @@ export class TestPathService implements IPathService {
     return this.fallbackUserHome;
   }
 
-  async fileURI(path: string): Promise<URI> {
-    return URI.file(path);
+  fileURI(path: string): Promise<URI> {
+    return asPromise(() => {
+      return URI.file(path);
+    });
   }
 }
 
@@ -3952,27 +3966,28 @@ export class TestQuickInputService implements IQuickInputService {
     options?: IPickOptions<T> & { canPickMany: false },
     token?: CancellationToken,
   ): Promise<T>;
-  async pick<T extends IQuickPickItem>(
+  pick<T extends IQuickPickItem>(
     picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
     _options?: Omit<IPickOptions<T>, "canPickMany">,
     _token?: CancellationToken,
   ): Promise<T | undefined> {
-    if (Array.isArray(picks)) {
-      return <any>{
-        label: "selectedPick",
-        description: "pick description",
-        value: "selectedPick",
-      };
-    } else {
-      return undefined;
-    }
+    return asPromise(() => {
+      if (Array.isArray(picks)) {
+        return <any>{
+          label: "selectedPick",
+          description: "pick description",
+          value: "selectedPick",
+        };
+      } else {
+        return undefined;
+      }
+    });
   }
 
-  async input(
-    options?: IInputOptions,
-    _token?: CancellationToken,
-  ): Promise<string> {
-    return options ? "resolved" + options.prompt : "resolved";
+  input(options?: IInputOptions, _token?: CancellationToken): Promise<string> {
+    return asPromise(() => {
+      return options ? "resolved" + options.prompt : "resolved";
+    });
   }
 
   createQuickPick<T extends IQuickPickItem>(): IQuickPick<
@@ -4198,8 +4213,10 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
     return Promise.resolve(local);
   }
   registerParticipant(_pariticipant: IExtensionManagementParticipant): void {}
-  async getTargetPlatform(): Promise<TargetPlatform> {
-    return TargetPlatform.UNDEFINED;
+  getTargetPlatform(): Promise<TargetPlatform> {
+    return asPromise(() => {
+      return TargetPlatform.UNDEFINED;
+    });
   }
   async cleanUp(): Promise<void> {}
   download(): Promise<URI> {

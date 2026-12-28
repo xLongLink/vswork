@@ -939,7 +939,7 @@ suite("Event", function () {
 suite("AsyncEmitter", function () {
   const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("event has waitUntil-function", async function () {
+  test("event has waitUntil-function", function () {
     interface E extends IWaitUntil {
       foo: boolean;
       bar: number;

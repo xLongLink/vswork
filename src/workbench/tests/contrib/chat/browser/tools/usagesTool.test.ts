@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -81,18 +82,19 @@ suite("UsagesTool", () => {
   ): ISearchService {
     return {
       _serviceBrand: undefined,
-      textSearch: async (query: ITextQuery) =>
-        searchImpl?.(query) ?? { results: [], messages: [] },
+      textSearch: (query: ITextQuery) =>
+        asPromise(() => searchImpl?.(query) ?? { results: [], messages: [] }),
     } as unknown as ISearchService;
   }
 
   function createMockTextModelService(model: ITextModel): ITextModelService {
     return {
       _serviceBrand: undefined,
-      createModelReference: async () => ({
-        object: { textEditorModel: model },
-        dispose: () => {},
-      }),
+      createModelReference: () =>
+        asPromise(() => ({
+          object: { textEditorModel: model },
+          dispose: () => {},
+        })),
       registerTextModelContentProvider: () => ({ dispose: () => {} }),
       canHandleResource: () => false,
     } as unknown as ITextModelService;
@@ -572,13 +574,14 @@ suite("UsagesTool", () => {
       const requestedUris: URI[] = [];
       const textModelService = {
         _serviceBrand: undefined,
-        createModelReference: async (uri: URI) => {
-          requestedUris.push(uri);
-          return {
-            object: { textEditorModel: outsideModel },
-            dispose: () => {},
-          };
-        },
+        createModelReference: (uri: URI) =>
+          asPromise(() => {
+            requestedUris.push(uri);
+            return {
+              object: { textEditorModel: outsideModel },
+              dispose: () => {},
+            };
+          }),
         registerTextModelContentProvider: () => ({ dispose: () => {} }),
         canHandleResource: () => false,
       } as unknown as ITextModelService;
@@ -624,13 +627,14 @@ suite("UsagesTool", () => {
       const requestedUris: URI[] = [];
       const textModelService = {
         _serviceBrand: undefined,
-        createModelReference: async (uri: URI) => {
-          requestedUris.push(uri);
-          return {
-            object: { textEditorModel: outsideModel },
-            dispose: () => {},
-          };
-        },
+        createModelReference: (uri: URI) =>
+          asPromise(() => {
+            requestedUris.push(uri);
+            return {
+              object: { textEditorModel: outsideModel },
+              dispose: () => {},
+            };
+          }),
         registerTextModelContentProvider: () => ({ dispose: () => {} }),
         canHandleResource: () => false,
       } as unknown as ITextModelService;

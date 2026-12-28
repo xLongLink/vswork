@@ -6,7 +6,11 @@
 import assert from "assert";
 import { Direction } from "@vswork/core/browser/ui/grid/grid.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -539,14 +543,16 @@ suite("Sessions - Actions", () => {
     const assignmentService =
       new (class extends mock<IWorkbenchAssignmentService>() {
         override readonly onDidRefetchAssignments = assignmentsChanged.event;
-        override async getTreatment<T extends string | number | boolean>(
+        override getTreatment<T extends string | number | boolean>(
           name: string,
         ): Promise<T | undefined> {
-          treatments.push(name);
-          if (state.fail) {
-            throw new Error("Treatment failed");
-          }
-          return state.treatment as T | undefined;
+          return asPromise(() => {
+            treatments.push(name);
+            if (state.fail) {
+              throw new Error("Treatment failed");
+            }
+            return state.treatment as T | undefined;
+          });
         }
       })();
     const logService = new (class extends mock<ILogService>() {
@@ -796,12 +802,11 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       ISessionsManagementService,
       new (class extends mock<ISessionsManagementService>() {
-        override async archiveChat(
-          target: ISession,
-          chat: IChat,
-        ): Promise<void> {
-          assert.strictEqual(target, activeSession);
-          operations.push(`archive:${chat.resource.toString()}`);
+        override archiveChat(target: ISession, chat: IChat): Promise<void> {
+          return asPromise(() => {
+            assert.strictEqual(target, activeSession);
+            operations.push(`archive:${chat.resource.toString()}`);
+          });
         }
       })(),
     );
@@ -809,9 +814,11 @@ suite("Sessions - Actions", () => {
       ISessionsService,
       new (class extends mock<ISessionsService>() {
         readonly activeSession = constObservable(activeSession);
-        override async closeChat(target: ISession, chat: IChat): Promise<void> {
-          assert.strictEqual(target, activeSession);
-          operations.push(`close:${chat.resource.toString()}`);
+        override closeChat(target: ISession, chat: IChat): Promise<void> {
+          return asPromise(() => {
+            assert.strictEqual(target, activeSession);
+            operations.push(`close:${chat.resource.toString()}`);
+          });
         }
       })(),
     );
@@ -866,11 +873,15 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       ISessionsManagementService,
       new (class extends mock<ISessionsManagementService>() {
-        override async markRead(session: ISession): Promise<void> {
-          markedRead.push(session.mainChat.get().resource.toString());
+        override markRead(session: ISession): Promise<void> {
+          return asPromise(() => {
+            markedRead.push(session.mainChat.get().resource.toString());
+          });
         }
-        override async markUnread(session: ISession): Promise<void> {
-          markedUnread.push(session.mainChat.get().resource.toString());
+        override markUnread(session: ISession): Promise<void> {
+          return asPromise(() => {
+            markedUnread.push(session.mainChat.get().resource.toString());
+          });
         }
         override markAllRead(): Promise<void> {
           return Promise.reject(
@@ -927,10 +938,12 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       ISessionsManagementService,
       new (class extends mock<ISessionsManagementService>() {
-        override async markRead(read: ISession): Promise<void> {
-          calls.push(
-            `mark read ${read === session ? "the session" : "another object"}`,
-          );
+        override markRead(read: ISession): Promise<void> {
+          return asPromise(() => {
+            calls.push(
+              `mark read ${read === session ? "the session" : "another object"}`,
+            );
+          });
         }
       })(),
     );
@@ -1277,13 +1290,15 @@ suite("Sessions - Actions", () => {
       new (class extends mock<ISessionsService>() {
         readonly gridShown = constObservable([activeSession]);
         override readonly slotPanes = testGridPanes(this.gridShown);
-        override async openSessionToSide(
+        override openSessionToSide(
           _session: ISession,
           options?: IOpenSessionOptions,
         ): Promise<void> {
-          if (options) {
-            opens.push(options);
-          }
+          return asPromise(() => {
+            if (options) {
+              opens.push(options);
+            }
+          });
         }
       })(),
     );
@@ -1669,13 +1684,15 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       ISessionsManagementService,
       new (class extends mock<ISessionsManagementService>() {
-        override async deleteChat(
+        override deleteChat(
           _session: ISession,
           _chatResource: URI,
           deleteOptions?: { readonly skipConfirmation?: boolean },
         ): Promise<boolean> {
-          options.push(deleteOptions);
-          return true;
+          return asPromise(() => {
+            options.push(deleteOptions);
+            return true;
+          });
         }
       })(),
     );
@@ -1998,20 +2015,28 @@ suite("Sessions - Actions", () => {
         override resizePaneInDirection() {
           calls.push("resizePaneInDirection");
         }
-        override async detachChat() {
-          calls.push("detach");
+        override detachChat() {
+          return asPromise(() => {
+            calls.push("detach");
+          });
         }
-        override async openChat() {
-          calls.push("openChat");
+        override openChat() {
+          return asPromise(() => {
+            calls.push("openChat");
+          });
         }
-        override async closeChat() {
-          calls.push("closeChat");
+        override closeChat() {
+          return asPromise(() => {
+            calls.push("closeChat");
+          });
         }
         override closeSession() {
           calls.push("closeSession");
         }
-        override async openNewChatInSession() {
-          calls.push("newChat");
+        override openNewChatInSession() {
+          return asPromise(() => {
+            calls.push("newChat");
+          });
         }
         override focusActiveSession() {
           calls.push("focusActiveSession");
@@ -2048,10 +2073,11 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
-        deleteChat: async () => {
-          calls.push("deleteChat");
-          return true;
-        },
+        deleteChat: () =>
+          asPromise(() => {
+            calls.push("deleteChat");
+            return true;
+          }),
       }),
     );
     instantiationService.stub(
@@ -2220,8 +2246,10 @@ suite("Sessions - Actions", () => {
         readonly activeSession = constObservable<
           ITestSessionWithChat | undefined
         >(createTestActiveSession("grid"));
-        override async closeChat() {
-          calls.push("grid closeChat");
+        override closeChat() {
+          return asPromise(() => {
+            calls.push("grid closeChat");
+          });
         }
         override closeSession() {
           calls.push("grid closeSession");
@@ -2257,10 +2285,11 @@ suite("Sessions - Actions", () => {
         showsChat: (shown) => isEqual(shown, chat.resource),
         reveal: async () => {},
         openBeside: async () => {},
-        close: async (closed) => {
-          calls.push(`editor close ${closed.path}`);
-          return { restore: async () => {} };
-        },
+        close: (closed) =>
+          asPromise(() => {
+            calls.push(`editor close ${closed.path}`);
+            return { restore: async () => {} };
+          }),
       }),
     );
     instantiationService.stub(IChatHostOpenerService, opener);
@@ -2381,10 +2410,11 @@ suite("Sessions - Actions", () => {
         showsChat: (shown) => isEqual(shown, mainChat.resource),
         reveal: async () => {},
         openBeside: async () => {},
-        close: async (closed) => {
-          calls.push(`window close ${closed.path}`);
-          return { restore: async () => {} };
-        },
+        close: (closed) =>
+          asPromise(() => {
+            calls.push(`window close ${closed.path}`);
+            return { restore: async () => {} };
+          }),
       }),
     );
     instantiationService.stub(IChatHostOpenerService, opener);
@@ -2459,13 +2489,15 @@ suite("Sessions - Actions", () => {
         override getPaneOfHost(host: ISessionHost) {
           return host === viewHost ? testGridPane(active, child) : undefined;
         }
-        override async detachChat(
+        override detachChat(
           pane: ISessionGridPane,
           resource: URI,
         ): Promise<void> {
-          calls.push({
-            session: pane.session.get(),
-            resource: resource.toString(),
+          return asPromise(() => {
+            calls.push({
+              session: pane.session.get(),
+              resource: resource.toString(),
+            });
           });
         }
       })(),
@@ -3165,10 +3197,11 @@ suite("Sessions - Actions", () => {
       ) => {
         const ran: string[] = [];
         const commandService = upcastPartial<ICommandService>({
-          executeCommand: async (command: string) => {
-            ran.push(command);
-            return undefined;
-          },
+          executeCommand: (command: string) =>
+            asPromise(() => {
+              ran.push(command);
+              return undefined;
+            }),
         });
         const keybindingService = new TestKeybindingService(
           createKeybindingResolver(
@@ -3487,11 +3520,10 @@ suite("Sessions - Actions", () => {
       ISessionsService,
       new (class extends mock<ISessionsService>() {
         readonly activeSession = constObservable(activeSession);
-        override async closeChat(
-          _session: ISession,
-          chat: IChat,
-        ): Promise<void> {
-          operations.push(`close:${chat.resource.toString()}`);
+        override closeChat(_session: ISession, chat: IChat): Promise<void> {
+          return asPromise(() => {
+            operations.push(`close:${chat.resource.toString()}`);
+          });
         }
       })(),
     );
@@ -3574,29 +3606,33 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       ISessionsService,
       new (class extends mock<ISessionsService>() {
-        override async closeChat(
+        override closeChat(
           _session: ISession,
           chat: IChat,
           options?: ICloseChatOptions,
         ): Promise<void> {
-          operations.push(
-            `close:${chat.resource.toString()}:skipHistory=${options?.skipHistory}:allowMainChat=${options?.allowMainChat}`,
-          );
+          return asPromise(() => {
+            operations.push(
+              `close:${chat.resource.toString()}:skipHistory=${options?.skipHistory}:allowMainChat=${options?.allowMainChat}`,
+            );
+          });
         }
       })(),
     );
     instantiationService.stub(
       ISessionsManagementService,
       new (class extends mock<ISessionsManagementService>() {
-        override async deleteChat(
+        override deleteChat(
           _session: ISession,
           chatResource: URI,
           options?: { readonly skipConfirmation?: boolean },
         ): Promise<boolean> {
-          operations.push(
-            `delete:${chatResource.toString()}:skipConfirmation=${options?.skipConfirmation}`,
-          );
-          return true;
+          return asPromise(() => {
+            operations.push(
+              `delete:${chatResource.toString()}:skipConfirmation=${options?.skipConfirmation}`,
+            );
+            return true;
+          });
         }
       })(),
     );
@@ -3649,26 +3685,30 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       ISessionsService,
       new (class extends mock<ISessionsService>() {
-        override async closeChat(
+        override closeChat(
           _session: ISession,
           chat: IChat,
           options?: ICloseChatOptions,
         ): Promise<void> {
-          operations.push(
-            `close:${chat.resource.toString()}:allowMainChat=${options?.allowMainChat}`,
-          );
+          return asPromise(() => {
+            operations.push(
+              `close:${chat.resource.toString()}:allowMainChat=${options?.allowMainChat}`,
+            );
+          });
         }
       })(),
     );
     instantiationService.stub(
       ISessionsManagementService,
       new (class extends mock<ISessionsManagementService>() {
-        override async deleteChat(
+        override deleteChat(
           _session: ISession,
           chatResource: URI,
         ): Promise<boolean> {
-          operations.push(`delete:${chatResource.toString()}`);
-          return true;
+          return asPromise(() => {
+            operations.push(`delete:${chatResource.toString()}`);
+            return true;
+          });
         }
       })(),
     );
@@ -3779,24 +3819,30 @@ suite("Sessions - Actions", () => {
       instantiationService.stub(
         ISessionsService,
         new (class extends mock<ISessionsService>() {
-          override async openChat(
+          override openChat(
             target: ISession,
             chatResource: URI,
           ): Promise<void> {
-            operations.push(`open:${chatResource.authority}`);
-            const chat = target.chats
-              .get()
-              .find((candidate) => isEqual(candidate.resource, chatResource))!;
-            grid.openChat(target, chat);
-            grid.setActiveChat(target, chat);
+            return asPromise(() => {
+              operations.push(`open:${chatResource.authority}`);
+              const chat = target.chats
+                .get()
+                .find((candidate) =>
+                  isEqual(candidate.resource, chatResource),
+                )!;
+              grid.openChat(target, chat);
+              grid.setActiveChat(target, chat);
+            });
           }
-          override async closeChat(
+          override closeChat(
             target: ISession,
             chat: IChat,
             options?: ICloseChatOptions,
           ): Promise<void> {
-            operations.push(`close:${chat.resource.authority}`);
-            grid.closeChat(target, chat, options);
+            return asPromise(() => {
+              operations.push(`close:${chat.resource.authority}`);
+              grid.closeChat(target, chat, options);
+            });
           }
         })(),
       );
@@ -3875,12 +3921,14 @@ suite("Sessions - Actions", () => {
       instantiationService.stub(
         ISessionsManagementService,
         new (class extends mock<ISessionsManagementService>() {
-          override async deleteChat(): Promise<boolean> {
-            operations.push("delete");
-            if (scenario.deleteResult instanceof Error) {
-              throw scenario.deleteResult;
-            }
-            return scenario.deleteResult;
+          override deleteChat(): Promise<boolean> {
+            return asPromise(() => {
+              operations.push("delete");
+              if (scenario.deleteResult instanceof Error) {
+                throw scenario.deleteResult;
+              }
+              return scenario.deleteResult;
+            });
           }
         })(),
       );
@@ -3910,7 +3958,7 @@ suite("Sessions - Actions", () => {
       });
       if (scenario.deleteResult instanceof Error) {
         await assert.rejects(
-          async () => command.handler(instantiationService, ...args),
+          () => asPromise(() => command.handler(instantiationService, ...args)),
           /delete failed/,
         );
       } else {
@@ -4225,9 +4273,11 @@ suite("Sessions - Actions", () => {
       instantiationService.stub(ICommandService, commandService);
       let primaryRuns = 0;
       const action = disposables.add(
-        new Action(NEW_SESSION_ACTION_ID, "New", undefined, true, async () => {
-          primaryRuns++;
-        }),
+        new Action(NEW_SESSION_ACTION_ID, "New", undefined, true, () =>
+          asPromise(() => {
+            primaryRuns++;
+          }),
+        ),
       );
       const style = observableValue<NewSessionButtonStyle>(
         "newButtonStyle",
@@ -4766,9 +4816,11 @@ suite("Sessions - Actions", () => {
           accessorValid = false;
           return quickChat;
         }
-        override async openNewSession(): Promise<IOpenNewSessionResult> {
-          openNewSessionCalls++;
-          return { session: quickChat, trustDeclined: false };
+        override openNewSession(): Promise<IOpenNewSessionResult> {
+          return asPromise(() => {
+            openNewSessionCalls++;
+            return { session: quickChat, trustDeclined: false };
+          });
         }
       })(),
     );
@@ -4885,11 +4937,13 @@ suite("Sessions - Actions", () => {
           ISessionsService,
           new (class extends mock<ISessionsService>() {
             readonly activeSession = constObservable(activeSession);
-            override async openNewSession(
+            override openNewSession(
               options?: IOpenNewSessionOptions,
             ): Promise<IOpenNewSessionResult> {
-              requests.push(options);
-              return { session: undefined, trustDeclined: false };
+              return asPromise(() => {
+                requests.push(options);
+                return { session: undefined, trustDeclined: false };
+              });
             }
           })(),
         );
@@ -5032,35 +5086,37 @@ suite("Sessions - Actions", () => {
           ISessionsService,
           new (class extends mock<ISessionsService>() {
             readonly activeSession = activeSession;
-            override async openNewSession(
+            override openNewSession(
               options?: IOpenNewSessionOptions,
             ): Promise<IOpenNewSessionResult> {
-              requests.push(options);
-              requested.delete(activeSession.get().sessionId);
-              const draft = upcastPartial<ITestSessionWithChat>({
-                ...session,
-                sessionId: `draft-${requests.length}`,
-                providerId: sourceProviderId,
-                sessionType: "copilotcli",
-                workspace: constObservable({
-                  ...workspace,
-                  uri: sourceFolder,
-                  folders: [
-                    {
-                      root: sourceFolder,
-                      workingDirectory: sourceFolder,
-                      name: "project",
-                      description: undefined,
-                    },
-                  ],
-                }),
-                isQuickChat: constObservable(false),
+              return asPromise(() => {
+                requests.push(options);
+                requested.delete(activeSession.get().sessionId);
+                const draft = upcastPartial<ITestSessionWithChat>({
+                  ...session,
+                  sessionId: `draft-${requests.length}`,
+                  providerId: sourceProviderId,
+                  sessionType: "copilotcli",
+                  workspace: constObservable({
+                    ...workspace,
+                    uri: sourceFolder,
+                    folders: [
+                      {
+                        root: sourceFolder,
+                        workingDirectory: sourceFolder,
+                        name: "project",
+                        description: undefined,
+                      },
+                    ],
+                  }),
+                  isQuickChat: constObservable(false),
+                });
+                if (options?.requireDevContainer) {
+                  requested.add(draft.sessionId);
+                }
+                activeSession.set(draft, undefined);
+                return { session: draft, trustDeclined: false };
               });
-              if (options?.requireDevContainer) {
-                requested.add(draft.sessionId);
-              }
-              activeSession.set(draft, undefined);
-              return { session: draft, trustDeclined: false };
             }
           })(),
         );
@@ -5145,12 +5201,14 @@ suite("Sessions - Actions", () => {
             events.push("unset");
             activeSession.set(undefined, undefined);
           }
-          override async openNewSession(
+          override openNewSession(
             options?: IOpenNewSessionOptions,
           ): Promise<IOpenNewSessionResult> {
-            events.push("open");
-            requests.push(options);
-            return { session: undefined, trustDeclined: false };
+            return asPromise(() => {
+              events.push("open");
+              requests.push(options);
+              return { session: undefined, trustDeclined: false };
+            });
           }
         })(),
       );
@@ -5423,10 +5481,11 @@ suite("Sessions - Actions", () => {
             session: constObservable(undefined),
           }),
           focusActiveSession: () => {},
-          openNewSession: async () => {
-            opened++;
-            return { session: undefined, trustDeclined: false };
-          },
+          openNewSession: () =>
+            asPromise(() => {
+              opened++;
+              return { session: undefined, trustDeclined: false };
+            }),
         }),
       );
       stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -5584,10 +5643,11 @@ suite("Sessions - Actions", () => {
           session: constObservable(undefined),
         }),
         focusActiveSession: () => calls.push("focus"),
-        openNewSession: async () => {
-          calls.push("open");
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: () =>
+          asPromise(() => {
+            calls.push("open");
+            return { session: undefined, trustDeclined: false };
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -6125,10 +6185,11 @@ suite("Sessions - Actions", () => {
           session: constObservable(undefined),
         }),
         focusActiveSession: () => {},
-        openNewSession: async () => {
-          opened++;
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: () =>
+          asPromise(() => {
+            opened++;
+            return { session: undefined, trustDeclined: false };
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -6219,10 +6280,11 @@ suite("Sessions - Actions", () => {
       ISessionsService,
       upcastPartial<ITestSessionsService>({
         activeSession: constObservable(undefined),
-        openNewSession: async () => {
-          sessionRequests++;
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: () =>
+          asPromise(() => {
+            sessionRequests++;
+            return { session: undefined, trustDeclined: false };
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -6258,14 +6320,15 @@ suite("Sessions - Actions", () => {
       activeCustomView: constObservable(undefined),
     });
     instantiationService.stub(IWindowCanvasService, {
-      openNewSession: async () => {
-        throw error;
-      },
+      openNewSession: () =>
+        asPromise(() => {
+          throw error;
+        }),
     });
     const command = CommandsRegistry.getCommand(NEW_SESSION_ACTION_ID);
     assert.ok(command);
     await assert.rejects(
-      async () => command.handler(instantiationService),
+      () => asPromise(() => command.handler(instantiationService)),
       error,
     );
   });
@@ -6316,9 +6379,10 @@ suite("Sessions - Actions", () => {
     let opened = 0;
     const descriptor = upcastPartial<ICustomViewDescriptor>({
       id: "inbox",
-      openNewSession: async () => {
-        hosted++;
-      },
+      openNewSession: () =>
+        asPromise(() => {
+          hosted++;
+        }),
     });
     const activeCustomView = observableValue<ICustomViewDescriptor | undefined>(
       "customView",
@@ -6332,10 +6396,11 @@ suite("Sessions - Actions", () => {
       ISessionsService,
       upcastPartial<ITestSessionsService>({
         activeSession: constObservable(undefined),
-        openNewSession: async () => {
-          opened++;
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: () =>
+          asPromise(() => {
+            opened++;
+            return { session: undefined, trustDeclined: false };
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -6364,8 +6429,10 @@ suite("Sessions - Actions", () => {
       ISessionsService,
       new (class extends mock<ISessionsService>() {
         readonly activeSession = constObservable(undefined);
-        override async openNewSession(): Promise<IOpenNewSessionResult> {
-          throw error;
+        override openNewSession(): Promise<IOpenNewSessionResult> {
+          return asPromise(() => {
+            throw error;
+          });
         }
       })(),
     );
@@ -6377,7 +6444,10 @@ suite("Sessions - Actions", () => {
     const command = CommandsRegistry.getCommand(NEW_SESSION_ACTION_ID);
     assert.ok(command);
     await assert.rejects(
-      async () => command.handler(instantiationService, { toSide: true }),
+      () =>
+        asPromise(() =>
+          command.handler(instantiationService, { toSide: true }),
+        ),
       error,
     );
   });
@@ -6401,12 +6471,13 @@ suite("Sessions - Actions", () => {
     });
     const chatWindowService = upcastPartial<IChatWindowService>({
       getWindow: (windowId) => (windowId === 7 ? chatWindow : undefined),
-      open: async (chat, options) => {
-        opened.push(
-          `${chat.path} in ${options?.window?.windowId}${options?.beside ? ` beside ${options.beside.path}` : ""}${options?.preserveFocus ? " preserving focus" : ""}`,
-        );
-        return undefined;
-      },
+      open: (chat, options) =>
+        asPromise(() => {
+          opened.push(
+            `${chat.path} in ${options?.window?.windowId}${options?.beside ? ` beside ${options.beside.path}` : ""}${options?.preserveFocus ? " preserving focus" : ""}`,
+          );
+          return undefined;
+        }),
     });
     const target = (targetHost: ISessionHost) => ({
       host: targetHost,
@@ -6515,23 +6586,25 @@ suite("Sessions - Actions", () => {
     instantiationService.stub(
       IChatWindowService,
       upcastPartial<IChatWindowService>({
-        openNewChat: async (window, options) => {
-          opened.push(
-            `new chat in ${window.windowId}${options?.beside ? " beside" : ""}${options?.preserveFocus ? " preserving focus" : ""}`,
-          );
-        },
+        openNewChat: (window, options) =>
+          asPromise(() => {
+            opened.push(
+              `new chat in ${window.windowId}${options?.beside ? " beside" : ""}${options?.preserveFocus ? " preserving focus" : ""}`,
+            );
+          }),
       }),
     );
     instantiationService.stub(
       ISessionsService,
       upcastPartial<ISessionsService>({
-        openNewSession: async () => {
-          opened.push("new session in the main window");
-          return {
-            session: undefined,
-            trustDeclined: false,
-          } satisfies IOpenNewSessionResult;
-        },
+        openNewSession: () =>
+          asPromise(() => {
+            opened.push("new session in the main window");
+            return {
+              session: undefined,
+              trustDeclined: false,
+            } satisfies IOpenNewSessionResult;
+          }),
         focusActiveSession: () => {
           opened.push("focus the active session");
         },

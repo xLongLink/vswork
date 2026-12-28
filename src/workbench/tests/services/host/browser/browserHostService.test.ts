@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -35,10 +39,12 @@ class WaitTestEditorService extends TestEditorService {
 
   readonly opened = new DeferredPromise<IUntypedEditorInput[]>();
 
-  override async openEditors(editors: IUntypedEditorInput[]) {
-    void this.opened.complete(editors);
+  override openEditors(editors: IUntypedEditorInput[]) {
+    return asPromise(() => {
+      void this.opened.complete(editors);
 
-    return [];
+      return [];
+    });
   }
 
   close(resource: URI): void {
@@ -57,8 +63,10 @@ class WaitTestEditorService extends TestEditorService {
 class WaitTestFileService extends TestFileService {
   readonly deleted: URI[] = [];
 
-  override async del(resource: URI): Promise<void> {
-    this.deleted.push(resource);
+  override del(resource: URI): Promise<void> {
+    return asPromise(() => {
+      this.deleted.push(resource);
+    });
   }
 }
 

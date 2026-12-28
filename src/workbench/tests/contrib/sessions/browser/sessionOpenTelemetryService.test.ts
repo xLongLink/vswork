@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -81,17 +85,18 @@ suite("SessionOpenTelemetryService", () => {
     await service.withOpenRequest(
       "navigation",
       CancellationToken.None,
-      async (attempt) => {
-        service.sessionResolved(
-          attempt,
-          sessionResource,
-          "default-copilot",
-          true,
-          false,
-        );
-        service.sessionActivated(attempt, chatResource);
-        service.sessionLoaded(attempt);
-      },
+      (attempt) =>
+        asPromise(() => {
+          service.sessionResolved(
+            attempt,
+            sessionResource,
+            "default-copilot",
+            true,
+            false,
+          );
+          service.sessionActivated(attempt, chatResource);
+          service.sessionLoaded(attempt);
+        }),
     );
 
     assert.deepStrictEqual(
@@ -144,17 +149,18 @@ suite("SessionOpenTelemetryService", () => {
     const second = service.withOpenRequest(
       "chat",
       CancellationToken.None,
-      async (attempt) => {
-        service.sessionResolved(
-          attempt,
-          URI.parse("test:///second"),
-          "agenthost-example.internal:1234",
-          false,
-          false,
-        );
-        service.sessionActivated(attempt, URI.parse("test:///second-chat"));
-        throw new Error("Second request failed");
-      },
+      (attempt) =>
+        asPromise(() => {
+          service.sessionResolved(
+            attempt,
+            URI.parse("test:///second"),
+            "agenthost-example.internal:1234",
+            false,
+            false,
+          );
+          service.sessionActivated(attempt, URI.parse("test:///second-chat"));
+          throw new Error("Second request failed");
+        }),
     );
     const failures = Promise.all([
       assert.rejects(first),
@@ -186,18 +192,19 @@ suite("SessionOpenTelemetryService", () => {
     await service.withOpenRequest(
       "sessionsList",
       CancellationToken.None,
-      async (attempt) => {
-        service.sessionResolved(
-          attempt,
-          sessionResource,
-          "local-agent-host",
-          false,
-          true,
-        );
-        service.modelBindFailed(sessionResource, chatResource);
-        service.sessionActivated(attempt, chatResource);
-        service.sessionLoaded(attempt);
-      },
+      (attempt) =>
+        asPromise(() => {
+          service.sessionResolved(
+            attempt,
+            sessionResource,
+            "local-agent-host",
+            false,
+            true,
+          );
+          service.modelBindFailed(sessionResource, chatResource);
+          service.sessionActivated(attempt, chatResource);
+          service.sessionLoaded(attempt);
+        }),
     );
 
     assert.deepStrictEqual(
@@ -263,7 +270,7 @@ suite("SessionOpenTelemetryService", () => {
       await service.withOpenRequest(
         "unknown",
         CancellationToken.None,
-        async (attempt) => service.discard(attempt),
+        (attempt) => asPromise(() => service.discard(attempt)),
       );
       await timeout(SESSION_OPEN_TIMEOUT_MS * 2);
 

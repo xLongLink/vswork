@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -87,20 +88,22 @@ suite("ApplyFileSnippetAction", () => {
     instantiationService.stub(
       ISnippetsService,
       new (class extends mock<ISnippetsService>() {
-        override async getSnippets() {
-          return [
-            new Snippet(
-              true,
-              ["csharp"],
-              "comment template",
-              "comment template",
-              "comment template",
-              "$BLOCK_COMMENT_START block $BLOCK_COMMENT_END\n$LINE_COMMENT line",
-              "user",
-              SnippetSource.User,
-              generateUuid(),
-            ),
-          ];
+        override getSnippets() {
+          return asPromise(() => {
+            return [
+              new Snippet(
+                true,
+                ["csharp"],
+                "comment template",
+                "comment template",
+                "comment template",
+                "$BLOCK_COMMENT_START block $BLOCK_COMMENT_END\n$LINE_COMMENT line",
+                "user",
+                SnippetSource.User,
+                generateUuid(),
+              ),
+            ];
+          });
         }
       })(),
     );

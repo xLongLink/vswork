@@ -17,7 +17,11 @@ import {
 } from "@vswork/core/browser/ui/menu/menu.js";
 import { ensureCodeWindow, mainWindow } from "@vswork/core/browser/window.js";
 import { Action, IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { KeyCodeUtils } from "@vswork/core/common/keyCodes.js";
 import {
@@ -146,9 +150,11 @@ suite("AppearanceCustomization", () => {
       ),
     );
     const group = new (class extends mock<IEditorGroup>() {
-      override async closeEditor() {
-        editor.clearInput();
-        return true;
+      override closeEditor() {
+        return asPromise(() => {
+          editor.clearInput();
+          return true;
+        });
       }
     })();
     const editor = store.add(child.createInstance(AppearanceEditor, group));
@@ -162,13 +168,14 @@ suite("AppearanceCustomization", () => {
         nameAriaLabel: "Terminal Name",
         defaultIcon: Codicon.terminal,
         appearance: options,
-        save: async (state) => {
-          if (fail) {
-            fail = false;
-            throw new Error("Save failed");
-          }
-          saved.push(`${state.name}:${String(state.color)}`);
-        },
+        save: (state) =>
+          asPromise(() => {
+            if (fail) {
+              fail = false;
+              throw new Error("Save failed");
+            }
+            saved.push(`${state.name}:${String(state.color)}`);
+          }),
       }),
     );
     await editor.setInput(input, undefined, {}, CancellationToken.None);
@@ -263,9 +270,11 @@ suite("AppearanceCustomization", () => {
       ),
     );
     const group = new (class extends mock<IEditorGroup>() {
-      override async closeEditor() {
-        editor.clearInput();
-        return true;
+      override closeEditor() {
+        return asPromise(() => {
+          editor.clearInput();
+          return true;
+        });
       }
     })();
     const editor = store.add(child.createInstance(AppearanceEditor, group));

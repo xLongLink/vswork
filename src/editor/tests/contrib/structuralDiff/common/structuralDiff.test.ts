@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -89,38 +89,40 @@ suite("Structural diff", () => {
         }
       })();
     worker = new (class extends mock<IEditorWorkerService>() {
-      override async computeDiff(
+      override computeDiff(
         originalUri: URI,
         modifiedUri: URI,
         options: IDocumentDiffProviderOptions,
       ): Promise<IDocumentDiff> {
-        computations++;
-        const { maxComputationTimeMs, ...otherOptions } = options;
-        textDiffTimeBudgets.push(maxComputationTimeMs);
-        assert.deepStrictEqual(
-          [originalUri, modifiedUri, otherOptions],
-          [
-            original.uri,
-            modified.uri,
-            {
-              ignoreTrimWhitespace: false,
-              computeMoves: false,
-            },
-          ],
-        );
-        const result = linesDiffComputers
-          .getDefault()
-          .computeDiff(
-            original.getLinesContent(),
-            modified.getLinesContent(),
-            options,
+        return asPromise(() => {
+          computations++;
+          const { maxComputationTimeMs, ...otherOptions } = options;
+          textDiffTimeBudgets.push(maxComputationTimeMs);
+          assert.deepStrictEqual(
+            [originalUri, modifiedUri, otherOptions],
+            [
+              original.uri,
+              modified.uri,
+              {
+                ignoreTrimWhitespace: false,
+                computeMoves: false,
+              },
+            ],
           );
-        return {
-          identical: original.getValue() === modified.getValue(),
-          quitEarly: result.hitTimeout,
-          changes: result.changes,
-          moves: result.moves,
-        };
+          const result = linesDiffComputers
+            .getDefault()
+            .computeDiff(
+              original.getLinesContent(),
+              modified.getLinesContent(),
+              options,
+            );
+          return {
+            identical: original.getValue() === modified.getValue(),
+            quitEarly: result.hitTimeout,
+            changes: result.changes,
+            moves: result.moves,
+          };
+        });
       }
     })();
   });
@@ -1116,17 +1118,19 @@ suite("Structural diff", () => {
       instantiationService.set(
         ITextModelService,
         new (class extends mock<ITextModelService>() {
-          override async createModelReference(resource: URI) {
-            if (resource.scheme === "modified" && failModifiedResolution) {
-              throw new Error("Cannot resolve modified document");
-            }
-            return {
-              object: new (class extends mock<IResolvedTextEditorModel>() {
-                override readonly textEditorModel =
-                  resource.scheme === "original" ? original : modified;
-              })(),
-              dispose: () => released.push(resource),
-            };
+          override createModelReference(resource: URI) {
+            return asPromise(() => {
+              if (resource.scheme === "modified" && failModifiedResolution) {
+                throw new Error("Cannot resolve modified document");
+              }
+              return {
+                object: new (class extends mock<IResolvedTextEditorModel>() {
+                  override readonly textEditorModel =
+                    resource.scheme === "original" ? original : modified;
+                })(),
+                dispose: () => released.push(resource),
+              };
+            });
           }
         })(),
       );

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
   constObservable,
@@ -346,10 +346,11 @@ suite("NewChatWidget new worktree placement", () => {
         isSelected: chosen,
         isAvailable: () => agent.available,
         isResolved: () => agent.resolved,
-        setSelected: async (selected) => {
-          selections.push(selected);
-          return true;
-        },
+        setSelected: (selected) =>
+          asPromise(() => {
+            selections.push(selected);
+            return true;
+          }),
       }),
       _onWorkspaceSelected: async (
         _folderUri: URI,

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -150,10 +154,11 @@ suite("Notebook kernel source picker", () => {
       upcastPartial<IExtensionService>({ extensions: [] }),
       upcastPartial<IExtensionManagementServerService>({}),
       upcastPartial<ICommandService>({
-        executeCommand: async <T>(id: string, ...args: unknown[]) => {
-          executed.push({ id, args });
-          return "selected-kernel" as T;
-        },
+        executeCommand: <T>(id: string, ...args: unknown[]) =>
+          asPromise(() => {
+            executed.push({ id, args });
+            return "selected-kernel" as T;
+          }),
       }),
       upcastPartial<INotebookKernelHistoryService>({
         getKernels: () => ({ selected: undefined, all: [] }),

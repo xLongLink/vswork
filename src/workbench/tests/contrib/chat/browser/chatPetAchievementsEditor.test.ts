@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { Dimension } from "@vswork/core/browser/dom.js";
@@ -96,14 +97,15 @@ suite("Chat Pet Achievements Editor", () => {
     let openedInput: ChatPetAchievementsEditorInput | undefined;
     let pinned: boolean | undefined;
     const editorService = {
-      openEditor: async (
+      openEditor: (
         input: ChatPetAchievementsEditorInput,
         options: { readonly pinned?: boolean },
-      ) => {
-        openedInput = input;
-        pinned = options.pinned;
-        return undefined;
-      },
+      ) =>
+        asPromise(() => {
+          openedInput = input;
+          pinned = options.pinned;
+          return undefined;
+        }),
     };
     const chatPetService = new (class extends mock<IChatPetService>() {
       override readonly enabled = constObservable(true);
@@ -162,9 +164,11 @@ suite("Chat Pet Achievements Editor", () => {
               override readonly enabled = constObservable(false);
             })()
           : new (class extends mock<IEditorService>() {
-              override async openEditor(): Promise<undefined> {
-                openCount++;
-                return undefined;
+              override openEditor(): Promise<undefined> {
+                return asPromise(() => {
+                  openCount++;
+                  return undefined;
+                });
               }
             })(),
     } as ServicesAccessor;
@@ -461,9 +465,11 @@ suite("Chat Pet Achievements Editor", () => {
         new TestThemeService(),
         new NullLogService(),
         new (class extends mock<ICommandService>() {
-          override async executeCommand<T>(id: string): Promise<T | undefined> {
-            commands.push(id);
-            return undefined;
+          override executeCommand<T>(id: string): Promise<T | undefined> {
+            return asPromise(() => {
+              commands.push(id);
+              return undefined;
+            });
           }
         })(),
       ),
@@ -539,9 +545,11 @@ suite("Chat Pet Achievements Editor", () => {
       new ChatPetAchievementsEditor(
         new (class extends mock<IEditorGroup>() {
           override windowId = mainWindow.vscodeWindowId;
-          override async closeEditor(): Promise<boolean> {
-            closeCount++;
-            return true;
+          override closeEditor(): Promise<boolean> {
+            return asPromise(() => {
+              closeCount++;
+              return true;
+            });
           }
         })(),
         new NullTelemetryServiceShape(),
@@ -981,9 +989,11 @@ suite("Chat Pet Achievements Editor", () => {
       new ChatPetAchievementsEditor(
         new (class extends mock<IEditorGroup>() {
           override windowId = mainWindow.vscodeWindowId;
-          override async closeEditor(): Promise<boolean> {
-            closeCount++;
-            return true;
+          override closeEditor(): Promise<boolean> {
+            return asPromise(() => {
+              closeCount++;
+              return true;
+            });
           }
         })(),
         new NullTelemetryServiceShape(),

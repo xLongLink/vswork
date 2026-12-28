@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { ensureCodeWindow, mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -46,12 +46,14 @@ suite("ElectronWebviewElement", () => {
       _serviceBrand: undefined,
       onFoundInFrame: Event.None,
       setIgnoreMenuShortcuts: async () => {},
-      findInFrame: async (...args) => {
-        calls.push({ command: "findInFrame", args });
-      },
-      stopFindInFrame: async (...args) => {
-        calls.push({ command: "stopFindInFrame", args });
-      },
+      findInFrame: (...args) =>
+        asPromise(() => {
+          calls.push({ command: "findInFrame", args });
+        }),
+      stopFindInFrame: (...args) =>
+        asPromise(() => {
+          calls.push({ command: "stopFindInFrame", args });
+        }),
     };
     const channel = ProxyChannel.fromService(
       service,

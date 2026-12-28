@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -42,42 +42,44 @@ class TestChatSessionsService extends mock<IChatSessionsService>() {
     return Promise.resolve(["/"]);
   }
 
-  override async provideChatInputCompletions(
+  override provideChatInputCompletions(
     _sessionResource: URI,
     _params: IChatInputCompletionsParams,
     _token: CancellationToken,
   ): Promise<IChatInputCompletionsResult> {
-    return {
-      items: [
-        {
-          insertText: "/review ",
-          start: { lineNumber: 1, column: 1 },
-          end: { lineNumber: 1, column: 2 },
-          attachment: {
-            kind: "skill",
-            uri: URI.file("/skills/review/SKILL.md"),
-            description: "Review the workspace",
+    return asPromise(() => {
+      return {
+        items: [
+          {
+            insertText: "/review ",
+            start: { lineNumber: 1, column: 1 },
+            end: { lineNumber: 1, column: 2 },
+            attachment: {
+              kind: "skill",
+              uri: URI.file("/skills/review/SKILL.md"),
+              description: "Review the workspace",
+            },
           },
-        },
-        {
-          insertText: "/plan ",
-          attachment: {
-            kind: "command",
-            command: "plan",
-            description: "Plan a task",
+          {
+            insertText: "/plan ",
+            attachment: {
+              kind: "command",
+              command: "plan",
+              description: "Plan a task",
+            },
           },
-        },
-        {
-          insertText: "/runtime-skill ",
-          attachment: {
-            kind: "command",
-            command: "runtime-skill",
-            isSkill: true,
-            description: "Run a runtime skill",
+          {
+            insertText: "/runtime-skill ",
+            attachment: {
+              kind: "command",
+              command: "runtime-skill",
+              isSkill: true,
+              description: "Run a runtime skill",
+            },
           },
-        },
-      ],
-    };
+        ],
+      };
+    });
   }
 }
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -617,8 +617,10 @@ suite("SessionsTerminalContribution", () => {
           activeInstanceSet.push(instance.instanceId);
           activeInstanceId = instance.instanceId;
         }
-        override async focusActiveInstance(): Promise<void> {
-          focusCalls++;
+        override focusActiveInstance(): Promise<void> {
+          return asPromise(() => {
+            focusCalls++;
+          });
         }
         override async safeDisposeTerminal(
           instance: ITerminalInstance,
@@ -640,12 +642,14 @@ suite("SessionsTerminalContribution", () => {
           moveToBackgroundCalls.push(instance.instanceId);
           visibilityOperations.push(`hide:${instance.instanceId}`);
         }
-        override async showBackgroundTerminal(
+        override showBackgroundTerminal(
           instance: ITerminalInstance,
         ): Promise<void> {
-          backgroundedInstances.delete(instance.instanceId);
-          showBackgroundCalls.push(instance.instanceId);
-          visibilityOperations.push(`show:${instance.instanceId}`);
+          return asPromise(() => {
+            backgroundedInstances.delete(instance.instanceId);
+            showBackgroundCalls.push(instance.instanceId);
+            visibilityOperations.push(`show:${instance.instanceId}`);
+          });
         }
       })(),
     );
@@ -681,24 +685,26 @@ suite("SessionsTerminalContribution", () => {
         override setDefaultCwd(cwd: URI | undefined): void {
           defaultCwdCalls.push(cwd);
         }
-        override async createTerminalForEntry(
+        override createTerminalForEntry(
           address: string,
           options?: IAgentHostTerminalCreateOptions,
         ): Promise<ITerminalInstance | undefined> {
-          const cwd =
-            typeof options?.cwd === "string"
-              ? URI.file(options.cwd)
-              : options?.cwd;
-          if (!cwd) {
-            return undefined;
-          }
-          const instance = makeTerminalInstance(nextInstanceId++, cwd.fsPath);
-          agentHostTerminalAddresses.push(address);
-          agentHostTerminalAddressById.set(instance.instanceId, address);
-          agentHostTerminalRequestedCwdById.set(instance.instanceId, cwd);
-          createdTerminals.push({ cwd });
-          terminalInstances.set(instance.instanceId, instance);
-          return instance;
+          return asPromise(() => {
+            const cwd =
+              typeof options?.cwd === "string"
+                ? URI.file(options.cwd)
+                : options?.cwd;
+            if (!cwd) {
+              return undefined;
+            }
+            const instance = makeTerminalInstance(nextInstanceId++, cwd.fsPath);
+            agentHostTerminalAddresses.push(address);
+            agentHostTerminalAddressById.set(instance.instanceId, address);
+            agentHostTerminalRequestedCwdById.set(instance.instanceId, cwd);
+            createdTerminals.push({ cwd });
+            terminalInstances.set(instance.instanceId, instance);
+            return instance;
+          });
         }
         override getAgentHostAddress(
           instance: ITerminalInstance,

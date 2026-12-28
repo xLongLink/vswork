@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -320,9 +324,10 @@ suite("MobileContentSheet", () => {
     const { container, closed } = open({
       iconClose: true,
       headerActions: [{ id: "copy", label: "Copy", icon: Codicon.copy }],
-      onHeaderAction: async () => {
-        throw failure;
-      },
+      onHeaderAction: () =>
+        asPromise(() => {
+          throw failure;
+        }),
       onHeaderActionError: (error) => errors.push(error),
     });
     const button = container.querySelector<HTMLButtonElement>(

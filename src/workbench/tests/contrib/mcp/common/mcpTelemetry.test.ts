@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -202,9 +203,10 @@ suite("Workbench - MCP - Telemetry", () => {
       onUninstallMcpServer: Event.None,
       onDidUninstallMcpServer: Event.None,
       onDidUpdateMcpServers: Event.None,
-      install: async () => {
-        throw thrown;
-      },
+      install: () =>
+        asPromise(() => {
+          throw thrown;
+        }),
     } as unknown as IMcpManagementService;
 
     const serverChannel = new McpManagementChannel(

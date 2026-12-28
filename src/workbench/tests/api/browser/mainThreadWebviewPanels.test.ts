@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -95,12 +96,14 @@ suite("MainThreadWebviewPanels", () => {
       new MainThreadWebviewPanels(
         SingleProxyRPCProtocol(
           new (class extends mock<ExtHostWebviewPanelsShape>() {
-            override async $deserializeWebviewPanel(
+            override $deserializeWebviewPanel(
               ...args: Parameters<
                 ExtHostWebviewPanelsShape["$deserializeWebviewPanel"]
               >
             ) {
-              deserializedOptions = args[2].webviewOptions;
+              return asPromise(() => {
+                deserializedOptions = args[2].webviewOptions;
+              });
             }
           })(),
         ),
@@ -116,14 +119,16 @@ suite("MainThreadWebviewPanels", () => {
           override whenInstalledExtensionsRegistered() {
             return Promise.resolve(true);
           }
-          override async getExtension(id: string) {
-            assert.strictEqual(id, extensionId.value);
-            return currentLocation
-              ? ({
-                  identifier: extensionId,
-                  extensionLocation: currentLocation,
-                } as IExtensionDescription)
-              : undefined;
+          override getExtension(id: string) {
+            return asPromise(() => {
+              assert.strictEqual(id, extensionId.value);
+              return currentLocation
+                ? ({
+                    identifier: extensionId,
+                    extensionLocation: currentLocation,
+                  } as IExtensionDescription)
+                : undefined;
+            });
           }
         })(),
         store.add(new InMemoryStorageService()),

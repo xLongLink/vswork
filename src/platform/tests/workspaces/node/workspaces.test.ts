@@ -39,7 +39,7 @@ flakySuite("Workspaces", () => {
     return pfs.Promises.rm(testDir);
   });
 
-  test("getSingleWorkspaceIdentifier", async function () {
+  test("getSingleWorkspaceIdentifier", function () {
     const nonLocalUri = URI.parse("myscheme://server/work/p/f1");
     const nonLocalUriId = getSingleFolderWorkspaceIdentifier(nonLocalUri);
     assert.ok(nonLocalUriId?.id);

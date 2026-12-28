@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   constObservable,
@@ -130,9 +130,10 @@ suite("ParallelTasksTour", () => {
     let revealed = 0;
     const scenario = createParallelTasksTour(
       observableValue("trigger", false),
-      async () => {
-        revealed++;
-      },
+      () =>
+        asPromise(() => {
+          revealed++;
+        }),
     );
     const [step] = scenario.presentation.payload.steps;
     await step.onBeforeShow!();

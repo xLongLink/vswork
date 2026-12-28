@@ -7,7 +7,7 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { $, EventType, isHTMLElement } from "@vswork/core/browser/dom.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -236,10 +236,11 @@ suite("ChatThinkingContentPart", () => {
       lookupLanguageModel: () => undefined,
       selectLanguageModels: () => Promise.resolve([]),
       registerLanguageModelChat: () => toDisposable(() => {}),
-      sendChatRequest: async () => ({
-        stream: (async function* () {})(),
-        result: Promise.resolve({}),
-      }),
+      sendChatRequest: () =>
+        asPromise(() => ({
+          stream: (async function* () {})(),
+          result: Promise.resolve({}),
+        })),
       computeTokenLength: () => Promise.resolve(0),
     } as unknown as ILanguageModelsService;
     instantiationService.stub(
@@ -702,10 +703,11 @@ suite("ChatThinkingContentPart", () => {
         true,
       );
       let modelSelections = 0;
-      mockLanguageModelsService.selectLanguageModels = async () => {
-        modelSelections++;
-        return ["utility"];
-      };
+      mockLanguageModelsService.selectLanguageModels = () =>
+        asPromise(() => {
+          modelSelections++;
+          return ["utility"];
+        });
       const part = createToolChain();
       appendVisibilityControlledTool(part, "first", true);
       appendVisibilityControlledTool(part, "second", true);
@@ -3196,10 +3198,11 @@ suite("ChatThinkingContentPart", () => {
     for (const restoredTitle of ["none", "content", "cache"] as const) {
       test(`reuses model titles while deferring missing titles until viewed (restored title=${restoredTitle})`, async () => {
         let modelSelections = 0;
-        mockLanguageModelsService.selectLanguageModels = async () => {
-          modelSelections++;
-          return [];
-        };
+        mockLanguageModelsService.selectLanguageModels = () =>
+          asPromise(() => {
+            modelSelections++;
+            return [];
+          });
         const content = createThinkingPart(
           "**Evaluating `code`**\n\nCheck the renderer.",
         );
@@ -3295,10 +3298,11 @@ suite("ChatThinkingContentPart", () => {
         false,
       );
       let modelSelections = 0;
-      mockLanguageModelsService.selectLanguageModels = async () => {
-        modelSelections++;
-        return [];
-      };
+      mockLanguageModelsService.selectLanguageModels = () =>
+        asPromise(() => {
+          modelSelections++;
+          return [];
+        });
       const part = createPersistentReasoning(
         createThinkingPart(
           "**Evaluating code**\n\n**Reviewing build processes**",
@@ -3379,10 +3383,11 @@ suite("ChatThinkingContentPart", () => {
 
     test("finalizes reasoning without selecting a utility model", async () => {
       let modelSelections = 0;
-      mockLanguageModelsService.selectLanguageModels = async () => {
-        modelSelections++;
-        return [];
-      };
+      mockLanguageModelsService.selectLanguageModels = () =>
+        asPromise(() => {
+          modelSelections++;
+          return [];
+        });
       const part = createPersistentReasoning(
         createThinkingPart("Consider how to update the progress renderer."),
       );
@@ -4943,10 +4948,11 @@ suite("ChatThinkingContentPart", () => {
 
     test("reuses generated headers in every thinking style, with and without persistent progress, without model requests", async () => {
       let modelSelections = 0;
-      mockLanguageModelsService.selectLanguageModels = async () => {
-        modelSelections++;
-        return [];
-      };
+      mockLanguageModelsService.selectLanguageModels = () =>
+        asPromise(() => {
+          modelSelections++;
+          return [];
+        });
       void mockConfigurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         true,
@@ -7699,9 +7705,11 @@ suite("ChatThinkingContentPart", () => {
       instantiationService.stub(
         IEditorService,
         new (class extends mock<IEditorService>() {
-          override async openEditor(...args: unknown[]): Promise<undefined> {
-            opened = args[0];
-            return undefined;
+          override openEditor(...args: unknown[]): Promise<undefined> {
+            return asPromise(() => {
+              opened = args[0];
+              return undefined;
+            });
           }
         })(),
       );

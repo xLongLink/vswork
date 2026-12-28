@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { IAction } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -166,13 +167,15 @@ class MockLanguageModelsService implements ILanguageModelsService {
 
   clearContributedSessionModels(): void {}
 
-  async selectLanguageModels(
+  selectLanguageModels(
     selector: ILanguageModelChatSelector,
   ): Promise<string[]> {
-    if (selector.vendor) {
-      return this.modelsByVendor.get(selector.vendor) || [];
-    }
-    return Array.from(this.models.keys());
+    return asPromise(() => {
+      if (selector.vendor) {
+        return this.modelsByVendor.get(selector.vendor) || [];
+      }
+      return Array.from(this.models.keys());
+    });
   }
 
   sendChatRequest(): Promise<any> {

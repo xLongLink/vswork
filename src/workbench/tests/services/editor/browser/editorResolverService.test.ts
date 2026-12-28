@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { extname } from "@vswork/core/common/resources.js";
@@ -384,8 +384,10 @@ suite("EditorResolverService", () => {
     let operation = FileOperationResult.FILE_NOT_FOUND;
     const fileService = disposables.add(
       new (class extends TestFileService {
-        override async stat(_resource: URI): Promise<never> {
-          throw new FileOperationError("Size check failed", operation);
+        override stat(_resource: URI): Promise<never> {
+          return asPromise(() => {
+            throw new FileOperationError("Size check failed", operation);
+          });
         }
       })(),
     );
@@ -2541,24 +2543,27 @@ suite("EditorResolverService", () => {
         };
       }
 
-      override async updateValue(key: string, value: unknown): Promise<void> {
-        if (
-          key !== editorsAssociationsSettingId ||
-          !value ||
-          typeof value !== "object" ||
-          Array.isArray(value)
-        ) {
-          throw new Error("Expected editor associations.");
-        }
-        const entries = Object.entries(value);
-        if (
-          !entries.every(
-            (entry): entry is [string, string] => typeof entry[1] === "string",
-          )
-        ) {
-          throw new Error("Expected editor association values.");
-        }
-        userAssociations = Object.fromEntries(entries);
+      override updateValue(key: string, value: unknown): Promise<void> {
+        return asPromise(() => {
+          if (
+            key !== editorsAssociationsSettingId ||
+            !value ||
+            typeof value !== "object" ||
+            Array.isArray(value)
+          ) {
+            throw new Error("Expected editor associations.");
+          }
+          const entries = Object.entries(value);
+          if (
+            !entries.every(
+              (entry): entry is [string, string] =>
+                typeof entry[1] === "string",
+            )
+          ) {
+            throw new Error("Expected editor association values.");
+          }
+          userAssociations = Object.fromEntries(entries);
+        });
       }
     })();
     const instantiationService = workbenchInstantiationService(

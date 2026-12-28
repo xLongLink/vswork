@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import {
@@ -49,9 +50,11 @@ suite("Sessions - Changes empty state", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(id: string): Promise<T | undefined> {
-          commands.push(id);
-          return undefined;
+        override executeCommand<T>(id: string): Promise<T | undefined> {
+          return asPromise(() => {
+            commands.push(id);
+            return undefined;
+          });
         }
       })(),
     );

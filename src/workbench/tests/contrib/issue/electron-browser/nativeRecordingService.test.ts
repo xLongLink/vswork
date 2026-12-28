@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Event as VSCodeEvent } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -185,13 +185,17 @@ suite("NativeRecordingService", () => {
       override getMediaAccessStatus(): Promise<"granted"> {
         return Promise.resolve("granted");
       }
-      override async requestScreenCaptureAccess(): Promise<boolean> {
-        nativeCalls.push("request");
-        return true;
+      override requestScreenCaptureAccess(): Promise<boolean> {
+        return asPromise(() => {
+          nativeCalls.push("request");
+          return true;
+        });
       }
-      override async openExternal(url: string): Promise<boolean> {
-        nativeCalls.push(url);
-        return true;
+      override openExternal(url: string): Promise<boolean> {
+        return asPromise(() => {
+          nativeCalls.push(url);
+          return true;
+        });
       }
     })();
     const service = store.add(
@@ -488,7 +492,8 @@ suite("NativeRecordingService", () => {
     );
     service.discardRecording();
     const nextTrack = new TestTrack();
-    devices.getDisplayMedia = async () => new TestStream([nextTrack]);
+    devices.getDisplayMedia = () =>
+      asPromise(() => new TestStream([nextTrack]));
     await service.startRecording();
     await captureGate.complete();
     await oldStart;

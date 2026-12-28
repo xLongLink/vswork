@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { $, append } from "@vswork/core/browser/dom.js";
 import {
   Direction,
@@ -443,20 +444,23 @@ async function renderSessionsGrid(
         }
       });
     }
-    override async openChat(session: ISession, resource: URI): Promise<void> {
-      const target = sessions.find(
-        (candidate) => candidate.sessionId === session.sessionId,
-      );
-      const chat = target?.chats
-        .get()
-        .find(
-          (candidate) => candidate.resource.toString() === resource.toString(),
+    override openChat(session: ISession, resource: URI): Promise<void> {
+      return asPromise(() => {
+        const target = sessions.find(
+          (candidate) => candidate.sessionId === session.sessionId,
         );
-      assert(
-        target !== undefined && chat !== undefined,
-        "Expected an existing fixture chat",
-      );
-      target.activeChat.set(chat, undefined);
+        const chat = target?.chats
+          .get()
+          .find(
+            (candidate) =>
+              candidate.resource.toString() === resource.toString(),
+          );
+        assert(
+          target !== undefined && chat !== undefined,
+          "Expected an existing fixture chat",
+        );
+        target.activeChat.set(chat, undefined);
+      });
     }
   })();
   const sidePaneShowTabs = options.sidePaneShowTabs ?? "multiple";

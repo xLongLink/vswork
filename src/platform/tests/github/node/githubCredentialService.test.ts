@@ -5,7 +5,7 @@
 
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -265,10 +265,12 @@ suite("GitHubCredentialService", () => {
       let token = "first";
       let requests = 0;
       const transport = disposables.add(
-        new GitHubTransport(async () => {
-          requests++;
-          return Response.json({ id: 101 });
-        }),
+        new GitHubTransport(() =>
+          asPromise(() => {
+            requests++;
+            return Response.json({ id: 101 });
+          }),
+        ),
       );
       const credentials = disposables.add(
         new GitHubCredentialService(
@@ -381,7 +383,10 @@ suite("GitHubCredentialService", () => {
     tokenProvider.setToken("rejected-token");
     const transport = disposables.add(
       new GitHubTransport(
-        async () => new Response("credential was rejected", { status: 401 }),
+        () =>
+          asPromise(
+            () => new Response("credential was rejected", { status: 401 }),
+          ),
         undefined,
         false,
         undefined,
@@ -577,18 +582,24 @@ suite("GitHubCredentialService", () => {
       const tokenProvider = disposables.add(new TestTokenProvider());
       tokenProvider.setToken("token");
       const transport = disposables.add(
-        new GitHubTransport(async () => {
-          requests.push(scheduler.now());
-          return requests.length === 1
-            ? new Response('{"message":"Try later"}', {
-                status,
-                headers: {
-                  "Retry-After":
-                    status === 429 ? "120" : new Date(120_000).toUTCString(),
-                },
-              })
-            : new Response('{"id":101}');
-        }, scheduler),
+        new GitHubTransport(
+          () =>
+            asPromise(() => {
+              requests.push(scheduler.now());
+              return requests.length === 1
+                ? new Response('{"message":"Try later"}', {
+                    status,
+                    headers: {
+                      "Retry-After":
+                        status === 429
+                          ? "120"
+                          : new Date(120_000).toUTCString(),
+                    },
+                  })
+                : new Response('{"id":101}');
+            }),
+          scheduler,
+        ),
       );
       const credentials = disposables.add(
         new GitHubCredentialService(
@@ -637,13 +648,15 @@ suite("GitHubCredentialService", () => {
     let requests = 0;
     const transport = disposables.add(
       new GitHubTransport(
-        async () =>
-          ++requests === 1
-            ? new Response("", {
-                status: 429,
-                headers: { "Retry-After": "120" },
-              })
-            : new Response('{"id":101}'),
+        () =>
+          asPromise(() =>
+            ++requests === 1
+              ? new Response("", {
+                  status: 429,
+                  headers: { "Retry-After": "120" },
+                })
+              : new Response('{"id":101}'),
+          ),
         scheduler,
       ),
     );
@@ -701,12 +714,19 @@ suite("GitHubCredentialService", () => {
       tokenProvider.setToken("token");
       const requests: number[] = [];
       const transport = disposables.add(
-        new GitHubTransport(async () => {
-          requests.push(scheduler.now());
-          return requests.length === 1
-            ? new Response("{}", { status, headers: { "Retry-After": "360" } })
-            : new Response('{"id":101}');
-        }, scheduler),
+        new GitHubTransport(
+          () =>
+            asPromise(() => {
+              requests.push(scheduler.now());
+              return requests.length === 1
+                ? new Response("{}", {
+                    status,
+                    headers: { "Retry-After": "360" },
+                  })
+                : new Response('{"id":101}');
+            }),
+          scheduler,
+        ),
       );
       const credentials = disposables.add(
         new GitHubCredentialService(
@@ -773,10 +793,14 @@ suite("GitHubCredentialService", () => {
     const token = new DeferredPromise<string>();
     let calls = 0;
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return new Response('{"id":101}');
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            calls++;
+            return new Response('{"id":101}');
+          }),
+        scheduler,
+      ),
     );
     const credentials = disposables.add(
       new GitHubCredentialService(

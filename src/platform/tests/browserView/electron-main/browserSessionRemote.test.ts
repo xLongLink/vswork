@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -23,12 +24,14 @@ function proxy(port: number): ITunnelProxyInfo {
 function createRemote() {
   const applied: string[] = [];
   const electronSession = upcastPartial<Electron.Session>({
-    setProxy: async (config: Electron.ProxyConfig) => {
-      applied.push(config.proxyRules ?? config.mode ?? "");
-    },
-    closeAllConnections: async () => {
-      applied.push("closeAll");
-    },
+    setProxy: (config: Electron.ProxyConfig) =>
+      asPromise(() => {
+        applied.push(config.proxyRules ?? config.mode ?? "");
+      }),
+    closeAllConnections: () =>
+      asPromise(() => {
+        applied.push("closeAll");
+      }),
   });
   const session = upcastPartial<BrowserSession>({ electronSession });
   return { remote: new BrowserSessionRemote(session), applied };

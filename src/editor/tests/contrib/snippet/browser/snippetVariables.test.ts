@@ -524,7 +524,7 @@ suite("Snippet Variables Resolver", function () {
     assertVariableResolve(resolver, "CURRENT_MILLISECONDS_UNIX", String(now));
   });
 
-  test("Time-based snippet variables resolve to the same values even as time progresses", async function () {
+  test("Time-based snippet variables resolve to the same values even as time progresses", function () {
     const snippetText = `
 			$CURRENT_YEAR
 			$CURRENT_YEAR_SHORT

@@ -17,7 +17,7 @@ import {
   toExperimentTelemetryData,
   WorkbenchAssignmentService,
 } from "../../../../src/services/assignment/common/assignmentService.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -79,12 +79,11 @@ suite("resolveTreatmentWithAssignment", () => {
     for (const assignment of [undefined, false, 0, "", "treatment"]) {
       for (const override of [undefined, false, 0, "", "override"]) {
         let reads = 0;
-        const result = await resolveTreatmentWithAssignment(
-          override,
-          async () => {
+        const result = await resolveTreatmentWithAssignment(override, () =>
+          asPromise(() => {
             reads++;
             return assignment;
-          },
+          }),
         );
         results.push({
           value: result.value,
@@ -172,9 +171,11 @@ suite("resolveTreatmentWithAssignment", () => {
     test("retries a replaced client once without reading its stale treatment", async () => {
       const service = createService();
       const current = createClient("current", async () => {});
-      const stale = createClient("stale", async () => {
-        service["tasClient"] = Promise.resolve(current.client);
-      });
+      const stale = createClient("stale", () =>
+        asPromise(() => {
+          service["tasClient"] = Promise.resolve(current.client);
+        }),
+      );
       service["tasClient"] = Promise.resolve(stale.client);
       const result = await service.getTreatmentWithAssignment("test");
       assert.deepStrictEqual(
@@ -191,12 +192,16 @@ suite("resolveTreatmentWithAssignment", () => {
     test("cancels after a second replacement instead of retrying indefinitely", async () => {
       const service = createService();
       const third = createClient("third", async () => {});
-      const second = createClient("second", async () => {
-        service["tasClient"] = Promise.resolve(third.client);
-      });
-      const first = createClient("first", async () => {
-        service["tasClient"] = Promise.resolve(second.client);
-      });
+      const second = createClient("second", () =>
+        asPromise(() => {
+          service["tasClient"] = Promise.resolve(third.client);
+        }),
+      );
+      const first = createClient("first", () =>
+        asPromise(() => {
+          service["tasClient"] = Promise.resolve(second.client);
+        }),
+      );
       service["tasClient"] = Promise.resolve(first.client);
       await assert.rejects(
         service.getTreatmentWithAssignment("test"),
@@ -222,17 +227,18 @@ suite("resolveTreatmentWithAssignment", () => {
 
   test("does not disguise assignment errors as absence", async () => {
     const error = new Error("assignment unavailable");
-    const result = await resolveTreatmentWithAssignment(
-      "override",
-      async () => {
+    const result = await resolveTreatmentWithAssignment("override", () =>
+      asPromise(() => {
         throw error;
-      },
+      }),
     );
     await assert.rejects(result.hasAssignment, error);
     await assert.rejects(
-      resolveTreatmentWithAssignment(undefined, async () => {
-        throw error;
-      }),
+      resolveTreatmentWithAssignment(undefined, () =>
+        asPromise(() => {
+          throw error;
+        }),
+      ),
       error,
     );
   });
@@ -289,11 +295,13 @@ suite("WorkbenchAssignmentService telemetry", () => {
     let value: string | number | boolean | undefined;
     let reads = 0;
     const client = new (class extends mock<TASClient>() {
-      override async getTreatmentVariableAsync<
+      override getTreatmentVariableAsync<
         T extends string | number | boolean,
       >(): Promise<T | undefined> {
-        reads++;
-        return undefined;
+        return asPromise(() => {
+          reads++;
+          return undefined;
+        });
       }
       override getTreatmentVariable<T extends string | number | boolean>():
         T | undefined {

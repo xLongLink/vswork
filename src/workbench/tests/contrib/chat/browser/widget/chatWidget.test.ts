@@ -7,7 +7,11 @@ import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { toAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   createStringDataTransferItem,
   VSDataTransfer,
@@ -1538,11 +1542,13 @@ suite("ChatWidget", () => {
   class RecordingEditorService extends TestEditorService {
     readonly saveAllCalls: (ISaveAllEditorsOptions | undefined)[] = [];
 
-    override async saveAll(
+    override saveAll(
       options?: ISaveAllEditorsOptions,
     ): Promise<ISaveEditorsResult> {
-      this.saveAllCalls.push(options);
-      return { success: true, editors: [] };
+      return asPromise(() => {
+        this.saveAllCalls.push(options);
+        return { success: true, editors: [] };
+      });
     }
   }
 
@@ -1578,10 +1584,11 @@ suite("ChatWidget", () => {
       _requestEditCancellationPending: { value: false, writable: true },
       dialogService: {
         value: {
-          confirm: async () => {
-            confirmationCount++;
-            return { confirmed: confirmResult };
-          },
+          confirm: () =>
+            asPromise(() => {
+              confirmationCount++;
+              return { confirmed: confirmResult };
+            }),
         },
       },
       finishedEditing: { value: () => finishedCount++ },
@@ -1608,20 +1615,21 @@ suite("ChatWidget", () => {
       getItems: () => items,
       model: upcastPartial<IChatModel>({
         olderHistoryCursor: cursor,
-        loadOlderHistory: async () => {
-          const page = cursor.get();
-          log.push(`load ${page}, holds ${holds}`);
-          items.unshift(
-            upcastPartial<IChatRequestViewModel>({
-              id: page === "page-2" ? "turn-2" : "turn-1",
-              message: undefined,
-            }),
-          );
-          // A page arrives in steps, and the transcript refreshes after each.
-          batchHandler.revealPendingRequest();
-          cursor.set(page === "page-2" ? "page-1" : undefined, undefined);
-          log.push(`loaded ${page}`);
-        },
+        loadOlderHistory: () =>
+          asPromise(() => {
+            const page = cursor.get();
+            log.push(`load ${page}, holds ${holds}`);
+            items.unshift(
+              upcastPartial<IChatRequestViewModel>({
+                id: page === "page-2" ? "turn-2" : "turn-1",
+                message: undefined,
+              }),
+            );
+            // A page arrives in steps, and the transcript refreshes after each.
+            batchHandler.revealPendingRequest();
+            cursor.set(page === "page-2" ? "page-1" : undefined, undefined);
+            log.push(`loaded ${page}`);
+          }),
       }),
     });
     const widget: ChatWidget = Object.assign(
@@ -1984,10 +1992,11 @@ suite("ChatWidget", () => {
       runAt: "2099-01-15T10:00:00Z",
       description: "Tomorrow",
       selectTime: toAction({ id: "time", label: "Time", run: async () => {} }),
-      save: async () => {
-        calls.push("save");
-        throw new Error("conflict");
-      },
+      save: () =>
+        asPromise(() => {
+          calls.push("save");
+          throw new Error("conflict");
+        }),
       cancel: () => {
         calls.push("cancel");
       },
@@ -2006,9 +2015,10 @@ suite("ChatWidget", () => {
     });
 
     await assert.rejects(() => widget.acceptInput(), /conflict/);
-    state.save = async () => {
-      calls.push("save");
-    };
+    state.save = () =>
+      asPromise(() => {
+        calls.push("save");
+      });
     const response = await widget.acceptInput();
     await widget.cancelEditing();
     assert.deepStrictEqual(
@@ -3417,9 +3427,10 @@ suite("ChatWidget", () => {
       message: "Live history unavailable",
       action: {
         label: "Retry",
-        run: async () => {
-          retries++;
-        },
+        run: () =>
+          asPromise(() => {
+            retries++;
+          }),
       },
     });
     const failed = {
@@ -4355,17 +4366,14 @@ suite("ChatWidget - acceptInput submission", () => {
       const submissions: { text: string; attachments: readonly string[] }[] =
         [];
       if (customHandler) {
-        fixture.viewOptions.submitHandler = async (
-          text,
-          _mode,
-          attachments,
-        ) => {
-          submissions.push({
-            text,
-            attachments: attachments?.map((entry) => entry.id) ?? [],
+        fixture.viewOptions.submitHandler = (text, _mode, attachments) =>
+          asPromise(() => {
+            submissions.push({
+              text,
+              attachments: attachments?.map((entry) => entry.id) ?? [],
+            });
+            return true;
           });
-          return true;
-        };
       }
 
       const sending = fixture.widget.acceptInput();
@@ -5407,10 +5415,12 @@ suite("ChatWidget - acceptInput submission", () => {
         fixture.original.requestNeedsInput.set(undefined, undefined);
         operations.push("cancelled");
       });
-      fixture.chatService.sendRequest.callsFake(async () => {
-        operations.push("send");
-        return fixture.sent;
-      });
+      fixture.chatService.sendRequest.callsFake(() =>
+        asPromise(() => {
+          operations.push("send");
+          return fixture.sent;
+        }),
+      );
       const message =
         "Continue (I changed permissions from Default Permissions to Full Access)";
       const sending = fixture.widget.acceptInput(message, {
@@ -6109,12 +6119,14 @@ suite("ChatWidget - acceptInput submission", () => {
       value: undefined,
       writable: true,
     });
-    fixture.chatWidgetService.openSession.callsFake(async () => {
-      Object.defineProperty(fixture.widget, "_viewModel", {
-        value: local.viewModel,
-      });
-      return fixture.widget;
-    });
+    fixture.chatWidgetService.openSession.callsFake(() =>
+      asPromise(() => {
+        Object.defineProperty(fixture.widget, "_viewModel", {
+          value: local.viewModel,
+        });
+        return fixture.widget;
+      }),
+    );
 
     await fixture.widget.acceptInput(
       "@participant Test request",
@@ -6425,10 +6437,11 @@ suite("ChatWidget - acceptInput submission", () => {
       }
       let handled = 0;
       if (stage === "submit handler") {
-        fixture.viewOptions.submitHandler = async () => {
-          handled++;
-          return true;
-        };
+        fixture.viewOptions.submitHandler = () =>
+          asPromise(() => {
+            handled++;
+            return true;
+          });
       }
       const sending = fixture.widget.acceptInput(
         "Test request",
@@ -6485,10 +6498,11 @@ suite("ChatWidget - acceptInput submission", () => {
         return toDisposable(() => events.push("end"));
       },
     };
-    fixture.viewOptions.submitHandler = async () => {
-      events.push("handler");
-      return true;
-    };
+    fixture.viewOptions.submitHandler = () =>
+      asPromise(() => {
+        events.push("handler");
+        return true;
+      });
 
     const sending = fixture.widget.acceptInput("Test request", fixture.options);
     await timeout(0);
@@ -6514,15 +6528,12 @@ suite("ChatWidget - acceptInput submission", () => {
       const queued = new DeferredPromise<ChatSendResult>();
       const entered = new DeferredPromise<void>();
       fixture.chatService.sendRequest.callsFake(
-        async (
-          _resource: URI,
-          _message: string,
-          options: IChatSendRequestOptions,
-        ) => {
-          options.onDidCreateResponse?.(undefined, "queued");
-          void entered.complete();
-          return { kind: "queued", deferred: queued.p };
-        },
+        (_resource: URI, _message: string, options: IChatSendRequestOptions) =>
+          asPromise(() => {
+            options.onDidCreateResponse?.(undefined, "queued");
+            void entered.complete();
+            return { kind: "queued", deferred: queued.p };
+          }),
       );
       const sending = fixture.widget.acceptInput("Test request", {
         ...fixture.options,
@@ -6576,8 +6587,8 @@ suite("ChatWidget - first visible progress lifecycle", () => {
     const widgetStore = disposables.add(new CountingDisposableStore());
     const response = h.createResponse();
     const view = h.createWidget(response.response);
-    let submit: () => Promise<IChatResponseModel | undefined> = async () =>
-      response.response;
+    let submit: () => Promise<IChatResponseModel | undefined> = () =>
+      asPromise(() => response.response);
     const widget = Object.create(ChatWidget.prototype) as ChatWidget;
     Object.defineProperties(widget, {
       ...Object.getOwnPropertyDescriptors(view.widget),
@@ -6677,10 +6688,12 @@ suite("ChatWidget - first visible progress lifecycle", () => {
     const committed = fixture.createResponse(
       URI.parse("agent-host-copilotcli:/committed"),
     );
-    fixture.submitWith(async () => {
-      fixture.bind(committed.response);
-      return committed.response;
-    });
+    fixture.submitWith(() =>
+      asPromise(() => {
+        fixture.bind(committed.response);
+        return committed.response;
+      }),
+    );
     await fixture.accept();
     committed.complete();
     assert.strictEqual(
@@ -6698,12 +6711,14 @@ suite("ChatWidget - first visible progress lifecycle", () => {
   ]) {
     test(`cleans up when submission ${error ? `throws ${error.name}` : "is not dispatched"}`, async () => {
       const fixture = createWidget();
-      fixture.submitWith(async () => {
-        if (error) {
-          throw error;
-        }
-        return undefined;
-      });
+      fixture.submitWith(() =>
+        asPromise(() => {
+          if (error) {
+            throw error;
+          }
+          return undefined;
+        }),
+      );
       if (error) {
         await assert.rejects(fixture.accept(), error);
       } else {

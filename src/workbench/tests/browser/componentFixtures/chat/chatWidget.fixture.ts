@@ -5,7 +5,11 @@
 
 import * as dom from "@vswork/core/browser/dom.js";
 import { toAction } from "@vswork/core/common/actions.js";
-import { RunOnceScheduler, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  RunOnceScheduler,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -516,31 +520,30 @@ export async function renderChatWidget(
         whenConnected: Promise.resolve(),
         ...(hasTerminalOutput
           ? {
-              createDetachedTerminal: async (
-                options: IDetachedXTermOptions,
-              ) => {
-                const font = {
-                  fontFamily: "monospace",
-                  fontSize: 13,
-                  letterSpacing: 0,
-                  lineHeight: 1,
-                  charWidth: 8,
-                  charHeight: 16,
-                };
-                const terminal = createFakeDetachedTerminal(
-                  RawTerminal,
-                  options,
-                  font,
-                );
-                terminal.raw.options.fontFamily = font.fontFamily;
-                terminal.raw.options.fontSize = font.fontSize;
-                terminal.instance.attachToElement = (element) => {
-                  if (!terminal.raw.element) {
-                    terminal.raw.open(element);
-                  }
-                };
-                return terminal.instance;
-              },
+              createDetachedTerminal: (options: IDetachedXTermOptions) =>
+                asPromise(() => {
+                  const font = {
+                    fontFamily: "monospace",
+                    fontSize: 13,
+                    letterSpacing: 0,
+                    lineHeight: 1,
+                    charWidth: 8,
+                    charHeight: 16,
+                  };
+                  const terminal = createFakeDetachedTerminal(
+                    RawTerminal,
+                    options,
+                    font,
+                  );
+                  terminal.raw.options.fontFamily = font.fontFamily;
+                  terminal.raw.options.fontSize = font.fontSize;
+                  terminal.instance.attachToElement = (element) => {
+                    if (!terminal.raw.element) {
+                      terminal.raw.open(element);
+                    }
+                  };
+                  return terminal.instance;
+                }),
             }
           : {}),
       });
@@ -584,9 +587,11 @@ export async function renderChatWidget(
           override getWidgetsByLocations() {
             return [];
           }
-          override async openSession(resource: URI) {
-            container.dataset.openedSubagent = resource.toString();
-            return undefined;
+          override openSession(resource: URI) {
+            return asPromise(() => {
+              container.dataset.openedSubagent = resource.toString();
+              return undefined;
+            });
           }
           override register() {
             return { dispose() {} };
@@ -1092,8 +1097,8 @@ export async function renderChatWidget(
           "",
           "Continue",
           "Cancel",
-          async () => ElicitationState.Accepted,
-          async () => ElicitationState.Rejected,
+          () => asPromise(() => ElicitationState.Accepted),
+          () => asPromise(() => ElicitationState.Rejected),
           undefined,
           undefined,
           undefined,

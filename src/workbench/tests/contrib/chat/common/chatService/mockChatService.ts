@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
@@ -227,8 +228,10 @@ export class MockChatService implements IChatService {
 
   addCompleteRequest(): void {}
 
-  async getLocalSessionHistory(): Promise<IChatDetail[]> {
-    return this.historySessionItems;
+  getLocalSessionHistory(): Promise<IChatDetail[]> {
+    return asPromise(() => {
+      return this.historySessionItems;
+    });
   }
 
   async clearAllHistoryEntries(): Promise<void> {}
@@ -266,12 +269,16 @@ export class MockChatService implements IChatService {
     return Promise.resolve();
   }
 
-  async getLiveSessionItems(): Promise<IChatDetail[]> {
-    return this.liveSessionItems;
+  getLiveSessionItems(): Promise<IChatDetail[]> {
+    return asPromise(() => {
+      return this.liveSessionItems;
+    });
   }
 
-  async getHistorySessionItems(): Promise<IChatDetail[]> {
-    return this.historySessionItems;
+  getHistorySessionItems(): Promise<IChatDetail[]> {
+    return asPromise(() => {
+      return this.historySessionItems;
+    });
   }
 
   waitForModelDisposals(): Promise<void> {

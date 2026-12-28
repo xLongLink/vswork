@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import * as sinon from "sinon";
 import { URI } from "@vswork/core/common/uri.js";
@@ -143,12 +144,13 @@ suite("ExtensionUrlHandler", () => {
     );
     const executedCommands: string[] = [];
     Reflect.set(handler, "commandService", {
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        executedCommands.push(`${id}(${args[0]})`);
-        if (!registeredCommands.includes(id)) {
-          throw new Error(`command '${id}' not found`);
-        }
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          executedCommands.push(`${id}(${args[0]})`);
+          if (!registeredCommands.includes(id)) {
+            throw new Error(`command '${id}' not found`);
+          }
+        }),
     });
     const error = sinon.stub();
     Reflect.set(handler, "notificationService", { error });

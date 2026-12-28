@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $, Dimension } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -64,28 +64,24 @@ suite("Debug - Disassembly View", () => {
       instructionPointerReference: currentReference,
     });
     const session = upcastPartial<IDebugSession>({
-      disassemble: async (
-        reference,
-        _offset,
-        instructionOffset,
-        instructionCount,
-      ) => {
-        if (reference !== currentReference) {
-          return undefined;
-        }
-        return Array.from({ length: instructionCount }, (_, index) => {
-          const offset = instructionOffset + index;
-          return {
-            address:
-              offset === -1
-                ? previousReference
-                : offset === 0
-                  ? currentReference
-                  : "-1",
-            instruction: "nop",
-          };
-        });
-      },
+      disassemble: (reference, _offset, instructionOffset, instructionCount) =>
+        asPromise(() => {
+          if (reference !== currentReference) {
+            return undefined;
+          }
+          return Array.from({ length: instructionCount }, (_, index) => {
+            const offset = instructionOffset + index;
+            return {
+              address:
+                offset === -1
+                  ? previousReference
+                  : offset === 0
+                    ? currentReference
+                    : "-1",
+              instruction: "nop",
+            };
+          });
+        }),
     });
     const viewModel = upcastPartial<IViewModel>({
       focusedSession: session,

@@ -6,7 +6,7 @@
 import assert from "assert";
 import { $, append, getWindow } from "@vswork/core/browser/dom.js";
 import { Action, ActionRunner } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -181,9 +181,10 @@ suite("Session Sync Changes", () => {
       changes: constObservable([]),
       isEnabled: enabled,
       operations,
-      invokeOperation: async (...args) => {
-        invocations.push(args);
-      },
+      invokeOperation: (...args) =>
+        asPromise(() => {
+          invocations.push(args);
+        }),
     });
     const changesets = observableValue<
       readonly ISessionChangeset[] | undefined
@@ -254,10 +255,12 @@ suite("Session Sync Changes", () => {
     const instantiationService = store.add(new TestInstantiationService());
     instantiationService.stub(ISessionsService, sessionsService);
     stubMissingSessionHostsFromSessionsService(instantiationService);
-    const invoke = async (...args: unknown[]) =>
-      instantiationService.invokeFunction(
-        CommandsRegistry.getCommand(commandId)!.handler,
-        ...args,
+    const invoke = (...args: unknown[]) =>
+      asPromise(() =>
+        instantiationService.invokeFunction(
+          CommandsRegistry.getCommand(commandId)!.handler,
+          ...args,
+        ),
       );
     return {
       contribution,
@@ -408,9 +411,11 @@ suite("Session Sync Changes", () => {
     const visibility = store.add(new SessionInputPickerVisibility());
     let runs = 0;
     const action = store.add(
-      new Action(commandId, "Sync Changes", undefined, true, async () => {
-        runs++;
-      }),
+      new Action(commandId, "Sync Changes", undefined, true, () =>
+        asPromise(() => {
+          runs++;
+        }),
+      ),
     );
     const item = store.add(
       new SessionSyncChangesActionViewItem(
@@ -687,9 +692,10 @@ suite("Session Sync Changes", () => {
           isEnabled: constObservable(true),
           isDefault: constObservable(true),
           operations: second.operations,
-          invokeOperation: async (id) => {
-            otherInvocations.push(id);
-          },
+          invokeOperation: (id) =>
+            asPromise(() => {
+              otherInvocations.push(id);
+            }),
         }),
         second.changeset,
       ],
@@ -761,9 +767,10 @@ suite("Session Sync Changes", () => {
       [
         {
           ...data.changeset,
-          invokeOperation: async () => {
-            throw failure;
-          },
+          invokeOperation: () =>
+            asPromise(() => {
+              throw failure;
+            }),
         },
       ],
       undefined,

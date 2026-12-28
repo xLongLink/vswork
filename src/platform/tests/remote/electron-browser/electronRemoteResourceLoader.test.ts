@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { FileAccess, Schemas } from "@vswork/core/common/network.js";
@@ -51,23 +52,25 @@ suite("ElectronRemoteResourceLoader", () => {
     })();
     const reads: URI[] = [];
     const fileService = new (class extends mock<IFileService>() {
-      override async readFile(resource: URI): Promise<IFileContent> {
-        reads.push(resource);
-        if (readError) {
-          throw readError;
-        }
-        return {
-          resource,
-          name: "resource.txt",
-          mtime: 0,
-          ctime: 0,
-          etag: "",
-          size: 7,
-          readonly: false,
-          locked: false,
-          executable: false,
-          value: VSBuffer.fromString("content"),
-        };
+      override readFile(resource: URI): Promise<IFileContent> {
+        return asPromise(() => {
+          reads.push(resource);
+          if (readError) {
+            throw readError;
+          }
+          return {
+            resource,
+            name: "resource.txt",
+            mtime: 0,
+            ctime: 0,
+            etag: "",
+            size: 7,
+            readonly: false,
+            locked: false,
+            executable: false,
+            value: VSBuffer.fromString("content"),
+          };
+        });
       }
     })();
     const browserResources = store.add(

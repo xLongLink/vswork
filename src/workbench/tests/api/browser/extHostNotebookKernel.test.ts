@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -84,11 +84,13 @@ suite("NotebookKernel", function () {
     rpcProtocol.set(
       MainContext.MainThreadNotebookKernels,
       new (class extends mock<MainThreadNotebookKernelsShape>() {
-        override async $addKernel(
+        override $addKernel(
           handle: number,
           data: INotebookKernelDto2,
         ): Promise<void> {
-          kernelData.set(handle, data);
+          return asPromise(() => {
+            kernelData.set(handle, data);
+          });
         }
         override $removeKernel(handle: number) {
           kernelData.delete(handle);

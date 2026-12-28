@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -202,12 +202,13 @@ suite("SessionDiskSpaceContribution", () => {
       const full = URI.file("/full");
       const { contribution, checks, warnings, availableSpace } = create({
         paths: [missing, missing, full],
-        getFreeDiskSpace: async (path) => {
-          if (path === missing.fsPath) {
-            throw new Error("Worktree no longer exists");
-          }
-          return ByteSize.GB;
-        },
+        getFreeDiskSpace: (path) =>
+          asPromise(() => {
+            if (path === missing.fsPath) {
+              throw new Error("Worktree no longer exists");
+            }
+            return ByteSize.GB;
+          }),
       });
       await timeout(10_001);
       contribution.dispose();

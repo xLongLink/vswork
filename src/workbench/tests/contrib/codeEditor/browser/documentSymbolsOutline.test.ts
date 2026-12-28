@@ -6,6 +6,7 @@
 import assert from "assert";
 import { stub } from "sinon";
 import {
+  asPromise,
   Barrier,
   DeferredPromise,
   timeout,
@@ -117,9 +118,11 @@ suite("DocumentSymbolsOutline adapters", () => {
     const calls: unknown[] = [];
     const opened: unknown[][] = [];
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(input: unknown, group?: unknown) {
-        opened.push([input, group]);
-        return undefined;
+      override openEditor(input: unknown, group?: unknown) {
+        return asPromise(() => {
+          opened.push([input, group]);
+          return undefined;
+        });
       }
     })();
     async function create(
@@ -141,12 +144,14 @@ suite("DocumentSymbolsOutline adapters", () => {
             this.selection = value;
             this._onDidChangeSelection.fire();
           }
-          async revealRange(
+          revealRange(
             range: Range,
             selection: Selection | undefined,
             preserveFocus: boolean,
           ): Promise<void> {
-            calls.push({ handle, range, selection, preserveFocus });
+            return asPromise(() => {
+              calls.push({ handle, range, selection, preserveFocus });
+            });
           }
           captureViewState() {
             return Disposable.None;
@@ -368,13 +373,15 @@ suite("DocumentSymbolsOutline adapters", () => {
     await withAsyncTestCodeEditor("first\nsecond", {}, async (editor) => {
       const calls: unknown[] = [];
       const codeService = new (class extends mock<ICodeEditorService>() {
-        override async openCodeEditor(
+        override openCodeEditor(
           input: unknown,
           source: unknown,
           sideBySide?: boolean,
         ) {
-          calls.push({ input, source, sideBySide });
-          return editor;
+          return asPromise(() => {
+            calls.push({ input, source, sideBySide });
+            return editor;
+          });
         }
       })();
       const adapter = codeEditorDocumentSymbolAdapter(editor, codeService);

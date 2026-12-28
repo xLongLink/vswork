@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -52,8 +53,10 @@ suite("pruneRecentRemoteFolderIfMissing", () => {
 
     const workspacesService: Pick<IWorkspacesService, "removeRecentlyOpened"> =
       {
-        async removeRecentlyOpened(paths: URI[]): Promise<void> {
-          removed.push(paths);
+        removeRecentlyOpened(paths: URI[]): Promise<void> {
+          return asPromise(() => {
+            removed.push(paths);
+          });
         },
       };
 

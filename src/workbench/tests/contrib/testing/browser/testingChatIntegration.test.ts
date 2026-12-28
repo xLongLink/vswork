@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -354,12 +355,13 @@ suite("Workbench - Testing Chat Integration", () => {
       focusInput: () => {
         focusCount++;
       },
-      acceptInput: async (query?: string) => {
-        if (query) {
-          submitted.push(query);
-        }
-        return undefined;
-      },
+      acceptInput: (query?: string) =>
+        asPromise(() => {
+          if (query) {
+            submitted.push(query);
+          }
+          return undefined;
+        }),
     });
 
     const instantiationService = ds.add(new TestInstantiationService());
@@ -452,10 +454,11 @@ suite("Workbench - Testing Chat Integration", () => {
         },
       }),
       focusInput: () => {},
-      acceptInput: async () => {
-        submitCalls++;
-        return undefined;
-      },
+      acceptInput: () =>
+        asPromise(() => {
+          submitCalls++;
+          return undefined;
+        }),
     });
 
     const instantiationService = ds.add(new TestInstantiationService());
@@ -510,55 +513,56 @@ suite("Workbench - Testing Chat Integration", () => {
     );
   });
 
-  test("resolves and attaches all selected tests from multi-selection arguments", async () => {
-    const result = createLiveResult("Multi Run");
-    const fileA = URI.file("/workspace/a.test.ts");
-    const fileB = URI.file("/workspace/b.test.ts");
-    const extA = new TestId(["ctrl", "a"]).toString();
-    const extB = new TestId(["ctrl", "b"]).toString();
-    const itemA = addTestToResult(
-      result,
-      extA,
-      "testA",
-      TestResultState.Failed,
-      fileA,
-      createErrorMessage({ message: "err A" }),
-    );
-    const itemB = addTestToResult(
-      result,
-      extB,
-      "testB",
-      TestResultState.Failed,
-      fileB,
-      createErrorMessage({ message: "err B" }),
-    );
-    result.markComplete();
+  test("resolves and attaches all selected tests from multi-selection arguments", () =>
+    asPromise(() => {
+      const result = createLiveResult("Multi Run");
+      const fileA = URI.file("/workspace/a.test.ts");
+      const fileB = URI.file("/workspace/b.test.ts");
+      const extA = new TestId(["ctrl", "a"]).toString();
+      const extB = new TestId(["ctrl", "b"]).toString();
+      const itemA = addTestToResult(
+        result,
+        extA,
+        "testA",
+        TestResultState.Failed,
+        fileA,
+        createErrorMessage({ message: "err A" }),
+      );
+      const itemB = addTestToResult(
+        result,
+        extB,
+        "testB",
+        TestResultState.Failed,
+        fileB,
+        createErrorMessage({ message: "err B" }),
+      );
+      result.markComplete();
 
-    class FakeTreeElement extends TestItemTreeElement {
-      override get description() {
-        return null;
+      class FakeTreeElement extends TestItemTreeElement {
+        override get description() {
+          return null;
+        }
       }
-    }
-    const elemA = new FakeTreeElement({
-      controllerId: "ctrl",
-      expand: 0,
-      item: itemA.item,
-    });
-    const elemB = new FakeTreeElement({
-      controllerId: "ctrl",
-      expand: 0,
-      item: itemB.item,
-    });
+      const elemA = new FakeTreeElement({
+        controllerId: "ctrl",
+        expand: 0,
+        item: itemA.item,
+      });
+      const elemB = new FakeTreeElement({
+        controllerId: "ctrl",
+        expand: 0,
+        item: itemB.item,
+      });
 
-    const resolved = resolveTestTargetsFromArgs(createResultService([result]), [
-      elemA,
-      elemB,
-    ]);
-    assert.deepStrictEqual(
-      resolved.map((t) => t.test?.item.extId),
-      [extA, extB],
-    );
-  });
+      const resolved = resolveTestTargetsFromArgs(
+        createResultService([result]),
+        [elemA, elemB],
+      );
+      assert.deepStrictEqual(
+        resolved.map((t) => t.test?.item.extId),
+        [extA, extB],
+      );
+    }));
 
   test("reads full per-test output from task buffer instead of 100-byte preview and bounds run tail reads before decoding", () => {
     const result = createLiveResult("Output Run");

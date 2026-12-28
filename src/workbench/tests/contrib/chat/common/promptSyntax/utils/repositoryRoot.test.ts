@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { isEqual } from "@vswork/core/common/resources.js";
@@ -69,17 +70,18 @@ suite("findRepositoryRoot", () => {
 
   test("stops when a .git entry cannot be read", async () => {
     const fileService: Pick<IFileService, "stat"> = {
-      stat: async (resource) => {
-        if (isEqual(resource, URI.file("/repo/.git"))) {
-          return { isDirectory: true, isFile: false } as Awaited<
-            ReturnType<IFileService["stat"]>
-          >;
-        }
-        const result = isEqual(resource, URI.file("/repo/locked/.git"))
-          ? FileOperationResult.FILE_PERMISSION_DENIED
-          : FileOperationResult.FILE_NOT_FOUND;
-        throw new FileOperationError("stat failed", result);
-      },
+      stat: (resource) =>
+        asPromise(() => {
+          if (isEqual(resource, URI.file("/repo/.git"))) {
+            return { isDirectory: true, isFile: false } as Awaited<
+              ReturnType<IFileService["stat"]>
+            >;
+          }
+          const result = isEqual(resource, URI.file("/repo/locked/.git"))
+            ? FileOperationResult.FILE_PERMISSION_DENIED
+            : FileOperationResult.FILE_NOT_FOUND;
+          throw new FileOperationError("stat failed", result);
+        }),
     };
     assert.deepStrictEqual(
       {

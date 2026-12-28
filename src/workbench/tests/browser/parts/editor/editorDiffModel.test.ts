@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { TextDiffEditorModel } from "../../../../src/common/editor/textDiffEditorModel.js";
 import { DiffEditorInput } from "../../../../src/common/editor/diffEditorInput.js";
@@ -39,24 +40,26 @@ suite("TextDiffEditorModel", () => {
       accessor.textModelResolverService.registerTextModelContentProvider(
         "test",
         {
-          provideTextContent: async function (
+          provideTextContent: function (
             resource: URI,
           ): Promise<ITextModel | null> {
-            if (resource.scheme === "test") {
-              const modelContent = "Hello Test";
-              const languageSelection =
-                accessor.languageService.createById("json");
+            return asPromise(() => {
+              if (resource.scheme === "test") {
+                const modelContent = "Hello Test";
+                const languageSelection =
+                  accessor.languageService.createById("json");
 
-              return disposables.add(
-                accessor.modelService.createModel(
-                  modelContent,
-                  languageSelection,
-                  resource,
-                ),
-              );
-            }
+                return disposables.add(
+                  accessor.modelService.createModel(
+                    modelContent,
+                    languageSelection,
+                    resource,
+                  ),
+                );
+              }
 
-            return null;
+              return null;
+            });
           },
         },
       ),

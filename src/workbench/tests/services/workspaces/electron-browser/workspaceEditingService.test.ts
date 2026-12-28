@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -54,13 +55,15 @@ class TestWorkspaceEditingService extends NativeWorkspaceEditingService {
   onEnter: (() => void) | undefined;
   result: IEnterWorkspaceResult | undefined;
 
-  protected override async doEnterWorkspace() {
-    this.entered = true;
-    this.onEnter?.();
-    if (this.failure) {
-      throw this.failure;
-    }
-    return this.result;
+  protected override doEnterWorkspace() {
+    return asPromise(() => {
+      this.entered = true;
+      this.onEnter?.();
+      if (this.failure) {
+        throw this.failure;
+      }
+      return this.result;
+    });
   }
 }
 
@@ -102,21 +105,24 @@ suite("NativeWorkspaceEditingService - extension host recovery", () => {
       userRoamingDataHome: URI.file("/user"),
     });
     instantiationService.stub(IExtensionService, {
-      stopExtensionHosts: async () => {
-        calls.push("stop");
-        return stopped;
-      },
-      startExtensionHosts: async () => {
-        calls.push("start");
-        if (restartFailure) {
-          throw restartFailure;
-        }
-      },
+      stopExtensionHosts: () =>
+        asPromise(() => {
+          calls.push("stop");
+          return stopped;
+        }),
+      startExtensionHosts: () =>
+        asPromise(() => {
+          calls.push("start");
+          if (restartFailure) {
+            throw restartFailure;
+          }
+        }),
     });
     instantiationService.stub(IHostService, {
-      reload: async () => {
-        calls.push("reload");
-      },
+      reload: () =>
+        asPromise(() => {
+          calls.push("reload");
+        }),
     });
     const agentsModeChanged = store.add(new Emitter<boolean>());
     instantiationService.stub(IAgentsModeService, {
@@ -124,16 +130,18 @@ suite("NativeWorkspaceEditingService - extension host recovery", () => {
         return inAgentsMode;
       },
       onDidChange: agentsModeChanged.event,
-      setActive: async (active: boolean) => {
-        calls.push(`agentsMode:${active}`);
-        inAgentsMode = active;
-        agentsModeChanged.fire(active);
-      },
-      reenter: async () => {
-        calls.push("agentsMode:reenter");
-        inAgentsMode = true;
-        agentsModeChanged.fire(true);
-      },
+      setActive: (active: boolean) =>
+        asPromise(() => {
+          calls.push(`agentsMode:${active}`);
+          inAgentsMode = active;
+          agentsModeChanged.fire(active);
+        }),
+      reenter: () =>
+        asPromise(() => {
+          calls.push("agentsMode:reenter");
+          inAgentsMode = true;
+          agentsModeChanged.fire(true);
+        }),
     });
     const contextService = instantiationService.get(
       IWorkspaceContextService,
@@ -170,34 +178,40 @@ suite("NativeWorkspaceEditingService - extension host recovery", () => {
       }),
     );
     if (storageFailure) {
-      instantiationService.stub(IStorageService, "switch", async () => {
-        throw storageFailure;
-      });
+      instantiationService.stub(IStorageService, "switch", () =>
+        asPromise(() => {
+          throw storageFailure;
+        }),
+      );
     } else {
       // Like the real storage, a switch saves the state, keeps the data of the left workspace in its own storage
       // and opens the empty storage of the new workspace: preserving the data does not copy it
       instantiationService.stub(
         IStorageService,
         "switch",
-        async (_to: unknown, preserveData: boolean) => {
-          calls.push(`switchStorage:${preserveData}`);
-          if (withHistory) {
-            storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
-            for (const target of [StorageTarget.USER, StorageTarget.MACHINE]) {
-              for (const key of storageService.keys(
-                StorageScope.WORKSPACE,
-                target,
-              )) {
-                leftWorkspaceStorage.set(
-                  key,
-                  storageService.get(key, StorageScope.WORKSPACE)!,
-                );
-                storageService.remove(key, StorageScope.WORKSPACE);
+        (_to: unknown, preserveData: boolean) =>
+          asPromise(() => {
+            calls.push(`switchStorage:${preserveData}`);
+            if (withHistory) {
+              storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
+              for (const target of [
+                StorageTarget.USER,
+                StorageTarget.MACHINE,
+              ]) {
+                for (const key of storageService.keys(
+                  StorageScope.WORKSPACE,
+                  target,
+                )) {
+                  leftWorkspaceStorage.set(
+                    key,
+                    storageService.get(key, StorageScope.WORKSPACE)!,
+                  );
+                  storageService.remove(key, StorageScope.WORKSPACE);
+                }
               }
+              contextService.setWorkspace(testWorkspace(URI.file("/new")));
             }
-            contextService.setWorkspace(testWorkspace(URI.file("/new")));
-          }
-        },
+          }),
       );
     }
     const service = store.add(

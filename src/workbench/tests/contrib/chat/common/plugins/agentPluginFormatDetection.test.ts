@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { waitForState } from "@vswork/core/common/observable.js";
@@ -125,7 +125,7 @@ suite("AgentPlugin format detection", () => {
     instantiationService.stub(ILogService, logService);
     instantiationService.stub(IWorkspaceContextService, contextService);
     instantiationService.stub(IPathService, {
-      userHome: async () => URI.file("/home/testuser"),
+      userHome: () => asPromise(() => URI.file("/home/testuser")),
       getOperatingSystem: (
         _resource: URI,
       ): ReturnType<IPathService["getOperatingSystem"]> =>
@@ -184,10 +184,12 @@ suite("AgentPlugin format detection", () => {
     const removeCounts = [0, 0];
     const discovery = createDiscovery();
     discovery.start(mockEnablementModel);
-    await discovery.setRemoveAndRefresh(uri, async () => {
-      removeCounts[0]++;
-      return true;
-    });
+    await discovery.setRemoveAndRefresh(uri, () =>
+      asPromise(() => {
+        removeCounts[0]++;
+        return true;
+      }),
+    );
     const initialPlugin = getDiscoveredPlugins(discovery)[0];
     await initialPlugin.remove?.();
 
@@ -195,10 +197,12 @@ suite("AgentPlugin format detection", () => {
     const managedPlugin = getDiscoveredPlugins(discovery)[0];
     const managedRemove = managedPlugin.remove;
 
-    await discovery.setRemoveAndRefresh(uri, async () => {
-      removeCounts[1]++;
-      return true;
-    });
+    await discovery.setRemoveAndRefresh(uri, () =>
+      asPromise(() => {
+        removeCounts[1]++;
+        return true;
+      }),
+    );
     const removablePlugin = getDiscoveredPlugins(discovery)[0];
     await removablePlugin.remove?.();
 
@@ -236,10 +240,12 @@ suite("AgentPlugin format detection", () => {
       undefined,
       staleDiscoveryBarrier.p,
     );
-    await discovery.setRemoveAndRefresh(uri, async () => {
-      removeCount++;
-      return true;
-    });
+    await discovery.setRemoveAndRefresh(uri, () =>
+      asPromise(() => {
+        removeCount++;
+        return true;
+      }),
+    );
     void staleDiscoveryBarrier.complete();
     await staleRefresh;
 

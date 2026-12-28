@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter } from "@vswork/core/common/event.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -78,12 +79,14 @@ class RecordingKeybindingEditingService extends mock<IKeybindingEditingService>(
     readonly when: string | undefined;
   }[] = [];
 
-  override async addKeybinding(
+  override addKeybinding(
     item: ResolvedKeybindingItem,
     key: string,
     when: string | undefined,
   ): Promise<void> {
-    this.additions.push({ item, key, when });
+    return asPromise(() => {
+      this.additions.push({ item, key, when });
+    });
   }
 }
 

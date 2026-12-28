@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -52,16 +53,18 @@ suite("PromptsServiceCustomizationItemProvider", () => {
       override getDisabledPromptFiles() {
         return new ResourceSet();
       }
-      override async listPromptFiles(
+      override listPromptFiles(
         type: PromptsType,
       ): Promise<readonly IPromptPath[]> {
-        return type === PromptsType.hook
-          ? listedFiles.map((uri) => ({
-              uri,
-              storage: PromptsStorage.local,
-              type,
-            }))
-          : [];
+        return asPromise(() => {
+          return type === PromptsType.hook
+            ? listedFiles.map((uri) => ({
+                uri,
+                storage: PromptsStorage.local,
+                type,
+              }))
+            : [];
+        });
       }
       override getCustomAgents(): Promise<readonly ICustomAgent[]> {
         return Promise.resolve([]);

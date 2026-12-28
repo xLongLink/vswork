@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -35,12 +39,15 @@ suite("MobileDiffView resource presentation", () => {
       const container = dom.$("div");
       const reads: string[] = [];
       const files = upcastPartial<ITextFileService>({
-        read: async (uri) => {
-          reads.push(`file:${uri.toString()}`);
-          return upcastPartial<Awaited<ReturnType<ITextFileService["read"]>>>({
-            value: "",
-          });
-        },
+        read: (uri) =>
+          asPromise(() => {
+            reads.push(`file:${uri.toString()}`);
+            return upcastPartial<Awaited<ReturnType<ITextFileService["read"]>>>(
+              {
+                value: "",
+              },
+            );
+          }),
       });
       store.add(
         new MobileDiffView(
@@ -49,10 +56,11 @@ suite("MobileDiffView resource presentation", () => {
           files,
           language,
           custom
-            ? async (uri) => {
-                reads.push(`model:${uri.toString()}`);
-                return "";
-              }
+            ? (uri) =>
+                asPromise(() => {
+                  reads.push(`model:${uri.toString()}`);
+                  return "";
+                })
             : undefined,
         ),
       );

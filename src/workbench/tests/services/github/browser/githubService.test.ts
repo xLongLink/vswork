@@ -10,7 +10,11 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   asGitHubAccount,
   IDefaultAccount,
@@ -1186,13 +1190,11 @@ suite("Workbench GitHub service", () => {
   test("token renewal during default selection does not invalidate the selection", async () => {
     let renew = () => {};
     const original = [session()];
-    const { service, sessions, changed } = setup(
-      original,
-      undefined,
-      async () => {
+    const { service, sessions, changed } = setup(original, undefined, () =>
+      asPromise(() => {
         renew();
         return original;
-      },
+      }),
     );
     const first = store.add(
       await service.acquireDefaultAccountClient(cancellationToken()),

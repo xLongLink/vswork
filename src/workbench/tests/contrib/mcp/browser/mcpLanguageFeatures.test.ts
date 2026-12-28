@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -89,7 +90,8 @@ suite("MCP Language Features", () => {
       get: () => Promise.resolve(undefined),
     });
     instantiationService.stub(IMcpCopilotGlobalConfigurationService, {
-      getConfigurationResource: async () => options.copilotGlobalResource,
+      getConfigurationResource: () =>
+        asPromise(() => options.copilotGlobalResource),
     });
     store.add(instantiationService.createInstance(McpLanguageFeatures));
 

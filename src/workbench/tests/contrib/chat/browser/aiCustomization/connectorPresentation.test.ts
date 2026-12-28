@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -161,11 +165,13 @@ suite("Connector presentation", () => {
     })();
     const opened: string[] = [];
     const opener = new (class extends mock<IOpenerService>() {
-      override async open(resource: URI | string): Promise<boolean> {
-        opened.push(
-          typeof resource === "string" ? resource : resource.toString(true),
-        );
-        return true;
+      override open(resource: URI | string): Promise<boolean> {
+        return asPromise(() => {
+          opened.push(
+            typeof resource === "string" ? resource : resource.toString(true),
+          );
+          return true;
+        });
       }
     })();
     const detail = disposables.add(

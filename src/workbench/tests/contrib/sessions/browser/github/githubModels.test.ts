@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -109,16 +113,18 @@ class MockPRFetcher extends mock<GitHubPRFetcher>() {
     return result;
   }
 
-  override async getReviews(
+  override getReviews(
     _owner: string,
     _repo: string,
     _prNumber: number,
     _token?: CancellationToken,
     options?: ApiRequestOptions,
   ): Promise<readonly IGitHubPullRequestReview[]> {
-    this.getReviewsCalls++;
-    this.priorities.push(options?.priority ?? "interactive");
-    return this.nextReviews;
+    return asPromise(() => {
+      this.getReviewsCalls++;
+      this.priorities.push(options?.priority ?? "interactive");
+      return this.nextReviews;
+    });
   }
 
   override async getReviewThreads(
@@ -135,18 +141,20 @@ class MockPRFetcher extends mock<GitHubPRFetcher>() {
     return result;
   }
 
-  override async postReviewComment(
+  override postReviewComment(
     _owner: string,
     _repo: string,
     _prNumber: number,
     body: string,
     inReplyTo: number,
   ): Promise<IGitHubPRComment> {
-    this.postReviewCommentCalls.push({ body, inReplyTo });
-    return makeComment(999, body);
+    return asPromise(() => {
+      this.postReviewCommentCalls.push({ body, inReplyTo });
+      return makeComment(999, body);
+    });
   }
 
-  override async postPullRequestReviewComment(
+  override postPullRequestReviewComment(
     _owner: string,
     _repo: string,
     _prNumber: number,
@@ -156,31 +164,37 @@ class MockPRFetcher extends mock<GitHubPRFetcher>() {
     line: number,
     startLine: number | undefined,
   ): Promise<void> {
-    this.postPullRequestReviewCommentCalls.push({
-      body,
-      commitId,
-      path,
-      startLine,
-      line,
+    return asPromise(() => {
+      this.postPullRequestReviewCommentCalls.push({
+        body,
+        commitId,
+        path,
+        startLine,
+        line,
+      });
     });
   }
 
-  override async postIssueComment(
+  override postIssueComment(
     _owner: string,
     _repo: string,
     _prNumber: number,
     body: string,
   ): Promise<IGitHubPRComment> {
-    this.postIssueCommentCalls.push({ body });
-    return makeComment(998, body);
+    return asPromise(() => {
+      this.postIssueCommentCalls.push({ body });
+      return makeComment(998, body);
+    });
   }
 
-  override async resolveThread(
+  override resolveThread(
     _owner: string,
     _repo: string,
     threadId: string,
   ): Promise<void> {
-    this.resolveThreadCalls.push({ threadId });
+    return asPromise(() => {
+      this.resolveThreadCalls.push({ threadId });
+    });
   }
 }
 
@@ -1430,16 +1444,17 @@ suite("GitHubPullRequestCIModel", () => {
     };
     let subscriptions = 0;
     const source: IPullRequestChecksSource = {
-      subscribe: async () => {
-        if (subscriptions++ === 0) {
-          throw new Error("offline");
-        }
-        return {
-          checks: constObservable(pullRequestChecks),
-          refresh: async () => {},
-          dispose: () => {},
-        };
-      },
+      subscribe: () =>
+        asPromise(() => {
+          if (subscriptions++ === 0) {
+            throw new Error("offline");
+          }
+          return {
+            checks: constObservable(pullRequestChecks),
+            refresh: async () => {},
+            dispose: () => {},
+          };
+        }),
     };
     const model = store.add(
       new GitHubPullRequestCIModel(
@@ -1911,13 +1926,15 @@ function checksSource(
   refreshes: boolean[] = [],
 ): IPullRequestChecksSource {
   return {
-    subscribe: async () => ({
-      checks,
-      refresh: async (authoritative) => {
-        refreshes.push(authoritative);
-      },
-      dispose: () => {},
-    }),
+    subscribe: () =>
+      asPromise(() => ({
+        checks,
+        refresh: (authoritative) =>
+          asPromise(() => {
+            refreshes.push(authoritative);
+          }),
+        dispose: () => {},
+      })),
   };
 }
 

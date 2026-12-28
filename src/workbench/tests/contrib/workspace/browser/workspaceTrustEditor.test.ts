@@ -6,7 +6,11 @@
 import assert from "assert";
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { errorHandler } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { normalizeDriveLetter } from "@vswork/core/common/labels.js";
@@ -211,8 +215,10 @@ suite("WorkspaceTrustEditor source recovery", () => {
         override isWorkspaceTrustSourceResolved() {
           return resolved;
         }
-        override async setWorkspaceTrust() {
-          trustChanges++;
+        override setWorkspaceTrust() {
+          return asPromise(() => {
+            trustChanges++;
+          });
         }
         override async resolveWorkspaceTrust() {
           retries++;

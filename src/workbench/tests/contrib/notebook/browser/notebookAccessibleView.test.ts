@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -139,8 +140,10 @@ function createTestNotebookHarness(
     override setSelections(ranges: ICellRange[]): void {
       selections = ranges;
     }
-    override async revealInView(cell: ICellViewModel): Promise<void> {
-      revealedCell = cell;
+    override revealInView(cell: ICellViewModel): Promise<void> {
+      return asPromise(() => {
+        revealedCell = cell;
+      });
     }
     override focus(): void {
       focusedCount++;

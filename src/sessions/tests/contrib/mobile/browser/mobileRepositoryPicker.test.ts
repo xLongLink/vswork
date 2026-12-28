@@ -7,7 +7,7 @@ import assert from "assert";
 import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -136,12 +136,14 @@ suite("MobileRepositoryPicker", () => {
         providerId: "test-github",
         group: SESSION_WORKSPACE_GROUP_GITHUB,
         run: async () => {
-          selection = await picker.pickRepository(async (query) => {
-            queries.push(query);
-            return query === "vscode"
-              ? ["microsoft/vscode"]
-              : ["example/recent"];
-          });
+          selection = await picker.pickRepository((query) =>
+            asPromise(() => {
+              queries.push(query);
+              return query === "vscode"
+                ? ["microsoft/vscode"]
+                : ["example/recent"];
+            }),
+          );
           return undefined;
         },
       };
@@ -342,12 +344,14 @@ suite("MobileRepositoryPicker", () => {
         run: async () => {
           browseCalls++;
           await selected.complete(
-            await picker.pickRepository(async (query) => {
-              queries.push(query);
-              return query === "some-repo"
-                ? ["Mixed.Owner/Some-Repo"]
-                : ["Example/another"];
-            }),
+            await picker.pickRepository((query) =>
+              asPromise(() => {
+                queries.push(query);
+                return query === "some-repo"
+                  ? ["Mixed.Owner/Some-Repo"]
+                  : ["Example/another"];
+              }),
+            ),
           );
           return undefined;
         },
@@ -737,10 +741,11 @@ suite("MobileRepositoryPicker", () => {
   test("does not open a sheet or start a request when already cancelled or disposed", async () => {
     const { picker, container } = createPicker();
     let loads = 0;
-    const load = async () => {
-      loads++;
-      return ["owner/repo"];
-    };
+    const load = () =>
+      asPromise(() => {
+        loads++;
+        return ["owner/repo"];
+      });
     const cancelled = await picker.pickRepository(
       load,
       CancellationToken.Cancelled,
@@ -767,10 +772,14 @@ suite("MobileRepositoryPicker", () => {
     const { picker, container } = createPicker();
     const cancellation = store.add(new CancellationTokenSource());
     let loads = 0;
-    const result = picker.pickRepository(async () => {
-      loads++;
-      return [];
-    }, cancellation.token);
+    const result = picker.pickRepository(
+      () =>
+        asPromise(() => {
+          loads++;
+          return [];
+        }),
+      cancellation.token,
+    );
     cancellation.cancel();
     await clock.tickAsync(180);
     assert.deepStrictEqual(
@@ -859,10 +868,12 @@ suite("MobileRepositoryPicker", () => {
   test("dismissal cancels the pending search debounce", async () => {
     const { picker, container } = createPicker();
     const queries: string[] = [];
-    const result = picker.pickRepository(async (query) => {
-      queries.push(query);
-      return [];
-    });
+    const result = picker.pickRepository((query) =>
+      asPromise(() => {
+        queries.push(query);
+        return [];
+      }),
+    );
     await clock.tickAsync(0);
     query(getInput(container), "never searched");
     container
@@ -879,12 +890,14 @@ suite("MobileRepositoryPicker", () => {
     const { picker, container, errors } = createPicker();
     const failure = new Error("Repository request failed");
     let attempts = 0;
-    const result = picker.pickRepository(async () => {
-      if (++attempts === 1) {
-        throw failure;
-      }
-      return ["owner/recovered"];
-    });
+    const result = picker.pickRepository(() =>
+      asPromise(() => {
+        if (++attempts === 1) {
+          throw failure;
+        }
+        return ["owner/recovered"];
+      }),
+    );
     await clock.tickAsync(0);
     const failedState = {
       message: container.querySelector('[role="alert"]')?.textContent,
@@ -925,9 +938,11 @@ suite("MobileRepositoryPicker", () => {
 
   test("a cancelled request rejection dismisses rather than leaving a loading sheet", async () => {
     const { picker, container, errors } = createPicker();
-    const result = picker.pickRepository(async () => {
-      throw new CancellationError();
-    });
+    const result = picker.pickRepository(() =>
+      asPromise(() => {
+        throw new CancellationError();
+      }),
+    );
     await clock.tickAsync(180);
     assert.deepStrictEqual(
       {

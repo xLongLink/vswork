@@ -21,6 +21,7 @@ import {
 } from "../../../../../src/services/policies/common/accountPolicyService.js";
 import { spy, stub, useFakeTimers } from "sinon";
 import {
+  asPromise,
   DeferredPromise,
   disposableTimeout,
   installFakeRunWhenIdle,
@@ -259,31 +260,35 @@ const chatAgentWithUsedContext: IChatAgent = {
   metadata: {},
   slashCommands: [],
   disambiguation: [],
-  async invoke(request, progress, _history, _token) {
-    progress([
-      {
-        documents: [
-          {
-            uri: URI.file("/test/path/to/file"),
-            version: 3,
-            ranges: [new Range(1, 1, 2, 2)],
-          },
-        ],
-        kind: "usedContext",
-      },
-    ]);
+  invoke(request, progress, _history, _token) {
+    return asPromise(() => {
+      progress([
+        {
+          documents: [
+            {
+              uri: URI.file("/test/path/to/file"),
+              version: 3,
+              ranges: [new Range(1, 1, 2, 2)],
+            },
+          ],
+          kind: "usedContext",
+        },
+      ]);
 
-    return { metadata: { metadataKey: "value" } };
+      return { metadata: { metadataKey: "value" } };
+    });
   },
-  async provideFollowups(_sessionId, _token) {
-    return [
-      {
-        kind: "reply",
-        message: "Something else",
-        agentId: "",
-        tooltip: "a tooltip",
-      } satisfies IChatFollowup,
-    ];
+  provideFollowups(_sessionId, _token) {
+    return asPromise(() => {
+      return [
+        {
+          kind: "reply",
+          message: "Something else",
+          agentId: "",
+          tooltip: "a tooltip",
+        } satisfies IChatFollowup,
+      ];
+    });
   },
 };
 
@@ -301,11 +306,13 @@ const chatAgentWithMarkdown: IChatAgent = {
   metadata: {},
   slashCommands: [],
   disambiguation: [],
-  async invoke(request, progress, _history, _token) {
-    progress([
-      { kind: "markdownContent", content: new MarkdownString("test") },
-    ]);
-    return { metadata: { metadataKey: "value" } };
+  invoke(request, progress, _history, _token) {
+    return asPromise(() => {
+      progress([
+        { kind: "markdownContent", content: new MarkdownString("test") },
+      ]);
+      return { metadata: { metadataKey: "value" } };
+    });
   },
   provideFollowups(_sessionId, _token) {
     return Promise.resolve([]);
@@ -875,9 +882,11 @@ suite("ChatService", () => {
       let invocations = 0;
       testDisposables.add(
         chatAgentService.registerAgentImplementation("inlineAgent", {
-          async invoke() {
-            invocations++;
-            return {};
+          invoke() {
+            return asPromise(() => {
+              invocations++;
+              return {};
+            });
           },
         }),
       );
@@ -931,11 +940,12 @@ suite("ChatService", () => {
         });
         const extensionService = new TestExtensionService();
         const activate = stub(extensionService, "activateByEvent").callsFake(
-          async () => {
-            if (phase === "before") {
-              applyPolicy();
-            }
-          },
+          () =>
+            asPromise(() => {
+              if (phase === "before") {
+                applyPolicy();
+              }
+            }),
         );
         testDisposables.add(toDisposable(() => activate.restore()));
         instantiationService.stub(IExtensionService, extensionService);
@@ -1003,12 +1013,13 @@ suite("ChatService", () => {
       ]);
       testDisposables.add(
         sessions.registerChatSessionContentProvider(sessionType, {
-          provideChatSessionContent: async (resource) => ({
-            sessionResource: resource,
-            history: [],
-            onWillDispose: Event.None,
-            dispose() {},
-          }),
+          provideChatSessionContent: (resource) =>
+            asPromise(() => ({
+              sessionResource: resource,
+              history: [],
+              onWillDispose: Event.None,
+              dispose() {},
+            })),
         }),
       );
       instantiationService.stub(IChatSessionsService, sessions);
@@ -1123,9 +1134,11 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation("voiceAgent", {
-        async invoke(request) {
-          void captured.complete(request.isVoiceModeInput);
-          return {};
+        invoke(request) {
+          return asPromise(() => {
+            void captured.complete(request.isVoiceModeInput);
+            return {};
+          });
         },
       }),
     );
@@ -1287,12 +1300,13 @@ suite("ChatService", () => {
     ]);
     testDisposables.add(
       sessions.registerChatSessionContentProvider(sessionType, {
-        provideChatSessionContent: async (resource) => ({
-          sessionResource: resource,
-          history: [],
-          onWillDispose: Event.None,
-          dispose() {},
-        }),
+        provideChatSessionContent: (resource) =>
+          asPromise(() => ({
+            sessionResource: resource,
+            history: [],
+            onWillDispose: Event.None,
+            dispose() {},
+          })),
       }),
     );
     instantiationService.stub(IChatSessionsService, sessions);
@@ -1605,9 +1619,10 @@ suite("ChatService", () => {
           locations: [ChatAgentLocation.Chat],
           sessionTypes: ["local"],
         },
-        async () => {
-          executions.push("local");
-        },
+        () =>
+          asPromise(() => {
+            executions.push("local");
+          }),
       ),
     );
 
@@ -1619,9 +1634,10 @@ suite("ChatService", () => {
           locations: [ChatAgentLocation.Chat],
           sessionTypes: ["remote"],
         },
-        async () => {
-          executions.push("remote");
-        },
+        () =>
+          asPromise(() => {
+            executions.push("remote");
+          }),
       ),
     );
 
@@ -1786,9 +1802,10 @@ suite("ChatService", () => {
           detail: "All sessions switch",
           locations: [ChatAgentLocation.Chat],
         },
-        async () => {
-          executions.push("all");
-        },
+        () =>
+          asPromise(() => {
+            executions.push("all");
+          }),
       ),
     );
 
@@ -2081,12 +2098,14 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation("metadataAgent", {
-        async invoke(request) {
-          requests.push({
-            message: request.message,
-            metadata: request.metadata,
+        invoke(request) {
+          return asPromise(() => {
+            requests.push({
+              message: request.message,
+              metadata: request.metadata,
+            });
+            return {};
           });
-          return {};
         },
       }),
     );
@@ -2104,10 +2123,12 @@ suite("ChatService", () => {
 
   test("history", async () => {
     const historyLengthAgent: IChatAgentImplementation = {
-      async invoke(request, progress, history, _token) {
-        return {
-          metadata: { historyLength: history.length },
-        };
+      invoke(request, progress, history, _token) {
+        return asPromise(() => {
+          return {
+            metadata: { historyLength: history.length },
+          };
+        });
       },
     };
 
@@ -2946,12 +2967,14 @@ suite("ChatService", () => {
         );
         testDisposables.add(
           chatAgentService.registerAgentImplementation(agentId, {
-            async invoke(request) {
-              invocations.push({
-                isSystemInitiated: request.isSystemInitiated,
-                hideFromTranscript: request.hideFromTranscript,
+            invoke(request) {
+              return asPromise(() => {
+                invocations.push({
+                  isSystemInitiated: request.isSystemInitiated,
+                  hideFromTranscript: request.hideFromTranscript,
+                });
+                return {};
               });
-              return {};
             },
           }),
         );
@@ -3014,12 +3037,14 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(agentId, {
-        async invoke(request) {
-          invocations.push({
-            isSystemInitiated: request.isSystemInitiated,
-            hideFromTranscript: request.hideFromTranscript,
+        invoke(request) {
+          return asPromise(() => {
+            invocations.push({
+              isSystemInitiated: request.isSystemInitiated,
+              hideFromTranscript: request.hideFromTranscript,
+            });
+            return {};
           });
-          return {};
         },
       }),
     );
@@ -3342,10 +3367,12 @@ suite("ChatService", () => {
     const invokedMessages: string[] = [];
     const steeringInvoked = new DeferredPromise<void>();
     const agent: IChatAgentImplementation = {
-      async invoke(request) {
-        invokedMessages.push(request.message);
-        void steeringInvoked.complete();
-        return {};
+      invoke(request) {
+        return asPromise(() => {
+          invokedMessages.push(request.message);
+          void steeringInvoked.complete();
+          return {};
+        });
       },
     };
     testDisposables.add(
@@ -3449,10 +3476,12 @@ suite("ChatService", () => {
     const invokedMessages: string[] = [];
     const invoked = new DeferredPromise<void>();
     const agent: IChatAgentImplementation = {
-      async invoke(request) {
-        invokedMessages.push(request.message);
-        void invoked.complete();
-        return {};
+      invoke(request) {
+        return asPromise(() => {
+          invokedMessages.push(request.message);
+          void invoked.complete();
+          return {};
+        });
       },
     };
     testDisposables.add(
@@ -3554,9 +3583,11 @@ suite("ChatService", () => {
         );
         testDisposables.add(
           chatAgentService.registerAgentImplementation(agentId, {
-            async invoke(request) {
-              receivedModels.push(request.userSelectedModelId);
-              return {};
+            invoke(request) {
+              return asPromise(() => {
+                receivedModels.push(request.userSelectedModelId);
+                return {};
+              });
             },
           }),
         );
@@ -3827,9 +3858,11 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(retryAgentId, {
-        async invoke(request) {
-          invokedRequestIds.push(request.requestId);
-          return {};
+        invoke(request) {
+          return asPromise(() => {
+            invokedRequestIds.push(request.requestId);
+            return {};
+          });
         },
       }),
     );
@@ -4917,9 +4950,11 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke(request) {
-          invokedMessages.push(request.message);
-          return {};
+        invoke(request) {
+          return asPromise(() => {
+            invokedMessages.push(request.message);
+            return {};
+          });
         },
       }),
     );
@@ -4990,12 +5025,13 @@ suite("ChatService", () => {
       ]);
       testDisposables.add(
         mockSessionsService.registerChatSessionContentProvider(sessionType, {
-          provideChatSessionContent: async (resource) => ({
-            sessionResource: resource,
-            history: [],
-            onWillDispose: Event.None,
-            dispose: () => {},
-          }),
+          provideChatSessionContent: (resource) =>
+            asPromise(() => ({
+              sessionResource: resource,
+              history: [],
+              onWillDispose: Event.None,
+              dispose: () => {},
+            })),
         }),
       );
       instantiationService.stub(IChatSessionsService, mockSessionsService);
@@ -5003,8 +5039,10 @@ suite("ChatService", () => {
       testDisposables.add(chatAgentService.registerAgent(sessionType, agent));
       testDisposables.add(
         chatAgentService.registerAgentImplementation(sessionType, {
-          async invoke() {
-            assert.fail("The server-managed queue must not be sent locally");
+          invoke() {
+            return asPromise(() => {
+              assert.fail("The server-managed queue must not be sent locally");
+            });
           },
         }),
       );
@@ -5171,9 +5209,11 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke(request) {
-          invokedMessages.push(request.message);
-          return {};
+        invoke(request) {
+          return asPromise(() => {
+            invokedMessages.push(request.message);
+            return {};
+          });
         },
       }),
     );
@@ -5258,9 +5298,11 @@ suite("ChatService", () => {
         instantiationService.stub(IChatSessionsService, mockSessionsService);
         const invoked = new DeferredPromise<IChatAgentRequest>();
         const implementation: IChatAgentImplementation = {
-          async invoke(request) {
-            void invoked.complete(request);
-            return {};
+          invoke(request) {
+            return asPromise(() => {
+              void invoked.complete(request);
+              return {};
+            });
           },
         };
         testDisposables.add(
@@ -5882,15 +5924,16 @@ suite("ChatService", () => {
     mockSessionsService.setSessionOption(untitledResource, "repo", "my-repo");
 
     // Override createNewChatSessionItem to return a real resource
-    mockSessionsService.createNewChatSessionItem = async () => ({
-      resource: realResource,
-      label: "Test Session",
-      timing: {
-        created: Date.now(),
-        lastRequestStarted: undefined,
-        lastRequestEnded: undefined,
-      },
-    });
+    mockSessionsService.createNewChatSessionItem = () =>
+      asPromise(() => ({
+        resource: realResource,
+        label: "Test Session",
+        timing: {
+          created: Date.now(),
+          lastRequestStarted: undefined,
+          lastRequestEnded: undefined,
+        },
+      }));
 
     instantiationService.stub(IChatSessionsService, mockSessionsService);
 
@@ -6049,7 +6092,7 @@ suite("ChatService", () => {
           kind: ChatModeKind.Agent,
         };
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => realItem(realResource),
+          createItem: () => asPromise(() => realItem(realResource)),
         });
         const untitledRef = (await service.acquireOrLoadSession(
           untitledResource,
@@ -6095,7 +6138,7 @@ suite("ChatService", () => {
           kind: ChatModeKind.Agent,
         };
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => realItem(realResource),
+          createItem: () => asPromise(() => realItem(realResource)),
         });
         const untitledRef = (await service.acquireOrLoadSession(
           untitledResource,
@@ -6134,7 +6177,7 @@ suite("ChatService", () => {
         const askMode = builtinModeInfo(ChatModeKind.Ask);
         const agentMode = builtinModeInfo(ChatModeKind.Agent);
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => realItem(realResource),
+          createItem: () => asPromise(() => realItem(realResource)),
         });
         testDisposables.add(
           (await service.acquireOrLoadSession(
@@ -6187,10 +6230,11 @@ suite("ChatService", () => {
         // deterministic.
         const agentGate = new DeferredPromise<void>();
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => {
-            createCount++;
-            return realItem(realResource);
-          },
+          createItem: () =>
+            asPromise(() => {
+              createCount++;
+              return realItem(realResource);
+            }),
           invoke: async () => {
             await agentGate.p;
             return {};
@@ -6259,7 +6303,7 @@ suite("ChatService", () => {
         const realContent = new DeferredPromise<IChatSession>();
         let realResolutions = 0;
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => realItem(realResource),
+          createItem: () => asPromise(() => realItem(realResource)),
           provideContent: (resource) => {
             if (resource.toString() !== realResource.toString()) {
               return Promise.resolve({
@@ -6391,11 +6435,12 @@ suite("ChatService", () => {
         });
         let invokeCount = 0;
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => realItem(realResource),
-          invoke: async () => {
-            invokeCount++;
-            return {};
-          },
+          createItem: () => asPromise(() => realItem(realResource)),
+          invoke: () =>
+            asPromise(() => {
+              invokeCount++;
+              return {};
+            }),
           provideContent: (resource) =>
             Promise.resolve({
               sessionResource: resource,
@@ -6447,10 +6492,11 @@ suite("ChatService", () => {
         const agentMode = builtinModeInfo(ChatModeKind.Agent);
         let createCount = 0;
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => {
-            createCount++;
-            return realItem(realResource);
-          },
+          createItem: () =>
+            asPromise(() => {
+              createCount++;
+              return realItem(realResource);
+            }),
         });
         testDisposables.add(
           (await service.acquireOrLoadSession(
@@ -6511,11 +6557,12 @@ suite("ChatService", () => {
         const isReadOnly = observableValue<boolean>("isReadOnly", false);
         let invokeCount = 0;
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => realItem(realResource),
-          invoke: async () => {
-            invokeCount++;
-            return {};
-          },
+          createItem: () => asPromise(() => realItem(realResource)),
+          invoke: () =>
+            asPromise(() => {
+              invokeCount++;
+              return {};
+            }),
           provideContent: (resource) =>
             Promise.resolve({
               sessionResource: resource,
@@ -6567,13 +6614,14 @@ suite("ChatService", () => {
         });
         let createCount = 0;
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => {
-            createCount++;
-            if (createCount === 1) {
-              throw new Error("boom");
-            }
-            return realItem(realResource);
-          },
+          createItem: () =>
+            asPromise(() => {
+              createCount++;
+              if (createCount === 1) {
+                throw new Error("boom");
+              }
+              return realItem(realResource);
+            }),
         });
         testDisposables.add(
           (await service.acquireOrLoadSession(
@@ -6665,10 +6713,11 @@ suite("ChatService", () => {
         });
         let createCount = 0;
         const { service, untitledResource } = setupUntitledRemote({
-          createItem: async () => {
-            createCount++;
-            return realItem(realResource);
-          },
+          createItem: () =>
+            asPromise(() => {
+              createCount++;
+              return realItem(realResource);
+            }),
         });
         const untitledRef = (await service.acquireOrLoadSession(
           untitledResource,
@@ -6717,10 +6766,11 @@ suite("ChatService", () => {
         let failRealLoad = true;
         const { service, untitledResource, mockSessionsService } =
           setupUntitledRemote({
-            createItem: async () => {
-              createCount++;
-              return realItem(realResource);
-            },
+            createItem: () =>
+              asPromise(() => {
+                createCount++;
+                return realItem(realResource);
+              }),
             // Fail the first load of the real session (e.g. provider raced/unregistered),
             // then succeed so a retry can complete.
             provideContent: (resource: URI) => {
@@ -7116,12 +7166,13 @@ suite("ChatService", () => {
     ]);
     testDisposables.add(
       sessionsService.registerChatSessionContentProvider(sessionType, {
-        provideChatSessionContent: async (sessionResource) => ({
-          sessionResource,
-          history: [],
-          onWillDispose: Event.None,
-          dispose: () => {},
-        }),
+        provideChatSessionContent: (sessionResource) =>
+          asPromise(() => ({
+            sessionResource,
+            history: [],
+            onWillDispose: Event.None,
+            dispose: () => {},
+          })),
       }),
     );
     instantiationService.stub(IChatSessionsService, sessionsService);
@@ -7135,13 +7186,15 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation("extension-default", {
-        async invoke(request) {
-          invoked.push({
-            agentId: request.agentId,
-            resource: request.sessionResource.toString(),
-            message: request.message,
+        invoke(request) {
+          return asPromise(() => {
+            invoked.push({
+              agentId: request.agentId,
+              resource: request.sessionResource.toString(),
+              message: request.message,
+            });
+            return {};
           });
-          return {};
         },
       }),
     );
@@ -7150,13 +7203,15 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke(request) {
-          invoked.push({
-            agentId: request.agentId,
-            resource: request.sessionResource.toString(),
-            message: request.message,
+        invoke(request) {
+          return asPromise(() => {
+            invoked.push({
+              agentId: request.agentId,
+              resource: request.sessionResource.toString(),
+              message: request.message,
+            });
+            return {};
           });
-          return {};
         },
       }),
     );
@@ -7405,15 +7460,16 @@ suite("ChatService", () => {
     ]);
     testDisposables.add(
       sessionsService.registerChatSessionContentProvider(sessionType, {
-        provideChatSessionContent: async (resource) => ({
-          sessionResource: resource,
-          history: [],
-          progressObs: observableValue<IChatProgress[]>("progress", []),
-          isCompleteObs: observableValue("complete", true),
-          interruptActiveResponseCallback: () => Promise.resolve(true),
-          onWillDispose: Event.None,
-          dispose: () => {},
-        }),
+        provideChatSessionContent: (resource) =>
+          asPromise(() => ({
+            sessionResource: resource,
+            history: [],
+            progressObs: observableValue<IChatProgress[]>("progress", []),
+            isCompleteObs: observableValue("complete", true),
+            interruptActiveResponseCallback: () => Promise.resolve(true),
+            onWillDispose: Event.None,
+            dispose: () => {},
+          })),
       }),
     );
     instantiationService.stub(IChatSessionsService, sessionsService);
@@ -7568,24 +7624,25 @@ suite("ChatService", () => {
     ]);
     testDisposables.add(
       sessionsService.registerChatSessionContentProvider(sessionType, {
-        provideChatSessionContent: async (resource) => ({
-          sessionResource: resource,
-          history: [
-            {
-              id: "history",
-              type: "request",
-              prompt: text,
-              participant: sessionType,
-              variableData,
-            },
-          ],
-          progressObs: observableValue<IChatProgress[]>("progress", []),
-          isCompleteObs: observableValue("complete", true),
-          interruptActiveResponseCallback: () => Promise.resolve(true),
-          onDidStartServerRequest: starts.event,
-          onWillDispose: Event.None,
-          dispose: () => {},
-        }),
+        provideChatSessionContent: (resource) =>
+          asPromise(() => ({
+            sessionResource: resource,
+            history: [
+              {
+                id: "history",
+                type: "request",
+                prompt: text,
+                participant: sessionType,
+                variableData,
+              },
+            ],
+            progressObs: observableValue<IChatProgress[]>("progress", []),
+            isCompleteObs: observableValue("complete", true),
+            interruptActiveResponseCallback: () => Promise.resolve(true),
+            onDidStartServerRequest: starts.event,
+            onWillDispose: Event.None,
+            dispose: () => {},
+          })),
       }),
     );
     instantiationService.stub(IChatSessionsService, sessionsService);
@@ -7733,14 +7790,16 @@ suite("ChatService", () => {
     );
 
     const troubleshootAgent: IChatAgentImplementation = {
-      async invoke(_request, progress, _history, _token) {
-        progress([
-          {
-            kind: "markdownContent",
-            content: new MarkdownString("Troubleshooting complete"),
-          },
-        ]);
-        return {};
+      invoke(_request, progress, _history, _token) {
+        return asPromise(() => {
+          progress([
+            {
+              kind: "markdownContent",
+              content: new MarkdownString("Troubleshooting complete"),
+            },
+          ]);
+          return {};
+        });
       },
     };
     testDisposables.add(
@@ -9905,28 +9964,33 @@ suite("ChatService", () => {
       const providedSessions: IChatSession[] = [];
       testDisposables.add(
         mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-          provideChatSessionContent: async () => {
-            const disposed = observableValue("disposed", false);
-            const onWillDispose = testDisposables.add(new Emitter<void>());
-            const provided: IChatSession = {
-              sessionResource: resource,
-              history: [
-                { type: "request", prompt: "hello", participant: remoteScheme },
-              ],
-              onWillDispose: onWillDispose.event,
-              isReadOnly: disposed,
-              // The turn never completes, so the model keeps itself alive.
-              progressObs: observableValue<IChatProgress[]>("progress", []),
-              isCompleteObs: observableValue("isComplete", false),
-              interruptActiveResponseCallback: () => Promise.resolve(true),
-              dispose: () => {
-                disposed.set(true, undefined);
-                onWillDispose.fire();
-              },
-            };
-            providedSessions.push(provided);
-            return provided;
-          },
+          provideChatSessionContent: () =>
+            asPromise(() => {
+              const disposed = observableValue("disposed", false);
+              const onWillDispose = testDisposables.add(new Emitter<void>());
+              const provided: IChatSession = {
+                sessionResource: resource,
+                history: [
+                  {
+                    type: "request",
+                    prompt: "hello",
+                    participant: remoteScheme,
+                  },
+                ],
+                onWillDispose: onWillDispose.event,
+                isReadOnly: disposed,
+                // The turn never completes, so the model keeps itself alive.
+                progressObs: observableValue<IChatProgress[]>("progress", []),
+                isCompleteObs: observableValue("isComplete", false),
+                interruptActiveResponseCallback: () => Promise.resolve(true),
+                dispose: () => {
+                  disposed.set(true, undefined);
+                  onWillDispose.fire();
+                },
+              };
+              providedSessions.push(provided);
+              return provided;
+            }),
         }),
       );
       const service = createChatService();
@@ -10109,9 +10173,10 @@ suite("ChatService", () => {
           message: "Recent messages may be missing.",
           action: {
             label: "Refresh",
-            run: async () => {
-              refreshes++;
-            },
+            run: () =>
+              asPromise(() => {
+                refreshes++;
+              }),
           },
         },
         undefined,
@@ -11002,25 +11067,26 @@ suite("ChatService", () => {
         history,
         onDidChangeHistory: changes.event,
         olderHistoryCursor: cursor,
-        loadOlderHistory: async () => {
-          loads++;
-          changes.fire([
-            {
-              id: "first",
-              type: "request",
-              prompt: "First",
-              participant: remoteScheme,
-            },
-            {
-              id: "second",
-              type: "request",
-              prompt: "Second",
-              participant: remoteScheme,
-            },
-            ...history,
-          ]);
-          cursor.set(undefined, undefined);
-        },
+        loadOlderHistory: () =>
+          asPromise(() => {
+            loads++;
+            changes.fire([
+              {
+                id: "first",
+                type: "request",
+                prompt: "First",
+                participant: remoteScheme,
+              },
+              {
+                id: "second",
+                type: "request",
+                prompt: "Second",
+                participant: remoteScheme,
+              },
+              ...history,
+            ]);
+            cursor.set(undefined, undefined);
+          }),
       });
       const service = createChatServiceWithFrozenHistoryClock();
       const ref = await service.acquireOrLoadSession(
@@ -11096,14 +11162,15 @@ suite("ChatService", () => {
         onDidChangeHistory: changes.event,
         olderHistoryCursor: cursor,
         ownsHistoryRequestIds: true,
-        loadOlderHistory: async () => {
-          loads++;
-          changes.fire([
-            { ...recent, id: "older", prompt: "Unique early match" },
-            { ...recent },
-          ]);
-          cursor.set(undefined, undefined);
-        },
+        loadOlderHistory: () =>
+          asPromise(() => {
+            loads++;
+            changes.fire([
+              { ...recent, id: "older", prompt: "Unique early match" },
+              { ...recent },
+            ]);
+            cursor.set(undefined, undefined);
+          }),
       });
       const service = createChatServiceWithFrozenHistoryClock();
       const ref = await service.acquireOrLoadSession(
@@ -11164,8 +11231,10 @@ suite("ChatService", () => {
       const { resource } = setupRemoteProvider({
         history: [recent],
         onDidChangeHistory: changes.event,
-        loadOlderHistory: async () =>
-          changes.fire([{ ...recent, id: "older" }, { ...recent }]),
+        loadOlderHistory: () =>
+          asPromise(() =>
+            changes.fire([{ ...recent, id: "older" }, { ...recent }]),
+          ),
       });
       const service = createChatServiceWithFrozenHistoryClock();
       const ref = await service.acquireOrLoadSession(
@@ -12269,21 +12338,22 @@ suite("ChatService", () => {
             sessionsService.registerChatSessionContentProvider(
               resource.scheme,
               {
-                provideChatSessionContent: async () => ({
-                  sessionResource: resource,
-                  history:
-                    path === "/saved"
-                      ? [
-                          {
-                            type: "request",
-                            prompt: "Saved question",
-                            participant: resource.scheme,
-                          },
-                        ]
-                      : [],
-                  onWillDispose: Event.None,
-                  dispose() {},
-                }),
+                provideChatSessionContent: () =>
+                  asPromise(() => ({
+                    sessionResource: resource,
+                    history:
+                      path === "/saved"
+                        ? [
+                            {
+                              type: "request",
+                              prompt: "Saved question",
+                              participant: resource.scheme,
+                            },
+                          ]
+                        : [],
+                    onWillDispose: Event.None,
+                    dispose() {},
+                  })),
               },
             ),
           );
@@ -13660,10 +13730,11 @@ suite("ChatService", () => {
       const { resource } = setupRemoteProvider({
         progressObs,
         isCompleteObs,
-        interruptActiveResponseCallback: async () => {
-          interruptCalls++;
-          return true;
-        },
+        interruptActiveResponseCallback: () =>
+          asPromise(() => {
+            interruptCalls++;
+            return true;
+          }),
       });
 
       const testService = createChatService();
@@ -13699,10 +13770,11 @@ suite("ChatService", () => {
       const { resource } = setupRemoteProvider({
         progressObs,
         isCompleteObs,
-        interruptActiveResponseCallback: async () => {
-          interruptCalls++;
-          return true;
-        },
+        interruptActiveResponseCallback: () =>
+          asPromise(() => {
+            interruptCalls++;
+            return true;
+          }),
       });
 
       const testService = createChatService();
@@ -13796,10 +13868,11 @@ suite("ChatService", () => {
       const { resource } = setupRemoteProvider({
         progressObs,
         isCompleteObs,
-        interruptActiveResponseCallback: async () => {
-          interruptCalls++;
-          return true;
-        },
+        interruptActiveResponseCallback: () =>
+          asPromise(() => {
+            interruptCalls++;
+            return true;
+          }),
       });
 
       const testService = createChatService();
@@ -13841,11 +13914,12 @@ suite("ChatService", () => {
       const { resource } = setupRemoteProvider({
         progressObs,
         isCompleteObs,
-        interruptActiveResponseCallback: async () => {
-          const index = interruptInvocations.length;
-          interruptInvocations.push(index);
-          return interruptResults[index] ?? true;
-        },
+        interruptActiveResponseCallback: () =>
+          asPromise(() => {
+            const index = interruptInvocations.length;
+            interruptInvocations.push(index);
+            return interruptResults[index] ?? true;
+          }),
       });
 
       const testService = createChatService();

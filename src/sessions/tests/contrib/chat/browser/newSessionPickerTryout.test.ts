@@ -7,7 +7,7 @@ import assert from "assert";
 import sinon from "sinon";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -201,10 +201,12 @@ suite("New session picker tryout adapter", () => {
   test("preparation initializes once without opening or resolving feature controls", async () => {
     let opened = 0;
     let resolved = 0;
-    const harness = createHarness(async () => {
-      opened++;
-      return { session: undefined, trustDeclined: false };
-    });
+    const harness = createHarness(() =>
+      asPromise(() => {
+        opened++;
+        return { session: undefined, trustDeclined: false };
+      }),
+    );
     disposables.add(
       harness.composerService.registerComposer(
         createComposer({
@@ -286,14 +288,16 @@ suite("New session picker tryout adapter", () => {
     const before = createPicker();
     const captured = createPicker();
     const later = createPicker();
-    const harness = createHarness(async () => {
-      disposables.add(
-        harness.composerService.registerComposer(
-          createComposer(captured.picker),
-        ),
-      );
-      return { session: undefined, trustDeclined: false };
-    });
+    const harness = createHarness(() =>
+      asPromise(() => {
+        disposables.add(
+          harness.composerService.registerComposer(
+            createComposer(captured.picker),
+          ),
+        );
+        return { session: undefined, trustDeclined: false };
+      }),
+    );
     disposables.add(
       harness.composerService.registerComposer(createComposer(before.picker)),
     );
@@ -414,10 +418,11 @@ suite("New session picker tryout adapter", () => {
       message: "Enable the picker first.",
     };
     const harness = createHarness(
-      async () => {
-        opened++;
-        return { session: undefined, trustDeclined: false };
-      },
+      () =>
+        asPromise(() => {
+          opened++;
+          return { session: undefined, trustDeclined: false };
+        }),
       () => availability,
     );
     const preparation = await prepare(harness);
@@ -432,10 +437,11 @@ suite("New session picker tryout adapter", () => {
     let availability: OnboardingTryoutAvailability = { kind: "ready" };
     const control = createPicker();
     const harness = createHarness(
-      async () => {
-        availability = { kind: "hidden" };
-        return { session: undefined, trustDeclined: false };
-      },
+      () =>
+        asPromise(() => {
+          availability = { kind: "hidden" };
+          return { session: undefined, trustDeclined: false };
+        }),
       () => availability,
     );
     disposables.add(

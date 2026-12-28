@@ -39,7 +39,7 @@ suite("CodeActionKeybindingResolver", () => {
     undefined,
   );
 
-  test("Should match refactor keybindings", async function () {
+  test("Should match refactor keybindings", function () {
     const resolver = new CodeActionKeybindingResolver(
       createMockKeyBindingService([refactorKeybinding]),
     ).getResolver();
@@ -65,7 +65,7 @@ suite("CodeActionKeybindingResolver", () => {
     );
   });
 
-  test("Should prefer most specific keybinding", async function () {
+  test("Should prefer most specific keybinding", function () {
     const resolver = new CodeActionKeybindingResolver(
       createMockKeyBindingService([
         refactorKeybinding,
@@ -88,7 +88,7 @@ suite("CodeActionKeybindingResolver", () => {
     );
   });
 
-  test("Organize imports should still return a keybinding even though it does not have args", async function () {
+  test("Organize imports should still return a keybinding even though it does not have args", function () {
     const resolver = new CodeActionKeybindingResolver(
       createMockKeyBindingService([
         refactorKeybinding,

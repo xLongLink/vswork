@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import type { AXNode } from "../../../src/webContentExtractor/electron-main/cdpAccessibilityDomain.js";
@@ -76,23 +77,26 @@ suite("BrowserView user accessibility", () => {
       ["4", node("4", "link", "Omitted")],
     ]);
     const tree = await readBrowserViewAccessibilityTree(
-      async (method, params) => {
-        calls.push({ method, params });
-        if (
-          method === "Accessibility.enable" ||
-          method === "Accessibility.disable"
-        ) {
-          return {};
-        }
-        if (method === "Accessibility.getRootAXNode") {
-          return { node: nodes.get("1")! };
-        }
-        const id = (params as { id: string }).id;
-        return {
-          nodes:
-            id === "1" ? [nodes.get("2")!] : [nodes.get("3")!, nodes.get("4")!],
-        };
-      },
+      (method, params) =>
+        asPromise(() => {
+          calls.push({ method, params });
+          if (
+            method === "Accessibility.enable" ||
+            method === "Accessibility.disable"
+          ) {
+            return {};
+          }
+          if (method === "Accessibility.getRootAXNode") {
+            return { node: nodes.get("1")! };
+          }
+          const id = (params as { id: string }).id;
+          return {
+            nodes:
+              id === "1"
+                ? [nodes.get("2")!]
+                : [nodes.get("3")!, nodes.get("4")!],
+          };
+        }),
       3,
     );
 

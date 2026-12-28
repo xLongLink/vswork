@@ -6,6 +6,7 @@
 import assert from "assert";
 import sinon from "sinon";
 import {
+  asPromise,
   DeferredPromise,
   raceTimeout,
   timeout,
@@ -398,13 +399,15 @@ suite("Chat setup Microsoft sign-in probe", () => {
     const calls: IProbeCall[] = [];
     const authenticationService = recordingAuthenticationService(
       calls,
-      async (call) =>
-        call.providerId === "microsoft"
-          ? [
-              probeSession("first", "entra-first"),
-              probeSession("second", "entra-second"),
-            ]
-          : [probeSession("mona_contoso", "")],
+      (call) =>
+        asPromise(() =>
+          call.providerId === "microsoft"
+            ? [
+                probeSession("first", "entra-first"),
+                probeSession("second", "entra-second"),
+              ]
+            : [probeSession("mona_contoso", "")],
+        ),
     );
 
     const result = await probeMicrosoftSignIn(
@@ -455,9 +458,9 @@ suite("Chat setup Microsoft sign-in probe", () => {
     let cancelled: unknown;
     try {
       await probeMicrosoftSignIn(
-        recordingAuthenticationService(cancelledCalls, async () => [
-          probeSession("first", "entra-first"),
-        ]),
+        recordingAuthenticationService(cancelledCalls, () =>
+          asPromise(() => [probeSession("first", "entra-first")]),
+        ),
         "github",
         CancellationToken.Cancelled,
       );
@@ -546,10 +549,12 @@ suite("Chat Microsoft sign-in probe service", () => {
       recordingAuthenticationService(
         calls,
         options.respond ??
-          (async (call) =>
-            call.providerId === "microsoft"
-              ? [probeSession("first", "entra-first")]
-              : [probeSession("mona_contoso", "")]),
+          ((call) =>
+            asPromise(() =>
+              call.providerId === "microsoft"
+                ? [probeSession("first", "entra-first")]
+                : [probeSession("mona_contoso", "")],
+            )),
         options.onDidChangeSessions,
       ),
     );
@@ -1062,10 +1067,11 @@ suite("Chat setup strategy", () => {
       { state: {}, update() {} } as never,
       {
         value: {
-          setupWithProvider: async (options: typeof setupOptions) => {
-            setupOptions = options;
-            return true;
-          },
+          setupWithProvider: (options: typeof setupOptions) =>
+            asPromise(() => {
+              setupOptions = options;
+              return true;
+            }),
         },
       } as never,
       { publicLog2() {} } as never,
@@ -1151,7 +1157,7 @@ suite("Chat setup dialog cancellation", () => {
   test("reports an explicit dialog dismissal", async () => {
     let dismissed = false;
     const dialog = {
-      show: async () => ChatSetupStrategy.Canceled,
+      show: () => asPromise(() => ChatSetupStrategy.Canceled),
       dispose: () => {},
     };
 
@@ -1460,10 +1466,11 @@ suite("Chat setup dialog telemetry", () => {
     const calls: string[] = [];
     await showChatSetupDialogWithCancellation(
       {
-        show: async () => {
-          calls.push("show");
-          return ChatSetupStrategy.Canceled;
-        },
+        show: () =>
+          asPromise(() => {
+            calls.push("show");
+            return ChatSetupStrategy.Canceled;
+          }),
         dispose: () => {},
       },
       CancellationToken.Cancelled,

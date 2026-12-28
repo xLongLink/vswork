@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -148,17 +149,15 @@ suite("Sessions list actions", () => {
       instantiationService.stub(
         IHostService,
         upcastPartial<IHostService>({
-          openWindow: async (
-            toOpen?: unknown,
-            options?: IOpenWindowOptions,
-          ) => {
-            for (const window of toOpen as IWindowOpenable[]) {
-              opened.push({
-                folder: (window as IFolderToOpen).folderUri.toString(),
-                forceNewWindow: options?.forceNewWindow,
-              });
-            }
-          },
+          openWindow: (toOpen?: unknown, options?: IOpenWindowOptions) =>
+            asPromise(() => {
+              for (const window of toOpen as IWindowOpenable[]) {
+                opened.push({
+                  folder: (window as IFolderToOpen).folderUri.toString(),
+                  forceNewWindow: options?.forceNewWindow,
+                });
+              }
+            }),
         }),
       );
       const repo = URI.file("/work/repo");
@@ -460,19 +459,20 @@ suite("Sessions list actions", () => {
       instantiationService.stub(
         IHostService,
         upcastPartial<IHostService>({
-          openWindow: async (
+          openWindow: (
             arg1?: IOpenEmptyWindowOptions | IWindowOpenable[],
             options?: IOpenWindowOptions,
-          ) => {
-            const toOpen = Array.isArray(arg1) ? arg1[0] : undefined;
-            opened.push(
-              toOpen && isFolderToOpen(toOpen)
-                ? `folder ${toOpen.folderUri}, forceNewWindow: ${options?.forceNewWindow}`
-                : toOpen && isWorkspaceToOpen(toOpen)
-                  ? `workspace ${toOpen.workspaceUri}, forceNewWindow: ${options?.forceNewWindow}`
-                  : "empty",
-            );
-          },
+          ) =>
+            asPromise(() => {
+              const toOpen = Array.isArray(arg1) ? arg1[0] : undefined;
+              opened.push(
+                toOpen && isFolderToOpen(toOpen)
+                  ? `folder ${toOpen.folderUri}, forceNewWindow: ${options?.forceNewWindow}`
+                  : toOpen && isWorkspaceToOpen(toOpen)
+                    ? `workspace ${toOpen.workspaceUri}, forceNewWindow: ${options?.forceNewWindow}`
+                    : "empty",
+              );
+            }),
         }),
       );
       const repo = URI.file("/work/repo");
@@ -553,18 +553,17 @@ suite("Sessions list actions", () => {
         instantiationService.stub(
           IHostService,
           upcastPartial<IHostService>({
-            openWindow: async (
-              arg1?: IOpenEmptyWindowOptions | IWindowOpenable[],
-            ) => {
-              const toOpen = Array.isArray(arg1) ? arg1[0] : undefined;
-              opened.push(
-                toOpen && isFolderToOpen(toOpen)
-                  ? `folder ${toOpen.folderUri.path}`
-                  : toOpen && isWorkspaceToOpen(toOpen)
-                    ? `workspace ${toOpen.workspaceUri.path}`
-                    : "empty",
-              );
-            },
+            openWindow: (arg1?: IOpenEmptyWindowOptions | IWindowOpenable[]) =>
+              asPromise(() => {
+                const toOpen = Array.isArray(arg1) ? arg1[0] : undefined;
+                opened.push(
+                  toOpen && isFolderToOpen(toOpen)
+                    ? `folder ${toOpen.folderUri.path}`
+                    : toOpen && isWorkspaceToOpen(toOpen)
+                      ? `workspace ${toOpen.workspaceUri.path}`
+                      : "empty",
+                );
+              }),
           }),
         );
         const repo = URI.file("/work/repo");

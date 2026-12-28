@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -169,9 +170,10 @@ suite("CustomizationsPanelDataSource", () => {
               { kind: CustomizationEnablementKind.Session, enabled: false },
               { kind: CustomizationEnablementKind.Global, enabled: true },
             ],
-            setEnabled: async (enabled) => {
-              calls.push(enabled);
-            },
+            setEnabled: (enabled) =>
+              asPromise(() => {
+                calls.push(enabled);
+              }),
           }),
         ],
       });
@@ -253,9 +255,10 @@ suite("CustomizationsPanelDataSource", () => {
         pluginId: "plugin",
         enabled: true,
         status: McpServerStatus.AuthRequired,
-        setEnabled: async (enabled) => {
-          calls.push(enabled);
-        },
+        setEnabled: (enabled) =>
+          asPromise(() => {
+            calls.push(enabled);
+          }),
       }),
     ];
     const { source, session, errors } = createDataSource({
@@ -337,9 +340,10 @@ suite("CustomizationsPanelDataSource", () => {
     const pane = Object.create(
       AICustomizationManagementEditor.prototype,
     ) as AICustomizationManagementEditor;
-    pane.revealInstalledCustomization = async (target) => {
-      calls.push(target);
-    };
+    pane.revealInstalledCustomization = (target) =>
+      asPromise(() => {
+        calls.push(target);
+      });
     pane.selectSectionById = (section) => {
       calls.push(section);
       return true;
@@ -356,19 +360,22 @@ suite("CustomizationsPanelDataSource", () => {
       ],
       connectors: { getConnectors: () => Promise.resolve([]) },
       customizations: {
-        authenticateMcpServer: async (session, id) => {
-          calls.push(`signIn ${session} ${id}`);
-          return true;
-        },
-        showMcpServerLog: async (session, id) => {
-          calls.push(`output ${session} ${id}`);
-        },
+        authenticateMcpServer: (session, id) =>
+          asPromise(() => {
+            calls.push(`signIn ${session} ${id}`);
+            return true;
+          }),
+        showMcpServerLog: (session, id) =>
+          asPromise(() => {
+            calls.push(`output ${session} ${id}`);
+          }),
       },
       editorService: {
-        openEditor: (async (input: EditorInput) => {
-          store.add(input);
-          return pane;
-        }) as unknown as IEditorService["openEditor"],
+        openEditor: ((input: EditorInput) =>
+          asPromise(() => {
+            store.add(input);
+            return pane;
+          })) as unknown as IEditorService["openEditor"],
       },
       bindSession: (session) => calls.push(`bind ${session}`),
     });
@@ -441,10 +448,11 @@ suite("CustomizationsPanelDataSource", () => {
       connectors: {
         connectors: catalog,
         onDidChange: changed.event,
-        getConnectors: async () => {
-          loads++;
-          return catalog;
-        },
+        getConnectors: () =>
+          asPromise(() => {
+            loads++;
+            return catalog;
+          }),
       },
     });
     const snapshots: (string | undefined)[][] = [];

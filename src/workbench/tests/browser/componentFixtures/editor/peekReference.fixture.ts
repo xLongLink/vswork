@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { IReference } from "@vswork/core/common/lifecycle.js";
@@ -100,30 +101,32 @@ function renderPeekReference({
         ITextModelService,
         new (class extends mock<ITextModelService>() {
           declare readonly _serviceBrand: undefined;
-          override async createModelReference(
+          override createModelReference(
             resource: URI,
           ): Promise<IReference<IResolvedTextEditorModel>> {
-            // Return a mock reference if we have a text model for this URI
-            const model = fixtureTextModel.value;
-            if (model && resource.toString() === uri.toString()) {
-              const onWillDispose = new Emitter<void>();
-              const textEditorModel: IResolvedTextEditorModel = {
-                textEditorModel: model,
-                onWillDispose: onWillDispose.event,
-                isReadonly: () => false,
-                isResolved: () => true,
-                isDisposed: () => false,
-                getLanguageId: () => model.getLanguageId(),
-                createSnapshot: () => model.createSnapshot(),
-                resolve: async () => {},
-                dispose: () => onWillDispose.dispose(),
-              };
-              return {
-                object: textEditorModel,
-                dispose: () => {},
-              };
-            }
-            throw new Error(`No model for ${resource.toString()}`);
+            return asPromise(() => {
+              // Return a mock reference if we have a text model for this URI
+              const model = fixtureTextModel.value;
+              if (model && resource.toString() === uri.toString()) {
+                const onWillDispose = new Emitter<void>();
+                const textEditorModel: IResolvedTextEditorModel = {
+                  textEditorModel: model,
+                  onWillDispose: onWillDispose.event,
+                  isReadonly: () => false,
+                  isResolved: () => true,
+                  isDisposed: () => false,
+                  getLanguageId: () => model.getLanguageId(),
+                  createSnapshot: () => model.createSnapshot(),
+                  resolve: async () => {},
+                  dispose: () => onWillDispose.dispose(),
+                };
+                return {
+                  object: textEditorModel,
+                  dispose: () => {},
+                };
+              }
+              throw new Error(`No model for ${resource.toString()}`);
+            });
           }
           override canHandleResource() {
             return false;

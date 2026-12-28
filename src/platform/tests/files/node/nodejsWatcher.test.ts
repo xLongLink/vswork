@@ -26,7 +26,11 @@ import {
 } from "@vswork/core/common/platform.js";
 import { getDriveLetter } from "@vswork/core/common/extpath.js";
 import { ltrim } from "@vswork/core/common/strings.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { NodeJSWatcher } from "../../../src/files/node/watcher/nodejs/nodejsWatcher.js";
 import { FileAccess } from "@vswork/core/common/network.js";
@@ -48,10 +52,12 @@ suite("File Watcher (node.js) pending updates", () => {
       this._onDidWatchFail.fire(request);
     }
 
-    protected override async doWatch(
+    protected override doWatch(
       requests: INonRecursiveWatchRequest[],
     ): Promise<void> {
-      this.watched = requests;
+      return asPromise(() => {
+        this.watched = requests;
+      });
     }
   }
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -93,8 +93,10 @@ class TestAuthority extends mock<ISessionsProviderAutomations>() {
   readonly refreshOptions: (IAutomationRefreshOptions | undefined)[] = [];
   readonly retainedHistory = new Map<string, "retained" | "deleting">();
 
-  override async refresh(options?: IAutomationRefreshOptions): Promise<void> {
-    this.refreshOptions.push(options);
+  override refresh(options?: IAutomationRefreshOptions): Promise<void> {
+    return asPromise(() => {
+      this.refreshOptions.push(options);
+    });
   }
 
   constructor(readonly providerId: string) {
@@ -132,9 +134,11 @@ class TestAuthority extends mock<ISessionsProviderAutomations>() {
   override canDeleteAutomationHistory(id: string): boolean {
     return this.retainedHistory.has(id);
   }
-  override async deleteAutomationHistory(id: string): Promise<void> {
-    this.calls.push("deleteHistory");
-    this.retainedHistory.delete(id);
+  override deleteAutomationHistory(id: string): Promise<void> {
+    return asPromise(() => {
+      this.calls.push("deleteHistory");
+      this.retainedHistory.delete(id);
+    });
   }
   override getActiveRunFor(id: string) {
     return this.runs
@@ -142,28 +146,32 @@ class TestAuthority extends mock<ISessionsProviderAutomations>() {
       .find((run) => run.automationId === id && run.status === "running");
   }
 
-  override async createAutomation(
+  override createAutomation(
     options: ICreateAutomationOptions,
     guard?: AutomationMutationGuard,
   ) {
-    guard?.();
-    this.calls.push("create");
-    return {
-      ...automation(this.providerId),
-      ...options,
-      enabled: options.enabled ?? true,
-    };
+    return asPromise(() => {
+      guard?.();
+      this.calls.push("create");
+      return {
+        ...automation(this.providerId),
+        ...options,
+        enabled: options.enabled ?? true,
+      };
+    });
   }
 
-  override async updateAutomation(id: string, patch: IUpdateAutomationOptions) {
-    this.calls.push("update");
-    const current = this.getAutomation(id)!;
-    return {
-      ...current,
-      name: patch.name ?? current.name,
-      target: patch.target ?? current.target,
-      enabled: patch.enabled ?? current.enabled,
-    };
+  override updateAutomation(id: string, patch: IUpdateAutomationOptions) {
+    return asPromise(() => {
+      this.calls.push("update");
+      const current = this.getAutomation(id)!;
+      return {
+        ...current,
+        name: patch.name ?? current.name,
+        target: patch.target ?? current.target,
+        enabled: patch.enabled ?? current.enabled,
+      };
+    });
   }
 
   override async updateAutomationIfUnchanged(
@@ -187,17 +195,21 @@ class TestAuthority extends mock<ISessionsProviderAutomations>() {
     } as const;
   }
 
-  override async deleteAutomation(
-    _id: string,
-    guard?: AutomationMutationGuard,
-  ) {
-    guard?.();
-    this.calls.push("delete");
+  override deleteAutomation(_id: string, guard?: AutomationMutationGuard) {
+    return asPromise(() => {
+      guard?.();
+      this.calls.push("delete");
+    });
   }
 
-  override async runAutomation(id: string) {
-    this.calls.push("run");
-    return { kind: "alreadyRunning", run: this.getActiveRunFor(id)! } as const;
+  override runAutomation(id: string) {
+    return asPromise(() => {
+      this.calls.push("run");
+      return {
+        kind: "alreadyRunning",
+        run: this.getActiveRunFor(id)!,
+      } as const;
+    });
   }
 }
 
@@ -324,10 +336,11 @@ suite("ProviderAutomationService", () => {
       id: remote.providerId,
       label: remote.providerId,
       automations: upcastPartial<ISessionsProviderAutomations>({
-        getCustomizationChoices: async (target, existingId, token) => {
-          requests.push({ providerId: target.providerId, existingId, token });
-          return choices;
-        },
+        getCustomizationChoices: (target, existingId, token) =>
+          asPromise(() => {
+            requests.push({ providerId: target.providerId, existingId, token });
+            return choices;
+          }),
       }),
     });
     const { service } = setup([provider(local), remoteProvider]);

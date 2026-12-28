@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/virtualScheduling/runWithFakedTimers.js";
@@ -108,10 +108,11 @@ suite("Open Chat", () => {
     instantiationService.stub(
       IChatWidgetService,
       upcastPartial<IChatWidgetService>({
-        revealWidget: async () => {
-          calls.push("revealWidget");
-          return undefined;
-        },
+        revealWidget: () =>
+          asPromise(() => {
+            calls.push("revealWidget");
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(
@@ -307,44 +308,49 @@ suite("Open Chat", () => {
       IChatViewHostService,
       upcastPartial<IChatViewHostService>({
         newChatsOpenInEditor,
-        startSession: async (resource, options) => {
-          calls.push({ start: resource.toString(), local: options.local });
-          if (startFails) {
-            throw new Error("cannot show");
-          }
-          calls.push("hold");
-          return upcastPartial<IChatViewHostSessionStart>({
-            moved: async (moved) => {
-              calls.push({ moved: moved.toString() });
-            },
-            complete: async (completed, sent) => {
-              calls.push({ complete: completed.toString(), sent });
-              return sent;
-            },
-            createComposer: async () => {
-              calls.push("composer");
-              return composerAvailable ? composer : undefined;
-            },
-            dispose: () => {
-              calls.push("release");
-            },
-          });
-        },
+        startSession: (resource, options) =>
+          asPromise(() => {
+            calls.push({ start: resource.toString(), local: options.local });
+            if (startFails) {
+              throw new Error("cannot show");
+            }
+            calls.push("hold");
+            return upcastPartial<IChatViewHostSessionStart>({
+              moved: (moved) =>
+                asPromise(() => {
+                  calls.push({ moved: moved.toString() });
+                }),
+              complete: (completed, sent) =>
+                asPromise(() => {
+                  calls.push({ complete: completed.toString(), sent });
+                  return sent;
+                }),
+              createComposer: () =>
+                asPromise(() => {
+                  calls.push("composer");
+                  return composerAvailable ? composer : undefined;
+                }),
+              dispose: () => {
+                calls.push("release");
+              },
+            });
+          }),
       }),
     );
     instantiationService.stub(
       IChatService,
       upcastPartial<IChatService>({
-        sendRequest: async (resource, prompt) => {
-          calls.push({ send: prompt, to: resource.toString() });
-          if (sendKind === "failed") {
-            throw new Error("send failed");
-          }
-          return upcastPartial<ChatSendResult>({
-            kind: "sent",
-            newSessionResource: materialized,
-          });
-        },
+        sendRequest: (resource, prompt) =>
+          asPromise(() => {
+            calls.push({ send: prompt, to: resource.toString() });
+            if (sendKind === "failed") {
+              throw new Error("send failed");
+            }
+            return upcastPartial<ChatSendResult>({
+              kind: "sent",
+              newSessionResource: materialized,
+            });
+          }),
       }),
     );
     instantiationService.stub(
@@ -394,13 +400,14 @@ suite("Open Chat", () => {
     instantiationService.stub(
       IEditorService,
       "openEditor",
-      async (input: IResourceEditorInput) => {
-        calls.push({
-          editor: input.resource?.toString(),
-          pinned: input.options?.pinned,
-        });
-        return undefined;
-      },
+      (input: IResourceEditorInput) =>
+        asPromise(() => {
+          calls.push({
+            editor: input.resource?.toString(),
+            pinned: input.options?.pinned,
+          });
+          return undefined;
+        }),
     );
     const open = (
       type: string,

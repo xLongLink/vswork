@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as sinon from "sinon";
 import { $ } from "@vswork/core/browser/dom.js";
-import { retry, timeout } from "@vswork/core/common/async.js";
+import { asPromise, retry, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -618,10 +618,11 @@ suite("ChatToolProgressSubPart", () => {
     const opened: Parameters<IOpenerService["open"]>[] = [];
     instantiationService.stub(IOpenerService, {
       _serviceBrand: undefined,
-      open: async (...args: Parameters<IOpenerService["open"]>) => {
-        opened.push(args);
-        return true;
-      },
+      open: (...args: Parameters<IOpenerService["open"]>) =>
+        asPromise(() => {
+          opened.push(args);
+          return true;
+        }),
     });
     const part = disposables.add(
       instantiationService.createInstance(
@@ -1023,12 +1024,14 @@ suite("ChatToolProgressSubPart", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           command: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          calls.push({ command, args });
-          return undefined;
+          return asPromise(() => {
+            calls.push({ command, args });
+            return undefined;
+          });
         }
       })(),
     );
@@ -1292,14 +1295,15 @@ suite("ChatToolProgressSubPart", () => {
         .querySelector(".chat-progress-shimmer-text")
         ?.getAnimations()[0]?.currentTime;
     await retry(
-      async () => {
-        const time = shimmerTime(patchPart);
-        assert.ok(
-          typeof time === "number" &&
-            time > 0 &&
-            time === shimmerTime(editPart),
-        );
-      },
+      () =>
+        asPromise(() => {
+          const time = shimmerTime(patchPart);
+          assert.ok(
+            typeof time === "number" &&
+              time > 0 &&
+              time === shimmerTime(editPart),
+          );
+        }),
       10,
       100,
     );
@@ -1389,7 +1393,7 @@ suite("ChatToolProgressSubPart", () => {
         .map((animation) => animation.playState);
     const waitForState = async (state: string[]) =>
       retry(
-        async () => assert.deepStrictEqual(animationState(), state),
+        () => asPromise(() => assert.deepStrictEqual(animationState(), state)),
         10,
         100,
       );
@@ -1398,10 +1402,11 @@ suite("ChatToolProgressSubPart", () => {
     const waitForMotion = async () => {
       const before = animationTime();
       await retry(
-        async () => {
-          const time = animationTime();
-          assert.ok(typeof time === "number" && time > 0 && time !== before);
-        },
+        () =>
+          asPromise(() => {
+            const time = animationTime();
+            assert.ok(typeof time === "number" && time > 0 && time !== before);
+          }),
         10,
         100,
       );
@@ -1430,14 +1435,15 @@ suite("ChatToolProgressSubPart", () => {
     record("revealed", true);
     const visibleTime = animationTime();
     await retry(
-      async () => {
-        const time = animationTime();
-        assert.ok(
-          typeof visibleTime === "number" &&
-            typeof time === "number" &&
-            time > visibleTime + 200,
-        );
-      },
+      () =>
+        asPromise(() => {
+          const time = animationTime();
+          assert.ok(
+            typeof visibleTime === "number" &&
+              typeof time === "number" &&
+              time > visibleTime + 200,
+          );
+        }),
       10,
       100,
     );
@@ -1448,9 +1454,11 @@ suite("ChatToolProgressSubPart", () => {
 
     host.remove();
     await retry(
-      async () =>
-        assert.ok(
-          part.domNode.classList.contains("chat-progress-shimmer-paused"),
+      () =>
+        asPromise(() =>
+          assert.ok(
+            part.domNode.classList.contains("chat-progress-shimmer-paused"),
+          ),
         ),
       10,
       100,

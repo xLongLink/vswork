@@ -7,7 +7,7 @@ import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { basename } from "@vswork/core/common/path.js";
 import type * as vscode from "vscode";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
 import {
@@ -228,8 +228,10 @@ suite("ExtHostWorkspace", function () {
     rpc.set(
       MainContext.MainThreadWorkspace,
       new (class extends mock<MainThreadWorkspaceShape>() {
-        override async $updateWorkspaceFolders(): Promise<void> {
-          requests++;
+        override $updateWorkspaceFolders(): Promise<void> {
+          return asPromise(() => {
+            requests++;
+          });
         }
       })(),
     );
@@ -2118,19 +2120,21 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.strictEqual(folder, null);
-            assert.strictEqual(options.includePattern, undefined);
-            assert.strictEqual(options.excludePattern, undefined);
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.strictEqual(folder, null);
+              assert.strictEqual(options.includePattern, undefined);
+              assert.strictEqual(options.excludePattern, undefined);
+              return null;
+            });
           }
         })(),
       );
@@ -2161,19 +2165,21 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.strictEqual(folder, null);
-            assert.strictEqual(options.includePattern, "**/files");
-            assert.strictEqual(options.excludePattern, undefined);
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.strictEqual(folder, null);
+              assert.strictEqual(options.includePattern, "**/files");
+              assert.strictEqual(options.excludePattern, undefined);
+              return null;
+            });
           }
         })(),
       );
@@ -2204,22 +2210,24 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.deepStrictEqual(
-              URI.revive(folder!).toString(),
-              URI.file("/other/folder").toString(),
-            );
-            assert.strictEqual(options.includePattern, "glob/**");
-            assert.strictEqual(options.excludePattern, undefined);
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.deepStrictEqual(
+                URI.revive(folder!).toString(),
+                URI.file("/other/folder").toString(),
+              );
+              assert.strictEqual(options.includePattern, "glob/**");
+              assert.strictEqual(options.excludePattern, undefined);
+              return null;
+            });
           }
         })(),
       );
@@ -2250,15 +2258,17 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             _query: IPatternInfo,
             _folder: UriComponents | null,
             _options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              return null;
+            });
           }
         })(),
       );
@@ -2291,20 +2301,22 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.deepStrictEqual(folder, null);
-            assert.strictEqual(options.includePattern, undefined);
-            assert.strictEqual(options.excludePattern?.length, 1);
-            assert.strictEqual(options.excludePattern[0].pattern, "glob/**"); // exclude folder is ignored...
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.deepStrictEqual(folder, null);
+              assert.strictEqual(options.includePattern, undefined);
+              assert.strictEqual(options.excludePattern?.length, 1);
+              assert.strictEqual(options.excludePattern[0].pattern, "glob/**"); // exclude folder is ignored...
+              return null;
+            });
           }
         })(),
       );
@@ -2337,19 +2349,21 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.strictEqual(folder, null);
-            assert.strictEqual(options.includePattern, undefined);
-            assert.strictEqual(options.excludePattern, undefined);
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.strictEqual(folder, null);
+              assert.strictEqual(options.includePattern, undefined);
+              assert.strictEqual(options.excludePattern, undefined);
+              return null;
+            });
           }
         })(),
       );
@@ -2379,19 +2393,21 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.strictEqual(folder, null);
-            assert.strictEqual(options.includePattern, "**/files");
-            assert.strictEqual(options.excludePattern, undefined);
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.strictEqual(folder, null);
+              assert.strictEqual(options.includePattern, "**/files");
+              assert.strictEqual(options.excludePattern, undefined);
+              return null;
+            });
           }
         })(),
       );
@@ -2421,22 +2437,24 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.deepStrictEqual(
-              URI.revive(folder!).toString(),
-              URI.file("/other/folder").toString(),
-            );
-            assert.strictEqual(options.includePattern, "glob/**");
-            assert.strictEqual(options.excludePattern, undefined);
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.deepStrictEqual(
+                URI.revive(folder!).toString(),
+                URI.file("/other/folder").toString(),
+              );
+              assert.strictEqual(options.includePattern, "glob/**");
+              assert.strictEqual(options.excludePattern, undefined);
+              return null;
+            });
           }
         })(),
       );
@@ -2466,15 +2484,17 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             _query: IPatternInfo,
             _folder: UriComponents | null,
             _options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              return null;
+            });
           }
         })(),
       );
@@ -2506,20 +2526,22 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(query.pattern, "foo");
-            assert.deepStrictEqual(folder, null);
-            assert.strictEqual(options.includePattern, undefined);
-            assert.strictEqual(options.excludePattern?.length, 1);
-            assert.strictEqual(options.excludePattern[0].pattern, "glob/**"); // exclude folder is ignored...
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(query.pattern, "foo");
+              assert.deepStrictEqual(folder, null);
+              assert.strictEqual(options.includePattern, undefined);
+              assert.strictEqual(options.excludePattern?.length, 1);
+              assert.strictEqual(options.excludePattern[0].pattern, "glob/**"); // exclude folder is ignored...
+              return null;
+            });
           }
         })(),
       );
@@ -2549,16 +2571,18 @@ suite("ExtHostWorkspace", function () {
       rpcProtocol.set(
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
-          override async $startTextSearch(
+          override $startTextSearch(
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
             _requestId: number,
             _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
-            mainThreadCalled = true;
-            assert.strictEqual(options.ignoreGlobCase, true);
-            return null;
+            return asPromise(() => {
+              mainThreadCalled = true;
+              assert.strictEqual(options.ignoreGlobCase, true);
+              return null;
+            });
           }
         })(),
       );

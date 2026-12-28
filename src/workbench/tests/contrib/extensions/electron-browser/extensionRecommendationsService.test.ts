@@ -95,7 +95,7 @@ import { arch } from "@vswork/core/common/process.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   IUpdateService,
   State,
@@ -351,8 +351,10 @@ suite("ExtensionRecommendationsService Test", () => {
           publisherMapping: {},
         });
       },
-      async getTargetPlatform() {
-        return getTargetPlatform(platform, arch);
+      getTargetPlatform() {
+        return asPromise(() => {
+          return getTargetPlatform(platform, arch);
+        });
       },
     });
     instantiationService.stub(IExtensionService, {

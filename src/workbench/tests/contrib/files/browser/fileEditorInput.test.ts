@@ -33,7 +33,7 @@ import {
   TooLargeFileOperationError,
 } from "@vswork/platform/files/common/files.js";
 import { TextFileEditorModel } from "../../../../src/services/textfile/common/textFileEditorModel.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { PLAINTEXT_LANGUAGE_ID } from "@vswork/editor/common/languages/modesRegistry.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { BinaryEditorModel } from "../../../../src/common/editor/binaryEditorModel.js";
@@ -75,8 +75,10 @@ suite("Files - FileEditorInput", () => {
       return createFileInput(input.resource);
     }
 
-    override async resolveTextEditor(input: IResourceEditorInput) {
-      return createFileInput(input.resource);
+    override resolveTextEditor(input: IResourceEditorInput) {
+      return asPromise(() => {
+        return createFileInput(input.resource);
+      });
     }
   }
 
@@ -173,7 +175,7 @@ suite("Files - FileEditorInput", () => {
     }
   });
 
-  test("reports as untitled without supported file scheme", async function () {
+  test("reports as untitled without supported file scheme", function () {
     const input = createFileInput(
       toResource
         .call(this, "/foo/bar/file.js")
@@ -185,7 +187,7 @@ suite("Files - FileEditorInput", () => {
     assert.ok(!input.isReadonly());
   });
 
-  test("reports as readonly with readonly file scheme", async function () {
+  test("reports as readonly with readonly file scheme", function () {
     const inMemoryFilesystemProvider = disposables.add(
       new InMemoryFileSystemProvider(),
     );

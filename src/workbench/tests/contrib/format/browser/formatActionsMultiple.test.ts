@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -120,11 +124,13 @@ suite("Format On Type", () => {
       [
         IEditorWorkerService,
         new (class extends TestEditorWorkerService {
-          override async computeMoreMinimalEdits(
+          override computeMoreMinimalEdits(
             _resource: URI,
             edits: TextEdit[] | null | undefined,
           ) {
-            return edits ?? undefined;
+            return asPromise(() => {
+              return edits ?? undefined;
+            });
           }
         })(),
       ],

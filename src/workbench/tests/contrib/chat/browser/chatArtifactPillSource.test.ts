@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -97,16 +97,18 @@ suite("ChatArtifactPillSource", () => {
       IChatImageCarouselService["openCarouselAtResource"]
     >[] = [];
     instantiationService.stub(IChatImageCarouselService, {
-      openCarouselAtResource: async (...args) => {
-        openedImages.push(args);
-      },
+      openCarouselAtResource: (...args) =>
+        asPromise(() => {
+          openedImages.push(args);
+        }),
     });
     const openedResources: string[] = [];
     instantiationService.stub(IOpenerService, {
-      open: async (resource) => {
-        openedResources.push(resource.toString());
-        return true;
-      },
+      open: (resource) =>
+        asPromise(() => {
+          openedResources.push(resource.toString());
+          return true;
+        }),
     });
     const errors: string[] = [];
     instantiationService.stub(INotificationService, {
@@ -116,9 +118,10 @@ suite("ChatArtifactPillSource", () => {
     });
     const copied: string[] = [];
     instantiationService.stub(IClipboardService, {
-      writeText: async (text) => {
-        copied.push(text);
-      },
+      writeText: (text) =>
+        asPromise(() => {
+          copied.push(text);
+        }),
     });
     instantiationService.stub(ICommandService, {
       executeCommand: () => Promise.resolve(undefined),
@@ -275,23 +278,26 @@ suite("ChatArtifactPillSource", () => {
         let suggested: string | undefined;
         const harness = createSource((instantiationService) => {
           instantiationService.stub(IFileDialogService, {
-            defaultFilePath: async () => URI.file("/saved"),
-            showSaveDialog: async (options) => {
-              suggested = options.defaultUri?.path;
-              return cancelled ? undefined : target;
-            },
+            defaultFilePath: () => asPromise(() => URI.file("/saved")),
+            showSaveDialog: (options) =>
+              asPromise(() => {
+                suggested = options.defaultUri?.path;
+                return cancelled ? undefined : target;
+              }),
           });
           instantiationService.stub(IFileService, {
-            readFile: async (resource) => {
-              reads.push(resource.toString());
-              return upcastPartial<IFileContent>({
-                value: VSBuffer.fromString("image"),
-              });
-            },
-            writeFile: async (resource) => {
-              writes.push(resource.toString());
-              return upcastPartial<IFileStatWithMetadata>({});
-            },
+            readFile: (resource) =>
+              asPromise(() => {
+                reads.push(resource.toString());
+                return upcastPartial<IFileContent>({
+                  value: VSBuffer.fromString("image"),
+                });
+              }),
+            writeFile: (resource) =>
+              asPromise(() => {
+                writes.push(resource.toString());
+                return upcastPartial<IFileStatWithMetadata>({});
+              }),
           });
         });
         await harness.setConfiguration(

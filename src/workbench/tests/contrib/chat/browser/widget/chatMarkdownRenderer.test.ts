@@ -6,7 +6,11 @@
 import assert from "assert";
 import sinon from "sinon";
 import { allowedMarkdownHtmlAttributes } from "@vswork/core/browser/markdownRenderer.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { assertSnapshot } from "@vswork/core/tests/common/snapshot.js";
@@ -175,10 +179,11 @@ suite("ChatMarkdownRenderer", () => {
     const globalOpened: string[] = [];
     const scopeOpened: string[] = [];
     instantiationService.stub(IOpenerService, {
-      open: async (target: URI | string) => {
-        globalOpened.push(target.toString());
-        return true;
-      },
+      open: (target: URI | string) =>
+        asPromise(() => {
+          globalOpened.push(target.toString());
+          return true;
+        }),
     });
     instantiationService.stub(
       IMarkdownRendererService,
@@ -189,10 +194,11 @@ suite("ChatMarkdownRenderer", () => {
         new ServiceCollection([
           IOpenerService,
           {
-            open: async (target: URI | string) => {
-              scopeOpened.push(target.toString());
-              return true;
-            },
+            open: (target: URI | string) =>
+              asPromise(() => {
+                scopeOpened.push(target.toString());
+                return true;
+              }),
           },
         ]),
       ),
@@ -225,22 +231,23 @@ suite("ChatMarkdownRenderer", () => {
     const configurationService = new TestConfigurationService();
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IOpenerService, {
-      open: async (
+      open: (
         target: URI | string,
         options?: {
           fromUserGesture?: boolean;
           openToSide?: boolean;
           openInModal?: boolean;
         },
-      ) => {
-        opened.push({
-          target: target.toString(),
-          fromUserGesture: options?.fromUserGesture,
-          openToSide: options?.openToSide,
-          openInModal: options?.openInModal,
-        });
-        return true;
-      },
+      ) =>
+        asPromise(() => {
+          opened.push({
+            target: target.toString(),
+            fromUserGesture: options?.fromUserGesture,
+            openToSide: options?.openToSide,
+            openInModal: options?.openInModal,
+          });
+          return true;
+        }),
     });
     instantiationService.stub(
       IMarkdownRendererService,

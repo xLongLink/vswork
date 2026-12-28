@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
@@ -97,39 +98,15 @@ suite("Notebook Undo/Redo", () => {
         ["# header 1", "markdown", CellKind.Markup, [], {}],
         ["body", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, _viewModel, _ds, _accessor) => {
-        editor.textModel.applyEdits(
-          [
-            {
-              editType: CellEditType.Replace,
-              index: 0,
-              count: 2,
-              cells: [],
-            },
-          ],
-          true,
-          undefined,
-          () => undefined,
-          undefined,
-          true,
-        );
-
-        assert.doesNotThrow(() => {
+      (editor, _viewModel, _ds, _accessor) =>
+        asPromise(() => {
           editor.textModel.applyEdits(
             [
               {
                 editType: CellEditType.Replace,
                 index: 0,
                 count: 2,
-                cells: [
-                  {
-                    source: "# header 2",
-                    language: "markdown",
-                    cellKind: CellKind.Markup,
-                    outputs: [],
-                    mime: undefined,
-                  },
-                ],
+                cells: [],
               },
             ],
             true,
@@ -138,8 +115,33 @@ suite("Notebook Undo/Redo", () => {
             undefined,
             true,
           );
-        });
-      },
+
+          assert.doesNotThrow(() => {
+            editor.textModel.applyEdits(
+              [
+                {
+                  editType: CellEditType.Replace,
+                  index: 0,
+                  count: 2,
+                  cells: [
+                    {
+                      source: "# header 2",
+                      language: "markdown",
+                      cellKind: CellKind.Markup,
+                      outputs: [],
+                      mime: undefined,
+                    },
+                  ],
+                },
+              ],
+              true,
+              undefined,
+              () => undefined,
+              undefined,
+              true,
+            );
+          });
+        }),
     );
   });
 

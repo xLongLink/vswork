@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   constObservable,
@@ -105,9 +109,10 @@ suite("MobileBackgroundNotifier", () => {
           onDidReplaceSession: replaced.event,
         }),
         upcastPartial<ISessionsService>({
-          openSession: async (resource) => {
-            opened.push(resource.toString());
-          },
+          openSession: (resource) =>
+            asPromise(() => {
+              opened.push(resource.toString());
+            }),
         }),
       ),
     );

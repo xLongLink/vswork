@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import {
   detectsGenericPressAnyKeyPattern,
@@ -49,9 +50,10 @@ suite("OutputMonitor", () => {
       isActive: () => Promise.resolve(false),
       instance: {
         instanceId: 1,
-        sendText: async (_text?: string) => {
-          sendTextCalled = true;
-        },
+        sendText: (_text?: string) =>
+          asPromise(() => {
+            sendTextCalled = true;
+          }),
         onDidInputData: dataEmitter.event,
         onDisposed: Event.None,
         onData: dataEmitter.event,
@@ -211,12 +213,16 @@ suite("OutputMonitor", () => {
     return runWithFakedTimers({}, async () => {
       // Poller: first pass times out, second pass goes idle
       let pass = 0;
-      const timeoutThenIdle = async (): Promise<IPollingResult> => {
-        pass++;
-        return pass === 1
-          ? { state: OutputMonitorState.Timeout, output: execution.getOutput() }
-          : { state: OutputMonitorState.Idle, output: execution.getOutput() };
-      };
+      const timeoutThenIdle = (): Promise<IPollingResult> =>
+        asPromise(() => {
+          pass++;
+          return pass === 1
+            ? {
+                state: OutputMonitorState.Timeout,
+                output: execution.getOutput(),
+              }
+            : { state: OutputMonitorState.Idle, output: execution.getOutput() };
+        });
 
       monitor = store.add(
         instantiationService.createInstance(
@@ -587,14 +593,15 @@ suite("OutputMonitor", () => {
       // regression to manifest if the guard is missing — a couple of
       // idle-handler visits is more than enough.
       let isActiveCalls = 0;
-      execution.isActive = async () => {
-        isActiveCalls++;
-        inputEmitter.fire("y");
-        if (isActiveCalls >= 6) {
-          cts.cancel();
-        }
-        return true;
-      };
+      execution.isActive = () =>
+        asPromise(() => {
+          isActiveCalls++;
+          inputEmitter.fire("y");
+          if (isActiveCalls >= 6) {
+            cts.cancel();
+          }
+          return true;
+        });
       monitor = store.add(
         instantiationService.createInstance(
           OutputMonitor,
@@ -842,10 +849,14 @@ suite("OutputMonitor", () => {
       execution.getOutput = () =>
         "Build complete successfully\npress h + enter to show help";
       let customPollCalled = false;
-      const pollFn = async (): Promise<IPollingResult | undefined> => {
-        customPollCalled = true;
-        return { state: OutputMonitorState.Idle, output: "custom poll output" };
-      };
+      const pollFn = (): Promise<IPollingResult | undefined> =>
+        asPromise(() => {
+          customPollCalled = true;
+          return {
+            state: OutputMonitorState.Idle,
+            output: "custom poll output",
+          };
+        });
       monitor = store.add(
         instantiationService.createInstance(
           OutputMonitor,
@@ -878,10 +889,14 @@ suite("OutputMonitor", () => {
       execution.getOutput = () =>
         "press h + enter to show help\nBuild complete successfully";
       let customPollCalled = false;
-      const pollFn = async (): Promise<IPollingResult | undefined> => {
-        customPollCalled = true;
-        return { state: OutputMonitorState.Idle, output: "custom poll output" };
-      };
+      const pollFn = (): Promise<IPollingResult | undefined> =>
+        asPromise(() => {
+          customPollCalled = true;
+          return {
+            state: OutputMonitorState.Idle,
+            output: "custom poll output",
+          };
+        });
       monitor = store.add(
         instantiationService.createInstance(
           OutputMonitor,

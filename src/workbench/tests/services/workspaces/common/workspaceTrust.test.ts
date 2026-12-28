@@ -66,7 +66,11 @@ import {
 } from "../../../common/workbenchTestServices.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { Mutable } from "@vswork/core/common/types.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { ICanonicalUriService } from "@vswork/platform/workspace/common/canonicalUri.js";
 import { CanonicalUriService } from "../../../../src/services/workspaces/common/canonicalUriService.js";
@@ -111,38 +115,43 @@ suite("Workspace Trust", () => {
   let canonicalUriService: CanonicalUriService;
   let notifications: NotificationMessage[];
 
-  setup(async () => {
-    instantiationService = store.add(new TestInstantiationService());
+  setup(() =>
+    asPromise(() => {
+      instantiationService = store.add(new TestInstantiationService());
 
-    configurationService = new TestConfigurationService();
-    instantiationService.stub(IConfigurationService, configurationService);
+      configurationService = new TestConfigurationService();
+      instantiationService.stub(IConfigurationService, configurationService);
 
-    environmentService = {} as IWorkbenchEnvironmentService;
-    instantiationService.stub(IWorkbenchEnvironmentService, environmentService);
+      environmentService = {} as IWorkbenchEnvironmentService;
+      instantiationService.stub(
+        IWorkbenchEnvironmentService,
+        environmentService,
+      );
 
-    const fileService = store.add(new FileService(new NullLogService()));
-    const uriIdentityService = store.add(new UriIdentityService(fileService));
+      const fileService = store.add(new FileService(new NullLogService()));
+      const uriIdentityService = store.add(new UriIdentityService(fileService));
 
-    instantiationService.stub(IFileService, fileService);
-    instantiationService.stub(IUriIdentityService, uriIdentityService);
-    instantiationService.stub(
-      IRemoteAuthorityResolverService,
-      new (class extends mock<IRemoteAuthorityResolverService>() {})(),
-    );
-    canonicalUriService = store.add(new CanonicalUriService());
-    instantiationService.stub(ICanonicalUriService, canonicalUriService);
-    instantiationService.stub(ILogService, new NullLogService());
-    notifications = [];
-    instantiationService.stub(
-      INotificationService,
-      new (class extends TestNotificationService {
-        override error(error: NotificationMessage) {
-          notifications.push(error);
-          return super.error(error);
-        }
-      })(),
-    );
-  });
+      instantiationService.stub(IFileService, fileService);
+      instantiationService.stub(IUriIdentityService, uriIdentityService);
+      instantiationService.stub(
+        IRemoteAuthorityResolverService,
+        new (class extends mock<IRemoteAuthorityResolverService>() {})(),
+      );
+      canonicalUriService = store.add(new CanonicalUriService());
+      instantiationService.stub(ICanonicalUriService, canonicalUriService);
+      instantiationService.stub(ILogService, new NullLogService());
+      notifications = [];
+      instantiationService.stub(
+        INotificationService,
+        new (class extends TestNotificationService {
+          override error(error: NotificationMessage) {
+            notifications.push(error);
+            return super.error(error);
+          }
+        })(),
+      );
+    }),
+  );
 
   suite("Enablement", () => {
     test("workspace trust enabled", async () => {
@@ -461,11 +470,13 @@ suite("Workspace Trust", () => {
         return store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async (uri) =>
-              source.with({
-                path:
-                  source.path + URI.revive(uri).path.slice(base.path.length),
-              }),
+            provideCanonicalUri: (uri) =>
+              asPromise(() =>
+                source.with({
+                  path:
+                    source.path + URI.revive(uri).path.slice(base.path.length),
+                }),
+              ),
           }),
         );
       }
@@ -713,12 +724,13 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async () => {
-              if (failed) {
-                throw new Error("Sign in required");
-              }
-              return base;
-            },
+            provideCanonicalUri: () =>
+              asPromise(() => {
+                if (failed) {
+                  throw new Error("Sign in required");
+                }
+                return base;
+              }),
           }),
         );
         const testObject = await initializeTestObject();
@@ -907,11 +919,12 @@ suite("Workspace Trust", () => {
           store.add(
             canonicalUriService.registerCanonicalUriProvider({
               scheme: "vscode-vfs",
-              provideCanonicalUri: async () => {
-                lookups++;
-                queueMicrotask(registerChangingSource);
-                return base;
-              },
+              provideCanonicalUri: () =>
+                asPromise(() => {
+                  lookups++;
+                  queueMicrotask(registerChangingSource);
+                  return base;
+                }),
             }),
           );
         };
@@ -1061,10 +1074,11 @@ suite("Workspace Trust", () => {
               store.add(
                 canonicalUriService.registerCanonicalUriProvider({
                   scheme: "vscode-vfs",
-                  provideCanonicalUri: async () => {
-                    lookups++;
-                    return enterpriseSource;
-                  },
+                  provideCanonicalUri: () =>
+                    asPromise(() => {
+                      lookups++;
+                      return enterpriseSource;
+                    }),
                 }),
               );
             };
@@ -1126,10 +1140,11 @@ suite("Workspace Trust", () => {
             store.add(
               canonicalUriService.registerCanonicalUriProvider({
                 scheme: "vscode-vfs",
-                provideCanonicalUri: async (uri) => {
-                  lookups++;
-                  return URI.revive(uri);
-                },
+                provideCanonicalUri: (uri) =>
+                  asPromise(() => {
+                    lookups++;
+                    return URI.revive(uri);
+                  }),
               }),
             );
           };
@@ -1220,18 +1235,19 @@ suite("Workspace Trust", () => {
           store.add(
             canonicalUriService.registerCanonicalUriProvider({
               scheme: "vscode-vfs",
-              provideCanonicalUri: async () => {
-                // Exercise both the individual-lookup and final-snapshot promise boundaries.
-                let replace: () => void = () => {
-                  registerSource(fork);
-                };
-                for (let i = 0; i < depth; i++) {
-                  const continuation = replace;
-                  replace = () => queueMicrotask(continuation);
-                }
-                replace();
-                return base;
-              },
+              provideCanonicalUri: () =>
+                asPromise(() => {
+                  // Exercise both the individual-lookup and final-snapshot promise boundaries.
+                  let replace: () => void = () => {
+                    registerSource(fork);
+                  };
+                  for (let i = 0; i < depth; i++) {
+                    const continuation = replace;
+                    replace = () => queueMicrotask(continuation);
+                  }
+                  replace();
+                  return base;
+                }),
             }),
           );
           const testObject = store.add(
@@ -1306,8 +1322,10 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async (uri) =>
-              URI.revive(uri).path === base.path ? fork : secondBase,
+            provideCanonicalUri: (uri) =>
+              asPromise(() =>
+                URI.revive(uri).path === base.path ? fork : secondBase,
+              ),
           }),
         );
         await secondSource.complete(secondBase);
@@ -1338,10 +1356,11 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async () => {
-              lookedUp = true;
-              return base;
-            },
+            provideCanonicalUri: () =>
+              asPromise(() => {
+                lookedUp = true;
+                return base;
+              }),
           }),
         );
         const testObject = store.add(
@@ -1626,10 +1645,12 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async (uri) =>
-              URI.revive(uri).toString() === pullRequest.toString()
-                ? source
-                : URI.revive(uri),
+            provideCanonicalUri: (uri) =>
+              asPromise(() =>
+                URI.revive(uri).toString() === pullRequest.toString()
+                  ? source
+                  : URI.revive(uri),
+              ),
           }),
         );
         const testObject = await initializeTestObject();
@@ -1669,15 +1690,17 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async (uri) => {
-              lookups.push(URI.revive(uri).toString());
-              if (
-                URI.revive(uri).toString() !== enterprisePullRequest.toString()
-              ) {
-                throw new Error("The fork cannot be fetched directly");
-              }
-              return source;
-            },
+            provideCanonicalUri: (uri) =>
+              asPromise(() => {
+                lookups.push(URI.revive(uri).toString());
+                if (
+                  URI.revive(uri).toString() !==
+                  enterprisePullRequest.toString()
+                ) {
+                  throw new Error("The fork cannot be fetched directly");
+                }
+                return source;
+              }),
           }),
         );
         const testObject = await initializeTestObject();
@@ -1898,13 +1921,14 @@ suite("Workspace Trust", () => {
       );
       instantiationService.stub(IRemoteAuthorityResolverService, {
         getCanonicalURI: (uri) => Promise.resolve(uri),
-        resolveAuthority: async (authority) => ({
-          authority: {
-            authority,
-            connectTo: new WebSocketRemoteConnection("localhost", 0),
-            connectionToken: undefined,
-          },
-        }),
+        resolveAuthority: (authority) =>
+          asPromise(() => ({
+            authority: {
+              authority,
+              connectTo: new WebSocketRemoteConnection("localhost", 0),
+              connectionToken: undefined,
+            },
+          })),
       });
       workspaceService.setWorkspace(
         new Workspace("remote-workspace", [toWorkspaceFolder(workspaceUri)]),
@@ -1962,17 +1986,20 @@ suite("Workspace Trust", () => {
             ),
         );
         instantiationService.stub(IRemoteAuthorityResolverService, {
-          getCanonicalURI: async (uri) =>
-            uri.with({
-              path: uri.path.replace(/^\/[Cc]:/, `/${canonicalDrive}:`),
-            }),
-          resolveAuthority: async (authority) => ({
-            authority: {
-              authority,
-              connectTo: new WebSocketRemoteConnection("localhost", 0),
-              connectionToken: undefined,
-            },
-          }),
+          getCanonicalURI: (uri) =>
+            asPromise(() =>
+              uri.with({
+                path: uri.path.replace(/^\/[Cc]:/, `/${canonicalDrive}:`),
+              }),
+            ),
+          resolveAuthority: (authority) =>
+            asPromise(() => ({
+              authority: {
+                authority,
+                connectTo: new WebSocketRemoteConnection("localhost", 0),
+                connectionToken: undefined,
+              },
+            })),
         });
         workspaceService.setWorkspace(
           new Workspace("remote-workspace", [toWorkspaceFolder(folder)]),
@@ -2922,16 +2949,23 @@ suite("Workspace Trust", () => {
       instantiationService.stub(
         IWorkspaceTrustManagementService,
         new (class extends mock<IWorkspaceTrustManagementService>() {
-          override async getUriTrustInfo(uri: URI) {
-            return { uri, trusted: trustedPaths.has(uri.path) };
+          override getUriTrustInfo(uri: URI) {
+            return asPromise(() => {
+              return { uri, trusted: trustedPaths.has(uri.path) };
+            });
           }
-          override async setUrisTrust(uris: URI[], value: boolean) {
-            changes.push({ uris: uris.map((uri) => uri.path), trusted: value });
-            for (const uri of uris) {
-              if (value) {
-                trustedPaths.add(uri.path);
+          override setUrisTrust(uris: URI[], value: boolean) {
+            return asPromise(() => {
+              changes.push({
+                uris: uris.map((uri) => uri.path),
+                trusted: value,
+              });
+              for (const uri of uris) {
+                if (value) {
+                  trustedPaths.add(uri.path);
+                }
               }
-            }
+            });
           }
         })(),
       );
@@ -3003,19 +3037,23 @@ suite("Workspace Trust", () => {
       instantiationService.stub(
         IWorkspaceTrustManagementService,
         new (class extends mock<IWorkspaceTrustManagementService>() {
-          override async getUriTrustInfo(uri: URI) {
-            return { uri, trusted: trusted.has(uri.path) };
+          override getUriTrustInfo(uri: URI) {
+            return asPromise(() => {
+              return { uri, trusted: trusted.has(uri.path) };
+            });
           }
-          override async setUrisTrust(uris: URI[], value: boolean) {
-            if (failNext) {
-              failNext = false;
-              throw new Error("Could not trust");
-            }
-            for (const uri of uris) {
-              if (value) {
-                trusted.add(uri.path);
+          override setUrisTrust(uris: URI[], value: boolean) {
+            return asPromise(() => {
+              if (failNext) {
+                failNext = false;
+                throw new Error("Could not trust");
               }
-            }
+              for (const uri of uris) {
+                if (value) {
+                  trusted.add(uri.path);
+                }
+              }
+            });
           }
         })(),
       );
@@ -3145,15 +3183,19 @@ suite("Workspace Trust", () => {
     instantiationService.stub(
       IWorkspaceTrustManagementService,
       new (class extends mock<IWorkspaceTrustManagementService>() {
-        override async getUriTrustInfo(uri: URI) {
-          return { uri, trusted: trusted.has(uri.path) };
+        override getUriTrustInfo(uri: URI) {
+          return asPromise(() => {
+            return { uri, trusted: trusted.has(uri.path) };
+          });
         }
-        override async setUrisTrust(uris: URI[], value: boolean) {
-          for (const uri of uris) {
-            if (value) {
-              trusted.add(uri.path);
+        override setUrisTrust(uris: URI[], value: boolean) {
+          return asPromise(() => {
+            for (const uri of uris) {
+              if (value) {
+                trusted.add(uri.path);
+              }
             }
-          }
+          });
         }
       })(),
     );
@@ -3207,15 +3249,19 @@ suite("Workspace Trust", () => {
     instantiationService.stub(
       IWorkspaceTrustManagementService,
       new (class extends mock<IWorkspaceTrustManagementService>() {
-        override async getUriTrustInfo(uri: URI) {
-          return { uri, trusted: trusted.has(uri.path) };
+        override getUriTrustInfo(uri: URI) {
+          return asPromise(() => {
+            return { uri, trusted: trusted.has(uri.path) };
+          });
         }
-        override async setUrisTrust(uris: URI[], value: boolean) {
-          for (const uri of uris) {
-            if (value) {
-              trusted.add(uri.path);
+        override setUrisTrust(uris: URI[], value: boolean) {
+          return asPromise(() => {
+            for (const uri of uris) {
+              if (value) {
+                trusted.add(uri.path);
+              }
             }
-          }
+          });
         }
       })(),
     );
@@ -3267,15 +3313,19 @@ suite("Workspace Trust", () => {
     instantiationService.stub(
       IWorkspaceTrustManagementService,
       new (class extends mock<IWorkspaceTrustManagementService>() {
-        override async getUriTrustInfo(uri: URI) {
-          return { uri, trusted: trusted.has(uri.path) };
+        override getUriTrustInfo(uri: URI) {
+          return asPromise(() => {
+            return { uri, trusted: trusted.has(uri.path) };
+          });
         }
-        override async setUrisTrust(uris: URI[], value: boolean) {
-          for (const uri of uris) {
-            if (value) {
-              trusted.add(uri.path);
+        override setUrisTrust(uris: URI[], value: boolean) {
+          return asPromise(() => {
+            for (const uri of uris) {
+              if (value) {
+                trusted.add(uri.path);
+              }
             }
-          }
+          });
         }
       })(),
     );

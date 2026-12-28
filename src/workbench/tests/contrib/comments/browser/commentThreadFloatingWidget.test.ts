@@ -8,7 +8,10 @@ import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Menu } from "@vswork/core/browser/ui/menu/menu.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { installFakeRunWhenIdle } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  installFakeRunWhenIdle,
+} from "@vswork/core/common/async.js";
 import {
   Event as VSCodeEvent,
   ValueWithChangeEvent,
@@ -201,12 +204,13 @@ suite("Comment thread floating widget", () => {
     if (replyEditor) {
       instantiationService.stubInstance(SimpleCommentEditor, replyEditor);
       instantiationService.stub(ITextModelService, {
-        createModelReference: async () => ({
-          object: new (class extends mock<IResolvedTextEditorModel>() {
-            override readonly textEditorModel = replyModel;
-          })(),
-          dispose: () => {},
-        }),
+        createModelReference: () =>
+          asPromise(() => ({
+            object: new (class extends mock<IResolvedTextEditorModel>() {
+              override readonly textEditorModel = replyModel;
+            })(),
+            dispose: () => {},
+          })),
       });
     }
     const view =

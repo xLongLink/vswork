@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -86,16 +87,17 @@ suite("FetchWebPageTool effective paths", () => {
     const browserDestinations: string[] = [];
     const extractor: IWebContentExtractorService = {
       _serviceBrand: undefined,
-      extract: async (uris) => {
-        extractedUris.push(...uris.map((uri) => uri.toString(true)));
-        browserDestinations.push(
-          ...uris.map((uri) => new URL(uri.toString(true)).href),
-        );
-        return uris.map(() => ({
-          status: "ok",
-          result: "Offline fixture content",
-        }));
-      },
+      extract: (uris) =>
+        asPromise(() => {
+          extractedUris.push(...uris.map((uri) => uri.toString(true)));
+          browserDestinations.push(
+            ...uris.map((uri) => new URL(uri.toString(true)).href),
+          );
+          return uris.map(() => ({
+            status: "ok",
+            result: "Offline fixture content",
+          }));
+        }),
     };
     const networkFilter: IAgentNetworkFilterService = {
       _serviceBrand: undefined,

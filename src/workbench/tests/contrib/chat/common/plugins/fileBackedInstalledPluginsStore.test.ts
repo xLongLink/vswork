@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   VSBuffer,
   VSBufferReadable,
@@ -64,52 +68,60 @@ class TestFileService {
     private readonly _onDidChange: Event<FileChangesEvent> = Event.None,
   ) {}
 
-  async exists(resource: URI): Promise<boolean> {
-    const key = resource.toString();
-    return this._files.has(key) || this._folders.has(key);
+  exists(resource: URI): Promise<boolean> {
+    return asPromise(() => {
+      const key = resource.toString();
+      return this._files.has(key) || this._folders.has(key);
+    });
   }
 
-  async readFile(
+  readFile(
     resource: URI,
   ): Promise<{ value: VSBuffer; mtime: number; etag: string }> {
-    const key = resource.toString();
-    const value = this._files.get(key);
-    if (value === undefined) {
-      throw new Error(`Missing file: ${key}`);
-    }
-    const version = this._versions.get(key)!;
-    return {
-      value: VSBuffer.fromString(value),
-      mtime: version,
-      etag: String(version),
-    };
+    return asPromise(() => {
+      const key = resource.toString();
+      const value = this._files.get(key);
+      if (value === undefined) {
+        throw new Error(`Missing file: ${key}`);
+      }
+      const version = this._versions.get(key)!;
+      return {
+        value: VSBuffer.fromString(value),
+        mtime: version,
+        etag: String(version),
+      };
+    });
   }
 
-  async writeFile(
+  writeFile(
     resource: URI,
     content: VSBuffer,
     options?: IWriteFileOptions,
   ): Promise<unknown> {
-    if (this._failWrites) {
-      throw new Error("write failed");
-    }
+    return asPromise(() => {
+      if (this._failWrites) {
+        throw new Error("write failed");
+      }
 
-    if (
-      options?.etag !== undefined &&
-      options.etag !== String(this._versions.get(resource.toString()))
-    ) {
-      throw new FileOperationError(
-        "File changed",
-        FileOperationResult.FILE_MODIFIED_SINCE,
-      );
-    }
-    this.setFile(resource, content.toString());
-    return {};
+      if (
+        options?.etag !== undefined &&
+        options.etag !== String(this._versions.get(resource.toString()))
+      ) {
+        throw new FileOperationError(
+          "File changed",
+          FileOperationResult.FILE_MODIFIED_SINCE,
+        );
+      }
+      this.setFile(resource, content.toString());
+      return {};
+    });
   }
 
-  async createFolder(resource: URI): Promise<unknown> {
-    this._folders.add(resource.toString());
-    return {};
+  createFolder(resource: URI): Promise<unknown> {
+    return asPromise(() => {
+      this._folders.add(resource.toString());
+      return {};
+    });
   }
 
   createWatcher(): IFileSystemWatcher {

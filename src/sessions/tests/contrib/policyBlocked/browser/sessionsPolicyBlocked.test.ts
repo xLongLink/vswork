@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -168,12 +169,14 @@ suite("Sessions policy update explanation", () => {
     services.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(target: string | URI, options?: OpenOptions) {
-          opened.push(target.toString());
-          if (options?.openExternal) {
-            openedExternally.push(target.toString());
-          }
-          return true;
+        override open(target: string | URI, options?: OpenOptions) {
+          return asPromise(() => {
+            opened.push(target.toString());
+            if (options?.openExternal) {
+              openedExternally.push(target.toString());
+            }
+            return true;
+          });
         }
       })(),
     );

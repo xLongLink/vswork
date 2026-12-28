@@ -7,7 +7,7 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -347,9 +347,10 @@ suite("ChatSpeechToTextService", () => {
     service._logService = { warn: (message) => warnings.push(message) };
     service._localTranscription = {
       stop: () => stop.p,
-      cancel: async () => {
-        cancellations++;
-      },
+      cancel: () =>
+        asPromise(() => {
+          cancellations++;
+        }),
     };
 
     store.add(toDisposable(() => clock.restore()));
@@ -642,9 +643,10 @@ suite("ChatSpeechToTextService", () => {
       onDidTranscribe: Event.None,
       onDidChangeModelStatus: statusChanged.event,
       start: async () => {},
-      getModelStatus: async () => ({
-        state: LocalTranscriptionModelState.Ready,
-      }),
+      getModelStatus: () =>
+        asPromise(() => ({
+          state: LocalTranscriptionModelState.Ready,
+        })),
     };
     service._environmentService = { cacheHome: URI.file("/cache") };
     service._configurationService = { getValue: () => "" };
@@ -681,11 +683,12 @@ suite("ChatSpeechToTextService", () => {
     service._localTranscription = {
       onDidTranscribe: Event.None,
       onDidChangeModelStatus: statusChanged.event,
-      start: async () => statusChanged.fire(error),
-      getModelStatus: async () => {
-        snapshots++;
-        return { state: LocalTranscriptionModelState.Ready };
-      },
+      start: () => asPromise(() => statusChanged.fire(error)),
+      getModelStatus: () =>
+        asPromise(() => {
+          snapshots++;
+          return { state: LocalTranscriptionModelState.Ready };
+        }),
     };
     service._environmentService = { cacheHome: URI.file("/cache") };
     service._configurationService = { getValue: () => "" };
@@ -719,9 +722,10 @@ suite("ChatSpeechToTextService", () => {
       service._deltaText = "";
       service._sessionErrorCode = "";
       service._flushCapture = undefined;
-      service._finishBackend = async () => {
-        throw error;
-      };
+      service._finishBackend = () =>
+        asPromise(() => {
+          throw error;
+        });
       service._stopCapture = () => {};
       service._setState = () => {};
       service._accessibilitySignalService = { playSignal: () => {} };
@@ -1171,12 +1175,14 @@ suite("ChatSpeechToTextService", () => {
     service._setPreparingModel = (preparing) =>
       calls.push(`preparing:${preparing}`);
     service._transcriptionClient = {
-      connect: async () => {
-        calls.push("connect");
-      },
-      startSession: async () => {
-        calls.push("startSession");
-      },
+      connect: () =>
+        asPromise(() => {
+          calls.push("connect");
+        }),
+      startSession: () =>
+        asPromise(() => {
+          calls.push("startSession");
+        }),
       sendPttStart: (turnId) => calls.push(`pttStart:${turnId}`),
       onTranscription: Event.None,
       onError: Event.None,
@@ -1500,10 +1506,11 @@ suite("ChatSpeechToTextService", () => {
         inspect: () => ({ defaultValue: experimentDefault }),
       };
       service._languageModelsService = {
-        selectLanguageModels: async (selector) => {
-          selectors.push(selector);
-          return [];
-        },
+        selectLanguageModels: (selector) =>
+          asPromise(() => {
+            selectors.push(selector);
+            return [];
+          }),
         sendChatRequest: () => Promise.reject(new Error("Unexpected request")),
       };
       service._chatUtilityModelService = store.add(
@@ -1572,15 +1579,16 @@ suite("ChatSpeechToTextService", () => {
       };
       service._languageModelsService = {
         selectLanguageModels: () => Promise.resolve(["test-model"]),
-        sendChatRequest: async (_modelId, _from, _messages, options) => {
-          requestConfigurations.push(options.configuration);
-          return {
-            stream: (async function* () {
-              yield { type: "text", value: "cleaned transcript" } as const;
-            })(),
-            result: Promise.resolve(undefined),
-          };
-        },
+        sendChatRequest: (_modelId, _from, _messages, options) =>
+          asPromise(() => {
+            requestConfigurations.push(options.configuration);
+            return {
+              stream: (async function* () {
+                yield { type: "text", value: "cleaned transcript" } as const;
+              })(),
+              result: Promise.resolve(undefined),
+            };
+          }),
       };
       service._chatUtilityModelService = store.add(
         new ChatUtilityModelService(
@@ -1605,8 +1613,8 @@ suite("ChatSpeechToTextService", () => {
     );
     const fallbackService = createService("gpt-5.6-luna");
     let selectionCall = 0;
-    fallbackService._languageModelsService.selectLanguageModels = async () =>
-      selectionCall++ === 0 ? [] : ["test-model"];
+    fallbackService._languageModelsService.selectLanguageModels = () =>
+      asPromise(() => (selectionCall++ === 0 ? [] : ["test-model"]));
     await fallbackService._cleanupWithLanguageModel(
       "utility fallback transcript",
       CancellationToken.None,

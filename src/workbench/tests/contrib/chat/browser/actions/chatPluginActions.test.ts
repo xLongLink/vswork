@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -191,15 +195,17 @@ suite("InstallFromSourceAction", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(
+        override executeCommand<T>(
           id: string,
           ...args: unknown[]
         ): Promise<T | undefined> {
-          commands.push({ id, args });
-          if (options.revealError) {
-            throw options.revealError;
-          }
-          return undefined;
+          return asPromise(() => {
+            commands.push({ id, args });
+            if (options.revealError) {
+              throw options.revealError;
+            }
+            return undefined;
+          });
         }
       })(),
     );
@@ -533,9 +539,11 @@ suite("InstallFromSourceAction", () => {
 
   test("keeps a declined installation silent", async () => {
     const fixture = createFixture(
-      new TestPluginOperations(async () => {
-        throw new CancellationError();
-      }),
+      new TestPluginOperations(() =>
+        asPromise(() => {
+          throw new CancellationError();
+        }),
+      ),
     );
     const shown = Event.toPromise(fixture.showEmitter.event);
     fixture.inputBox.value = "owner/repo";
@@ -618,12 +626,14 @@ suite("ManagePluginsAction", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(
+        override executeCommand<T>(
           id: string,
           ...args: unknown[]
         ): Promise<T | undefined> {
-          calls.push([id, ...args]);
-          return undefined;
+          return asPromise(() => {
+            calls.push([id, ...args]);
+            return undefined;
+          });
         }
       })(),
     );
@@ -852,12 +862,14 @@ suite("ManagePluginMarketplacesAction", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(
+        override executeCommand<T>(
           commandId: string,
           ...args: unknown[]
         ): Promise<T | undefined> {
-          commands.push({ id: commandId, args });
-          return undefined;
+          return asPromise(() => {
+            commands.push({ id: commandId, args });
+            return undefined;
+          });
         }
       })(),
     );

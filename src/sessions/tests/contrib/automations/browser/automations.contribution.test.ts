@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { useFakeTimers } from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -360,12 +360,13 @@ suite("Automations Contribution", () => {
         },
       });
       instantiationService.stub(IEditorService, {
-        openEditor: async (input) => {
-          assert.ok(input instanceof AutomationsEditorInput);
-          store.add(input);
-          state.openedModals++;
-          return undefined;
-        },
+        openEditor: (input) =>
+          asPromise(() => {
+            assert.ok(input instanceof AutomationsEditorInput);
+            store.add(input);
+            state.openedModals++;
+            return undefined;
+          }),
       });
       const run = () =>
         instantiationService.invokeFunction(
@@ -436,10 +437,12 @@ suite("Automations Contribution", () => {
       ]);
       catalogue.set([], undefined);
       catalogueState.set("loading", undefined);
-      state.refresh = async () =>
-        catalogue.set(
-          [automation, remote, { ...automation, id: "unavailable" }],
-          undefined,
+      state.refresh = () =>
+        asPromise(() =>
+          catalogue.set(
+            [automation, remote, { ...automation, id: "unavailable" }],
+            undefined,
+          ),
         );
       state.select = (items) => items[1];
       await run();
@@ -755,11 +758,12 @@ suite("Automations Contribution", () => {
       ]);
       catalogue.set([], undefined);
       catalogueState.set("error", undefined);
-      state.refresh = async () => {
-        catalogue.set([automation, unavailable], undefined);
-        runnable.delete(unavailable.id);
-        throw new Error("Provider refresh failed");
-      };
+      state.refresh = () =>
+        asPromise(() => {
+          catalogue.set([automation, unavailable], undefined);
+          runnable.delete(unavailable.id);
+          throw new Error("Provider refresh failed");
+        });
       await run();
       assert.deepStrictEqual(
         {

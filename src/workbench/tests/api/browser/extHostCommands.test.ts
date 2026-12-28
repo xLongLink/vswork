@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ExtHostCommands } from "../../../src/api/common/extHostCommands.js";
 import { MainThreadCommandsShape } from "../../../src/api/common/extHost.protocol.js";
@@ -77,20 +78,22 @@ suite("ExtHostCommands", function () {
       override $registerCommand(_id: string): void {
         //
       }
-      override async $executeCommand<T>(
+      override $executeCommand<T>(
         id: string,
         args: any[],
         retry: boolean,
       ): Promise<T | undefined> {
-        count++;
-        assert.strictEqual(retry, count === 1);
-        if (count === 1) {
-          assert.strictEqual(retry, true);
-          throw new Error("$executeCommand:retry");
-        } else {
-          assert.strictEqual(retry, false);
-          return <any>17;
-        }
+        return asPromise(() => {
+          count++;
+          assert.strictEqual(retry, count === 1);
+          if (count === 1) {
+            assert.strictEqual(retry, true);
+            throw new Error("$executeCommand:retry");
+          } else {
+            assert.strictEqual(retry, false);
+            return <any>17;
+          }
+        });
       }
     })();
 

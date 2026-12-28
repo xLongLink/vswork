@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import * as sinon from "sinon";
 import { upcast } from "@vswork/core/common/types.js";
@@ -119,10 +120,11 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
         logger,
         launch: transport,
         taskManager: store.add(new McpTaskManager()),
-        elicitationRequestHandler: async (request) => {
-          elicitationRequests.push(request);
-          return { action: "cancel" };
-        },
+        elicitationRequestHandler: (request) =>
+          asPromise(() => {
+            elicitationRequests.push(request);
+            return { action: "cancel" };
+          }),
       },
       cts.token,
     );

@@ -4,7 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event as BaseEvent } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -235,7 +240,8 @@ suite("ChatFindWidget", () => {
       }
       const label = (expected: string) =>
         retry(
-          async () => assert.strictEqual(count.textContent, expected),
+          () =>
+            asPromise(() => assert.strictEqual(count.textContent, expected)),
           10,
           100,
         );
@@ -455,7 +461,11 @@ suite("ChatFindWidget", () => {
       assert.deepStrictEqual(reveals, []);
       notInTree.clear();
       content.fire();
-      await retry(async () => assert.deepStrictEqual(reveals, ["p1"]), 10, 100);
+      await retry(
+        () => asPromise(() => assert.deepStrictEqual(reveals, ["p1"])),
+        10,
+        100,
+      );
       notInTree.add("p2");
       widget.find(false);
       await finish(undefined, "needle");
@@ -520,7 +530,11 @@ suite("ChatFindWidget", () => {
       );
       transcriptVisible.set(true, undefined);
       await label("Searching…");
-      await retry(async () => assert.strictEqual(reads.length, 2), 10, 100);
+      await retry(
+        () => asPromise(() => assert.strictEqual(reads.length, 2)),
+        10,
+        100,
+      );
       await finish(undefined, "needle");
       await label("1 of 1");
     });

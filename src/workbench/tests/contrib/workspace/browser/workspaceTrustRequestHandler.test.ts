@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { stub } from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -69,16 +69,18 @@ suite("WorkspaceTrustRequestHandler", () => {
         override readonly onDidInitiateWorkspaceTrustRequest = Event.None;
       })();
     const dialogService = new (class extends mock<IDialogService>() {
-      override async prompt<T>(prompt: IPrompt<T>) {
-        void shown.complete({
-          message: prompt.message,
-          buttons: (prompt.buttons ?? []).map((button) => button.label),
-          details: (prompt.custom && typeof prompt.custom === "object"
-            ? (prompt.custom.markdownDetails ?? [])
-            : []
-          ).map((detail) => detail.markdown.value),
+      override prompt<T>(prompt: IPrompt<T>) {
+        return asPromise(() => {
+          void shown.complete({
+            message: prompt.message,
+            buttons: (prompt.buttons ?? []).map((button) => button.label),
+            details: (prompt.custom && typeof prompt.custom === "object"
+              ? (prompt.custom.markdownDetails ?? [])
+              : []
+            ).map((detail) => detail.markdown.value),
+          });
+          return { result: undefined };
         });
-        return { result: undefined };
       }
     })();
     const labelService = new (class extends mock<ILabelService>() {
@@ -332,10 +334,12 @@ suite("WorkspaceTrustRequestHandler", () => {
       override readonly onDidInitiateWorkspaceTrustRequest = Event.None;
     })();
     const dialogService = new (class extends mock<IDialogService>() {
-      override async prompt<T>(prompt: IPrompt<T>) {
-        checkboxes.push(prompt.checkbox?.label);
-        void prompted.complete();
-        return { result: undefined };
+      override prompt<T>(prompt: IPrompt<T>) {
+        return asPromise(() => {
+          checkboxes.push(prompt.checkbox?.label);
+          void prompted.complete();
+          return { result: undefined };
+        });
       }
     })();
     const labelService = new (class extends mock<ILabelService>() {

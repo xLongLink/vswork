@@ -5,7 +5,12 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { isManagedHoverTooltipHTMLElement } from "@vswork/core/browser/ui/hover/hover.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -302,12 +307,12 @@ suite("ChatAttachmentsContentPart", () => {
       sinon
         .stub(resolver, "isFresh")
         .callsFake(() => state.get().status === "resolved");
-      const resolve = sinon
-        .stub(resolver, "resolveIssue")
-        .callsFake(async () => {
+      const resolve = sinon.stub(resolver, "resolveIssue").callsFake(() =>
+        asPromise(() => {
           state.set({ status: "resolved", value: issue }, undefined);
           return issue;
-        });
+        }),
+      );
       const labels = disposables.add(
         instantiationService.createInstance(
           ResourceLabels,
@@ -423,18 +428,20 @@ suite("ChatAttachmentsContentPart", () => {
         instantiationService.stub(
           IClipboardService,
           upcastPartial<IClipboardService>({
-            writeText: async (text) => {
-              copied.push(text);
-            },
+            writeText: (text) =>
+              asPromise(() => {
+                copied.push(text);
+              }),
           }),
         );
         instantiationService.stub(
           IOpenerService,
           upcastPartial<IOpenerService>({
-            open: async (resource, options?: OpenOptions) => {
-              opened.push({ resource: resource.toString(), options });
-              return true;
-            },
+            open: (resource, options?: OpenOptions) =>
+              asPromise(() => {
+                opened.push({ resource: resource.toString(), options });
+                return true;
+              }),
           }),
         );
         const widget = disposables.add(
@@ -910,7 +917,11 @@ suite("ChatAttachmentsContentPart", () => {
       ".chat-image-hover-image",
     );
     assert.ok(image);
-    await retry(async () => assert.strictEqual(image.naturalWidth, 1), 10, 100);
+    await retry(
+      () => asPromise(() => assert.strictEqual(image.naturalWidth, 1)),
+      10,
+      100,
+    );
     const corners = () => {
       const style = mainWindow.getComputedStyle(hover);
       return [
@@ -1493,9 +1504,10 @@ suite("ChatAttachmentsContentPart", () => {
             shouldFocusClearButton: false,
             supportsDeletion: true,
             isCurrentInput: true,
-            markUp: async () => {
-              markUps++;
-            },
+            markUp: () =>
+              asPromise(() => {
+                markUps++;
+              }),
           },
           dom.$("div"),
           contextResourceLabels,

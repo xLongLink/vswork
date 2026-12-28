@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -328,12 +329,13 @@ suite("AgentPlugin enablement", () => {
     service.setDefaultEnabled(plugin.uri.toString(), false);
     const calls: { enabled: boolean; local: ContributionEnablementState }[] =
       [];
-    plugin.setEnabled = async (enabled) => {
-      calls.push({
-        enabled,
-        local: service.readEnabled(plugin.uri.toString()),
+    plugin.setEnabled = (enabled) =>
+      asPromise(() => {
+        calls.push({
+          enabled,
+          local: service.readEnabled(plugin.uri.toString()),
+        });
       });
-    };
     await setAgentPluginEnablement(
       plugin,
       service,
@@ -375,9 +377,10 @@ suite("AgentPlugin enablement", () => {
     const plugin: IAgentPlugin = {
       ...makePlugin(URI.file("/plugins/runtime"), "runtime"),
       copilotCliInstallation: { name: "runtime", marketplace: "marketplace" },
-      setEnabled: async (enabled) => {
-        calls.push(enabled);
-      },
+      setEnabled: (enabled) =>
+        asPromise(() => {
+          calls.push(enabled);
+        }),
     };
     service.setEnabled(
       plugin.uri.toString(),
@@ -444,9 +447,10 @@ suite("AgentPlugin enablement", () => {
       ...makePlugin(URI.file("/plugins/managed"), "managed"),
       policyEnablement: observableValue("policy", false),
     };
-    plugin.setEnabled = async () => {
-      calls++;
-    };
+    plugin.setEnabled = () =>
+      asPromise(() => {
+        calls++;
+      });
     await assert.rejects(
       setAgentPluginEnablement(
         plugin,
@@ -806,10 +810,11 @@ suite("AgentPlugin enablement", () => {
         policy,
       );
       const calls: boolean[] = [];
-      plugin.setEnabled = async (enabled) => {
-        calls.push(enabled);
-        policy.set(new Map([[required, true]]), undefined);
-      };
+      plugin.setEnabled = (enabled) =>
+        asPromise(() => {
+          calls.push(enabled);
+          policy.set(new Map([[required, true]]), undefined);
+        });
       await assert.rejects(
         setAgentPluginEnablement(
           plugin,
@@ -839,12 +844,13 @@ suite("AgentPlugin enablement", () => {
         setEnabled: () => {},
         remove: () => {},
       };
-      plugin.setEnabled = async (enabled) => {
-        calls.push(enabled);
-        if (!enabled && rollbackFails) {
-          throw new Error("rollback refused");
-        }
-      };
+      plugin.setEnabled = (enabled) =>
+        asPromise(() => {
+          calls.push(enabled);
+          if (!enabled && rollbackFails) {
+            throw new Error("rollback refused");
+          }
+        });
       await assert.rejects(
         setAgentPluginEnablement(
           plugin,

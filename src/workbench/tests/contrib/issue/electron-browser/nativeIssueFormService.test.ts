@@ -19,7 +19,11 @@ import {
   ensureCodeWindow,
   mainWindow,
 } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -136,10 +140,10 @@ import "../../../../src/contrib/issue/electron-browser/issue.contribution.js";
 class TestNativeIssueFormService extends NativeIssueFormService {
   readonly legacy: IssueReporterData[] = [];
 
-  override async openAuxIssueReporterLegacy(
-    data: IssueReporterData,
-  ): Promise<void> {
-    this.legacy.push(data);
+  override openAuxIssueReporterLegacy(data: IssueReporterData): Promise<void> {
+    return asPromise(() => {
+      this.legacy.push(data);
+    });
   }
 }
 
@@ -219,28 +223,30 @@ class TestAuxiliaryWindow extends Disposable implements IAuxiliaryWindow {
     return this.beforeUnload.hasListeners();
   }
 
-  private async requestClose(): Promise<boolean> {
-    if (this.blockNativeClose) {
-      return false;
-    }
-    let vetoed = false;
-    this.beforeUnload.fire({
-      veto: (reason) => {
-        if (reason) {
+  private requestClose(): Promise<boolean> {
+    return asPromise(() => {
+      if (this.blockNativeClose) {
+        return false;
+      }
+      let vetoed = false;
+      this.beforeUnload.fire({
+        veto: (reason) => {
+          if (reason) {
+            vetoed = true;
+            this.vetoReasons.push(reason);
+          }
+        },
+        vetoSilently: () => {
           vetoed = true;
-          this.vetoReasons.push(reason);
-        }
-      },
-      vetoSilently: () => {
-        vetoed = true;
-        this.silentVetoes++;
-      },
+          this.silentVetoes++;
+        },
+      });
+      if (vetoed) {
+        return false;
+      }
+      this.fireUnload();
+      return true;
     });
-    if (vetoed) {
-      return false;
-    }
-    this.fireUnload();
-    return true;
   }
 
   fireUnload(): void {
@@ -369,10 +375,11 @@ suite("NativeIssueFormService reporter windows", () => {
     instantiation.stub(IKeybindingService, keybindings);
     const previews: string[] = [];
     instantiation.stub(IOpenerService, {
-      open: async (resource) => {
-        previews.push(resource.toString());
-        return true;
-      },
+      open: (resource) =>
+        asPromise(() => {
+          previews.push(resource.toString());
+          return true;
+        }),
     });
     const confirmations: string[] = [];
     /** The window that took focus last when each question was asked, which is where it opens. */
@@ -402,16 +409,17 @@ suite("NativeIssueFormService reporter windows", () => {
     });
     let osReads = 0;
     instantiation.stub(INativeHostService, {
-      getOSProperties: async () => {
-        osReads++;
-        return {
-          arch: "test",
-          release: "test",
-          type: "test",
-          platform: "test",
-          cpus: [],
-        };
-      },
+      getOSProperties: () =>
+        asPromise(() => {
+          osReads++;
+          return {
+            arch: "test",
+            release: "test",
+            type: "test",
+            platform: "test",
+            cpus: [],
+          };
+        }),
       closeWindow: async (options) => {
         const window = windows.find(
           (window) => window.window.vscodeWindowId === options?.targetWindowId,
@@ -423,13 +431,14 @@ suite("NativeIssueFormService reporter windows", () => {
     });
     const focused: Window[] = [];
     instantiation.stub(IHostService, {
-      focus: async (window) => {
-        focused.push(window);
-        // Like a native window, a reporter window that takes focus tells its document.
-        windows
-          .find((candidate) => candidate.window === window)
-          ?.window.dispatchEvent(new mainWindow.Event("focus"));
-      },
+      focus: (window) =>
+        asPromise(() => {
+          focused.push(window);
+          // Like a native window, a reporter window that takes focus tells its document.
+          windows
+            .find((candidate) => candidate.window === window)
+            ?.window.dispatchEvent(new mainWindow.Event("focus"));
+        }),
     });
     instantiation.stub(IRecordingService, {
       isSupported: false,
@@ -462,20 +471,22 @@ suite("NativeIssueFormService reporter windows", () => {
     );
     const readonlyUpdates: string[] = [];
     instantiation.stub(IFilesConfigurationService, {
-      updateReadonly: async (resource) => {
-        readonlyUpdates.push(
-          ...(Array.isArray(resource) ? resource : [resource]).map(
-            (resource) => resource.path,
-          ),
-        );
-      },
+      updateReadonly: (resource) =>
+        asPromise(() => {
+          readonlyUpdates.push(
+            ...(Array.isArray(resource) ? resource : [resource]).map(
+              (resource) => resource.path,
+            ),
+          );
+        }),
     });
     const writes: string[] = [];
     instantiation.stub(IFileService, {
-      writeFile: async (resource) => {
-        writes.push(resource.path);
-        throw new Error("Unexpected write");
-      },
+      writeFile: (resource) =>
+        asPromise(() => {
+          writes.push(resource.path);
+          throw new Error("Unexpected write");
+        }),
     });
     class TestGroup extends mock<IEditorGroup>() {
       override readonly editors: EditorInput[] = [];
@@ -495,10 +506,11 @@ suite("NativeIssueFormService reporter windows", () => {
       mainPart: new (class extends mock<IEditorPart>() {
         override readonly activeGroup = main;
       })(),
-      createAuxiliaryEditorPart: async () => {
-        editorParts++;
-        throw new Error("A reporter must not create an editor part");
-      },
+      createAuxiliaryEditorPart: () =>
+        asPromise(() => {
+          editorParts++;
+          throw new Error("A reporter must not create an editor part");
+        }),
       activateGroup: (group) => group as IEditorGroup,
     });
     const opens: {
@@ -509,34 +521,35 @@ suite("NativeIssueFormService reporter windows", () => {
     instantiation.stub(IEditorService, {
       editors: [],
       onDidEditorsChange: Event.None,
-      openEditor: async (
+      openEditor: (
         input: EditorInput | IUntypedEditorInput,
         options?: IEditorOptions | PreferredGroup,
         preferredGroup?: PreferredGroup,
-      ) => {
-        const group =
-          (input instanceof EditorInput
-            ? preferredGroup
-            : (options as PreferredGroup)) ?? activeGroup;
-        opens.push({
-          input,
-          group,
-          explicit:
-            (input instanceof EditorInput ? preferredGroup : options) !==
-            undefined,
-        });
-        if (input instanceof IssueReporterEditorInput) {
-          assert.ok(group instanceof TestGroup);
-          controls.onOpening?.(input, group);
-          if (controls.openError) {
-            throw controls.openError;
+      ) =>
+        asPromise(() => {
+          const group =
+            (input instanceof EditorInput
+              ? preferredGroup
+              : (options as PreferredGroup)) ?? activeGroup;
+          opens.push({
+            input,
+            group,
+            explicit:
+              (input instanceof EditorInput ? preferredGroup : options) !==
+              undefined,
+          });
+          if (input instanceof IssueReporterEditorInput) {
+            assert.ok(group instanceof TestGroup);
+            controls.onOpening?.(input, group);
+            if (controls.openError) {
+              throw controls.openError;
+            }
+            if (!group.editors.includes(input)) {
+              group.editors.push(store.add(input));
+            }
           }
-          if (!group.editors.includes(input)) {
-            group.editors.push(store.add(input));
-          }
-        }
-        return undefined;
-      },
+          return undefined;
+        }),
     });
     const windows: TestAuxiliaryWindow[] = [];
     const windowOptions: (IAuxiliaryWindowOpenOptions | undefined)[] = [];
@@ -2088,9 +2101,11 @@ suite("NativeIssueFormService reporter windows", () => {
       createService();
     const commands: string[] = [];
     instantiation.stub(ICommandService, {
-      executeCommand: async (id) => {
-        commands.push(id);
-      },
+      executeCommand: (id) =>
+        asPromise(() => {
+          commands.push(id);
+          return undefined;
+        }),
     });
     store.add(instantiation.createInstance(IssueReporterOpenStateContribution));
     keybindings.bindings = [
@@ -2144,9 +2159,11 @@ suite("NativeIssueFormService reporter windows", () => {
     const { service, instantiation, source } = createService();
     const commands: string[] = [];
     instantiation.stub(ICommandService, {
-      executeCommand: async (id) => {
-        commands.push(id);
-      },
+      executeCommand: (id) =>
+        asPromise(() => {
+          commands.push(id);
+          return undefined;
+        }),
     });
     const mapper = new MockKeybindingService();
     const binding = decodeKeybinding(
@@ -2351,9 +2368,11 @@ suite("NativeIssueFormService reporter windows", () => {
       const { service, instantiation, windows, source } = createService();
       const commands: string[] = [];
       instantiation.stub(ICommandService, {
-        executeCommand: async (id) => {
-          commands.push(id);
-        },
+        executeCommand: (id) =>
+          asPromise(() => {
+            commands.push(id);
+            return undefined;
+          }),
       });
       store.add(
         instantiation.createInstance(IssueReporterOpenStateContribution),

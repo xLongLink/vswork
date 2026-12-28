@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -247,10 +248,11 @@ suite("MultiDiffEditor Actions", () => {
     let targetGroup: PreferredGroup | undefined;
     const editorService = {
       activeEditorPane,
-      openEditor: async (...args: unknown[]) => {
-        targetGroup = args[1] as PreferredGroup;
-        return activeEditorPane;
-      },
+      openEditor: (...args: unknown[]) =>
+        asPromise(() => {
+          targetGroup = args[1] as PreferredGroup;
+          return activeEditorPane;
+        }),
     };
     const modelService = new (class extends mock<IModelService>() {
       override createModel(

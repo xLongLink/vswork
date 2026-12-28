@@ -11,7 +11,12 @@ import { scheduleAtNextAnimationFrame } from "@vswork/core/browser/dom.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { toAction, type IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -117,10 +122,12 @@ class TestTerminalChatService extends mock<ITerminalChatService>() {
     this.onDidContinueInBackground = continueInBackgroundEmitter.event;
   }
 
-  override async getTerminalInstanceByToolSessionId(
+  override getTerminalInstanceByToolSessionId(
     _terminalToolSessionId: string,
   ): Promise<ITerminalInstance | undefined> {
-    return this.terminalInstance;
+    return asPromise(() => {
+      return this.terminalInstance;
+    });
   }
 
   override registerProgressPart(part: IChatTerminalToolProgressPart) {
@@ -392,19 +399,21 @@ async function createTerminalFullOutputHarness(
   >();
   const terminalService = new (class extends mock<ITerminalService>() {
     override readonly whenConnected = Promise.resolve();
-    override async createDetachedTerminal(options: IDetachedXTermOptions) {
-      terminalCreationCount++;
-      const fake = createFakeDetachedTerminal(
-        XTermBaseCtor,
-        options,
-        terminalFont,
-      );
-      return {
-        ...fake.instance,
-        attachToElement: (container: HTMLElement) => {
-          outputTerminals.set(container, fake);
-        },
-      };
+    override createDetachedTerminal(options: IDetachedXTermOptions) {
+      return asPromise(() => {
+        terminalCreationCount++;
+        const fake = createFakeDetachedTerminal(
+          XTermBaseCtor,
+          options,
+          terminalFont,
+        );
+        return {
+          ...fake.instance,
+          attachToElement: (container: HTMLElement) => {
+            outputTerminals.set(container, fake);
+          },
+        };
+      });
     }
     override setActiveInstance(): void {
       terminalActivationCount++;
@@ -467,13 +476,15 @@ async function createTerminalFullOutputHarness(
   instantiationService.stub(
     IEditorService,
     new (class extends mock<IEditorService>() {
-      override async openEditor(...args: unknown[]): Promise<undefined> {
-        const input = args[0];
-        if (!isResourceEditorInput(input)) {
-          throw new Error("Expected a resource editor input");
-        }
-        openedEditors.push(input);
-        return undefined;
+      override openEditor(...args: unknown[]): Promise<undefined> {
+        return asPromise(() => {
+          const input = args[0];
+          if (!isResourceEditorInput(input)) {
+            throw new Error("Expected a resource editor input");
+          }
+          openedEditors.push(input);
+          return undefined;
+        });
       }
     })(),
   );
@@ -821,13 +832,14 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
       ?.getAttribute("aria-expanded");
     harness.container.style.top = "0px";
     await retry(
-      async () => {
-        assert.ok(
-          restored.part.domNode.querySelector(
-            ".chat-terminal-output-container.expanded",
-          ),
-        );
-      },
+      () =>
+        asPromise(() => {
+          assert.ok(
+            restored.part.domNode.querySelector(
+              ".chat-terminal-output-container.expanded",
+            ),
+          );
+        }),
       10,
       100,
     );
@@ -881,7 +893,10 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
         await observeIntersection(harness.container);
       } else {
         await retry(
-          async () => assert.strictEqual(harness.terminalCreationCount, 1),
+          () =>
+            asPromise(() =>
+              assert.strictEqual(harness.terminalCreationCount, 1),
+            ),
           10,
           100,
         );
@@ -914,10 +929,12 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
       fallback: "Live command output",
     });
     await retry(
-      async () =>
-        assert.ok(
-          part.domNode.querySelector(
-            ".chat-terminal-output-container.expanded",
+      () =>
+        asPromise(() =>
+          assert.ok(
+            part.domNode.querySelector(
+              ".chat-terminal-output-container.expanded",
+            ),
           ),
         ),
       10,
@@ -985,10 +1002,12 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
         new KeyboardEvent("keydown", { key, keyCode, bubbles: true }),
       );
       await retry(
-        async () =>
-          assert.ok(
-            part.domNode.querySelector(
-              ".chat-terminal-output-container.expanded",
+        () =>
+          asPromise(() =>
+            assert.ok(
+              part.domNode.querySelector(
+                ".chat-terminal-output-container.expanded",
+              ),
             ),
           ),
         10,
@@ -1065,10 +1084,12 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
     const before = harness.terminalCreationCount;
     harness.container.style.top = "0px";
     await retry(
-      async () =>
-        assert.ok(
-          part.domNode.querySelector(
-            ".chat-terminal-output-container.expanded",
+      () =>
+        asPromise(() =>
+          assert.ok(
+            part.domNode.querySelector(
+              ".chat-terminal-output-container.expanded",
+            ),
           ),
         ),
       10,
@@ -1138,10 +1159,12 @@ suite("ChatTerminalToolProgressPart completion", () => {
     part: ChatTerminalToolProgressPart,
   ): Promise<void> {
     await retry(
-      async () =>
-        assert.ok(
-          part.domNode.querySelector(
-            ".chat-terminal-output-container.expanded",
+      () =>
+        asPromise(() =>
+          assert.ok(
+            part.domNode.querySelector(
+              ".chat-terminal-output-container.expanded",
+            ),
           ),
         ),
       10,
@@ -1654,15 +1677,16 @@ suite("ChatTerminalToolOutputSection layout", () => {
       charHeight: 20,
     };
     instantiationService.stub(ITerminalService, {
-      createDetachedTerminal: async (options: IDetachedXTermOptions) => {
-        const fake = createFakeDetachedTerminal(
-          XTermBaseCtor,
-          options,
-          mirrorFont,
-        );
-        fakes.push(fake);
-        return fake.instance;
-      },
+      createDetachedTerminal: (options: IDetachedXTermOptions) =>
+        asPromise(() => {
+          const fake = createFakeDetachedTerminal(
+            XTermBaseCtor,
+            options,
+            mirrorFont,
+          );
+          fakes.push(fake);
+          return fake.instance;
+        }),
     } as Partial<ITerminalService>);
     instantiationService.stub(ITerminalConfigurationService, {
       getFont: () => ({
@@ -1696,7 +1720,7 @@ suite("ChatTerminalToolOutputSection layout", () => {
     const section = store.add(
       instantiationService.createInstance(
         ChatTerminalToolOutputSection,
-        async () => options?.terminal,
+        () => asPromise(() => options?.terminal),
         () => options?.command,
         () => options?.source,
         () => output,
@@ -2412,10 +2436,11 @@ suite("ChatTerminalToolOutputSection layout", () => {
     let reflows = 0;
     let layouts = 0;
     let scrolls = 0;
-    section["_layoutMirrorWidth"] = async () => {
-      reflows++;
-      return { lineCount: 3 };
-    };
+    section["_layoutMirrorWidth"] = () =>
+      asPromise(() => {
+        reflows++;
+        return { lineCount: 3 };
+      });
     section["_layoutOutput"] = () => {
       layouts++;
       void laidOut.complete();
@@ -2443,10 +2468,11 @@ suite("ChatTerminalToolOutputSection layout", () => {
     let reflows = 0;
     let layouts = 0;
     let scrolls = 0;
-    section["_layoutMirrorWidth"] = async () => {
-      reflows++;
-      return { lineCount: 3 };
-    };
+    section["_layoutMirrorWidth"] = () =>
+      asPromise(() => {
+        reflows++;
+        return { lineCount: 3 };
+      });
     section["_layoutOutput"] = () => layouts++;
     section["_scrollOutputToBottom"] = () => scrolls++;
 

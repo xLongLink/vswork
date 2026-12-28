@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { EventType } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -74,15 +75,17 @@ import {
 /** Records the errors it is asked to show, as a veto is shown. */
 class RecordingDialogService extends TestDialogService {
   readonly errors: { message: string; detail: string | undefined }[] = [];
-  override async error(message: string, detail?: string): Promise<void> {
-    this.errors.push({ message, detail });
+  override error(message: string, detail?: string): Promise<void> {
+    return asPromise(() => {
+      this.errors.push({ message, detail });
+    });
   }
 }
 
 class ConfirmingTestFileEditorInput extends TestFileEditorInput {
   override readonly closeHandler: IEditorCloseHandler = {
     showConfirm: () => true,
-    confirm: async () => ConfirmResult.CANCEL,
+    confirm: () => asPromise(() => ConfirmResult.CANCEL),
   };
 }
 
@@ -360,10 +363,11 @@ suite("Editor transfer vetoes", () => {
           return message ? { editor, message, dirty: false } : undefined;
         },
         showVeto: (veto) => vetoes.push(veto.message),
-        createPart: async () => {
-          created++;
-          return options.part;
-        },
+        createPart: () =>
+          asPromise(() => {
+            created++;
+            return options.part;
+          }),
         isSourceAlive: () => options.sourceAlive ?? true,
         transfer: () => transferred++,
       };
@@ -1064,11 +1068,12 @@ suite("Editor transfer vetoes", () => {
       created: () => IContentPart[];
     } {
       const created: IContentPart[] = [];
-      parts.createAuxiliaryEditorPart = async () => {
-        const part = createPart(parts);
-        created.push(part);
-        return part;
-      };
+      parts.createAuxiliaryEditorPart = () =>
+        asPromise(() => {
+          const part = createPart(parts);
+          created.push(part);
+          return part;
+        });
 
       return { created: () => created };
     }
@@ -1172,13 +1177,14 @@ suite("Editor transfer vetoes", () => {
       const { parts, instantiationService } = await createServices();
       const { group, ordinary } = await openTwo(parts);
       const created: IContentPart[] = [];
-      parts.createAuxiliaryEditorPart = async () => {
-        // The editor changes while the window is created: it cannot go anymore
-        (ordinary as TestFileEditorInput).setMoveDisabled(VETO);
-        const part = createPart(parts);
-        created.push(part);
-        return part;
-      };
+      parts.createAuxiliaryEditorPart = () =>
+        asPromise(() => {
+          // The editor changes while the window is created: it cannot go anymore
+          (ordinary as TestFileEditorInput).setMoveDisabled(VETO);
+          const part = createPart(parts);
+          created.push(part);
+          return part;
+        });
       const partsBefore = parts.parts.length;
 
       await instantiationService.invokeFunction((accessor) =>

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -405,11 +406,13 @@ suite("NewSessionViewV2Tour", () => {
       const requestedTreatments: string[] = [];
       const assignmentService =
         new (class extends NullWorkbenchAssignmentService {
-          override async getTreatment<T extends string | number | boolean>(
+          override getTreatment<T extends string | number | boolean>(
             name: string,
           ): Promise<T | undefined> {
-            requestedTreatments.push(name);
-            return entry.treatment as T | undefined;
+            return asPromise(() => {
+              requestedTreatments.push(name);
+              return entry.treatment as T | undefined;
+            });
           }
         })();
       let warnings = 0;

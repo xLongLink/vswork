@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -166,10 +166,12 @@ suite("OnboardingTryoutService", () => {
     test(`reports a cohort marker and outcome for a ${kind} example`, async () => {
       const { service, telemetry } = createService();
       registerTryout();
-      registerPresentation(async () => ({
-        kind: "ready",
-        run: () => Promise.resolve({ kind }),
-      }));
+      registerPresentation(() =>
+        asPromise(() => ({
+          kind: "ready",
+          run: () => Promise.resolve({ kind }),
+        })),
+      );
 
       await service.run("test.tryout", CancellationToken.None, {
         source: "releaseNotes",
@@ -322,14 +324,16 @@ suite("OnboardingTryoutService", () => {
     const launched = new DeferredPromise<IOnboardingTryoutRunContext>();
     const finish = new DeferredPromise<OnboardingTryoutResult>();
     registerTryout();
-    registerPresentation(async (context) => ({
-      kind: "ready",
-      run: async () => {
-        context.onDidLaunch?.("prepared");
-        void launched.complete(context);
-        return finish.p;
-      },
-    }));
+    registerPresentation((context) =>
+      asPromise(() => ({
+        kind: "ready",
+        run: async () => {
+          context.onDidLaunch?.("prepared");
+          void launched.complete(context);
+          return finish.p;
+        },
+      })),
+    );
 
     const pending = service.run("test.tryout", cancellation.token);
     const context = await launched.p;
@@ -398,14 +402,16 @@ suite("OnboardingTryoutService", () => {
       const contexts: IOnboardingTryoutRunContext[] = [];
       let disposed = 0;
       registerTryout();
-      registerPresentation(async (context) => {
-        contexts.push(context);
-        context.store.add(toDisposable(() => disposed++));
-        return {
-          kind: "ready",
-          run: () => Promise.resolve({ kind: "executed" }),
-        };
-      });
+      registerPresentation((context) =>
+        asPromise(() => {
+          contexts.push(context);
+          context.store.add(toDisposable(() => disposed++));
+          return {
+            kind: "ready",
+            run: () => Promise.resolve({ kind: "executed" }),
+          };
+        }),
+      );
 
       await assert.rejects(
         service.run("test.tryout"),
@@ -475,10 +481,12 @@ suite("OnboardingTryoutService", () => {
       );
       const { service } = createService(true, telemetry);
       registerTryout();
-      registerPresentation(async () => ({
-        kind: "ready",
-        run: () => Promise.resolve({ kind: "opened" }),
-      }));
+      registerPresentation(() =>
+        asPromise(() => ({
+          kind: "ready",
+          run: () => Promise.resolve({ kind: "opened" }),
+        })),
+      );
       await service.run("test.tryout");
 
       assert.deepStrictEqual(
@@ -493,13 +501,15 @@ suite("OnboardingTryoutService", () => {
   test("registering and reading an example do not prepare or run it", () => {
     const { service } = createService();
     let prepared = 0;
-    registerPresentation(async () => {
-      prepared++;
-      return {
-        kind: "ready",
-        run: () => Promise.resolve({ kind: "executed" }),
-      };
-    });
+    registerPresentation(() =>
+      asPromise(() => {
+        prepared++;
+        return {
+          kind: "ready",
+          run: () => Promise.resolve({ kind: "executed" }),
+        };
+      }),
+    );
     registerTryout();
 
     assert.deepStrictEqual(
@@ -525,19 +535,22 @@ suite("OnboardingTryoutService", () => {
     const { service } = createService();
     const automatic: IOnboardingPresentation = {
       kind: "test.tryoutPresentation",
-      run: async () => ({
-        outcome: OnboardingOutcome.Completed,
-        shown: false,
-        dismissReason: OnboardingDismissReason.Completed,
-        lastStepIndex: 0,
-        stepCount: 0,
-      }),
+      run: () =>
+        asPromise(() => ({
+          outcome: OnboardingOutcome.Completed,
+          shown: false,
+          dismissReason: OnboardingDismissReason.Completed,
+          lastStepIndex: 0,
+          stepCount: 0,
+        })),
     };
     store.add(onboardingPresentationRegistry.register(automatic));
-    registerPresentation(async () => ({
-      kind: "ready",
-      run: () => Promise.resolve({ kind: "executed" }),
-    }));
+    registerPresentation(() =>
+      asPromise(() => ({
+        kind: "ready",
+        run: () => Promise.resolve({ kind: "executed" }),
+      })),
+    );
     registerTryout();
 
     assert.deepStrictEqual(
@@ -557,18 +570,21 @@ suite("OnboardingTryoutService", () => {
     const { service } = createService();
     const events: string[] = [];
     registerTryout();
-    registerPresentation(async (context) => {
-      events.push(`prepare:${context.id}`);
-      context.store.add(toDisposable(() => events.push("dispose")));
-      const preparedTarget = { id: "selected-target" };
-      return {
-        kind: "ready",
-        run: async () => {
-          events.push(`run:${preparedTarget.id}`);
-          return { kind: "prepared" };
-        },
-      };
-    });
+    registerPresentation((context) =>
+      asPromise(() => {
+        events.push(`prepare:${context.id}`);
+        context.store.add(toDisposable(() => events.push("dispose")));
+        const preparedTarget = { id: "selected-target" };
+        return {
+          kind: "ready",
+          run: () =>
+            asPromise(() => {
+              events.push(`run:${preparedTarget.id}`);
+              return { kind: "prepared" };
+            }),
+        };
+      }),
+    );
 
     const result = await service.run("test.tryout");
     assert.deepStrictEqual(
@@ -599,10 +615,11 @@ suite("OnboardingTryoutService", () => {
     const second = service.run("test.tryout");
     void finish.complete({
       kind: "ready",
-      run: async () => {
-        executions++;
-        return { kind: "executed" };
-      },
+      run: () =>
+        asPromise(() => {
+          executions++;
+          return { kind: "executed" };
+        }),
     });
 
     const results = await Promise.all([first, second]);
@@ -643,10 +660,11 @@ suite("OnboardingTryoutService", () => {
       }
       return {
         kind: "ready",
-        run: async () => {
-          events.push(`run:${context.id}`);
-          return { kind: "executed" };
-        },
+        run: () =>
+          asPromise(() => {
+            events.push(`run:${context.id}`);
+            return { kind: "executed" };
+          }),
       };
     });
 
@@ -709,16 +727,19 @@ suite("OnboardingTryoutService", () => {
       when: ContextKeyExpr.has("tryoutEnabled"),
       unavailableMessage: "Enable the example.",
     });
-    registerPresentation(async () => {
-      enabled.set(false);
-      return {
-        kind: "ready",
-        run: async () => {
-          ran = true;
-          return { kind: "executed" };
-        },
-      };
-    });
+    registerPresentation(() =>
+      asPromise(() => {
+        enabled.set(false);
+        return {
+          kind: "ready",
+          run: () =>
+            asPromise(() => {
+              ran = true;
+              return { kind: "executed" };
+            }),
+        };
+      }),
+    );
 
     const result = await service.run("test.tryout");
     assert.deepStrictEqual(
@@ -738,16 +759,19 @@ suite("OnboardingTryoutService", () => {
     const { service } = createService();
     let ran = false;
     const registration = registerTryout();
-    registerPresentation(async () => {
-      registration.dispose();
-      return {
-        kind: "ready",
-        run: async () => {
-          ran = true;
-          return { kind: "executed" };
-        },
-      };
-    });
+    registerPresentation(() =>
+      asPromise(() => {
+        registration.dispose();
+        return {
+          kind: "ready",
+          run: () =>
+            asPromise(() => {
+              ran = true;
+              return { kind: "executed" };
+            }),
+        };
+      }),
+    );
 
     const result = await service.run("test.tryout");
     assert.deepStrictEqual(
@@ -776,10 +800,11 @@ suite("OnboardingTryoutService", () => {
     const result = await pending;
     void finish.complete({
       kind: "ready",
-      run: async () => {
-        ran = true;
-        return { kind: "executed" };
-      },
+      run: () =>
+        asPromise(() => {
+          ran = true;
+          return { kind: "executed" };
+        }),
     });
     await finish.p;
     assert.deepStrictEqual(
@@ -814,9 +839,11 @@ suite("OnboardingTryoutService", () => {
     let notifications = 0;
     let routed = false;
     registerTryout({ isAI: true, targetWindow: "agents" });
-    registerWindowOpener(async () => {
-      routed = true;
-    });
+    registerWindowOpener(() =>
+      asPromise(() => {
+        routed = true;
+      }),
+    );
     store.add(service.onDidChange(() => notifications++));
     sentiment.hidden = true;
     changed.fire();
@@ -841,9 +868,11 @@ suite("OnboardingTryoutService", () => {
       targetWindow: "agents",
       when: ContextKeyExpr.has("onlyDefinedInAgents"),
     });
-    registerWindowOpener(async (id) => {
-      routed.push(id);
-    });
+    registerWindowOpener((id) =>
+      asPromise(() => {
+        routed.push(id);
+      }),
+    );
 
     const result = await service.run("test.tryout");
     assert.deepStrictEqual(
@@ -892,12 +921,14 @@ suite("OnboardingTryoutService", () => {
     });
     await assert.rejects(service.run("test.tryout"), /preparation failed/);
     registration.dispose();
-    registerPresentation(async () => ({
-      kind: "ready",
-      run: () => {
-        return Promise.reject(new Error("execution failed"));
-      },
-    }));
+    registerPresentation(() =>
+      asPromise(() => ({
+        kind: "ready",
+        run: () => {
+          return Promise.reject(new Error("execution failed"));
+        },
+      })),
+    );
     await assert.rejects(service.run("test.tryout"), /execution failed/);
   });
 

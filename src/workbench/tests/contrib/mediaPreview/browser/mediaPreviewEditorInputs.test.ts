@@ -8,7 +8,11 @@ import sinon from "sinon";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { CodeWindow, mainWindow } from "@vswork/core/browser/window.js";
 import { OverlayLayoutElement } from "@vswork/core/browser/overlayLayoutElement.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { errorHandler } from "@vswork/core/common/errors.js";
@@ -341,10 +345,19 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
       "version https://git-lfs.github.com/spec/v1\noid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\nsize 12345\n",
     );
     const fileService = instantiationService.get(IFileService);
-    fileService.stat = async (resource) =>
-      ({ resource, size: pointer.byteLength }) as IFileStatWithMetadata;
-    fileService.readFile = async (resource) =>
-      ({ resource, value: pointer, size: pointer.byteLength }) as IFileContent;
+    fileService.stat = (resource) =>
+      asPromise(
+        () => ({ resource, size: pointer.byteLength }) as IFileStatWithMetadata,
+      );
+    fileService.readFile = (resource) =>
+      asPromise(
+        () =>
+          ({
+            resource,
+            value: pointer,
+            size: pointer.byteLength,
+          }) as IFileContent,
+      );
 
     let html = "";
     const input = disposables.add(
@@ -390,10 +403,19 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
     configure?.(instantiationService);
     const buffer = VSBuffer.fromByteArray(content);
     const fileService = instantiationService.get(IFileService);
-    fileService.stat = async (resource) =>
-      ({ resource, size: reportedSize }) as IFileStatWithMetadata;
-    fileService.readFile = async (resource) =>
-      ({ resource, value: buffer, size: buffer.byteLength }) as IFileContent;
+    fileService.stat = (resource) =>
+      asPromise(
+        () => ({ resource, size: reportedSize }) as IFileStatWithMetadata,
+      );
+    fileService.readFile = (resource) =>
+      asPromise(
+        () =>
+          ({
+            resource,
+            value: buffer,
+            size: buffer.byteLength,
+          }) as IFileContent,
+      );
 
     const webview = {
       html: "",
@@ -405,11 +427,13 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
     instantiationService.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(target: URI | string, options?: OpenOptions) {
-          if (options?.openExternal) {
-            webview.openedExternally.push(target.toString());
-          }
-          return true;
+        override open(target: URI | string, options?: OpenOptions) {
+          return asPromise(() => {
+            if (options?.openExternal) {
+              webview.openedExternally.push(target.toString());
+            }
+            return true;
+          });
         }
       })(),
     );
@@ -424,9 +448,11 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
           override setHtml(value: string) {
             webview.html = value;
           }
-          override async postMessage(value: unknown) {
-            void webview.message.complete(value);
-            return true;
+          override postMessage(value: unknown) {
+            return asPromise(() => {
+              void webview.message.complete(value);
+              return true;
+            });
           }
           override dispose() {}
         })(),
@@ -459,13 +485,15 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
         scenario === "already-exited" ? null : video;
       let exits = 0;
       sinon.stub(document, "fullscreenElement").get(() => fullscreenElement);
-      sinon.stub(document, "exitFullscreen").callsFake(async () => {
-        exits++;
-        if (scenario === "escape-during-exit") {
-          fullscreenElement = null;
-        }
-        throw new TypeError("Fullscreen exit failed");
-      });
+      sinon.stub(document, "exitFullscreen").callsFake(() =>
+        asPromise(() => {
+          exits++;
+          if (scenario === "escape-during-exit") {
+            fullscreenElement = null;
+          }
+          throw new TypeError("Fullscreen exit failed");
+        }),
+      );
       const messages: { type: string; error?: string }[] = [];
       let onMessage: ((event: MessageEvent) => Promise<void>) | undefined;
       new Function(
@@ -803,12 +831,14 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
           new (class extends mock<IOverlayWebview>() {
             override readonly container = overlay.content;
             override readonly onMessage = onMessage.event;
-            override async postMessage(message: { type: string }) {
-              messages.push(message);
-              if (message.type === "layout-video") {
-                void layoutRequested.complete();
-              }
-              return true;
+            override postMessage(message: { type: string }) {
+              return asPromise(() => {
+                messages.push(message);
+                if (message.type === "layout-video") {
+                  void layoutRequested.complete();
+                }
+                return true;
+              });
             }
             override dispose() {}
           })(),
@@ -826,10 +856,11 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
       );
       const group = upcastPartial<IEditorGroup>({
         id: 1,
-        closeEditor: async (editor) => {
-          closedInput = editor;
-          return false;
-        },
+        closeEditor: (editor) =>
+          asPromise(() => {
+            closedInput = editor;
+            return false;
+          }),
       });
       const source = upcastPartial<IVisibleEditorPane>({ input, group });
       const diffPane = Object.assign(
@@ -922,27 +953,28 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
       instantiationService.stub(
         IEditorService,
         "openEditor",
-        async (
+        (
           editor: EditorInput,
           options?: IEditorOptions,
           group?: PreferredGroup,
-        ) => {
-          openCount++;
-          assert.deepStrictEqual(
-            { sameInput: editor === input, options, group },
-            {
-              sameInput: true,
-              options: { pinned: true },
-              group: MODAL_GROUP,
-            },
-          );
-          input.updateGroup(2);
-          overlay.setAnchorElement(modalAnchor);
-          return upcastPartial<IVisibleEditorPane>({
-            input,
-            group: modalGroup,
-          });
-        },
+        ) =>
+          asPromise(() => {
+            openCount++;
+            assert.deepStrictEqual(
+              { sameInput: editor === input, options, group },
+              {
+                sameInput: true,
+                options: { pinned: true },
+                group: MODAL_GROUP,
+              },
+            );
+            input.updateGroup(2);
+            overlay.setAnchorElement(modalAnchor);
+            return upcastPartial<IVisibleEditorPane>({
+              input,
+              group: modalGroup,
+            });
+          }),
       );
       const input = disposables.add(
         instantiationService.createInstance(
@@ -964,12 +996,14 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
               restoredClip = clippingContainer;
               overlay.setAnchorElement(element, { clippingContainer });
             }
-            override async postMessage(message: { type: string }) {
-              messages.push(message);
-              if (message.type === "fullscreen") {
-                void opened.complete();
-              }
-              return true;
+            override postMessage(message: { type: string }) {
+              return asPromise(() => {
+                messages.push(message);
+                if (message.type === "fullscreen") {
+                  void opened.complete();
+                }
+                return true;
+              });
             }
             override dispose() {}
           })(),
@@ -994,17 +1028,18 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
       const modalGroup = upcastPartial<IEditorGroup>({
         id: 2,
         onDidCloseEditor: onDidCloseEditor.event,
-        closeEditor: async (editor) => {
-          assert.ok(editor);
-          onDidCloseEditor.fire({
-            editor,
-            groupId: 2,
-            context: EditorCloseContext.UNKNOWN,
-            index: 0,
-            sticky: false,
-          });
-          return true;
-        },
+        closeEditor: (editor) =>
+          asPromise(() => {
+            assert.ok(editor);
+            onDidCloseEditor.fire({
+              editor,
+              groupId: 2,
+              context: EditorCloseContext.UNKNOWN,
+              index: 0,
+              sticky: false,
+            });
+            return true;
+          }),
       });
       onMessage.fire({ message: { type: "prepare-fullscreen" } });
       onMessage.fire({ message: { type: "toggle-fullscreen" } });
@@ -1229,18 +1264,19 @@ suite("Media Preview - Save As", () => {
       instantiationService.get(IFileDialogService) as TestFileDialogService
     ).setPickFileToSave(target!);
     const copies: string[][] = [];
-    instantiationService.get(IFileService).copy = async (
+    instantiationService.get(IFileService).copy = (
       source: URI,
       destination: URI,
       overwrite?: boolean,
-    ) => {
-      copies.push([
-        source.toString(),
-        destination.toString(),
-        String(overwrite),
-      ]);
-      return undefined!;
-    };
+    ) =>
+      asPromise(() => {
+        copies.push([
+          source.toString(),
+          destination.toString(),
+          String(overwrite),
+        ]);
+        return undefined!;
+      });
     const result = await input.saveAs(1);
     return {
       copies,

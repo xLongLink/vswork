@@ -6,7 +6,11 @@
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -111,10 +115,12 @@ suite("ChatWorkingLogoAtlas", () => {
     let created = 0;
     let disposed = 0;
     const cache = store.add(
-      new ChatWorkingLogoAtlasCache(mainWindow, async () => {
-        created++;
-        return atlas(() => disposed++);
-      }),
+      new ChatWorkingLogoAtlasCache(mainWindow, () =>
+        asPromise(() => {
+          created++;
+          return atlas(() => disposed++);
+        }),
+      ),
     );
     const options = { width: 24, height: 24, color: "#007acc" };
     const first = store.add(cache.acquire(options));
@@ -146,8 +152,8 @@ suite("ChatWorkingLogoAtlas", () => {
   test("evicts unused atlases without revoking active ones or exceeding the pixel budget", async () => {
     const disposed: string[] = [];
     const cache = store.add(
-      new ChatWorkingLogoAtlasCache(mainWindow, async (_window, options) =>
-        atlas(() => disposed.push(options.color)),
+      new ChatWorkingLogoAtlasCache(mainWindow, (_window, options) =>
+        asPromise(() => atlas(() => disposed.push(options.color))),
       ),
     );
     const first = store.add(
@@ -212,12 +218,14 @@ suite("ChatWorkingLogoAtlas", () => {
     let attempts = 0;
     const failure = new Error("atlas failed");
     const cache = store.add(
-      new ChatWorkingLogoAtlasCache(mainWindow, async () => {
-        if (++attempts === 1) {
-          throw failure;
-        }
-        return atlas();
-      }),
+      new ChatWorkingLogoAtlasCache(mainWindow, () =>
+        asPromise(() => {
+          if (++attempts === 1) {
+            throw failure;
+          }
+          return atlas();
+        }),
+      ),
     );
     const options = { width: 12, height: 12, color: "#007acc" };
     const failed = store.add(cache.acquire(options));

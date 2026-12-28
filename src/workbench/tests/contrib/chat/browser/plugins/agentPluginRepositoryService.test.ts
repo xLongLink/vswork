@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { isWindows } from "@vswork/core/common/platform.js";
@@ -121,8 +125,8 @@ suite("AgentPluginRepositoryService", () => {
 
     const fileService = {
       exists: async (resource: URI) => (onExists ? onExists(resource) : true),
-      createFolder: async (resource: URI) => directoryStat(resource),
-      resolve: async (resource: URI) => directoryStat(resource),
+      createFolder: (resource: URI) => asPromise(() => directoryStat(resource)),
+      resolve: (resource: URI) => asPromise(() => directoryStat(resource)),
       ...fileServiceStub,
     } as unknown as IFileService;
 
@@ -134,10 +138,11 @@ suite("AgentPluginRepositoryService", () => {
     } as unknown as IProgressService;
 
     instantiationService.stub(ICommandService, {
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        onExecuteCommand?.(id, ...args);
-        return undefined;
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          onExecuteCommand?.(id, ...args);
+          return undefined;
+        }),
     } as unknown as ICommandService);
     instantiationService.stub(IEnvironmentService, {
       cacheHome: URI.file("/cache"),
@@ -173,21 +178,24 @@ suite("AgentPluginRepositoryService", () => {
     test(`rejects marketplace cache destination ${name} before filesystem access`, async () => {
       const operations: string[] = [];
       const service = createService(
-        async () => {
-          operations.push("exists");
-          return false;
-        },
+        () =>
+          asPromise(() => {
+            operations.push("exists");
+            return false;
+          }),
         undefined,
         {
-          cloneRepository: async () => {
-            operations.push("clone");
-          },
+          cloneRepository: () =>
+            asPromise(() => {
+              operations.push("clone");
+            }),
         },
         {
-          createFolder: async (resource) => {
-            operations.push("createFolder");
-            return directoryStat(resource);
-          },
+          createFolder: (resource) =>
+            asPromise(() => {
+              operations.push("createFolder");
+              return directoryStat(resource);
+            }),
         },
       );
       const reference = {
@@ -209,21 +217,24 @@ suite("AgentPluginRepositoryService", () => {
     test(`rejects ref-specific marketplace cache traversal in ${name}`, async () => {
       const operations: string[] = [];
       const service = createService(
-        async () => {
-          operations.push("exists");
-          return false;
-        },
+        () =>
+          asPromise(() => {
+            operations.push("exists");
+            return false;
+          }),
         undefined,
         {
-          cloneRepository: async () => {
-            operations.push("clone");
-          },
+          cloneRepository: () =>
+            asPromise(() => {
+              operations.push("clone");
+            }),
         },
         {
-          createFolder: async (resource) => {
-            operations.push("createFolder");
-            return directoryStat(resource);
-          },
+          createFolder: (resource) =>
+            asPromise(() => {
+              operations.push("createFolder");
+              return directoryStat(resource);
+            }),
         },
       );
       const reference = {
@@ -271,24 +282,27 @@ suite("AgentPluginRepositoryService", () => {
       );
       const operations: { operation: string; path: string }[] = [];
       const service = createService(
-        async (resource) => {
-          operations.push({ operation: "exists", path: resource.path });
-          return false;
-        },
+        (resource) =>
+          asPromise(() => {
+            operations.push({ operation: "exists", path: resource.path });
+            return false;
+          }),
         undefined,
         {
-          cloneRepository: async (_url, directory) => {
-            operations.push({ operation: "clone", path: directory.path });
-          },
+          cloneRepository: (_url, directory) =>
+            asPromise(() => {
+              operations.push({ operation: "clone", path: directory.path });
+            }),
         },
         {
-          createFolder: async (directory) => {
-            operations.push({
-              operation: "createFolder",
-              path: directory.path,
-            });
-            return directoryStat(directory);
-          },
+          createFolder: (directory) =>
+            asPromise(() => {
+              operations.push({
+                operation: "createFolder",
+                path: directory.path,
+              });
+              return directoryStat(directory);
+            }),
         },
         storage,
         logService,
@@ -353,15 +367,17 @@ suite("AgentPluginRepositoryService", () => {
     );
     const filesystemPaths: string[] = [];
     const service = createService(
-      async (resource) => {
-        filesystemPaths.push(resource.fsPath);
-        return false;
-      },
+      (resource) =>
+        asPromise(() => {
+          filesystemPaths.push(resource.fsPath);
+          return false;
+        }),
       undefined,
       {
-        cloneRepository: async (_url, directory) => {
-          filesystemPaths.push(directory.fsPath);
-        },
+        cloneRepository: (_url, directory) =>
+          asPromise(() => {
+            filesystemPaths.push(directory.fsPath);
+          }),
       },
       undefined,
       storage,
@@ -431,21 +447,24 @@ suite("AgentPluginRepositoryService", () => {
     test(`rejects plugin source cache traversal: ${name}`, async () => {
       const operations: string[] = [];
       const service = createService(
-        async () => {
-          operations.push("exists");
-          return false;
-        },
+        () =>
+          asPromise(() => {
+            operations.push("exists");
+            return false;
+          }),
         undefined,
         {
-          cloneRepository: async () => {
-            operations.push("clone");
-          },
+          cloneRepository: () =>
+            asPromise(() => {
+              operations.push("clone");
+            }),
         },
         {
-          createFolder: async (resource) => {
-            operations.push("createFolder");
-            return directoryStat(resource);
-          },
+          createFolder: (resource) =>
+            asPromise(() => {
+              operations.push("createFolder");
+              return directoryStat(resource);
+            }),
         },
       );
       const plugin = {
@@ -539,16 +558,19 @@ suite("AgentPluginRepositoryService", () => {
         const repositories = new Map<string, string>();
         const clones: string[] = [];
         const service = createService(
-          async (resource) =>
-            repositories.has(
-              resource.path.replace(/\/\.git$/, "").toLowerCase(),
+          (resource) =>
+            asPromise(() =>
+              repositories.has(
+                resource.path.replace(/\/\.git$/, "").toLowerCase(),
+              ),
             ),
           undefined,
           {
-            cloneRepository: async (url, directory) => {
-              clones.push(url);
-              repositories.set(directory.path.toLowerCase(), url);
-            },
+            cloneRepository: (url, directory) =>
+              asPromise(() => {
+                clones.push(url);
+                repositories.set(directory.path.toLowerCase(), url);
+              }),
           },
           undefined,
           storage,
@@ -558,9 +580,11 @@ suite("AgentPluginRepositoryService", () => {
           directories.push(await service.ensureRepository(reference));
         }
         const restarted = createService(
-          async (resource) =>
-            repositories.has(
-              resource.path.replace(/\/\.git$/, "").toLowerCase(),
+          (resource) =>
+            asPromise(() =>
+              repositories.has(
+                resource.path.replace(/\/\.git$/, "").toLowerCase(),
+              ),
             ),
           undefined,
           {
@@ -613,17 +637,19 @@ suite("AgentPluginRepositoryService", () => {
     const accesses: string[] = [];
     const clones: string[] = [];
     const service = createService(
-      async (resource) => {
-        accesses.push(resource.path);
-        return [legacyPath, fallbackPath].some(
-          (path) => path.toLowerCase() === resource.path.toLowerCase(),
-        );
-      },
+      (resource) =>
+        asPromise(() => {
+          accesses.push(resource.path);
+          return [legacyPath, fallbackPath].some(
+            (path) => path.toLowerCase() === resource.path.toLowerCase(),
+          );
+        }),
       undefined,
       {
-        cloneRepository: async (url) => {
-          clones.push(url);
-        },
+        cloneRepository: (url) =>
+          asPromise(() => {
+            clones.push(url);
+          }),
       },
       {
         del: () => {
@@ -674,10 +700,12 @@ suite("AgentPluginRepositoryService", () => {
 
   test("ensures plugin repositories via cacheSegments path", async () => {
     const checkedPaths: string[] = [];
-    const service = createService(async (resource) => {
-      checkedPaths.push(resource.path);
-      return true;
-    });
+    const service = createService((resource) =>
+      asPromise(() => {
+        checkedPaths.push(resource.path);
+        return true;
+      }),
+    );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
     const uri = await service.ensureRepository(plugin.marketplaceReference, {
       marketplaceType: plugin.marketplaceType,
@@ -701,20 +729,23 @@ suite("AgentPluginRepositoryService", () => {
       () => Promise.resolve(true),
       undefined,
       {
-        revParse: async (repoDir, ref) => {
-          operations.push(`validate:${repoDir.path}:${ref}`);
-          throw new Error("not a repository");
-        },
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        revParse: (repoDir, ref) =>
+          asPromise(() => {
+            operations.push(`validate:${repoDir.path}:${ref}`);
+            throw new Error("not a repository");
+          }),
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource, options) => {
-          operations.push(
-            `delete:${resource.path}:${options?.recursive}:${options?.useTrash}`,
-          );
-        },
+        del: (resource, options) =>
+          asPromise(() => {
+            operations.push(
+              `delete:${resource.path}:${options?.recursive}:${options?.useTrash}`,
+            );
+          }),
       },
     );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
@@ -755,21 +786,24 @@ suite("AgentPluginRepositoryService", () => {
       StorageTarget.MACHINE,
     );
     const service = createService(
-      async (resource) => resource.path === legacyRepositoryPath,
+      (resource) => asPromise(() => resource.path === legacyRepositoryPath),
       undefined,
       {
-        revParse: async () => {
-          operations.push("validate");
-          return "ancestor-head";
-        },
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        revParse: () =>
+          asPromise(() => {
+            operations.push("validate");
+            return "ancestor-head";
+          }),
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource) => {
-          operations.push(`delete:${resource.path}`);
-        },
+        del: (resource) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}`);
+          }),
       },
       storage,
     );
@@ -808,23 +842,29 @@ suite("AgentPluginRepositoryService", () => {
       StorageTarget.MACHINE,
     );
     const service = createService(
-      async (resource) =>
-        resource.path === legacyRepositoryPath ||
-        resource.path === `${legacyRepositoryPath}/.git`,
+      (resource) =>
+        asPromise(
+          () =>
+            resource.path === legacyRepositoryPath ||
+            resource.path === `${legacyRepositoryPath}/.git`,
+        ),
       undefined,
       {
-        revParse: async (repoDir) => {
-          operations.push(`validate:${repoDir.path}`);
-          return "head";
-        },
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        revParse: (repoDir) =>
+          asPromise(() => {
+            operations.push(`validate:${repoDir.path}`);
+            return "head";
+          }),
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource) => {
-          operations.push(`delete:${resource.path}`);
-        },
+        del: (resource) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}`);
+          }),
       },
       storage,
     );
@@ -853,19 +893,23 @@ suite("AgentPluginRepositoryService", () => {
     const fallbackPath =
       "/cache/agentPlugins/.marketplace-repositories/github.com/microsoft/vscode/default";
     const service = createService(
-      async (resource) => resource.path === repositoryPath,
+      (resource) => asPromise(() => resource.path === repositoryPath),
       undefined,
       {
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource) => {
-          operations.push(`delete:${resource.path}`);
-        },
-        resolve: async (resource) =>
-          directoryStat(resource, [directoryStat(URI.file(legacyRefPath))]),
+        del: (resource) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}`);
+          }),
+        resolve: (resource) =>
+          asPromise(() =>
+            directoryStat(resource, [directoryStat(URI.file(legacyRefPath))]),
+          ),
       },
     );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
@@ -889,18 +933,20 @@ suite("AgentPluginRepositoryService", () => {
     const fallbackPath =
       "/cache/agentPlugins/.marketplace-repositories/github.com/microsoft/vscode/default";
     const service = createService(
-      async (resource) => resource.path === repositoryPath,
+      (resource) => asPromise(() => resource.path === repositoryPath),
       undefined,
       {
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource, options) => {
-          operations.push(`delete:${resource.path}:${options?.recursive}`);
-          throw new Error("directory is no longer empty");
-        },
+        del: (resource, options) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}:${options?.recursive}`);
+            throw new Error("directory is no longer empty");
+          }),
       },
     );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
@@ -924,21 +970,24 @@ suite("AgentPluginRepositoryService", () => {
     const fallbackPath =
       "/cache/agentPlugins/.marketplace-repositories/github.com/microsoft/vscode/default";
     const service = createService(
-      async (resource) => resource.path === repositoryPath,
+      (resource) => asPromise(() => resource.path === repositoryPath),
       undefined,
       {
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource) => {
-          operations.push(`delete:${resource.path}`);
-        },
-        resolve: async (resource) => ({
-          ...directoryStat(resource),
-          isSymbolicLink: true,
-        }),
+        del: (resource) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}`);
+          }),
+        resolve: (resource) =>
+          asPromise(() => ({
+            ...directoryStat(resource),
+            isSymbolicLink: true,
+          })),
       },
     );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
@@ -1005,10 +1054,11 @@ suite("AgentPluginRepositoryService", () => {
   test("refreshes an existing repository without a recorded refresh timestamp", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        return false;
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          return false;
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1025,10 +1075,11 @@ suite("AgentPluginRepositoryService", () => {
   test("does not refresh an existing repository with a recent refresh timestamp", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        return false;
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          return false;
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1050,14 +1101,16 @@ suite("AgentPluginRepositoryService", () => {
       () => Promise.resolve(repoExists),
       undefined,
       {
-        cloneRepository: async () => {
-          cloneCount++;
-          repoExists = true;
-        },
-        pull: async () => {
-          pullCount++;
-          return false;
-        },
+        cloneRepository: () =>
+          asPromise(() => {
+            cloneCount++;
+            repoExists = true;
+          }),
+        pull: () =>
+          asPromise(() => {
+            pullCount++;
+            return false;
+          }),
       },
     );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
@@ -1078,10 +1131,11 @@ suite("AgentPluginRepositoryService", () => {
   test("refreshes an existing repository when refresh age is zero", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        return false;
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          return false;
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1098,10 +1152,11 @@ suite("AgentPluginRepositoryService", () => {
   test("does not refresh an existing repository without a refresh policy", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        return false;
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          return false;
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1113,10 +1168,11 @@ suite("AgentPluginRepositoryService", () => {
   test("does not refresh a local file marketplace repository", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        return false;
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          return false;
+        }),
     });
     const plugin = createPlugin("file:///marketplace-repo", "plugins/myPlugin");
 
@@ -1134,10 +1190,11 @@ suite("AgentPluginRepositoryService", () => {
     test(`does not refresh a repository pinned to a ${sha.length} character commit SHA`, async () => {
       let pullCount = 0;
       const service = createService(() => Promise.resolve(true), undefined, {
-        pull: async () => {
-          pullCount++;
-          return false;
-        },
+        pull: () =>
+          asPromise(() => {
+            pullCount++;
+            return false;
+          }),
       });
       const plugin = createPlugin(
         `microsoft/vscode#${sha}`,
@@ -1155,10 +1212,11 @@ suite("AgentPluginRepositoryService", () => {
   test("does not refresh again after an explicit pull already updated the repository", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        return false;
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          return false;
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1175,10 +1233,11 @@ suite("AgentPluginRepositoryService", () => {
   test("keeps an existing repository after a refresh failure and records the attempt", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        throw new Error("Network unavailable");
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          throw new Error("Network unavailable");
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1203,11 +1262,12 @@ suite("AgentPluginRepositoryService", () => {
     const cts = store.add(new CancellationTokenSource());
     let cloneCancelled = false;
     const service = createService(() => Promise.resolve(false), undefined, {
-      cloneRepository: async (_cloneUrl, _targetDir, _ref, token) => {
-        // Simulate a long-running clone that the caller aborts.
-        cts.cancel();
-        cloneCancelled = !!token?.isCancellationRequested;
-      },
+      cloneRepository: (_cloneUrl, _targetDir, _ref, token) =>
+        asPromise(() => {
+          // Simulate a long-running clone that the caller aborts.
+          cts.cancel();
+          cloneCancelled = !!token?.isCancellationRequested;
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1221,10 +1281,11 @@ suite("AgentPluginRepositoryService", () => {
   test("does not record a cancelled refresh attempt", async () => {
     let pullCount = 0;
     const service = createService(() => Promise.resolve(true), undefined, {
-      pull: async () => {
-        pullCount++;
-        throw new CancellationError();
-      },
+      pull: () =>
+        asPromise(() => {
+          pullCount++;
+          throw new CancellationError();
+        }),
     });
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
@@ -1268,9 +1329,10 @@ suite("AgentPluginRepositoryService", () => {
     instantiationService.stub(
       IPluginGitService,
       stubPluginGit({
-        cloneRepository: async (_cloneUrl, _targetDir, ref) => {
-          clonedRef = ref;
-        },
+        cloneRepository: (_cloneUrl, _targetDir, ref) =>
+          asPromise(() => {
+            clonedRef = ref;
+          }),
       }),
     );
     instantiationService.stub(IProgressService, {
@@ -1310,19 +1372,23 @@ suite("AgentPluginRepositoryService", () => {
       test(`clones ${sourceDescriptor.kind} sources at ${sha ? "the pinned SHA instead of the ref" : "the requested ref"}`, async () => {
         const calls: { operation: string; revision: string | undefined }[] = [];
         const service = createService(() => Promise.resolve(false), undefined, {
-          cloneRepository: async (_url, _directory, ref) => {
-            calls.push({ operation: "clone", revision: ref });
-          },
-          checkoutCommit: async (_directory, commit) => {
-            calls.push({ operation: "checkoutCommit", revision: commit });
-          },
-          checkout: async (_directory, ref) => {
-            calls.push({ operation: "checkout", revision: ref });
-          },
-          revParse: async (_directory, ref) => {
-            calls.push({ operation: "revParse", revision: ref });
-            return sha?.toUpperCase() ?? "";
-          },
+          cloneRepository: (_url, _directory, ref) =>
+            asPromise(() => {
+              calls.push({ operation: "clone", revision: ref });
+            }),
+          checkoutCommit: (_directory, commit) =>
+            asPromise(() => {
+              calls.push({ operation: "checkoutCommit", revision: commit });
+            }),
+          checkout: (_directory, ref) =>
+            asPromise(() => {
+              calls.push({ operation: "checkout", revision: ref });
+            }),
+          revParse: (_directory, ref) =>
+            asPromise(() => {
+              calls.push({ operation: "revParse", revision: ref });
+              return sha?.toUpperCase() ?? "";
+            }),
         });
         const plugin = {
           ...createPlugin("microsoft/vscode", "plugins/test"),
@@ -1356,17 +1422,20 @@ suite("AgentPluginRepositoryService", () => {
       const sha = "a".repeat(40);
       const calls: string[] = [];
       const service = createService(() => Promise.resolve(false), undefined, {
-        cloneRepository: async () => {
-          calls.push("clone");
-        },
-        revParse: async () => {
-          calls.push("revParse");
-          return "b".repeat(40);
-        },
-        checkoutCommit: async (_directory, commit) => {
-          calls.push(`checkoutCommit:${commit}`);
-          throw new Error("Pinned commit resolved to a different commit");
-        },
+        cloneRepository: () =>
+          asPromise(() => {
+            calls.push("clone");
+          }),
+        revParse: () =>
+          asPromise(() => {
+            calls.push("revParse");
+            return "b".repeat(40);
+          }),
+        checkoutCommit: (_directory, commit) =>
+          asPromise(() => {
+            calls.push(`checkoutCommit:${commit}`);
+            throw new Error("Pinned commit resolved to a different commit");
+          }),
       });
       const plugin = {
         ...createPlugin("microsoft/vscode", "plugins/test"),
@@ -1389,16 +1458,19 @@ suite("AgentPluginRepositoryService", () => {
       const sha = "a".repeat(40);
       const calls: string[] = [];
       const service = createService(() => Promise.resolve(true), undefined, {
-        cloneRepository: async () => {
-          calls.push("clone");
-        },
-        revParse: async () => {
-          calls.push("revParse");
-          return sha;
-        },
-        checkoutCommit: async (_directory, commit) => {
-          calls.push(`checkoutCommit:${commit}`);
-        },
+        cloneRepository: () =>
+          asPromise(() => {
+            calls.push("clone");
+          }),
+        revParse: () =>
+          asPromise(() => {
+            calls.push("revParse");
+            return sha;
+          }),
+        checkoutCommit: (_directory, commit) =>
+          asPromise(() => {
+            calls.push(`checkoutCommit:${commit}`);
+          }),
       });
       const plugin = {
         ...createPlugin("microsoft/vscode", "plugins/test"),
@@ -1638,20 +1710,23 @@ suite("AgentPluginRepositoryService", () => {
       StorageTarget.MACHINE,
     );
     const service = createService(
-      async (resource) => {
-        operations.push(`exists:${resource.path}`);
-        return resource.path === indexedPath;
-      },
+      (resource) =>
+        asPromise(() => {
+          operations.push(`exists:${resource.path}`);
+          return resource.path === indexedPath;
+        }),
       undefined,
       {
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource) => {
-          operations.push(`delete:${resource.path}`);
-        },
+        del: (resource) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}`);
+          }),
       },
       storage,
     );
@@ -1675,20 +1750,23 @@ suite("AgentPluginRepositoryService", () => {
     const cancellation = store.add(new CancellationTokenSource());
     cancellation.cancel();
     const service = createService(
-      async (resource) => {
-        operations.push(`exists:${resource.path}`);
-        return true;
-      },
+      (resource) =>
+        asPromise(() => {
+          operations.push(`exists:${resource.path}`);
+          return true;
+        }),
       undefined,
       {
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource) => {
-          operations.push(`delete:${resource.path}`);
-        },
+        del: (resource) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}`);
+          }),
       },
     );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
@@ -1710,19 +1788,22 @@ suite("AgentPluginRepositoryService", () => {
       () => Promise.resolve(true),
       undefined,
       {
-        revParse: async () => {
-          operations.push("validate");
-          cancellation.cancel();
-          return "head";
-        },
-        cloneRepository: async (_cloneUrl, targetDir) => {
-          operations.push(`clone:${targetDir.path}`);
-        },
+        revParse: () =>
+          asPromise(() => {
+            operations.push("validate");
+            cancellation.cancel();
+            return "head";
+          }),
+        cloneRepository: (_cloneUrl, targetDir) =>
+          asPromise(() => {
+            operations.push(`clone:${targetDir.path}`);
+          }),
       },
       {
-        del: async (resource) => {
-          operations.push(`delete:${resource.path}`);
-        },
+        del: (resource) =>
+          asPromise(() => {
+            operations.push(`delete:${resource.path}`);
+          }),
       },
     );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
@@ -1797,20 +1878,24 @@ suite("AgentPluginRepositoryService", () => {
   test("updates git plugin source by pulling and checking out requested revision", async () => {
     const calls: string[] = [];
     const service = createService(() => Promise.resolve(true), undefined, {
-      revParse: async () => {
-        calls.push("revParse");
-        return "";
-      },
-      fetch: async () => {
-        calls.push("fetch");
-      },
-      checkoutCommit: async () => {
-        calls.push("checkoutCommit");
-      },
-      pull: async () => {
-        calls.push("pull");
-        return false;
-      },
+      revParse: () =>
+        asPromise(() => {
+          calls.push("revParse");
+          return "";
+        }),
+      fetch: () =>
+        asPromise(() => {
+          calls.push("fetch");
+        }),
+      checkoutCommit: () =>
+        asPromise(() => {
+          calls.push("checkoutCommit");
+        }),
+      pull: () =>
+        asPromise(() => {
+          calls.push("pull");
+          return false;
+        }),
     });
 
     await service.updatePluginSource(
@@ -1865,12 +1950,13 @@ suite("AgentPluginRepositoryService", () => {
       } as unknown as IUserDataProfileService);
       instantiationService.stub(IFileService, {
         exists: () => Promise.resolve(true),
-        del: async (resource: URI) => {
-          onDel(resource);
-        },
+        del: (resource: URI) =>
+          asPromise(() => {
+            onDel(resource);
+          }),
         createFolder: () => Promise.resolve(undefined),
-        resolve: async (resource: URI) =>
-          options?.resolve?.(resource) ?? { children: [] },
+        resolve: (resource: URI) =>
+          asPromise(() => options?.resolve?.(resource) ?? { children: [] }),
       } as unknown as IFileService);
       instantiationService.stub(ILogService, new NullLogService());
       instantiationService.stub(INotificationService, {

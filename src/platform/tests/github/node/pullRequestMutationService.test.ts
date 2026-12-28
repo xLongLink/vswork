@@ -5,6 +5,7 @@
 
 import assert from "assert";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellationError,
 } from "@vswork/core/common/async.js";
@@ -311,18 +312,19 @@ suite("PullRequestMutationService", () => {
           server,
           completeSnapshot(server),
           undefined,
-          async () => {
-            writes++;
-            return new Response(
-              new ReadableStream<Uint8Array>({
-                start(controller) {
-                  controller.error(
-                    new GitHubRequestError("Response unavailable", kind, 200),
-                  );
-                },
-              }),
-            );
-          },
+          () =>
+            asPromise(() => {
+              writes++;
+              return new Response(
+                new ReadableStream<Uint8Array>({
+                  start(controller) {
+                    controller.error(
+                      new GitHubRequestError("Response unavailable", kind, 200),
+                    );
+                  },
+                }),
+              );
+            }),
         );
         resources.refreshHandler = () => {
           resources.setSnapshot({
@@ -365,10 +367,11 @@ suite("PullRequestMutationService", () => {
         let refreshes = 0;
         const transport = disposables.add(
           new GitHubTransport(
-            async () => {
-              writes++;
-              return new Response("{}");
-            },
+            () =>
+              asPromise(() => {
+                writes++;
+                return new Response("{}");
+              }),
             scheduler,
             false,
             undefined,
@@ -1309,21 +1312,20 @@ suite("PullRequestMutationService", () => {
       const raw = `${prefix}${secret}\nghp_1234567890123456\n${summary}::add-mask::${secret}\n`;
       const bytes = new TextEncoder().encode(raw);
       const split = prefix.length + 5;
-      const { ref, service } = setup(
-        server,
-        undefined,
-        undefined,
-        async () =>
-          new Response(
-            new ReadableStream<Uint8Array>({
-              start(controller) {
-                controller.enqueue(bytes.slice(0, split));
-                controller.enqueue(bytes.slice(split, split + 19));
-                controller.enqueue(bytes.slice(split + 19));
-                controller.close();
-              },
-            }),
-          ),
+      const { ref, service } = setup(server, undefined, undefined, () =>
+        asPromise(
+          () =>
+            new Response(
+              new ReadableStream<Uint8Array>({
+                start(controller) {
+                  controller.enqueue(bytes.slice(0, split));
+                  controller.enqueue(bytes.slice(split, split + 19));
+                  controller.enqueue(bytes.slice(split + 19));
+                  controller.close();
+                },
+              }),
+            ),
+        ),
       );
       const log = await service.downloadWorkflowJobLog(
         ref,
@@ -1366,11 +1368,8 @@ suite("PullRequestMutationService", () => {
           cancelled = true;
         },
       });
-      const { ref, service } = setup(
-        server,
-        undefined,
-        undefined,
-        async () => new Response(stream),
+      const { ref, service } = setup(server, undefined, undefined, () =>
+        asPromise(() => new Response(stream)),
       );
       const log = await service.downloadWorkflowJobLog(
         ref,
@@ -1403,11 +1402,8 @@ suite("PullRequestMutationService", () => {
       const maximumBytes = 16 * 1024 * 1024;
       const summary = "\n1 failing\nAssertionError: exact cap";
       const raw = `${"x".repeat(maximumBytes - summary.length)}${summary}`;
-      const { ref, service } = setup(
-        server,
-        undefined,
-        undefined,
-        async () => new Response(raw),
+      const { ref, service } = setup(server, undefined, undefined, () =>
+        asPromise(() => new Response(raw)),
       );
       const log = await service.downloadWorkflowJobLog(
         ref,
@@ -1437,11 +1433,8 @@ suite("PullRequestMutationService", () => {
         { length: 129 },
         (_, index) => `::add-mask::private-${index}\n`,
       ).join("");
-      const { ref, service } = setup(
-        server,
-        undefined,
-        undefined,
-        async () => new Response(raw),
+      const { ref, service } = setup(server, undefined, undefined, () =>
+        asPromise(() => new Response(raw)),
       );
       await assert.rejects(
         () => service.downloadWorkflowJobLog(ref, "20", cancellationToken()),

@@ -33,7 +33,11 @@ import {
   FileOperationError,
   NotModifiedSinceFileOperationError,
 } from "@vswork/platform/files/common/files.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { assertReturnsDefined } from "@vswork/core/common/types.js";
 import { createTextBufferFactory } from "@vswork/editor/common/model/textModel.js";
 import {
@@ -138,7 +142,7 @@ suite("Files - TextFileEditorModel", () => {
     assert.strictEqual(onDidChangeDirtyCounter, 2);
   });
 
-  test("isTextFileEditorModel", async function () {
+  test("isTextFileEditorModel", function () {
     const model: TextFileEditorModel = instantiationService.createInstance(
       TextFileEditorModel,
       toResource.call(this, "/path/index_async.txt"),
@@ -1045,14 +1049,15 @@ suite("Files - TextFileEditorModel", () => {
     );
 
     const participant = accessor.textFileService.files.addSaveParticipant({
-      participate: async (model) => {
-        assert.ok(model.isDirty());
-        (model as TextFileEditorModel).updateTextEditorModel(
-          createTextBufferFactory("bar"),
-        );
-        assert.ok(model.isDirty());
-        eventCounter++;
-      },
+      participate: (model) =>
+        asPromise(() => {
+          assert.ok(model.isDirty());
+          (model as TextFileEditorModel).updateTextEditorModel(
+            createTextBufferFactory("bar"),
+          );
+          assert.ok(model.isDirty());
+          eventCounter++;
+        }),
     });
 
     await model.resolve();
@@ -1083,9 +1088,10 @@ suite("Files - TextFileEditorModel", () => {
 
     disposables.add(
       accessor.textFileService.files.addSaveParticipant({
-        participate: async () => {
-          eventCounter++;
-        },
+        participate: () =>
+          asPromise(() => {
+            eventCounter++;
+          }),
       }),
     );
 
@@ -1151,10 +1157,11 @@ suite("Files - TextFileEditorModel", () => {
     let participated = false;
     disposables.add(
       accessor.textFileService.files.addSaveParticipant({
-        participate: async () => {
-          participated = true;
-          throw new Error("boom");
-        },
+        participate: () =>
+          asPromise(() => {
+            participated = true;
+            throw new Error("boom");
+          }),
       }),
     );
 
@@ -1328,14 +1335,18 @@ suite("Files - TextFileEditorModel", () => {
     let e: Error | undefined = undefined;
     disposables.add(
       accessor.textFileService.files.addSaveParticipant({
-        participate: async (wc, context) => {
-          try {
-            assert.strictEqual(context.reason, SaveReason.EXPLICIT);
-            assert.strictEqual(context.savedFrom?.toString(), from.toString());
-          } catch (error) {
-            e = error;
-          }
-        },
+        participate: (wc, context) =>
+          asPromise(() => {
+            try {
+              assert.strictEqual(context.reason, SaveReason.EXPLICIT);
+              assert.strictEqual(
+                context.savedFrom?.toString(),
+                from.toString(),
+              );
+            } catch (error) {
+              e = error;
+            }
+          }),
       }),
     );
 

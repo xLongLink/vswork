@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -400,10 +400,11 @@ suite("CustomizationMarketplaceSources", () => {
       { id: "legacy", enablementSetting: "test.legacy.enabled" },
     ];
     const calls: ICustomizationMarketplaceRequest[] = [];
-    const query = async (request: ICustomizationMarketplaceRequest) => {
-      calls.push(request);
-      return { items: [] };
-    };
+    const query = (request: ICustomizationMarketplaceRequest) =>
+      asPromise(() => {
+        calls.push(request);
+        return { items: [] };
+      });
     await assert.rejects(
       queryEnabledCustomizationMarketplaceSources(
         configuration,
@@ -515,11 +516,12 @@ suite("CustomizationMarketplaceSources", () => {
         sources,
         options,
         CancellationToken.None,
-        async (request, token) => {
-          calls.push(request);
-          tokens.push(token);
-          return { items: [] };
-        },
+        (request, token) =>
+          asPromise(() => {
+            calls.push(request);
+            tokens.push(token);
+            return { items: [] };
+          }),
       );
       if (enabledIds.length) {
         await query;
@@ -557,10 +559,11 @@ suite("CustomizationMarketplaceSources", () => {
       sources,
       { sourceIds: ["second"] },
       CancellationToken.None,
-      async (request) => {
-        calls.push(request);
-        return { items: [] };
-      },
+      (request) =>
+        asPromise(() => {
+          calls.push(request);
+          return { items: [] };
+        }),
     );
     assert.deepStrictEqual(calls, [{ sourceIds: ["second"] }]);
   });
@@ -574,10 +577,11 @@ suite("CustomizationMarketplaceSources", () => {
         sources,
         { sourceIds: ["second"] },
         CancellationToken.None,
-        async (request) => {
-          calls.push(request);
-          return { items: [] };
-        },
+        (request) =>
+          asPromise(() => {
+            calls.push(request);
+            return { items: [] };
+          }),
       ),
       isCancellationError,
     );
@@ -599,10 +603,11 @@ suite("CustomizationMarketplaceSources", () => {
         sources,
         {},
         CancellationToken.Cancelled,
-        async () => {
-          calls++;
-          return { items: [] };
-        },
+        () =>
+          asPromise(() => {
+            calls++;
+            return { items: [] };
+          }),
       ),
       isCancellationError,
     );
@@ -645,10 +650,11 @@ suite("CustomizationMarketplaceSources", () => {
         sources,
         {},
         CancellationToken.None,
-        async (request) => {
-          calls.push(request);
-          return { items: [], total: 0 };
-        },
+        (request) =>
+          asPromise(() => {
+            calls.push(request);
+            return { items: [], total: 0 };
+          }),
       );
       assert.deepStrictEqual(
         {
@@ -741,9 +747,10 @@ suite("CustomizationMarketplaceSources", () => {
         sources,
         {},
         CancellationToken.None,
-        async () => {
-          throw error;
-        },
+        () =>
+          asPromise(() => {
+            throw error;
+          }),
       ),
       (actual) => actual === error,
     );

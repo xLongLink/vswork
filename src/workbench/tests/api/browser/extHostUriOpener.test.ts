@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import type * as vscode from "vscode";
 import { URI } from "@vswork/core/common/uri.js";
@@ -82,8 +83,10 @@ suite("ExtHostUriOpeners", () => {
     );
     store.add(
       openerService.registerExternalUriResolver({
-        async resolveExternalUri() {
-          return { resolved: resolvedUri, dispose() {} };
+        resolveExternalUri() {
+          return asPromise(() => {
+            return { resolved: resolvedUri, dispose() {} };
+          });
         },
       }),
     );
@@ -165,19 +168,20 @@ suite("ExtHostUriOpeners", () => {
     }[] = [];
     store.add(
       targetUriOpenerService.registerOpener({
-        open: async (resource, options) => {
-          const uri =
-            typeof resource === "string" ? URI.parse(resource) : resource;
-          if (uri.scheme === "demo-pr") {
-            const openOptions: OpenOptions | undefined = options;
-            handledTargets.push({
-              resource: uri.toString(),
-              openToSide: openOptions?.openToSide,
-            });
-            return true;
-          }
-          return false;
-        },
+        open: (resource, options) =>
+          asPromise(() => {
+            const uri =
+              typeof resource === "string" ? URI.parse(resource) : resource;
+            if (uri.scheme === "demo-pr") {
+              const openOptions: OpenOptions | undefined = options;
+              handledTargets.push({
+                resource: uri.toString(),
+                openToSide: openOptions?.openToSide,
+              });
+              return true;
+            }
+            return false;
+          }),
       }),
     );
     store.add(

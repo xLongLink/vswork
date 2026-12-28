@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
@@ -965,15 +966,17 @@ suite("ExtensionService", () => {
     }
     public readonly resolveAuthorityResults: (ResolverResult | Error)[] = [];
     public resolveAuthorityAttempts = 0;
-    protected async _resolveAuthority(
+    protected _resolveAuthority(
       _remoteAuthority: string,
     ): Promise<ResolverResult> {
-      this.resolveAuthorityAttempts++;
-      const result = this.resolveAuthorityResults.shift();
-      if (!result || result instanceof Error) {
-        throw result ?? new Error("Method not implemented.");
-      }
-      return result;
+      return asPromise(() => {
+        this.resolveAuthorityAttempts++;
+        const result = this.resolveAuthorityResults.shift();
+        if (!result || result instanceof Error) {
+          throw result ?? new Error("Method not implemented.");
+        }
+        return result;
+      });
     }
     public resolveAuthorityInitial(
       remoteAuthority: string,

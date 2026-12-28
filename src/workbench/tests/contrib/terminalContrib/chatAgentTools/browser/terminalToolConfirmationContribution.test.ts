@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -46,17 +47,19 @@ suite("TerminalToolConfirmationContribution", () => {
     const inputs = [" npm test ", undefined, "   ", "/test/"];
     let inputOptions: IInputOptions | undefined;
     instantiationService.stub(IQuickInputService, {
-      input: async (options) => {
-        inputOptions = options;
-        return inputs.shift();
-      },
+      input: (options) =>
+        asPromise(() => {
+          inputOptions = options;
+          return inputs.shift();
+        }),
     });
     const settingsQueries: (string | undefined)[] = [];
     instantiationService.stub(IPreferencesService, {
-      openUserSettings: async (options) => {
-        settingsQueries.push(options?.query);
-        return undefined;
-      },
+      openUserSettings: (options) =>
+        asPromise(() => {
+          settingsQueries.push(options?.query);
+          return undefined;
+        }),
     });
     const contribution = instantiationService.createInstance(
       TerminalToolConfirmationContribution,

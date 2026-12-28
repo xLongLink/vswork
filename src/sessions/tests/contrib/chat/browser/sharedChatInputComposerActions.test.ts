@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { stub } from "sinon";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -59,9 +60,10 @@ suite("Send Later input actions", () => {
       },
     });
     instantiation.stub(IScheduledChatsService, {
-      scheduleChatInput: async () => {
-        throw failure;
-      },
+      scheduleChatInput: () =>
+        asPromise(() => {
+          throw failure;
+        }),
     });
     const action = new SendLaterAction();
     await instantiation.invokeFunction((accessor) =>
@@ -137,17 +139,19 @@ suite("Send Later input actions", () => {
     ).callsFake((widget) =>
       widget === fresh
         ? upcastPartial<SharedChatInputComposer>({
-            schedule: async () => {
-              scheduled.push(fresh);
-            },
+            schedule: () =>
+              asPromise(() => {
+                scheduled.push(fresh);
+              }),
           })
         : undefined,
     );
     instantiation.stub(IChatWidgetService, { lastFocusedWidget: focused });
     instantiation.stub(IScheduledChatsService, {
-      scheduleChatInput: async (widget) => {
-        scheduled.push(widget);
-      },
+      scheduleChatInput: (widget) =>
+        asPromise(() => {
+          scheduled.push(widget);
+        }),
     });
     instantiation.stub(INotificationService, {
       error: () => assert.fail("Scheduling should succeed"),
@@ -252,10 +256,11 @@ suite("Send in Background", () => {
       widget === ordinary
         ? undefined
         : upcastPartial<SharedChatInputComposer>({
-            submit: async (background) => {
-              sends.push({ widget, background });
-              return true;
-            },
+            submit: (background) =>
+              asPromise(() => {
+                sends.push({ widget, background });
+                return true;
+              }),
           }),
     );
     instantiation.stub(IChatWidgetService, { lastFocusedWidget: focused });

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -86,18 +86,19 @@ suite("LocalTerminalBackend", () => {
         onPtyHostUnresponsive: Event.None,
         onPtyHostResponsive: Event.None,
         onPtyHostRequestResolveVariables: Event.None,
-        getRevivedPtyNewId: async (_workspaceId: string, id: number) =>
-          revivedIds.get(id),
-        attachToProcess: async (id: number, pid?: number) => {
-          attachRequests.push([id, pid]);
-          const livePid = livePids.get(id);
-          if (livePid === undefined) {
-            throw new Error(`Could not find pty ${id} on pty host`);
-          }
-          if (pid !== undefined && pid !== livePid) {
-            throw new Error(`Pty ${id} has pid ${livePid}, expected ${pid}`);
-          }
-        },
+        getRevivedPtyNewId: (_workspaceId: string, id: number) =>
+          asPromise(() => revivedIds.get(id)),
+        attachToProcess: (id: number, pid?: number) =>
+          asPromise(() => {
+            attachRequests.push([id, pid]);
+            const livePid = livePids.get(id);
+            if (livePid === undefined) {
+              throw new Error(`Could not find pty ${id} on pty host`);
+            }
+            if (pid !== undefined && pid !== livePid) {
+              throw new Error(`Pty ${id} has pid ${livePid}, expected ${pid}`);
+            }
+          }),
       }),
     );
     const backend = store.add(
@@ -288,9 +289,10 @@ suite("LocalTerminalBackend", () => {
         onPtyHostResponsive: Event.None,
         onPtyHostRequestResolveVariables: Event.None,
         getEnvironment: () => Promise.resolve({ PATH: "/base/bin" }),
-        reviveTerminalProcesses: async (_workspaceId, state) => {
-          revivedState = state;
-        },
+        reviveTerminalProcesses: (_workspaceId, state) =>
+          asPromise(() => {
+            revivedState = state;
+          }),
         getTerminalLayoutInfo: () => Promise.resolve(undefined),
       }),
     );

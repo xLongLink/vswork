@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "../../../../src/common/async.js";
+import { asPromise, timeout } from "../../../../src/common/async.js";
 import { streamToBuffer, VSBuffer } from "../../../../src/common/buffer.js";
 import {
   CancellationToken,
@@ -184,7 +184,7 @@ suite("Fetch request diagnostics", () => {
       },
       CancellationToken.None,
       undefined,
-      async () => new Response("private-body", { status: 503 }),
+      () => asPromise(() => new Response("private-body", { status: 503 })),
     );
 
     assert.deepStrictEqual(

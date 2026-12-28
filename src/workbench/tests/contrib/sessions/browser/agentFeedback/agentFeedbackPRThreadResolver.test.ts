@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter } from "@vswork/core/common/event.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -60,7 +61,7 @@ suite("AgentFeedbackPRThreadResolverContribution", () => {
       override onDidChangeFeedback = onDidChangeFeedback.event;
     })();
     const codeReviewService = new (class extends mock<ICodeReviewService>() {
-      override async resolvePRReviewThread(
+      override resolvePRReviewThread(
         _sessionResource: URI,
         threadId: string,
         pullRequest?: {
@@ -69,7 +70,9 @@ suite("AgentFeedbackPRThreadResolverContribution", () => {
           readonly number: number;
         },
       ): Promise<void> {
-        resolvedThreads.push({ threadId, prNumber: pullRequest?.number });
+        return asPromise(() => {
+          resolvedThreads.push({ threadId, prNumber: pullRequest?.number });
+        });
       }
     })();
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -33,13 +33,14 @@ suite("PluginUpdatesService", () => {
       onDidChangeUpdates: Event.None,
       checkForUpdates: checkResult,
       refreshAndCheckForUpdates,
-      update: async (plugins) => {
-        updates.push(plugins);
-        return (plugins ?? []).map((plugin) => {
-          const [name, marketplace] = plugin.split("@");
-          return { name, marketplace, success: true, changed: true };
-        });
-      },
+      update: (plugins) =>
+        asPromise(() => {
+          updates.push(plugins);
+          return (plugins ?? []).map((plugin) => {
+            const [name, marketplace] = plugin.split("@");
+            return { name, marketplace, success: true, changed: true };
+          });
+        }),
     };
     const descriptor = new (class extends mock<IHarnessDescriptor>() {
       override readonly pluginUpdateProvider = provider;
@@ -169,18 +170,19 @@ suite("PluginUpdatesService", () => {
     let available = false;
     const { service, updates } = createService(
       () => Promise.resolve([]),
-      async (_session, marketplace) => {
-        refreshed.push(marketplace);
-        return [
-          {
-            name: "selected",
-            marketplace: "manual",
-            updateAvailable: available,
-          },
-          { name: "other", marketplace: "manual", updateAvailable: true },
-          { name: "selected", marketplace: "another", updateAvailable: true },
-        ];
-      },
+      (_session, marketplace) =>
+        asPromise(() => {
+          refreshed.push(marketplace);
+          return [
+            {
+              name: "selected",
+              marketplace: "manual",
+              updateAvailable: available,
+            },
+            { name: "other", marketplace: "manual", updateAvailable: true },
+            { name: "selected", marketplace: "another", updateAvailable: true },
+          ];
+        }),
       [manualMarketplace],
     );
     await service.check();
@@ -223,21 +225,22 @@ suite("PluginUpdatesService", () => {
     ];
     const { service, updates } = createService(
       () => Promise.resolve([]),
-      async () => [
-        ...marketplaces.map((marketplace) => ({
-          name: "stale",
-          marketplace: marketplace.name,
-          updateAvailable: true,
-        })),
-        { name: "current", marketplace: "manual", updateAvailable: false },
-        {
-          name: "unknown",
-          marketplace: "manual",
-          updateAvailable: false,
-          error: "Catalog unavailable",
-        },
-        { name: "missing", marketplace: "missing", updateAvailable: true },
-      ],
+      () =>
+        asPromise(() => [
+          ...marketplaces.map((marketplace) => ({
+            name: "stale",
+            marketplace: marketplace.name,
+            updateAvailable: true,
+          })),
+          { name: "current", marketplace: "manual", updateAvailable: false },
+          {
+            name: "unknown",
+            marketplace: "manual",
+            updateAvailable: false,
+            error: "Catalog unavailable",
+          },
+          { name: "missing", marketplace: "missing", updateAvailable: true },
+        ]),
       marketplaces,
     );
     await service.check();

@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -252,18 +256,19 @@ suite("Mission Control client", () => {
       retryAfterSeconds: 5,
     };
     const provider: IApiRequestProvider = {
-      request: async <T>(
+      request: <T>(
         request: ApiRequest,
         _signal: CancellationToken,
         parser?: parse.Parser<T>,
-      ): Promise<ApiResponse<T | void>> => {
-        requests.push(request);
-        return {
-          data: parser?.(body),
-          status: request.responseBody === "none" ? 204 : 200,
-          metadata,
-        };
-      },
+      ): Promise<ApiResponse<T | void>> =>
+        asPromise(() => {
+          requests.push(request);
+          return {
+            data: parser?.(body),
+            status: request.responseBody === "none" ? 204 : 200,
+            metadata,
+          };
+        }),
     };
     const client = new MissionControlClient(provider);
     for (const responseBody of [undefined, "json", "text", "none"] as const) {
@@ -3261,10 +3266,12 @@ suite("Mission Control client", () => {
     const account = { host: "api.githubcopilot.com", accountId: "101" };
     const requests: Headers[] = [];
     const transport = store.add(
-      new GitHubTransport(async (_url, init) => {
-        requests.push(new Headers(init?.headers));
-        return Response.json({}, { headers: { etag: '"one"' } });
-      }),
+      new GitHubTransport((_url, init) =>
+        asPromise(() => {
+          requests.push(new Headers(init?.headers));
+          return Response.json({}, { headers: { etag: '"one"' } });
+        }),
+      ),
     );
     const request: GitHubRestRequest = {
       method: "GET",

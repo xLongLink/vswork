@@ -7,7 +7,11 @@ import { deepStrictEqual, ok, strictEqual } from "assert";
 import { createSandbox } from "sinon";
 import { Dimension } from "@vswork/core/browser/dom.js";
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
-import { AutoOpenBarrier, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  AutoOpenBarrier,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -153,8 +157,11 @@ class TestTerminalChildProcess
   readonly onProcessReady = Event.None;
   onProcessTitleChanged = Event.None;
   onProcessShellTypeChanged = Event.None;
-  async start(): Promise<undefined> {
-    this._onStart?.();
+  start(): Promise<undefined> {
+    return asPromise(() => {
+      this._onStart?.();
+      return undefined;
+    });
   }
   shutdown(_immediate: boolean): void {}
   input(_data: string): void {}
@@ -183,42 +190,47 @@ class TestTerminalInstanceService
   child!: TestTerminalChildProcess;
   readonly started = Promise.withResolvers<void>();
 
-  async getBackend() {
-    return {
-      onPtyHostExit: Event.None,
-      onPtyHostUnresponsive: Event.None,
-      onPtyHostResponsive: Event.None,
-      onPtyHostRestart: Event.None,
-      onDidMoveWindowInstance: Event.None,
-      onDidRequestDetach: Event.None,
-      getShellEnvironment: () => Promise.resolve({}),
-      createProcess: async (
-        shellLaunchConfig: IShellLaunchConfig,
-        cwd: string,
-        cols: number,
-        rows: number,
-        unicodeVersion: "6" | "11",
-        env: IProcessEnvironment,
-        options: ITerminalProcessOptions,
-        shouldPersist: boolean,
-      ) => {
-        this.createProcessCount++;
-        this.child = this._register(
-          new TestTerminalChildProcess(shouldPersist, this.started.resolve),
-        );
-        return this.child;
-      },
-      getLatency: () => Promise.resolve([]),
-    } as unknown as ITerminalBackend;
+  getBackend() {
+    return asPromise(() => {
+      return {
+        onPtyHostExit: Event.None,
+        onPtyHostUnresponsive: Event.None,
+        onPtyHostResponsive: Event.None,
+        onPtyHostRestart: Event.None,
+        onDidMoveWindowInstance: Event.None,
+        onDidRequestDetach: Event.None,
+        getShellEnvironment: () => Promise.resolve({}),
+        createProcess: (
+          shellLaunchConfig: IShellLaunchConfig,
+          cwd: string,
+          cols: number,
+          rows: number,
+          unicodeVersion: "6" | "11",
+          env: IProcessEnvironment,
+          options: ITerminalProcessOptions,
+          shouldPersist: boolean,
+        ) =>
+          asPromise(() => {
+            this.createProcessCount++;
+            this.child = this._register(
+              new TestTerminalChildProcess(shouldPersist, this.started.resolve),
+            );
+            return this.child;
+          }),
+        getLatency: () => Promise.resolve([]),
+      } as unknown as ITerminalBackend;
+    });
   }
 }
 
 class TestTerminalWorkspaceTrustRequestService extends mock<IWorkspaceTrustRequestService>() {
   requestCount = 0;
 
-  override async requestWorkspaceTrust(): Promise<boolean> {
-    this.requestCount++;
-    return false;
+  override requestWorkspaceTrust(): Promise<boolean> {
+    return asPromise(() => {
+      this.requestCount++;
+      return false;
+    });
   }
 }
 
@@ -918,9 +930,10 @@ suite("Workbench - TerminalInstance", () => {
       );
 
       const sentText: unknown[][] = [];
-      instance.sendText = async (...args) => {
-        sentText.push(args);
-      };
+      instance.sendText = (...args) =>
+        asPromise(() => {
+          sentText.push(args);
+        });
       const runCommandPromise = instance.runCommand("echo test", true);
 
       deepStrictEqual(sentText, []);
@@ -1052,13 +1065,15 @@ suite("Workbench - TerminalInstance", () => {
       const container = document.createElement("div");
       const droppedOn: string[] = [];
       firstInstance.focus = () => {};
-      firstInstance.sendPath = async () => {
-        droppedOn.push("first");
-      };
+      firstInstance.sendPath = () =>
+        asPromise(() => {
+          droppedOn.push("first");
+        });
       secondInstance.focus = () => {};
-      secondInstance.sendPath = async () => {
-        droppedOn.push("second");
-      };
+      secondInstance.sendPath = () =>
+        asPromise(() => {
+          droppedOn.push("second");
+        });
 
       firstInstance.attachToElement(container);
       await timeout(0);
@@ -1076,13 +1091,15 @@ suite("Workbench - TerminalInstance", () => {
       const container = document.createElement("div");
       const droppedOn: string[] = [];
       firstInstance.focus = () => {};
-      firstInstance.sendPath = async () => {
-        droppedOn.push("first");
-      };
+      firstInstance.sendPath = () =>
+        asPromise(() => {
+          droppedOn.push("first");
+        });
       secondInstance.focus = () => {};
-      secondInstance.sendPath = async () => {
-        droppedOn.push("second");
-      };
+      secondInstance.sendPath = () =>
+        asPromise(() => {
+          droppedOn.push("second");
+        });
 
       firstInstance.attachToElement(container);
       firstInstance.detachFromElement();
@@ -1961,21 +1978,23 @@ suite("Workbench - TerminalInstance", () => {
 
       // Mock file service
       mockFileService = {
-        canHandleResource: async (_resource: URI) =>
-          options.fileServiceCanHandle !== false,
-        exists: async (_resource: URI) => options.fileExists !== false,
+        canHandleResource: (_resource: URI) =>
+          asPromise(() => options.fileServiceCanHandle !== false),
+        exists: (_resource: URI) =>
+          asPromise(() => options.fileExists !== false),
       };
 
       // Mock path service
       mockPathService = {
-        fileURI: async (path: string) => {
-          if (options.remoteAuthority) {
-            return URI.parse(
-              `vscode-remote://${options.remoteAuthority}${path}`,
-            );
-          }
-          return URI.file(path);
-        },
+        fileURI: (path: string) =>
+          asPromise(() => {
+            if (options.remoteAuthority) {
+              return URI.parse(
+                `vscode-remote://${options.remoteAuthority}${path}`,
+              );
+            }
+            return URI.file(path);
+          }),
       };
 
       return {

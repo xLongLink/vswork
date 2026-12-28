@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import * as sinon from "sinon";
@@ -409,14 +410,16 @@ suite("ExtensionEnablementService Test", () => {
               onDidChangeProfile: didChangeProfileExtensionsEvent.event,
               onProfileAwareDidInstallExtensions: Event.None,
               getInstalled: () => Promise.resolve(installed),
-              async getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
-                return {
-                  malicious: malicious.map((e) => ({
-                    extensionOrPublisher: e,
-                  })),
-                  deprecated: {},
-                  search: [],
-                };
+              getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
+                return asPromise(() => {
+                  return {
+                    malicious: malicious.map((e) => ({
+                      extensionOrPublisher: e,
+                    })),
+                    deprecated: {},
+                    search: [],
+                  };
+                });
               },
             }),
         },
@@ -2817,53 +2820,55 @@ suite("ExtensionEnablementService Test", () => {
     });
   });
 
-  test("test override workspace to trusted when getting extensions enablements", async () => {
-    const extension = aLocalExtension2("pub.a", {
-      main: "main.js",
-      capabilities: {
-        untrustedWorkspaces: { supported: false, description: "hello" },
-      },
-    });
-    instantiationService.stub(IWorkspaceTrustManagementService, <
-      Partial<IWorkspaceTrustManagementService>
-    >{
-      isWorkspaceTrusted() {
-        return false;
-      },
-    });
-    testObject = disposableStore.add(
-      new TestExtensionEnablementService(instantiationService),
-    );
+  test("test override workspace to trusted when getting extensions enablements", () =>
+    asPromise(() => {
+      const extension = aLocalExtension2("pub.a", {
+        main: "main.js",
+        capabilities: {
+          untrustedWorkspaces: { supported: false, description: "hello" },
+        },
+      });
+      instantiationService.stub(IWorkspaceTrustManagementService, <
+        Partial<IWorkspaceTrustManagementService>
+      >{
+        isWorkspaceTrusted() {
+          return false;
+        },
+      });
+      testObject = disposableStore.add(
+        new TestExtensionEnablementService(instantiationService),
+      );
 
-    assert.strictEqual(
-      testObject.getEnablementStates([extension], { trusted: true })[0],
-      EnablementState.EnabledGlobally,
-    );
-  });
+      assert.strictEqual(
+        testObject.getEnablementStates([extension], { trusted: true })[0],
+        EnablementState.EnabledGlobally,
+      );
+    }));
 
-  test("test override workspace to not trusted when getting extensions enablements", async () => {
-    const extension = aLocalExtension2("pub.a", {
-      main: "main.js",
-      capabilities: {
-        untrustedWorkspaces: { supported: false, description: "hello" },
-      },
-    });
-    instantiationService.stub(IWorkspaceTrustManagementService, <
-      Partial<IWorkspaceTrustManagementService>
-    >{
-      isWorkspaceTrusted() {
-        return true;
-      },
-    });
-    testObject = disposableStore.add(
-      new TestExtensionEnablementService(instantiationService),
-    );
+  test("test override workspace to not trusted when getting extensions enablements", () =>
+    asPromise(() => {
+      const extension = aLocalExtension2("pub.a", {
+        main: "main.js",
+        capabilities: {
+          untrustedWorkspaces: { supported: false, description: "hello" },
+        },
+      });
+      instantiationService.stub(IWorkspaceTrustManagementService, <
+        Partial<IWorkspaceTrustManagementService>
+      >{
+        isWorkspaceTrusted() {
+          return true;
+        },
+      });
+      testObject = disposableStore.add(
+        new TestExtensionEnablementService(instantiationService),
+      );
 
-    assert.strictEqual(
-      testObject.getEnablementStates([extension], { trusted: false })[0],
-      EnablementState.DisabledByTrustRequirement,
-    );
-  });
+      assert.strictEqual(
+        testObject.getEnablementStates([extension], { trusted: false })[0],
+        EnablementState.DisabledByTrustRequirement,
+      );
+    }));
 
   test("test update extensions enablements on trust change triggers change events for extensions depending on workspace trust", async () => {
     installed.push(
@@ -3050,12 +3055,16 @@ suite("ExtensionEnablementService Test", () => {
     disposableStore.add(
       new ExtensionEnablementWorkspaceTrustTransitionParticipant(
         new (class extends mock<IExtensionService>() {
-          override async stopExtensionHosts() {
-            stops++;
-            return true;
+          override stopExtensionHosts() {
+            return asPromise(() => {
+              stops++;
+              return true;
+            });
           }
-          override async startExtensionHosts() {
-            starts++;
+          override startExtensionHosts() {
+            return asPromise(() => {
+              starts++;
+            });
           }
         })(),
         new (class extends mock<IHostService>() {})(),

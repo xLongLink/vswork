@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -396,13 +397,19 @@ suite("ChatExpNotification", () => {
             _serviceBrand: undefined,
             onDidRefetchAssignments: onDidRefetchAssignments.event,
             getCurrentExperiments: () => Promise.resolve([]),
-            getTreatmentWithAssignment: async () => ({
-              value: undefined,
-              hasAssignment: Promise.resolve(false),
-            }),
+            getTreatmentWithAssignment: () =>
+              asPromise(() => ({
+                value: undefined,
+                hasAssignment: Promise.resolve(false),
+              })),
             addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void {},
-            getTreatment: async <T extends string | number | boolean>() =>
-              (treatments.length > 1 ? treatments.shift() : treatments[0]) as T,
+            getTreatment: <T extends string | number | boolean>() =>
+              asPromise(
+                () =>
+                  (treatments.length > 1
+                    ? treatments.shift()
+                    : treatments[0]) as T,
+              ),
           } satisfies IWorkbenchAssignmentService,
           notificationService,
           {

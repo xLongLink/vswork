@@ -7,7 +7,11 @@ import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { EventType as TouchEventType } from "@vswork/core/browser/touch.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -385,18 +389,21 @@ suite("ModelPickerTelemetry", () => {
     const commands: unknown[][] = [];
     const languageModelsChange = store.add(new Emitter<string>());
     instantiationService.stub(ICommandService, {
-      executeCommand: async (...args: unknown[]) => {
-        commands.push(args);
-      },
+      executeCommand: (...args: unknown[]) =>
+        asPromise(() => {
+          commands.push(args);
+          return undefined;
+        }),
     });
     instantiationService.stub(IOpenerService, {
-      open: async (resource: URI | string, options?: OpenOptions) => {
-        openedLinks.push(resource.toString());
-        if (options?.openExternal) {
-          openedExternally.push(resource.toString());
-        }
-        return true;
-      },
+      open: (resource: URI | string, options?: OpenOptions) =>
+        asPromise(() => {
+          openedLinks.push(resource.toString());
+          if (options?.openExternal) {
+            openedExternally.push(resource.toString());
+          }
+          return true;
+        }),
     });
     instantiationService.stub(
       IManagedSettingsService,
@@ -531,10 +538,11 @@ suite("ModelPickerTelemetry", () => {
       workspaceTrustManagementService,
     );
     instantiationService.stub(IWorkspaceTrustRequestService, {
-      requestWorkspaceTrust: async () => {
-        trustRequests++;
-        return true;
-      },
+      requestWorkspaceTrust: () =>
+        asPromise(() => {
+          trustRequests++;
+          return true;
+        }),
     });
     instantiationService.stub(
       IStorageService,

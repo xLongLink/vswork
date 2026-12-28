@@ -775,7 +775,7 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("orphan views", async function () {
+  test("orphan views", function () {
     const storageService = instantiationService.get(IStorageService);
     const viewsCustomizations = {
       viewContainerLocations: {},
@@ -831,7 +831,7 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("orphan view containers", async function () {
+  test("orphan view containers", function () {
     const storageService = instantiationService.get(IStorageService);
     const generatedViewContainerId = `workbench.views.service.${ViewContainerLocationToString(ViewContainerLocation.Sidebar)}.${generateUuid()}`;
     const viewsCustomizations = {

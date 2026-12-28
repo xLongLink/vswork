@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   constObservable,
   IReader,
@@ -127,11 +128,11 @@ export class TestWorktreeSuggestionService extends mock<IWorktreeSuggestionServi
       .read(reader)
       .has(`${variant}:${suggestion.session.sessionId}`);
   }
-  override async useWorktree(
-    variant: WorktreeSuggestionVariant,
-  ): Promise<boolean> {
-    this.calls.push(`useWorktree:${variant}`);
-    return true;
+  override useWorktree(variant: WorktreeSuggestionVariant): Promise<boolean> {
+    return asPromise(() => {
+      this.calls.push(`useWorktree:${variant}`);
+      return true;
+    });
   }
   override getUncommittedChanges(
     _suggestion: IWorktreeSuggestion,
@@ -139,12 +140,14 @@ export class TestWorktreeSuggestionService extends mock<IWorktreeSuggestionServi
   ): readonly ISessionFileChange[] | undefined {
     return this._changes.read(reader);
   }
-  override async reviewChanges(
+  override reviewChanges(
     variant: WorktreeSuggestionVariant,
     _suggestion: IWorktreeSuggestion,
     change?: ISessionFileChange,
   ): Promise<void> {
-    this.calls.push(`reviewChanges:${variant}${change ? ":file" : ""}`);
+    return asPromise(() => {
+      this.calls.push(`reviewChanges:${variant}${change ? ":file" : ""}`);
+    });
   }
   /** Lists up to `maxFiles` changes by their file names, then a row that counts the rest, like the service. */
   override getUncommittedChangesListItems(
@@ -190,12 +193,14 @@ export class TestWorktreeSuggestionService extends mock<IWorktreeSuggestionServi
   override canShowSpotlight(): boolean {
     return this.spotlightAvailable;
   }
-  override async showSendSpotlight(
+  override showSendSpotlight(
     _suggestion: IWorktreeSuggestion,
     options: { readonly reveal: () => void },
   ): Promise<WorktreeSpotlightChoice | undefined> {
-    this.calls.push(`spotlight:${this.spotlightChoice ?? "notShown"}`);
-    options.reveal();
-    return this.spotlightChoice;
+    return asPromise(() => {
+      this.calls.push(`spotlight:${this.spotlightChoice ?? "notShown"}`);
+      options.reveal();
+      return this.spotlightChoice;
+    });
   }
 }

@@ -11,7 +11,11 @@ import { IContextKeyService } from "@vswork/platform/contextkey/common/contextke
 import { AccessibilityVerbositySettingId } from "../../../../../src/contrib/accessibility/browser/accessibilityConfiguration.js";
 import { McpServerConfigurationFormFocusContext } from "../../../../../src/contrib/mcp/browser/mcpServerConfigurationForm.js";
 import { McpServerConfigurationFormAccessibilityHelp } from "../../../../../src/contrib/mcp/browser/mcpServerConfigurationFormAccessibility.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -76,17 +80,20 @@ suite("EmbeddedMcpServerDetail", () => {
     const openedEditors: IResourceEditorInput[] = [];
     let model: ITextModel | null = null;
     instantiationService.stub(ICommandService, {
-      executeCommand: async (...args: unknown[]) => {
-        executedCommands.push(args);
-        return undefined;
-      },
+      executeCommand: (...args: unknown[]) =>
+        asPromise(() => {
+          executedCommands.push(args);
+          return undefined;
+        }),
     });
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          openedEditors.push(args[0] as IResourceEditorInput);
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            openedEditors.push(args[0] as IResourceEditorInput);
+            return undefined;
+          });
         }
       })(),
     );
@@ -99,8 +106,8 @@ suite("EmbeddedMcpServerDetail", () => {
     });
     instantiationService.stub(IMcpWorkbenchService, {
       onChange: Event.None,
-      resolveEditableMcpServerConfiguration: async (source, name) =>
-        editable?.(source, name),
+      resolveEditableMcpServerConfiguration: (source, name) =>
+        asPromise(() => editable?.(source, name)),
     });
     const harness = compatibility
       ? {
@@ -752,9 +759,10 @@ suite("EmbeddedMcpServerDetail", () => {
     const { detail, input } = createDetail(() => ({
       config,
       format: McpResourceFormat.CopilotGlobal,
-      save: async (previous, next) => {
-        saves.push({ previous, config: next });
-      },
+      save: (previous, next) =>
+        asPromise(() => {
+          saves.push({ previous, config: next });
+        }),
     }));
     mainWindow.document.body.appendChild(detail.element);
     store.add(toDisposable(() => detail.element.remove()));
@@ -978,9 +986,10 @@ suite("EmbeddedMcpServerDetail", () => {
             ? {
                 config,
                 format,
-                save: async (previous, next) => {
-                  saves.push({ previous, config: next });
-                },
+                save: (previous, next) =>
+                  asPromise(() => {
+                    saves.push({ previous, config: next });
+                  }),
               }
             : undefined,
       );

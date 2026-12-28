@@ -144,7 +144,7 @@ suite(
       errorHandler.setUnexpectedErrorHandler(existingErrorHandler);
     });
 
-    setup(async function () {
+    setup(function () {
       findSubstrCount = 0;
     });
 

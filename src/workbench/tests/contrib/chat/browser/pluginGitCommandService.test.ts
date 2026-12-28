@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer, encodeBase64 } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -704,11 +708,13 @@ suite("BrowserPluginGitCommandService", () => {
           sha: "revoked",
         },
       ]);
-      github.queue(/\/git\/blobs\/revoked$/, async (cancellationToken) => {
-        github.leases.at(-1)!.invalidate();
-        CancellationToken.throwIfCanceled(cancellationToken);
-        return jsonResponse(blob("revoked", VSBuffer.fromString("new")));
-      });
+      github.queue(/\/git\/blobs\/revoked$/, (cancellationToken) =>
+        asPromise(() => {
+          github.leases.at(-1)!.invalidate();
+          CancellationToken.throwIfCanceled(cancellationToken);
+          return jsonResponse(blob("revoked", VSBuffer.fromString("new")));
+        }),
+      );
       github.queue(
         /\/commits\/main$/,
         new GitHubRequestError("Unauthorized", "authentication", 401),
@@ -757,14 +763,16 @@ suite("BrowserPluginGitCommandService", () => {
             sha: "stopped",
           },
         ]);
-        github.queue(/\/git\/blobs\/stopped$/, async () => {
-          if (stop === "cancel") {
-            cancellation.cancel();
-          } else {
-            github.leases.at(-1)!.invalidate();
-          }
-          return jsonResponse(blob("stopped", VSBuffer.fromString("new")));
-        });
+        github.queue(/\/git\/blobs\/stopped$/, () =>
+          asPromise(() => {
+            if (stop === "cancel") {
+              cancellation.cancel();
+            } else {
+              github.leases.at(-1)!.invalidate();
+            }
+            return jsonResponse(blob("stopped", VSBuffer.fromString("new")));
+          }),
+        );
         await assert.rejects(service.pull(targetDir, cancellation.token), {
           name: "Canceled",
         });
@@ -1028,33 +1036,37 @@ class StubGitHubService extends mock<IWorkbenchGitHubService>() {
     this.responses.push({ path, response });
   }
 
-  override async acquireAccountApiClient(
+  override acquireAccountApiClient(
     ...args: Parameters<IWorkbenchGitHubService["acquireAccountApiClient"]>
   ): Promise<AccountClient> {
-    assert.ok(args.length === 3);
-    const [providerId, session, cancellationToken] = args;
-    const authorization = toGitHubAuthorizationContext(providerId, session);
-    CancellationToken.throwIfCanceled(cancellationToken);
-    const { provider, lifetime, invalidated } = this.providers(authorization);
-    return this.store.add(
-      new AccountClient(
-        authorization,
-        {
-          rest: provider,
-          graphql: provider,
-          onDidInvalidate: invalidated.event,
-        },
-        lifetime,
-      ),
-    );
+    return asPromise(() => {
+      assert.ok(args.length === 3);
+      const [providerId, session, cancellationToken] = args;
+      const authorization = toGitHubAuthorizationContext(providerId, session);
+      CancellationToken.throwIfCanceled(cancellationToken);
+      const { provider, lifetime, invalidated } = this.providers(authorization);
+      return this.store.add(
+        new AccountClient(
+          authorization,
+          {
+            rest: provider,
+            graphql: provider,
+            onDidInvalidate: invalidated.event,
+          },
+          lifetime,
+        ),
+      );
+    });
   }
 
-  override async acquireAnonymousApiClient(
+  override acquireAnonymousApiClient(
     cancellationToken: CancellationToken,
   ): Promise<AnonymousClient> {
-    CancellationToken.throwIfCanceled(cancellationToken);
-    const { provider, lifetime } = this.providers(undefined);
-    return this.store.add(new AnonymousClient(provider, undefined, lifetime));
+    return asPromise(() => {
+      CancellationToken.throwIfCanceled(cancellationToken);
+      const { provider, lifetime } = this.providers(undefined);
+      return this.store.add(new AnonymousClient(provider, undefined, lifetime));
+    });
   }
 
   private providers(authorization: GitHubAuthorizationContext | undefined) {
@@ -1114,28 +1126,32 @@ class StubAuthenticationService extends mock<IAuthenticationService>() {
   createdSession: AuthenticationSession | undefined;
   createSessionCalls = 0;
 
-  override async getSessions(): Promise<readonly AuthenticationSession[]> {
-    return this.sessions;
+  override getSessions(): Promise<readonly AuthenticationSession[]> {
+    return asPromise(() => {
+      return this.sessions;
+    });
   }
 
-  override async createSession(
+  override createSession(
     providerId: string,
     scopes: string[],
     options?: { activateImmediate?: boolean },
   ): Promise<AuthenticationSession> {
-    this.createSessionCalls++;
-    assert.deepStrictEqual(
-      { providerId, scopes, options },
-      {
-        providerId: "github",
-        scopes: ["repo"],
-        options: { activateImmediate: true },
-      },
-    );
-    if (!this.createdSession) {
-      throw new Error("No GitHub session available");
-    }
-    return this.createdSession;
+    return asPromise(() => {
+      this.createSessionCalls++;
+      assert.deepStrictEqual(
+        { providerId, scopes, options },
+        {
+          providerId: "github",
+          scopes: ["repo"],
+          options: { activateImmediate: true },
+        },
+      );
+      if (!this.createdSession) {
+        throw new Error("No GitHub session available");
+      }
+      return this.createdSession;
+    });
   }
 }
 

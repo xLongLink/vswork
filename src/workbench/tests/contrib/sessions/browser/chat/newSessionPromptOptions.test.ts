@@ -9,7 +9,11 @@ import {
   IDelayedHoverOptions,
   IHoverLifecycleOptions,
 } from "@vswork/core/browser/ui/hover/hover.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -182,12 +186,13 @@ suite("NewSessionPromptOptionsWidget", () => {
       new NewSessionPromptOptionsWidget(
         container,
         {
-          selectOption: async (option, expectedInput, animate) => {
-            selections.push({ optionId: option.id, expectedInput, animate });
-            inputValue = option.prompt;
-            widget.setInputValue(inputValue);
-            return true;
-          },
+          selectOption: (option, expectedInput, animate) =>
+            asPromise(() => {
+              selections.push({ optionId: option.id, expectedInput, animate });
+              inputValue = option.prompt;
+              widget.setInputValue(inputValue);
+              return true;
+            }),
           onDidSelectOption: (option) => selectedOptionIds.push(option.id),
           onDidClose: () => undefined,
         },
@@ -660,10 +665,11 @@ suite("NewSessionPromptOptionsWidget", () => {
       _promptOptionsSelected: false,
       _promptOptionsWidget: { value: undefined },
       _promptOptionsController: {
-        resolve: async () => {
-          resolveCount++;
-          return { kind: "resolved", options: [] };
-        },
+        resolve: () =>
+          asPromise(() => {
+            resolveCount++;
+            return { kind: "resolved", options: [] };
+          }),
         onDidSelectOption: () => undefined,
         onDidClose: () => undefined,
       },

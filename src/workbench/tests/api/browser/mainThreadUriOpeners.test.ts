@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
@@ -30,15 +31,18 @@ suite("MainThreadUriOpeners", () => {
   test("makes the window a link was activated in the active window before an extension opens it, as the extension opens in the active window", async () => {
     const calls: string[] = [];
     const proxy = upcastPartial<ExtHostUriOpenersShape>({
-      $openUri: async (id, context) => {
-        calls.push(`open ${id} ${context.resolvedUri.toString()}`);
-      },
+      $openUri: (id, context) =>
+        asPromise(() => {
+          calls.push(`open ${id} ${context.resolvedUri.toString()}`);
+        }),
     });
     const hostService = new (class extends mock<IHostService>() {
-      override async focus(targetWindow: Window): Promise<void> {
-        calls.push(
-          `focus ${targetWindow === mainWindow ? "source window" : "other window"}`,
-        );
+      override focus(targetWindow: Window): Promise<void> {
+        return asPromise(() => {
+          calls.push(
+            `focus ${targetWindow === mainWindow ? "source window" : "other window"}`,
+          );
+        });
       }
     })();
     const openers = store.add(

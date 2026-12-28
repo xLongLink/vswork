@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -62,9 +63,11 @@ suite("WorkbenchOpenerContribution", () => {
     instantiation.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (id, uri: URI) => {
-          calls.push({ command: id, uri: uri.toString() });
-        },
+        executeCommand: (id, uri: URI) =>
+          asPromise(() => {
+            calls.push({ command: id, uri: uri.toString() });
+            return undefined;
+          }),
       }),
     );
     instantiation.stub(
@@ -87,15 +90,16 @@ suite("WorkbenchOpenerContribution", () => {
       upcastPartial<IFileService>({
         hasProvider: (uri) =>
           [Schemas.file, Schemas.vscodeRemote].includes(uri.scheme),
-        stat: async (uri) => {
-          calls.push({ stat: uri.toString() });
-          if (options.statError) {
-            throw options.statError;
-          }
-          return upcastPartial<IFileStatWithPartialMetadata>({
-            isDirectory: options.isDirectory ?? true,
-          });
-        },
+        stat: (uri) =>
+          asPromise(() => {
+            calls.push({ stat: uri.toString() });
+            if (options.statError) {
+              throw options.statError;
+            }
+            return upcastPartial<IFileStatWithPartialMetadata>({
+              isDirectory: options.isDirectory ?? true,
+            });
+          }),
       }),
     );
     const opener = store.add(

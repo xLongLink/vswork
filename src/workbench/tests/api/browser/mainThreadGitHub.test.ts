@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -204,8 +204,10 @@ suite("MainThreadGitHub", () => {
         requests.push(request);
         const data = await (
           options.respond ??
-          (async () =>
-            gistResponse("gist-id", { "profile.json": { content: "{}" } }))
+          (() =>
+            asPromise(() =>
+              gistResponse("gist-id", { "profile.json": { content: "{}" } }),
+            ))
         )(request, cancellationToken);
         return {
           data: parser?.(data),
@@ -641,31 +643,32 @@ suite("MainThreadGitHub", () => {
       let pages = 0;
       const { mainThread, allow } = setup({
         sessions: [session("selected", "alice")],
-        respond: async () => {
-          pages++;
-          const hasNextPage = exceedsLimit || pages < 1000;
-          return {
-            data: {
-              repository: {
-                rulesets: {
-                  nodes: [
-                    {
-                      name: `Ruleset ${pages}`,
-                      target: "BRANCH",
-                      enforcement: "ACTIVE",
-                      rules: { totalCount: 1 },
-                      conditions: null,
+        respond: () =>
+          asPromise(() => {
+            pages++;
+            const hasNextPage = exceedsLimit || pages < 1000;
+            return {
+              data: {
+                repository: {
+                  rulesets: {
+                    nodes: [
+                      {
+                        name: `Ruleset ${pages}`,
+                        target: "BRANCH",
+                        enforcement: "ACTIVE",
+                        rules: { totalCount: 1 },
+                        conditions: null,
+                      },
+                    ],
+                    pageInfo: {
+                      hasNextPage,
+                      endCursor: hasNextPage ? `cursor-${pages}` : null,
                     },
-                  ],
-                  pageInfo: {
-                    hasNextPage,
-                    endCursor: hasNextPage ? `cursor-${pages}` : null,
                   },
                 },
               },
-            },
-          };
-        },
+            };
+          }),
       });
       allow("alice", true, "vscode.github");
       await mainThread.$getClient(
@@ -705,7 +708,7 @@ suite("MainThreadGitHub", () => {
   test("rejects anonymous and invalid repository operations and invalidates revoked client leases", async () => {
     const { mainThread, requests, allow, onDidChangeAccess } = setup({
       sessions: [session("selected", "alice")],
-      respond: async () => repositoryResponse(),
+      respond: () => asPromise(() => repositoryResponse()),
     });
     allow("alice", true, "vscode.github");
     const api = createInternalGitHubModule(
@@ -833,8 +836,10 @@ suite("MainThreadGitHub", () => {
         session("alice-session", "alice"),
         session("bob-session", "bob"),
       ],
-      respond: async () =>
-        gistResponse("new-gist", { "My Profile": { content: "profile" } }),
+      respond: () =>
+        asPromise(() =>
+          gistResponse("new-gist", { "My Profile": { content: "profile" } }),
+        ),
     });
     allow("alice");
     allow("bob");
@@ -998,11 +1003,13 @@ suite("MainThreadGitHub", () => {
 
   test("anonymous clients read gists in file order without credentials and cannot create gists", async () => {
     const { mainThread, requests, acquisitions, released } = setup({
-      respond: async () =>
-        gistResponse("shared", {
-          "b.json": { content: "first" },
-          "a.json": { content: "cut", truncated: true },
-        }),
+      respond: () =>
+        asPromise(() =>
+          gistResponse("shared", {
+            "b.json": { content: "first" },
+            "a.json": { content: "cut", truncated: true },
+          }),
+        ),
     });
 
     const acquired = await mainThread.$getAnonymousClient(
@@ -1070,9 +1077,10 @@ suite("MainThreadGitHub", () => {
     ];
     const { mainThread, requests, allow } = setup({
       sessions: [session("alice-session", "alice")],
-      respond: async () => {
-        throw failures.shift();
-      },
+      respond: () =>
+        asPromise(() => {
+          throw failures.shift();
+        }),
     });
     allow("alice");
     await mainThread.$getClient(

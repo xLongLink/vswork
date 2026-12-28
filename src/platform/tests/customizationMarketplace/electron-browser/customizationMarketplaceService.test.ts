@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -74,30 +75,32 @@ suite("NativeCustomizationMarketplaceService", () => {
     services.stub(
       IMcpGalleryService,
       new (class extends mock<IMcpGalleryService>() {
-        override async queryPage(
+        override queryPage(
           _options: { readonly pageSize: number },
           _token: CancellationToken,
           manifest?: { readonly url: string },
         ) {
-          const registryUrl = manifest?.url ?? "";
-          galleryUrls.push(registryUrl);
-          const name =
-            registryUrl === "https://registry.test" ? "custom" : "default";
-          return {
-            items: [
-              {
-                name,
-                displayName: name,
-                description: "",
-                version: "1.0",
-                isLatest: true,
-                status: GalleryMcpServerStatus.Active,
-                publisher: name,
-                configuration: {},
-              } satisfies IGalleryMcpServer,
-            ],
-            total: 1,
-          };
+          return asPromise(() => {
+            const registryUrl = manifest?.url ?? "";
+            galleryUrls.push(registryUrl);
+            const name =
+              registryUrl === "https://registry.test" ? "custom" : "default";
+            return {
+              items: [
+                {
+                  name,
+                  displayName: name,
+                  description: "",
+                  version: "1.0",
+                  isLatest: true,
+                  status: GalleryMcpServerStatus.Active,
+                  publisher: name,
+                  configuration: {},
+                } satisfies IGalleryMcpServer,
+              ],
+              total: 1,
+            };
+          });
         }
       })(),
     );

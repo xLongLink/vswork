@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { constObservable } from "@vswork/core/common/observable.js";
@@ -157,12 +158,14 @@ suite("Sessions list - New Session on a workspace section", () => {
       instantiationService.stub(
         ISessionsNavigationService,
         upcastPartial<ISessionsNavigationService>({
-          openNewSessionInWorkspace: async (workspace, like) => {
-            opened = `in workspace ${describeWorkspace(workspace)}, like ${like?.sessionId ?? "none"}`;
-          },
-          openNewSessionLike: async (like, preferEnvironment) => {
-            opened = `like ${like?.sessionId ?? "none"}${preferEnvironment ? ", in its environment" : ""}`;
-          },
+          openNewSessionInWorkspace: (workspace, like) =>
+            asPromise(() => {
+              opened = `in workspace ${describeWorkspace(workspace)}, like ${like?.sessionId ?? "none"}`;
+            }),
+          openNewSessionLike: (like, preferEnvironment) =>
+            asPromise(() => {
+              opened = `like ${like?.sessionId ?? "none"}${preferEnvironment ? ", in its environment" : ""}`;
+            }),
         }),
       );
       for (const section of sections) {

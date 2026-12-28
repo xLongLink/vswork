@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { SerializedError } from "@vswork/core/common/errors.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -47,7 +47,8 @@ suite("ExtHostLanguageModels reasoning capabilities", () => {
     const proxy: Partial<MainThreadLanguageModelsShape> = {
       $registerLanguageModelProvider: () => {},
       $unregisterProvider: () => {},
-      $selectChatModels: async () => models.map((model) => `test/${model.id}`),
+      $selectChatModels: () =>
+        asPromise(() => models.map((model) => `test/${model.id}`)),
     };
     const host = store.add(
       new ExtHostLanguageModels(
@@ -213,9 +214,10 @@ suite("ExtHostLanguageModels provider errors", () => {
     const proxy: Partial<MainThreadLanguageModelsShape> = {
       $registerLanguageModelProvider: () => {},
       $unregisterProvider: () => {},
-      $reportResponseDone: async (_requestId, error) => {
-        void done.complete(error);
-      },
+      $reportResponseDone: (_requestId, error) =>
+        asPromise(() => {
+          void done.complete(error);
+        }),
     };
     const host = store.add(
       new ExtHostLanguageModels(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -58,33 +59,38 @@ suite("ResourceEditorInput", () => {
     }
   }
 
-  async function createServices(): Promise<
+  function createServices(): Promise<
     [IInstantiationService, TestConfigurationService, CustomEditorLabelService]
   > {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+    return asPromise(() => {
+      const instantiationService = workbenchInstantiationService(
+        undefined,
+        disposables,
+      );
 
-    const testConfigurationService = new TestConfigurationService();
-    instantiationService.stub(IConfigurationService, testConfigurationService);
-
-    const customEditorLabelService = disposables.add(
-      new CustomEditorLabelService(
+      const testConfigurationService = new TestConfigurationService();
+      instantiationService.stub(
+        IConfigurationService,
         testConfigurationService,
-        instantiationService.get(IWorkspaceContextService),
-      ),
-    );
-    instantiationService.stub(
-      ICustomEditorLabelService,
-      customEditorLabelService,
-    );
+      );
 
-    return [
-      instantiationService,
-      testConfigurationService,
-      customEditorLabelService,
-    ];
+      const customEditorLabelService = disposables.add(
+        new CustomEditorLabelService(
+          testConfigurationService,
+          instantiationService.get(IWorkspaceContextService),
+        ),
+      );
+      instantiationService.stub(
+        ICustomEditorLabelService,
+        customEditorLabelService,
+      );
+
+      return [
+        instantiationService,
+        testConfigurationService,
+        customEditorLabelService,
+      ];
+    });
   }
 
   teardown(() => {

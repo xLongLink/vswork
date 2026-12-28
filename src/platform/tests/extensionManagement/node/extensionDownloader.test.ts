@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { platform } from "@vswork/core/common/platform.js";
@@ -43,20 +44,22 @@ class TestExtensionSignatureVerificationService extends mock<IExtensionSignature
     super();
   }
 
-  override async verify(): Promise<
+  override verify(): Promise<
     IExtensionSignatureVerificationResult | undefined
   > {
-    if (this.verificationResult === true) {
+    return asPromise(() => {
+      if (this.verificationResult === true) {
+        return {
+          code: ExtensionSignatureVerificationCode.Success,
+        };
+      }
+      if (this.verificationResult === false) {
+        return undefined;
+      }
       return {
-        code: ExtensionSignatureVerificationCode.Success,
+        code: this.verificationResult as ExtensionSignatureVerificationCode,
       };
-    }
-    if (this.verificationResult === false) {
-      return undefined;
-    }
-    return {
-      code: this.verificationResult as ExtensionSignatureVerificationCode,
-    };
+    });
   }
 }
 

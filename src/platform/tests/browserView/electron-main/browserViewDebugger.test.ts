@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { EventEmitter } from "events";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
   CDPEvent,
@@ -267,10 +267,11 @@ suite("BrowserViewDebugger", () => {
     const { electronDebugger, debuggerInstance, dialogs } =
       await createDebugger();
     let evaluated = false;
-    electronDebugger.evaluate = async () => {
-      evaluated = true;
-      return {};
-    };
+    electronDebugger.evaluate = () =>
+      asPromise(() => {
+        evaluated = true;
+        return {};
+      });
     dialogs.request(
       { type: "alert", origin: "https://example.com", message: "Pending" },
       () => {},

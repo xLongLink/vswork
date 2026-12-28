@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -41,11 +42,13 @@ suite("OpenerValidatorContributions", () => {
         prompt: IPromptWithDefaultCancel<T>,
       ): Promise<IPromptResult<T>>;
       override prompt<T>(prompt: IPrompt<T>): Promise<IPromptResult<T>>;
-      override async prompt<T>(
+      override prompt<T>(
         prompt: IPrompt<T> | IPromptWithCustomCancel<T>,
       ): Promise<IPromptResult<T> | IPromptResultWithCancel<T>> {
-        prompts.push({ custom: prompt.custom, detail: prompt.detail });
-        return { result: false as T };
+        return asPromise(() => {
+          prompts.push({ custom: prompt.custom, detail: prompt.detail });
+          return { result: false as T };
+        });
       }
     })();
     const productService = {
@@ -55,10 +58,11 @@ suite("OpenerValidatorContributions", () => {
       isWorkspaceTrusted: () => isWorkspaceTrusted,
     } as IWorkspaceTrustManagementService;
     const workspaceTrustRequestService = {
-      requestWorkspaceTrust: async () => {
-        trustRequestCount++;
-        return trustRequestResult;
-      },
+      requestWorkspaceTrust: () =>
+        asPromise(() => {
+          trustRequestCount++;
+          return trustRequestResult;
+        }),
     } as IWorkspaceTrustRequestService;
 
     const validator = new OpenerValidatorContributions(

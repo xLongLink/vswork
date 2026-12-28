@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   ISessionAgentMergeService,
   SessionAgentMergeService,
@@ -399,18 +400,22 @@ function registerSessionChatPillFixtureServices(
     registration.defineInstance(
       ISessionsManagementService,
       new (class extends mock<ISessionsManagementService>() {
-        override async removeSessionArtifact(
+        override removeSessionArtifact(
           _session: ISession,
           artifactId: string,
         ): Promise<void> {
-          sessionMock.removeArtifact(artifactId);
+          return asPromise(() => {
+            sessionMock.removeArtifact(artifactId);
+          });
         }
-        override async closeCanvas(
+        override closeCanvas(
           _session: ISession,
           _chat: IChat,
           canvas: ISessionCanvas,
         ): Promise<void> {
-          sessionMock.closeCanvas(canvas);
+          return asPromise(() => {
+            sessionMock.closeCanvas(canvas);
+          });
         }
       })(),
     );

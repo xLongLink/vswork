@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   bufferToStream,
@@ -333,9 +334,11 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(confirmation: IConfirmation) {
-          restartPrompts.push(confirmation.message);
-          return { confirmed: false };
+        override confirm(confirmation: IConfirmation) {
+          return asPromise(() => {
+            restartPrompts.push(confirmation.message);
+            return { confirmed: false };
+          });
         }
       })(),
     );
@@ -351,14 +354,18 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getSessions(providerId: string) {
-          if (providerId === "microsoft") {
-            return microsoftSessions;
-          }
-          return [];
+        override getSessions(providerId: string) {
+          return asPromise(() => {
+            if (providerId === "microsoft") {
+              return microsoftSessions;
+            }
+            return [];
+          });
         }
-        override async createSession(_providerId: string) {
-          return createMicrosoftSession();
+        override createSession(_providerId: string) {
+          return asPromise(() => {
+            return createMicrosoftSession();
+          });
         }
       })(),
     );
@@ -1182,12 +1189,14 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getSessions(
+        override getSessions(
           providerId: string,
           scopes?: readonly string[],
         ): Promise<readonly AuthenticationSession[]> {
-          requestedScopes = scopes;
-          return [createMicrosoftSession()];
+          return asPromise(() => {
+            requestedScopes = scopes;
+            return [createMicrosoftSession()];
+          });
         }
       })(),
     );
@@ -1223,11 +1232,11 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getSessions(): Promise<
-          readonly AuthenticationSession[]
-        > {
-          sessionsRequested = true;
-          return [createMicrosoftSession()];
+        override getSessions(): Promise<readonly AuthenticationSession[]> {
+          return asPromise(() => {
+            sessionsRequested = true;
+            return [createMicrosoftSession()];
+          });
         }
       })(),
     );
@@ -1358,22 +1367,24 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getSessions(
+        override getSessions(
           _providerId: string,
           _scopes?: readonly string[],
           options?: IAuthenticationGetSessionsOptions,
         ): Promise<readonly AuthenticationSession[]> {
-          if (authFails) {
-            throw new Error("Auth service unavailable");
-          }
-          return options?.authorizationServer
-            ? [
-                {
-                  ...createMicrosoftSession("resource-token"),
-                  scopes: [...PROTECTED_RESOURCE_METADATA.scopes_supported],
-                },
-              ]
-            : microsoftSessions;
+          return asPromise(() => {
+            if (authFails) {
+              throw new Error("Auth service unavailable");
+            }
+            return options?.authorizationServer
+              ? [
+                  {
+                    ...createMicrosoftSession("resource-token"),
+                    scopes: [...PROTECTED_RESOURCE_METADATA.scopes_supported],
+                  },
+                ]
+              : microsoftSessions;
+          });
         }
       })(),
     );
@@ -1796,51 +1807,57 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getSessions(
+        override getSessions(
           providerId: string,
           scopes?: readonly string[],
           options?: IAuthenticationGetSessionsOptions,
         ) {
-          if (providerId !== "microsoft") {
-            return [];
-          }
-          if (!options?.authorizationServer) {
-            return microsoftSessions;
-          }
-          resourceRequests.push(scopes);
-          if (
-            options.authorizationServer.toString(true) !==
-              PROTECTED_RESOURCE_METADATA.authorization_servers[0] ||
-            scopes?.length !== resourceScopes.length ||
-            !scopes.every((scope, index) => scope === resourceScopes[index])
-          ) {
-            return microsoftSessions;
-          }
-          const session = microsoftSessions.find(
-            (session) => session.account.id === options.account?.id,
-          );
-          return session
-            ? [
-                {
-                  ...session,
-                  accessToken: "resource-token",
-                  scopes: [...resourceScopes],
-                },
-              ]
-            : [];
+          return asPromise(() => {
+            if (providerId !== "microsoft") {
+              return [];
+            }
+            if (!options?.authorizationServer) {
+              return microsoftSessions;
+            }
+            resourceRequests.push(scopes);
+            if (
+              options.authorizationServer.toString(true) !==
+                PROTECTED_RESOURCE_METADATA.authorization_servers[0] ||
+              scopes?.length !== resourceScopes.length ||
+              !scopes.every((scope, index) => scope === resourceScopes[index])
+            ) {
+              return microsoftSessions;
+            }
+            const session = microsoftSessions.find(
+              (session) => session.account.id === options.account?.id,
+            );
+            return session
+              ? [
+                  {
+                    ...session,
+                    accessToken: "resource-token",
+                    scopes: [...resourceScopes],
+                  },
+                ]
+              : [];
+          });
         }
-        override async getAccounts() {
-          return microsoftSessions.map((session) => session.account);
+        override getAccounts() {
+          return asPromise(() => {
+            return microsoftSessions.map((session) => session.account);
+          });
         }
-        override async createSession(
+        override createSession(
           _providerId: string,
           scopes: readonly string[] | IAuthenticationWwwAuthenticateRequest,
           options?: IAuthenticationCreateSessionOptions,
         ) {
-          if (options?.authorizationServer) {
-            resourceRequests.push(scopes);
-          }
-          return createMicrosoftSession("signin-token");
+          return asPromise(() => {
+            if (options?.authorizationServer) {
+              resourceRequests.push(scopes);
+            }
+            return createMicrosoftSession("signin-token");
+          });
         }
       })(),
     );
@@ -1864,15 +1881,17 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     });
     const createChannel = (target: string): IChannel =>
       new (class extends mock<IChannel>() {
-        override async call<T>(
+        override call<T>(
           command: string,
           args?: ManifestArguments,
         ): Promise<T> {
-          calls.push({ target, command, args });
-          if (calls.length === 2) {
-            resolvePublished();
-          }
-          return undefined as T;
+          return asPromise(() => {
+            calls.push({ target, command, args });
+            if (calls.length === 2) {
+              resolvePublished();
+            }
+            return undefined as T;
+          });
         }
       })();
     const sharedChannel = createChannel("shared");
@@ -2394,23 +2413,25 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
           IAuthenticationService,
           new (class extends mock<IAuthenticationService>() {
             override readonly onDidChangeSessions = onDidChangeSessions.event;
-            override async getSessions(
+            override getSessions(
               _providerId: string,
               _scopes?: readonly string[],
               options?: IAuthenticationGetSessionsOptions,
             ) {
-              if (options?.authorizationServer) {
-                resourceLookups++;
-                if (lookup !== "empty") {
-                  throw new Error(
-                    lookup === "unsupported"
-                      ? "Unsupported authorization server"
-                      : "Auth service unavailable",
-                  );
+              return asPromise(() => {
+                if (options?.authorizationServer) {
+                  resourceLookups++;
+                  if (lookup !== "empty") {
+                    throw new Error(
+                      lookup === "unsupported"
+                        ? "Unsupported authorization server"
+                        : "Auth service unavailable",
+                    );
+                  }
+                  return [];
                 }
-                return [];
-              }
-              return microsoftSessions;
+                return microsoftSessions;
+              });
             }
           })(),
         );
@@ -2432,17 +2453,19 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getSessions(
+        override getSessions(
           providerId: string,
           _scopes?: readonly string[],
           options?: IAuthenticationGetSessionsOptions,
         ) {
-          if (providerId !== "microsoft") {
-            return [];
-          }
-          return options?.authorizationServer
-            ? [createMicrosoftSession("rejected-token")]
-            : microsoftSessions;
+          return asPromise(() => {
+            if (providerId !== "microsoft") {
+              return [];
+            }
+            return options?.authorizationServer
+              ? [createMicrosoftSession("rejected-token")]
+              : microsoftSessions;
+          });
         }
       })(),
     );
@@ -2515,49 +2538,56 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
         IAuthenticationService,
         new (class extends mock<IAuthenticationService>() {
           override readonly onDidChangeSessions = onDidChangeSessions.event;
-          override async getSessions(
+          override getSessions(
             providerId: string,
             _scopes?: readonly string[],
             options?: IAuthenticationGetSessionsOptions,
           ) {
-            if (providerId !== "microsoft") {
-              return [];
-            }
-            return options?.authorizationServer
-              ? resourceSession
-                ? [resourceSession]
-                : []
-              : microsoftSessions;
+            return asPromise(() => {
+              if (providerId !== "microsoft") {
+                return [];
+              }
+              return options?.authorizationServer
+                ? resourceSession
+                  ? [resourceSession]
+                  : []
+                : microsoftSessions;
+            });
           }
-          override async getAccounts() {
-            return microsoftSessions.map((session) => session.account);
+          override getAccounts() {
+            return asPromise(() => {
+              return microsoftSessions.map((session) => session.account);
+            });
           }
-          override async createSession(
+          override createSession(
             _providerId: string,
             scopeListOrRequest:
               readonly string[] | IAuthenticationWwwAuthenticateRequest,
             options?: IAuthenticationCreateSessionOptions,
           ) {
-            createdSessions.push({
-              scopes: Array.isArray(scopeListOrRequest)
-                ? scopeListOrRequest
-                : [],
-              authorizationServer: options?.authorizationServer?.toString(true),
-              accountId: options?.account?.id,
-            });
-            if (options?.authorizationServer) {
-              resourceSession = {
-                ...createMicrosoftSession("resource-token"),
-                scopes: resourceScopes,
-              };
-              onDidChangeSessions.fire({
-                providerId: "microsoft",
-                label: "Microsoft",
-                event: { added: [resourceSession], removed: [], changed: [] },
+            return asPromise(() => {
+              createdSessions.push({
+                scopes: Array.isArray(scopeListOrRequest)
+                  ? scopeListOrRequest
+                  : [],
+                authorizationServer:
+                  options?.authorizationServer?.toString(true),
+                accountId: options?.account?.id,
               });
-              return resourceSession;
-            }
-            return createMicrosoftSession("signin-token");
+              if (options?.authorizationServer) {
+                resourceSession = {
+                  ...createMicrosoftSession("resource-token"),
+                  scopes: resourceScopes,
+                };
+                onDidChangeSessions.fire({
+                  providerId: "microsoft",
+                  label: "Microsoft",
+                  event: { added: [resourceSession], removed: [], changed: [] },
+                });
+                return resourceSession;
+              }
+              return createMicrosoftSession("signin-token");
+            });
           }
         })(),
       );

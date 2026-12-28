@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -57,18 +58,22 @@ suite("CustomizationsPanelWidget", () => {
     );
     const dataSource: ICustomizationsPanelDataSource = {
       input,
-      setEnabled: async (row, enabled) => {
-        calls.push(`setEnabled ${row.name} ${enabled}`);
-      },
-      signIn: async (row) => {
-        calls.push(`signIn ${row.name}`);
-      },
-      showOutput: async (row) => {
-        calls.push(`showOutput ${row.name}`);
-      },
-      showDetails: async (row) => {
-        calls.push(`showDetails ${row.name}`);
-      },
+      setEnabled: (row, enabled) =>
+        asPromise(() => {
+          calls.push(`setEnabled ${row.name} ${enabled}`);
+        }),
+      signIn: (row) =>
+        asPromise(() => {
+          calls.push(`signIn ${row.name}`);
+        }),
+      showOutput: (row) =>
+        asPromise(() => {
+          calls.push(`showOutput ${row.name}`);
+        }),
+      showDetails: (row) =>
+        asPromise(() => {
+          calls.push(`showDetails ${row.name}`);
+        }),
       manage: async () => {},
     };
     const container = mainWindow.document.body.appendChild(
@@ -314,9 +319,10 @@ suite("CustomizationsPanelWidget", () => {
       setEnabled: async () => {},
       signIn: async () => {},
       showOutput: async () => {},
-      showDetails: async (row) => {
-        calls.push(`showDetails ${row.name}`);
-      },
+      showDetails: (row) =>
+        asPromise(() => {
+          calls.push(`showDetails ${row.name}`);
+        }),
       manage: async () => {},
     };
     const container = mainWindow.document.body.appendChild(
@@ -593,9 +599,10 @@ suite("CustomizationsPanelWidget", () => {
     });
     const dataSource: ICustomizationsPanelDataSource = {
       input,
-      setEnabled: async (row, enabled) => {
-        calls.push({ session: row.sessionResource, enabled });
-      },
+      setEnabled: (row, enabled) =>
+        asPromise(() => {
+          calls.push({ session: row.sessionResource, enabled });
+        }),
       signIn: async () => {},
       showOutput: async () => {},
       showDetails: async () => {},

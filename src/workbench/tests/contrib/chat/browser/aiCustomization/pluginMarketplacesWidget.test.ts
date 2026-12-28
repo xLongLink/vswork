@@ -6,7 +6,11 @@
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -77,16 +81,20 @@ suite("PluginMarketplacesWidget", () => {
       super();
       this.marketplaces.set({ resolved: true, items: marketplaces }, undefined);
     }
-    override async refresh(marketplaceId?: string) {
-      this.calls.push(["refresh", marketplaceId]);
-      return this.refreshResult(marketplaceId);
+    override refresh(marketplaceId?: string) {
+      return asPromise(() => {
+        this.calls.push(["refresh", marketplaceId]);
+        return this.refreshResult(marketplaceId);
+      });
     }
-    override async remove(
+    override remove(
       marketplaceId: string,
       options?: { readonly force?: boolean },
     ) {
-      this.calls.push(["remove", marketplaceId, options]);
-      return this.removeResult(!!options?.force);
+      return asPromise(() => {
+        this.calls.push(["remove", marketplaceId, options]);
+        return this.removeResult(!!options?.force);
+      });
     }
   }
 
@@ -142,24 +150,28 @@ suite("PluginMarketplacesWidget", () => {
     instantiationService.stub(
       IFileService,
       new (class extends mock<IFileService>() {
-        override async exists(resource: URI) {
-          return (
-            options.existingFolders?.some(
-              (folder) => folder.toString() === resource.toString(),
-            ) ?? false
-          );
+        override exists(resource: URI) {
+          return asPromise(() => {
+            return (
+              options.existingFolders?.some(
+                (folder) => folder.toString() === resource.toString(),
+              ) ?? false
+            );
+          });
         }
       })(),
     );
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(
+        override executeCommand<T>(
           id: string,
           ...args: unknown[]
         ): Promise<T | undefined> {
-          commands.push({ id, args });
-          return undefined;
+          return asPromise(() => {
+            commands.push({ id, args });
+            return undefined;
+          });
         }
       })(),
     );
@@ -177,9 +189,11 @@ suite("PluginMarketplacesWidget", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(confirmation: IConfirmation) {
-          confirmations.push(confirmation);
-          return { confirmed: state.confirm };
+        override confirm(confirmation: IConfirmation) {
+          return asPromise(() => {
+            confirmations.push(confirmation);
+            return { confirmed: state.confirm };
+          });
         }
       })(),
     );
@@ -582,9 +596,10 @@ suite("PluginMarketplacesWidget", () => {
       marketplace("admin-off", { autoUpdate: false, autoUpdateManaged: true }),
       marketplace("default", { isDefault: true, autoUpdate: true }),
     ]);
-    operations.setAutoUpdate = async (marketplaceId, enabled) => {
-      void toggled.complete([marketplaceId, enabled]);
-    };
+    operations.setAutoUpdate = (marketplaceId, enabled) =>
+      asPromise(() => {
+        void toggled.complete([marketplaceId, enabled]);
+      });
     const fixture = await createFixture(operations);
     const rows = [
       ...fixture.widget.element.querySelectorAll<HTMLElement>(

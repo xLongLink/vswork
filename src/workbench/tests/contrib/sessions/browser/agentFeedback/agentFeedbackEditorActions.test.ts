@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { decodeKeybinding } from "@vswork/core/common/keybindings.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -196,11 +197,13 @@ suite("Agent Feedback - Clear All Feedback", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(
+        override confirm(
           confirmation: IConfirmation,
         ): Promise<IConfirmationResult> {
-          confirmations.push(confirmation);
-          return { confirmed: confirmResult };
+          return asPromise(() => {
+            confirmations.push(confirmation);
+            return { confirmed: confirmResult };
+          });
         }
       })(),
     );

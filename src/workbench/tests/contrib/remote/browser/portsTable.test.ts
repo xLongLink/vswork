@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -50,10 +51,11 @@ suite("PortsTableCellRenderer", () => {
       store,
     );
     instantiationService.stub(ICommandService, {
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        executed.push([id, ...args]);
-        return undefined;
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          executed.push([id, ...args]);
+          return undefined;
+        }),
     });
     instantiationService.stub(
       IMenuService,

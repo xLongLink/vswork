@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 
 import { ResourceSet } from "@vswork/core/common/map.js";
@@ -462,18 +463,20 @@ suite("PromptValidator", () => {
       modelCatalogueStatus,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () => {
-          if (copilotSkillInventory instanceof Error) {
-            throw copilotSkillInventory;
-          }
-          return copilotSkillInventory;
-        },
-        provideAgentFileTools: async () => {
-          if (copilotToolInventory instanceof Error) {
-            throw copilotToolInventory;
-          }
-          return copilotToolInventory;
-        },
+        provideChatSessionCustomizations: () =>
+          asPromise(() => {
+            if (copilotSkillInventory instanceof Error) {
+              throw copilotSkillInventory;
+            }
+            return copilotSkillInventory;
+          }),
+        provideAgentFileTools: () =>
+          asPromise(() => {
+            if (copilotToolInventory instanceof Error) {
+              throw copilotToolInventory;
+            }
+            return copilotToolInventory;
+          }),
       },
     };
     const otherCopilotDescriptor = {
@@ -483,18 +486,20 @@ suite("PromptValidator", () => {
       modelCatalogueStatus,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () => {
-          if (otherCopilotSkillInventory instanceof Error) {
-            throw otherCopilotSkillInventory;
-          }
-          return otherCopilotSkillInventory;
-        },
-        provideAgentFileTools: async () => {
-          if (otherCopilotToolInventory instanceof Error) {
-            throw otherCopilotToolInventory;
-          }
-          return otherCopilotToolInventory;
-        },
+        provideChatSessionCustomizations: () =>
+          asPromise(() => {
+            if (otherCopilotSkillInventory instanceof Error) {
+              throw otherCopilotSkillInventory;
+            }
+            return otherCopilotSkillInventory;
+          }),
+        provideAgentFileTools: () =>
+          asPromise(() => {
+            if (otherCopilotToolInventory instanceof Error) {
+              throw otherCopilotToolInventory;
+            }
+            return otherCopilotToolInventory;
+          }),
       },
     };
     instaService.stub(ICustomizationHarnessService, {

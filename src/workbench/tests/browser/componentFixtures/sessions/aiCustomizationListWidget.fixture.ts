@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ResourceSet } from "@vswork/core/common/map.js";
 import { derived, observableValue } from "@vswork/core/common/observable.js";
@@ -98,11 +99,13 @@ function createMockPromptsService(
     override getDisabledPromptFiles(): ResourceSet {
       return new ResourceSet();
     }
-    override async listPromptFiles(type: PromptsType) {
-      if (type === PromptsType.instructions) {
-        return instructionFiles.map((f) => f.promptPath);
-      }
-      return [];
+    override listPromptFiles(type: PromptsType) {
+      return asPromise(() => {
+        if (type === PromptsType.instructions) {
+          return instructionFiles.map((f) => f.promptPath);
+        }
+        return [];
+      });
     }
     override listAgentInstructions() {
       return Promise.resolve(agentInstructionFiles);
@@ -122,37 +125,43 @@ function createMockPromptsService(
     override getHooks() {
       return Promise.resolve(undefined);
     }
-    override async getInstructionFiles() {
-      return instructionFiles.map((f) => ({
-        uri: f.promptPath.uri,
-        name: f.name ?? "",
-        description: f.description,
-        storage: f.promptPath.storage,
-        pattern: f.applyTo,
-      }));
+    override getInstructionFiles() {
+      return asPromise(() => {
+        return instructionFiles.map((f) => ({
+          uri: f.promptPath.uri,
+          name: f.name ?? "",
+          description: f.description,
+          storage: f.promptPath.storage,
+          pattern: f.applyTo,
+        }));
+      });
     }
-    override async parseNew(uri: URI): Promise<ParsedPromptFile> {
-      const file = instructionFiles.find((f) => isEqual(f.promptPath.uri, uri));
-      const headerLines = [];
-      headerLines.push("---\n");
-      if (file) {
-        if (file.name) {
-          headerLines.push(`name: ${file.name}\n`);
+    override parseNew(uri: URI): Promise<ParsedPromptFile> {
+      return asPromise(() => {
+        const file = instructionFiles.find((f) =>
+          isEqual(f.promptPath.uri, uri),
+        );
+        const headerLines = [];
+        headerLines.push("---\n");
+        if (file) {
+          if (file.name) {
+            headerLines.push(`name: ${file.name}\n`);
+          }
+          if (file.description) {
+            headerLines.push(`description: ${file.description}\n`);
+          }
+          if (file.applyTo) {
+            headerLines.push(`applyTo: "${file.applyTo}"\n`);
+          }
         }
-        if (file.description) {
-          headerLines.push(`description: ${file.description}\n`);
-        }
-        if (file.applyTo) {
-          headerLines.push(`applyTo: "${file.applyTo}"\n`);
-        }
-      }
-      headerLines.push("---\n");
-      const header = new PromptHeader(
-        new Range(2, 1, headerLines.length, 1),
-        uri,
-        headerLines,
-      );
-      return new ParsedPromptFile(uri, header);
+        headerLines.push("---\n");
+        const header = new PromptHeader(
+          new Range(2, 1, headerLines.length, 1),
+          uri,
+          headerLines,
+        );
+        return new ParsedPromptFile(uri, header);
+      });
     }
   })();
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   FoldingModel,
@@ -513,12 +514,13 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 0, end: 1 });
-        editor.setSelections([{ start: 0, end: 1 }]);
-        runDeleteAction(editor, viewModel.cellAt(0)!);
-        assert.strictEqual(viewModel.length, 2);
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 0, end: 1 });
+          editor.setSelections([{ start: 0, end: 1 }]);
+          runDeleteAction(editor, viewModel.cellAt(0)!);
+          assert.strictEqual(viewModel.length, 2);
+        }),
     );
   });
 
@@ -529,12 +531,13 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 0, end: 1 });
-        editor.setSelections([{ start: 0, end: 2 }]);
-        runDeleteAction(editor, viewModel.cellAt(0)!);
-        assert.strictEqual(viewModel.length, 1);
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 0, end: 1 });
+          editor.setSelections([{ start: 0, end: 2 }]);
+          runDeleteAction(editor, viewModel.cellAt(0)!);
+          assert.strictEqual(viewModel.length, 1);
+        }),
     );
   });
 
@@ -546,12 +549,13 @@ suite("CellOperations", () => {
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
         ["var d = 4;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 0, end: 1 });
-        editor.setSelections([{ start: 2, end: 4 }]);
-        runDeleteAction(editor, viewModel.cellAt(0)!);
-        assert.strictEqual(viewModel.length, 3);
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 0, end: 1 });
+          editor.setSelections([{ start: 2, end: 4 }]);
+          runDeleteAction(editor, viewModel.cellAt(0)!);
+          assert.strictEqual(viewModel.length, 3);
+        }),
     );
   });
 
@@ -562,14 +566,15 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 0, end: 1 });
-        editor.setSelections([{ start: 0, end: 1 }]);
-        runDeleteAction(editor, viewModel.cellAt(2)!);
-        assert.strictEqual(viewModel.length, 2);
-        assert.strictEqual(viewModel.cellAt(0)?.getText(), "var a = 1;");
-        assert.strictEqual(viewModel.cellAt(1)?.getText(), "var b = 2;");
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 0, end: 1 });
+          editor.setSelections([{ start: 0, end: 1 }]);
+          runDeleteAction(editor, viewModel.cellAt(2)!);
+          assert.strictEqual(viewModel.length, 2);
+          assert.strictEqual(viewModel.cellAt(0)?.getText(), "var a = 1;");
+          assert.strictEqual(viewModel.cellAt(1)?.getText(), "var b = 2;");
+        }),
     );
   });
 
@@ -582,20 +587,21 @@ suite("CellOperations", () => {
         ["var d = 4;", "javascript", CellKind.Code, [], {}],
         ["var e = 5;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 0, end: 1 });
-        editor.setSelections([
-          { start: 0, end: 1 },
-          { start: 3, end: 5 },
-        ]);
-        runDeleteAction(editor, viewModel.cellAt(1)!);
-        assert.strictEqual(viewModel.length, 4);
-        assert.deepStrictEqual(editor.getFocus(), { start: 0, end: 1 });
-        assert.deepStrictEqual(viewModel.getSelections(), [
-          { start: 0, end: 1 },
-          { start: 2, end: 4 },
-        ]);
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 0, end: 1 });
+          editor.setSelections([
+            { start: 0, end: 1 },
+            { start: 3, end: 5 },
+          ]);
+          runDeleteAction(editor, viewModel.cellAt(1)!);
+          assert.strictEqual(viewModel.length, 4);
+          assert.deepStrictEqual(editor.getFocus(), { start: 0, end: 1 });
+          assert.deepStrictEqual(viewModel.getSelections(), [
+            { start: 0, end: 1 },
+            { start: 2, end: 4 },
+          ]);
+        }),
     );
   });
 
@@ -608,16 +614,17 @@ suite("CellOperations", () => {
         ["var d = 4;", "javascript", CellKind.Code, [], {}],
         ["var e = 5;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 0, end: 1 });
-        editor.setSelections([{ start: 2, end: 3 }]);
-        runDeleteAction(editor, viewModel.cellAt(0)!);
-        assert.strictEqual(viewModel.length, 4);
-        assert.deepStrictEqual(editor.getFocus(), { start: 0, end: 1 });
-        assert.deepStrictEqual(viewModel.getSelections(), [
-          { start: 1, end: 2 },
-        ]);
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 0, end: 1 });
+          editor.setSelections([{ start: 2, end: 3 }]);
+          runDeleteAction(editor, viewModel.cellAt(0)!);
+          assert.strictEqual(viewModel.length, 4);
+          assert.deepStrictEqual(editor.getFocus(), { start: 0, end: 1 });
+          assert.deepStrictEqual(viewModel.getSelections(), [
+            { start: 1, end: 2 },
+          ]);
+        }),
     );
   });
 
@@ -630,16 +637,17 @@ suite("CellOperations", () => {
         ["var d = 4;", "javascript", CellKind.Code, [], {}],
         ["var e = 5;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 2, end: 3 });
-        editor.setSelections([{ start: 3, end: 5 }]);
-        runDeleteAction(editor, viewModel.cellAt(0)!);
-        assert.strictEqual(viewModel.length, 4);
-        assert.deepStrictEqual(editor.getFocus(), { start: 1, end: 2 });
-        assert.deepStrictEqual(viewModel.getSelections(), [
-          { start: 2, end: 4 },
-        ]);
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 2, end: 3 });
+          editor.setSelections([{ start: 3, end: 5 }]);
+          runDeleteAction(editor, viewModel.cellAt(0)!);
+          assert.strictEqual(viewModel.length, 4);
+          assert.deepStrictEqual(editor.getFocus(), { start: 1, end: 2 });
+          assert.deepStrictEqual(viewModel.getSelections(), [
+            { start: 2, end: 4 },
+          ]);
+        }),
     );
   });
 
@@ -650,13 +658,14 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 2, end: 3 });
-        editor.setSelections([{ start: 2, end: 3 }]);
-        runDeleteAction(editor, viewModel.cellAt(2)!);
-        assert.strictEqual(viewModel.length, 2);
-        assert.deepStrictEqual(editor.getFocus(), { start: 1, end: 2 });
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 2, end: 3 });
+          editor.setSelections([{ start: 2, end: 3 }]);
+          runDeleteAction(editor, viewModel.cellAt(2)!);
+          assert.strictEqual(viewModel.length, 2);
+          assert.deepStrictEqual(editor.getFocus(), { start: 1, end: 2 });
+        }),
     );
   });
 
@@ -668,16 +677,17 @@ suite("CellOperations", () => {
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
         ["var d = 4;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 0, end: 1 });
-        editor.setSelections([
-          { start: 0, end: 1 },
-          { start: 3, end: 4 },
-        ]);
-        runDeleteAction(editor, viewModel.cellAt(0)!);
-        assert.strictEqual(viewModel.length, 2);
-        assert.deepStrictEqual(editor.getFocus(), { start: 0, end: 1 });
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 0, end: 1 });
+          editor.setSelections([
+            { start: 0, end: 1 },
+            { start: 3, end: 4 },
+          ]);
+          runDeleteAction(editor, viewModel.cellAt(0)!);
+          assert.strictEqual(viewModel.length, 2);
+          assert.deepStrictEqual(editor.getFocus(), { start: 0, end: 1 });
+        }),
     );
   });
 
@@ -690,16 +700,17 @@ suite("CellOperations", () => {
         ["var d = 4;", "javascript", CellKind.Code, [], {}],
         ["var e = 5;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        editor.setFocus({ start: 1, end: 2 });
-        editor.setSelections([
-          { start: 1, end: 2 },
-          { start: 3, end: 5 },
-        ]);
-        runDeleteAction(editor, viewModel.cellAt(1)!);
-        assert.strictEqual(viewModel.length, 2);
-        assert.deepStrictEqual(editor.getFocus(), { start: 1, end: 2 });
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          editor.setFocus({ start: 1, end: 2 });
+          editor.setSelections([
+            { start: 1, end: 2 },
+            { start: 3, end: 5 },
+          ]);
+          runDeleteAction(editor, viewModel.cellAt(1)!);
+          assert.strictEqual(viewModel.length, 2);
+          assert.deepStrictEqual(editor.getFocus(), { start: 1, end: 2 });
+        }),
     );
   });
 
@@ -799,31 +810,32 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
-        const languageService = accessor.get(ILanguageService);
+      (editor, viewModel, _ds, accessor) =>
+        asPromise(() => {
+          const languageService = accessor.get(ILanguageService);
 
-        const insertedCellAbove = insertCell(
-          languageService,
-          editor,
-          4,
-          CellKind.Code,
-          "above",
-          "var a = 0;",
-        );
-        assert.strictEqual(viewModel.length, 6);
-        assert.strictEqual(viewModel.cellAt(4), insertedCellAbove);
+          const insertedCellAbove = insertCell(
+            languageService,
+            editor,
+            4,
+            CellKind.Code,
+            "above",
+            "var a = 0;",
+          );
+          assert.strictEqual(viewModel.length, 6);
+          assert.strictEqual(viewModel.cellAt(4), insertedCellAbove);
 
-        const insertedCellBelow = insertCell(
-          languageService,
-          editor,
-          1,
-          CellKind.Code,
-          "below",
-          "var a = 0;",
-        );
-        assert.strictEqual(viewModel.length, 7);
-        assert.strictEqual(viewModel.cellAt(2), insertedCellBelow);
-      },
+          const insertedCellBelow = insertCell(
+            languageService,
+            editor,
+            1,
+            CellKind.Code,
+            "below",
+            "var a = 0;",
+          );
+          assert.strictEqual(viewModel.length, 7);
+          assert.strictEqual(viewModel.cellAt(2), insertedCellBelow);
+        }),
     );
   });
 });

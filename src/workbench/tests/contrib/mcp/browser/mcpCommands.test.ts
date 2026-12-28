@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -83,12 +84,14 @@ suite("MCP commands", () => {
     instantiationService.stub(
       IAgentHostCustomizationService,
       new (class extends mock<IAgentHostCustomizationService>() {
-        override async authenticateMcpServer(
+        override authenticateMcpServer(
           resource: URI,
           serverId: string,
         ): Promise<boolean> {
-          calls.push({ resource, serverId });
-          return false;
+          return asPromise(() => {
+            calls.push({ resource, serverId });
+            return false;
+          });
         }
       })(),
     );
@@ -193,8 +196,10 @@ suite("MCP commands", () => {
     instantiationService.stub(
       IMcpWorkbenchService,
       new (class extends mock<IMcpWorkbenchService>() {
-        override async openSearch(searchValue: string): Promise<void> {
-          searches.push(searchValue);
+        override openSearch(searchValue: string): Promise<void> {
+          return asPromise(() => {
+            searches.push(searchValue);
+          });
         }
       })(),
     );
@@ -221,10 +226,11 @@ suite("MCP commands", () => {
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: async (id) => {
-          calls.push(`view:${id}`);
-          return null;
-        },
+        openView: (id) =>
+          asPromise(() => {
+            calls.push(`view:${id}`);
+            return null;
+          }),
       }),
     );
 

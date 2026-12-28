@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -45,10 +46,11 @@ suite("McpCopilotGlobalConfigurationService", () => {
   }) {
     const calls: string[] = [];
     const channel: IChannel = {
-      call: async <T>(command: string): Promise<T> => {
-        calls.push(`remote:${command}`);
-        return JSON.parse(JSON.stringify(remote)) as T;
-      },
+      call: <T>(command: string): Promise<T> =>
+        asPromise(() => {
+          calls.push(`remote:${command}`);
+          return JSON.parse(JSON.stringify(remote)) as T;
+        }),
       listen: () => Event.None,
     };
     const connection =

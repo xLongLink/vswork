@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -250,9 +250,11 @@ suite("VoiceToolDispatchService - session actions", () => {
           created.push("local");
           return ref(URI.parse("vscode-chat:/new"));
         }
-        override async acquireOrLoadSession(resource: URI) {
-          created.push(getChatSessionType(resource));
-          return ref(resource);
+        override acquireOrLoadSession(resource: URI) {
+          return asPromise(() => {
+            created.push(getChatSessionType(resource));
+            return ref(resource);
+          });
         }
       })();
       const service = createDispatchService(
@@ -373,17 +375,21 @@ suite("VoiceToolDispatchService - session actions", () => {
         `${SessionType.AgentHostCopilot}:/untitled-new`,
       );
       const chat = new (class extends mock<IChatService>() {
-        override async acquireOrLoadSession() {
-          return {
-            object: upcastDeepPartial<IChatModel>({
-              sessionResource: resource,
-            }),
-            dispose: () => calls.push("dispose"),
-          };
+        override acquireOrLoadSession() {
+          return asPromise(() => {
+            return {
+              object: upcastDeepPartial<IChatModel>({
+                sessionResource: resource,
+              }),
+              dispose: () => calls.push("dispose"),
+            };
+          });
         }
-        override async sendRequest(target: URI) {
-          calls.push(`send:${target}`);
-          return sentResult();
+        override sendRequest(target: URI) {
+          return asPromise(() => {
+            calls.push(`send:${target}`);
+            return sentResult();
+          });
         }
       })();
       const service = createDispatchService(
@@ -408,9 +414,11 @@ suite("VoiceToolDispatchService - session actions", () => {
           override getCurrentSessionResource() {
             return Promise.resolve(undefined);
           }
-          override async switchToSession(target: URI) {
-            calls.push(`show:${target}`);
-            return canShow;
+          override switchToSession(target: URI) {
+            return asPromise(() => {
+              calls.push(`show:${target}`);
+              return canShow;
+            });
           }
           override setTargetSession(target: URI) {
             calls.push(`target:${target}`);
@@ -467,11 +475,13 @@ suite("VoiceToolDispatchService - session actions", () => {
       let shown: URI | undefined;
       let target: URI | undefined;
       const chat = new (class extends mock<IChatService>() {
-        override async acquireOrLoadSession() {
-          return {
-            object: upcastDeepPartial<IChatModel>({ sessionResource: draft }),
-            dispose: () => calls.push("dispose"),
-          };
+        override acquireOrLoadSession() {
+          return asPromise(() => {
+            return {
+              object: upcastDeepPartial<IChatModel>({ sessionResource: draft }),
+              dispose: () => calls.push("dispose"),
+            };
+          });
         }
         override async sendRequest(resource: URI): Promise<ChatSendResult> {
           calls.push(`send:${resource}`);
@@ -503,23 +513,25 @@ suite("VoiceToolDispatchService - session actions", () => {
           override getCurrentSessionResource() {
             return Promise.resolve(shown);
           }
-          override async switchToSession(resource: URI) {
-            calls.push(`show:${resource}`);
-            if (resource.toString() === materialized.toString()) {
-              if (outcome === "error") {
-                throw new Error("materialized switch failed");
+          override switchToSession(resource: URI) {
+            return asPromise(() => {
+              calls.push(`show:${resource}`);
+              if (resource.toString() === materialized.toString()) {
+                if (outcome === "error") {
+                  throw new Error("materialized switch failed");
+                }
+                if (outcome === "refused") {
+                  return false;
+                }
+                if (outcome === "retargeted-during-switch") {
+                  target = shown = other;
+                  return true;
+                }
+                target = resource;
               }
-              if (outcome === "refused") {
-                return false;
-              }
-              if (outcome === "retargeted-during-switch") {
-                target = shown = other;
-                return true;
-              }
-              target = resource;
-            }
-            shown = resource;
-            return true;
+              shown = resource;
+              return true;
+            });
           }
           override setTargetSession(resource: URI) {
             calls.push(`target:${resource}`);
@@ -607,9 +619,11 @@ suite("VoiceToolDispatchService - session actions", () => {
     const calls: string[] = [];
     const resource = URI.parse("vscode-chat:/explicit");
     const chat = new (class extends mock<IChatService>() {
-      override async sendRequest(target: URI) {
-        calls.push(`send:${target}`);
-        return { kind: "rejected", reason: "test" } as const;
+      override sendRequest(target: URI) {
+        return asPromise(() => {
+          calls.push(`send:${target}`);
+          return { kind: "rejected", reason: "test" } as const;
+        });
       }
     })();
     const service = createDispatchService(
@@ -631,8 +645,10 @@ suite("VoiceToolDispatchService - session actions", () => {
         override getTargetSessionResource() {
           return resource;
         }
-        override async getCurrentSessionResource() {
-          return URI.parse(`${SessionType.AgentHostCopilot}:/shown`);
+        override getCurrentSessionResource() {
+          return asPromise(() => {
+            return URI.parse(`${SessionType.AgentHostCopilot}:/shown`);
+          });
         }
       })(),
     );
@@ -742,13 +758,15 @@ suite("VoiceToolDispatchService - session actions", () => {
         override getCurrentSessionResource(): Promise<URI | undefined> {
           return Promise.resolve(currentResource);
         }
-        override async switchToSession(resource: URI): Promise<boolean> {
-          calls.switchedTo.push(resource);
-          if (options.switchSucceeds === false) {
-            return false;
-          }
-          currentResource = resource;
-          return true;
+        override switchToSession(resource: URI): Promise<boolean> {
+          return asPromise(() => {
+            calls.switchedTo.push(resource);
+            if (options.switchSucceeds === false) {
+              return false;
+            }
+            currentResource = resource;
+            return true;
+          });
         }
         override setTargetSession(
           resource: URI,
@@ -761,23 +779,27 @@ suite("VoiceToolDispatchService - session actions", () => {
         override getTargetSessionResource(): URI | undefined {
           return targetResource;
         }
-        override async getSessionInfo(): Promise<string | undefined> {
-          return options.sessionInfo;
+        override getSessionInfo(): Promise<string | undefined> {
+          return asPromise(() => {
+            return options.sessionInfo;
+          });
         }
-        override async selectModel(
+        override selectModel(
           requestedModel: string,
         ): Promise<IVoiceModelSelectionResult> {
-          calls.selectedModels.push(requestedModel);
-          return (
-            options.selectModelResult ?? {
-              ok: true,
-              selected_model: {
-                identifier: requestedModel,
-                name: requestedModel,
-                vendor: "test",
-              },
-            }
-          );
+          return asPromise(() => {
+            calls.selectedModels.push(requestedModel);
+            return (
+              options.selectModelResult ?? {
+                ok: true,
+                selected_model: {
+                  identifier: requestedModel,
+                  name: requestedModel,
+                  vendor: "test",
+                },
+              }
+            );
+          });
         }
       })(),
     );
@@ -847,9 +869,11 @@ suite("VoiceToolDispatchService - session actions", () => {
     const calls: URI[] = [];
     service.setDelegate(
       new (class extends mock<IVoiceToolDispatchDelegate>() {
-        override async switchToSession(target: URI): Promise<boolean> {
-          calls.push(target);
-          return true;
+        override switchToSession(target: URI): Promise<boolean> {
+          return asPromise(() => {
+            calls.push(target);
+            return true;
+          });
         }
         override setTargetSession(_resource: URI): void {}
         override getCurrentSessionResource(): Promise<URI | undefined> {
@@ -870,16 +894,20 @@ suite("VoiceToolDispatchService - session actions", () => {
     const { service, calls } = createActionHarness();
     service.setDelegate(
       new (class extends mock<IVoiceToolDispatchDelegate>() {
-        override async resolveSessionResource(
+        override resolveSessionResource(
           sessionIdOrLabel: string,
         ): Promise<URI | undefined> {
-          return sessionIdOrLabel === "Favorite chocolate"
-            ? resource
-            : undefined;
+          return asPromise(() => {
+            return sessionIdOrLabel === "Favorite chocolate"
+              ? resource
+              : undefined;
+          });
         }
-        override async switchToSession(target: URI): Promise<boolean> {
-          calls.switchedTo.push(target);
-          return true;
+        override switchToSession(target: URI): Promise<boolean> {
+          return asPromise(() => {
+            calls.switchedTo.push(target);
+            return true;
+          });
         }
         override setTargetSession(target: URI): void {
           calls.targeted.push(target);

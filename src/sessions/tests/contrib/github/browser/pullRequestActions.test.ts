@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -110,19 +111,21 @@ class TestOpenerService extends mock<IOpenerService>() {
     readonly allowContributedOpeners: boolean | string | undefined;
   }[] = [];
 
-  override async open(
+  override open(
     resource: URI,
     options?: {
       readonly openExternal?: boolean;
       readonly allowContributedOpeners?: boolean | string;
     },
   ): Promise<boolean> {
-    this.opened.push({
-      resource,
-      openExternal: options?.openExternal,
-      allowContributedOpeners: options?.allowContributedOpeners,
+    return asPromise(() => {
+      this.opened.push({
+        resource,
+        openExternal: options?.openExternal,
+        allowContributedOpeners: options?.allowContributedOpeners,
+      });
+      return true;
     });
-    return true;
   }
 }
 
@@ -225,9 +228,10 @@ suite("Pull Request Actions", () => {
     let pollingStopCount = 0;
     const pullRequestModel = upcastPartial<GitHubPullRequestModel>({
       pullRequest: constObservable(undefined),
-      refresh: async () => {
-        refreshCount++;
-      },
+      refresh: () =>
+        asPromise(() => {
+          refreshCount++;
+        }),
       startPolling: () => {
         pollingStartCount++;
         return toDisposable(() => pollingStopCount++);
@@ -330,8 +334,10 @@ suite("Pull Request Actions", () => {
     const instantiationService = new TestInstantiationService();
     const clipboardService = new (class extends mock<IClipboardService>() {
       readonly writes: string[] = [];
-      override async writeText(text: string): Promise<void> {
-        this.writes.push(text);
+      override writeText(text: string): Promise<void> {
+        return asPromise(() => {
+          this.writes.push(text);
+        });
       }
     })();
     instantiationService.stub(IClipboardService, clipboardService);
@@ -427,8 +433,10 @@ suite("Pull Request Actions", () => {
     const instantiationService = new TestInstantiationService();
     const clipboardService = new (class extends mock<IClipboardService>() {
       readonly writes: string[] = [];
-      override async writeText(text: string): Promise<void> {
-        this.writes.push(text);
+      override writeText(text: string): Promise<void> {
+        return asPromise(() => {
+          this.writes.push(text);
+        });
       }
     })();
     instantiationService.stub(IClipboardService, clipboardService);
@@ -540,8 +548,10 @@ suite("Pull Request Actions", () => {
     const openerService = new TestOpenerService();
     const clipboardService = new (class extends mock<IClipboardService>() {
       readonly writes: string[] = [];
-      override async writeText(text: string): Promise<void> {
-        this.writes.push(text);
+      override writeText(text: string): Promise<void> {
+        return asPromise(() => {
+          this.writes.push(text);
+        });
       }
     })();
     instantiationService.stub(IOpenerService, openerService);
@@ -604,8 +614,10 @@ suite("Pull Request Actions", () => {
     const instantiationService = new TestInstantiationService();
     const clipboardService = new (class extends mock<IClipboardService>() {
       readonly writes: string[] = [];
-      override async writeText(text: string): Promise<void> {
-        this.writes.push(text);
+      override writeText(text: string): Promise<void> {
+        return asPromise(() => {
+          this.writes.push(text);
+        });
       }
     })();
     instantiationService.stub(IClipboardService, clipboardService);
@@ -649,11 +661,13 @@ suite("Pull Request Actions", () => {
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          if (isResourceMultiDiffEditorInput(args[0])) {
-            opened.push(args[0]);
-          }
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            if (isResourceMultiDiffEditorInput(args[0])) {
+              opened.push(args[0]);
+            }
+            return undefined;
+          });
         }
       })(),
     );

@@ -6,7 +6,7 @@
 import assert from "assert";
 import { spy, stub } from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -492,9 +492,10 @@ suite("NotebookTextDiffEditor", () => {
         }
 
         let layoutCalls = 0;
-        editor.updateLayout = async () => {
-          layoutCalls++;
-        };
+        editor.updateLayout = () =>
+          asPromise(() => {
+            layoutCalls++;
+          });
         const cancellation = store.add(new CancellationTokenSource());
         const opening = editor.setInput(
           input,

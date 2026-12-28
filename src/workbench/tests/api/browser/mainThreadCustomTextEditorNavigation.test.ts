@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Range } from "@vswork/editor/common/core/range.js";
 import { Selection } from "@vswork/editor/common/core/selection.js";
@@ -44,11 +48,13 @@ suite("MainThreadCustomTextEditorNavigation", () => {
         captures.set(stateId, capture);
         return capture.p;
       }
-      override async $restoreCustomTextEditorViewState(
+      override $restoreCustomTextEditorViewState(
         handle: string,
         stateId: number,
       ): Promise<void> {
-        calls.push({ restore: handle, stateId });
+        return asPromise(() => {
+          calls.push({ restore: handle, stateId });
+        });
       }
       override $releaseCustomTextEditorViewState(
         handle: string,

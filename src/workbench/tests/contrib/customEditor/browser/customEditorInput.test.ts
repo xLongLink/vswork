@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -35,10 +36,12 @@ suite("CustomEditorInput", () => {
     instantiationService.stub(
       IRemoteAgentService,
       new (class extends TestRemoteAgentService {
-        override async getEnvironment(): Promise<IRemoteAgentEnvironment> {
-          return new (class extends mock<IRemoteAgentEnvironment>() {
-            override readonly os = OperatingSystem.Linux;
-          })();
+        override getEnvironment(): Promise<IRemoteAgentEnvironment> {
+          return asPromise(() => {
+            return new (class extends mock<IRemoteAgentEnvironment>() {
+              override readonly os = OperatingSystem.Linux;
+            })();
+          });
         }
       })(),
     );

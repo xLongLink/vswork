@@ -12,7 +12,7 @@ import {
   IDimension,
 } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Color } from "@vswork/core/common/color.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -253,14 +253,16 @@ suite("Sessions - Session Activity Bar", () => {
       new (class extends mock<ICommandService>() {
         override readonly onWillExecuteCommand = Event.None;
         override readonly onDidExecuteCommand = Event.None;
-        override async executeCommand<R>(
+        override executeCommand<R>(
           id: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          ran.push(id);
-          ranWith.push({ id, args });
-          options?.runCommand?.(id);
-          return undefined;
+          return asPromise(() => {
+            ran.push(id);
+            ranWith.push({ id, args });
+            options?.runCommand?.(id);
+            return undefined;
+          });
         }
       })(),
     );

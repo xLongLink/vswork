@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -40,14 +41,16 @@ suite("Browser FileDialogService", () => {
   function showOpenFilePicker(
     options?: OpenFilePickerOptions,
   ): Promise<FileSystemFileHandle[]>;
-  async function showOpenFilePicker(
+  function showOpenFilePicker(
     options?: OpenFilePickerOptions,
   ): Promise<FileSystemFileHandle[]> {
-    pickerOptions = options;
-    if (pickerError) {
-      throw pickerError;
-    }
-    return handles;
+    return asPromise(() => {
+      pickerOptions = options;
+      if (pickerError) {
+        throw pickerError;
+      }
+      return handles;
+    });
   }
 
   setup(() => {
@@ -66,11 +69,14 @@ suite("Browser FileDialogService", () => {
     pickerError = undefined;
     pickerWindow = upcastPartial<Window & typeof globalThis>({
       showOpenFilePicker,
-      showDirectoryPicker: async () =>
-        new (class extends mock<FileSystemDirectoryHandle>() {
-          override readonly kind = "directory";
-          override readonly name = "folder";
-        })(),
+      showDirectoryPicker: () =>
+        asPromise(
+          () =>
+            new (class extends mock<FileSystemDirectoryHandle>() {
+              override readonly kind = "directory";
+              override readonly name = "folder";
+            })(),
+        ),
     });
   });
 

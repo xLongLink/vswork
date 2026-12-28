@@ -5,7 +5,7 @@
 
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -402,10 +402,11 @@ suite("GitHubRequestTelemetry", () => {
     let calls = 0;
     const transport = store.add(
       new GitHubTransport(
-        async () => {
-          calls++;
-          return new Response("{}");
-        },
+        () =>
+          asPromise(() => {
+            calls++;
+            return new Response("{}");
+          }),
         scheduler,
         false,
         undefined,
@@ -573,7 +574,7 @@ suite("GitHubRequestTelemetry", () => {
     telemetry.recordWireAttempt(false, false);
     const transport = store.add(
       new GitHubTransport(
-        async () => new Response("{}"),
+        () => asPromise(() => new Response("{}")),
         scheduler,
         false,
         undefined,
@@ -839,12 +840,15 @@ suite("GitHubRequestTelemetry", () => {
       const { scheduler, sink, telemetry } = setup();
       const transport = store.add(
         new GitHubTransport(
-          async () =>
-            new Response(
-              JSON.stringify({
-                data: { private: "private-body" },
-                errors: [{ type, message: "private-error" }],
-              }),
+          () =>
+            asPromise(
+              () =>
+                new Response(
+                  JSON.stringify({
+                    data: { private: "private-body" },
+                    errors: [{ type, message: "private-error" }],
+                  }),
+                ),
             ),
           scheduler,
           false,
@@ -896,19 +900,21 @@ suite("GitHubRequestTelemetry", () => {
       const limited = evidence !== "generic denial";
       const transport = store.add(
         new GitHubTransport(
-          async () =>
-            Response.json(
-              { message: "Rate Limit Exceeded" },
-              {
-                status: evidence === "HTTP 429" ? 429 : 403,
-                headers: {
-                  "x-ratelimit-remaining":
-                    evidence === "primary quota" ? "0" : "4999",
-                  "x-github-secondary-rate-limited": String(
-                    evidence === "secondary header",
-                  ),
+          () =>
+            asPromise(() =>
+              Response.json(
+                { message: "Rate Limit Exceeded" },
+                {
+                  status: evidence === "HTTP 429" ? 429 : 403,
+                  headers: {
+                    "x-ratelimit-remaining":
+                      evidence === "primary quota" ? "0" : "4999",
+                    "x-github-secondary-rate-limited": String(
+                      evidence === "secondary header",
+                    ),
+                  },
                 },
-              },
+              ),
             ),
           scheduler,
           false,
@@ -1076,7 +1082,7 @@ suite("GitHubRequestTelemetry", () => {
     await response.complete(new Response(null, { status: 204 }));
     const large = store.add(
       new GitHubTransport(
-        async () => new Response("{}"),
+        () => asPromise(() => new Response("{}")),
         scheduler,
         false,
         undefined,

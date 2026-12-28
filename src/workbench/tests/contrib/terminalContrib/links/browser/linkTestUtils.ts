@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual } from "assert";
 import {
   ITerminalLinkDetector,
@@ -62,18 +63,20 @@ export async function assertLinkHelper(
 
 export class TestFileService extends FileService {
   private _files: URI[] | "*" = "*";
-  override async stat(resource: URI): Promise<IFileStatWithPartialMetadata> {
-    if (
-      this._files === "*" ||
-      this._files.some((e) => e.toString() === resource.toString())
-    ) {
-      return upcastPartial<IFileStatWithPartialMetadata>({
-        isFile: true,
-        isDirectory: false,
-        isSymbolicLink: false,
-      });
-    }
-    throw new Error("ENOENT");
+  override stat(resource: URI): Promise<IFileStatWithPartialMetadata> {
+    return asPromise(() => {
+      if (
+        this._files === "*" ||
+        this._files.some((e) => e.toString() === resource.toString())
+      ) {
+        return upcastPartial<IFileStatWithPartialMetadata>({
+          isFile: true,
+          isDirectory: false,
+          isSymbolicLink: false,
+        });
+      }
+      throw new Error("ENOENT");
+    });
   }
   setFiles(files: URI[] | "*"): void {
     this._files = files;

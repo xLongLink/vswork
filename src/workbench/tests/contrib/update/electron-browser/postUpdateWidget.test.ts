@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
 import { IRequestContext } from "@vswork/core/parts/request/common/request.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -29,12 +29,14 @@ import { PostUpdateWidgetContribution } from "../../../../src/contrib/update/bro
 class TestRequestService extends mock<IRequestService>() {
   requestCount = 0;
 
-  override async request(): Promise<IRequestContext> {
-    this.requestCount++;
-    return {
-      res: { statusCode: 200, headers: {} },
-      stream: bufferToStream(VSBuffer.fromString("")),
-    };
+  override request(): Promise<IRequestContext> {
+    return asPromise(() => {
+      this.requestCount++;
+      return {
+        res: { statusCode: 200, headers: {} },
+        stream: bufferToStream(VSBuffer.fromString("")),
+      };
+    });
   }
 }
 

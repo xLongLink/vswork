@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
@@ -44,14 +48,16 @@ suite("GitHub bootstrap clients", () => {
       token: string | null;
       credentials: RequestCredentials | undefined;
     }[] = [];
-    const service = create(async (input, init) => {
-      requests.push({
-        path: new URL(String(input)).pathname,
-        token: new Headers(init?.headers).get("Authorization"),
-        credentials: init?.credentials,
-      });
-      return Response.json({ access_type_sku: "test" });
-    });
+    const service = create((input, init) =>
+      asPromise(() => {
+        requests.push({
+          path: new URL(String(input)).pathname,
+          token: new Headers(init?.headers).get("Authorization"),
+          credentials: init?.credentials,
+        });
+        return Response.json({ access_type_sku: "test" });
+      }),
+    );
     const client = store.add(
       service.acquireBootstrapClient({ apiBaseUri, token: "pending-token" }),
     ).object;
@@ -76,22 +82,24 @@ suite("GitHub bootstrap clients", () => {
 
   test("different credentials cannot share private responses or validators", async () => {
     const requests: { token: string | null; etag: string | null }[] = [];
-    const service = create(async (_input, init) => {
-      const headers = new Headers(init?.headers);
-      const token = headers.get("Authorization");
-      const etag = headers.get("If-None-Match");
-      requests.push({ token, etag });
-      return etag
-        ? new Response(null, { status: 304 })
-        : Response.json(
-            { token },
-            {
-              headers: {
-                ETag: token === "Bearer first" ? '"first"' : '"second"',
+    const service = create((_input, init) =>
+      asPromise(() => {
+        const headers = new Headers(init?.headers);
+        const token = headers.get("Authorization");
+        const etag = headers.get("If-None-Match");
+        requests.push({ token, etag });
+        return etag
+          ? new Response(null, { status: 304 })
+          : Response.json(
+              { token },
+              {
+                headers: {
+                  ETag: token === "Bearer first" ? '"first"' : '"second"',
+                },
               },
-            },
-          );
-    });
+            );
+      }),
+    );
     const first = store.add(
       service.acquireBootstrapClient({
         apiBaseUri,
@@ -137,16 +145,18 @@ suite("GitHub bootstrap clients", () => {
       runWithFakedTimers({}, async () => {
         const requests: string[] = [];
         const blockedUntil: number[] = [];
-        const service = create(async (input) => {
-          const path = new URL(String(input)).pathname;
-          requests.push(path);
-          return path === "/denied"
-            ? Response.json(
-                { message: "Rate Limit Exceeded" },
-                { status: 403, headers: { "x-ratelimit-remaining": "4999" } },
-              )
-            : Response.json({ ok: true });
-        });
+        const service = create((input) =>
+          asPromise(() => {
+            const path = new URL(String(input)).pathname;
+            requests.push(path);
+            return path === "/denied"
+              ? Response.json(
+                  { message: "Rate Limit Exceeded" },
+                  { status: 403, headers: { "x-ratelimit-remaining": "4999" } },
+                )
+              : Response.json({ ok: true });
+          }),
+        );
         const first = store.add(
           service.acquireBootstrapClient({
             apiBaseUri,
@@ -190,13 +200,15 @@ suite("GitHub bootstrap clients", () => {
   test("unknown credentials retain a shared origin cooldown across disposal and token changes", () =>
     runWithFakedTimers({}, async () => {
       let calls = 0;
-      const service = create(async () => {
-        calls++;
-        return new Response(null, {
-          status: 429,
-          headers: { "Retry-After": "60" },
-        });
-      });
+      const service = create(() =>
+        asPromise(() => {
+          calls++;
+          return new Response(null, {
+            status: 429,
+            headers: { "Retry-After": "60" },
+          });
+        }),
+      );
       const first = store.add(
         service.acquireBootstrapClient({ apiBaseUri, token: "first" }),
       );
@@ -223,16 +235,18 @@ suite("GitHub bootstrap clients", () => {
   test("known bootstrap quota feedback also governs repository reads for that account", () =>
     runWithFakedTimers({}, async () => {
       const requests: string[] = [];
-      const service = create(async (input) => {
-        const path = new URL(String(input)).pathname;
-        requests.push(path);
-        return path === "/copilot_internal/user"
-          ? new Response(null, {
-              status: 429,
-              headers: { "Retry-After": "60" },
-            })
-          : Response.json({ ok: true });
-      });
+      const service = create((input) =>
+        asPromise(() => {
+          const path = new URL(String(input)).pathname;
+          requests.push(path);
+          return path === "/copilot_internal/user"
+            ? new Response(null, {
+                status: 429,
+                headers: { "Retry-After": "60" },
+              })
+            : Response.json({ ok: true });
+        }),
+      );
       const bootstrap = store.add(
         service.acquireBootstrapClient({
           apiBaseUri,
@@ -286,13 +300,15 @@ suite("GitHub bootstrap clients", () => {
   test("learning account provenance cannot bypass an unresolved bootstrap cooldown", () =>
     runWithFakedTimers({}, async () => {
       let calls = 0;
-      const service = create(async () => {
-        calls++;
-        return new Response(null, {
-          status: 429,
-          headers: { "Retry-After": "60" },
-        });
-      });
+      const service = create(() =>
+        asPromise(() => {
+          calls++;
+          return new Response(null, {
+            status: 429,
+            headers: { "Retry-After": "60" },
+          });
+        }),
+      );
       const unknown = store.add(
         service.acquireBootstrapClient({ apiBaseUri, token: "token" }),
       );
@@ -348,13 +364,15 @@ suite("GitHub bootstrap clients", () => {
 
   test("bootstrap reads reject escaping redirects before dispatching the target", async () => {
     const requests: string[] = [];
-    const service = create(async (input) => {
-      requests.push(String(input));
-      return new Response(null, {
-        status: 302,
-        headers: { Location: "/outside" },
-      });
-    });
+    const service = create((input) =>
+      asPromise(() => {
+        requests.push(String(input));
+        return new Response(null, {
+          status: 302,
+          headers: { Location: "/outside" },
+        });
+      }),
+    );
     const client = store.add(
       service.acquireBootstrapClient({
         apiBaseUri: `${apiBaseUri}/api/v3`,

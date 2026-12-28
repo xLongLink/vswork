@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import {
   AbstractFileOutputChannelModel,
@@ -218,11 +219,13 @@ suite("AbstractFileOutputChannelModel", () => {
     reset(): void {}
     watch(): void {}
     unwatch(): void {}
-    async getContent(): Promise<{
+    getContent(): Promise<{
       readonly content: string;
       readonly consume: () => void;
     }> {
-      return { content: "", consume: () => {} };
+      return asPromise(() => {
+        return { content: "", consume: () => {} };
+      });
     }
     getLogEntries() {
       return [];

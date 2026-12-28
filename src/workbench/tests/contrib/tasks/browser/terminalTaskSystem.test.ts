@@ -6,6 +6,7 @@
 import * as assert from "assert";
 import { importAMDNodeModule } from "@vswork/core/amdX.js";
 import {
+  asPromise,
   DeferredPromise,
   Sequencer,
   timeout,
@@ -169,10 +170,11 @@ suite("TerminalTaskSystem workspace trust", () => {
             await pause();
             return { variables: new Map<string, string>() };
           },
-          _executeInTerminal: async (task: Task) => {
-            launches.push(task._id);
-            return { exitCode: 0 };
-          },
+          _executeInTerminal: (task: Task) =>
+            asPromise(() => {
+              launches.push(task._id);
+              return { exitCode: 0 };
+            }),
           _logService: { error: () => {} },
         },
       ) as TerminalTaskSystem;
@@ -273,7 +275,8 @@ suite("TerminalTaskSystem workspace trust", () => {
           return [];
         }
       })(),
-      _resolveMatchers: async () => [matcher, { ...matcher, owner: "second" }],
+      _resolveMatchers: () =>
+        asPromise(() => [matcher, { ...matcher, owner: "second" }]),
       _executeCommand: () =>
         system._executeInTerminal(
           task,
@@ -480,7 +483,7 @@ suite("TerminalTaskSystem workspace trust", () => {
         "1": {
           terminal: {
             scrollToBottom: () => {},
-            reuseTerminal: async () => launches.push("reuse"),
+            reuseTerminal: () => asPromise(() => launches.push("reuse")),
           },
         },
       },
@@ -527,14 +530,15 @@ suite("TerminalTaskSystem workspace trust", () => {
         return undefined;
       },
       _terminalService: {
-        createTerminal: async () => {
-          launches.push("create");
-          return {
-            instanceId: 1,
-            shellLaunchConfig: { type: "Task" },
-            onDisposed: Event.None,
-          };
-        },
+        createTerminal: () =>
+          asPromise(() => {
+            launches.push("create");
+            return {
+              instanceId: 1,
+              shellLaunchConfig: { type: "Task" },
+              onDisposed: Event.None,
+            };
+          }),
       },
       _logService: { trace: () => {} },
     }) as {

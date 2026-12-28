@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   constObservable,
@@ -100,24 +101,31 @@ suite("Session comparison navigation", () => {
     instantiationService.stub(
       ISessionsService,
       new (class extends mock<ISessionsService>() {
-        override async openSession(resource: URI): Promise<void> {
-          openedSessions.push(
-            sessions.find(
-              (session) => session.resource.toString() === resource.toString(),
-            )!.sessionId,
-          );
+        override openSession(resource: URI): Promise<void> {
+          return asPromise(() => {
+            openedSessions.push(
+              sessions.find(
+                (session) =>
+                  session.resource.toString() === resource.toString(),
+              )!.sessionId,
+            );
+          });
         }
-        override async openSessionsInGrid(
+        override openSessionsInGrid(
           targets: readonly ITestSessionWithChat[],
         ): Promise<void> {
-          openedGrids.push(targets.map((session) => session.sessionId));
+          return asPromise(() => {
+            openedGrids.push(targets.map((session) => session.sessionId));
+          });
         }
-        override async openChatsInGrid(
+        override openChatsInGrid(
           targets: readonly { session: ISession; chatResource: URI }[],
         ): Promise<void> {
-          openedChats.push(
-            targets.map((target) => target.chatResource.toString()),
-          );
+          return asPromise(() => {
+            openedChats.push(
+              targets.map((target) => target.chatResource.toString()),
+            );
+          });
         }
       })(),
     );

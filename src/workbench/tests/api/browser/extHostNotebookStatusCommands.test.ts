@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import type * as vscode from "vscode";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -71,10 +72,12 @@ suite("Notebook cell status command lifetime", () => {
     service = new ExtHostNotebookController(
       SingleProxyRPCProtocol(
         new (class extends mock<MainThreadNotebookShape>() {
-          override async $registerNotebookCellStatusBarItemProvider(
+          override $registerNotebookCellStatusBarItemProvider(
             value: number,
           ): Promise<void> {
-            handle = value;
+            return asPromise(() => {
+              handle = value;
+            });
           }
           override async $unregisterNotebookCellStatusBarItemProvider(): Promise<void> {}
         })(),

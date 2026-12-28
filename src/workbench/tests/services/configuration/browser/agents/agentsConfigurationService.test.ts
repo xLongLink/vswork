@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { deepClone } from "@vswork/core/common/objects.js";
@@ -1988,11 +1992,13 @@ suite("AgentsConfigurationService", () => {
       testObject.dispose();
       testObject = createConfigurationService(new NullPolicyService(), {
         ...nullConfigurationCache,
-        read: async () =>
-          JSON.stringify({
-            "sessionsConfigurationService.applicationSetting":
-              "cachedTreatment",
-          }),
+        read: () =>
+          asPromise(() =>
+            JSON.stringify({
+              "sessionsConfigurationService.applicationSetting":
+                "cachedTreatment",
+            }),
+          ),
       });
       await testObject.initialize();
       const folder = joinPath(ROOT, "cachedDefaultsFolder");
@@ -2314,13 +2320,15 @@ suite("AgentsConfigurationService", () => {
             }
           })(),
           new (class extends mock<IEditorService>() {
-            override async openEditor(...args: unknown[]): Promise<undefined> {
-              const editor = args[0] as IResourceEditorInput;
-              opened.push({
-                resource: editor.resource.toString(),
-                pinned: editor.options?.pinned,
+            override openEditor(...args: unknown[]): Promise<undefined> {
+              return asPromise(() => {
+                const editor = args[0] as IResourceEditorInput;
+                opened.push({
+                  resource: editor.resource.toString(),
+                  pinned: editor.options?.pinned,
+                });
+                return undefined;
               });
-              return undefined;
             }
           })(),
         ),

@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   constObservable,
@@ -393,17 +393,21 @@ class TestWorkspaceTrust extends mock<IWorkspaceTrustManagementService>() {
     this.trustedFoldersChanged.fire();
   }
 
-  override async getUriTrustInfo(uri: URI): Promise<IWorkspaceTrustUriInfo> {
-    return { trusted: this.trusted.has(uri.toString()), uri };
+  override getUriTrustInfo(uri: URI): Promise<IWorkspaceTrustUriInfo> {
+    return asPromise(() => {
+      return { trusted: this.trusted.has(uri.toString()), uri };
+    });
   }
 
-  override async setUrisTrust(uris: URI[], trusted: boolean): Promise<void> {
-    this.setUrisTrustCalls.push(uris.map((uri) => uri.toString()));
-    if (trusted) {
-      for (const uri of uris) {
-        this.trusted.add(uri.toString());
+  override setUrisTrust(uris: URI[], trusted: boolean): Promise<void> {
+    return asPromise(() => {
+      this.setUrisTrustCalls.push(uris.map((uri) => uri.toString()));
+      if (trusted) {
+        for (const uri of uris) {
+          this.trusted.add(uri.toString());
+        }
       }
-    }
+    });
   }
 }
 
@@ -631,7 +635,7 @@ suite("WorkspaceFolderManagementContribution", () => {
       upcastPartial<IFileService>({
         canHandleResource:
           options.canHandleResource ??
-          (async (resource) => resource.scheme === Schemas.file),
+          ((resource) => asPromise(() => resource.scheme === Schemas.file)),
       }),
     );
     const contribution = disposables.add(

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationError,
   isCancellationError,
@@ -279,9 +279,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     ];
     const options = {
       logPrefix: "[test]",
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request.resource);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request.resource);
+        }),
     };
     await f.instantiation.invokeFunction(
       authenticateProtectedResources,
@@ -336,9 +337,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const forwarded: string[] = [];
     const options = {
       logPrefix: "[test]",
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request.resource);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request.resource);
+        }),
     };
     const offered: Record<string, string[]> = {};
     const offer = async (
@@ -418,9 +420,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const forwarded: string[] = [];
     const options = {
       logPrefix: "[test]",
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request.resource);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request.resource);
+        }),
     };
     const offered: Record<string, string[]> = {};
     for (const service of ["github", "m365"] as const) {
@@ -481,9 +484,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
       const options = {
         logPrefix: "[test]",
         authTokenCache: new AgentHostAuthTokenCache(),
-        authenticate: async (request: IAgentHostAuthenticateRequest) => {
-          sent.push(`${request.resource}:${request.token}`);
-        },
+        authenticate: (request: IAgentHostAuthenticateRequest) =>
+          asPromise(() => {
+            sent.push(`${request.resource}:${request.token}`);
+          }),
       };
       const pass = async (...offered: ProtectedResourceMetadata[]) => {
         const before = sent.length;
@@ -571,9 +575,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const forwarded: string[] = [];
     const options = {
       logPrefix: "[test]",
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request.resource);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request.resource);
+        }),
     };
     const outcome: Record<string, string[]> = {};
     for (const [name, account] of [
@@ -746,14 +751,15 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const forwarded: string[] = [];
     const options = {
       logPrefix: "[test]",
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request.resource);
-        if (request.resource === copilotEntraDiscoveryResource) {
-          // The lookup that follows is the one for the first service, the one remembered at the start.
-          f.authentication.pending = lookup;
-          f.authentication.pendingStarted = lookupStarted;
-        }
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request.resource);
+          if (request.resource === copilotEntraDiscoveryResource) {
+            // The lookup that follows is the one for the first service, the one remembered at the start.
+            f.authentication.pending = lookup;
+            f.authentication.pendingStarted = lookupStarted;
+          }
+        }),
     };
     const pass = f.instantiation.invokeFunction(
       authenticateProtectedResources,
@@ -788,9 +794,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const forwarded: string[] = [];
     const options = {
       logPrefix: "[test]",
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request.resource);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request.resource);
+        }),
     };
     for (const service of services) {
       await f.instantiation.invokeFunction(
@@ -830,9 +837,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const forwarded: string[] = [];
     const options = {
       logPrefix: "[test]",
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request.resource);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request.resource);
+        }),
     };
     await f.instantiation.invokeFunction(
       authenticateProtectedResources,
@@ -936,9 +944,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
         const forwarded: string[] = [];
         const options = {
           logPrefix: "[test]",
-          authenticate: async (request: IAgentHostAuthenticateRequest) => {
-            forwarded.push(request.resource);
-          },
+          authenticate: (request: IAgentHostAuthenticateRequest) =>
+            asPromise(() => {
+              forwarded.push(request.resource);
+            }),
         };
         await f.instantiation.invokeFunction((accessor) =>
           f.instantiation
@@ -981,9 +990,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
       const answered: string[] = [];
       const options = {
         logPrefix: "[test]",
-        authenticate: async (request: IAgentHostAuthenticateRequest) => {
-          answered.push(request.resource);
-        },
+        authenticate: (request: IAgentHostAuthenticateRequest) =>
+          asPromise(() => {
+            answered.push(request.resource);
+          }),
       };
       for (const service of services) {
         f.authentication.sessions = [
@@ -1034,9 +1044,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
       const options = {
         logPrefix: "[test]",
         authTokenCache: new AgentHostAuthTokenCache(),
-        authenticate: async (request: IAgentHostAuthenticateRequest) => {
-          forwarded.push(request.token);
-        },
+        authenticate: (request: IAgentHostAuthenticateRequest) =>
+          asPromise(() => {
+            forwarded.push(request.token);
+          }),
       };
       const agents = [
         {
@@ -1121,9 +1132,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
       [graph],
       {
         logPrefix: "[test]",
-        authenticate: async (request) => {
-          forwarded.push(request.token);
-        },
+        authenticate: (request) =>
+          asPromise(() => {
+            forwarded.push(request.token);
+          }),
       },
     );
     assert.deepStrictEqual(
@@ -1187,9 +1199,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
         {
           logPrefix: "[test]",
           authTokenCache: cache,
-          authenticate: async (request) => {
-            forwarded.push(request);
-          },
+          authenticate: (request) =>
+            asPromise(() => {
+              forwarded.push(request);
+            }),
         },
       );
     }
@@ -1208,9 +1221,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
       [resource],
       {
         logPrefix: "[test]",
-        authenticate: async (request) => {
-          forwarded.push(request);
-        },
+        authenticate: (request) =>
+          asPromise(() => {
+            forwarded.push(request);
+          }),
       },
     );
     assert.deepStrictEqual(
@@ -1254,9 +1268,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     await f.instantiation.invokeFunction((accessor) =>
       recovery.recover(accessor, resource, {
         logPrefix: "[test]",
-        authenticate: async (request) => {
-          forwarded.push(request);
-        },
+        authenticate: (request) =>
+          asPromise(() => {
+            forwarded.push(request);
+          }),
       }),
     );
     assert.deepStrictEqual(
@@ -1278,9 +1293,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const options = {
       logPrefix: "[test]",
       authTokenCache: new AgentHostAuthTokenCache(),
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request);
+        }),
     };
     const recovery = f.instantiation.createInstance(
       AgentHostAuthenticationRecovery,
@@ -1327,9 +1343,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
         resource.resource,
         resource.scopes_supported,
         selected.accessToken,
-        async () => {
-          calls.push(id);
-        },
+        () =>
+          asPromise(() => {
+            calls.push(id);
+          }),
         selected.account.id,
         undefined,
         undefined,
@@ -1355,9 +1372,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const options = {
       logPrefix: "[test]",
       authTokenCache: cache,
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request);
+        }),
     };
     const agents = [
       {
@@ -1413,12 +1431,13 @@ suite("Agent Host Microsoft credential acquisition", () => {
       const options = {
         logPrefix: "[test]",
         authTokenCache: new AgentHostAuthTokenCache(),
-        authenticate: async (request: IAgentHostAuthenticateRequest) => {
-          forwarded.push(request);
-          if (request.token === other.accessToken) {
-            throw new Error("Host requires the original account");
-          }
-        },
+        authenticate: (request: IAgentHostAuthenticateRequest) =>
+          asPromise(() => {
+            forwarded.push(request);
+            if (request.token === other.accessToken) {
+              throw new Error("Host requires the original account");
+            }
+          }),
       };
       const agents = [
         {
@@ -1487,9 +1506,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const options = {
       logPrefix: "[test]",
       authTokenCache: new AgentHostAuthTokenCache(),
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request);
+        }),
     };
     const agents = [
       {
@@ -1538,9 +1558,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const options = {
       logPrefix: "[test]",
       authTokenCache: new AgentHostAuthTokenCache(),
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request);
+        }),
     };
     await f.instantiation.invokeFunction((accessor) =>
       recovery.recover(accessor, resource, options),
@@ -1563,9 +1584,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const options = {
       logPrefix: "[test]",
       authTokenCache: new AgentHostAuthTokenCache(),
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request);
+        }),
     };
     const forward = () =>
       f.instantiation.invokeFunction(
@@ -1602,9 +1624,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const options = {
       logPrefix: "[test]",
       authTokenCache: new AgentHostAuthTokenCache(),
-      authenticate: async (request: IAgentHostAuthenticateRequest) => {
-        forwarded.push(request);
-      },
+      authenticate: (request: IAgentHostAuthenticateRequest) =>
+        asPromise(() => {
+          forwarded.push(request);
+        }),
     };
     const recovery = f.instantiation.createInstance(
       AgentHostAuthenticationRecovery,
@@ -1703,9 +1726,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const result = f.instantiation.invokeFunction((accessor) =>
       recovery.recover(accessor, resource, {
         logPrefix: "[test]",
-        authenticate: async (request) => {
-          forwarded.push(request);
-        },
+        authenticate: (request) =>
+          asPromise(() => {
+            forwarded.push(request);
+          }),
       }),
     );
     void f.authentication.pending.error(new Error("provider unavailable"));
@@ -1725,9 +1749,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
       .createInstance(AgentHostInteractiveAuthentication)
       .request(resource, {
         logPrefix: "[test]",
-        authenticate: async (request) => {
-          forwarded.push(request);
-        },
+        authenticate: (request) =>
+          asPromise(() => {
+            forwarded.push(request);
+          }),
       });
     await f.authentication.interactiveStarted.p;
     void interactive.error(new CancellationError());
@@ -1750,9 +1775,10 @@ suite("Agent Host Microsoft credential acquisition", () => {
       recovery.recover(accessor, resource, {
         logPrefix: "[test]",
         isCurrent: () => current,
-        authenticate: async (request) => {
-          forwarded.push(request);
-        },
+        authenticate: (request) =>
+          asPromise(() => {
+            forwarded.push(request);
+          }),
       }),
     );
     current = false;

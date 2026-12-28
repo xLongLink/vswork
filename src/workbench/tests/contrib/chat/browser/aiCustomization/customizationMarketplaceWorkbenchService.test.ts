@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -284,29 +288,33 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     const nativeRequests: ICustomizationMarketplaceSourceQuery[] = [];
     const connectorCalls: CancellationToken[] = [];
     const harnessProvider: ICustomizationMarketplaceSearchProvider = {
-      async query(_session, options) {
-        nativeRequests.push(options);
-        const offset = Number(options.cursor ?? 0);
-        const items = publicEntries.slice(
-          offset,
-          offset + Math.min(options.pageSize ?? 24, 5),
-        );
-        return {
-          items,
-          total: publicEntries.length,
-          nextCursor:
-            offset + items.length < publicEntries.length
-              ? String(offset + items.length)
-              : undefined,
-        };
+      query(_session, options) {
+        return asPromise(() => {
+          nativeRequests.push(options);
+          const offset = Number(options.cursor ?? 0);
+          const items = publicEntries.slice(
+            offset,
+            offset + Math.min(options.pageSize ?? 24, 5),
+          );
+          return {
+            items,
+            total: publicEntries.length,
+            nextCursor:
+              offset + items.length < publicEntries.length
+                ? String(offset + items.length)
+                : undefined,
+          };
+        });
       },
     };
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
         cacheToken = CancellationToken.None;
-        override async getConnectorsSnapshot(token: CancellationToken) {
-          connectorCalls.push(token);
-          return { connectors, cacheToken: this.cacheToken };
+        override getConnectorsSnapshot(token: CancellationToken) {
+          return asPromise(() => {
+            connectorCalls.push(token);
+            return { connectors, cacheToken: this.cacheToken };
+          });
         }
       })();
     const platformService =
@@ -349,22 +357,24 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
           CustomizationMarketplaceSources.McpGallery,
         ];
         override readonly allSources = this.sources;
-        override async query(options: ICustomizationMarketplaceQuery) {
-          platformRequests.push(options);
-          return {
-            items: [
-              {
-                sourceId: CustomizationMarketplaceSources.McpGallery.id,
-                identifier: "registry-server",
-                displayName: "Registry Server",
-                description: "",
-                mediaType: CustomizationMarketplaceMediaType.McpServer,
-                tags: [],
-                capabilities: [],
-                representativeQueries: [],
-              },
-            ],
-          };
+        override query(options: ICustomizationMarketplaceQuery) {
+          return asPromise(() => {
+            platformRequests.push(options);
+            return {
+              items: [
+                {
+                  sourceId: CustomizationMarketplaceSources.McpGallery.id,
+                  identifier: "registry-server",
+                  displayName: "Registry Server",
+                  description: "",
+                  mediaType: CustomizationMarketplaceMediaType.McpServer,
+                  tags: [],
+                  capabilities: [],
+                  representativeQueries: [],
+                },
+              ],
+            };
+          });
         }
       })();
     const service = createService(
@@ -420,19 +430,21 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
           CustomizationMarketplaceSources.McpGallery,
         ];
         override readonly allSources = this.sources;
-        override async query(
+        override query(
           _options: ICustomizationMarketplaceQuery,
           _token: CancellationToken,
           onProgress?: CustomizationMarketplaceQueryProgressCallback,
         ) {
-          clock.tick(75);
-          onProgress?.({
-            page: { items: [] },
-            completedSourceIds: [sourceId],
-            cachedSourceIds: [],
-            totalSourceCount: 1,
+          return asPromise(() => {
+            clock.tick(75);
+            onProgress?.({
+              page: { items: [] },
+              completedSourceIds: [sourceId],
+              cachedSourceIds: [],
+              totalSourceCount: 1,
+            });
+            return { items: [] };
           });
-          return { items: [] };
         }
       })();
     const service = createService(
@@ -489,28 +501,30 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     const provider: ICustomizationMarketplaceManagementProvider = {
       onDidChange: Event.None,
       onDidChangeMarketplaces: providerChanges.event,
-      list: async () => {
-        listCalls++;
-        return [marketplace, unavailableMarketplace];
-      },
+      list: () =>
+        asPromise(() => {
+          listCalls++;
+          return [marketplace, unavailableMarketplace];
+        }),
       add: () => Promise.resolve(marketplace),
-      queryMarketplace: async (_session, _marketplace, options) => {
-        queries.push(options);
-        return {
-          items: [
-            {
-              identifier: "team-kit-plugin",
-              displayName: "Team Kit Plugin",
-              description: "Team workflows",
-              mediaType: CustomizationMarketplaceMediaType.CopilotPlugin,
-              tags: [],
-              capabilities: [],
-              representativeQueries: [],
-            },
-          ],
-          total: 1,
-        };
-      },
+      queryMarketplace: (_session, _marketplace, options) =>
+        asPromise(() => {
+          queries.push(options);
+          return {
+            items: [
+              {
+                identifier: "team-kit-plugin",
+                displayName: "Team Kit Plugin",
+                description: "Team workflows",
+                mediaType: CustomizationMarketplaceMediaType.CopilotPlugin,
+                tags: [],
+                capabilities: [],
+                representativeQueries: [],
+              },
+            ],
+            total: 1,
+          };
+        }),
       remove: () => Promise.resolve({ removed: true }),
       refresh: () => Promise.resolve([]),
     };
@@ -622,20 +636,21 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       add: () => {
         return Promise.reject(new Error("Unexpected add"));
       },
-      queryMarketplace: async (_session, marketplace) => ({
-        items: [
-          {
-            identifier: marketplace.name,
-            displayName: marketplace.name,
-            description: "",
-            mediaType: CustomizationMarketplaceMediaType.CopilotPlugin,
-            tags: [],
-            capabilities: [],
-            representativeQueries: [],
-          },
-        ],
-        total: 1,
-      }),
+      queryMarketplace: (_session, marketplace) =>
+        asPromise(() => ({
+          items: [
+            {
+              identifier: marketplace.name,
+              displayName: marketplace.name,
+              description: "",
+              mediaType: CustomizationMarketplaceMediaType.CopilotPlugin,
+              tags: [],
+              capabilities: [],
+              representativeQueries: [],
+            },
+          ],
+          total: 1,
+        })),
       remove: () => Promise.resolve({ removed: true }),
       refresh: () => Promise.resolve([]),
     };
@@ -702,11 +717,12 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     const provider: ICustomizationMarketplaceManagementProvider = {
       onDidChange: providerChanges.event,
       onDidChangeMarketplaces: marketplaceChanges.event,
-      list: async () => {
-        listCalls++;
-        return marketplaces;
-      },
-      add: async () => marketplaces[0],
+      list: () =>
+        asPromise(() => {
+          listCalls++;
+          return marketplaces;
+        }),
+      add: () => asPromise(() => marketplaces[0]),
       queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
       remove: () => Promise.resolve({ removed: true }),
       refresh: () => Promise.resolve([]),
@@ -800,7 +816,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       onDidChange: providerChanges.event,
       onDidChangeMarketplaces: Event.None,
       list: () => Promise.resolve(marketplaces),
-      add: async () => marketplaces[0],
+      add: () => asPromise(() => marketplaces[0]),
       queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
       remove: () => Promise.resolve({ removed: true }),
       refresh: () => Promise.resolve([]),
@@ -952,9 +968,11 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          platformCalls++;
-          return { items: [] };
+        override query() {
+          return asPromise(() => {
+            platformCalls++;
+            return { items: [] };
+          });
         }
       })(),
     );
@@ -968,36 +986,38 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override getMarketplaceReferences() {
           return [customReference];
         }
-        override async queryMarketplacePlugins(
-          _options: IPluginMarketplaceQuery,
-        ) {
-          pluginCalls.push(customReference.canonicalId);
-          return {
-            items: [
-              {
-                name: "Review",
-                description: "Code review",
-                version: "1",
-                source: "review",
-                sourceDescriptor: {
-                  kind: PluginSourceKind.RelativePath as const,
-                  path: "review",
+        override queryMarketplacePlugins(_options: IPluginMarketplaceQuery) {
+          return asPromise(() => {
+            pluginCalls.push(customReference.canonicalId);
+            return {
+              items: [
+                {
+                  name: "Review",
+                  description: "Code review",
+                  version: "1",
+                  source: "review",
+                  sourceDescriptor: {
+                    kind: PluginSourceKind.RelativePath as const,
+                    path: "review",
+                  },
+                  marketplace: customReference.displayLabel,
+                  marketplaceReference: customReference,
+                  marketplaceType: MarketplaceType.Copilot,
                 },
-                marketplace: customReference.displayLabel,
-                marketplaceReference: customReference,
-                marketplaceType: MarketplaceType.Copilot,
-              },
-            ],
-            total: 1,
-            errors: [],
-          };
+              ],
+              total: 1,
+              errors: [],
+            };
+          });
         }
       })(),
     );
     registerConnectorService(instantiationService, {
-      async query() {
-        githubFeedCalls++;
-        return { items: [] };
+      query() {
+        return asPromise(() => {
+          githubFeedCalls++;
+          return { items: [] };
+        });
       },
     });
     const service = store.add(
@@ -1392,17 +1412,19 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         query() {
           return Promise.reject(new Error("Feed retrieval must not search"));
         },
-        async getFeed(_session, id) {
-          requests.push(id);
-          if (id === feedIds.planBuildAndShip) {
-            throw new Error("Plan feed unavailable");
-          }
-          return {
-            items:
-              id === feedIds.editorsPicks
-                ? [entry("first"), entry("second")]
-                : [entry("third")],
-          };
+        getFeed(_session, id) {
+          return asPromise(() => {
+            requests.push(id);
+            if (id === feedIds.planBuildAndShip) {
+              throw new Error("Plan feed unavailable");
+            }
+            return {
+              items:
+                id === feedIds.editorsPicks
+                  ? [entry("first"), entry("second")]
+                  : [entry("third")],
+            };
+          });
         },
       },
     );
@@ -1753,8 +1775,10 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
             label: "Sign In",
             kind: "signIn" as const,
             groupId: CustomizationMarketplaceRecoveryGroup.GitHubDefaultAccount,
-            async run(token) {
-              signIns.push(token);
+            run(token) {
+              return asPromise(() => {
+                signIns.push(token);
+              });
             },
           };
         },
@@ -1838,9 +1862,11 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override get authorizationRequired() {
           return authorizationRequired;
         }
-        override async signIn(token: CancellationToken) {
-          signIns.push(token);
-          authorizationRequired = false;
+        override signIn(token: CancellationToken) {
+          return asPromise(() => {
+            signIns.push(token);
+            authorizationRequired = false;
+          });
         }
       })();
     const service = createService(
@@ -1916,8 +1942,10 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
           label: "Sign In",
           kind: "signIn",
           groupId: CustomizationMarketplaceRecoveryGroup.GitHubDefaultAccount,
-          async run(token) {
-            recoveries.push(token);
+          run(token) {
+            return asPromise(() => {
+              recoveries.push(token);
+            });
           },
         };
       },
@@ -2018,28 +2046,32 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.AgentFinderPublicFeed,
         ];
-        override async query() {
-          platformQueries++;
-          return { items: [] };
+        override query() {
+          return asPromise(() => {
+            platformQueries++;
+            return { items: [] };
+          });
         }
       })();
     const harnessQueries: ICustomizationMarketplaceSourceQuery[] = [];
     const harnessProvider: ICustomizationMarketplaceSearchProvider = {
-      async query(_session, options) {
-        harnessQueries.push(options);
-        return {
-          items: [
-            {
-              identifier: "sdk-selection",
-              displayName: "SDK Skill",
-              description: "",
-              mediaType: CustomizationMarketplaceMediaType.Skill,
-              tags: [],
-              capabilities: [],
-              representativeQueries: [],
-            },
-          ],
-        };
+      query(_session, options) {
+        return asPromise(() => {
+          harnessQueries.push(options);
+          return {
+            items: [
+              {
+                identifier: "sdk-selection",
+                displayName: "SDK Skill",
+                description: "",
+                mediaType: CustomizationMarketplaceMediaType.Skill,
+                tags: [],
+                capabilities: [],
+                representativeQueries: [],
+              },
+            ],
+          };
+        });
       },
     };
     const service = createService(
@@ -2094,23 +2126,25 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.AgentFinderPublicFeed,
         ];
-        override async query() {
-          platformQueries++;
-          return {
-            items: [
-              {
-                sourceId:
-                  CustomizationMarketplaceSources.AgentFinderPublicFeed.id,
-                identifier: "rest-result",
-                displayName: "REST result",
-                description: "",
-                mediaType: CustomizationMarketplaceMediaType.Skill,
-                tags: [],
-                capabilities: [],
-                representativeQueries: [],
-              },
-            ],
-          };
+        override query() {
+          return asPromise(() => {
+            platformQueries++;
+            return {
+              items: [
+                {
+                  sourceId:
+                    CustomizationMarketplaceSources.AgentFinderPublicFeed.id,
+                  identifier: "rest-result",
+                  displayName: "REST result",
+                  description: "",
+                  mediaType: CustomizationMarketplaceMediaType.Skill,
+                  tags: [],
+                  capabilities: [],
+                  representativeQueries: [],
+                },
+              ],
+            };
+          });
         }
       })();
     const service = createService(
@@ -2160,14 +2194,18 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly onDidChange = Event.None;
         override readonly connectors = [connector];
         override readonly connectedMcpServers = [];
-        override async getConnectors() {
-          return this.connectors;
+        override getConnectors() {
+          return asPromise(() => {
+            return this.connectors;
+          });
         }
-        override async getConnectorsSnapshot() {
-          return {
-            connectors: this.connectors,
-            cacheToken: CancellationToken.None,
-          };
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return {
+              connectors: this.connectors,
+              cacheToken: CancellationToken.None,
+            };
+          });
         }
       })();
     const service = createService(
@@ -2175,20 +2213,22 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       builtinService,
       connectorsService,
       {
-        async query() {
-          return {
-            items: [
-              {
-                identifier: "registry/server",
-                displayName: "Registry server",
-                description: "Registry result",
-                mediaType: CustomizationMarketplaceMediaType.McpServer,
-                tags: [],
-                capabilities: [],
-                representativeQueries: [],
-              },
-            ],
-          };
+        query() {
+          return asPromise(() => {
+            return {
+              items: [
+                {
+                  identifier: "registry/server",
+                  displayName: "Registry server",
+                  description: "Registry result",
+                  mediaType: CustomizationMarketplaceMediaType.McpServer,
+                  tags: [],
+                  capabilities: [],
+                  representativeQueries: [],
+                },
+              ],
+            };
+          });
         },
       },
     );
@@ -2234,16 +2274,48 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly allSources = baseSources;
         override readonly sources = baseSources;
-        override async query(options: ICustomizationMarketplaceQuery) {
-          sourceRequests.push(options.sourceIds);
-          const sourceId = options.sourceIds?.[0];
-          assert.ok(sourceId);
+        override query(options: ICustomizationMarketplaceQuery) {
+          return asPromise(() => {
+            sourceRequests.push(options.sourceIds);
+            const sourceId = options.sourceIds?.[0];
+            assert.ok(sourceId);
+            return {
+              items: [
+                {
+                  sourceId,
+                  identifier: `${sourceId}/server`,
+                  displayName: `${sourceId} server`,
+                  description: "",
+                  mediaType: CustomizationMarketplaceMediaType.McpServer,
+                  tags: [],
+                  capabilities: [],
+                  representativeQueries: [],
+                },
+              ],
+            };
+          });
+        }
+      })();
+    const connectorsService =
+      new (class extends mock<ICopilotConnectorsService>() {
+        override getConnectorsSnapshot() {
+          return asPromise(() => {
+            return {
+              connectors: [createConnector("mail", "Mail")],
+              cacheToken: CancellationToken.None,
+            };
+          });
+        }
+      })();
+    const harnessProvider: ICustomizationMarketplaceSearchProvider = {
+      query(_session, options) {
+        return asPromise(() => {
+          harnessRequests.push(options);
           return {
             items: [
               {
-                sourceId,
-                identifier: `${sourceId}/server`,
-                displayName: `${sourceId} server`,
+                identifier: "agentFinder/server",
+                displayName: "agentFinder server",
                 description: "",
                 mediaType: CustomizationMarketplaceMediaType.McpServer,
                 tags: [],
@@ -2252,33 +2324,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
               },
             ],
           };
-        }
-      })();
-    const connectorsService =
-      new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return {
-            connectors: [createConnector("mail", "Mail")],
-            cacheToken: CancellationToken.None,
-          };
-        }
-      })();
-    const harnessProvider: ICustomizationMarketplaceSearchProvider = {
-      async query(_session, options) {
-        harnessRequests.push(options);
-        return {
-          items: [
-            {
-              identifier: "agentFinder/server",
-              displayName: "agentFinder server",
-              description: "",
-              mediaType: CustomizationMarketplaceMediaType.McpServer,
-              tags: [],
-              capabilities: [],
-              representativeQueries: [],
-            },
-          ],
-        };
+        });
       },
     };
     const composed = createService(
@@ -2547,24 +2593,26 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     const calls: ICustomizationMarketplaceSourceQuery[] = [];
     const configuration = createConfiguration(["agentFinder"]);
     const harnessProvider: ICustomizationMarketplaceSearchProvider = {
-      async query(_session, options) {
-        calls.push(options);
-        return {
-          items: [
-            {
-              identifier: options.cursor ? "second" : "first",
-              displayName: "Mail",
-              description: "",
-              mediaType: CustomizationMarketplaceMediaType.McpServer,
-              tags: [],
-              capabilities: [],
-              representativeQueries: [],
-              score: 50,
-            },
-          ],
-          total: 2,
-          nextCursor: options.cursor ? undefined : opaque,
-        };
+      query(_session, options) {
+        return asPromise(() => {
+          calls.push(options);
+          return {
+            items: [
+              {
+                identifier: options.cursor ? "second" : "first",
+                displayName: "Mail",
+                description: "",
+                mediaType: CustomizationMarketplaceMediaType.McpServer,
+                tags: [],
+                capabilities: [],
+                representativeQueries: [],
+                score: 50,
+              },
+            ],
+            total: 2,
+            nextCursor: options.cursor ? undefined : opaque,
+          };
+        });
       },
     };
     const service = createService(
@@ -2847,35 +2895,38 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         "copilotConnectors",
       ]);
       const harnessProvider: ICustomizationMarketplaceSearchProvider = {
-        query: async (_session, options) => {
-          if (!partial || options.cursor) {
-            throw new Error("Public feed unavailable");
-          }
-          return {
-            items: [
-              {
-                identifier: "public",
-                displayName: "Mail",
-                description: "",
-                score: 100,
-                mediaType: CustomizationMarketplaceMediaType.McpServer,
-                tags: [],
-                capabilities: [],
-                representativeQueries: [],
-              },
-            ],
-            nextCursor: "next",
-            total: 2,
-          };
-        },
+        query: (_session, options) =>
+          asPromise(() => {
+            if (!partial || options.cursor) {
+              throw new Error("Public feed unavailable");
+            }
+            return {
+              items: [
+                {
+                  identifier: "public",
+                  displayName: "Mail",
+                  description: "",
+                  score: 100,
+                  mediaType: CustomizationMarketplaceMediaType.McpServer,
+                  tags: [],
+                  capabilities: [],
+                  representativeQueries: [],
+                },
+              ],
+              nextCursor: "next",
+              total: 2,
+            };
+          }),
       };
       const connectorsService =
         new (class extends mock<ICopilotConnectorsService>() {
-          override async getConnectorsSnapshot() {
-            return {
-              connectors: [createConnector("mail", "Mail")],
-              cacheToken: CancellationToken.None,
-            };
+          override getConnectorsSnapshot() {
+            return asPromise(() => {
+              return {
+                connectors: [createConnector("mail", "Mail")],
+                cacheToken: CancellationToken.None,
+              };
+            });
           }
         })();
       const page = await createService(

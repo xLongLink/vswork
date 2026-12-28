@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
@@ -541,32 +542,33 @@ suite("NotebookCellList focus/selection", () => {
         ["var b = 1;", "javascript", CellKind.Code, [], {}],
         ["var c = 2;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel) => {
-        viewModel.updateSelectionsState({
-          kind: SelectionStateType.Index,
-          focus: { start: 1, end: 2 },
-          selections: [{ start: 1, end: 2 }],
-        });
-        editor.textModel.applyEdits(
-          [
-            {
-              editType: CellEditType.Replace,
-              index: 1,
-              count: 1,
-              cells: [],
-            },
-          ],
-          true,
-          undefined,
-          () => undefined,
-          undefined,
-          true,
-        );
-        assert.deepStrictEqual(viewModel.getFocus(), { start: 1, end: 2 });
-        assert.deepStrictEqual(viewModel.getSelections(), [
-          { start: 1, end: 2 },
-        ]);
-      },
+      (editor, viewModel) =>
+        asPromise(() => {
+          viewModel.updateSelectionsState({
+            kind: SelectionStateType.Index,
+            focus: { start: 1, end: 2 },
+            selections: [{ start: 1, end: 2 }],
+          });
+          editor.textModel.applyEdits(
+            [
+              {
+                editType: CellEditType.Replace,
+                index: 1,
+                count: 1,
+                cells: [],
+              },
+            ],
+            true,
+            undefined,
+            () => undefined,
+            undefined,
+            true,
+          );
+          assert.deepStrictEqual(viewModel.getFocus(), { start: 1, end: 2 });
+          assert.deepStrictEqual(viewModel.getSelections(), [
+            { start: 1, end: 2 },
+          ]);
+        }),
     );
   });
 });

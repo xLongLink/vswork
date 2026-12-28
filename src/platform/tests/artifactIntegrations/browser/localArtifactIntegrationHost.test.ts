@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { restore, useFakeTimers } from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -89,17 +90,19 @@ suite("Local artifact integration host", () => {
       const model = upcastPartial<IArtifactModel>({
         snapshot,
         getRuns: () => Promise.resolve({ runs: [] }),
-        acquireDetails: async () => ({ details, dispose() {} }),
+        acquireDetails: () => asPromise(() => ({ details, dispose() {} })),
       });
       const runtime = new (class extends mock<ArtifactIntegrationService>() {
         override async initialize() {}
-        override async acquireArtifact() {
-          return {
-            object: model,
-            dispose: () => {
-              released++;
-            },
-          };
+        override acquireArtifact() {
+          return asPromise(() => {
+            return {
+              object: model,
+              dispose: () => {
+                released++;
+              },
+            };
+          });
         }
         override async whenIdle() {}
         override dispose() {}

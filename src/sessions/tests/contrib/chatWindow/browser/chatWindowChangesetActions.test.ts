@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import {
   ISessionAgentMergeService,
@@ -105,9 +106,10 @@ suite("Chat window changeset actions", () => {
         id: "uncommitted",
         capabilities: { review },
         operations: constObservable(operations),
-        invokeOperation: async (id: string) => {
-          invoked.push(`${session.sessionId}:${id}`);
-        },
+        invokeOperation: (id: string) =>
+          asPromise(() => {
+            invoked.push(`${session.sessionId}:${id}`);
+          }),
       });
       return upcastPartial<IChangesSessionObservables>({
         changesetObs: constObservable(changeset),
@@ -150,10 +152,13 @@ suite("Chat window changeset actions", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async <R>(id: string, ...args: unknown[]) =>
-          instantiationService.invokeFunction((accessor) =>
-            CommandsRegistry.getCommand(id)!.handler(accessor, ...args),
-          ) as R,
+        executeCommand: <R>(id: string, ...args: unknown[]) =>
+          asPromise(
+            () =>
+              instantiationService.invokeFunction((accessor) =>
+                CommandsRegistry.getCommand(id)!.handler(accessor, ...args),
+              ) as R,
+          ),
       }),
     );
     instantiationService.stub(

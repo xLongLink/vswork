@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import sinon from "sinon";
 import { Event } from "@vswork/core/common/event.js";
@@ -78,9 +79,11 @@ suite("Lazy tryout presentations", () => {
     const instantiation = store.add(new TestInstantiationService());
     let executed = 0;
     instantiation.stub(ICommandService, {
-      executeCommand: async () => {
-        executed++;
-      },
+      executeCommand: () =>
+        asPromise(() => {
+          executed++;
+          return undefined;
+        }),
     });
     instantiation.stub(IContextKeyService, {
       onDidChangeContext: Event.None,
@@ -157,21 +160,23 @@ suite("Copy feature example link", () => {
       run: () => assert.fail("Copying a link must not run the example"),
     });
     instantiation.stub(IClipboardService, {
-      writeText: async (text) => {
-        copied.push(text);
-      },
+      writeText: (text) =>
+        asPromise(() => {
+          copied.push(text);
+        }),
     });
     instantiation.stub(
       IQuickInputService,
       {},
       "pick",
-      async (choices: readonly IQuickPickItem[]) => {
-        items = choices;
-        if (selection === "remove") {
-          scenarios.delete("sample");
-        }
-        return selection === "cancel" ? undefined : choices[0];
-      },
+      (choices: readonly IQuickPickItem[]) =>
+        asPromise(() => {
+          items = choices;
+          if (selection === "remove") {
+            scenarios.delete("sample");
+          }
+          return selection === "cancel" ? undefined : choices[0];
+        }),
     );
   });
 

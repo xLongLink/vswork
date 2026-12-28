@@ -12,7 +12,11 @@ import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { Dialog } from "@vswork/core/browser/ui/dialog/dialog.js";
 import { SelectBox } from "@vswork/core/browser/ui/selectBox/selectBox.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -2145,8 +2149,10 @@ suite("Automation dialog creation", () => {
       undefined,
       {
         availableProviders: providers,
-        refresh: async () =>
-          providers.set([{ id: "cloud", label: "Cloud" }], undefined),
+        refresh: () =>
+          asPromise(() =>
+            providers.set([{ id: "cloud", label: "Cloud" }], undefined),
+          ),
       },
     );
     await timeout(0);
@@ -3275,23 +3281,26 @@ suite("Automation dialog creation", () => {
         discardAutomationSession: () => {
           discards++;
         },
-        getAutomationSessionConfiguration: async () => {
-          discardsAtCapture ??= discards;
-          return {};
-        },
+        getAutomationSessionConfiguration: () =>
+          asPromise(() => {
+            discardsAtCapture ??= discards;
+            return {};
+          }),
       },
       undefined,
       false,
     );
     dialog.setPrompt("Review changes");
     await timeout(0);
-    dialog.setRefresh(async () =>
-      dialog.providers.set(
-        [
-          { id: "host", label: "Host" },
-          { id: "cloud", label: "Cloud" },
-        ],
-        undefined,
+    dialog.setRefresh(() =>
+      asPromise(() =>
+        dialog.providers.set(
+          [
+            { id: "host", label: "Host" },
+            { id: "cloud", label: "Cloud" },
+          ],
+          undefined,
+        ),
       ),
     );
     dialog.container
@@ -3436,13 +3445,15 @@ suite("Automation dialog creation", () => {
       )?.textContent,
       sessionType: sessionType(unreachable),
     };
-    unreachable.setRefresh(async () =>
-      unreachable.providers.set(
-        [
-          { id: "host", label: "Host" },
-          { id: "cloud", label: "Cloud" },
-        ],
-        undefined,
+    unreachable.setRefresh(() =>
+      asPromise(() =>
+        unreachable.providers.set(
+          [
+            { id: "host", label: "Host" },
+            { id: "cloud", label: "Cloud" },
+          ],
+          undefined,
+        ),
       ),
     );
     unreachableToggle.click();
@@ -3797,9 +3808,10 @@ suite("Automation dialog creation", () => {
     for (const phoneNavigation of [undefined, () => Disposable.None]) {
       const dialog = openDialog({
         existing,
-        commit: async () => {
-          commits++;
-        },
+        commit: () =>
+          asPromise(() => {
+            commits++;
+          }),
         phoneNavigation,
       });
       const presentation = {
@@ -3876,9 +3888,10 @@ suite("Automation dialog creation", () => {
     let commits = 0;
     const dialog = openDialog({
       initialValues: automation,
-      commit: async () => {
-        commits++;
-      },
+      commit: () =>
+        asPromise(() => {
+          commits++;
+        }),
     });
     const interval = dialog.container.querySelector<HTMLSelectElement>(
       'select[aria-label="Trigger"]',
@@ -5158,9 +5171,10 @@ suite("Automation dialog creation", () => {
     let committed = false;
     const dialog = openDialog(
       {
-        commit: async () => {
-          committed = true;
-        },
+        commit: () =>
+          asPromise(() => {
+            committed = true;
+          }),
       },
       cloudConfiguration(),
       {
@@ -5394,9 +5408,10 @@ suite("Automation dialog creation", () => {
     let commits = 0;
     const dialog = openDialog(
       {
-        commit: async () => {
-          commits++;
-        },
+        commit: () =>
+          asPromise(() => {
+            commits++;
+          }),
       },
       cloudConfiguration(target),
       {
@@ -5453,9 +5468,10 @@ suite("Automation dialog creation", () => {
     let commits = 0;
     const dialog = openDialog(
       {
-        commit: async () => {
-          commits++;
-        },
+        commit: () =>
+          asPromise(() => {
+            commits++;
+          }),
       },
       cloudConfiguration(),
       {
@@ -5554,12 +5570,13 @@ suite("Automation dialog creation", () => {
             providerId: options?.providerId,
           });
         },
-        getAutomationSessionConfiguration: async (session) => {
-          captures.push(session.providerId);
-          return session.providerId === "host"
-            ? localConfiguration
-            : { sessionTemplate: { modelId: "cloud-model" } };
-        },
+        getAutomationSessionConfiguration: (session) =>
+          asPromise(() => {
+            captures.push(session.providerId);
+            return session.providerId === "host"
+              ? localConfiguration
+              : { sessionTemplate: { modelId: "cloud-model" } };
+          }),
       },
       upcastPartial<IGitRepository>({
         rootUri: FOLDER,
@@ -5571,7 +5588,8 @@ suite("Automation dialog creation", () => {
           workingTreeChanges: [],
           untrackedChanges: [],
         }),
-        getRefs: async () => [{ type: GitRefType.Head, name: "release" }],
+        getRefs: () =>
+          asPromise(() => [{ type: GitRefType.Head, name: "release" }]),
       }),
     );
     await timeout(0);
@@ -6267,9 +6285,10 @@ suite("Automation dialog creation", () => {
     let commits = 0;
     const dialog = openDialog(
       {
-        commit: async () => {
-          commits++;
-        },
+        commit: () =>
+          asPromise(() => {
+            commits++;
+          }),
       },
       undefined,
       undefined,
@@ -6414,11 +6433,12 @@ suite("Automation dialog creation", () => {
   test("shows commit errors inline, preserves input, and supports retry", async () => {
     let attempts = 0;
     const dialog = openDialog({
-      commit: async () => {
-        if (++attempts === 1) {
-          throw new Error("Unable to sync plugin");
-        }
-      },
+      commit: () =>
+        asPromise(() => {
+          if (++attempts === 1) {
+            throw new Error("Unable to sync plugin");
+          }
+        }),
     });
     dialog.setPrompt("Review changes");
     dialog.setName("My automation");
@@ -6489,15 +6509,19 @@ suite("Automation dialog creation", () => {
 
   test("reloads choices from the form target controls and preserves toggles", async () => {
     const targets: string[] = [];
-    const dialog = openDialog({}, async (target) => {
-      targets.push(
-        target.kind === "workspace" ? target.folderUri.toString() : target.kind,
-      );
-      return [
-        { id: "a", label: "A", selected: true, outdated: false },
-        { id: "b", label: "B", selected: false, outdated: false },
-      ];
-    });
+    const dialog = openDialog({}, (target) =>
+      asPromise(() => {
+        targets.push(
+          target.kind === "workspace"
+            ? target.folderUri.toString()
+            : target.kind,
+        );
+        return [
+          { id: "a", label: "A", selected: true, outdated: false },
+          { id: "b", label: "B", selected: false, outdated: false },
+        ];
+      }),
+    );
     await timeout(0);
     dialog.container
       .querySelector<HTMLElement>(".automation-advanced-disclosure")!
@@ -6532,9 +6556,10 @@ suite("Automation dialog creation", () => {
   test("surfaces commit cancellation rejections instead of silently abandoning the save", async () => {
     const error = new CancellationError();
     const dialog = openDialog({
-      commit: async () => {
-        throw error;
-      },
+      commit: () =>
+        asPromise(() => {
+          throw error;
+        }),
     });
     dialog.setPrompt("Review changes");
     dialog.saveButton.click();
@@ -6570,17 +6595,19 @@ suite("Automation dialog creation", () => {
       updatedAt: "",
     };
     let existingId: string | undefined;
-    const dialog = openDialog({ existing }, async (_target, id) => {
-      existingId = id;
-      return [
-        {
-          id: "outdated",
-          label: "Outdated plugin",
-          selected: true,
-          outdated: true,
-        },
-      ];
-    });
+    const dialog = openDialog({ existing }, (_target, id) =>
+      asPromise(() => {
+        existingId = id;
+        return [
+          {
+            id: "outdated",
+            label: "Outdated plugin",
+            selected: true,
+            outdated: true,
+          },
+        ];
+      }),
+    );
     await timeout(0);
     const disclosure = dialog.container.querySelector<HTMLElement>(
       ".automation-advanced-disclosure",
@@ -9357,10 +9384,11 @@ suite("Automation workspace trust", () => {
         },
       }),
       upcastPartial<IWorkspaceTrustRequestService>({
-        requestResourcesTrust: async (options) => {
-          trustRequests.push(options);
-          return true;
-        },
+        requestResourcesTrust: (options) =>
+          asPromise(() => {
+            trustRequests.push(options);
+            return true;
+          }),
       }),
     );
 
@@ -9392,10 +9420,11 @@ suite("Automation workspace trust", () => {
         }),
       }),
       upcastPartial<IWorkspaceTrustRequestService>({
-        requestResourcesTrust: async (options) => {
-          trustRequests.push(options);
-          return false;
-        },
+        requestResourcesTrust: (options) =>
+          asPromise(() => {
+            trustRequests.push(options);
+            return false;
+          }),
       }),
     );
 
@@ -9424,10 +9453,11 @@ suite("Automation workspace trust", () => {
         getRemoteHostLabel: (_workspace, providerId) => `Host of ${providerId}`,
       }),
       upcastPartial<IWorkspaceTrustRequestService>({
-        requestResourcesTrust: async (options) => {
-          trustRequests.push(options);
-          return true;
-        },
+        requestResourcesTrust: (options) =>
+          asPromise(() => {
+            trustRequests.push(options);
+            return true;
+          }),
       }),
     );
 
@@ -9451,10 +9481,11 @@ suite("Automation workspace trust", () => {
           getRemoteHostLabel: () => undefined,
         }),
         upcastPartial<IWorkspaceTrustRequestService>({
-          requestResourcesTrust: async (options) => {
-            trustRequests.push(options);
-            return trustResult;
-          },
+          requestResourcesTrust: (options) =>
+            asPromise(() => {
+              trustRequests.push(options);
+              return trustResult;
+            }),
         }),
       );
 
@@ -9718,12 +9749,13 @@ suite("Automation branch picker", () => {
       state: repositoryState,
       getRefs:
         options?.getRefs ??
-        (async () => [
-          { type: GitRefType.Head, name: "feature/z" },
-          { type: GitRefType.Head, name: "main" },
-          { type: GitRefType.Head, name: "feature/a" },
-          { type: GitRefType.Head, name: "copilot-worktree-generated" },
-        ]),
+        (() =>
+          asPromise(() => [
+            { type: GitRefType.Head, name: "feature/z" },
+            { type: GitRefType.Head, name: "main" },
+            { type: GitRefType.Head, name: "feature/a" },
+            { type: GitRefType.Head, name: "copilot-worktree-generated" },
+          ])),
     });
     const actionWidgetService = new RecordingActionWidgetService();
     const visible = observableValue(
@@ -9919,13 +9951,14 @@ suite("Automation branch picker", () => {
   test("offers retry after a branch load failure", async () => {
     let attempts = 0;
     const { container, actionWidgetService } = createItem({
-      getRefs: async () => {
-        attempts++;
-        if (attempts === 1) {
-          throw new Error("failed");
-        }
-        return [{ type: GitRefType.Head, name: "main" }];
-      },
+      getRefs: () =>
+        asPromise(() => {
+          attempts++;
+          if (attempts === 1) {
+            throw new Error("failed");
+          }
+          return [{ type: GitRefType.Head, name: "main" }];
+        }),
     });
     await timeout(0);
     const trigger = container.querySelector<HTMLElement>(

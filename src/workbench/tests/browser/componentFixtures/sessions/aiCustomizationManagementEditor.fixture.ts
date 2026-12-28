@@ -8,7 +8,11 @@ import { Dimension } from "@vswork/core/browser/dom.js";
 import { Dialog } from "@vswork/core/browser/ui/dialog/dialog.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { assert } from "@vswork/core/common/assert.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -509,14 +513,18 @@ function createMockAgentPluginRepositoryService(): IAgentPluginRepositoryService
     override getPluginInstallUri(plugin: IMarketplacePlugin) {
       return URI.file(`/home/dev/.vscode/agent-plugins/${plugin.source}`);
     }
-    override async ensureRepository(marketplace: IMarketplaceReference) {
-      return this.getRepositoryUri(marketplace);
+    override ensureRepository(marketplace: IMarketplaceReference) {
+      return asPromise(() => {
+        return this.getRepositoryUri(marketplace);
+      });
     }
     override getPluginSourceInstallUri() {
       return pluginHome;
     }
-    override async ensurePluginSource(plugin: IMarketplacePlugin) {
-      return this.getPluginInstallUri(plugin);
+    override ensurePluginSource(plugin: IMarketplacePlugin) {
+      return asPromise(() => {
+        return this.getPluginInstallUri(plugin);
+      });
     }
   })();
 }
@@ -636,38 +644,40 @@ function createFixtureAgentHostItemProvider(
           })),
       ];
     },
-    async provideSourceFolders(
+    provideSourceFolders(
       _sessionResource,
       type,
     ): Promise<readonly ICustomizationSourceFolder[]> {
-      let folderName: string;
-      switch (type) {
-        case PromptsType.agent:
-          folderName = "agents";
-          break;
-        case PromptsType.instructions:
-          folderName = "instructions";
-          break;
-        case PromptsType.skill:
-          folderName = "skills";
-          break;
-        default:
-          return [];
-      }
-      return [
-        {
-          uri: URI.file(`/workspace/.github/${folderName}`),
-          label: ".github",
-          source: PromptsStorage.local,
-          destinationGroupId: "workspace-github",
-        },
-        {
-          uri: URI.file(`/home/dev/.copilot/${folderName}`),
-          label: "~/.copilot",
-          source: PromptsStorage.user,
-          destinationGroupId: "user-copilot",
-        },
-      ];
+      return asPromise(() => {
+        let folderName: string;
+        switch (type) {
+          case PromptsType.agent:
+            folderName = "agents";
+            break;
+          case PromptsType.instructions:
+            folderName = "instructions";
+            break;
+          case PromptsType.skill:
+            folderName = "skills";
+            break;
+          default:
+            return [];
+        }
+        return [
+          {
+            uri: URI.file(`/workspace/.github/${folderName}`),
+            label: ".github",
+            source: PromptsStorage.local,
+            destinationGroupId: "workspace-github",
+          },
+          {
+            uri: URI.file(`/home/dev/.copilot/${folderName}`),
+            label: "~/.copilot",
+            source: PromptsStorage.user,
+            destinationGroupId: "user-copilot",
+          },
+        ];
+      });
     },
   };
 }
@@ -850,121 +860,136 @@ function createMockPromptsService(
     override getPromptLocationLabel() {
       return "";
     }
-    override async listPromptFiles(
-      type: PromptsType,
-      _token: CancellationToken,
-    ) {
-      return files
-        .filter((f) => f.type === type)
-        .map((f) => ({
-          uri: f.uri,
-          storage: f.storage as PromptsStorage.local,
-          type: f.type,
-          name: f.name,
-          description: f.description,
-          source: f.source,
-          extension: toExtensionInfo(f) as never,
-        }));
+    override listPromptFiles(type: PromptsType, _token: CancellationToken) {
+      return asPromise(() => {
+        return files
+          .filter((f) => f.type === type)
+          .map((f) => ({
+            uri: f.uri,
+            storage: f.storage as PromptsStorage.local,
+            type: f.type,
+            name: f.name,
+            description: f.description,
+            source: f.source,
+            extension: toExtensionInfo(f) as never,
+          }));
+      });
     }
     override listAgentInstructions() {
       return Promise.resolve(agentInstructions);
     }
-    override async listPromptFilesForStorage(
+    override listPromptFilesForStorage(
       type: PromptsType,
       storage: PromptsStorage,
       _token: CancellationToken,
     ) {
-      return files
-        .filter((f) => f.type === type && f.storage === storage)
-        .map((f) => ({
-          uri: f.uri,
-          storage: f.storage as PromptsStorage.local,
-          type: f.type,
-          name: f.name,
-          description: f.description,
-          source: f.source,
-          extension: toExtensionInfo(f) as never,
-        }));
+      return asPromise(() => {
+        return files
+          .filter((f) => f.type === type && f.storage === storage)
+          .map((f) => ({
+            uri: f.uri,
+            storage: f.storage as PromptsStorage.local,
+            type: f.type,
+            name: f.name,
+            description: f.description,
+            source: f.source,
+            extension: toExtensionInfo(f) as never,
+          }));
+      });
     }
-    override async getCustomAgents() {
-      return files
-        .filter((f) => f.type === PromptsType.agent)
-        .map((a) => ({
-          uri: a.uri,
-          name: a.name ?? "agent",
-          description: a.description,
-          storage: a.storage,
-          source: {
+    override getCustomAgents() {
+      return asPromise(() => {
+        return files
+          .filter((f) => f.type === PromptsType.agent)
+          .map((a) => ({
+            uri: a.uri,
+            name: a.name ?? "agent",
+            description: a.description,
             storage: a.storage,
-            extensionId: a.extensionId
-              ? new ExtensionIdentifier(a.extensionId)
-              : undefined,
-          },
-          visibility: { userInvocable: true, agentInvocable: true },
-        })) as never[];
+            source: {
+              storage: a.storage,
+              extensionId: a.extensionId
+                ? new ExtensionIdentifier(a.extensionId)
+                : undefined,
+            },
+            visibility: { userInvocable: true, agentInvocable: true },
+          })) as never[];
+      });
     }
-    override async parseNew(
+    override parseNew(
       uri: URI,
       _token: CancellationToken,
     ): Promise<ParsedPromptFile> {
-      return parser.parse(uri, contents.get(uri) ?? "");
+      return asPromise(() => {
+        return parser.parse(uri, contents.get(uri) ?? "");
+      });
     }
     override getParsedPromptFile(model: { uri: URI; getValue(): string }) {
       return parser.parse(model.uri, model.getValue());
     }
-    override async getSourceFolders() {
-      return [] as never[];
+    override getSourceFolders() {
+      return asPromise(() => {
+        return [] as never[];
+      });
     }
-    override async getResolvedSourceFolders(type: PromptsType) {
-      if (type === PromptsType.skill) {
-        return skillSourceFolders;
-      }
+    override getResolvedSourceFolders(type: PromptsType) {
+      return asPromise(() => {
+        if (type === PromptsType.skill) {
+          return skillSourceFolders;
+        }
 
-      return [];
+        return [];
+      });
     }
-    override async getInstructionFiles() {
-      return files
-        .filter((f) => f.type === PromptsType.instructions)
-        .map((f) => ({
-          uri: f.uri,
-          name: f.name ?? "",
-          description: f.description,
-          storage: f.storage,
-          pattern: f.applyTo,
-          extension: toExtensionInfo(f) as never,
-        }));
+    override getInstructionFiles() {
+      return asPromise(() => {
+        return files
+          .filter((f) => f.type === PromptsType.instructions)
+          .map((f) => ({
+            uri: f.uri,
+            name: f.name ?? "",
+            description: f.description,
+            storage: f.storage,
+            pattern: f.applyTo,
+            extension: toExtensionInfo(f) as never,
+          }));
+      });
     }
-    override async findAgentSkills(): Promise<IAgentSkill[]> {
-      return files
-        .filter((f) => f.type === PromptsType.skill)
-        .map((f) => ({
-          uri: f.uri,
-          storage: f.storage,
-          name: f.name ?? "skill",
-          description: f.description,
-          disableModelInvocation: false,
-          userInvocable: true,
-          extension: toExtensionInfo(f) as never,
-        }));
+    override findAgentSkills(): Promise<IAgentSkill[]> {
+      return asPromise(() => {
+        return files
+          .filter((f) => f.type === PromptsType.skill)
+          .map((f) => ({
+            uri: f.uri,
+            storage: f.storage,
+            name: f.name ?? "skill",
+            description: f.description,
+            disableModelInvocation: false,
+            userInvocable: true,
+            extension: toExtensionInfo(f) as never,
+          }));
+      });
     }
     override async getPromptSlashCommands(): Promise<
       readonly IChatPromptSlashCommand[]
     > {
       const promptFiles = files.filter((f) => f.type === PromptsType.prompt);
       const commands = await Promise.all(
-        promptFiles.map(async (f) => {
-          return {
-            uri: f.uri,
-            userInvocable: true,
-            name: f.name ?? "prompt",
-            description: f.description,
-            argumentHint: undefined,
-            type: f.type,
-            storage: f.storage,
-            source: undefined,
-            extension: toExtensionInfo(f) as never,
-          } satisfies IChatPromptSlashCommand;
-        }),
+        promptFiles.map((f) =>
+          asPromise(() => {
+            return {
+              uri: f.uri,
+              userInvocable: true,
+              name: f.name ?? "prompt",
+              description: f.description,
+              argumentHint: undefined,
+              type: f.type,
+              storage: f.storage,
+              source: undefined,
+              extension: toExtensionInfo(f) as never,
+            } satisfies IChatPromptSlashCommand;
+          }),
+        ),
       );
       return commands;
     }
@@ -1078,17 +1103,19 @@ function createFixtureMarketplaceOperations(
     override refresh() {
       return Promise.resolve([]);
     }
-    override async query(
+    override query(
       _marketplaceId: string,
       query: ICustomizationMarketplaceSourceQuery,
     ) {
-      const items = plugins.filter((plugin) =>
-        customizationSearchMatchesAny(query.query ?? "", [
-          plugin.displayName,
-          plugin.description,
-        ]),
-      );
-      return { items, total: items.length };
+      return asPromise(() => {
+        const items = plugins.filter((plugin) =>
+          customizationSearchMatchesAny(query.query ?? "", [
+            plugin.displayName,
+            plugin.description,
+          ]),
+        );
+        return { items, total: items.length };
+      });
     }
   })();
 }
@@ -2943,17 +2970,23 @@ function createMockCopilotConnectorsService(
           })),
         );
     }
-    override async getConnectors() {
-      return this.connectors;
+    override getConnectors() {
+      return asPromise(() => {
+        return this.connectors;
+      });
     }
-    override async getConnectorsSnapshot() {
-      return {
-        connectors: this.connectors,
-        cacheToken: CancellationToken.None,
-      };
+    override getConnectorsSnapshot() {
+      return asPromise(() => {
+        return {
+          connectors: this.connectors,
+          cacheToken: CancellationToken.None,
+        };
+      });
     }
-    override async refresh() {
-      return this.connectors;
+    override refresh() {
+      return asPromise(() => {
+        return this.connectors;
+      });
     }
     override async connect(name: string) {
       await options?.onConnect?.();
@@ -2964,14 +2997,16 @@ function createMockCopilotConnectorsService(
       );
       options?.onDidChange?.fire();
     }
-    override async disconnect(name: string) {
-      connectors = connectors.map((connector) =>
-        connector.name === name
-          ? { ...connector, connectionStatus: "not_connected" }
-          : connector,
-      );
-      options?.onDidChange?.fire();
-      options?.onDidDisconnect?.fire(name);
+    override disconnect(name: string) {
+      return asPromise(() => {
+        connectors = connectors.map((connector) =>
+          connector.name === name
+            ? { ...connector, connectionStatus: "not_connected" }
+            : connector,
+        );
+        options?.onDidChange?.fire();
+        options?.onDidDisconnect?.fire(name);
+      });
     }
   })();
 }
@@ -3359,8 +3394,10 @@ async function renderEditor(
       listCanvases() {
         return Promise.resolve(copilotCanvasDefinitions);
       },
-      async openCanvas(canvas, instanceId) {
-        ctx.container.dataset.openedCanvas = `${canvas.extensionId}:${canvas.canvasId}:${instanceId}`;
+      openCanvas(canvas, instanceId) {
+        return asPromise(() => {
+          ctx.container.dataset.openedCanvas = `${canvas.extensionId}:${canvas.canvasId}:${instanceId}`;
+        });
       },
     },
   };
@@ -3397,11 +3434,13 @@ async function renderEditor(
   ctx.container.dataset.connectorConnectCalls = "0";
   const createdFolders = new ResourceSet();
   const migrationFileService = new (class extends mock<IFileService>() {
-    override async readFile(resource: URI) {
-      return createFixtureFileContentStat(
-        resource,
-        fileContents.get(resource) ?? "",
-      );
+    override readFile(resource: URI) {
+      return asPromise(() => {
+        return createFixtureFileContentStat(
+          resource,
+          fileContents.get(resource) ?? "",
+        );
+      });
     }
   })();
 
@@ -4068,33 +4107,40 @@ async function renderEditor(
         ITextModelService,
         new (class extends mock<ITextModelService>() {
           declare readonly _serviceBrand: undefined;
-          override async createModelReference(
+          override createModelReference(
             resource: URI,
           ): Promise<IReference<IResolvedTextEditorModel>> {
-            const modelService = modelServiceRef.value!;
-            const languageService = languageServiceRef.value!;
-            let model = modelService.getModel(resource);
-            if (!model) {
-              const languageId =
-                languageService.guessLanguageIdByFilepathOrFirstLine(
+            return asPromise(() => {
+              const modelService = modelServiceRef.value!;
+              const languageService = languageServiceRef.value!;
+              let model = modelService.getModel(resource);
+              if (!model) {
+                const languageId =
+                  languageService.guessLanguageIdByFilepathOrFirstLine(
+                    resource,
+                  ) ?? "plaintext";
+                const languageSelection =
+                  languageService.createById(languageId);
+                model = modelService.createModel(
+                  "",
+                  languageSelection,
                   resource,
-                ) ?? "plaintext";
-              const languageSelection = languageService.createById(languageId);
-              model = modelService.createModel("", languageSelection, resource);
-            }
-            const onWillDispose = new Emitter<void>();
-            const textEditorModel: IResolvedTextEditorModel = {
-              textEditorModel: model,
-              onWillDispose: onWillDispose.event,
-              isReadonly: () => false,
-              isResolved: () => true,
-              isDisposed: () => false,
-              getLanguageId: () => model.getLanguageId(),
-              createSnapshot: () => model.createSnapshot(),
-              resolve: async () => {},
-              dispose: () => onWillDispose.dispose(),
-            };
-            return { object: textEditorModel, dispose: () => {} };
+                );
+              }
+              const onWillDispose = new Emitter<void>();
+              const textEditorModel: IResolvedTextEditorModel = {
+                textEditorModel: model,
+                onWillDispose: onWillDispose.event,
+                isReadonly: () => false,
+                isResolved: () => true,
+                isDisposed: () => false,
+                getLanguageId: () => model.getLanguageId(),
+                createSnapshot: () => model.createSnapshot(),
+                resolve: async () => {},
+                dispose: () => onWillDispose.dispose(),
+              };
+              return { object: textEditorModel, dispose: () => {} };
+            });
           }
           override canHandleResource() {
             return true;
@@ -4247,17 +4293,18 @@ async function renderEditor(
       const activeMcpServerMigrationProvider: ICustomizationMcpServerMigrationProvider =
         options.mcpMigrationCandidates
           ? {
-              computeMigration: async () => ({
-                type: CustomizationMigrationType.McpServers,
-                servers: [],
-                candidates: options.mcpMigrationCandidates ?? [],
-                exclusions: [],
-                discoveryComplete: true,
-                coverage: {
-                  restrictedByMcpAccess: false,
-                  restrictedByCustomizationPolicy: false,
-                },
-              }),
+              computeMigration: () =>
+                asPromise(() => ({
+                  type: CustomizationMigrationType.McpServers,
+                  servers: [],
+                  candidates: options.mcpMigrationCandidates ?? [],
+                  exclusions: [],
+                  discoveryComplete: true,
+                  coverage: {
+                    restrictedByMcpAccess: false,
+                    restrictedByCustomizationPolicy: false,
+                  },
+                })),
               migrate: () =>
                 Promise.resolve({ migratedCount: 0, failures: [] }),
             }
@@ -4383,65 +4430,71 @@ async function renderEditor(
         new (class extends mock<IFileService>() {
           override readonly onDidFilesChange = Event.None;
           override readonly onDidRunOperation = Event.None;
-          override async exists(resource: URI) {
-            if (fileContents.has(resource) || createdFolders.has(resource)) {
-              return true;
-            }
-            const prefix = resource.path.endsWith("/")
-              ? resource.path
-              : `${resource.path}/`;
-            for (const [fileResource] of fileContents) {
-              if (
-                fileResource.scheme === resource.scheme &&
-                fileResource.authority === resource.authority &&
-                fileResource.path.startsWith(prefix)
-              ) {
+          override exists(resource: URI) {
+            return asPromise(() => {
+              if (fileContents.has(resource) || createdFolders.has(resource)) {
                 return true;
               }
-            }
-            return false;
+              const prefix = resource.path.endsWith("/")
+                ? resource.path
+                : `${resource.path}/`;
+              for (const [fileResource] of fileContents) {
+                if (
+                  fileResource.scheme === resource.scheme &&
+                  fileResource.authority === resource.authority &&
+                  fileResource.path.startsWith(prefix)
+                ) {
+                  return true;
+                }
+              }
+              return false;
+            });
           }
-          override async resolve(resource: URI) {
-            const value = fileContents.get(resource);
-            if (value !== undefined) {
-              return createFixtureFileStat(resource, value.length, false);
-            }
+          override resolve(resource: URI) {
+            return asPromise(() => {
+              const value = fileContents.get(resource);
+              if (value !== undefined) {
+                return createFixtureFileStat(resource, value.length, false);
+              }
 
-            const children = new Map<string, IFileStatWithMetadata>();
-            const prefix = resource.path.endsWith("/")
-              ? resource.path
-              : `${resource.path}/`;
-            for (const [fileResource, content] of fileContents) {
-              if (
-                fileResource.scheme !== resource.scheme ||
-                fileResource.authority !== resource.authority ||
-                !fileResource.path.startsWith(prefix)
-              ) {
-                continue;
+              const children = new Map<string, IFileStatWithMetadata>();
+              const prefix = resource.path.endsWith("/")
+                ? resource.path
+                : `${resource.path}/`;
+              for (const [fileResource, content] of fileContents) {
+                if (
+                  fileResource.scheme !== resource.scheme ||
+                  fileResource.authority !== resource.authority ||
+                  !fileResource.path.startsWith(prefix)
+                ) {
+                  continue;
+                }
+                const [name, remaining] = fileResource.path
+                  .slice(prefix.length)
+                  .split("/", 2);
+                if (!name) {
+                  continue;
+                }
+                const childResource = URI.joinPath(resource, name);
+                children.set(name, {
+                  ...createFixtureFileStat(
+                    childResource,
+                    remaining ? 0 : content.length,
+                    !!remaining,
+                  ),
+                  name,
+                });
               }
-              const [name, remaining] = fileResource.path
-                .slice(prefix.length)
-                .split("/", 2);
-              if (!name) {
-                continue;
+              if (children.size === 0 && !createdFolders.has(resource)) {
+                throw new Error(
+                  `Fixture file not found: ${resource.toString()}`,
+                );
               }
-              const childResource = URI.joinPath(resource, name);
-              children.set(name, {
-                ...createFixtureFileStat(
-                  childResource,
-                  remaining ? 0 : content.length,
-                  !!remaining,
-                ),
-                name,
-              });
-            }
-            if (children.size === 0 && !createdFolders.has(resource)) {
-              throw new Error(`Fixture file not found: ${resource.toString()}`);
-            }
-            return {
-              ...createFixtureFileStat(resource, 0, true),
-              children: [...children.values()],
-            };
+              return {
+                ...createFixtureFileStat(resource, 0, true),
+                children: [...children.values()],
+              };
+            });
           }
           override async readFile(resource: URI) {
             if (delayedReadFiles.has(resource)) {
@@ -4450,46 +4503,52 @@ async function renderEditor(
             const value = fileContents.get(resource) ?? "";
             return createFixtureFileContentStat(resource, value);
           }
-          override async createFolder(resource: URI) {
-            createdFolders.add(resource);
-            return createFixtureFileStat(resource, 0, true);
+          override createFolder(resource: URI) {
+            return asPromise(() => {
+              createdFolders.add(resource);
+              return createFixtureFileStat(resource, 0, true);
+            });
           }
-          override async writeFile(resource: URI, buffer: VSBuffer) {
-            fileContents.set(resource, buffer.toString());
-            createdFolders.add(dirnameUri(resource));
-            if (
-              resource.path.endsWith("/SKILL.md") &&
-              !fixtureFiles.some(
-                (file) => file.uri.toString() === resource.toString(),
-              )
-            ) {
-              const skillName =
-                resource.path.split("/").at(-2) ?? "migrated-skill";
-              fixtureFiles.push({
-                uri: resource,
-                storage: resource.path.startsWith("/workspace/")
-                  ? PromptsStorage.local
-                  : PromptsStorage.user,
-                type: PromptsType.skill,
-                name: skillName,
-                description: `Migrated from prompt ${skillName}`,
-              });
-            }
-            promptFilesDidChangeEmitter.fire();
-            return createFixtureFileStat(resource, buffer.byteLength, false);
+          override writeFile(resource: URI, buffer: VSBuffer) {
+            return asPromise(() => {
+              fileContents.set(resource, buffer.toString());
+              createdFolders.add(dirnameUri(resource));
+              if (
+                resource.path.endsWith("/SKILL.md") &&
+                !fixtureFiles.some(
+                  (file) => file.uri.toString() === resource.toString(),
+                )
+              ) {
+                const skillName =
+                  resource.path.split("/").at(-2) ?? "migrated-skill";
+                fixtureFiles.push({
+                  uri: resource,
+                  storage: resource.path.startsWith("/workspace/")
+                    ? PromptsStorage.local
+                    : PromptsStorage.user,
+                  type: PromptsType.skill,
+                  name: skillName,
+                  description: `Migrated from prompt ${skillName}`,
+                });
+              }
+              promptFilesDidChangeEmitter.fire();
+              return createFixtureFileStat(resource, buffer.byteLength, false);
+            });
           }
           override async createFile(resource: URI, buffer: VSBuffer) {
             return this.writeFile(resource, buffer);
           }
-          override async del(resource: URI) {
-            fileContents.delete(resource);
-            const fileIndex = fixtureFiles.findIndex(
-              (file) => file.uri.toString() === resource.toString(),
-            );
-            if (fileIndex >= 0) {
-              fixtureFiles.splice(fileIndex, 1);
-            }
-            promptFilesDidChangeEmitter.fire();
+          override del(resource: URI) {
+            return asPromise(() => {
+              fileContents.delete(resource);
+              const fileIndex = fixtureFiles.findIndex(
+                (file) => file.uri.toString() === resource.toString(),
+              );
+              if (fileIndex >= 0) {
+                fixtureFiles.splice(fileIndex, 1);
+              }
+              promptFilesDidChangeEmitter.fire();
+            });
           }
         })(),
       );
@@ -4508,37 +4567,40 @@ async function renderEditor(
         ITextModelService,
         new (class extends mock<ITextModelService>() {
           declare readonly _serviceBrand: undefined;
-          override async createModelReference(
+          override createModelReference(
             resource: URI,
           ): Promise<IReference<IResolvedTextEditorModel>> {
-            const modelService = modelServiceRef.value!;
-            const languageService = languageServiceRef.value!;
-            let model = modelService.getModel(resource);
-            if (!model) {
-              const languageId =
-                languageService.guessLanguageIdByFilepathOrFirstLine(
+            return asPromise(() => {
+              const modelService = modelServiceRef.value!;
+              const languageService = languageServiceRef.value!;
+              let model = modelService.getModel(resource);
+              if (!model) {
+                const languageId =
+                  languageService.guessLanguageIdByFilepathOrFirstLine(
+                    resource,
+                  ) ?? "plaintext";
+                const languageSelection =
+                  languageService.createById(languageId);
+                model = modelService.createModel(
+                  fileContents.get(resource) ?? "",
+                  languageSelection,
                   resource,
-                ) ?? "plaintext";
-              const languageSelection = languageService.createById(languageId);
-              model = modelService.createModel(
-                fileContents.get(resource) ?? "",
-                languageSelection,
-                resource,
-              );
-            }
-            const onWillDispose = new Emitter<void>();
-            const textEditorModel: IResolvedTextEditorModel = {
-              textEditorModel: model,
-              onWillDispose: onWillDispose.event,
-              isReadonly: () => false,
-              isResolved: () => true,
-              isDisposed: () => false,
-              getLanguageId: () => model.getLanguageId(),
-              createSnapshot: () => model.createSnapshot(),
-              resolve: async () => {},
-              dispose: () => onWillDispose.dispose(),
-            };
-            return { object: textEditorModel, dispose: () => {} };
+                );
+              }
+              const onWillDispose = new Emitter<void>();
+              const textEditorModel: IResolvedTextEditorModel = {
+                textEditorModel: model,
+                onWillDispose: onWillDispose.event,
+                isReadonly: () => false,
+                isResolved: () => true,
+                isDisposed: () => false,
+                getLanguageId: () => model.getLanguageId(),
+                createSnapshot: () => model.createSnapshot(),
+                resolve: async () => {},
+                dispose: () => onWillDispose.dispose(),
+              };
+              return { object: textEditorModel, dispose: () => {} };
+            });
           }
           override canHandleResource() {
             return true;
@@ -4688,8 +4750,10 @@ async function renderEditor(
       reg.defineInstance(
         IViewsService,
         new (class extends mock<IViewsService>() {
-          override async openView<T extends {}>(_id: string, _focus?: boolean) {
-            return null as T | null;
+          override openView<T extends {}>(_id: string, _focus?: boolean) {
+            return asPromise(() => {
+              return null as T | null;
+            });
           }
         })(),
       );
@@ -4721,18 +4785,20 @@ async function renderEditor(
       reg.defineInstance(
         IRequestService,
         new (class extends mock<IRequestService>() {
-          override async request(): Promise<IRequestContext> {
-            const readme =
-              "# Figma Plugin\n\nInspect design systems, review components, and export implementation-ready assets.\n\n## Workflows\n\n- Review component consistency\n- Inspect design tokens\n- Export assets\n\n## Usage\n\nAsk the agent to review the components in your Figma file.\n\n## Design review checklist\n\n" +
-              Array.from(
-                { length: 18 },
-                (_, index) =>
-                  `${index + 1}. Validate the component against the shared design system and accessibility guidance.`,
-              ).join("\n");
-            return {
-              res: { statusCode: 200, headers: {} },
-              stream: bufferToStream(VSBuffer.fromString(readme)),
-            };
+          override request(): Promise<IRequestContext> {
+            return asPromise(() => {
+              const readme =
+                "# Figma Plugin\n\nInspect design systems, review components, and export implementation-ready assets.\n\n## Workflows\n\n- Review component consistency\n- Inspect design tokens\n- Export assets\n\n## Usage\n\nAsk the agent to review the components in your Figma file.\n\n## Design review checklist\n\n" +
+                Array.from(
+                  { length: 18 },
+                  (_, index) =>
+                    `${index + 1}. Validate the component against the shared design system and accessibility guidance.`,
+                ).join("\n");
+              return {
+                res: { statusCode: 200, headers: {} },
+                stream: bufferToStream(VSBuffer.fromString(readme)),
+              };
+            });
           }
         })(),
       );
@@ -4753,23 +4819,25 @@ async function renderEditor(
           override queryLocal() {
             return Promise.resolve(allMcpServers);
           }
-          override async queryGallery(options?: {
+          override queryGallery(options?: {
             text?: string;
           }): Promise<IIterativePager<IWorkbenchMcpServer>> {
-            const query = options?.text?.toLowerCase().trim();
-            const items = query
-              ? galleryServers.filter(
-                  (server) =>
-                    server.label.toLowerCase().includes(query) ||
-                    server.description.toLowerCase().includes(query),
-                )
-              : galleryServers;
-            return {
-              firstPage: { items, hasMore: false },
-              getNextPage() {
-                return Promise.resolve({ items: [], hasMore: false });
-              },
-            };
+            return asPromise(() => {
+              const query = options?.text?.toLowerCase().trim();
+              const items = query
+                ? galleryServers.filter(
+                    (server) =>
+                      server.label.toLowerCase().includes(query) ||
+                      server.description.toLowerCase().includes(query),
+                  )
+                : galleryServers;
+              return {
+                firstPage: { items, hasMore: false },
+                getNextPage() {
+                  return Promise.resolve({ items: [], hasMore: false });
+                },
+              };
+            });
           }
           override canInstall() {
             return true as const;
@@ -6344,15 +6412,17 @@ async function renderMcpBrowseMode(
           override canInstall() {
             return true as const;
           }
-          override async queryGallery(): Promise<
+          override queryGallery(): Promise<
             IIterativePager<IWorkbenchMcpServer>
           > {
-            return {
-              firstPage: { items: galleryServers, hasMore: false },
-              getNextPage() {
-                return Promise.resolve({ items: [], hasMore: false });
-              },
-            };
+            return asPromise(() => {
+              return {
+                firstPage: { items: galleryServers, hasMore: false },
+                getNextPage() {
+                  return Promise.resolve({ items: [], hasMore: false });
+                },
+              };
+            });
           }
         })(),
       );
@@ -7215,8 +7285,10 @@ function renderEmbeddedMcpDetail(
           override async open() {
             /* no-op in fixture */
           }
-          override async resolveEditableMcpServerConfiguration() {
-            return options.editableConfiguration;
+          override resolveEditableMcpServerConfiguration() {
+            return asPromise(() => {
+              return options.editableConfiguration;
+            });
           }
         })(),
       );
@@ -7655,20 +7727,22 @@ async function renderCodexSkillMissingDescriptionHover(
         hideGenerateButton: true,
         itemProvider: {
           onDidChange: Event.None,
-          async provideChatSessionCustomizations() {
-            return [
-              {
-                uri: skill.uri,
-                type: PromptsType.skill,
-                name: "dreaming",
-                source: PromptsStorage.local,
-                extensionId: undefined,
-                pluginUri: undefined,
-                enabled: false,
-                status: "error",
-                statusMessage: "missing field `description`",
-              },
-            ];
+          provideChatSessionCustomizations() {
+            return asPromise(() => {
+              return [
+                {
+                  uri: skill.uri,
+                  type: PromptsType.skill,
+                  name: "dreaming",
+                  source: PromptsStorage.local,
+                  extensionId: undefined,
+                  pluginUri: undefined,
+                  enabled: false,
+                  status: "error",
+                  statusMessage: "missing field `description`",
+                },
+              ];
+            });
           },
         },
       },

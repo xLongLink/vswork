@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { range } from "@vswork/core/common/arrays.js";
@@ -58,19 +59,21 @@ suite("Workbench - Test Result Storage", () => {
       stored.map((s) => s.id),
     );
 
-  setup(async () => {
-    storage = ds.add(
-      new InMemoryResultStorage(
-        {
-          asCanonicalUri(uri) {
-            return uri;
-          },
-        } as IUriIdentityService,
-        ds.add(new TestStorageService()),
-        new NullLogService(),
-      ),
-    );
-  });
+  setup(() =>
+    asPromise(() => {
+      storage = ds.add(
+        new InMemoryResultStorage(
+          {
+            asCanonicalUri(uri) {
+              return uri;
+            },
+          } as IUriIdentityService,
+          ds.add(new TestStorageService()),
+          new NullLogService(),
+        ),
+      );
+    }),
+  );
 
   test("stores a single result", async () => {
     const r = range(5).map(() => makeResult());

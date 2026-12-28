@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { toAction, type IAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
@@ -169,9 +169,10 @@ suite("ChatTerminalOutputAccessibleView", () => {
     const action = toAction({
       id: "test.openFullOutput",
       label: "Open Full Output",
-      run: async () => {
-        throw expectedError;
-      },
+      run: () =>
+        asPromise(() => {
+          throw expectedError;
+        }),
     });
     const provider = getProvider(
       createProgressPart(

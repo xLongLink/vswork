@@ -6,7 +6,11 @@
 import assert from "assert";
 import { $ } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -61,18 +65,20 @@ suite("Onboarding presentation isolation", () => {
     const queued = runWithOnboardingPresentation(
       mainWindow,
       cancellation.token,
-      async () => {
-        launches++;
-      },
+      () =>
+        asPromise(() => {
+          launches++;
+        }),
     );
     cancellation.cancel();
     await assert.rejects(queued, isCancellationError);
     const later = runWithOnboardingPresentation(
       mainWindow,
       CancellationToken.None,
-      async () => {
-        launches++;
-      },
+      () =>
+        asPromise(() => {
+          launches++;
+        }),
     );
     await finish.complete();
     await Promise.all([active, later]);
@@ -104,11 +110,13 @@ suite("Onboarding presentation isolation", () => {
     const contextKeys = store.add(new ContextKeyService(configuration));
     const dimming: boolean[] = [];
     const host = new (class extends TestHostService {
-      override async setWindowDimmed(
+      override setWindowDimmed(
         _window: Window,
         dimmed: boolean,
       ): Promise<void> {
-        dimming.push(dimmed);
+        return asPromise(() => {
+          dimming.push(dimmed);
+        });
       }
     })();
     const layout = new (class extends TestLayoutService {
@@ -181,13 +189,15 @@ suite("Onboarding presentation isolation", () => {
       onboardingTryoutPresentationRegistry.register({
         kind: "test.isolatedLaunch",
         getAvailability: () => ({ kind: "ready" }),
-        prepare: async () => ({
-          kind: "ready",
-          run: async () => {
-            launches++;
-            return { kind: "prepared" };
-          },
-        }),
+        prepare: () =>
+          asPromise(() => ({
+            kind: "ready",
+            run: () =>
+              asPromise(() => {
+                launches++;
+                return { kind: "prepared" };
+              }),
+          })),
       }),
     );
     const presentation = store.add(new GuidedTryoutPresentation());

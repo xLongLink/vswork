@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -43,14 +44,16 @@ class TestWebContentExtractorService implements IWebContentExtractorService {
 
   constructor(private uriToContentMap: ResourceMap<string>) {}
 
-  async extract(uris: URI[]): Promise<WebContentExtractResult[]> {
-    this.requestedUris.push(...uris);
-    return uris.map((uri) => {
-      const content = this.uriToContentMap.get(uri);
-      if (content === undefined) {
-        throw new Error(`No content configured for URI: ${uri.toString()}`);
-      }
-      return { status: "ok", result: content };
+  extract(uris: URI[]): Promise<WebContentExtractResult[]> {
+    return asPromise(() => {
+      this.requestedUris.push(...uris);
+      return uris.map((uri) => {
+        const content = this.uriToContentMap.get(uri);
+        if (content === undefined) {
+          throw new Error(`No content configured for URI: ${uri.toString()}`);
+        }
+        return { status: "ok", result: content };
+      });
     });
   }
 }
@@ -60,29 +63,31 @@ class ExtendedTestFileService extends TestFileService {
     super();
   }
 
-  override async readFile(
+  override readFile(
     resource: URI,
     _options?: IReadFileOptions,
   ): Promise<IFileContent> {
-    const content = this.uriToContentMap.get(resource);
-    if (content === undefined) {
-      throw new Error(`File not found: ${resource.toString()}`);
-    }
+    return asPromise(() => {
+      const content = this.uriToContentMap.get(resource);
+      if (content === undefined) {
+        throw new Error(`File not found: ${resource.toString()}`);
+      }
 
-    const buffer =
-      typeof content === "string" ? VSBuffer.fromString(content) : content;
-    return {
-      resource,
-      value: buffer,
-      name: "",
-      size: buffer.byteLength,
-      etag: "",
-      mtime: 0,
-      ctime: 0,
-      readonly: false,
-      locked: false,
-      executable: false,
-    };
+      const buffer =
+        typeof content === "string" ? VSBuffer.fromString(content) : content;
+      return {
+        resource,
+        value: buffer,
+        name: "",
+        size: buffer.byteLength,
+        etag: "",
+        mtime: 0,
+        ctime: 0,
+        readonly: false,
+        locked: false,
+        executable: false,
+      };
+    });
   }
 
   override async stat(resource: URI) {
@@ -2093,13 +2098,13 @@ suite("FetchWebPageTool", () => {
           constructor() {
             super(webContentMap);
           }
-          override async extract(
-            uris: URI[],
-          ): Promise<WebContentExtractResult[]> {
-            return uris.map(() => ({
-              status: "error",
-              error: "Failed to fetch",
-            }));
+          override extract(uris: URI[]): Promise<WebContentExtractResult[]> {
+            return asPromise(() => {
+              return uris.map(() => ({
+                status: "error",
+                error: "Failed to fetch",
+              }));
+            });
           }
         })(),
         new ExtendedTestFileService(new ResourceMap<string | VSBuffer>()),
@@ -2136,13 +2141,13 @@ suite("FetchWebPageTool", () => {
           constructor() {
             super(webContentMap);
           }
-          override async extract(
-            uris: URI[],
-          ): Promise<WebContentExtractResult[]> {
-            return uris.map(() => ({
-              status: "redirect",
-              toURI: URI.parse("https://redirected.com"),
-            }));
+          override extract(uris: URI[]): Promise<WebContentExtractResult[]> {
+            return asPromise(() => {
+              return uris.map(() => ({
+                status: "redirect",
+                toURI: URI.parse("https://redirected.com"),
+              }));
+            });
           }
         })(),
         new ExtendedTestFileService(new ResourceMap<string | VSBuffer>()),

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -191,13 +192,15 @@ suite("SessionsTasksService", () => {
     instantiationService.stub(
       IFileService,
       new (class extends mock<IFileService>() {
-        override async readFile(resource: URI) {
-          readFileCalls.push(resource);
-          const content = fileContents.get(resource.toString());
-          if (content === undefined) {
-            throw new Error("file not found");
-          }
-          return { value: VSBuffer.fromString(content) } as IFileContent;
+        override readFile(resource: URI) {
+          return asPromise(() => {
+            readFileCalls.push(resource);
+            const content = fileContents.get(resource.toString());
+            if (content === undefined) {
+              throw new Error("file not found");
+            }
+            return { value: VSBuffer.fromString(content) } as IFileContent;
+          });
         }
         override watch(resource: URI) {
           const key = resource.toString();
@@ -229,12 +232,10 @@ suite("SessionsTasksService", () => {
     instantiationService.stub(
       IJSONEditingService,
       new (class extends mock<IJSONEditingService>() {
-        override async write(
-          resource: URI,
-          values: IJSONValue[],
-          _save: boolean,
-        ) {
-          jsonEdits.push({ uri: resource, values });
+        override write(resource: URI, values: IJSONValue[], _save: boolean) {
+          return asPromise(() => {
+            jsonEdits.push({ uri: resource, values });
+          });
         }
       })(),
     );
@@ -252,9 +253,11 @@ suite("SessionsTasksService", () => {
       id: "fake",
       priority: 0,
       canRun: (session) => runnerCanRun(session),
-      runTask: async (task, session, chat) => {
-        ranTasks.push({ label: task.label, session, chat });
-      },
+      runTask: (task, session, chat) =>
+        asPromise(() => {
+          ranTasks.push({ label: task.label, session, chat });
+          return undefined;
+        }),
     };
     store.add(registry.register(fakeRunner));
     instantiationService.stub(ISessionTaskRunnerRegistry, registry);

@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -61,13 +61,15 @@ suite("Extension host debug visualization session items", () => {
         SingleProxyRPCProtocol(proxy),
         new (class extends mock<IExtHostWorkspace>() {})(),
         upcastPartial<IExtHostExtensionService>({
-          async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
-            return new (class extends mock<ExtensionDescriptionRegistry>() {
-              override readonly onDidChange = Event.None;
-              override getAllExtensionDescriptions() {
-                return [];
-              }
-            })();
+          getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
+            return asPromise(() => {
+              return new (class extends mock<ExtensionDescriptionRegistry>() {
+                override readonly onDidChange = Event.None;
+                override getAllExtensionDescriptions() {
+                  return [];
+                }
+              })();
+            });
           },
         }),
         new (class extends mock<IExtHostConfiguration>() {})(),

@@ -14,7 +14,12 @@ import { mainWindow } from "@vswork/core/browser/window.js";
 import { ObjectTree } from "@vswork/core/browser/ui/tree/objectTree.js";
 import { IObjectTreeElement } from "@vswork/core/browser/ui/tree/tree.js";
 import { toAction } from "@vswork/core/common/actions.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { decodeBase64 } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -501,16 +506,18 @@ suite("ChatListWidget", () => {
     const edit = toAction({
       id: "edit",
       label: "Edit",
-      run: async () => {
-        edits++;
-      },
+      run: () =>
+        asPromise(() => {
+          edits++;
+        }),
     });
     const reschedule = toAction({
       id: "reschedule",
       label: "Reschedule",
-      run: async (anchor?: HTMLElement) => {
-        timeAnchor = anchor;
-      },
+      run: (anchor?: HTMLElement) =>
+        asPromise(() => {
+          timeAnchor = anchor;
+        }),
     });
     viewModel.setScheduledRequests([
       {
@@ -575,17 +582,18 @@ suite("ChatListWidget", () => {
         id,
         label,
         class: ThemeIcon.asClassName(icon),
-        run: async (anchor?: HTMLElement) => {
-          clicked.push(id);
-          if (id === "reschedule") {
-            anchored.push(
-              anchor ===
-                container.querySelector(
-                  ".scheduled-request .rendered-markdown",
-                ),
-            );
-          }
-        },
+        run: (anchor?: HTMLElement) =>
+          asPromise(() => {
+            clicked.push(id);
+            if (id === "reschedule") {
+              anchored.push(
+                anchor ===
+                  container.querySelector(
+                    ".scheduled-request .rendered-markdown",
+                  ),
+              );
+            }
+          }),
       }),
     );
     viewModel.setScheduledRequests([
@@ -743,13 +751,14 @@ suite("ChatListWidget", () => {
       selectTime: toAction({
         id: "time",
         label: "Time",
-        run: async () => {
-          editing.description = "Next week";
-          viewModel.setScheduledRequests([{ ...request, editing }]);
-          widget.refresh();
-        },
+        run: () =>
+          asPromise(() => {
+            editing.description = "Next week";
+            viewModel.setScheduledRequests([{ ...request, editing }]);
+            widget.refresh();
+          }),
       }),
-      save: async () => finish(),
+      save: () => asPromise(() => finish()),
       cancel: finish,
     };
     viewModel.setScheduledRequests([{ ...request, editing }]);
@@ -1201,15 +1210,17 @@ suite("ChatListWidget", () => {
             linkTarget?: string;
           }[] = [];
           instantiationService.stub(ICommandService, {
-            executeCommand: async (id, arg) => {
-              invocations.push(
-                URI.isUri(arg)
-                  ? { id, resource: arg.toString() }
-                  : isChatContextMenuActionContext(arg)
-                    ? { id, linkTarget: arg.linkTarget }
-                    : { id },
-              );
-            },
+            executeCommand: (id, arg) =>
+              asPromise(() => {
+                invocations.push(
+                  URI.isUri(arg)
+                    ? { id, resource: arg.toString() }
+                    : isChatContextMenuActionContext(arg)
+                      ? { id, linkTarget: arg.linkTarget }
+                      : { id },
+                );
+                return undefined;
+              }),
           });
           const menuService = store.add(
             instantiationService.createInstance(MenuService),
@@ -2021,12 +2032,13 @@ suite("ChatListWidget", () => {
     );
     find.show("Show Source");
     await retry(
-      async () => {
-        const current = mainWindow.CSS.highlights.get(
-          "chat-find-current-match",
-        );
-        assert.ok(current && current.size > 0);
-      },
+      () =>
+        asPromise(() => {
+          const current = mainWindow.CSS.highlights.get(
+            "chat-find-current-match",
+          );
+          assert.ok(current && current.size > 0);
+        }),
       10,
       50,
     );
@@ -2038,13 +2050,14 @@ suite("ChatListWidget", () => {
     )?.hidden;
     find.show("FindNeedle");
     await retry(
-      async () => {
-        assert.strictEqual(
-          container.querySelector<HTMLElement>(".chat-html-preview-source")
-            ?.hidden,
-          false,
-        );
-      },
+      () =>
+        asPromise(() => {
+          assert.strictEqual(
+            container.querySelector<HTMLElement>(".chat-html-preview-source")
+              ?.hidden,
+            false,
+          );
+        }),
       10,
       50,
     );
@@ -2504,12 +2517,13 @@ suite("ChatListWidget", () => {
       );
       find.show("refers to");
       await retry(
-        async () => {
-          const current = mainWindow.CSS.highlights.get(
-            "chat-find-current-match",
-          );
-          assert.ok(current && current.size > 0);
-        },
+        () =>
+          asPromise(() => {
+            const current = mainWindow.CSS.highlights.get(
+              "chat-find-current-match",
+            );
+            assert.ok(current && current.size > 0);
+          }),
         10,
         50,
       );
@@ -2527,14 +2541,15 @@ suite("ChatListWidget", () => {
       // The word is in the markup, in the rendered metric and in the prose. Find starts at the prose.
       find.show("Passing");
       await retry(
-        async () => assert.deepStrictEqual(highlighted(), ["P"]),
+        () => asPromise(() => assert.deepStrictEqual(highlighted(), ["P"])),
         10,
         50,
       );
       const proseSelected = shown(container);
       find.find(true);
       await retry(
-        async () => assert.strictEqual(shown(container).source, true),
+        () =>
+          asPromise(() => assert.strictEqual(shown(container).source, true)),
         10,
         50,
       );
@@ -2751,8 +2766,12 @@ suite("ChatListWidget", () => {
         heightListener.dispose();
         await imageBytes.complete(imageData);
         await retry(
-          async () =>
-            assert.ok(container.querySelector(".chat-image-reveal.revealing")),
+          () =>
+            asPromise(() =>
+              assert.ok(
+                container.querySelector(".chat-image-reveal.revealing"),
+              ),
+            ),
           10,
           50,
         );
@@ -2893,8 +2912,10 @@ suite("ChatListWidget", () => {
         const firstImage = container.querySelector<HTMLImageElement>(selector);
         assert.ok(firstImage);
         await retry(
-          async () =>
-            assert.ok(firstImage.complete && firstImage.naturalWidth > 0),
+          () =>
+            asPromise(() =>
+              assert.ok(firstImage.complete && firstImage.naturalWidth > 0),
+            ),
           20,
           50,
         );
@@ -2937,8 +2958,10 @@ suite("ChatListWidget", () => {
         };
         await reloadedImage.complete(imageData);
         await retry(
-          async () =>
-            assert.ok(nextImage.complete && nextImage.naturalWidth > 0),
+          () =>
+            asPromise(() =>
+              assert.ok(nextImage.complete && nextImage.naturalWidth > 0),
+            ),
           20,
           50,
         );
@@ -3550,8 +3573,10 @@ suite("ChatListWidget", () => {
       }
       // Streamed words render progressively, so wait for the last paragraph before checking the scroll position.
       const lastParagraphVisible = await retry(
-        async () =>
-          assert.ok(container.textContent?.includes("Streamed paragraph 4.")),
+        () =>
+          asPromise(() =>
+            assert.ok(container.textContent?.includes("Streamed paragraph 4.")),
+          ),
         100,
         30,
       ).then(
@@ -6304,10 +6329,12 @@ suite("ChatListWidget", () => {
     widget.refresh();
     const response = viewModel.getItems().find(isResponseVM)!;
     await retry(
-      async () =>
-        assert.ok(
-          !response.renderData,
-          "Completed responses must finish progressive rendering",
+      () =>
+        asPromise(() =>
+          assert.ok(
+            !response.renderData,
+            "Completed responses must finish progressive rendering",
+          ),
         ),
       20,
       50,
@@ -6553,9 +6580,11 @@ suite("ChatListWidget", () => {
 
           widget.scrollDownButtonDomNode.click();
           await retry(
-            async () =>
-              assert.ok(
-                container.textContent?.includes("New response paragraph 19."),
+            () =>
+              asPromise(() =>
+                assert.ok(
+                  container.textContent?.includes("New response paragraph 19."),
+                ),
               ),
             10,
             500,
@@ -7498,8 +7527,10 @@ suite("ChatListWidget", () => {
       widget.refresh();
       widget.layout(300, 500);
       await retry(
-        async () =>
-          assert.ok(container.textContent?.includes("Starting response.")),
+        () =>
+          asPromise(() =>
+            assert.ok(container.textContent?.includes("Starting response.")),
+          ),
         10,
         100,
       );
@@ -7754,7 +7785,10 @@ suite("ChatListWidget", () => {
               positions.push(measure());
             }
             await retry(
-              async () => assert.ok(container.textContent?.includes(text)),
+              () =>
+                asPromise(() =>
+                  assert.ok(container.textContent?.includes(text)),
+                ),
               10,
               100,
             );
@@ -7776,10 +7810,12 @@ suite("ChatListWidget", () => {
           });
           widget.refresh();
           await retry(
-            async () =>
-              assert.ok(
-                container.textContent?.includes(
-                  "Streamed while scrolled away.",
+            () =>
+              asPromise(() =>
+                assert.ok(
+                  container.textContent?.includes(
+                    "Streamed while scrolled away.",
+                  ),
                 ),
               ),
             10,
@@ -7967,7 +8003,8 @@ suite("ChatListWidget", () => {
         });
         widget.refresh();
         await retry(
-          async () => assert.ok(container.textContent?.includes(text)),
+          () =>
+            asPromise(() => assert.ok(container.textContent?.includes(text))),
           10,
           100,
         );
@@ -8084,16 +8121,17 @@ suite("ChatListWidget", () => {
           widget.refresh();
           widget.layout(300, 500);
           await retry(
-            async () => {
-              assert.strictEqual(
-                container
-                  .querySelectorAll(
-                    ".interactive-response .chat-markdown-part p:last-child",
-                  )
-                  .item(1)?.textContent,
-                "Message received.",
-              );
-            },
+            () =>
+              asPromise(() => {
+                assert.strictEqual(
+                  container
+                    .querySelectorAll(
+                      ".interactive-response .chat-markdown-part p:last-child",
+                    )
+                    .item(1)?.textContent,
+                  "Message received.",
+                );
+              }),
             10,
             100,
           );

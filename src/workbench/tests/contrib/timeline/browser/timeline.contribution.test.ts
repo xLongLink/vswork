@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -53,18 +54,20 @@ suite("Open Timeline command", () => {
       instantiationService.stub(
         IViewsService,
         upcastPartial<IViewsService>({
-          openView: async (id) => {
-            calls.push(`openView ${id}`);
-            return null;
-          },
+          openView: (id) =>
+            asPromise(() => {
+              calls.push(`openView ${id}`);
+              return null;
+            }),
         }),
       );
       instantiationService.stub(
         ITimelineService,
         upcastPartial<ITimelineService>({
-          setUri: async (uri) => {
-            calls.push(`setUri ${uri?.path}`);
-          },
+          setUri: (uri) =>
+            asPromise(() => {
+              calls.push(`setUri ${uri?.path}`);
+            }),
         }),
       );
 

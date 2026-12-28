@@ -13,7 +13,12 @@ import { mainWindow } from "@vswork/core/browser/window.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import { ToolBar } from "@vswork/core/browser/ui/toolbar/toolbar.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { DeferredPromise, retry, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  retry,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -119,9 +124,10 @@ suite("AgentPickerSpotlight", () => {
         "Add Context",
         undefined,
         true,
-        async () => {
-          activations++;
-        },
+        () =>
+          asPromise(() => {
+            activations++;
+          }),
       ),
     );
     const toolbar = store.add(
@@ -481,7 +487,11 @@ suite("AgentPickerSpotlight", () => {
       ),
     };
     root.style.display = "";
-    await retry(async () => assert.strictEqual(signal?.get(), true), 20, 10);
+    await retry(
+      () => asPromise(() => assert.strictEqual(signal?.get(), true)),
+      20,
+      10,
+    );
     assert.deepStrictEqual(
       {
         hidden,
@@ -532,21 +542,22 @@ suite("AgentPickerSpotlight", () => {
     store.add(
       onboardingPresentationRegistry.register({
         kind: SPOTLIGHT_PRESENTATION_KIND,
-        run: async (scenario, runContext) => {
-          runs.push(scenario.id);
-          resolvedTarget = resolveOnboardingTarget(
-            mainWindow,
-            AGENT_PICKER_SPOTLIGHT_ID,
-          )?.element;
-          runContext.onDidShow?.();
-          return {
-            outcome: OnboardingOutcome.Completed,
-            shown: true,
-            dismissReason: OnboardingDismissReason.Completed,
-            lastStepIndex: 0,
-            stepCount: 1,
-          };
-        },
+        run: (scenario, runContext) =>
+          asPromise(() => {
+            runs.push(scenario.id);
+            resolvedTarget = resolveOnboardingTarget(
+              mainWindow,
+              AGENT_PICKER_SPOTLIGHT_ID,
+            )?.element;
+            runContext.onDidShow?.();
+            return {
+              outcome: OnboardingOutcome.Completed,
+              shown: true,
+              dismissReason: OnboardingDismissReason.Completed,
+              lastStepIndex: 0,
+              stepCount: 1,
+            };
+          }),
       }),
     );
     const createEngine = () =>
@@ -677,7 +688,11 @@ suite("AgentPickerSpotlight", () => {
       await shown.p;
       if (dismiss === "rerender") {
         button = replaceButton();
-        await retry(async () => assert.notStrictEqual(button.id, ""), 20, 10);
+        await retry(
+          () => asPromise(() => assert.notStrictEqual(button.id, "")),
+          20,
+          10,
+        );
       }
       const callout =
         mainWindow.document.querySelector<HTMLElement>(".spotlight-callout")!;

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -55,19 +59,23 @@ suite("GitHub link presentations", () => {
       override readonly credentials = new (class extends mock<
         IGitHubClient["credentials"]
       >() {
-        override async getCredential(
+        override getCredential(
           cancellationToken: CancellationToken,
         ): Promise<never> {
-          credentialCalls++;
-          CancellationToken.throwIfCanceled(cancellationToken);
-          throw new Error("Unexpected credential lookup");
+          return asPromise(() => {
+            credentialCalls++;
+            CancellationToken.throwIfCanceled(cancellationToken);
+            throw new Error("Unexpected credential lookup");
+          });
         }
       })();
     })();
     const service = new (class extends mock<IWorkbenchGitHubService>() {
       override readonly onDidChangeDefaultClient = Event.None;
-      override async acquireDefaultAccountClient() {
-        return { object: client, dispose: () => release.dispose() };
+      override acquireDefaultAccountClient() {
+        return asPromise(() => {
+          return { object: client, dispose: () => release.dispose() };
+        });
       }
     })();
     const links = new TestLinkPresentationService();
@@ -265,12 +273,13 @@ suite("GitHub link presentations", () => {
       new GitHubLinkPresentationContribution(
         createGitHubService(
           () => {},
-          async () => {
-            throw new GitHubRequestError(
-              "GitHub authentication is required",
-              "authentication",
-            );
-          },
+          () =>
+            asPromise(() => {
+              throw new GitHubRequestError(
+                "GitHub authentication is required",
+                "authentication",
+              );
+            }),
         ),
         linkPresentationService,
         new (class extends mock<IDefaultAccountService>() {
@@ -278,11 +287,13 @@ suite("GitHub link presentations", () => {
           override resolveGitHubUrl(path: string): string {
             return `https://github.com/${path}`;
           }
-          override async signIn(
+          override signIn(
             options?: Parameters<IDefaultAccountService["signIn"]>[0],
           ): Promise<IDefaultAccount | null> {
-            signInOptions = options;
-            return null;
+            return asPromise(() => {
+              signInOptions = options;
+              return null;
+            });
           }
         })(),
         new NullLogService(),
@@ -490,12 +501,13 @@ function createGitHubService(
   onHydrate: (
     resources: Parameters<IGitHubClient["query"]["hydrateResources"]>[0],
   ) => void,
-  getCredential: IGitHubClient["credentials"]["getCredential"] = async () => ({
-    account: { host: "api.github.com", accountId: "1" },
-    token: "token",
-    generation: 1,
-    cancellationToken: CancellationToken.None,
-  }),
+  getCredential: IGitHubClient["credentials"]["getCredential"] = () =>
+    asPromise(() => ({
+      account: { host: "api.github.com", accountId: "1" },
+      token: "token",
+      generation: 1,
+      cancellationToken: CancellationToken.None,
+    })),
   pullRequestCore?: FragmentState<PullRequestCore>,
 ): IWorkbenchGitHubService {
   const ready = <T>(value: T): FragmentState<T> => ({
@@ -564,10 +576,12 @@ function createGitHubService(
     override readonly query = new (class extends mock<
       IGitHubClient["query"]
     >() {
-      override async hydrateResources(
+      override hydrateResources(
         resources: Parameters<IGitHubClient["query"]["hydrateResources"]>[0],
       ): Promise<void> {
-        onHydrate(resources);
+        return asPromise(() => {
+          onHydrate(resources);
+        });
       }
       override subscribeRepository(
         ref: Parameters<IGitHubClient["query"]["subscribeRepository"]>[0],
@@ -634,8 +648,10 @@ function createGitHubService(
   })();
   return new (class extends mock<IWorkbenchGitHubService>() {
     override readonly onDidChangeDefaultClient = Event.None;
-    override async acquireDefaultAccountClient() {
-      return new ImmortalReference(client);
+    override acquireDefaultAccountClient() {
+      return asPromise(() => {
+        return new ImmortalReference(client);
+      });
     }
   })();
 }

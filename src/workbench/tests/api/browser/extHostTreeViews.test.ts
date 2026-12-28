@@ -35,7 +35,7 @@ import { nullExtensionDescription as extensionsDescription } from "../../../src/
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { IExtHostTelemetry } from "../../../src/api/common/extHostTelemetry.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -347,9 +347,10 @@ suite("ExtHostTreeView", function () {
     let dropped: ApiDataTransferItem | undefined;
     const state = await prepareDragTransfer(
       (_items, transfer) => transfer.set("text/plain", original),
-      async (_target, transfer) => {
-        dropped = transfer.get("text/plain");
-      },
+      (_target, transfer) =>
+        asPromise(() => {
+          dropped = transfer.get("text/plain");
+        }),
     );
     await testObject.$handleDrag(
       "dragTransferTree",

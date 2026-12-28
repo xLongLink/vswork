@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -196,10 +197,12 @@ suite("ConfigurationService.test.ts", () => {
           Event.filter(
             testObject.onDidChangeConfiguration,
             (e) => e.source === ConfigurationTarget.USER,
-          )(async (_e) => {
-            assert.strictEqual(testObject.getValue("foo"), "barz");
-            c();
-          }),
+          )((_e) =>
+            asPromise(() => {
+              assert.strictEqual(testObject.getValue("foo"), "barz");
+              c();
+            }),
+          ),
         );
         Promise.resolve(
           fileService.writeFile(

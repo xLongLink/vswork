@@ -7,7 +7,7 @@ import assert from "assert";
 import * as sinon from "sinon";
 import { $, Dimension } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { isWeb } from "@vswork/core/common/platform.js";
@@ -108,7 +108,7 @@ suite("ImageCarouselEditor", () => {
             ],
             _fileService: upcastPartial<IFileService>({ readFile, writeFile }),
             _fileDialogService: upcastPartial<IFileDialogService>({
-              defaultFilePath: async () => URI.file("/downloads"),
+              defaultFilePath: () => asPromise(() => URI.file("/downloads")),
               showSaveDialog,
             }),
             _notificationService: upcastPartial<INotificationService>({
@@ -165,7 +165,7 @@ suite("ImageCarouselEditor", () => {
               },
             ],
             _fileDialogService: upcastPartial<IFileDialogService>({
-              defaultFilePath: async () => URI.file("/downloads"),
+              defaultFilePath: () => asPromise(() => URI.file("/downloads")),
               showSaveDialog,
             }),
             _notificationService: upcastPartial<INotificationService>({
@@ -204,8 +204,8 @@ suite("ImageCarouselEditor", () => {
         },
       }),
       _fileDialogService: upcastPartial<IFileDialogService>({
-        defaultFilePath: async () => URI.file("/downloads"),
-        showSaveDialog: async () => URI.file("/downloads/image.png"),
+        defaultFilePath: () => asPromise(() => URI.file("/downloads")),
+        showSaveDialog: () => asPromise(() => URI.file("/downloads/image.png")),
       }),
       _notificationService: upcastPartial<INotificationService>({ error }),
     }) as ImageCarouselEditorTestAccessor;
@@ -247,7 +247,7 @@ suite("ImageCarouselEditor", () => {
             ],
             _fileService: upcastPartial<IFileService>({ readFile, writeFile }),
             _fileDialogService: upcastPartial<IFileDialogService>({
-              defaultFilePath: async () => URI.file("/downloads"),
+              defaultFilePath: () => asPromise(() => URI.file("/downloads")),
               showSaveDialog: () => Promise.resolve(target),
             }),
             _webContentExtractorService:
@@ -300,9 +300,11 @@ suite("ImageCarouselEditor", () => {
       const closed: EditorInput[] = [];
       const group = new (class extends mock<IEditorGroup>() {
         override windowId = mainWindow.vscodeWindowId;
-        override async closeEditor(editor?: EditorInput): Promise<boolean> {
-          closed.push(editor!);
-          return true;
+        override closeEditor(editor?: EditorInput): Promise<boolean> {
+          return asPromise(() => {
+            closed.push(editor!);
+            return true;
+          });
         }
       })();
       const parent = $("div");
@@ -677,14 +679,15 @@ suite("ImageCarouselEditor", () => {
               data: VSBuffer.fromString("marked"),
               mimeType: "image/png",
             }),
-          cancel: async () => {
-            const confirmed = answers.shift() ?? false;
-            cancels.push(confirmed);
-            if (confirmed) {
-              void result.complete(undefined);
-            }
-            return confirmed;
-          },
+          cancel: () =>
+            asPromise(() => {
+              const confirmed = answers.shift() ?? false;
+              cancels.push(confirmed);
+              if (confirmed) {
+                void result.complete(undefined);
+              }
+              return confirmed;
+            }),
           dispose: () => {},
         });
         const input = store.add(

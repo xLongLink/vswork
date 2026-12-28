@@ -9,7 +9,7 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Range } from "../../../../src/common/core/range.js";
@@ -96,60 +96,62 @@ suite("OutlineModel", function () {
     service.dispose();
   });
 
-  test("OutlineModel#create, cached/cancel", async function () {
-    const insta = createModelServices(disposables);
-    const modelService = insta.get(IModelService);
-    const envService = new (class extends mock<IEnvironmentService>() {
-      override isBuilt: boolean = true;
-      override isExtensionDevelopment: boolean = false;
-    })();
-    const service = new OutlineModelService(
-      languageFeaturesService,
-      new LanguageFeatureDebounceService(new NullLogService(), envService),
-      modelService,
-    );
-    const model = createTextModel(
-      "foo",
-      undefined,
-      undefined,
-      URI.file("/fome/path.foo"),
-    );
-    let isCancelled = false;
+  test("OutlineModel#create, cached/cancel", function () {
+    return asPromise(() => {
+      const insta = createModelServices(disposables);
+      const modelService = insta.get(IModelService);
+      const envService = new (class extends mock<IEnvironmentService>() {
+        override isBuilt: boolean = true;
+        override isExtensionDevelopment: boolean = false;
+      })();
+      const service = new OutlineModelService(
+        languageFeaturesService,
+        new LanguageFeatureDebounceService(new NullLogService(), envService),
+        modelService,
+      );
+      const model = createTextModel(
+        "foo",
+        undefined,
+        undefined,
+        URI.file("/fome/path.foo"),
+      );
+      let isCancelled = false;
 
-    const reg = languageFeaturesService.documentSymbolProvider.register(
-      { pattern: "**/path.foo" },
-      {
-        provideDocumentSymbols(d, token) {
-          return new Promise((resolve) => {
-            const l = token.onCancellationRequested((_) => {
-              isCancelled = true;
-              resolve(null);
-              l.dispose();
+      const reg = languageFeaturesService.documentSymbolProvider.register(
+        { pattern: "**/path.foo" },
+        {
+          provideDocumentSymbols(d, token) {
+            return new Promise((resolve) => {
+              const l = token.onCancellationRequested((_) => {
+                isCancelled = true;
+                resolve(null);
+                l.dispose();
+              });
             });
-          });
+          },
         },
-      },
-    );
+      );
 
-    assert.strictEqual(isCancelled, false);
-    const s1 = new CancellationTokenSource();
-    Promise.resolve(service.getOrCreate(model, s1.token)).catch(
-      onUnexpectedError,
-    );
-    const s2 = new CancellationTokenSource();
-    Promise.resolve(service.getOrCreate(model, s2.token)).catch(
-      onUnexpectedError,
-    );
+      assert.strictEqual(isCancelled, false);
+      const s1 = new CancellationTokenSource();
+      Promise.resolve(service.getOrCreate(model, s1.token)).catch(
+        onUnexpectedError,
+      );
+      const s2 = new CancellationTokenSource();
+      Promise.resolve(service.getOrCreate(model, s2.token)).catch(
+        onUnexpectedError,
+      );
 
-    s1.cancel();
-    assert.strictEqual(isCancelled, false);
+      s1.cancel();
+      assert.strictEqual(isCancelled, false);
 
-    s2.cancel();
-    assert.strictEqual(isCancelled, true);
+      s2.cancel();
+      assert.strictEqual(isCancelled, true);
 
-    reg.dispose();
-    model.dispose();
-    service.dispose();
+      reg.dispose();
+      model.dispose();
+      service.dispose();
+    });
   });
 
   test("OutlineModel#create, cancelling an older version keeps the request of the newer version", async function () {

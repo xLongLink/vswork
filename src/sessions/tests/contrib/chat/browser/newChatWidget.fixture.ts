@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { BaseActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -689,10 +690,10 @@ class FixtureComposerChatService extends MockChatService {
     return this._createModel();
   }
 
-  override async acquireOrLoadSession(): Promise<
-    IChatModelReference | undefined
-  > {
-    return this._createModel();
+  override acquireOrLoadSession(): Promise<IChatModelReference | undefined> {
+    return asPromise(() => {
+      return this._createModel();
+    });
   }
 }
 
@@ -907,8 +908,10 @@ export async function renderNewChatWidget(
         reg.defineInstance(
           IFileDialogService,
           new (class extends mock<IFileDialogService>() {
-            override async showOpenDialog() {
-              return [...addedSessionFolders];
+            override showOpenDialog() {
+              return asPromise(() => {
+                return [...addedSessionFolders];
+              });
             }
           })(),
         );
@@ -1373,47 +1376,49 @@ export async function renderNewChatWidget(
             resource: URI,
             type: GuidanceCustomizationMigrationType,
           ): Promise<GuidanceCustomizationMigration>;
-          override async computeMigration(
+          override computeMigration(
             _resource: URI,
             type: CustomizationMigrationType,
           ): Promise<CustomizationMigration> {
-            if (
-              type === CustomizationMigrationType.ChatParticipants ||
-              type === CustomizationMigrationType.ToolSets
-            ) {
-              return { type, items: [] };
-            }
-            if (type === CustomizationMigrationType.McpServers) {
+            return asPromise(() => {
+              if (
+                type === CustomizationMigrationType.ChatParticipants ||
+                type === CustomizationMigrationType.ToolSets
+              ) {
+                return { type, items: [] };
+              }
+              if (type === CustomizationMigrationType.McpServers) {
+                return {
+                  type,
+                  candidates: [],
+                  servers: [],
+                  exclusions: [],
+                  discoveryComplete: true,
+                  coverage: {
+                    restrictedByMcpAccess: false,
+                    restrictedByCustomizationPolicy: false,
+                  },
+                };
+              }
+              if (type === CustomizationMigrationType.PluginMarketplaces) {
+                return { type, candidates: [] };
+              }
+              const candidates = Array.from(
+                { length: migrationCount },
+                (_, index) => ({
+                  uri: URI.file(
+                    `/workspace/.github/prompts/prompt-${index}.prompt.md`,
+                  ),
+                  type: PromptsType.prompt,
+                  storage: PromptsStorage.local,
+                }),
+              );
               return {
                 type,
-                candidates: [],
-                servers: [],
-                exclusions: [],
-                discoveryComplete: true,
-                coverage: {
-                  restrictedByMcpAccess: false,
-                  restrictedByCustomizationPolicy: false,
-                },
+                candidates,
+                files: candidates.map((candidate) => candidate.uri),
               };
-            }
-            if (type === CustomizationMigrationType.PluginMarketplaces) {
-              return { type, candidates: [] };
-            }
-            const candidates = Array.from(
-              { length: migrationCount },
-              (_, index) => ({
-                uri: URI.file(
-                  `/workspace/.github/prompts/prompt-${index}.prompt.md`,
-                ),
-                type: PromptsType.prompt,
-                storage: PromptsStorage.local,
-              }),
-            );
-            return {
-              type,
-              candidates,
-              files: candidates.map((candidate) => candidate.uri),
-            };
+            });
           }
 
           override async computeMigrationHint(
@@ -4020,14 +4025,16 @@ function createFixtureProvider(
       return constObservable(false);
     }
     override trackSessionConfigOperation(): void {}
-    override async setSessionConfigValue(
+    override setSessionConfigValue(
       sessionId: string,
       _chat: URI,
       property: string,
       value: unknown,
     ) {
-      config.values[property] = value;
-      changed.fire(sessionId);
+      return asPromise(() => {
+        config.values[property] = value;
+        changed.fire(sessionId);
+      });
     }
     override readonly label = "Fixture Provider";
     override readonly environment = { id: "local", label: "This Computer" };

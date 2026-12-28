@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -46,29 +46,35 @@ suite("LocalPty replay", () => {
     const hostService = {
       onProcessData: output.event,
       onProcessReplay: replay.event,
-      async attachToProcess() {
-        calls.push("attach");
+      attachToProcess() {
+        return asPromise(() => {
+          calls.push("attach");
+        });
       },
-      async detachFromProcess() {
-        calls.push("detach");
+      detachFromProcess() {
+        return asPromise(() => {
+          calls.push("detach");
+        });
       },
-      async start() {
-        calls.push("start");
-        if (started) {
-          replay.fire({
-            id: 1,
-            event: {
-              events: [{ cols: 80, rows: 24, data: recorded.join("") }],
-              commands: {
-                isWindowsPty: false,
-                hasRichCommandDetection: false,
-                commands: [],
-                promptInputModel: undefined,
+      start() {
+        return asPromise(() => {
+          calls.push("start");
+          if (started) {
+            replay.fire({
+              id: 1,
+              event: {
+                events: [{ cols: 80, rows: 24, data: recorded.join("") }],
+                commands: {
+                  isWindowsPty: false,
+                  hasRichCommandDetection: false,
+                  commands: [],
+                  promptInputModel: undefined,
+                },
               },
-            },
-          });
-        }
-        started = true;
+            });
+          }
+          started = true;
+        });
       },
     };
     const hostChannel = ProxyChannel.fromService(

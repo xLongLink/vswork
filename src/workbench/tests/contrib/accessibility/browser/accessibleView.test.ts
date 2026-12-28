@@ -6,7 +6,7 @@
 import assert from "assert";
 import { spy } from "sinon";
 import { toAction } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -571,10 +571,11 @@ suite("AccessibleView", () => {
     const executed: string[] = [];
     instantiationService.stub(ICommandService, {
       ...NullCommandService,
-      executeCommand: async (id: string) => {
-        executed.push(id);
-        return undefined;
-      },
+      executeCommand: (id: string) =>
+        asPromise(() => {
+          executed.push(id);
+          return undefined;
+        }),
     });
     const accessibleView = disposables.add(
       instantiationService.createInstance(AccessibleView),

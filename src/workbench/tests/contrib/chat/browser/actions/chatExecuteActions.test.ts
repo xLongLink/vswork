@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { decodeKeybinding } from "@vswork/core/common/keybindings.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -576,9 +577,10 @@ suite("ExecuteHandoffAction", () => {
         currentModeObs: constObservable(currentMode),
         currentChatModesObs: constObservable(chatModes),
       } as IChatWidget["input"],
-      executeHandoff: async (handoff: IHandOff) => {
-        executeHandoffCalls.push(handoff);
-      },
+      executeHandoff: (handoff: IHandOff) =>
+        asPromise(() => {
+          executeHandoffCalls.push(handoff);
+        }),
     };
     return { widget, executeHandoffCalls };
   }
@@ -923,9 +925,10 @@ suite("ChatSubmitAction", () => {
       const services = createServices();
       const calls: string[] = [];
       services.stub(IChatService, {
-        cancelCurrentRequestForSession: async () => {
-          calls.push("request");
-        },
+        cancelCurrentRequestForSession: () =>
+          asPromise(() => {
+            calls.push("request");
+          }),
       });
       const widget = upcastPartial<IChatWidget>({
         cancelTranscriptProgress: () => {
@@ -943,9 +946,10 @@ suite("ChatSubmitAction", () => {
       const services = createServices();
       const calls: string[] = [];
       services.stub(IChatService, {
-        cancelCurrentRequestForSession: async () => {
-          calls.push("request");
-        },
+        cancelCurrentRequestForSession: () =>
+          asPromise(() => {
+            calls.push("request");
+          }),
       });
       const widget = upcastPartial<IChatWidget>({
         viewModel: upcastPartial<NonNullable<IChatWidget["viewModel"]>>({
@@ -1025,10 +1029,11 @@ suite("ChatSubmitAction", () => {
       const calls: string[] = [];
       const widget = upcastPartial<IChatWidget>({
         isTranscriptProgressActive: true,
-        acceptInput: async () => {
-          calls.push("send");
-          return undefined;
-        },
+        acceptInput: () =>
+          asPromise(() => {
+            calls.push("send");
+            return undefined;
+          }),
         cancelTranscriptProgress: () => {
           calls.push("cancel");
           return true;
@@ -1061,13 +1066,14 @@ suite("ChatSubmitAction", () => {
       input: {
         pendingDelegationTarget: undefined,
       } as IChatWidget["input"],
-      acceptInput: async (
+      acceptInput: (
         _query: string | undefined,
         options: IChatAcceptInputOptions | undefined,
-      ) => {
-        acceptedOptions = options;
-        return undefined;
-      },
+      ) =>
+        asPromise(() => {
+          acceptedOptions = options;
+          return undefined;
+        }),
     } satisfies Partial<IChatWidget>;
 
     instantiationService.set(ITelemetryService, NullTelemetryService);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -181,18 +182,20 @@ suite("SessionChangesService", () => {
         getViewModel: () => Promise.resolve(viewModel),
       });
       const editorService = new (class extends mock<IEditorService>() {
-        override async openEditor(
+        override openEditor(
           ...args: unknown[]
         ): Promise<ITextDiffEditorPane | undefined> {
-          const requestedInput = args[0];
-          const input =
-            requestedInput instanceof SessionChangesEditorInput
-              ? disposables.add(requestedInput)
-              : plainInput;
-          return new (class extends mock<ITextDiffEditorPane>() {
-            override readonly input = input;
-            override readonly group = group;
-          })();
+          return asPromise(() => {
+            const requestedInput = args[0];
+            const input =
+              requestedInput instanceof SessionChangesEditorInput
+                ? disposables.add(requestedInput)
+                : plainInput;
+            return new (class extends mock<ITextDiffEditorPane>() {
+              override readonly input = input;
+              override readonly group = group;
+            })();
+          });
         }
       })();
       const changesViewService =
@@ -349,16 +352,18 @@ suite("SessionChangesService", () => {
     const service = disposables.add(
       new SessionChangesService(
         new (class extends mock<IEditorService>() {
-          override async openEditor(...args: unknown[]): Promise<undefined> {
-            const editor = args[0] as {
-              readonly multiDiffSource: URI;
-              readonly options?: object;
-            };
-            opened.push({
-              resource: editor.multiDiffSource,
-              options: editor.options,
+          override openEditor(...args: unknown[]): Promise<undefined> {
+            return asPromise(() => {
+              const editor = args[0] as {
+                readonly multiDiffSource: URI;
+                readonly options?: object;
+              };
+              opened.push({
+                resource: editor.multiDiffSource,
+                options: editor.options,
+              });
+              return undefined;
             });
-            return undefined;
           }
         })(),
         disposables.add(new TestInstantiationService()),
@@ -418,11 +423,13 @@ suite("SessionChangesService", () => {
     const service = disposables.add(
       new SessionChangesService(
         new (class extends mock<IEditorService>() {
-          override async openEditor(...args: unknown[]): Promise<undefined> {
-            opened.push(
-              (args[0] as { readonly multiDiffSource: URI }).multiDiffSource,
-            );
-            return undefined;
+          override openEditor(...args: unknown[]): Promise<undefined> {
+            return asPromise(() => {
+              opened.push(
+                (args[0] as { readonly multiDiffSource: URI }).multiDiffSource,
+              );
+              return undefined;
+            });
           }
         })(),
         disposables.add(new TestInstantiationService()),
@@ -474,15 +481,17 @@ suite("SessionChangesService", () => {
       const service = disposables.add(
         new SessionChangesService(
           new (class extends mock<IEditorService>() {
-            override async openEditor(...args: unknown[]): Promise<undefined> {
-              const input = args[0] as {
-                readonly multiDiffSource?: URI;
-                readonly resource?: URI;
-              };
-              opened.push(
-                (input.multiDiffSource ?? input.resource)!.toString(),
-              );
-              return undefined;
+            override openEditor(...args: unknown[]): Promise<undefined> {
+              return asPromise(() => {
+                const input = args[0] as {
+                  readonly multiDiffSource?: URI;
+                  readonly resource?: URI;
+                };
+                opened.push(
+                  (input.multiDiffSource ?? input.resource)!.toString(),
+                );
+                return undefined;
+              });
             }
           })(),
           disposables.add(new TestInstantiationService()),
@@ -693,16 +702,18 @@ suite("SessionChangesService", () => {
       readonly showFileList: boolean | undefined;
     }[] = [];
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(...args: unknown[]): Promise<undefined> {
-        const editor = args[0];
-        if (isResourceMultiDiffEditorInput(editor)) {
-          opened.push({
-            multiDiffSource: editor.multiDiffSource?.toString() ?? "",
-            preserveFocus: editor.options?.preserveFocus,
-            showFileList: editor.showFileList,
-          });
-        }
-        return undefined;
+      override openEditor(...args: unknown[]): Promise<undefined> {
+        return asPromise(() => {
+          const editor = args[0];
+          if (isResourceMultiDiffEditorInput(editor)) {
+            opened.push({
+              multiDiffSource: editor.multiDiffSource?.toString() ?? "",
+              preserveFocus: editor.options?.preserveFocus,
+              showFileList: editor.showFileList,
+            });
+          }
+          return undefined;
+        });
       }
     })();
     const layoutService =
@@ -802,12 +813,14 @@ suite("SessionChangesService", () => {
       })(),
     );
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(...args: unknown[]): Promise<undefined> {
-        const editor = args[0];
-        if (editor instanceof SessionChangesEditorInput) {
-          disposables.add(editor);
-        }
-        return undefined;
+      override openEditor(...args: unknown[]): Promise<undefined> {
+        return asPromise(() => {
+          const editor = args[0];
+          if (editor instanceof SessionChangesEditorInput) {
+            disposables.add(editor);
+          }
+          return undefined;
+        });
       }
     })();
     const layoutService =
@@ -912,13 +925,15 @@ suite("SessionChangesService", () => {
     const service = disposables.add(
       new SessionChangesService(
         new (class extends mock<IEditorService>() {
-          override async openEditor(...args: unknown[]): Promise<undefined> {
-            const input = args[0];
-            if (input instanceof SessionChangesEditorInput) {
-              disposables.add(input);
-              opened.push(input.resource);
-            }
-            return undefined;
+          override openEditor(...args: unknown[]): Promise<undefined> {
+            return asPromise(() => {
+              const input = args[0];
+              if (input instanceof SessionChangesEditorInput) {
+                disposables.add(input);
+                opened.push(input.resource);
+              }
+              return undefined;
+            });
           }
         })(),
         instantiationService,
@@ -1039,12 +1054,14 @@ suite("SessionChangesService", () => {
       ),
     );
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(...args: unknown[]): Promise<undefined> {
-        const input = args[0];
-        if (input instanceof SessionChangesEditorInput) {
-          disposables.add(input);
-        }
-        return undefined;
+      override openEditor(...args: unknown[]): Promise<undefined> {
+        return asPromise(() => {
+          const input = args[0];
+          if (input instanceof SessionChangesEditorInput) {
+            disposables.add(input);
+          }
+          return undefined;
+        });
       }
     })();
     const service = disposables.add(

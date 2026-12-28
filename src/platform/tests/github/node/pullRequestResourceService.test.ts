@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -202,13 +206,15 @@ class TestGitHubCredentialService implements IGitHubCredentials {
     cancellationToken: this._controller.token,
   };
 
-  async getCredential(
+  getCredential(
     cancellationToken: CancellationToken,
   ): Promise<GitHubCredential> {
-    if (cancellationToken.isCancellationRequested) {
-      throw new CancellationError();
-    }
-    return this.credential;
+    return asPromise(() => {
+      if (cancellationToken.isCancellationRequested) {
+        throw new CancellationError();
+      }
+      return this.credential;
+    });
   }
 
   handleRequestError(): void {}

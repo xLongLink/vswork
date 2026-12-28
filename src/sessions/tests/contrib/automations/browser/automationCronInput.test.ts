@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -447,8 +448,10 @@ suite("Automation cron segmented input", () => {
         store.add(input.onDidChange((value) => changes.push(value)));
         if (source === "workbench-input") {
           const clipboard = new (class extends mock<IClipboardService>() {
-            override async readText() {
-              return item.text;
+            override readText() {
+              return asPromise(() => {
+                return item.text;
+              });
             }
           })();
           await createTextInputActions(

@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -90,13 +94,11 @@ suite("GitHub anonymous clients", () => {
     }[] = [];
     const dispatched = new Error("Request reached the provider");
     const provider: IApiRequestProvider = {
-      request: async (
-        request: ApiRequest,
-        cancellationToken: CancellationToken,
-      ) => {
-        requests.push({ request, cancellationToken });
-        throw dispatched;
-      },
+      request: (request: ApiRequest, cancellationToken: CancellationToken) =>
+        asPromise(() => {
+          requests.push({ request, cancellationToken });
+          throw dispatched;
+        }),
     };
     const client = store.add(
       new AnonymousClient(provider, undefined, Disposable.None),
@@ -121,13 +123,14 @@ suite("GitHub anonymous clients", () => {
   test("returns separate disposable facades backed by one default anonymous engine", async () => {
     const requests: { url: string; etag: string | null }[] = [];
     const service = create({
-      fetch: async (input, init) => {
-        const etag = new Headers(init?.headers).get("If-None-Match");
-        requests.push({ url: String(input), etag });
-        return etag
-          ? new Response(null, { status: 304 })
-          : new Response(commitSha, { headers: { etag: '"commit"' } });
-      },
+      fetch: (input, init) =>
+        asPromise(() => {
+          const etag = new Headers(init?.headers).get("If-None-Match");
+          requests.push({ url: String(input), etag });
+          return etag
+            ? new Response(null, { status: 304 })
+            : new Response(commitSha, { headers: { etag: '"commit"' } });
+        }),
     });
     const first = store.add(service.acquireAnonymousClient());
     const second = store.add(service.acquireAnonymousClient());
@@ -175,19 +178,20 @@ suite("GitHub anonymous clients", () => {
       referrerPolicy: ReferrerPolicy | undefined;
     }[] = [];
     const service = create({
-      fetch: async (input, init) => {
-        seen.push({
-          url: String(input),
-          authorization: new Headers(init?.headers).get("Authorization"),
-          credentials: init?.credentials,
-          referrerPolicy: init?.referrerPolicy,
-        });
-        return Response.json({
-          total_count: 0,
-          incomplete_results: false,
-          items: [],
-        });
-      },
+      fetch: (input, init) =>
+        asPromise(() => {
+          seen.push({
+            url: String(input),
+            authorization: new Headers(init?.headers).get("Authorization"),
+            credentials: init?.credentials,
+            referrerPolicy: init?.referrerPolicy,
+          });
+          return Response.json({
+            total_count: 0,
+            incomplete_results: false,
+            items: [],
+          });
+        }),
     });
     const client = store.add(service.acquireAnonymousClient());
     const response = await client.search.issues("test", cancellationToken());
@@ -218,7 +222,7 @@ suite("GitHub anonymous clients", () => {
         onDidChange: changed.event,
         getToken: () => assert.fail("No credential lookup expected"),
       },
-      fetch: async () => new Response(commitSha),
+      fetch: () => asPromise(() => new Response(commitSha)),
     });
     const client = store.add(service.acquireAnonymousClient());
     changed.fire({ providerId: "github" });
@@ -236,18 +240,19 @@ suite("GitHub anonymous clients", () => {
     const seen: { authorization: boolean; etag: string | null }[] = [];
     const service = create({
       credentialProvider: { onDidChange: Event.None, getToken: () => "token" },
-      fetch: async (_input, init) => {
-        const headers = new Headers(init?.headers);
-        const authorization = headers.has("Authorization");
-        const etag = headers.get("If-None-Match");
-        seen.push({ authorization, etag });
-        return etag
-          ? new Response(null, { status: 304 })
-          : Response.json(
-              { visibility: authorization ? "private" : "public" },
-              { headers: { etag: authorization ? '"private"' : '"public"' } },
-            );
-      },
+      fetch: (_input, init) =>
+        asPromise(() => {
+          const headers = new Headers(init?.headers);
+          const authorization = headers.has("Authorization");
+          const etag = headers.get("If-None-Match");
+          seen.push({ authorization, etag });
+          return etag
+            ? new Response(null, { status: 304 })
+            : Response.json(
+                { visibility: authorization ? "private" : "public" },
+                { headers: { etag: authorization ? '"private"' : '"public"' } },
+              );
+        }),
     });
     const authorized = store.add(
       service.acquireClient(authorizedOptions),
@@ -367,19 +372,20 @@ suite("GitHub anonymous clients", () => {
             onDidChange: Event.None,
             getToken: () => "token",
           },
-          fetch: async (input, init) => {
-            requests.push({
-              url: String(input),
-              at: Date.now() - started,
-              authenticated: new Headers(init?.headers).has("Authorization"),
-            });
-            return requests.length === 1
-              ? new Response('{"message":"secondary rate limit"}', {
-                  status: 403,
-                  headers: { "Retry-After": "5" },
-                })
-              : Response.json({});
-          },
+          fetch: (input, init) =>
+            asPromise(() => {
+              requests.push({
+                url: String(input),
+                at: Date.now() - started,
+                authenticated: new Headers(init?.headers).has("Authorization"),
+              });
+              return requests.length === 1
+                ? new Response('{"message":"secondary rate limit"}', {
+                    status: 403,
+                    headers: { "Retry-After": "5" },
+                  })
+                : Response.json({});
+            }),
         });
         try {
           const first = store.add(service.acquireAnonymousRequestProviders());
@@ -419,10 +425,11 @@ suite("GitHub anonymous clients", () => {
         onDidChange: Event.None,
         getToken: () => assert.fail("Unexpected credential selection"),
       },
-      fetch: async (_input, init) => {
-        requests.push(new Headers(init?.headers).has("Authorization"));
-        return Response.json({}, { status: 404 });
-      },
+      fetch: (_input, init) =>
+        asPromise(() => {
+          requests.push(new Headers(init?.headers).has("Authorization"));
+          return Response.json({}, { status: 404 });
+        }),
     });
     const authorized = store.add(
       service.acquireClient(authorizedOptions),
@@ -564,13 +571,14 @@ suite("GitHub anonymous clients", () => {
     runWithFakedTimers({}, async () => {
       let calls = 0;
       const service = create({
-        fetch: async () => {
-          calls++;
-          return new Response(null, {
-            status: 429,
-            headers: { "Retry-After": "60" },
-          });
-        },
+        fetch: () =>
+          asPromise(() => {
+            calls++;
+            return new Response(null, {
+              status: 429,
+              headers: { "Retry-After": "60" },
+            });
+          }),
       });
       try {
         const provider = store.add(service.acquireAnonymousRequestProviders())
@@ -613,12 +621,14 @@ suite("GitHub public raw content", () => {
 
   test("composes ref resolution and one pinned download without acquiring a second lease", async () => {
     const requests: Request[] = [];
-    const service = create(async (input, init) => {
-      requests.push(new Request(input, init));
-      return new Response(
-        String(input).includes("/commits/") ? commitSha : content,
-      );
-    });
+    const service = create((input, init) =>
+      asPromise(() => {
+        requests.push(new Request(input, init));
+        return new Response(
+          String(input).includes("/commits/") ? commitSha : content,
+        );
+      }),
+    );
     const client = store.add(service.acquireAnonymousClient());
     const options = {
       caller: "devContainerSample",
@@ -674,10 +684,12 @@ suite("GitHub public raw content", () => {
 
   test("encodes file path segments without changing the pinned revision", async () => {
     const requests: string[] = [];
-    const service = create(async (input) => {
-      requests.push(String(input));
-      return new Response(content);
-    });
+    const service = create((input) =>
+      asPromise(() => {
+        requests.push(String(input));
+        return new Response(content);
+      }),
+    );
     const client = store.add(service.acquireAnonymousClient());
     await client.content.getRawFile(
       { owner: "microsoft", repo: "sample" },
@@ -693,12 +705,14 @@ suite("GitHub public raw content", () => {
   test("resolves and downloads a revision pinned to a SHA-256 object ID", async () => {
     const expectedSha = "0123456789abcdef".repeat(4);
     const requests: string[] = [];
-    const service = create(async (input) => {
-      requests.push(String(input));
-      return new Response(
-        String(input).includes("/commits/") ? expectedSha : content,
-      );
-    });
+    const service = create((input) =>
+      asPromise(() => {
+        requests.push(String(input));
+        return new Response(
+          String(input).includes("/commits/") ? expectedSha : content,
+        );
+      }),
+    );
     const client = store.add(service.acquireAnonymousClient());
     const sha = await client.content.resolveRef(
       { owner: "microsoft", repo: "sample" },
@@ -735,7 +749,9 @@ suite("GitHub public raw content", () => {
     "dir\\file.json",
   ]) {
     test(`rejects an invalid raw path before dispatch: ${JSON.stringify(invalidPath)}`, async () => {
-      const service = create(async () => assert.fail("No fetch expected"));
+      const service = create(() =>
+        asPromise(() => assert.fail("No fetch expected")),
+      );
       const client = store.add(service.acquireAnonymousClient());
       await assert.rejects(
         client.content.getRawFile(
@@ -763,7 +779,9 @@ suite("GitHub public raw content", () => {
     `${"a".repeat(64)}\n`,
   ]) {
     test(`rejects an invalid pinned revision: ${JSON.stringify(invalidSha)}`, async () => {
-      const service = create(async () => assert.fail("No fetch expected"));
+      const service = create(() =>
+        asPromise(() => assert.fail("No fetch expected")),
+      );
       const client = store.add(service.acquireAnonymousClient());
       await assert.rejects(
         client.content.getRawFile(
@@ -788,7 +806,7 @@ suite("GitHub public raw content", () => {
     `${commitSha}\n`,
   ]) {
     test(`rejects invalid commit responses: ${JSON.stringify(invalidSha)}`, async () => {
-      const service = create(async () => new Response(invalidSha));
+      const service = create(() => asPromise(() => new Response(invalidSha)));
       const client = store.add(service.acquireAnonymousClient());
       await assert.rejects(
         client.content.resolveRef(
@@ -804,7 +822,7 @@ suite("GitHub public raw content", () => {
   for (const size of [0, 1024 * 1024]) {
     test(`accepts a raw file of exactly ${size} bytes`, async () => {
       const content = "a".repeat(size);
-      const service = create(async () => new Response(content));
+      const service = create(() => asPromise(() => new Response(content)));
       const client = store.add(service.acquireAnonymousClient());
       assert.strictEqual(
         await client.content.getRawFile(
@@ -820,7 +838,7 @@ suite("GitHub public raw content", () => {
 
   test("preserves UTF-8, the byte order mark, and whitespace", async () => {
     const text = `\ufeff \t${content}\r\n `;
-    const service = create(async () => new Response(text));
+    const service = create(() => asPromise(() => new Response(text)));
     const client = store.add(service.acquireAnonymousClient());
     assert.strictEqual(
       await client.content.getRawFile(
@@ -836,16 +854,18 @@ suite("GitHub public raw content", () => {
   test("enforces a byte limit and cancels the oversized response", async () => {
     const cancelled = new DeferredPromise<void>();
     const bytes = new TextEncoder().encode("\u00e9".repeat(512 * 1024 + 1));
-    const service = create(
-      async () =>
-        new Response(
-          new ReadableStream<Uint8Array>({
-            start: (controller) => controller.enqueue(bytes),
-            cancel: () => {
-              void cancelled.complete();
-            },
-          }),
-        ),
+    const service = create(() =>
+      asPromise(
+        () =>
+          new Response(
+            new ReadableStream<Uint8Array>({
+              start: (controller) => controller.enqueue(bytes),
+              cancel: () => {
+                void cancelled.complete();
+              },
+            }),
+          ),
+      ),
     );
     const client = store.add(service.acquireAnonymousClient());
     await assert.rejects(
@@ -863,13 +883,15 @@ suite("GitHub public raw content", () => {
   });
 
   test("does not return failed response bodies as successful files", async () => {
-    const service = create(
-      async () =>
-        new Response(
-          new ReadableStream<Uint8Array>({
-            start: (controller) => controller.error(new Error("Body failed")),
-          }),
-        ),
+    const service = create(() =>
+      asPromise(
+        () =>
+          new Response(
+            new ReadableStream<Uint8Array>({
+              start: (controller) => controller.error(new Error("Body failed")),
+            }),
+          ),
+      ),
     );
     const client = store.add(service.acquireAnonymousClient());
     await assert.rejects(
@@ -893,10 +915,12 @@ suite("GitHub public raw content", () => {
   ]) {
     test(`rejects unsafe or unpinned raw redirects: ${location}`, async () => {
       const requests: string[] = [];
-      const service = create(async (input) => {
-        requests.push(String(input));
-        return new Response(null, { status: 302, headers: { location } });
-      });
+      const service = create((input) =>
+        asPromise(() => {
+          requests.push(String(input));
+          return new Response(null, { status: 302, headers: { location } });
+        }),
+      );
       const client = store.add(service.acquireAnonymousClient());
       await assert.rejects(
         client.content.getRawFile(
@@ -916,12 +940,14 @@ suite("GitHub public raw content", () => {
   test("raw redirects within the pinned revision remain credential-free", async () => {
     const requests: Request[] = [];
     const renamed = `/microsoft/sample/${commitSha}/renamed.json`;
-    const service = create(async (input, init) => {
-      requests.push(new Request(input, init));
-      return requests.length === 1
-        ? new Response(null, { status: 302, headers: { location: renamed } })
-        : new Response(content);
-    });
+    const service = create((input, init) =>
+      asPromise(() => {
+        requests.push(new Request(input, init));
+        return requests.length === 1
+          ? new Response(null, { status: 302, headers: { location: renamed } })
+          : new Response(content);
+      }),
+    );
     const client = store.add(service.acquireAnonymousClient());
     const result = await client.content.getRawFile(
       { owner: "microsoft", repo: "sample" },
@@ -950,15 +976,17 @@ suite("GitHub public raw content", () => {
   });
 
   test("API quota exhaustion does not delay reads on the raw origin", async () => {
-    const service = create(async (input) =>
-      String(input).includes("/commits/")
-        ? new Response(commitSha, {
-            headers: {
-              "X-RateLimit-Remaining": "0",
-              "X-RateLimit-Reset": String(Math.floor(Date.now() / 1000) + 60),
-            },
-          })
-        : new Response(content),
+    const service = create((input) =>
+      asPromise(() =>
+        String(input).includes("/commits/")
+          ? new Response(commitSha, {
+              headers: {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": String(Math.floor(Date.now() / 1000) + 60),
+              },
+            })
+          : new Response(content),
+      ),
     );
     const client = store.add(service.acquireAnonymousClient());
     const options = { deadline: Date.now() + 1_000 };
@@ -983,15 +1011,17 @@ suite("GitHub public raw content", () => {
   test("raw cooldowns survive reacquisition without blocking API reads", () =>
     runWithFakedTimers({}, async () => {
       const requests: string[] = [];
-      const service = create(async (input) => {
-        requests.push(String(input));
-        return String(input).startsWith(rawBaseUri)
-          ? new Response(null, {
-              status: 429,
-              headers: { "Retry-After": "60" },
-            })
-          : new Response(commitSha);
-      });
+      const service = create((input) =>
+        asPromise(() => {
+          requests.push(String(input));
+          return String(input).startsWith(rawBaseUri)
+            ? new Response(null, {
+                status: 429,
+                headers: { "Retry-After": "60" },
+              })
+            : new Response(commitSha);
+        }),
+      );
       try {
         const first = store.add(service.acquireAnonymousClient());
         await assert.rejects(
@@ -1033,8 +1063,10 @@ suite("GitHub public raw content", () => {
 
   test("preserves raw HTTP failures without fallback and checks successful status codes", async () => {
     let calls = 0;
-    const service = create(
-      async () => new Response(content, { status: ++calls === 1 ? 404 : 202 }),
+    const service = create(() =>
+      asPromise(
+        () => new Response(content, { status: ++calls === 1 ? 404 : 202 }),
+      ),
     );
     const client = store.add(service.acquireAnonymousClient());
     await assert.rejects(
@@ -1066,7 +1098,9 @@ suite("GitHub public raw content", () => {
 
   for (const kind of ["constant", "source"] as const) {
     test(`rejects a pre-cancelled ${kind} token without dispatch`, async () => {
-      const service = create(async () => assert.fail("No fetch expected"));
+      const service = create(() =>
+        asPromise(() => assert.fail("No fetch expected")),
+      );
       const client = store.add(service.acquireAnonymousClient());
       const controller = store.add(new CancellationTokenSource());
       controller.cancel();

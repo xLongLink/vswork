@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -41,9 +42,10 @@ suite("ChatSideChatService", () => {
         sessionResource.toString() === resource.toString()
           ? sideChatOrigin
           : constObservable(undefined),
-      revealSideChatSource: async () => {
-        reveal?.();
-      },
+      revealSideChatSource: () =>
+        asPromise(() => {
+          reveal?.();
+        }),
     };
   }
 
@@ -78,12 +80,15 @@ suite("ChatSideChatService", () => {
       service.registerProvider({
         canAskInSideChat: (sessionResource) =>
           sessionResource.toString() === resource.toString(),
-        askInSideChat: async (resource, query, selection, options) => {
-          calls.push({ resource, query, selection, options });
-        },
+        askInSideChat: (resource, query, selection, options) =>
+          asPromise(() => {
+            calls.push({ resource, query, selection, options });
+          }),
         observeSideChatOrigin: () => constObservable(undefined),
-        revealSideChatSource: async () =>
-          assert.fail("A chat without an origin cannot reveal a source"),
+        revealSideChatSource: () =>
+          asPromise(() =>
+            assert.fail("A chat without an origin cannot reveal a source"),
+          ),
       }),
     );
     const options: IChatSideChatRequestOptions = {

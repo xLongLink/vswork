@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -152,8 +152,10 @@ suite("LocalCustomizationHarness", () => {
         override readonly onChange = Event.None;
         override readonly onReset = Event.None;
         override readonly whenInitialLocalMcpServersLoaded = Promise.resolve();
-        override async uninstall(server: IWorkbenchMcpServer) {
-          options.calls?.push(`uninstall ${server.id}`);
+        override uninstall(server: IWorkbenchMcpServer) {
+          return asPromise(() => {
+            options.calls?.push(`uninstall ${server.id}`);
+          });
         }
       })(),
     );
@@ -217,10 +219,12 @@ suite("LocalCustomizationHarness", () => {
             options.installations ?? [],
           ),
         );
-        override async uninstall(resource: ICustomizationMarketplaceResource) {
-          options.calls?.push(
-            `uninstall ${resource.identifier} from its catalog`,
-          );
+        override uninstall(resource: ICustomizationMarketplaceResource) {
+          return asPromise(() => {
+            options.calls?.push(
+              `uninstall ${resource.identifier} from its catalog`,
+            );
+          });
         }
       })(),
     );
@@ -571,9 +575,11 @@ suite("LocalCustomizationHarness", () => {
         ContributionEnablementState.EnabledProfile,
       );
       override readonly policyEnablement = constObservable(true);
-      override async remove() {
-        removed = true;
-        return true;
+      override remove() {
+        return asPromise(() => {
+          removed = true;
+          return true;
+        });
       }
     })();
     const reference = createHarness({ plugins: [plugin] }).acquire(
@@ -693,23 +699,29 @@ suite("LocalCustomizationHarness", () => {
     const reference = createHarness({
       plugins: [plugin],
       marketplaceService: new (class extends mock<IPluginMarketplaceService>() {
-        override async fetchMarketplacePlugins(
+        override fetchMarketplacePlugins(
           _token: CancellationToken,
           _ids?: ReadonlySet<string>,
           options?: IFetchMarketplacePluginsOptions,
         ) {
-          calls.push(`fetch refresh=${options?.refresh}`);
-          return [marketplacePlugin("2")];
+          return asPromise(() => {
+            calls.push(`fetch refresh=${options?.refresh}`);
+            return [marketplacePlugin("2")];
+          });
         }
       })(),
       installService: new (class extends mock<IPluginInstallService>() {
-        override async updatePlugin(updated: IMarketplacePlugin) {
-          calls.push(`update ${updated.version}`);
-          return true;
+        override updatePlugin(updated: IMarketplacePlugin) {
+          return asPromise(() => {
+            calls.push(`update ${updated.version}`);
+            return true;
+          });
         }
-        override async installPluginFromSource(): Promise<IInstallPluginFromSourceResult> {
-          calls.push("install");
-          return { success: true };
+        override installPluginFromSource(): Promise<IInstallPluginFromSourceResult> {
+          return asPromise(() => {
+            calls.push("install");
+            return { success: true };
+          });
         }
       })(),
     }).acquire(URI.parse("vscode-chat-session://local/session"));
@@ -816,14 +828,16 @@ suite("LocalCustomizationHarness", () => {
         override getMarketplaceReferences() {
           return [marketplaceReference];
         }
-        override async queryMarketplacePlugins() {
-          return {
-            items: [
-              createMarketplacePlugin("tools"),
-              createMarketplacePlugin("docs"),
-            ],
-            errors: [],
-          };
+        override queryMarketplacePlugins() {
+          return asPromise(() => {
+            return {
+              items: [
+                createMarketplacePlugin("tools"),
+                createMarketplacePlugin("docs"),
+              ],
+              errors: [],
+            };
+          });
         }
       })(),
     }).acquire(URI.parse("vscode-chat-session://local/session"));
@@ -952,35 +966,41 @@ suite("LocalCustomizationHarness", () => {
     const reference = createHarness({
       marketplaceService: new (class extends mock<IPluginMarketplaceService>() {
         override readonly installedPlugins = installedPlugins;
-        override async fetchMarketplacePlugins() {
-          return [
-            createMarketplacePlugin("tools"),
-            createMarketplacePlugin("broken"),
-          ];
+        override fetchMarketplacePlugins() {
+          return asPromise(() => {
+            return [
+              createMarketplacePlugin("tools"),
+              createMarketplacePlugin("broken"),
+            ];
+          });
         }
       })(),
       installService: new (class extends mock<IPluginInstallService>() {
-        override async installPluginFromSource(
+        override installPluginFromSource(
           source: string,
         ): Promise<IInstallPluginFromSourceResult> {
-          calls.push(`installPluginFromSource ${source}`);
-          return {
-            success: true,
-            installedUri: URI.file("/plugins/from-source"),
-          };
+          return asPromise(() => {
+            calls.push(`installPluginFromSource ${source}`);
+            return {
+              success: true,
+              installedUri: URI.file("/plugins/from-source"),
+            };
+          });
         }
-        override async installPlugin(plugin: IMarketplacePlugin) {
-          calls.push(`installPlugin ${plugin.name}`);
-          // Like the real service, it resolves without recording a plugin that failed to install.
-          if (plugin.name !== "broken") {
-            installedPlugins.set(
-              [
-                ...installedPlugins.get(),
-                { pluginUri: this.getPluginInstallUri(plugin), plugin },
-              ],
-              undefined,
-            );
-          }
+        override installPlugin(plugin: IMarketplacePlugin) {
+          return asPromise(() => {
+            calls.push(`installPlugin ${plugin.name}`);
+            // Like the real service, it resolves without recording a plugin that failed to install.
+            if (plugin.name !== "broken") {
+              installedPlugins.set(
+                [
+                  ...installedPlugins.get(),
+                  { pluginUri: this.getPluginInstallUri(plugin), plugin },
+                ],
+                undefined,
+              );
+            }
+          });
         }
         override getPluginInstallUri(plugin: IMarketplacePlugin) {
           return URI.file(`/plugins/${plugin.name}`);
@@ -1100,9 +1120,11 @@ suite("LocalCustomizationHarness", () => {
           override getRepositoryUri() {
             return URI.file("/cache/owner/marketplace");
           }
-          override async ensurePluginSource(plugin: IMarketplacePlugin) {
-            ensured.push(plugin.name);
-            return pluginUri;
+          override ensurePluginSource(plugin: IMarketplacePlugin) {
+            return asPromise(() => {
+              ensured.push(plugin.name);
+              return pluginUri;
+            });
           }
           override getPluginInstallUri() {
             return pluginUri;

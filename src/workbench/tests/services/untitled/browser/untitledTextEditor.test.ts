@@ -37,7 +37,11 @@ import { Schemas } from "@vswork/core/common/network.js";
 import { UntitledTextEditorWorkingCopyEditorHandler } from "../../../../src/services/untitled/common/untitledTextEditorHandler.js";
 import { NO_TYPE_ID } from "../../../../src/services/workingCopy/common/workingCopy.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 
 suite("Untitled text editors", () => {
   class TestUntitledTextEditorInput extends UntitledTextEditorInput {
@@ -196,11 +200,13 @@ suite("Untitled text editors", () => {
     service: IUntitledTextEditorService,
   ): Promise<URI> {
     return new Promise((resolve) => {
-      const listener = service.onDidChangeDirty(async (model) => {
-        listener.dispose();
+      const listener = service.onDidChangeDirty((model) =>
+        asPromise(() => {
+          listener.dispose();
 
-        resolve(model.resource);
-      });
+          resolve(model.resource);
+        }),
+      );
     });
   }
 

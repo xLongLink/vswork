@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -93,12 +94,14 @@ suite("ExtHostWebview", () => {
       undefined;
 
     class NoopSerializer implements vscode.WebviewPanelSerializer {
-      async deserializeWebviewPanel(
+      deserializeWebviewPanel(
         webview: vscode.WebviewPanel,
         _state: any,
       ): Promise<void> {
-        lastInvokedDeserializer = this;
-        disposables.add(webview);
+        return asPromise(() => {
+          lastInvokedDeserializer = this;
+          disposables.add(webview);
+        });
       }
     }
 

@@ -16,7 +16,7 @@ import {
   SubmenuAction,
   toAction,
 } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   isLinux,
@@ -173,10 +173,12 @@ suite("Native ContextMenuService", () => {
         const targetWindow = frame.contentWindow!;
         const didRun = new DeferredPromise<void>();
         const action = store.add(
-          new Action("test", "Test", undefined, true, async () => {
-            calls.push("run");
-            void didRun.complete();
-          }),
+          new Action("test", "Test", undefined, true, () =>
+            asPromise(() => {
+              calls.push("run");
+              void didRun.complete();
+            }),
+          ),
         );
         const actions = [
           mode === "submenu"

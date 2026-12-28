@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CodeWindow } from "@vswork/core/browser/window.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -94,21 +95,25 @@ export class TestScreenshotToolService extends ScreenshotToolService {
     return this.result;
   }
 
-  override async captureWindow(): Promise<IScreenshotToolImage | undefined> {
-    this.requests.push("captureWindow");
-    return this.windowImage;
+  override captureWindow(): Promise<IScreenshotToolImage | undefined> {
+    return asPromise(() => {
+      this.requests.push("captureWindow");
+      return this.windowImage;
+    });
   }
 
-  override async edit(
+  override edit(
     screenshot: IScreenshotToolEditable,
     _surface: ScreenshotToolSurface,
     name?: string,
   ): Promise<IScreenshotToolEdit | undefined> {
-    this.requests.push(
-      `edit ${screenshot.original.width}x${screenshot.original.height}${screenshot.annotationState ? " with annotations" : ""}${name ? ` named ${name}` : ""}`,
-    );
-    this._onDidRequestEdit.fire();
-    return this.editResult;
+    return asPromise(() => {
+      this.requests.push(
+        `edit ${screenshot.original.width}x${screenshot.original.height}${screenshot.annotationState ? " with annotations" : ""}${name ? ` named ${name}` : ""}`,
+      );
+      this._onDidRequestEdit.fire();
+      return this.editResult;
+    });
   }
 
   private runSession(targetWindow: CodeWindow): void {

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -165,12 +165,14 @@ suite("Chat customizations hover", () => {
       })(),
     );
     const openerService = new (class extends mock<IOpenerService>() {
-      override async open(
+      override open(
         link: URI | string,
         options?: OpenOptions,
       ): Promise<boolean> {
-        opened.push({ link, options });
-        return true;
+        return asPromise(() => {
+          opened.push({ link, options });
+          return true;
+        });
       }
     })();
     let scopeDisposed = false;
@@ -260,8 +262,10 @@ suite("Chat customizations hover", () => {
         }
       })(),
       new (class extends mock<ICustomizationMigrationService>() {
-        override async computeMigrationHint() {
-          return attention.migration;
+        override computeMigrationHint() {
+          return asPromise(() => {
+            return attention.migration;
+          });
         }
       })(),
       store.add(new InMemoryStorageService()),

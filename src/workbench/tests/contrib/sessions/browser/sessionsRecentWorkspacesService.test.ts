@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -157,15 +161,16 @@ suite("SessionsRecentWorkspacesService", () => {
           lookup
             ? lookup()
             : Promise.resolve({ workspaces: recents, files: [] }),
-        removeRecentlyOpened: async (uris) => {
-          removed.push(uris);
-          recents = recents.filter(
-            (entry) =>
-              !isRecentFolder(entry) ||
-              !uris.some((uri) => extUri.isEqual(uri, entry.folderUri)),
-          );
-          changed.fire();
-        },
+        removeRecentlyOpened: (uris) =>
+          asPromise(() => {
+            removed.push(uris);
+            recents = recents.filter(
+              (entry) =>
+                !isRecentFolder(entry) ||
+                !uris.some((uri) => extUri.isEqual(uri, entry.folderUri)),
+            );
+            changed.fire();
+          }),
       }),
     );
     const service = disposables.add(

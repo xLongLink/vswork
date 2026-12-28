@@ -18,7 +18,7 @@ import {
   Separator,
   SubmenuAction,
 } from "@vswork/core/common/actions.js";
-import { retry, timeout } from "@vswork/core/common/async.js";
+import { asPromise, retry, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -750,15 +750,16 @@ suite("Sessions list context menus", () => {
       instantiationService.stub(
         ICommandService,
         "executeCommand",
-        async (id: string, targets: ISession[]) => {
-          for (const session of targets) {
-            if (id === "sessionsViewPane.pinSession") {
-              model.pinSession(session);
-            } else if (id === "sessionsViewPane.unpinSession") {
-              model.unpinSession(session);
+        (id: string, targets: ISession[]) =>
+          asPromise(() => {
+            for (const session of targets) {
+              if (id === "sessionsViewPane.pinSession") {
+                model.pinSession(session);
+              } else if (id === "sessionsViewPane.unpinSession") {
+                model.unpinSession(session);
+              }
             }
-          }
-        },
+          }),
       );
       const container = harness.createContainer(400, 600);
       const list = store.add(
@@ -961,20 +962,26 @@ suite("Sessions list context menus", () => {
         ].map((action) => action.getAttribute("aria-label"));
       const organizeAction = promoteNewChat ? "New Nested Session" : "Pin";
       await retry(
-        async () =>
-          assert.deepStrictEqual(
-            {
-              inbox: actions(ready.session),
-              acknowledged: actions(acknowledged.session),
-            },
-            {
-              inbox: [
-                "Acknowledge: Move to Acknowledged until new activity",
-                organizeAction,
-                "Mark as Done",
-              ],
-              acknowledged: ["Return to Inbox", organizeAction, "Mark as Done"],
-            },
+        () =>
+          asPromise(() =>
+            assert.deepStrictEqual(
+              {
+                inbox: actions(ready.session),
+                acknowledged: actions(acknowledged.session),
+              },
+              {
+                inbox: [
+                  "Acknowledge: Move to Acknowledged until new activity",
+                  organizeAction,
+                  "Mark as Done",
+                ],
+                acknowledged: [
+                  "Return to Inbox",
+                  organizeAction,
+                  "Mark as Done",
+                ],
+              },
+            ),
           ),
         10,
         100,
@@ -3668,11 +3675,13 @@ suite("Sessions list context menus", () => {
         instantiationService.stub(
           IDialogService,
           new (class extends mock<IDialogService>() {
-            override async confirm(
+            override confirm(
               confirmation: IConfirmation,
             ): Promise<IConfirmationResult> {
-              events.push(`dialog: ${confirmation.message}`);
-              return { confirmed: true };
+              return asPromise(() => {
+                events.push(`dialog: ${confirmation.message}`);
+                return { confirmed: true };
+              });
             }
           })(),
         );
@@ -3690,15 +3699,17 @@ suite("Sessions list context menus", () => {
             override canMoveChat(_session: ISession, chat: IChat): boolean {
               return chat === peer;
             }
-            override async moveChat(
+            override moveChat(
               _session: ISession,
               chat: IChat,
               destination: ISessionChatMoveTarget,
             ): Promise<void> {
-              if (refusal) {
-                throw new SessionMoveRefusedError(refusal);
-              }
-              events.push(`move ${chat.title.get()} -> ${destination.kind}`);
+              return asPromise(() => {
+                if (refusal) {
+                  throw new SessionMoveRefusedError(refusal);
+                }
+                events.push(`move ${chat.title.get()} -> ${destination.kind}`);
+              });
             }
           })([session]),
         );
@@ -3810,11 +3821,13 @@ suite("Sessions list context menus", () => {
         instantiationService.stub(
           IQuickInputService,
           new (class extends mock<IQuickInputService>() {
-            override async input(options?: {
+            override input(options?: {
               value?: string;
             }): Promise<string | undefined> {
-              renameInputs.push(options?.value ?? "");
-              return " Renamed Peer ";
+              return asPromise(() => {
+                renameInputs.push(options?.value ?? "");
+                return " Renamed Peer ";
+              });
             }
           })(),
         );
@@ -3828,19 +3841,21 @@ suite("Sessions list context menus", () => {
               return Promise.resolve(true);
             }
             override showSession(): void {}
-            override async openChatToSide(
+            override openChatToSide(
               _session: ISession,
               chatResource: URI,
             ): Promise<void> {
-              const chat = session.chats
-                .get()
-                .find(
-                  (candidate) =>
-                    candidate.resource.toString() === chatResource.toString(),
-                );
-              if (chat) {
-                openedToSide.push(chat);
-              }
+              return asPromise(() => {
+                const chat = session.chats
+                  .get()
+                  .find(
+                    (candidate) =>
+                      candidate.resource.toString() === chatResource.toString(),
+                  );
+                if (chat) {
+                  openedToSide.push(chat);
+                }
+              });
             }
           })(),
         );
@@ -3849,17 +3864,18 @@ suite("Sessions list context menus", () => {
           new (class extends mock<ISessionsPartService>() {
             override getSessionView(): SessionView {
               return upcastPartial<SessionView>({
-                openChatToSide: async (resource: URI) => {
-                  const chat = session.chats
-                    .get()
-                    .find(
-                      (candidate) =>
-                        candidate.resource.toString() === resource.toString(),
-                    );
-                  if (chat) {
-                    openedToSide.push(chat);
-                  }
-                },
+                openChatToSide: (resource: URI) =>
+                  asPromise(() => {
+                    const chat = session.chats
+                      .get()
+                      .find(
+                        (candidate) =>
+                          candidate.resource.toString() === resource.toString(),
+                      );
+                    if (chat) {
+                      openedToSide.push(chat);
+                    }
+                  }),
               });
             }
           })(),

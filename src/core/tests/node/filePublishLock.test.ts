@@ -7,7 +7,7 @@ import assert from "assert";
 import { spawn, spawnSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
-import { timeout } from "../../src/common/async.js";
+import { asPromise, timeout } from "../../src/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -99,9 +99,11 @@ suite("File publish lock", () => {
       }
 
       let published = false;
-      const publication = withFilePublishLock(lockPath, cts.token, async () => {
-        published = true;
-      });
+      const publication = withFilePublishLock(lockPath, cts.token, () =>
+        asPromise(() => {
+          published = true;
+        }),
+      );
       await timeout(300);
       cts.cancel();
       await assert.rejects(publication, CancellationError);
@@ -138,9 +140,11 @@ suite("File publish lock", () => {
     await fs.promises.writeFile(lockPath, "held\n");
     let published = false;
     await assert.rejects(
-      withFilePublishLock(lockPath, CancellationToken.None, async () => {
-        published = true;
-      }),
+      withFilePublishLock(lockPath, CancellationToken.None, () =>
+        asPromise(() => {
+          published = true;
+        }),
+      ),
       /EEXIST/,
     );
     assert.deepStrictEqual(

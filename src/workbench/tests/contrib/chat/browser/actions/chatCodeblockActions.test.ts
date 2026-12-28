@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -138,9 +138,10 @@ suite("Chat code-block action telemetry", () => {
       notifyUserAction: (event) => userActions.push(event),
     });
     instantiationService.stub(IClipboardService, {
-      writeText: async (text) => {
-        clipboardWrites.push(text);
-      },
+      writeText: (text) =>
+        asPromise(() => {
+          clipboardWrites.push(text);
+        }),
     });
     instantiationService.stub(ICodeEditorService, {
       getFocusedCodeEditor: () => editor,
@@ -155,7 +156,7 @@ suite("Chat code-block action telemetry", () => {
     instantiationService.stub(IEditorService, {
       activeTextEditorControl: editor,
       visibleTextEditorControls: [],
-      openEditor: async () => upcastPartial<ITextDiffEditorPane>({}),
+      openEditor: () => asPromise(() => upcastPartial<ITextDiffEditorPane>({})),
     });
     instantiationService.stub(ITextFileService, {
       files: upcastPartial<ITextFileService["files"]>({ get: () => undefined }),
@@ -367,9 +368,10 @@ suite("Chat code-block action telemetry", () => {
     });
     let notified = false;
     instantiationService.stub(IDialogService, {
-      info: async () => {
-        notified = true;
-      },
+      info: () =>
+        asPromise(() => {
+          notified = true;
+        }),
     });
     await instantiationService
       .createInstance(InsertCodeBlockOperation)
@@ -391,9 +393,10 @@ suite("Chat code-block action telemetry", () => {
     });
     let notified = false;
     instantiationService.stub(IDialogService, {
-      info: async () => {
-        notified = true;
-      },
+      info: () =>
+        asPromise(() => {
+          notified = true;
+        }),
     });
     await instantiationService
       .createInstance(InsertCodeBlockOperation)
@@ -472,9 +475,10 @@ suite("Chat code-block action telemetry", () => {
     });
     let notified = false;
     instantiationService.stub(IDialogService, {
-      info: async () => {
-        notified = true;
-      },
+      info: () =>
+        asPromise(() => {
+          notified = true;
+        }),
     });
     await instantiationService
       .createInstance(InsertCodeBlockOperation)

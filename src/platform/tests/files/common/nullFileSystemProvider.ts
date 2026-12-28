@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -51,14 +52,18 @@ export class NullFileSystemProvider implements IFileSystemProvider {
   watch(_resource: URI, _opts: IWatchOptions): IDisposable {
     return this.disposableFactory();
   }
-  async stat(_resource: URI): Promise<IStat> {
-    return undefined!;
+  stat(_resource: URI): Promise<IStat> {
+    return asPromise(() => {
+      return undefined!;
+    });
   }
   mkdir(_resource: URI): Promise<void> {
     return Promise.resolve(undefined);
   }
-  async readdir(_resource: URI): Promise<[string, FileType][]> {
-    return undefined!;
+  readdir(_resource: URI): Promise<[string, FileType][]> {
+    return asPromise(() => {
+      return undefined!;
+    });
   }
   delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
     return Promise.resolve(undefined);
@@ -69,8 +74,10 @@ export class NullFileSystemProvider implements IFileSystemProvider {
   copy(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
     return Promise.resolve(undefined);
   }
-  async readFile(_resource: URI): Promise<Uint8Array> {
-    return undefined!;
+  readFile(_resource: URI): Promise<Uint8Array> {
+    return asPromise(() => {
+      return undefined!;
+    });
   }
   readFileStream(
     _resource: URI,
@@ -86,28 +93,34 @@ export class NullFileSystemProvider implements IFileSystemProvider {
   ): Promise<void> {
     return Promise.resolve(undefined);
   }
-  async open(_resource: URI, _opts: IFileOpenOptions): Promise<number> {
-    return undefined!;
+  open(_resource: URI, _opts: IFileOpenOptions): Promise<number> {
+    return asPromise(() => {
+      return undefined!;
+    });
   }
   close(_fd: number): Promise<void> {
     return Promise.resolve(undefined);
   }
-  async read(
+  read(
     _fd: number,
     _pos: number,
     _data: Uint8Array,
     _offset: number,
     _length: number,
   ): Promise<number> {
-    return undefined!;
+    return asPromise(() => {
+      return undefined!;
+    });
   }
-  async write(
+  write(
     _fd: number,
     _pos: number,
     _data: Uint8Array,
     _offset: number,
     _length: number,
   ): Promise<number> {
-    return undefined!;
+    return asPromise(() => {
+      return undefined!;
+    });
   }
 }

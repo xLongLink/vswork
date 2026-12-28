@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { IRenderedMarkdown } from "@vswork/core/browser/markdownRenderer.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -23,12 +23,14 @@ suite("CustomizationMarketplaceWelcome", () => {
   test("renders an accessible embedded notice and opens the requested marketplace section", async () => {
     const commands: { id: string; args: unknown[] }[] = [];
     const commandService = new (class extends mock<ICommandService>() {
-      override async executeCommand<R = unknown>(
+      override executeCommand<R = unknown>(
         id: string,
         ...args: unknown[]
       ): Promise<R | undefined> {
-        commands.push({ id, args });
-        return undefined;
+        return asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        });
       }
     })();
     const markdownRendererService =

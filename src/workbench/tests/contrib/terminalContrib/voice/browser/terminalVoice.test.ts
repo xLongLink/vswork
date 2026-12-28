@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -100,8 +100,10 @@ suite("TerminalVoiceSession", () => {
       new (class extends mock<IHoverService>() {})(),
     );
     const activeInstance = new (class extends mock<ITerminalInstance>() {
-      override async sendText(text: string): Promise<void> {
-        sentTexts.push(text);
+      override sendText(text: string): Promise<void> {
+        return asPromise(() => {
+          sentTexts.push(text);
+        });
       }
       override xterm = undefined;
       override registerMarker() {
@@ -155,8 +157,10 @@ suite("TerminalVoiceSession", () => {
         override readonly onDidChangePreparingModel = Event.None;
         override readonly onDidChangeModelDownloadProgress = Event.None;
         override readonly isPreparingModel = false;
-        override async start(): Promise<void> {
-          state = ChatSpeechToTextState.Recording;
+        override start(): Promise<void> {
+          return asPromise(() => {
+            state = ChatSpeechToTextState.Recording;
+          });
         }
         override async stopAndTranscribe(): Promise<string | undefined> {
           const finalText = await transcribe();
@@ -204,9 +208,11 @@ suite("TerminalVoiceSession", () => {
     instantiationService.stub(
       ISpeechService,
       new (class extends mock<ISpeechService>() {
-        override async createSpeechToTextSession() {
-          providerStarts++;
-          return { onDidChange: Event.None };
+        override createSpeechToTextSession() {
+          return asPromise(() => {
+            providerStarts++;
+            return { onDidChange: Event.None };
+          });
         }
       })(),
     );

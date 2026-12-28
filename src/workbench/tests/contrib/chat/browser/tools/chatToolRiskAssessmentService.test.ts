@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -29,9 +30,11 @@ suite("ChatToolRiskAssessmentService", () => {
       })();
     const utilityModelService =
       new (class extends mock<IChatUtilityModelService>() {
-        override async sendRequest(value: IChatUtilityModelRequest) {
-          request = value;
-          return '{"risk":"green","explanation":"Prints text."}';
+        override sendRequest(value: IChatUtilityModelRequest) {
+          return asPromise(() => {
+            request = value;
+            return '{"risk":"green","explanation":"Prints text."}';
+          });
         }
       })();
     const service = new ChatToolRiskAssessmentService(

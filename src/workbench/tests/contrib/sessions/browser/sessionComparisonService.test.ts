@@ -5,7 +5,11 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -4342,9 +4346,11 @@ class TestSessionsManagementService
   }
 
   enqueueError(error: Error): void {
-    this._results.push(async () => {
-      throw error;
-    });
+    this._results.push(() =>
+      asPromise(() => {
+        throw error;
+      }),
+    );
   }
 
   /** Publishes a draft through onSessionCreated, then fails the way a rolled-back configure or send does. */
@@ -4415,11 +4421,10 @@ class TestSessionsManagementService
     this._sessions.delete(session.resource.toString());
   }
 
-  override async renameSession(
-    session: ISession,
-    title: string,
-  ): Promise<void> {
-    this.renameCalls.push({ sessionId: session.sessionId, title });
+  override renameSession(session: ISession, title: string): Promise<void> {
+    return asPromise(() => {
+      this.renameCalls.push({ sessionId: session.sessionId, title });
+    });
   }
 
   override canMoveSessionUnder(session: ISession): boolean {
@@ -4454,29 +4459,32 @@ class TestSessionsManagementService
     });
   }
 
-  override async cancelCurrentRequest(session: ISession): Promise<void> {
-    this.cancelledSessionIds.push(session.sessionId);
-    if (this.cancelError) {
-      throw this.cancelError;
-    }
-  }
-
-  override async deleteSession(session: ISession): Promise<void> {
-    this.deletedSessionIds.push(session.sessionId);
-    this._sessions.delete(session.resource.toString());
-    this._onDidDeleteSession.fire(session);
-  }
-
-  override async deleteChat(
-    session: ISession,
-    chatResource: URI,
-  ): Promise<boolean> {
-    this._onDidDeleteChat.fire({
-      session,
-      sessionResource: session.resource,
-      chatResource,
+  override cancelCurrentRequest(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.cancelledSessionIds.push(session.sessionId);
+      if (this.cancelError) {
+        throw this.cancelError;
+      }
     });
-    return true;
+  }
+
+  override deleteSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      this.deletedSessionIds.push(session.sessionId);
+      this._sessions.delete(session.resource.toString());
+      this._onDidDeleteSession.fire(session);
+    });
+  }
+
+  override deleteChat(session: ISession, chatResource: URI): Promise<boolean> {
+    return asPromise(() => {
+      this._onDidDeleteChat.fire({
+        session,
+        sessionResource: session.resource,
+        chatResource,
+      });
+      return true;
+    });
   }
 
   fireChange(

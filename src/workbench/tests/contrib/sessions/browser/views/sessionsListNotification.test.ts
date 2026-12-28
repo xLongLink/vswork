@@ -7,7 +7,11 @@ import assert from "assert";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { setARIAContainer } from "@vswork/core/browser/ui/aria/aria.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -112,9 +116,11 @@ suite("Sessions - List notification", () => {
     let closed = 0;
     let undone = 0;
     const handle = test.notification.show({
-      ...notice("1 marked done", async () => {
-        undone++;
-      }),
+      ...notice("1 marked done", () =>
+        asPromise(() => {
+          undone++;
+        }),
+      ),
       onDidClose: () => closed++,
     });
     const element = test.element()!;
@@ -484,9 +490,11 @@ suite("Sessions - List notification", () => {
     const test = setup();
     let undoCalls = 0;
     test.notification.show(
-      notice("3 marked done", async () => {
-        undoCalls++;
-      }),
+      notice("3 marked done", () =>
+        asPromise(() => {
+          undoCalls++;
+        }),
+      ),
     );
     test.container.querySelector<HTMLElement>(".action-label")!.click();
     assert.deepStrictEqual(
@@ -524,11 +532,13 @@ suite("Sessions - List notification", () => {
       const error = new Error("restore failed");
       let calls = 0;
       test.notification.show(
-        notice("3 marked done", async () => {
-          if (++calls === 1) {
-            throw error;
-          }
-        }),
+        notice("3 marked done", () =>
+          asPromise(() => {
+            if (++calls === 1) {
+              throw error;
+            }
+          }),
+        ),
       );
       test.undoButton().click();
       await timeout(0);
@@ -564,23 +574,25 @@ suite("Sessions - List notification", () => {
     }));
 
   test("only a notice with Undo shows the countdown, since it counts down the time left to Undo", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      const test = setup();
-      const countdown = () =>
-        !!test.container.querySelector(
-          ".sessions-list-notification-progress-clip",
-        );
-      const result = { undo: false, result: false };
-      test.notification.show({
-        message: "Moved",
-        help: "Help.",
-        undo: async () => {},
-      });
-      result.undo = countdown();
-      test.notification.show({ message: "Moved back", help: "Help." });
-      result.result = countdown();
-      assert.deepStrictEqual(result, { undo: true, result: false });
-    }));
+    runWithFakedTimers({ useFakeTimers: true }, () =>
+      asPromise(() => {
+        const test = setup();
+        const countdown = () =>
+          !!test.container.querySelector(
+            ".sessions-list-notification-progress-clip",
+          );
+        const result = { undo: false, result: false };
+        test.notification.show({
+          message: "Moved",
+          help: "Help.",
+          undo: async () => {},
+        });
+        result.undo = countdown();
+        test.notification.show({ message: "Moved back", help: "Help." });
+        result.result = countdown();
+        assert.deepStrictEqual(result, { undo: true, result: false });
+      }),
+    ));
 
   test("a notice without Undo still disappears after ten seconds and its help does not mention the countdown bar", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
@@ -602,9 +614,11 @@ suite("Sessions - List notification", () => {
       const test = setup();
       let undone = 0;
       const dismissed = {
-        ...notice("1 dismissed from inbox", async () => {
-          undone++;
-        }),
+        ...notice("1 dismissed from inbox", () =>
+          asPromise(() => {
+            undone++;
+          }),
+        ),
         showCountdown: false,
       };
       test.notification.show(dismissed);
@@ -782,13 +796,15 @@ suite("Sessions - List notification", () => {
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const test = setup();
       let result: ReturnType<typeof describeNotice> = null;
-      const heard = await announcements(async () => {
-        test.notification.show({
-          message: `Moved 'Fix tests' into 'Release'`,
-          help: "Moved.",
-        });
-        result = describeNotice(test);
-      });
+      const heard = await announcements(() =>
+        asPromise(() => {
+          test.notification.show({
+            message: `Moved 'Fix tests' into 'Release'`,
+            help: "Moved.",
+          });
+          result = describeNotice(test);
+        }),
+      );
       await timeout(9999);
       const visibleBeforeExpiry = !!test.element();
       await timeout(1);

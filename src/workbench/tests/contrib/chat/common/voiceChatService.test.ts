@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -271,24 +272,28 @@ suite("VoiceChat", () => {
     onDidStartSpeechToTextSession = Event.None;
     onDidEndSpeechToTextSession = Event.None;
 
-    async createSpeechToTextSession(
+    createSpeechToTextSession(
       _token: CancellationToken,
     ): Promise<ISpeechToTextSession> {
-      return {
-        onDidChange: emitter.event,
-      };
+      return asPromise(() => {
+        return {
+          onDidChange: emitter.event,
+        };
+      });
     }
 
     onDidStartTextToSpeechSession = Event.None;
     onDidEndTextToSpeechSession = Event.None;
 
-    async createTextToSpeechSession(
+    createTextToSpeechSession(
       _token: CancellationToken,
     ): Promise<ITextToSpeechSession> {
-      return {
-        onDidChange: Event.None,
-        synthesize: async () => {},
-      };
+      return asPromise(() => {
+        return {
+          onDidChange: Event.None,
+          synthesize: async () => {},
+        };
+      });
     }
 
     onDidStartKeywordRecognition = Event.None;

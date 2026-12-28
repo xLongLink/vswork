@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -2504,286 +2505,314 @@ suite("PromptFilesLocator", () => {
   });
 
   suite("isValidGlob", () => {
-    testT("valid patterns", async () => {
-      const globs = [
-        "**",
-        "*",
-        "**",
-        "**/*",
-        "**/*.prompt.md",
-        "/Users/legomushroom/**/*.prompt.md",
-        "/Users/legomushroom/*.prompt.md",
-        "/Users/legomushroom/*",
-        "/Users/legomushroom/repos/{repo1,test}",
-        "/Users/legomushroom/repos/{repo1,test}/**",
-        "/Users/legomushroom/repos/{repo1,test}/*",
-        "/Users/legomushroom/**/{repo1,test}/**",
-        "/Users/legomushroom/**/{repo1,test}",
-        "/Users/legomushroom/**/{repo1,test}/*",
-        "/Users/legomushroom/**/repo[1,2,3]",
-        "/Users/legomushroom/**/repo[1,2,3]/**",
-        "/Users/legomushroom/**/repo[1,2,3]/*",
-        "/Users/legomushroom/**/repo[1,2,3]/**/*.prompt.md",
-        "repo[1,2,3]/**/*.prompt.md",
-        "repo[[1,2,3]/**/*.prompt.md",
-        "{repo1,test}/*.prompt.md",
-        "{repo1,test}/*",
-        "/{repo1,test}/*",
-        "/{repo1,test}}/*",
-      ];
+    testT("valid patterns", () =>
+      asPromise(() => {
+        const globs = [
+          "**",
+          "*",
+          "**",
+          "**/*",
+          "**/*.prompt.md",
+          "/Users/legomushroom/**/*.prompt.md",
+          "/Users/legomushroom/*.prompt.md",
+          "/Users/legomushroom/*",
+          "/Users/legomushroom/repos/{repo1,test}",
+          "/Users/legomushroom/repos/{repo1,test}/**",
+          "/Users/legomushroom/repos/{repo1,test}/*",
+          "/Users/legomushroom/**/{repo1,test}/**",
+          "/Users/legomushroom/**/{repo1,test}",
+          "/Users/legomushroom/**/{repo1,test}/*",
+          "/Users/legomushroom/**/repo[1,2,3]",
+          "/Users/legomushroom/**/repo[1,2,3]/**",
+          "/Users/legomushroom/**/repo[1,2,3]/*",
+          "/Users/legomushroom/**/repo[1,2,3]/**/*.prompt.md",
+          "repo[1,2,3]/**/*.prompt.md",
+          "repo[[1,2,3]/**/*.prompt.md",
+          "{repo1,test}/*.prompt.md",
+          "{repo1,test}/*",
+          "/{repo1,test}/*",
+          "/{repo1,test}}/*",
+        ];
 
-      for (const glob of globs) {
-        assert(
-          isValidGlob(glob) === true,
-          `'${glob}' must be a 'valid' glob pattern.`,
-        );
-      }
-    });
+        for (const glob of globs) {
+          assert(
+            isValidGlob(glob) === true,
+            `'${glob}' must be a 'valid' glob pattern.`,
+          );
+        }
+      }),
+    );
 
-    testT("invalid patterns", async () => {
-      const globs = [
-        ".",
-        "\\*",
-        "\\?",
-        "\\*\\?\\*",
-        "repo[1,2,3",
-        "repo1,2,3]",
-        "repo\\[1,2,3]",
-        "repo[1,2,3\\]",
-        "repo\\[1,2,3\\]",
-        "{repo1,repo2",
-        "repo1,repo2}",
-        "\\{repo1,repo2}",
-        "{repo1,repo2\\}",
-        "\\{repo1,repo2\\}",
-        "/Users/legomushroom/repos",
-        "/Users/legomushroom/repo[1,2,3",
-        "/Users/legomushroom/repo1,2,3]",
-        "/Users/legomushroom/repo\\[1,2,3]",
-        "/Users/legomushroom/repo[1,2,3\\]",
-        "/Users/legomushroom/repo\\[1,2,3\\]",
-        "/Users/legomushroom/{repo1,repo2",
-        "/Users/legomushroom/repo1,repo2}",
-        "/Users/legomushroom/\\{repo1,repo2}",
-        "/Users/legomushroom/{repo1,repo2\\}",
-        "/Users/legomushroom/\\{repo1,repo2\\}",
-      ];
+    testT("invalid patterns", () =>
+      asPromise(() => {
+        const globs = [
+          ".",
+          "\\*",
+          "\\?",
+          "\\*\\?\\*",
+          "repo[1,2,3",
+          "repo1,2,3]",
+          "repo\\[1,2,3]",
+          "repo[1,2,3\\]",
+          "repo\\[1,2,3\\]",
+          "{repo1,repo2",
+          "repo1,repo2}",
+          "\\{repo1,repo2}",
+          "{repo1,repo2\\}",
+          "\\{repo1,repo2\\}",
+          "/Users/legomushroom/repos",
+          "/Users/legomushroom/repo[1,2,3",
+          "/Users/legomushroom/repo1,2,3]",
+          "/Users/legomushroom/repo\\[1,2,3]",
+          "/Users/legomushroom/repo[1,2,3\\]",
+          "/Users/legomushroom/repo\\[1,2,3\\]",
+          "/Users/legomushroom/{repo1,repo2",
+          "/Users/legomushroom/repo1,repo2}",
+          "/Users/legomushroom/\\{repo1,repo2}",
+          "/Users/legomushroom/{repo1,repo2\\}",
+          "/Users/legomushroom/\\{repo1,repo2\\}",
+        ];
 
-      for (const glob of globs) {
-        assert(
-          isValidGlob(glob) === false,
-          `'${glob}' must be an 'invalid' glob pattern.`,
-        );
-      }
-    });
+        for (const glob of globs) {
+          assert(
+            isValidGlob(glob) === false,
+            `'${glob}' must be an 'invalid' glob pattern.`,
+          );
+        }
+      }),
+    );
   });
 
   suite("isValidSkillPath", () => {
-    testT("accepts relative paths", async () => {
-      const validPaths = [
-        "someFolder",
-        "./someFolder",
-        "my-skills",
-        "./my-skills",
-        "folder/subfolder",
-        "./folder/subfolder",
-      ];
+    testT("accepts relative paths", () =>
+      asPromise(() => {
+        const validPaths = [
+          "someFolder",
+          "./someFolder",
+          "my-skills",
+          "./my-skills",
+          "folder/subfolder",
+          "./folder/subfolder",
+        ];
 
-      for (const path of validPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          true,
-          `'${path}' must be accepted as a valid skill path (relative path).`,
-        );
-      }
-    });
+        for (const path of validPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            true,
+            `'${path}' must be accepted as a valid skill path (relative path).`,
+          );
+        }
+      }),
+    );
 
-    testT("accepts user home paths", async () => {
-      const validPaths = [
-        "~/folder",
-        "~/.copilot/skills",
-        "~/.claude/skills",
-        "~/my-skills",
-      ];
+    testT("accepts user home paths", () =>
+      asPromise(() => {
+        const validPaths = [
+          "~/folder",
+          "~/.copilot/skills",
+          "~/.claude/skills",
+          "~/my-skills",
+        ];
 
-      for (const path of validPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          true,
-          `'${path}' must be accepted as a valid skill path (user home path).`,
-        );
-      }
-    });
+        for (const path of validPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            true,
+            `'${path}' must be accepted as a valid skill path (user home path).`,
+          );
+        }
+      }),
+    );
 
-    testT("accepts parent relative paths for monorepos", async () => {
-      const validPaths = [
-        "../folder",
-        "../shared-skills",
-        "../../common/skills",
-        "../parent/folder",
-      ];
+    testT("accepts parent relative paths for monorepos", () =>
+      asPromise(() => {
+        const validPaths = [
+          "../folder",
+          "../shared-skills",
+          "../../common/skills",
+          "../parent/folder",
+        ];
 
-      for (const path of validPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          true,
-          `'${path}' must be accepted as a valid skill path (parent relative path).`,
-        );
-      }
-    });
+        for (const path of validPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            true,
+            `'${path}' must be accepted as a valid skill path (parent relative path).`,
+          );
+        }
+      }),
+    );
 
-    testT("rejects absolute paths", async () => {
-      const invalidPaths = [
-        // Unix absolute paths
-        "/Users/username/skills",
-        "/absolute/path",
-        "/usr/local/skills",
-        // Windows absolute paths
-        "C:\\Users\\skills",
-        "D:/skills",
-        "c:\\folder",
-      ];
+    testT("rejects absolute paths", () =>
+      asPromise(() => {
+        const invalidPaths = [
+          // Unix absolute paths
+          "/Users/username/skills",
+          "/absolute/path",
+          "/usr/local/skills",
+          // Windows absolute paths
+          "C:\\Users\\skills",
+          "D:/skills",
+          "c:\\folder",
+        ];
 
-      for (const path of invalidPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          false,
-          `'${path}' must be rejected (absolute paths not supported for portability).`,
-        );
-      }
-    });
+        for (const path of invalidPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            false,
+            `'${path}' must be rejected (absolute paths not supported for portability).`,
+          );
+        }
+      }),
+    );
 
-    testT("rejects tilde paths without path separator", async () => {
-      const invalidPaths = [
-        "~abc",
-        "~skills",
-        "~.config",
-        // Windows-style backslash paths are not supported for cross-platform sharing
-        "~\\folder",
-        "~\\.copilot\\skills",
-      ];
+    testT("rejects tilde paths without path separator", () =>
+      asPromise(() => {
+        const invalidPaths = [
+          "~abc",
+          "~skills",
+          "~.config",
+          // Windows-style backslash paths are not supported for cross-platform sharing
+          "~\\folder",
+          "~\\.copilot\\skills",
+        ];
 
-      for (const path of invalidPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          false,
-          `'${path}' must be rejected (tilde must be followed by / only, not \\).`,
-        );
-      }
-    });
+        for (const path of invalidPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            false,
+            `'${path}' must be rejected (tilde must be followed by / only, not \\).`,
+          );
+        }
+      }),
+    );
 
-    testT("rejects paths with backslashes", async () => {
-      const invalidPaths = [
-        "folder\\subfolder",
-        ".\\skills",
-        "..\\parent\\folder",
-        "my\\skills\\folder",
-      ];
+    testT("rejects paths with backslashes", () =>
+      asPromise(() => {
+        const invalidPaths = [
+          "folder\\subfolder",
+          ".\\skills",
+          "..\\parent\\folder",
+          "my\\skills\\folder",
+        ];
 
-      for (const path of invalidPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          false,
-          `'${path}' must be rejected (backslash paths not supported for cross-platform sharing).`,
-        );
-      }
-    });
+        for (const path of invalidPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            false,
+            `'${path}' must be rejected (backslash paths not supported for cross-platform sharing).`,
+          );
+        }
+      }),
+    );
 
-    testT("rejects glob patterns", async () => {
-      const invalidPaths = [
-        "skills/*",
-        "skills/**",
-        "**/skills",
-        "skills/*.md",
-        "skills/**/*.md",
-        "{skill1,skill2}",
-        "skill[1,2,3]",
-        "skills?",
-        "./skills/*",
-        "~/skills/**",
-      ];
+    testT("rejects glob patterns", () =>
+      asPromise(() => {
+        const invalidPaths = [
+          "skills/*",
+          "skills/**",
+          "**/skills",
+          "skills/*.md",
+          "skills/**/*.md",
+          "{skill1,skill2}",
+          "skill[1,2,3]",
+          "skills?",
+          "./skills/*",
+          "~/skills/**",
+        ];
 
-      for (const path of invalidPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          false,
-          `'${path}' must be rejected (glob patterns not supported for performance).`,
-        );
-      }
-    });
+        for (const path of invalidPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            false,
+            `'${path}' must be rejected (glob patterns not supported for performance).`,
+          );
+        }
+      }),
+    );
 
-    testT("rejects empty or whitespace paths", async () => {
-      const invalidPaths = ["", "   ", "\t", "\n"];
+    testT("rejects empty or whitespace paths", () =>
+      asPromise(() => {
+        const invalidPaths = ["", "   ", "\t", "\n"];
 
-      for (const path of invalidPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          false,
-          `'${path}' must be rejected (empty or whitespace only).`,
-        );
-      }
-    });
+        for (const path of invalidPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            false,
+            `'${path}' must be rejected (empty or whitespace only).`,
+          );
+        }
+      }),
+    );
 
-    testT("handles paths with spaces", async () => {
-      const validPaths = [
-        "my skills",
-        "./my skills/folder",
-        "~/my skills",
-        "../shared skills",
-      ];
+    testT("handles paths with spaces", () =>
+      asPromise(() => {
+        const validPaths = [
+          "my skills",
+          "./my skills/folder",
+          "~/my skills",
+          "../shared skills",
+        ];
 
-      for (const path of validPaths) {
-        assert.strictEqual(
-          isValidPromptFolderPath(path),
-          true,
-          `'${path}' must be accepted (paths with spaces are valid).`,
-        );
-      }
-    });
+        for (const path of validPaths) {
+          assert.strictEqual(
+            isValidPromptFolderPath(path),
+            true,
+            `'${path}' must be accepted (paths with spaces are valid).`,
+          );
+        }
+      }),
+    );
   });
 
   suite("hasGlobPattern", () => {
-    testT("detects single wildcard", async () => {
-      const pathsWithGlob = ["skills/*", "my-skills/*", "*.md", "*/folder"];
+    testT("detects single wildcard", () =>
+      asPromise(() => {
+        const pathsWithGlob = ["skills/*", "my-skills/*", "*.md", "*/folder"];
 
-      for (const path of pathsWithGlob) {
-        assert.strictEqual(
-          hasGlobPattern(path),
-          true,
-          `'${path}' must be detected as having a glob pattern.`,
-        );
-      }
-    });
+        for (const path of pathsWithGlob) {
+          assert.strictEqual(
+            hasGlobPattern(path),
+            true,
+            `'${path}' must be detected as having a glob pattern.`,
+          );
+        }
+      }),
+    );
 
-    testT("detects double wildcard", async () => {
-      const pathsWithGlob = ["skills/**", "**/skills", "**/*.md", "a/**/b"];
+    testT("detects double wildcard", () =>
+      asPromise(() => {
+        const pathsWithGlob = ["skills/**", "**/skills", "**/*.md", "a/**/b"];
 
-      for (const path of pathsWithGlob) {
-        assert.strictEqual(
-          hasGlobPattern(path),
-          true,
-          `'${path}' must be detected as having a glob pattern.`,
-        );
-      }
-    });
+        for (const path of pathsWithGlob) {
+          assert.strictEqual(
+            hasGlobPattern(path),
+            true,
+            `'${path}' must be detected as having a glob pattern.`,
+          );
+        }
+      }),
+    );
 
-    testT("returns false for paths without wildcards", async () => {
-      const pathsWithoutGlob = [
-        "skills",
-        "./skills/folder",
-        "~/skills",
-        "../parent/folder",
-        ".github/prompts",
-      ];
+    testT("returns false for paths without wildcards", () =>
+      asPromise(() => {
+        const pathsWithoutGlob = [
+          "skills",
+          "./skills/folder",
+          "~/skills",
+          "../parent/folder",
+          ".github/prompts",
+        ];
 
-      for (const path of pathsWithoutGlob) {
-        assert.strictEqual(
-          hasGlobPattern(path),
-          false,
-          `'${path}' must not be detected as having a glob pattern.`,
-        );
-      }
-    });
+        for (const path of pathsWithoutGlob) {
+          assert.strictEqual(
+            hasGlobPattern(path),
+            false,
+            `'${path}' must not be detected as having a glob pattern.`,
+          );
+        }
+      }),
+    );
   });
 
   suite("getConfigBasedSourceFolders", () => {

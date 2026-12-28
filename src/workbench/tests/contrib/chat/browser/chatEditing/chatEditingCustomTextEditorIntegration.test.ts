@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -85,26 +85,28 @@ class TestNavigation extends Disposable implements ICustomTextEditorNavigation {
     this._onDidChangeSelection.fire();
   }
 
-  async revealRange(
+  revealRange(
     range: IRange,
     selection: ISelection | undefined,
     preserveFocus: boolean,
     token: CancellationToken,
   ): Promise<void> {
-    const validatedRange = this.model.validateRange(range);
-    assert.ok(
-      validatedRange.equalsRange(range),
-      `Invalid range passed to revealRange: ${Range.lift(range).toString()} (expected ${validatedRange.toString()})`,
-    );
-    if (selection) {
-      const selRange = Selection.liftSelection(selection);
-      const validatedSel = this.model.validateRange(selRange);
+    return asPromise(() => {
+      const validatedRange = this.model.validateRange(range);
       assert.ok(
-        validatedSel.equalsRange(selRange),
-        `Invalid selection passed to revealRange`,
+        validatedRange.equalsRange(range),
+        `Invalid range passed to revealRange: ${Range.lift(range).toString()} (expected ${validatedRange.toString()})`,
       );
-    }
-    this.revealed.push({ range, selection, preserveFocus, token });
+      if (selection) {
+        const selRange = Selection.liftSelection(selection);
+        const validatedSel = this.model.validateRange(selRange);
+        assert.ok(
+          validatedSel.equalsRange(selRange),
+          `Invalid selection passed to revealRange`,
+        );
+      }
+      this.revealed.push({ range, selection, preserveFocus, token });
+    });
   }
 
   captureViewState() {
@@ -129,10 +131,11 @@ suite("ChatEditingCustomTextEditorIntegration", () => {
 
     const openedDiffs: unknown[] = [];
     instantiation.stub(IEditorService, {
-      openEditor: async (editor: unknown) => {
-        openedDiffs.push(editor);
-        return undefined;
-      },
+      openEditor: (editor: unknown) =>
+        asPromise(() => {
+          openedDiffs.push(editor);
+          return undefined;
+        }),
       getEditors: () => [],
     });
 
@@ -221,14 +224,16 @@ suite("ChatEditingCustomTextEditorIntegration", () => {
       moves: [],
       originalModel,
       modifiedModel,
-      keep: async (change) => {
-        kept.push(change);
-        return true;
-      },
-      undo: async (change) => {
-        undone.push(change);
-        return true;
-      },
+      keep: (change) =>
+        asPromise(() => {
+          kept.push(change);
+          return true;
+        }),
+      undo: (change) =>
+        asPromise(() => {
+          undone.push(change);
+          return true;
+        }),
     });
 
     const entryState = observableValue(

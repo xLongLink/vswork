@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -189,8 +189,8 @@ suite("AgentsModeService", () => {
       ),
     );
     trusted = new Set([windowFolder.toString()]);
-    testObject.setTrustResolver(async (uris) =>
-      uris.every((uri) => trusted.has(uri.toString())),
+    testObject.setTrustResolver((uris) =>
+      asPromise(() => uris.every((uri) => trusted.has(uri.toString()))),
     );
   }
 
@@ -603,14 +603,16 @@ suite("AgentsModeService", () => {
         {
           id: "worktrees",
           provideLocations: () => Promise.resolve([]),
-          resolveLocation: async (_primary, location) =>
-            location.path.includes(".worktrees/")
-              ? {
-                  uri: location,
-                  label: `Worktree ${basename(location)}`,
-                  icon: Codicon.gitBranch,
-                }
-              : undefined,
+          resolveLocation: (_primary, location) =>
+            asPromise(() =>
+              location.path.includes(".worktrees/")
+                ? {
+                    uri: location,
+                    label: `Worktree ${basename(location)}`,
+                    icon: Codicon.gitBranch,
+                  }
+                : undefined,
+            ),
         },
         { builtIn: true },
       ),

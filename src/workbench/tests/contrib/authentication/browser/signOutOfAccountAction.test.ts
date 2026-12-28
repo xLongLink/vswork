@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -37,16 +38,19 @@ suite("SignOutOfAccountAction", () => {
       new TestInstantiationService(),
     );
     instantiationService.stub(IAuthenticationService, {
-      getSessions: async (id: string) =>
-        ["alice", "bob"].map((label) => ({
-          id: `${id}-${label}`,
-          accessToken: "token",
-          account: { id: label, label },
-          scopes: [],
-        })),
-      removeSession: async (id: string, sessionId: string) => {
-        steps.push(`remove ${id} ${sessionId}`);
-      },
+      getSessions: (id: string) =>
+        asPromise(() =>
+          ["alice", "bob"].map((label) => ({
+            id: `${id}-${label}`,
+            accessToken: "token",
+            account: { id: label, label },
+            scopes: [],
+          })),
+        ),
+      removeSession: (id: string, sessionId: string) =>
+        asPromise(() => {
+          steps.push(`remove ${id} ${sessionId}`);
+        }),
     });
     instantiationService.stub(IAuthenticationUsageService, {
       readAccountUsages: () => [],
@@ -64,9 +68,10 @@ suite("SignOutOfAccountAction", () => {
     });
     instantiationService.stub(IDefaultAccountService, {
       currentDefaultAccount: defaultAccount,
-      signOut: async () => {
-        steps.push("default account signed out");
-      },
+      signOut: () =>
+        asPromise(() => {
+          steps.push("default account signed out");
+        }),
     });
     await instantiationService.invokeFunction((accessor) =>
       new SignOutOfAccountAction().run(accessor, { providerId, accountLabel }),

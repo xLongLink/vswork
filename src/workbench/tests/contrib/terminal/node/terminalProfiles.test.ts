@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { deepStrictEqual, fail, ok, strictEqual } from "assert";
 import { isWindows } from "@vswork/core/common/platform.js";
 import {
@@ -500,14 +501,18 @@ suite("Workbench - TerminalProfiles", () => {
     etcShellsContent: string = "",
   ): IFsProvider {
     const provider = {
-      async existsFile(path: string): Promise<boolean> {
-        return expectedPaths.includes(path);
+      existsFile(path: string): Promise<boolean> {
+        return asPromise(() => {
+          return expectedPaths.includes(path);
+        });
       },
-      async readFile(path: string): Promise<Buffer> {
-        if (path !== "/etc/shells") {
-          fail("Unexepected path");
-        }
-        return Buffer.from(etcShellsContent);
+      readFile(path: string): Promise<Buffer> {
+        return asPromise(() => {
+          if (path !== "/etc/shells") {
+            fail("Unexepected path");
+          }
+          return Buffer.from(etcShellsContent);
+        });
       },
     };
     return provider;

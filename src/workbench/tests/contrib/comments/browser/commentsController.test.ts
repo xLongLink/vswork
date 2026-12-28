@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -236,8 +240,10 @@ suite("CommentController", () => {
               events.push(`display:${thread.threadId}`);
               await display();
             }
-            override async update(): Promise<void> {
-              events.push(`update:${thread.threadId}`);
+            override update(): Promise<void> {
+              return asPromise(() => {
+                events.push(`update:${thread.threadId}`);
+              });
             }
             override getPendingComments() {
               return { newComment: undefined, edits: {} };

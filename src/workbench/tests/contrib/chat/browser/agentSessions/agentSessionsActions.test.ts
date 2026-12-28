@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { getActiveDocument } from "@vswork/core/browser/dom.js";
 import {
@@ -161,13 +162,11 @@ suite("AgentSessionsActions", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (
-          commandId: string,
-          target: { sessionResource: URI },
-        ) => {
-          calls.push({ commandId, target });
-          return undefined;
-        },
+        executeCommand: (commandId: string, target: { sessionResource: URI }) =>
+          asPromise(() => {
+            calls.push({ commandId, target });
+            return undefined;
+          }),
       }),
     );
     const session = upcastPartial<IAgentSession>({
@@ -368,14 +367,15 @@ suite("AgentSessionsActions", () => {
     instantiationService.stub(
       IChatWidgetService,
       upcastPartial<IChatWidgetService>({
-        openSession: async (resource, group, options) => {
-          opened.push({
-            resource: resource.toString(),
-            group,
-            auxiliary: !!options?.auxiliary,
-          });
-          return undefined;
-        },
+        openSession: (resource, group, options) =>
+          asPromise(() => {
+            opened.push({
+              resource: resource.toString(),
+              group,
+              auxiliary: !!options?.auxiliary,
+            });
+            return undefined;
+          }),
       }),
     );
     // The list passes its selected sessions, which only share the resource with agent sessions.
@@ -417,13 +417,11 @@ suite("AgentSessionsActions", () => {
     instantiationService.stub(
       ICommandService,
       upcastPartial<ICommandService>({
-        executeCommand: async (
-          commandId: string,
-          target: { sessionResource: URI },
-        ) => {
-          calls.push({ commandId, target });
-          return undefined;
-        },
+        executeCommand: (commandId: string, target: { sessionResource: URI }) =>
+          asPromise(() => {
+            calls.push({ commandId, target });
+            return undefined;
+          }),
       }),
     );
     await instantiationService.invokeFunction((accessor) =>
@@ -993,10 +991,11 @@ suite("AgentSessionsActions", () => {
     instantiationService.stub(
       IQuickInputService,
       upcastPartial<IQuickInputService>({
-        input: async (options) => {
-          promptValue = options?.value;
-          return "Renamed title";
-        },
+        input: (options) =>
+          asPromise(() => {
+            promptValue = options?.value;
+            return "Renamed title";
+          }),
       }),
     );
 
@@ -1069,19 +1068,21 @@ suite("AgentSessionsActions", () => {
     instantiationService.stub(
       IQuickInputService,
       upcastPartial<IQuickInputService>({
-        input: async () => {
-          inputCalls++;
-          return "Renamed title";
-        },
+        input: () =>
+          asPromise(() => {
+            inputCalls++;
+            return "Renamed title";
+          }),
       }),
     );
     instantiationService.stub(
       IChatSessionsService,
       upcastPartial<IChatSessionsService>({
         sessionSupportsRename: () => supportsRename,
-        renameChatSession: async (resource, title) => {
-          renames.push({ resource: resource.toString(), title });
-        },
+        renameChatSession: (resource, title) =>
+          asPromise(() => {
+            renames.push({ resource: resource.toString(), title });
+          }),
       }),
     );
 

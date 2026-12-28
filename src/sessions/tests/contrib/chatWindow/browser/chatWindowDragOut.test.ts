@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -37,11 +38,13 @@ suite("Chat Window Drag Out", () => {
       bounds: Partial<IRectangle>;
     }[] = [];
     const hostService = new (class extends mock<IHostService>() {
-      override async getCursorScreenPoint() {
-        return {
-          point: { x: outside + 500, y: 500 },
-          display: { x: outside, y: 0, width: 2000, height: 2000 },
-        };
+      override getCursorScreenPoint() {
+        return asPromise(() => {
+          return {
+            point: { x: outside + 500, y: 500 },
+            display: { x: outside, y: 0, width: 2000, height: 2000 },
+          };
+        });
       }
     })();
     const context = {
@@ -49,17 +52,18 @@ suite("Chat Window Drag Out", () => {
       isEnabled: () => options.enabled,
       dragToOpenWindow: () => options.dragToOpenWindow ?? true,
       hasProvider: observableValue("hasProvider", options.hasProvider ?? true),
-      open: async (
+      open: (
         session: ISession,
         chat: URI,
         openOptions: { readonly bounds: Partial<IRectangle> },
-      ) => {
-        opened.push({
-          session: session.sessionId,
-          chat: chat.toString(),
-          bounds: openOptions.bounds,
-        });
-      },
+      ) =>
+        asPromise(() => {
+          opened.push({
+            session: session.sessionId,
+            chat: chat.toString(),
+            bounds: openOptions.bounds,
+          });
+        }),
     };
     const element = mainWindow.document.body.appendChild(
       mainWindow.document.createElement("div"),

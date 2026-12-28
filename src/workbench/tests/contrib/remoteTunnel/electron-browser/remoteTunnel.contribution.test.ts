@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -112,10 +116,10 @@ class TestAuthenticationService extends mock<IAuthenticationService>() {
     return this.provider;
   }
 
-  override async getAccounts(): Promise<
-    readonly AuthenticationSessionAccount[]
-  > {
-    return this.accounts;
+  override getAccounts(): Promise<readonly AuthenticationSessionAccount[]> {
+    return asPromise(() => {
+      return this.accounts;
+    });
   }
 
   override async getSessions(
@@ -197,13 +201,15 @@ class TestRemoteTunnelService extends mock<IRemoteTunnelService>() {
     return Promise.resolve({ type: "disconnected" });
   }
 
-  override async startTunnel(mode: ActiveTunnelMode): Promise<TunnelStatus> {
-    this.startedModes.push(mode);
-    return {
-      type: "connected",
-      info: { tunnelName: "test-tunnel", isAttached: false },
-      serviceInstallFailed: false,
-    };
+  override startTunnel(mode: ActiveTunnelMode): Promise<TunnelStatus> {
+    return asPromise(() => {
+      this.startedModes.push(mode);
+      return {
+        type: "connected",
+        info: { tunnelName: "test-tunnel", isAttached: false },
+        serviceInstallFailed: false,
+      };
+    });
   }
 
   readonly startedSecondarySessions: IRemoteTunnelSession[] = [];
@@ -221,18 +227,22 @@ class TestRemoteTunnelService extends mock<IRemoteTunnelService>() {
     | undefined
   > = [];
 
-  override async startSecondaryTunnel(
+  override startSecondaryTunnel(
     session: IRemoteTunnelSession,
   ): Promise<TunnelStatus> {
-    this.startedSecondarySessions.push(session);
-    return this.secondaryStatus;
+    return asPromise(() => {
+      this.startedSecondarySessions.push(session);
+      return this.secondaryStatus;
+    });
   }
 
-  override async stopSecondaryTunnel(options?: {
+  override stopSecondaryTunnel(options?: {
     readonly unlessConnected?: boolean;
     readonly onlyIfDisconnected?: boolean;
   }): Promise<void> {
-    this.stoppedSecondary.push(options);
+    return asPromise(() => {
+      this.stoppedSecondary.push(options);
+    });
   }
 
   override getTunnelName(): Promise<string | undefined> {
@@ -269,9 +279,11 @@ class RecordingDialogService extends mock<IDialogService>() {
     super();
   }
 
-  override async confirm(confirmation: IConfirmation) {
-    this.details.push(confirmation.detail);
-    return { confirmed: this.confirmed };
+  override confirm(confirmation: IConfirmation) {
+    return asPromise(() => {
+      this.details.push(confirmation.detail);
+      return { confirmed: this.confirmed };
+    });
   }
 }
 class TestCommandService extends mock<ICommandService>() {}
@@ -347,9 +359,11 @@ suite("RemoteTunnelWorkbenchContribution", () => {
     instantiation.set(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm() {
-          confirmations++;
-          return { confirmed: false };
+        override confirm() {
+          return asPromise(() => {
+            confirmations++;
+            return { confirmed: false };
+          });
         }
       })(),
     );
@@ -427,18 +441,23 @@ suite("RemoteTunnelWorkbenchContribution", () => {
       ]);
       const quickInputService = new TestQuickInputService();
       const remoteTunnelService = new (class extends TestRemoteTunnelService {
-        override async startTunnel(): Promise<TunnelStatus> {
-          return {
-            type: "connected",
-            info: {
-              tunnelName,
-              isAttached: false,
-              ...(hasLink
-                ? { link: "https://example.com/tunnel", domain: "example.com" }
-                : {}),
-            },
-            serviceInstallFailed: false,
-          };
+        override startTunnel(): Promise<TunnelStatus> {
+          return asPromise(() => {
+            return {
+              type: "connected",
+              info: {
+                tunnelName,
+                isAttached: false,
+                ...(hasLink
+                  ? {
+                      link: "https://example.com/tunnel",
+                      domain: "example.com",
+                    }
+                  : {}),
+              },
+              serviceInstallFailed: false,
+            };
+          });
         }
       })();
       createContribution(
@@ -467,8 +486,10 @@ suite("RemoteTunnelWorkbenchContribution", () => {
       instantiation.set(
         IClipboardService,
         new (class extends mock<IClipboardService>() {
-          override async writeText(text: string): Promise<void> {
-            copied.push(text);
+          override writeText(text: string): Promise<void> {
+            return asPromise(() => {
+              copied.push(text);
+            });
           }
         })(),
       );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -25,24 +26,28 @@ suite("ChatPullRequestContentPart", () => {
     instantiation.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(
+        override executeCommand<R>(
           id: string,
           ...args: unknown[]
         ): Promise<R | undefined> {
-          executed.push([id, ...args]);
-          return undefined;
+          return asPromise(() => {
+            executed.push([id, ...args]);
+            return undefined;
+          });
         }
       })(),
     );
     instantiation.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(
+        override open(
           resource: Parameters<IOpenerService["open"]>[0],
           options?: Parameters<IOpenerService["open"]>[1],
         ): Promise<boolean> {
-          opened.push(`${resource.toString()} ${JSON.stringify(options)}`);
-          return true;
+          return asPromise(() => {
+            opened.push(`${resource.toString()} ${JSON.stringify(options)}`);
+            return true;
+          });
         }
       })(),
     );

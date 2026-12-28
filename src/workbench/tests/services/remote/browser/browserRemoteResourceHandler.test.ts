@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { FileAccess } from "@vswork/core/common/network.js";
@@ -34,23 +34,25 @@ suite("BrowserRemoteResourceLoader", () => {
     const requests = store.add(new Emitter<IRemoteResourceRequest>());
     const reads: URI[] = [];
     const fileService = new (class extends mock<IFileService>() {
-      override async readFile(resource: URI): Promise<IFileContent> {
-        reads.push(resource);
-        if (readError) {
-          throw readError;
-        }
-        return {
-          resource,
-          name: "image.png",
-          mtime: 0,
-          ctime: 0,
-          size: 5,
-          etag: "",
-          readonly: true,
-          locked: false,
-          executable: false,
-          value: VSBuffer.fromString("image"),
-        };
+      override readFile(resource: URI): Promise<IFileContent> {
+        return asPromise(() => {
+          reads.push(resource);
+          if (readError) {
+            throw readError;
+          }
+          return {
+            resource,
+            name: "image.png",
+            mtime: 0,
+            ctime: 0,
+            size: 5,
+            etag: "",
+            readonly: true,
+            locked: false,
+            executable: false,
+            value: VSBuffer.fromString("image"),
+          };
+        });
       }
     })();
     const browserResources = store.add(

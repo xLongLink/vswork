@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import type * as vscode from "vscode";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -86,35 +90,43 @@ class TestObservation
       label: "Start",
       icon: new ThemeIcon("play"),
       executionScope: "resource",
-      prepare: async () =>
-        this.skip
-          ? { kind: "skipped", reason: "Confirmation cancelled" }
-          : { kind: "ready" },
-      run: async () => {
-        if (this.failure) {
-          throw this.failure;
-        }
-        this.effects++;
-        this.updateDetails({
-          main: {
-            title: "Experiment",
-            description: "Running",
-            actions: ["start"],
-          },
-        });
-        this.update({
-          ...this.state,
-          main: { ...this.state.main!, description: "Running" },
-          stateActions: [
-            { id: "start", enabled: false, disabledReason: "Already running" },
-          ],
-        });
-        return { kind: "completed", summary: "Started" };
-      },
-      reconcile: async (runId) => {
-        this.reconciled.push(runId);
-        return { kind: "notExecuted" };
-      },
+      prepare: () =>
+        asPromise(() =>
+          this.skip
+            ? { kind: "skipped", reason: "Confirmation cancelled" }
+            : { kind: "ready" },
+        ),
+      run: () =>
+        asPromise(() => {
+          if (this.failure) {
+            throw this.failure;
+          }
+          this.effects++;
+          this.updateDetails({
+            main: {
+              title: "Experiment",
+              description: "Running",
+              actions: ["start"],
+            },
+          });
+          this.update({
+            ...this.state,
+            main: { ...this.state.main!, description: "Running" },
+            stateActions: [
+              {
+                id: "start",
+                enabled: false,
+                disabledReason: "Already running",
+              },
+            ],
+          });
+          return { kind: "completed", summary: "Started" };
+        }),
+      reconcile: (runId) =>
+        asPromise(() => {
+          this.reconciled.push(runId);
+          return { kind: "notExecuted" };
+        }),
     },
   ];
 
@@ -130,9 +142,10 @@ class TestObservation
       },
       ...(this.canRunItemActions
         ? {
-            runItemAction: async (itemId: string, actionId: string) => {
-              this.itemActionRuns.push(`${itemId}:${actionId}`);
-            },
+            runItemAction: (itemId: string, actionId: string) =>
+              asPromise(() => {
+                this.itemActionRuns.push(`${itemId}:${actionId}`);
+              }),
           }
         : {}),
     };
@@ -145,16 +158,17 @@ class TestObservation
       },
       onDidChange: this.detailsChanged.event,
       dispose: model.dispose,
-      loadMore: async () => {
-        this.loadMoreCalls++;
-        this.updateDetails({
-          ...this.details,
-          [detailsId]: {
-            ...this.details[detailsId],
-            facts: [{ id: "next", label: "Page", value: "Next page" }],
-          },
-        });
-      },
+      loadMore: () =>
+        asPromise(() => {
+          this.loadMoreCalls++;
+          this.updateDetails({
+            ...this.details,
+            [detailsId]: {
+              ...this.details[detailsId],
+              facts: [{ id: "next", label: "Page", value: "Next page" }],
+            },
+          });
+        }),
     };
   }
 
@@ -246,49 +260,54 @@ suite("Chat artifact integration extension bridge", () => {
       },
       available: constObservable(true),
       isOwner: () => true,
-      acquireSession: async () =>
-        new ImmortalReference(
-          constObservable({
-            availability: { kind: "available" as const },
-            archived: false,
-            artifacts: [
-              {
-                id: "record",
-                resource: resource.toString(),
-                label: "Recorded experiment",
-                origin: { chat: origin },
-              },
-            ],
-          }),
+      acquireSession: () =>
+        asPromise(
+          () =>
+            new ImmortalReference(
+              constObservable({
+                availability: { kind: "available" as const },
+                archived: false,
+                artifacts: [
+                  {
+                    id: "record",
+                    resource: resource.toString(),
+                    label: "Recorded experiment",
+                    origin: { chat: origin },
+                  },
+                ],
+              }),
+            ),
         ),
       authorize: () => Promise.resolve({ kind: "allowed" }),
-      postNotice: async (notice) => {
-        notices.push(notice);
-      },
+      postNotice: (notice) =>
+        asPromise(() => {
+          notices.push(notice);
+        }),
       chat: {
         admission: "bestEffort",
         observeChat: () => ({
           state: constObservable({ available: true, busy: false }),
           dispose() {},
         }),
-        submit: async (request) => {
-          prompts.push(request);
-          const outcome = {
-            kind: "completed",
-            reason: "Analysis completed",
-          } as const;
-          return {
-            kind: "accepted",
-            handle: {
-              requestId: request.requestId,
-              receipt: { kind: "turn", turnId: request.requestId },
-              state: constObservable(outcome),
-              completion: Promise.resolve(outcome),
-              cancel: async () => {},
-              dispose: () => {},
-            },
-          };
-        },
+        submit: (request) =>
+          asPromise(() => {
+            prompts.push(request);
+            const outcome = {
+              kind: "completed",
+              reason: "Analysis completed",
+            } as const;
+            return {
+              kind: "accepted",
+              handle: {
+                requestId: request.requestId,
+                receipt: { kind: "turn", turnId: request.requestId },
+                state: constObservable(outcome),
+                completion: Promise.resolve(outcome),
+                cancel: async () => {},
+                dispose: () => {},
+              },
+            };
+          }),
         recover: () => {
           return Promise.reject(
             new Error("Extension resource actions must not recover prompts"),
@@ -299,9 +318,10 @@ suite("Chat artifact integration extension bridge", () => {
     };
     const storage: IArtifactIntegrationStorage = {
       read: () => Promise.resolve(persisted),
-      write: async (value) => {
-        persisted = value;
-      },
+      write: (value) =>
+        asPromise(() => {
+          persisted = value;
+        }),
     };
     const service = store.add(
       new ArtifactIntegrationService(runtime, storage, registry, log),

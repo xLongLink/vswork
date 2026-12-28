@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   autorun,
   constObservable,
@@ -616,12 +616,14 @@ suite("Session chat view editor", () => {
         override getWindow() {
           return {} as ReturnType<IChatWindowService["getWindow"]>;
         }
-        override async open(chat: URI, options?: IChatWindowOpenOptions) {
-          opened.push({
-            chat: chat.toString(),
-            tabOf: options?.tabOf?.toString(),
+        override open(chat: URI, options?: IChatWindowOpenOptions) {
+          return asPromise(() => {
+            opened.push({
+              chat: chat.toString(),
+              tabOf: options?.tabOf?.toString(),
+            });
+            return undefined;
           });
-          return undefined;
         }
       })(),
     );

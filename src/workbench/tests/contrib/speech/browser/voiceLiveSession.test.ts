@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -40,14 +40,15 @@ suite("Voice live session bridge", () => {
     const registration = store.add(
       service.registerVoiceLiveSessionProvider("live", {
         metadata: { extension, displayName: "Copilot" },
-        createVoiceLiveSession: async (sdp, token) => {
-          assert.strictEqual(token, source.token);
-          offers.push(sdp);
-          return {
-            available: true,
-            session: { sessionId: "live-1", sdp: "answer" },
-          };
-        },
+        createVoiceLiveSession: (sdp, token) =>
+          asPromise(() => {
+            assert.strictEqual(token, source.token);
+            offers.push(sdp);
+            return {
+              available: true,
+              session: { sessionId: "live-1", sdp: "answer" },
+            };
+          }),
       }),
     );
 

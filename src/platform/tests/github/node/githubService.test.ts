@@ -5,7 +5,11 @@
 
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -235,14 +239,18 @@ suite("GitHubService", () => {
         onDidChange: changes.event,
         getToken: (context) => tokens.get(context.sessionId),
       },
-      fetch: async (_url, init) =>
-        new Response(
-          JSON.stringify({
-            id:
-              new Headers(init?.headers).get("Authorization") === "Bearer one"
-                ? 101
-                : 202,
-          }),
+      fetch: (_url, init) =>
+        asPromise(
+          () =>
+            new Response(
+              JSON.stringify({
+                id:
+                  new Headers(init?.headers).get("Authorization") ===
+                  "Bearer one"
+                    ? 101
+                    : 202,
+              }),
+            ),
         ),
     });
     const first = disposables.add(
@@ -424,15 +432,16 @@ suite("GitHubService", () => {
           onDidChange: changes.event,
           getToken: () => "token",
         },
-        fetch: async () => {
-          calls++;
-          return calls === 1
-            ? new Response(null, {
-                status: 429,
-                headers: { "Retry-After": "120" },
-              })
-            : new Response('{"id":101}');
-        },
+        fetch: () =>
+          asPromise(() => {
+            calls++;
+            return calls === 1
+              ? new Response(null, {
+                  status: 429,
+                  headers: { "Retry-After": "120" },
+                })
+              : new Response('{"id":101}');
+          }),
       });
       const first = disposables.add(service.acquireClient(clientOptions()));
       await assert.rejects(
@@ -484,28 +493,29 @@ suite("GitHubService", () => {
               onDidChange: changes.event,
               getToken: () => token,
             },
-            fetch: async (input) => {
-              const path = new URL(String(input)).pathname;
-              requests.push({ path, at: Date.now() - start });
-              return path === "/user"
-                ? new Response('{"id":101}')
-                : new Response(
-                    JSON.stringify({
-                      message:
-                        quota === "secondary"
-                          ? "You have exceeded a secondary rate limit"
-                          : "API rate limit exceeded",
-                    }),
-                    {
-                      status: 403,
-                      headers: {
-                        "Retry-After": "5",
-                        "x-ratelimit-resource":
-                          quota === "core" ? "core" : "search",
+            fetch: (input) =>
+              asPromise(() => {
+                const path = new URL(String(input)).pathname;
+                requests.push({ path, at: Date.now() - start });
+                return path === "/user"
+                  ? new Response('{"id":101}')
+                  : new Response(
+                      JSON.stringify({
+                        message:
+                          quota === "secondary"
+                            ? "You have exceeded a secondary rate limit"
+                            : "API rate limit exceeded",
+                      }),
+                      {
+                        status: 403,
+                        headers: {
+                          "Retry-After": "5",
+                          "x-ratelimit-resource":
+                            quota === "core" ? "core" : "search",
+                        },
                       },
-                    },
-                  );
-            },
+                    );
+              }),
           });
           try {
             const first = disposables.add(
@@ -558,33 +568,34 @@ suite("GitHubService", () => {
             onDidChange: changes.event,
             getToken: () => token,
           },
-          fetch: async (input) => {
-            const path = new URL(String(input)).pathname;
-            requests.push({ path, at: Date.now() });
-            if (path === "/user") {
-              return Response.json({ id: 101 });
-            }
-            if (path === "/repos/owner/repo") {
-              return Response.json(
-                {},
-                {
-                  headers: {
-                    "x-ratelimit-resource": "custom_resource",
-                    "x-ratelimit-remaining": "0",
-                    "x-ratelimit-reset": "3600",
+          fetch: (input) =>
+            asPromise(() => {
+              const path = new URL(String(input)).pathname;
+              requests.push({ path, at: Date.now() });
+              if (path === "/user") {
+                return Response.json({ id: 101 });
+              }
+              if (path === "/repos/owner/repo") {
+                return Response.json(
+                  {},
+                  {
+                    headers: {
+                      "x-ratelimit-resource": "custom_resource",
+                      "x-ratelimit-remaining": "0",
+                      "x-ratelimit-reset": "3600",
+                    },
                   },
+                );
+              }
+              assert.strictEqual(path, "/graphql");
+              return Response.json({
+                data: {
+                  pullRequest: { fields: [] },
+                  repository: { fields: [] },
+                  r0: null,
                 },
-              );
-            }
-            assert.strictEqual(path, "/graphql");
-            return Response.json({
-              data: {
-                pullRequest: { fields: [] },
-                repository: { fields: [] },
-                r0: null,
-              },
-            });
-          },
+              });
+            }),
         });
         try {
           const first = disposables.add(service.acquireClient(clientOptions()));
@@ -656,21 +667,22 @@ suite("GitHubService", () => {
       const requests: number[] = [];
       const service = setup({
         credentialProvider: { onDidChange: Event.None, getToken: () => token },
-        fetch: async () => {
-          requests.push(Date.now());
-          return requests.length === 1
-            ? Response.json(
-                {},
-                {
-                  status: 429,
-                  headers: {
-                    "x-ratelimit-resource": "custom_identity",
-                    "Retry-After": "5",
+        fetch: () =>
+          asPromise(() => {
+            requests.push(Date.now());
+            return requests.length === 1
+              ? Response.json(
+                  {},
+                  {
+                    status: 429,
+                    headers: {
+                      "x-ratelimit-resource": "custom_identity",
+                      "Retry-After": "5",
+                    },
                   },
-                },
-              )
-            : Response.json({ id: 101 });
-        },
+                )
+              : Response.json({ id: 101 });
+          }),
       });
       try {
         const client = disposables.add(
@@ -694,35 +706,36 @@ suite("GitHubService", () => {
       const requests: { path: string; at: number }[] = [];
       const service = setup({
         credentialProvider: { onDidChange: Event.None, getToken: () => token },
-        fetch: async (input) => {
-          const path = new URL(String(input)).pathname;
-          requests.push({ path, at: Date.now() });
-          if (path === "/user") {
-            return Response.json(
-              { id: 101 },
-              requests.length === 1
-                ? {
-                    headers: {
-                      "x-ratelimit-resource": "custom_identity",
-                      "x-ratelimit-remaining": "0",
-                      "x-ratelimit-reset": "5",
-                    },
-                  }
-                : {},
-            );
-          }
-          if (path === "/graphql") {
-            return Response.json({
-              data: {
-                pullRequest: { fields: [] },
-                repository: { fields: [] },
-                r0: null,
-              },
-            });
-          }
-          assert.strictEqual(path, "/repos/owner/repo");
-          return Response.json({});
-        },
+        fetch: (input) =>
+          asPromise(() => {
+            const path = new URL(String(input)).pathname;
+            requests.push({ path, at: Date.now() });
+            if (path === "/user") {
+              return Response.json(
+                { id: 101 },
+                requests.length === 1
+                  ? {
+                      headers: {
+                        "x-ratelimit-resource": "custom_identity",
+                        "x-ratelimit-remaining": "0",
+                        "x-ratelimit-reset": "5",
+                      },
+                    }
+                  : {},
+              );
+            }
+            if (path === "/graphql") {
+              return Response.json({
+                data: {
+                  pullRequest: { fields: [] },
+                  repository: { fields: [] },
+                  r0: null,
+                },
+              });
+            }
+            assert.strictEqual(path, "/repos/owner/repo");
+            return Response.json({});
+          }),
       });
       try {
         const client = disposables.add(
@@ -796,7 +809,9 @@ suite("GitHubService", () => {
 
   test("a retained bootstrap cooldown does not delay a peer with an already-resolved identity", () =>
     runWithFakedTimers({}, async () => {
-      const service = setup({ fetch: async () => new Response('{"id":101}') });
+      const service = setup({
+        fetch: () => asPromise(() => new Response('{"id":101}')),
+      });
       try {
         const first = disposables.add(service.acquireClient(clientOptions()));
         const peer = disposables.add(
@@ -842,10 +857,11 @@ suite("GitHubService", () => {
       const tokens: (string | null)[] = [];
       const service = setup({
         credentialProvider: { onDidChange: Event.None, getToken: () => token },
-        fetch: async (_input, init) => {
-          tokens.push(new Headers(init?.headers).get("Authorization"));
-          return new Response('{"id":101}');
-        },
+        fetch: (_input, init) =>
+          asPromise(() => {
+            tokens.push(new Headers(init?.headers).get("Authorization"));
+            return new Response('{"id":101}');
+          }),
       });
       try {
         const client = disposables.add(
@@ -885,10 +901,11 @@ suite("GitHubService", () => {
   test("reacquiring a failed client cannot reset identity failure backoff", async () => {
     let calls = 0;
     const service = setup({
-      fetch: async () => {
-        calls++;
-        return new Response(null, { status: 401 });
-      },
+      fetch: () =>
+        asPromise(() => {
+          calls++;
+          return new Response(null, { status: 401 });
+        }),
     });
     for (let attempt = 0; attempt < 2; attempt++) {
       const reference = disposables.add(service.acquireClient(clientOptions()));
@@ -914,16 +931,17 @@ suite("GitHubService", () => {
     test(`does not reuse private ETags or coalesced reads across ${isolation} boundaries`, async () => {
       const seen: { token: string | null; etag: string | null }[] = [];
       const service = setup({
-        fetch: async (_url, init) => {
-          const headers = new Headers(init?.headers);
-          seen.push({
-            token: headers.get("Authorization"),
-            etag: headers.get("If-None-Match"),
-          });
-          return new Response('{"value":"private"}', {
-            headers: { ETag: '"private"' },
-          });
-        },
+        fetch: (_url, init) =>
+          asPromise(() => {
+            const headers = new Headers(init?.headers);
+            seen.push({
+              token: headers.get("Authorization"),
+              etag: headers.get("If-None-Match"),
+            });
+            return new Response('{"value":"private"}', {
+              headers: { ETag: '"private"' },
+            });
+          }),
       });
       const account = { host: "api.github.com", accountId: "101" };
       const options = clientOptions(undefined, "first");
@@ -1027,8 +1045,10 @@ suite("GitHubService", () => {
     })();
     const service = setup(
       {
-        fetch: async () =>
-          new Response('{"id":101,"private":"private-response"}'),
+        fetch: () =>
+          asPromise(
+            () => new Response('{"id":101,"private":"private-response"}'),
+          ),
         telemetrySource: "agentHost",
       },
       new NullLogService(),
@@ -1068,10 +1088,11 @@ suite("GitHubService", () => {
         source: "vscode-insiders-workbench/1.141.0",
         egress: "node",
       },
-      fetch: async (_url, init) => {
-        requests.push(new Headers(init?.headers));
-        return new Response('{"id":101}');
-      },
+      fetch: (_url, init) =>
+        asPromise(() => {
+          requests.push(new Headers(init?.headers));
+          return new Response('{"id":101}');
+        }),
     });
     const client = disposables.add(
       service.acquireClient(clientOptions()),

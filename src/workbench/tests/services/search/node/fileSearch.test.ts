@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import * as childProcess from "child_process";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { FileAccess } from "@vswork/core/common/network.js";
 import * as path from "@vswork/core/common/path.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -33,20 +33,22 @@ suite("FileWalker", () => {
     const startWalker = () => {
       const spawned = new DeferredPromise<childProcess.ChildProcess>();
       const completed = new DeferredPromise<void>();
-      const walker = new FileWalker(TEST_QUERY, async () => {
-        const cmd = childProcess.spawn(process.execPath, [
-          "-e",
-          "setInterval(() => {}, 1000)",
-        ]);
-        void spawned.complete(cmd);
-        return {
-          cmd,
-          rgDiskPath: process.execPath,
-          siblingClauses: {},
-          rgArgs: { args: [], siblingClauses: {} },
-          cwd: TEST_FIXTURES,
-        };
-      });
+      const walker = new FileWalker(TEST_QUERY, () =>
+        asPromise(() => {
+          const cmd = childProcess.spawn(process.execPath, [
+            "-e",
+            "setInterval(() => {}, 1000)",
+          ]);
+          void spawned.complete(cmd);
+          return {
+            cmd,
+            rgDiskPath: process.execPath,
+            siblingClauses: {},
+            rgArgs: { args: [], siblingClauses: {} },
+            cwd: TEST_FIXTURES,
+          };
+        }),
+      );
       walker.walk(
         [TEST_FOLDER_QUERY],
         [],

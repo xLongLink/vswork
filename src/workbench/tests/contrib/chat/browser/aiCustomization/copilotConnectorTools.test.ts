@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -109,8 +109,10 @@ class TestConnectorsService extends mock<ICopilotConnectorsService>() {
     this.connectors = catalog;
   }
 
-  override async getConnectors(): Promise<readonly ICopilotConnector[]> {
-    return this.catalog;
+  override getConnectors(): Promise<readonly ICopilotConnector[]> {
+    return asPromise(() => {
+      return this.catalog;
+    });
   }
 
   override authorize(): Promise<AuthenticationSession> {
@@ -122,11 +124,13 @@ class TestConnectorsService extends mock<ICopilotConnectorsService>() {
     });
   }
 
-  override async connect(name: string): Promise<void> {
-    this.connectCalls.push(name);
-    if (this.connectError) {
-      throw this.connectError;
-    }
+  override connect(name: string): Promise<void> {
+    return asPromise(() => {
+      this.connectCalls.push(name);
+      if (this.connectError) {
+        throw this.connectError;
+      }
+    });
   }
 }
 
@@ -266,19 +270,21 @@ function chatServiceWithActiveTurn(options: { readonly canceled: boolean }) {
     override getSession(): IChatModel {
       return model;
     }
-    override async sendRequest(
+    override sendRequest(
       _resource: URI,
       message: string,
       sendOptions?: IChatSendRequestOptions,
     ): Promise<ChatSendResult> {
-      sent.push({
-        message,
-        isSystemInitiated: sendOptions?.isSystemInitiated,
-        label: sendOptions?.systemInitiatedLabel,
-        modelId: sendOptions?.userSelectedModelId,
-        queue: sendOptions?.queue,
+      return asPromise(() => {
+        sent.push({
+          message,
+          isSystemInitiated: sendOptions?.isSystemInitiated,
+          label: sendOptions?.systemInitiatedLabel,
+          modelId: sendOptions?.userSelectedModelId,
+          queue: sendOptions?.queue,
+        });
+        return { kind: "rejected", reason: "test" };
       });
-      return { kind: "rejected", reason: "test" };
     }
   })();
   return {

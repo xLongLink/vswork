@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -656,17 +657,22 @@ suite("SessionsAICustomizationWorkspaceService", () => {
           ? { session: targetSession, chat: targetChat }
           : undefined,
       gitService: {
-        openRepository: async (root) =>
-          upcastPartial<IGitRepository>({
-            commitFiles: async () => {
-              committedRoots.push(root.path);
-            },
-          }),
+        openRepository: (root) =>
+          asPromise(() =>
+            upcastPartial<IGitRepository>({
+              commitFiles: () =>
+                asPromise(() => {
+                  committedRoots.push(root.path);
+                }),
+            }),
+          ),
       },
       fileService: {
-        readFile: async () =>
-          ({ value: VSBuffer.fromString("content") }) as IFileContent,
-        writeFile: async () => ({}) as IFileStatWithMetadata,
+        readFile: () =>
+          asPromise(
+            () => ({ value: VSBuffer.fromString("content") }) as IFileContent,
+          ),
+        writeFile: () => asPromise(() => ({}) as IFileStatWithMetadata),
         exists: () => Promise.resolve(true),
       },
       logService: { error: () => {} },
@@ -719,9 +725,11 @@ suite("SessionsAICustomizationWorkspaceService", () => {
         },
         logService: { error: () => {}, debug: () => {} },
         fileService: {
-          readFile: async () =>
-            ({ value: VSBuffer.fromString("content") }) as IFileContent,
-          writeFile: async () => ({}) as IFileStatWithMetadata,
+          readFile: () =>
+            asPromise(
+              () => ({ value: VSBuffer.fromString("content") }) as IFileContent,
+            ),
+          writeFile: () => asPromise(() => ({}) as IFileStatWithMetadata),
           exists: () => Promise.resolve(true),
           del: async () => {},
         },
@@ -742,17 +750,20 @@ suite("SessionsAICustomizationWorkspaceService", () => {
         options: GitCommitOptions | undefined;
       }[] = [];
       const service = createCommitService({
-        openRepository: async (root) =>
-          upcastPartial<IGitRepository>({
-            commitFiles: async (files, message, options) => {
-              commits.push({
-                root: root.path,
-                files: files.map((f) => f.path),
-                message,
-                options,
-              });
-            },
-          }),
+        openRepository: (root) =>
+          asPromise(() =>
+            upcastPartial<IGitRepository>({
+              commitFiles: (files, message, options) =>
+                asPromise(() => {
+                  commits.push({
+                    root: root.path,
+                    files: files.map((f) => f.path),
+                    message,
+                    options,
+                  });
+                }),
+            }),
+          ),
       });
 
       const succeeded = await service.commitFiles(worktreeRoot, [worktreeFile]);
@@ -783,12 +794,17 @@ suite("SessionsAICustomizationWorkspaceService", () => {
     test("commits a deleted file to the repository and the worktree", async () => {
       const commits: string[] = [];
       const service = createCommitService({
-        openRepository: async (root) =>
-          upcastPartial<IGitRepository>({
-            commitFiles: async (files) => {
-              commits.push(`${root.path} ${files.map((f) => f.path).join()}`);
-            },
-          }),
+        openRepository: (root) =>
+          asPromise(() =>
+            upcastPartial<IGitRepository>({
+              commitFiles: (files) =>
+                asPromise(() => {
+                  commits.push(
+                    `${root.path} ${files.map((f) => f.path).join()}`,
+                  );
+                }),
+            }),
+          ),
       });
 
       await service.deleteFiles(worktreeRoot, [worktreeFile]);
@@ -813,15 +829,18 @@ suite("SessionsAICustomizationWorkspaceService", () => {
       const committedRoots: string[] = [];
       const service = createCommitService({
         notifications,
-        openRepository: async (root) =>
-          upcastPartial<IGitRepository>({
-            commitFiles: async () => {
-              committedRoots.push(root.path);
-              if (root.path === "/repo") {
-                throw new Error("conflict");
-              }
-            },
-          }),
+        openRepository: (root) =>
+          asPromise(() =>
+            upcastPartial<IGitRepository>({
+              commitFiles: () =>
+                asPromise(() => {
+                  committedRoots.push(root.path);
+                  if (root.path === "/repo") {
+                    throw new Error("conflict");
+                  }
+                }),
+            }),
+          ),
       });
 
       const succeeded = await service.commitFiles(worktreeRoot, [worktreeFile]);
@@ -842,14 +861,17 @@ suite("SessionsAICustomizationWorkspaceService", () => {
 
     test("reports failure when only the worktree commit fails", async () => {
       const service = createCommitService({
-        openRepository: async (root) =>
-          upcastPartial<IGitRepository>({
-            commitFiles: async () => {
-              if (root.path === "/worktree") {
-                throw new Error("index.lock exists");
-              }
-            },
-          }),
+        openRepository: (root) =>
+          asPromise(() =>
+            upcastPartial<IGitRepository>({
+              commitFiles: () =>
+                asPromise(() => {
+                  if (root.path === "/worktree") {
+                    throw new Error("index.lock exists");
+                  }
+                }),
+            }),
+          ),
       });
 
       assert.deepStrictEqual(

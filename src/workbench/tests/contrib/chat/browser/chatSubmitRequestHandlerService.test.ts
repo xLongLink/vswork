@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -20,27 +21,33 @@ suite("ChatSubmitRequestHandlerService", () => {
     store.add(
       service.register({
         id: "first",
-        async tryHandle() {
-          calls.push("first");
-          return false;
+        tryHandle() {
+          return asPromise(() => {
+            calls.push("first");
+            return false;
+          });
         },
       }),
     );
     store.add(
       service.register({
         id: "second",
-        async tryHandle() {
-          calls.push("second");
-          return true;
+        tryHandle() {
+          return asPromise(() => {
+            calls.push("second");
+            return true;
+          });
         },
       }),
     );
     store.add(
       service.register({
         id: "third",
-        async tryHandle() {
-          calls.push("third");
-          return true;
+        tryHandle() {
+          return asPromise(() => {
+            calls.push("third");
+            return true;
+          });
         },
       }),
     );
@@ -68,10 +75,11 @@ suite("ChatSubmitRequestHandlerService", () => {
     const holding = store.add(
       service.register({
         id: "holding",
-        tryHandle: async () => ({
-          outcome: ChatSubmitRequestOutcome.Continue,
-          held: true,
-        }),
+        tryHandle: () =>
+          asPromise(() => ({
+            outcome: ChatSubmitRequestOutcome.Continue,
+            held: true,
+          })),
       }),
     );
     const continued = await service.tryHandle(request);
@@ -87,9 +95,10 @@ suite("ChatSubmitRequestHandlerService", () => {
     store.add(
       service.register({
         id: "cancelling",
-        tryHandle: async () => ({
-          outcome: ChatSubmitRequestOutcome.Cancelled,
-        }),
+        tryHandle: () =>
+          asPromise(() => ({
+            outcome: ChatSubmitRequestOutcome.Cancelled,
+          })),
       }),
     );
     const cancelled = await service.tryHandle(request);

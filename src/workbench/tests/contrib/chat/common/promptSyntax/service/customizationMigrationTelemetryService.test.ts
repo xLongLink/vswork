@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -246,9 +246,10 @@ suite("CustomizationMigrationTelemetryService", () => {
         "migration-flow-id",
         new Map([[CustomizationMigrationType.PromptFiles, 2]]),
         {
-          onDidFinish: async (status) => {
-            statuses.push(status);
-          },
+          onDidFinish: (status) =>
+            asPromise(() => {
+              statuses.push(status);
+            }),
         },
       ),
     );
@@ -373,9 +374,10 @@ suite("CustomizationMigrationTelemetryService", () => {
         "migration-flow-id",
         new Map([[CustomizationMigrationType.PromptFiles, 2]]),
         {
-          onDidFinish: async (status) => {
-            statuses.push(status);
-          },
+          onDidFinish: (status) =>
+            asPromise(() => {
+              statuses.push(status);
+            }),
         },
       ),
     );
@@ -487,11 +489,12 @@ suite("CustomizationMigrationTelemetryService", () => {
         "migration-flow-id",
         new Map([[CustomizationMigrationType.PromptFiles, 1]]),
         {
-          onDidFinish: async () => {
-            if (attempt++ === 0) {
-              throw new Error("Could not update recovery");
-            }
-          },
+          onDidFinish: () =>
+            asPromise(() => {
+              if (attempt++ === 0) {
+                throw new Error("Could not update recovery");
+              }
+            }),
         },
       ),
     );

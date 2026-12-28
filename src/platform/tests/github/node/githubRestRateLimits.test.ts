@@ -5,7 +5,11 @@
 
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -208,16 +212,23 @@ suite("GitHub REST rate limits", () => {
         const scheduler = store.add(new FakeScheduler({ now: 1_000_000 }));
         const calls: { path: string; at: number }[] = [];
         const transport = store.add(
-          new GitHubTransport(async (input) => {
-            const target = new URL(String(input));
-            calls.push({
-              path: target.pathname + target.search,
-              at: scheduler.now(),
-            });
-            return calls.length === 1
-              ? Response.json({}, { status, headers: headers(family.resource) })
-              : Response.json({});
-          }, scheduler),
+          new GitHubTransport(
+            (input) =>
+              asPromise(() => {
+                const target = new URL(String(input));
+                calls.push({
+                  path: target.pathname + target.search,
+                  at: scheduler.now(),
+                });
+                return calls.length === 1
+                  ? Response.json(
+                      {},
+                      { status, headers: headers(family.resource) },
+                    )
+                  : Response.json({});
+              }),
+            scheduler,
+          ),
         );
         const first = transport.rest(
           account,
@@ -271,12 +282,16 @@ suite("GitHub REST rate limits", () => {
         const scheduler = store.add(new FakeScheduler({ now: 1_000_000 }));
         const calls: number[] = [];
         const transport = store.add(
-          new GitHubTransport(async () => {
-            calls.push(scheduler.now());
-            return calls.length === 1
-              ? Response.json({}, { status, headers: headers(resource) })
-              : Response.json({ data: {} });
-          }, scheduler),
+          new GitHubTransport(
+            () =>
+              asPromise(() => {
+                calls.push(scheduler.now());
+                return calls.length === 1
+                  ? Response.json({}, { status, headers: headers(resource) })
+                  : Response.json({ data: {} });
+              }),
+            scheduler,
+          ),
         );
         const first = transport.rest(
           account,
@@ -367,28 +382,30 @@ suite("GitHub REST rate limits", () => {
       runWithFakedTimers({ startTime: 1_000_000 }, async () => {
         const calls: { path: string; at: number }[] = [];
         const transport = store.add(
-          new GitHubTransport(async (input) => {
-            const path = new URL(String(input)).pathname;
-            calls.push({ path, at: Date.now() });
-            if (path === "/first") {
-              return Response.json({}, { headers: headers("custom_a") });
-            }
-            if (path === "/second") {
-              return Response.json(
-                {},
-                {
-                  headers: {
-                    "x-ratelimit-resource": "custom_b",
-                    "x-ratelimit-reset": "4600",
-                    ...(remaining === undefined
-                      ? {}
-                      : { "x-ratelimit-remaining": remaining }),
+          new GitHubTransport((input) =>
+            asPromise(() => {
+              const path = new URL(String(input)).pathname;
+              calls.push({ path, at: Date.now() });
+              if (path === "/first") {
+                return Response.json({}, { headers: headers("custom_a") });
+              }
+              if (path === "/second") {
+                return Response.json(
+                  {},
+                  {
+                    headers: {
+                      "x-ratelimit-resource": "custom_b",
+                      "x-ratelimit-reset": "4600",
+                      ...(remaining === undefined
+                        ? {}
+                        : { "x-ratelimit-remaining": remaining }),
+                    },
                   },
-                },
-              );
-            }
-            return Response.json({});
-          }),
+                );
+              }
+              return Response.json({});
+            }),
+          ),
         );
         try {
           await transport.rest(
@@ -434,13 +451,17 @@ suite("GitHub REST rate limits", () => {
     const scheduler = store.add(new FakeScheduler({ now: 1_000_000 }));
     let calls = 0;
     const transport = store.add(
-      new GitHubTransport(async () => {
-        calls++;
-        return Response.json(
-          {},
-          { status: 403, headers: headers("custom_resource") },
-        );
-      }, scheduler),
+      new GitHubTransport(
+        () =>
+          asPromise(() => {
+            calls++;
+            return Response.json(
+              {},
+              { status: 403, headers: headers("custom_resource") },
+            );
+          }),
+        scheduler,
+      ),
     );
     const request = { method: "GET" as const, url: `${origin}/custom` };
     await assert.rejects(
@@ -482,19 +503,23 @@ suite("GitHub REST rate limits", () => {
       const scheduler = store.add(new FakeScheduler({ now: 1_000_000 }));
       let calls = 0;
       const transport = store.add(
-        new GitHubTransport(async () => {
-          calls++;
-          return Response.json(
-            {},
-            {
-              headers: {
-                ...headers("custom_resource"),
-                "x-ratelimit-remaining": remaining,
-                "retry-after": "-1",
-              },
-            },
-          );
-        }, scheduler),
+        new GitHubTransport(
+          () =>
+            asPromise(() => {
+              calls++;
+              return Response.json(
+                {},
+                {
+                  headers: {
+                    ...headers("custom_resource"),
+                    "x-ratelimit-remaining": remaining,
+                    "retry-after": "-1",
+                  },
+                },
+              );
+            }),
+          scheduler,
+        ),
       );
       await transport.rest(
         account,
@@ -615,16 +640,23 @@ suite("GitHub REST rate limits", () => {
       const scheduler = store.add(new FakeScheduler({ now: 1_000_000 }));
       const paths: string[] = [];
       const transport = store.add(
-        new GitHubTransport(async (input) => {
-          const path = new URL(String(input)).pathname;
-          paths.push(path);
-          return path === "/alias"
-            ? new Response(null, {
-                status: 302,
-                headers: { Location: "/repos/o/r/check-runs/2" },
-              })
-            : Response.json({}, { status: 403, headers: headers("checks") });
-        }, scheduler),
+        new GitHubTransport(
+          (input) =>
+            asPromise(() => {
+              const path = new URL(String(input)).pathname;
+              paths.push(path);
+              return path === "/alias"
+                ? new Response(null, {
+                    status: 302,
+                    headers: { Location: "/repos/o/r/check-runs/2" },
+                  })
+                : Response.json(
+                    {},
+                    { status: 403, headers: headers("checks") },
+                  );
+            }),
+          scheduler,
+        ),
       );
       await assert.rejects(
         transport.rest(
@@ -663,18 +695,22 @@ suite("GitHub REST rate limits", () => {
     const scheduler = store.add(new FakeScheduler({ now: 1_000_000 }));
     const paths: string[] = [];
     const transport = store.add(
-      new GitHubTransport(async (input) => {
-        const path = new URL(String(input)).pathname;
-        paths.push(path);
-        return path === "/alias"
-          ? new Response(null, {
-              status: 302,
-              headers: { Location: "/repos/o/r/check-runs/1" },
-            })
-          : path.endsWith("/2")
-            ? Response.json({}, { status: 403, headers: headers("checks") })
-            : Response.json({});
-      }, scheduler),
+      new GitHubTransport(
+        (input) =>
+          asPromise(() => {
+            const path = new URL(String(input)).pathname;
+            paths.push(path);
+            return path === "/alias"
+              ? new Response(null, {
+                  status: 302,
+                  headers: { Location: "/repos/o/r/check-runs/1" },
+                })
+              : path.endsWith("/2")
+                ? Response.json({}, { status: 403, headers: headers("checks") })
+                : Response.json({});
+          }),
+        scheduler,
+      ),
     );
     await transport.rest(
       account,

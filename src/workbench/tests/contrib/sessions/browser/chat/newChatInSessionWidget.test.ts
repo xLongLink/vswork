@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
@@ -171,11 +172,13 @@ suite("NewChatInSessionWidget", () => {
         logService: new NullLogService(),
         sessionHost: host,
         sessionsService: new (class extends mock<ISessionsService>() {
-          override async openNewChatInSession(
+          override openNewChatInSession(
             _session: ITestSessionWithChat,
             options?: ICreateNewChatInSessionOptions,
           ): Promise<void> {
-            resets.push(options);
+            return asPromise(() => {
+              resets.push(options);
+            });
           }
         })(),
         sessionsManagementService:
@@ -226,22 +229,26 @@ suite("NewChatInSessionWidget", () => {
         logService: new NullLogService(),
         sessionHost: host,
         sessionsService: new (class extends mock<ISessionsService>() {
-          override async openNewChatInSession(
+          override openNewChatInSession(
             _session: ITestSessionWithChat,
             options?: ICreateNewChatInSessionOptions,
           ): Promise<void> {
-            opened.push(options);
-            activeChat.set(replacement, undefined);
+            return asPromise(() => {
+              opened.push(options);
+              activeChat.set(replacement, undefined);
+            });
           }
         })(),
         sessionsManagementService:
           new (class extends mock<ISessionsManagementService>() {
-            override async deleteChat(
+            override deleteChat(
               _session: ITestSessionWithChat,
               chatUri: URI,
             ): Promise<boolean> {
-              deleted.push(chatUri.fragment);
-              return true;
+              return asPromise(() => {
+                deleted.push(chatUri.fragment);
+                return true;
+              });
             }
           })(),
       },
@@ -529,12 +536,14 @@ suite("NewChatInSessionWidget", () => {
         })(),
         sessionsManagementService:
           new (class extends mock<ISessionsManagementService>() {
-            override async deleteChat(
+            override deleteChat(
               _session: ITestSessionWithChat,
               chatUri: URI,
             ): Promise<boolean> {
-              deleted.push(chatUri.fragment);
-              return true;
+              return asPromise(() => {
+                deleted.push(chatUri.fragment);
+                return true;
+              });
             }
           })(),
       },
@@ -592,19 +601,25 @@ suite("NewChatInSessionWidget", () => {
         })(),
         sessionsManagementService:
           new (class extends mock<ISessionsManagementService>() {
-            override async deleteChat(
+            override deleteChat(
               _session: ITestSessionWithChat,
               chatUri: URI,
             ): Promise<boolean> {
-              events.push(`delete:${chatUri.fragment}`);
-              return true;
+              return asPromise(() => {
+                events.push(`delete:${chatUri.fragment}`);
+                return true;
+              });
             }
-            override async sendRequest(
+            override sendRequest(
               _session: ITestSessionWithChat,
               target: IChat,
               options: { query: string },
             ): Promise<void> {
-              events.push(`send:${target.resource.fragment}:${options.query}`);
+              return asPromise(() => {
+                events.push(
+                  `send:${target.resource.fragment}:${options.query}`,
+                );
+              });
             }
           })(),
       },

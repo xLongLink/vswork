@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { Barrier, timeout } from "@vswork/core/common/async.js";
+import { asPromise, Barrier, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -106,20 +106,22 @@ suite("ViewportSemanticTokens", () => {
             getLegend(): SemanticTokensLegend {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
-            async provideDocumentRangeSemanticTokens(
+            provideDocumentRangeSemanticTokens(
               _model: ITextModel,
               _range: Range,
               _token: CancellationToken,
             ): Promise<SemanticTokens | null> {
-              requestCount++;
-              if (requestCount === 1) {
-                inFirstCall.open();
-              } else if (requestCount === 2) {
-                inRefreshCall.open();
-              }
-              return {
-                data: new Uint32Array([0, 1, 1, 1, 1]),
-              };
+              return asPromise(() => {
+                requestCount++;
+                if (requestCount === 1) {
+                  inFirstCall.open();
+                } else if (requestCount === 2) {
+                  inRefreshCall.open();
+                }
+                return {
+                  data: new Uint32Array([0, 1, 1, 1, 1]),
+                };
+              });
             }
           })(),
         ),

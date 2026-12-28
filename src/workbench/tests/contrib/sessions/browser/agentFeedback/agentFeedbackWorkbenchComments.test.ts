@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import sinon from "sinon";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   CancellationError,
   isCancellationError,
@@ -300,21 +300,23 @@ suite("Agent Feedback Workbench Comments", () => {
       override getPRReviewCommentPullRequests(): readonly IGitHubPullRequestRef[] {
         return pullRequests;
       }
-      override async getPRReviewCommentTargets(
+      override getPRReviewCommentTargets(
         _sessionResource: URI,
         _resource: URI,
         range: IRange,
         _currentContent: string,
         pullRequest?: Pick<IGitHubPullRequestRef, "owner" | "repo" | "number">,
       ): Promise<readonly IPRReviewCommentTarget[]> {
-        calls.push(
-          `getPRReviewCommentTargets:${Range.lift(range)}:#${pullRequest?.number ?? "any"}`,
-        );
-        if (isNextTargetsRequestCancelled) {
-          isNextTargetsRequestCancelled = false;
-          throw new CancellationError();
-        }
-        return getTargets(range, pullRequest);
+        return asPromise(() => {
+          calls.push(
+            `getPRReviewCommentTargets:${Range.lift(range)}:#${pullRequest?.number ?? "any"}`,
+          );
+          if (isNextTargetsRequestCancelled) {
+            isNextTargetsRequestCancelled = false;
+            throw new CancellationError();
+          }
+          return getTargets(range, pullRequest);
+        });
       }
       override peekPRReviewCommentTargets(
         _sessionResource: URI,
@@ -331,19 +333,23 @@ suite("Agent Feedback Workbench Comments", () => {
       ): void {
         prefetches.push(resource.toString());
       }
-      override async createPRReviewComment(
+      override createPRReviewComment(
         target: IPRReviewCommentTarget,
         body: string,
       ): Promise<void> {
-        calls.push(
-          `createPRReviewComment:#${target.pullRequest.number}:${target.line}:${body}`,
-        );
+        return asPromise(() => {
+          calls.push(
+            `createPRReviewComment:#${target.pullRequest.number}:${target.line}:${body}`,
+          );
+        });
       }
-      override async resolvePRReviewThread(
+      override resolvePRReviewThread(
         _sessionResource: URI,
         commentId: string,
       ): Promise<void> {
-        calls.push(`resolvePRReviewThread:${commentId}`);
+        return asPromise(() => {
+          calls.push(`resolvePRReviewThread:${commentId}`);
+        });
       }
       override markPRReviewCommentConverted(
         _sessionResource: URI,

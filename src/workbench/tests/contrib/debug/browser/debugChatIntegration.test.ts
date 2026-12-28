@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -195,21 +196,22 @@ suite("Debug - Chat Integration", () => {
     );
     localsScope.getChildren = () => Promise.resolve([localVar]);
     const expensiveScope = new Scope(frame, 2, "Globals", 2, true, 100, 0);
-    expensiveScope.getChildren = async () => [
-      new Variable(
-        session,
-        2,
-        expensiveScope,
-        0,
-        "globalThis",
-        "globalThis",
-        "{...}",
-        0,
-        0,
-        undefined,
-        {},
-      ),
-    ];
+    expensiveScope.getChildren = () =>
+      asPromise(() => [
+        new Variable(
+          session,
+          2,
+          expensiveScope,
+          0,
+          "globalThis",
+          "globalThis",
+          "{...}",
+          0,
+          0,
+          undefined,
+          {},
+        ),
+      ]);
     frame.getScopes = () => Promise.resolve([localsScope, expensiveScope]);
     thread.getCallStack = () => [frame];
     session.getAllThreads = () => [thread];

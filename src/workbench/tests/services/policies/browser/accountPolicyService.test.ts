@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   IDefaultAccount,
   IDefaultAccountAuthenticationProvider,
@@ -139,8 +143,10 @@ class DefaultAccountProvider implements IDefaultAccountProvider {
     return `https://github.com/${path}`;
   }
 
-  async refresh(): Promise<IDefaultAccount | null> {
-    return this.defaultAccount;
+  refresh(): Promise<IDefaultAccount | null> {
+    return asPromise(() => {
+      return this.defaultAccount;
+    });
   }
 
   signIn(): Promise<IDefaultAccount | null> {
@@ -2134,23 +2140,27 @@ suite("AccountPolicyService", () => {
 
     constructor(public managedSettings: ManagedSettingsData = {}) {}
 
-    async initialize(): Promise<ManagedSettingsData> {
-      return this.managedSettings;
+    initialize(): Promise<ManagedSettingsData> {
+      return asPromise(() => {
+        return this.managedSettings;
+      });
     }
 
-    async updatePolicyDefinitions(
+    updatePolicyDefinitions(
       policyDefinitions: Record<string, PolicyDefinition>,
     ): Promise<ManagedSettingsData> {
-      this.registeredManagedSettings = {};
-      for (const policyName in policyDefinitions) {
-        const managedSettings = policyDefinitions[policyName].managedSettings;
-        if (managedSettings) {
-          for (const key in managedSettings) {
-            this.registeredManagedSettings[key] = managedSettings[key];
+      return asPromise(() => {
+        this.registeredManagedSettings = {};
+        for (const policyName in policyDefinitions) {
+          const managedSettings = policyDefinitions[policyName].managedSettings;
+          if (managedSettings) {
+            for (const key in managedSettings) {
+              this.registeredManagedSettings[key] = managedSettings[key];
+            }
           }
         }
-      }
-      return this.managedSettings;
+        return this.managedSettings;
+      });
     }
 
     setManagedSettings(managedSettings: ManagedSettingsData): void {
@@ -2182,8 +2192,10 @@ suite("AccountPolicyService", () => {
       super();
     }
 
-    async initialize(): Promise<ManagedSettingsData> {
-      return this.managedSettings;
+    initialize(): Promise<ManagedSettingsData> {
+      return asPromise(() => {
+        return this.managedSettings;
+      });
     }
 
     setManagedSettings(

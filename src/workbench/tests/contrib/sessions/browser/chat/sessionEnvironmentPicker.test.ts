@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -577,7 +578,7 @@ suite("SessionEnvironmentPicker", () => {
         SessionEnvironmentPicker,
         constObservable([local, cloud]),
         selected,
-        async (environment) => selected.set(environment, undefined),
+        (environment) => asPromise(() => selected.set(environment, undefined)),
         () => [],
         () => undefined,
       ),
@@ -1063,10 +1064,11 @@ suite("SessionEnvironmentPicker", () => {
     instantiation.stub(IKeybindingService, new MockKeybindingService());
     const calls: string[] = [];
     instantiation.stub(ICommandService, {
-      executeCommand: async (id, ...args) => {
-        calls.push(`command:${id}:${args.join(",")}`);
-        return undefined;
-      },
+      executeCommand: (id, ...args) =>
+        asPromise(() => {
+          calls.push(`command:${id}:${args.join(",")}`);
+          return undefined;
+        }),
     });
     const connectionAction = instantiation.createInstance(
       MenuItemAction,
@@ -1121,10 +1123,11 @@ suite("SessionEnvironmentPicker", () => {
         SessionEnvironmentPicker,
         constObservable([local, ...remoteEnvironments]),
         selected,
-        async (environment) => {
-          calls.push(`select:${environment.id}`);
-          selected.set(environment, undefined);
-        },
+        (environment) =>
+          asPromise(() => {
+            calls.push(`select:${environment.id}`);
+            selected.set(environment, undefined);
+          }),
         (environment) =>
           environment.kind === "remote"
             ? [

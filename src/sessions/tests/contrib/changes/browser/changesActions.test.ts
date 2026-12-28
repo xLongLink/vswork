@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { spy, stub, restore } from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -142,10 +143,12 @@ suite("Changes Actions", () => {
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          const input = args[0] as { readonly resource: URI };
-          opened.push(input.resource.toString());
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            const input = args[0] as { readonly resource: URI };
+            opened.push(input.resource.toString());
+            return undefined;
+          });
         }
       })(),
     );
@@ -212,11 +215,13 @@ suite("Changes Actions", () => {
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor(...args: unknown[]): Promise<undefined> {
-          opened.push(
-            (args[0] as { readonly resource: URI }).resource.toString(),
-          );
-          return undefined;
+        override openEditor(...args: unknown[]): Promise<undefined> {
+          return asPromise(() => {
+            opened.push(
+              (args[0] as { readonly resource: URI }).resource.toString(),
+            );
+            return undefined;
+          });
         }
       })(),
     );
@@ -279,9 +284,11 @@ suite("Changes Actions", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(id: string): Promise<T | undefined> {
-          invokedCommands.push(id);
-          return undefined;
+        override executeCommand<T>(id: string): Promise<T | undefined> {
+          return asPromise(() => {
+            invokedCommands.push(id);
+            return undefined;
+          });
         }
       })(),
     );
@@ -406,11 +413,12 @@ suite("Changes Actions", () => {
     const invokedResources: string[] = [];
     const changeset = upcastPartial<ISessionChangeset>({
       operations,
-      invokeOperation: async (_operationId, target) => {
-        if (target?.kind === "resource") {
-          invokedResources.push(target.resource.toString());
-        }
-      },
+      invokeOperation: (_operationId, target) =>
+        asPromise(() => {
+          if (target?.kind === "resource") {
+            invokedResources.push(target.resource.toString());
+          }
+        }),
     });
     const changesViewService = new (class extends mock<IChangesViewService>() {
       override readonly activeSessionChangesObs = constObservable([
@@ -534,9 +542,10 @@ suite("Changes Actions", () => {
         label: name,
         isEnabled: constObservable(true),
         operations,
-        invokeOperation: async (operationId) => {
-          invoked.push(`${name}:${operationId}`);
-        },
+        invokeOperation: (operationId) =>
+          asPromise(() => {
+            invoked.push(`${name}:${operationId}`);
+          }),
       });
       return upcastPartial<IChangesSessionScope>({
         session: constObservable<ITestSessionWithChat | undefined>(
@@ -683,9 +692,10 @@ suite("Changes Actions", () => {
       label: "Uncommitted Changes",
       isEnabled: constObservable(true),
       operations,
-      invokeOperation: async (operationId) => {
-        invokedOperations.push(operationId);
-      },
+      invokeOperation: (operationId) =>
+        asPromise(() => {
+          invokedOperations.push(operationId);
+        }),
     });
     const status = observableValue("test.status", SessionStatus.Untitled);
     const workspace = observableValue<ISessionWorkspace | undefined>(

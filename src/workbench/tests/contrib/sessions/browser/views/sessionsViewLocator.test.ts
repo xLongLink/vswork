@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ContextKeyService } from "@vswork/platform/contextkey/browser/contextKeyService.js";
@@ -86,8 +87,8 @@ suite("SessionsViewLocator", () => {
       opened: SessionsView | null | undefined,
     ): IViewsService {
       return {
-        openView: async (viewId: string) =>
-          viewId === SessionsViewId ? opened : undefined,
+        openView: (viewId: string) =>
+          asPromise(() => (viewId === SessionsViewId ? opened : undefined)),
       } as unknown as IViewsService;
     }
 

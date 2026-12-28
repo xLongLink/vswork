@@ -7,7 +7,11 @@ import assert from "assert";
 import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
 import { isManagedHoverTooltipHTMLElement } from "@vswork/core/browser/ui/hover/hover.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -217,7 +221,7 @@ suite("ChatStatusPromo", () => {
       onDidChangeViewVisibility: viewVisibility.event,
       isViewVisible: () => state.chatVisible,
       getViewWithId: <T extends IView>() => state.view as T,
-      openView: async <T extends IView>() => state.view as T,
+      openView: <T extends IView>() => asPromise(() => state.view as T),
     });
     const widgets = new TestChatWidgetService();
     const widgetAdded = store.add(new Emitter<IChatWidget>());
@@ -308,9 +312,11 @@ suite("ChatStatusPromo", () => {
       override async whenSessionRestored() {
         await restored;
       }
-      override async loadSession(next: URI) {
-        resource = next;
-        return undefined;
+      override loadSession(next: URI) {
+        return asPromise(() => {
+          resource = next;
+          return undefined;
+        });
       }
       override focusInput() {}
     })();
@@ -715,10 +721,12 @@ suite("ChatStatusPromo", () => {
     const view = chatView(f, "openai-codex");
     f.models.delete("copilot:sdk-model");
     await assert.rejects(
-      async () =>
-        CommandsRegistry.getCommand(action.id)!.handler(
-          undefined!,
-          ...action.arguments!,
+      () =>
+        asPromise(() =>
+          CommandsRegistry.getCommand(action.id)!.handler(
+            undefined!,
+            ...action.arguments!,
+          ),
         ),
       /no longer available/,
     );
@@ -750,17 +758,19 @@ suite("ChatStatusPromo", () => {
     const action = f.entry!.tooltip.commands[0];
     const view = chatView(f, "openai-codex");
     view.load.restore();
-    sinon
-      .stub(f.state.view as ChatViewPane, "loadSession")
-      .callsFake(async () => {
+    sinon.stub(f.state.view as ChatViewPane, "loadSession").callsFake(() =>
+      asPromise(() => {
         view.setResource(LocalChatSessionUri.getNewSessionUri());
         return undefined;
-      });
+      }),
+    );
     await assert.rejects(
-      async () =>
-        CommandsRegistry.getCommand(action.id)!.handler(
-          undefined!,
-          ...action.arguments!,
+      () =>
+        asPromise(() =>
+          CommandsRegistry.getCommand(action.id)!.handler(
+            undefined!,
+            ...action.arguments!,
+          ),
         ),
       /no longer available/,
     );
@@ -815,10 +825,12 @@ suite("ChatStatusPromo", () => {
     view.request.resolves(false);
     const action = f.entry!.tooltip.commands[0];
     await assert.rejects(
-      async () =>
-        CommandsRegistry.getCommand(action.id)!.handler(
-          undefined!,
-          ...action.arguments!,
+      () =>
+        asPromise(() =>
+          CommandsRegistry.getCommand(action.id)!.handler(
+            undefined!,
+            ...action.arguments!,
+          ),
         ),
       /no longer available/,
     );
@@ -1019,13 +1031,15 @@ suite("ChatStatusPromo", () => {
       );
       chatView(f, "local");
       // Like the real views service, reveal Chat synchronously before the first await.
-      sinon.stub(instantiation.get(IViewsService), "openView").callsFake(async <
+      sinon.stub(instantiation.get(IViewsService), "openView").callsFake(<
         T extends IView,
-      >() => {
-        f.state.chatVisible = true;
-        f.viewVisibility.fire({ id: ChatViewId, visible: true });
-        return f.state.view as T;
-      });
+      >() =>
+        asPromise(() => {
+          f.state.chatVisible = true;
+          f.viewVisibility.fire({ id: ChatViewId, visible: true });
+          return f.state.view as T;
+        }),
+      );
       const container = dom.append(document.body, dom.$(".statusbar-item"));
       store.add(toDisposable(() => container.remove()));
       const delegate = store.add(

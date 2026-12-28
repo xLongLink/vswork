@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { $, append, getActiveElement } from "@vswork/core/browser/dom.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -250,19 +254,22 @@ suite("ChatFoldersContribution", () => {
             );
             return chat && { session, chat };
           },
-          addChatFolder: async (_session, chat, folder) => {
-            calls.push(`add ${chat.path} ${folder.path}`);
-            if (options.refused?.some((refused) => isEqual(refused, folder))) {
-              throw new Error("The folder could not be changed");
-            }
-            // As the provider, adds nothing for a folder the chat already works in
-            const folders = folderSetter(chat);
-            if (
-              !folders.get()?.some((candidate) => isEqual(candidate, folder))
-            ) {
-              folders.set([...(folders.get() ?? []), folder], undefined);
-            }
-          },
+          addChatFolder: (_session, chat, folder) =>
+            asPromise(() => {
+              calls.push(`add ${chat.path} ${folder.path}`);
+              if (
+                options.refused?.some((refused) => isEqual(refused, folder))
+              ) {
+                throw new Error("The folder could not be changed");
+              }
+              // As the provider, adds nothing for a folder the chat already works in
+              const folders = folderSetter(chat);
+              if (
+                !folders.get()?.some((candidate) => isEqual(candidate, folder))
+              ) {
+                folders.set([...(folders.get() ?? []), folder], undefined);
+              }
+            }),
           removeChatFolder: async (_session, chat, folder) => {
             calls.push(`remove ${chat.path} ${folder.path}`);
             await options.removal?.p;

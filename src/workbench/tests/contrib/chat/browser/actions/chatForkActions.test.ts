@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -172,13 +176,11 @@ suite("ForkConversationAction", () => {
         }
       })();
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (
-        _commandId: string,
-        _resource: URI,
-        options?: unknown,
-      ) => {
-        commandCalls.push({ options });
-      },
+      executeCommand: (_commandId: string, _resource: URI, options?: unknown) =>
+        asPromise(() => {
+          commandCalls.push({ options });
+          return undefined;
+        }),
     });
     const configurationService = new TestConfigurationService();
     disposables.add(
@@ -403,24 +405,27 @@ suite("ForkConversationAction", () => {
       IChatSessionsService,
       upcastPartial<IChatSessionsService>({
         getContentProviderSchemes: () => [source.scheme],
-        forkChatSession: async () => {
-          creations++;
-          return {
-            resource: target,
-            label: "Fork",
-            timing: {
-              created: 0,
-              lastRequestStarted: undefined,
-              lastRequestEnded: undefined,
-            },
-          };
-        },
+        forkChatSession: () =>
+          asPromise(() => {
+            creations++;
+            return {
+              resource: target,
+              label: "Fork",
+              timing: {
+                created: 0,
+                lastRequestStarted: undefined,
+                lastRequestEnded: undefined,
+              },
+            };
+          }),
       }),
     );
     const action = new (class extends ForkConversationAction {
-      protected override async _openForkedSession(): Promise<void> {
-        openings++;
-        throw cause;
+      protected override _openForkedSession(): Promise<void> {
+        return asPromise(() => {
+          openings++;
+          throw cause;
+        });
       }
     })();
     await assert.rejects(
@@ -478,19 +483,22 @@ suite("ForkConversationAction", () => {
       IChatSessionsService,
       upcastPartial<IChatSessionsService>({
         getContentProviderSchemes: () => [source.scheme],
-        forkChatSession: async () => {
-          creations++;
-          throw failure;
-        },
+        forkChatSession: () =>
+          asPromise(() => {
+            creations++;
+            throw failure;
+          }),
       }),
     );
     const action = new (class extends ForkConversationAction {
-      protected override async _openForkedSession(
+      protected override _openForkedSession(
         _instantiationService: IInstantiationService,
         _source: URI,
         target: URI,
       ): Promise<void> {
-        opens.push(target);
+        return asPromise(() => {
+          opens.push(target);
+        });
       }
     })();
     await assert.rejects(
@@ -560,9 +568,10 @@ suite("ForkConversationAction", () => {
       IChatSessionsService,
       upcastPartial<IChatSessionsService>({
         getContentProviderSchemes: () => [source.scheme],
-        forkChatSession: async () => {
-          throw failure;
-        },
+        forkChatSession: () =>
+          asPromise(() => {
+            throw failure;
+          }),
       }),
     );
     const action = new (class extends ForkConversationAction {
@@ -610,14 +619,11 @@ suite("ForkConversationAction", () => {
         }
       })();
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (
-        _commandId: string,
-        resource: URI,
-        options?: object,
-      ) => {
-        commandCalls.push({ resource, options });
-        return undefined;
-      },
+      executeCommand: (_commandId: string, resource: URI, options?: object) =>
+        asPromise(() => {
+          commandCalls.push({ resource, options });
+          return undefined;
+        }),
     });
     const configurationService = new TestConfigurationService();
     disposables.add(
@@ -734,34 +740,32 @@ suite("ForkConversationAction", () => {
       upcastPartial<IChatSessionsService>({
         getContentProviderSchemes: () => [source.scheme],
         sessionSupportsFork: () => true,
-        forkChatSession: async (
-          resource,
-          _request,
-          _token,
-          options?: object,
-        ) => {
-          calls.push({ resource, options });
-          return {
-            resource: fork,
-            label: "Fork",
-            timing: {
-              created: 0,
-              lastRequestStarted: undefined,
-              lastRequestEnded: undefined,
-            },
-          };
-        },
+        forkChatSession: (resource, _request, _token, options?: object) =>
+          asPromise(() => {
+            calls.push({ resource, options });
+            return {
+              resource: fork,
+              label: "Fork",
+              timing: {
+                created: 0,
+                lastRequestStarted: undefined,
+                lastRequestEnded: undefined,
+              },
+            };
+          }),
       }),
     );
     const action = new (class extends ForkConversationAction {
-      protected override async _tryForkAsChat(
+      protected override _tryForkAsChat(
         _instantiationService: IInstantiationService,
         _source: URI,
         _request: IChatSessionRequestHistoryItem | undefined,
         options?: IForkConversationOptions,
       ): Promise<boolean> {
-        hooks.push(options);
-        return false;
+        return asPromise(() => {
+          hooks.push(options);
+          return false;
+        });
       }
       protected override async _openForkedSession(): Promise<void> {}
     })();
@@ -1061,10 +1065,11 @@ suite("ForkConversationAction", () => {
     instantiationService.stub(
       IChatWidgetService,
       upcastPartial<IChatWidgetService>({
-        openSession: async () => {
-          openings++;
-          return undefined;
-        },
+        openSession: () =>
+          asPromise(() => {
+            openings++;
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(
@@ -1136,14 +1141,15 @@ suite("ForkConversationAction", () => {
     instantiationService.stub(
       IChatWidgetService,
       upcastPartial<IChatWidgetService>({
-        openSession: async (resource, target, options) => {
-          openCall = {
-            resource,
-            usesViewTarget: target === ChatViewPaneTarget,
-            options,
-          };
-          return undefined;
-        },
+        openSession: (resource, target, options) =>
+          asPromise(() => {
+            openCall = {
+              resource,
+              usesViewTarget: target === ChatViewPaneTarget,
+              options,
+            };
+            return undefined;
+          }),
       }),
     );
 
@@ -1239,13 +1245,15 @@ suite("ForkConversationAction", () => {
         }),
       );
       const action = new (class extends ForkConversationAction {
-        protected override async _openForkedSession(
+        protected override _openForkedSession(
           _instantiationService: IInstantiationService,
           parent: URI,
           resource: URI,
           options?: IForkConversationOptions,
         ): Promise<void> {
-          opened = { parent, resource, options };
+          return asPromise(() => {
+            opened = { parent, resource, options };
+          });
         }
       })();
 
@@ -1321,39 +1329,43 @@ suite("ForkConversationAction", () => {
       IChatWidgetService,
       upcastPartial<IChatWidgetService>({
         getWidgetBySessionResource: () => undefined,
-        openSession: async (resource) => {
-          opened = resource;
-          return undefined;
-        },
+        openSession: (resource) =>
+          asPromise(() => {
+            opened = resource;
+            return undefined;
+          }),
       }),
     );
     instantiationService.stub(
       IChatSessionsService,
       upcastPartial<IChatSessionsService>({
         getContentProviderSchemes: () => [source.scheme],
-        getOrCreateChatSession: async () =>
-          upcastPartial<IChatSession>({
-            history: [
-              {
-                type: "request",
-                id: "completed-request",
-                prompt: "first",
-                participant: "",
+        getOrCreateChatSession: () =>
+          asPromise(() =>
+            upcastPartial<IChatSession>({
+              history: [
+                {
+                  type: "request",
+                  id: "completed-request",
+                  prompt: "first",
+                  participant: "",
+                },
+              ],
+            }),
+          ),
+        forkChatSession: (resource, request) =>
+          asPromise(() => {
+            forkCall = { source: resource, request };
+            return {
+              resource: fork,
+              label: "Fork",
+              timing: {
+                created: 0,
+                lastRequestStarted: undefined,
+                lastRequestEnded: undefined,
               },
-            ],
+            };
           }),
-        forkChatSession: async (resource, request) => {
-          forkCall = { source: resource, request };
-          return {
-            resource: fork,
-            label: "Fork",
-            timing: {
-              created: 0,
-              lastRequestStarted: undefined,
-              lastRequestEnded: undefined,
-            },
-          };
-        },
       }),
     );
 
@@ -1425,8 +1437,8 @@ suite("ForkConversationAction", () => {
       upcastPartial<IChatSessionsService>({
         getContentProviderSchemes: () => [source.scheme],
         sessionSupportsFork: () => true,
-        getOrCreateChatSession: async () =>
-          upcastPartial<IChatSession>({ history: [request] }),
+        getOrCreateChatSession: () =>
+          asPromise(() => upcastPartial<IChatSession>({ history: [request] })),
         forkChatSession: async (resource, request, _token, options) => {
           calls.push({ resource, request, options });
           void started.complete();
@@ -1435,22 +1447,26 @@ suite("ForkConversationAction", () => {
       }),
     );
     const action = new (class extends ForkConversationAction {
-      protected override async _tryForkAsChat(
+      protected override _tryForkAsChat(
         _instantiationService: IInstantiationService,
         source: URI,
         request: IChatSessionRequestHistoryItem | undefined,
         options?: IForkConversationOptions,
       ): Promise<boolean> {
-        hooks.push({ source, request, options });
-        return false;
+        return asPromise(() => {
+          hooks.push({ source, request, options });
+          return false;
+        });
       }
-      protected override async _openForkedSession(
+      protected override _openForkedSession(
         _instantiationService: IInstantiationService,
         source: URI,
         resource: URI,
         options?: IForkConversationOptions,
       ): Promise<void> {
-        opens.push({ source, resource, options });
+        return asPromise(() => {
+          opens.push({ source, resource, options });
+        });
       }
     })();
     const first = instantiationService.invokeFunction((accessor) =>

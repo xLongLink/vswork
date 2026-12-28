@@ -7,7 +7,7 @@ import assert from "assert";
 import sinon from "sinon";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { FileAccess, Schemas } from "@vswork/core/common/network.js";
@@ -3983,9 +3983,11 @@ suite("ChatPetWidget", () => {
           }
         })(),
         new (class extends mock<ICommandService>() {
-          override async executeCommand<T>(id: string): Promise<T | undefined> {
-            commands.push(id);
-            return undefined;
+          override executeCommand<T>(id: string): Promise<T | undefined> {
+            return asPromise(() => {
+              commands.push(id);
+              return undefined;
+            });
           }
         })(),
         new NullLogService(),
@@ -5604,11 +5606,13 @@ suite("ChatPetWidget", () => {
         new TestAccessibilityService(),
         new (class extends mock<IContextMenuService>() {})(),
         new (class extends mock<ICommandService>() {
-          override async executeCommand<R = unknown>(
+          override executeCommand<R = unknown>(
             commandId: string,
           ): Promise<R | undefined> {
-            commands.push(commandId);
-            return undefined;
+            return asPromise(() => {
+              commands.push(commandId);
+              return undefined;
+            });
           }
         })(),
         new NullLogService(),

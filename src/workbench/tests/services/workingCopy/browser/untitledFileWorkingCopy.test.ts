@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   VSBufferReadableStream,
@@ -72,18 +73,20 @@ export class TestUntitledFileWorkingCopyModel
     this.throwOnSnapshot = true;
   }
 
-  async snapshot(
+  snapshot(
     _context: SnapshotContext,
     _token: CancellationToken,
   ): Promise<VSBufferReadableStream> {
-    if (this.throwOnSnapshot) {
-      throw new Error("Fail");
-    }
+    return asPromise(() => {
+      if (this.throwOnSnapshot) {
+        throw new Error("Fail");
+      }
 
-    const stream = newWriteableBufferStream();
-    stream.end(VSBuffer.fromString(this.contents));
+      const stream = newWriteableBufferStream();
+      stream.end(VSBuffer.fromString(this.contents));
 
-    return stream;
+      return stream;
+    });
   }
 
   async update(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { DecorationsService } from "../../../../src/services/decorations/browser/decorationsService.js";
 import {
@@ -282,49 +283,51 @@ suite("DecorationsService", function () {
     reg.dispose();
   });
 
-  test("Decorations not showing up for second root folder #48502", async function () {
-    let cancelCount = 0;
-    let callCount = 0;
+  test("Decorations not showing up for second root folder #48502", function () {
+    return asPromise(() => {
+      let cancelCount = 0;
+      let callCount = 0;
 
-    const provider = new (class implements IDecorationsProvider {
-      _onDidChange = new Emitter<URI[]>();
-      readonly onDidChange: Event<readonly URI[]> = this._onDidChange.event;
+      const provider = new (class implements IDecorationsProvider {
+        _onDidChange = new Emitter<URI[]>();
+        readonly onDidChange: Event<readonly URI[]> = this._onDidChange.event;
 
-      label: string = "foo";
+        label: string = "foo";
 
-      provideDecorations(
-        uri: URI,
-        token: CancellationToken,
-      ): Promise<IDecorationData> {
-        store.add(
-          token.onCancellationRequested(() => {
-            cancelCount += 1;
-          }),
-        );
+        provideDecorations(
+          uri: URI,
+          token: CancellationToken,
+        ): Promise<IDecorationData> {
+          store.add(
+            token.onCancellationRequested(() => {
+              cancelCount += 1;
+            }),
+          );
 
-        return new Promise((resolve) => {
-          callCount += 1;
-          setTimeout(() => {
-            resolve({ letter: "foo" });
-          }, 10);
-        });
-      }
-    })();
+          return new Promise((resolve) => {
+            callCount += 1;
+            setTimeout(() => {
+              resolve({ letter: "foo" });
+            }, 10);
+          });
+        }
+      })();
 
-    const reg = service.registerDecorationsProvider(provider);
+      const reg = service.registerDecorationsProvider(provider);
 
-    const uri = URI.parse("foo://bar");
-    const d1 = service.getDecoration(uri, false);
+      const uri = URI.parse("foo://bar");
+      const d1 = service.getDecoration(uri, false);
 
-    provider._onDidChange.fire([uri]);
-    const d2 = service.getDecoration(uri, false);
+      provider._onDidChange.fire([uri]);
+      const d2 = service.getDecoration(uri, false);
 
-    assert.strictEqual(cancelCount, 1);
-    assert.strictEqual(callCount, 2);
+      assert.strictEqual(cancelCount, 1);
+      assert.strictEqual(callCount, 2);
 
-    d1?.dispose();
-    d2?.dispose();
-    reg.dispose();
+      d1?.dispose();
+      d2?.dispose();
+      reg.dispose();
+    });
   });
 
   test("Decorations not bubbling... #48745", function () {
@@ -422,37 +425,39 @@ suite("DecorationsService", function () {
     });
   });
 
-  test("FileDecorationProvider intermittently fails #133210", async function () {
-    const invokeOrder: string[] = [];
+  test("FileDecorationProvider intermittently fails #133210", function () {
+    return asPromise(() => {
+      const invokeOrder: string[] = [];
 
-    store.add(
-      service.registerDecorationsProvider(
-        new (class {
-          label = "Provider-1";
-          onDidChange = Event.None;
-          provideDecorations() {
-            invokeOrder.push(this.label);
-            return undefined;
-          }
-        })(),
-      ),
-    );
+      store.add(
+        service.registerDecorationsProvider(
+          new (class {
+            label = "Provider-1";
+            onDidChange = Event.None;
+            provideDecorations() {
+              invokeOrder.push(this.label);
+              return undefined;
+            }
+          })(),
+        ),
+      );
 
-    store.add(
-      service.registerDecorationsProvider(
-        new (class {
-          label = "Provider-2";
-          onDidChange = Event.None;
-          provideDecorations() {
-            invokeOrder.push(this.label);
-            return undefined;
-          }
-        })(),
-      ),
-    );
+      store.add(
+        service.registerDecorationsProvider(
+          new (class {
+            label = "Provider-2";
+            onDidChange = Event.None;
+            provideDecorations() {
+              invokeOrder.push(this.label);
+              return undefined;
+            }
+          })(),
+        ),
+      );
 
-    service.getDecoration(URI.parse("test://me/path"), false);
+      service.getDecoration(URI.parse("test://me/path"), false);
 
-    assert.deepStrictEqual(invokeOrder, ["Provider-2", "Provider-1"]);
+      assert.deepStrictEqual(invokeOrder, ["Provider-2", "Provider-1"]);
+    });
   });
 });

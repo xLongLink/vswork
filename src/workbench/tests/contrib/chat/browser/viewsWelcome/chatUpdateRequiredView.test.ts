@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -75,9 +76,11 @@ suite("Chat update required view", () => {
     services.stub(
       IOpenerService,
       new (class extends mock<IOpenerService>() {
-        override async open(target: string) {
-          opened.push(target);
-          return true;
+        override open(target: string) {
+          return asPromise(() => {
+            opened.push(target);
+            return true;
+          });
         }
       })(),
     );

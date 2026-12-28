@@ -5,6 +5,7 @@
 
 import assert from "assert";
 import {
+  asPromise,
   DeferredPromise,
   raceTimeout,
   timeout,
@@ -296,25 +297,27 @@ suite("SCM structural diff model", () => {
     instantiationService.set(
       IEditorWorkerService,
       new (class extends mock<IEditorWorkerService>() {
-        override async computeDiff(
+        override computeDiff(
           originalUri: URI,
           modifiedUri: URI,
           options: IDocumentDiffProviderOptions,
         ): Promise<IDocumentDiff> {
-          textDiffTimeBudgets.push(options.maxComputationTimeMs);
-          const result = linesDiffComputers
-            .getDefault()
-            .computeDiff(
-              resolver.getModel(originalUri).getLinesContent(),
-              resolver.getModel(modifiedUri).getLinesContent(),
-              options,
-            );
-          return {
-            identical: false,
-            quitEarly: textDiffTimedOut || result.hitTimeout,
-            changes: result.changes,
-            moves: result.moves,
-          };
+          return asPromise(() => {
+            textDiffTimeBudgets.push(options.maxComputationTimeMs);
+            const result = linesDiffComputers
+              .getDefault()
+              .computeDiff(
+                resolver.getModel(originalUri).getLinesContent(),
+                resolver.getModel(modifiedUri).getLinesContent(),
+                options,
+              );
+            return {
+              identical: false,
+              quitEarly: textDiffTimedOut || result.hitTimeout,
+              changes: result.changes,
+              moves: result.moves,
+            };
+          });
         }
       })(),
     );

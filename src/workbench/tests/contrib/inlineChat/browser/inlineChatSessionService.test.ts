@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -169,19 +169,21 @@ class TestInlineChatSessionResolver extends mock<IInlineChatSessionResolver>() {
   lockToAgent: ResolvedChatSessionsExtensionPoint | undefined;
   resolveCalls = 0;
 
-  override async resolve(
+  override resolve(
     _token: CancellationToken,
     _languageId: string | undefined,
     _targetUri: URI,
   ): Promise<IInlineChatSessionResolution> {
-    this.resolveCalls++;
-    return {
-      modelRef: this.chatService.startNewLocalSession(
-        ChatAgentLocation.EditorInline,
-        { canUseTools: false },
-      ),
-      lockToAgent: this.lockToAgent,
-    };
+    return asPromise(() => {
+      this.resolveCalls++;
+      return {
+        modelRef: this.chatService.startNewLocalSession(
+          ChatAgentLocation.EditorInline,
+          { canUseTools: false },
+        ),
+        lockToAgent: this.lockToAgent,
+      };
+    });
   }
 }
 
@@ -197,16 +199,18 @@ class TestFilesConfigurationService extends mock<IFilesConfigurationService>() {
   );
   readonly updates = this._updates;
 
-  override async updateReadonly(
+  override updateReadonly(
     resource: URI | URI[],
     value: true | IMarkdownString | false | "toggle" | "reset",
   ): Promise<void> {
-    for (const item of Array.isArray(resource) ? resource : [resource]) {
-      this._updates.set(
-        [...this._updates.get(), { resource: item, value }],
-        undefined,
-      );
-    }
+    return asPromise(() => {
+      for (const item of Array.isArray(resource) ? resource : [resource]) {
+        this._updates.set(
+          [...this._updates.get(), { resource: item, value }],
+          undefined,
+        );
+      }
+    });
   }
 
   async waitForUpdates(count: number): Promise<readonly ReadonlyUpdate[]> {
@@ -781,20 +785,25 @@ suite("Inline Chat panel handoff", () => {
     const widget = new (class extends mock<IChatWidget>() {
       override readonly attachmentModel =
         new (class extends mock<ChatAttachmentModel>() {
-          override async addFile(resource: URI, range?: IRange) {
-            files.push({ uri: resource, range });
+          override addFile(resource: URI, range?: IRange) {
+            return asPromise(() => {
+              files.push({ uri: resource, range });
+            });
           }
         })();
-      override async acceptInput(query?: string) {
-        sent.push(query);
-        return undefined;
+      override acceptInput(query?: string) {
+        return asPromise(() => {
+          sent.push(query);
+          return undefined;
+        });
       }
     })();
     services.stub(IChatWidgetService, {
-      openSession: async (resource) => {
-        opened.push(resource);
-        return widget;
-      },
+      openSession: (resource) =>
+        asPromise(() => {
+          opened.push(resource);
+          return widget;
+        }),
     });
     services.stub(
       IConfigurationService,

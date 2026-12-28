@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -65,8 +65,10 @@ suite("Copilot Connectors request contract", () => {
 
   test("rejects every pre-cancelled operation without contacting the provider", async () => {
     const provider: IApiRequestProvider = {
-      request: async () =>
-        assert.fail("Cancelled operations must not reach the provider"),
+      request: () =>
+        asPromise(() =>
+          assert.fail("Cancelled operations must not reach the provider"),
+        ),
     };
     const client = new ConnectorsClient(provider);
     const cancellationToken = CancellationToken.Cancelled;
@@ -88,10 +90,11 @@ suite("Copilot Connectors request contract", () => {
     const requests: ApiRequest[] = [];
     const dispatched = new Error("Request reached the provider");
     const provider: IApiRequestProvider = {
-      request: async (request: ApiRequest) => {
-        requests.push(request);
-        throw dispatched;
-      },
+      request: (request: ApiRequest) =>
+        asPromise(() => {
+          requests.push(request);
+          throw dispatched;
+        }),
     };
     const client = new ConnectorsClient(provider);
     const cancellationToken = CancellationToken.None;
@@ -158,15 +161,17 @@ for (const remote of [false, true]) {
         _serviceBrand: undefined,
         onDidChange: grants.event,
         onDidChangeToken: renewals.event,
-        resolveClient: async (context) => {
-          assert.deepStrictEqual(context, authorization);
-          return { authorization, ...endpoints };
-        },
-        getToken: async (context) => {
-          assert.deepStrictEqual(context, authorization);
-          tokenLookups++;
-          return token;
-        },
+        resolveClient: (context) =>
+          asPromise(() => {
+            assert.deepStrictEqual(context, authorization);
+            return { authorization, ...endpoints };
+          }),
+        getToken: (context) =>
+          asPromise(() => {
+            assert.deepStrictEqual(context, authorization);
+            tokenLookups++;
+            return token;
+          }),
       };
       const requests: {
         url: string;
@@ -364,7 +369,7 @@ for (const remote of [false, true]) {
     test("an invalid Connector endpoint does not affect credential renewal for other domains", async () => {
       const fixture = await setup({
         endpoint: "not a URL",
-        fetch: async () => Response.json([]),
+        fetch: () => asPromise(() => Response.json([])),
       });
       await fixture.client.users.listEmails(cancellationToken());
       fixture.renew("renewed-token");
@@ -390,11 +395,14 @@ for (const remote of [false, true]) {
     for (const status of [302, 401, 403, 500]) {
       test(`preserves HTTP ${status} without retrying or following redirects`, async () => {
         const fixture = await setup({
-          fetch: async () =>
-            new Response('{"sensitive":"response"}', {
-              status,
-              headers: { Location: "https://untrusted.test/next" },
-            }),
+          fetch: () =>
+            asPromise(
+              () =>
+                new Response('{"sensitive":"response"}', {
+                  status,
+                  headers: { Location: "https://untrusted.test/next" },
+                }),
+            ),
         });
         await assert.rejects(
           fixture.client.connectors.getCatalog(cancellationToken()),
@@ -410,7 +418,9 @@ for (const remote of [false, true]) {
 
     test("rejects malformed catalog JSON and shapes", async () => {
       for (const body of ["{invalid", '{"plugins":null}']) {
-        const fixture = await setup({ fetch: async () => new Response(body) });
+        const fixture = await setup({
+          fetch: () => asPromise(() => new Response(body)),
+        });
         await assert.rejects(
           fixture.client.connectors.getCatalog(cancellationToken()),
         );
@@ -437,7 +447,7 @@ for (const remote of [false, true]) {
         },
       });
       const fixture = await setup({
-        fetch: async () => Response.json({ plugins: [plugin] }),
+        fetch: () => asPromise(() => Response.json({ plugins: [plugin] })),
       });
       assert.deepStrictEqual(
         await fixture.client.connectors.getCatalog(cancellationToken()),
@@ -458,7 +468,7 @@ for (const remote of [false, true]) {
         { ...plugin, skills: [{ name: "skill" }] },
       ]) {
         const fixture = await setup({
-          fetch: async () => Response.json({ plugins: [malformed] }),
+          fetch: () => asPromise(() => Response.json({ plugins: [malformed] })),
         });
         await assert.rejects(
           fixture.client.connectors.getCatalog(cancellationToken()),
@@ -489,7 +499,7 @@ for (const remote of [false, true]) {
         },
       ]) {
         const fixture = await setup({
-          fetch: async () => Response.json(result),
+          fetch: () => asPromise(() => Response.json(result)),
         });
         assert.deepStrictEqual(
           await fixture.client.connectors.connect("mail", cancellationToken()),
@@ -508,14 +518,14 @@ for (const remote of [false, true]) {
         '{"status":"Connected","provisioning_state":"Succeeded","statuses":null}',
       ]) {
         const fixture = await setup({
-          fetch: async () => new Response(body, { status: 200 }),
+          fetch: () => asPromise(() => new Response(body, { status: 200 })),
         });
         await assert.rejects(
           fixture.client.connectors.connect("mail", cancellationToken()),
         );
       }
       const fixture = await setup({
-        fetch: async () => new Response("", { status: 200 }),
+        fetch: () => asPromise(() => new Response("", { status: 200 })),
       });
       await assert.rejects(
         fixture.client.connectors.getCatalog(cancellationToken()),
@@ -527,15 +537,18 @@ for (const remote of [false, true]) {
       const body = '{"plugins":[]}';
       const limit = 5 * 1024 * 1024;
       const fixture = await setup({
-        fetch: async () => new Response(" ".repeat(limit - body.length) + body),
+        fetch: () =>
+          asPromise(() => new Response(" ".repeat(limit - body.length) + body)),
       });
       assert.deepStrictEqual(
         await fixture.client.connectors.getCatalog(cancellationToken()),
         { plugins: [] },
       );
       const oversized = await setup({
-        fetch: async () =>
-          new Response(" ".repeat(limit - body.length + 1) + body),
+        fetch: () =>
+          asPromise(
+            () => new Response(" ".repeat(limit - body.length + 1) + body),
+          ),
       });
       await assert.rejects(
         oversized.client.connectors.getCatalog(cancellationToken()),
@@ -546,7 +559,7 @@ for (const remote of [false, true]) {
     test("rejects unexpected success statuses for each service operation", async () => {
       for (const status of [201, 202, 204, 206]) {
         const fixture = await setup({
-          fetch: async () => new Response(null, { status }),
+          fetch: () => asPromise(() => new Response(null, { status })),
         });
         await assert.rejects(
           fixture.client.connectors.getCatalog(cancellationToken()),
@@ -559,7 +572,7 @@ for (const remote of [false, true]) {
       }
       for (const status of [200, 202]) {
         const fixture = await setup({
-          fetch: async () => new Response(null, { status }),
+          fetch: () => asPromise(() => new Response(null, { status })),
         });
         await assert.rejects(
           fixture.client.connectors.disconnect("mail", cancellationToken()),
@@ -571,15 +584,20 @@ for (const remote of [false, true]) {
     test("revalidates the catalog with the opaque server ETag", async () => {
       const etag = 'W/"catalog version 1"';
       const fixture = await setup({
-        fetch: async (_input, init) =>
-          new Headers(init?.headers).get("If-None-Match") === etag
-            ? new Response(null, { status: 304, headers: { ETag: etag } })
-            : Response.json(
-                { plugins: [] },
-                {
-                  headers: { ETag: etag, "Cache-Control": "private, no-cache" },
-                },
-              ),
+        fetch: (_input, init) =>
+          asPromise(() =>
+            new Headers(init?.headers).get("If-None-Match") === etag
+              ? new Response(null, { status: 304, headers: { ETag: etag } })
+              : Response.json(
+                  { plugins: [] },
+                  {
+                    headers: {
+                      ETag: etag,
+                      "Cache-Control": "private, no-cache",
+                    },
+                  },
+                ),
+          ),
       });
       await fixture.client.connectors.getCatalog(cancellationToken());
       const catalog =
@@ -611,10 +629,12 @@ for (const remote of [false, true]) {
 
     test("server no-store disables catalog retention", async () => {
       const fixture = await setup({
-        fetch: async () =>
-          Response.json(
-            { plugins: [] },
-            { headers: { ETag: '"private"', "Cache-Control": "no-store" } },
+        fetch: () =>
+          asPromise(() =>
+            Response.json(
+              { plugins: [] },
+              { headers: { ETag: '"private"', "Cache-Control": "no-store" } },
+            ),
           ),
       });
       await fixture.client.connectors.getCatalog(cancellationToken());
@@ -628,7 +648,8 @@ for (const remote of [false, true]) {
     test("disconnect retains missing-connection and conflict failures", async () => {
       for (const status of [404, 409]) {
         const fixture = await setup({
-          fetch: async () => new Response("Connection unavailable", { status }),
+          fetch: () =>
+            asPromise(() => new Response("Connection unavailable", { status })),
         });
         await assert.rejects(
           fixture.client.connectors.disconnect("mail", cancellationToken()),
@@ -658,16 +679,17 @@ for (const remote of [false, true]) {
       const started = new DeferredPromise<void>();
       let cancelled = false;
       const fixture = await setup({
-        fetch: async () => {
-          void started.complete();
-          return new Response(
-            new ReadableStream({
-              cancel: () => {
-                cancelled = true;
-              },
-            }),
-          );
-        },
+        fetch: () =>
+          asPromise(() => {
+            void started.complete();
+            return new Response(
+              new ReadableStream({
+                cancel: () => {
+                  cancelled = true;
+                },
+              }),
+            );
+          }),
       });
       const controller = store.add(new CancellationTokenSource());
       const pending = fixture.client.connectors.getCatalog(controller.token);
@@ -683,13 +705,15 @@ for (const remote of [false, true]) {
       runWithFakedTimers({ useFakeTimers: true }, async () => {
         let calls = 0;
         const fixture = await setup({
-          fetch: async () =>
-            ++calls === 1
-              ? new Response('{"message":"limited"}', {
-                  status: 429,
-                  headers: { "Retry-After": "1" },
-                })
-              : Response.json({ plugins: [] }),
+          fetch: () =>
+            asPromise(() =>
+              ++calls === 1
+                ? new Response('{"message":"limited"}', {
+                    status: 429,
+                    headers: { "Retry-After": "1" },
+                  })
+                : Response.json({ plugins: [] }),
+            ),
         });
         await assert.rejects(
           fixture.client.connectors.getCatalog(cancellationToken()),
@@ -713,12 +737,16 @@ for (const remote of [false, true]) {
       let plugin = initialPlugin;
       const fixture = await setup({
         endpoint: "https://approved.example.test:8443/connectors/v2/",
-        fetch: async (_input, init) => {
-          const etag = plugin === initialPlugin ? '"initial"' : '"renewed"';
-          return new Headers(init?.headers).get("If-None-Match") === etag
-            ? new Response(null, { status: 304, headers: { ETag: etag } })
-            : Response.json({ plugins: [plugin] }, { headers: { ETag: etag } });
-        },
+        fetch: (_input, init) =>
+          asPromise(() => {
+            const etag = plugin === initialPlugin ? '"initial"' : '"renewed"';
+            return new Headers(init?.headers).get("If-None-Match") === etag
+              ? new Response(null, { status: 304, headers: { ETag: etag } })
+              : Response.json(
+                  { plugins: [plugin] },
+                  { headers: { ETag: etag } },
+                );
+          }),
       });
       const initial =
         await fixture.client.connectors.getCatalog(cancellationToken());

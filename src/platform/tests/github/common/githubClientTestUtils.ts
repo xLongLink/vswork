@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { isObject } from "@vswork/core/common/types.js";
@@ -50,8 +51,10 @@ export class FixtureApiRequestProvider extends BufferedApiRequestProvider {
     super();
   }
 
-  protected override async execute(): Promise<ApiResponse<string | undefined>> {
-    return { status: 200, data: JSON.stringify(this.response) };
+  protected override execute(): Promise<ApiResponse<string | undefined>> {
+    return asPromise(() => {
+      return { status: 200, data: JSON.stringify(this.response) };
+    });
   }
 }
 

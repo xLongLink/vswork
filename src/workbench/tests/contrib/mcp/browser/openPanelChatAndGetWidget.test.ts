@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { stubChatViewHostServiceDependencies } from "../../chat/common/chatViewSessionsListServiceTestUtils.js";
 import assert from "assert";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -37,10 +38,11 @@ suite("openPanelChatAndGetWidget", () => {
       upcastPartial<IViewsService>({
         onDidChangeViewVisibility: Event.None,
         getViewWithId: () => null,
-        openView: (async (id: string, focus?: boolean) => {
-          calls.push(`openView ${id} focus=${focus}`);
-          return upcastPartial<ChatViewPane>({ widget: chatViewWidget });
-        }) as IViewsService["openView"],
+        openView: ((id: string, focus?: boolean) =>
+          asPromise(() => {
+            calls.push(`openView ${id} focus=${focus}`);
+            return upcastPartial<ChatViewPane>({ widget: chatViewWidget });
+          })) as IViewsService["openView"],
       }),
     );
     instantiationService.stub(IViewDescriptorService, {});
@@ -73,12 +75,13 @@ suite("openPanelChatAndGetWidget", () => {
     const { service, calls } = createService(upcastPartial<ChatWidget>({}));
     const registration = service.register({
       host: upcastPartial<IChatViewHost>({
-        reveal: async (preserveFocus, options) => {
-          calls.push(
-            `reveal preserveFocus=${preserveFocus} waitForWidget=${options?.waitForWidget}`,
-          );
-          return undefined;
-        },
+        reveal: (preserveFocus, options) =>
+          asPromise(() => {
+            calls.push(
+              `reveal preserveFocus=${preserveFocus} waitForWidget=${options?.waitForWidget}`,
+            );
+            return undefined;
+          }),
       }),
     });
     const widget = await openPanelChatAndGetWidget(service);

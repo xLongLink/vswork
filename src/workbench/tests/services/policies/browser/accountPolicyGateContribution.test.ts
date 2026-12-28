@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
@@ -101,11 +102,11 @@ class TestDefaultAccountService extends mock<IDefaultAccountService>() {
     this._onDidChangeManagedSettingsCompatibilityError.fire(error);
   }
 
-  override async refresh(
-    options?: IDefaultAccountRefreshOptions,
-  ): Promise<null> {
-    this.refreshOptions.push(options);
-    return null;
+  override refresh(options?: IDefaultAccountRefreshOptions): Promise<null> {
+    return asPromise(() => {
+      this.refreshOptions.push(options);
+      return null;
+    });
   }
 
   dispose(): void {
@@ -473,12 +474,14 @@ suite("AccountPolicyGateContribution", () => {
           new TestDialogService(),
           new (class extends mock<ICommandService>() {})(),
           new (class extends mock<IOpenerService>() {
-            override async open(target: string | URI, options?: OpenOptions) {
-              opened.push({
-                target: target.toString(),
-                openExternal: options?.openExternal,
+            override open(target: string | URI, options?: OpenOptions) {
+              return asPromise(() => {
+                opened.push({
+                  target: target.toString(),
+                  openExternal: options?.openExternal,
+                });
+                return true;
               });
-              return true;
             }
           })(),
           new (class extends mock<IProductService>() {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { joinPath } from "@vswork/core/common/resources.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -21,12 +22,13 @@ suite("HTMLFileSystemProvider", () => {
     const rootHandle = upcastPartial<FileSystemDirectoryHandle>({
       kind: "directory",
       name: "root",
-      getDirectoryHandle: async (name) => {
-        if (name === nestedHandle.name) {
-          return nestedHandle;
-        }
-        throw new DOMException("Not found", "NotFoundError");
-      },
+      getDirectoryHandle: (name) =>
+        asPromise(() => {
+          if (name === nestedHandle.name) {
+            return nestedHandle;
+          }
+          throw new DOMException("Not found", "NotFoundError");
+        }),
     });
     const provider = disposables.add(
       new HTMLFileSystemProvider(undefined, "test", new NullLogService()),

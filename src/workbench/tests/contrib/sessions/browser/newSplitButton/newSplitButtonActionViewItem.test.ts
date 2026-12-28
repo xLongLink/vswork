@@ -8,7 +8,7 @@ import * as DOM from "@vswork/core/browser/dom.js";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { ActionWithDropdownActionViewItem } from "@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js";
 import { Action, IAction, Separator } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -55,10 +55,11 @@ suite("Sessions - New split button", () => {
   ) {
     const commands: { id: string; args: unknown[] }[] = [];
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async (id: string, ...args: unknown[]) => {
-        commands.push({ id, args });
-        return undefined;
-      },
+      executeCommand: (id: string, ...args: unknown[]) =>
+        asPromise(() => {
+          commands.push({ id, args });
+          return undefined;
+        }),
     });
     const instantiationService = workbenchInstantiationService(
       undefined,

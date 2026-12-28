@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -60,11 +61,13 @@ suite("AgentFeedbackReviewCommands", () => {
         return [feedback];
       }
 
-      override async revealFeedback(
+      override revealFeedback(
         resource: URI,
         feedbackId: string,
       ): Promise<void> {
-        operations.push(`reveal:${resource.toString()}:${feedbackId}`);
+        return asPromise(() => {
+          operations.push(`reveal:${resource.toString()}:${feedbackId}`);
+        });
       }
 
       override removeFeedback(resource: URI, feedbackId: string): void {
@@ -321,11 +324,13 @@ suite("AgentFeedbackReviewCommands", () => {
         override getFeedback(resource: URI): readonly IAgentFeedback[] {
           return feedbackBySession.get(resource.toString()) ?? [];
         }
-        override async revealFeedback(
+        override revealFeedback(
           resource: URI,
           feedbackId: string,
         ): Promise<void> {
-          revealed.push(`${resource.toString()}:${feedbackId}`);
+          return asPromise(() => {
+            revealed.push(`${resource.toString()}:${feedbackId}`);
+          });
         }
       })(),
     );

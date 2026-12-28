@@ -15,6 +15,7 @@ import { mainWindow } from "@vswork/core/browser/window.js";
 import { getBaseLayerHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate2.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellationError,
   timeout,
@@ -1654,18 +1655,20 @@ suite("NewChatWidget", () => {
         request: constObservable({
           runAt: new Date(Date.now() + 3_600_000).toISOString(),
         }),
-        save: async () => {
-          events.push("save");
-          if (fail) {
-            throw new Error("Schedule changed");
-          }
-        },
-        sendNow: async () => {
-          events.push("send");
-          if (failSend) {
-            throw new Error("Send failed");
-          }
-        },
+        save: () =>
+          asPromise(() => {
+            events.push("save");
+            if (fail) {
+              throw new Error("Schedule changed");
+            }
+          }),
+        sendNow: () =>
+          asPromise(() => {
+            events.push("send");
+            if (failSend) {
+              throw new Error("Send failed");
+            }
+          }),
         reschedule: async (
           _anchor?: HTMLElement,
           onSendNow?: () => Promise<void>,
@@ -1884,9 +1887,10 @@ suite("NewChatWidget", () => {
         },
         sessionsManagementService: {
           onDidChangeSessionTypes: Event.signal(Event.None),
-          configureNewSessionDraft: async (value: ISession) => {
-            configured.push(value);
-          },
+          configureNewSessionDraft: (value: ISession) =>
+            asPromise(() => {
+              configured.push(value);
+            }),
         },
       };
       const restore = Reflect.get(
@@ -2578,10 +2582,11 @@ suite("NewChatWidget", () => {
         Reflect.set(
           fixture.harness.sessionsService,
           "openNewSession",
-          async (options: ICreateNewSessionOptions) => {
-            opened.push(options);
-            return { session, created: restoreCase.created };
-          },
+          (options: ICreateNewSessionOptions) =>
+            asPromise(() => {
+              opened.push(options);
+              return { session, created: restoreCase.created };
+            }),
         );
 
         const error = await fixture
@@ -2673,10 +2678,11 @@ suite("NewChatWidget", () => {
       Reflect.set(
         fixture.harness.sessionsService,
         "openNewSession",
-        async (options: IOpenNewSessionOptions) => {
-          opened.push(options);
-          return { session, created: true };
-        },
+        (options: IOpenNewSessionOptions) =>
+          asPromise(() => {
+            opened.push(options);
+            return { session, created: true };
+          }),
       );
 
       await fixture.restore(draft);
@@ -2735,10 +2741,11 @@ suite("NewChatWidget", () => {
       Reflect.set(
         fixture.harness.sessionsService,
         "openNewSession",
-        async (options: IOpenNewSessionOptions) => {
-          opened.push(options);
-          return { session, created: true };
-        },
+        (options: IOpenNewSessionOptions) =>
+          asPromise(() => {
+            opened.push(options);
+            return { session, created: true };
+          }),
       );
 
       const error = await fixture
@@ -3270,20 +3277,21 @@ suite("NewChatWidget", () => {
         _workspaceFoldersReplacements: new WeakMap<ISession, ISession>(),
         _checkCarriedChoices: checkCarriedChoices,
         _getEffectiveWorktreeConfiguration: getEffectiveWorktreeConfiguration,
-        _onWorkspaceSelected: async (
+        _onWorkspaceSelected: (
           folderUri: URI,
           _pick: unknown,
           background: boolean | undefined,
           options: { branch?: string } | undefined,
-        ) => {
-          replaced.push({
-            folder: folderUri.path,
-            workspace: selected.get()?.uri.path,
-            background,
-            branch: options?.branch,
-          });
-          return undefined;
-        },
+        ) =>
+          asPromise(() => {
+            replaced.push({
+              folder: folderUri.path,
+              workspace: selected.get()?.uri.path,
+              background,
+              branch: options?.branch,
+            });
+            return undefined;
+          }),
       });
       const sync = Reflect.get(
         NewChatWidget.prototype,
@@ -3376,9 +3384,10 @@ suite("NewChatWidget", () => {
               supportsWorktreeConfiguration: true,
             },
           ],
-          setIsolationMode: async (_sessionId, isolation) => {
-            calls.push(`isolation:${isolation}`);
-          },
+          setIsolationMode: (_sessionId, isolation) =>
+            asPromise(() => {
+              calls.push(`isolation:${isolation}`);
+            }),
         }),
       );
       const cancellable = (name: string) => {
@@ -3615,9 +3624,10 @@ suite("NewChatWidget", () => {
       const host = upcastPartial<IAgentHostSessionsProvider>({
         id: remote.id,
         connectionStatus: connection,
-        connect: async () => {
-          connects.push(connection.get().kind);
-        },
+        connect: () =>
+          asPromise(() => {
+            connects.push(connection.get().kind);
+          }),
       });
       harness.sessionsProvidersService.getProvider = (id) =>
         id === host.id ? host : undefined;
@@ -4011,14 +4021,15 @@ suite("NewChatWidget", () => {
             _requestsDevContainer(folderUri: URI | undefined) {
               return requestsDevContainer.call(this, folderUri);
             },
-            _onWorkspaceSelected: async (
+            _onWorkspaceSelected: (
               _folderUri: URI,
               pick: IPreferredSessionType | undefined,
               background: boolean | undefined,
-            ) => {
-              created.push({ pick, background });
-              calls.push("createDraft");
-            },
+            ) =>
+              asPromise(() => {
+                created.push({ pick, background });
+                calls.push("createDraft");
+              }),
           }),
           folder,
           "agenthost-env",
@@ -5188,10 +5199,11 @@ suite("NewChatWidget", () => {
             },
           },
           sessionsService: {
-            openNewSession: async (options: IOpenNewSessionOptions) => {
-              requests.push(options);
-              return { session: undefined, trustDeclined: false };
-            },
+            openNewSession: (options: IOpenNewSessionOptions) =>
+              asPromise(() => {
+                requests.push(options);
+                return { session: undefined, trustDeclined: false };
+              }),
           },
           logService: {
             trace: () => {},
@@ -5263,15 +5275,16 @@ suite("NewChatWidget", () => {
               return true;
             },
           },
-          _createNewSession: async () => {
-            calls.push(`create:${picked.get()?.id}`);
-            return {
-              session: upcastPartial<ITestSessionWithChat>({
-                providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
-              }),
-              trustDeclined: false,
-            };
-          },
+          _createNewSession: () =>
+            asPromise(() => {
+              calls.push(`create:${picked.get()?.id}`);
+              return {
+                session: upcastPartial<ITestSessionWithChat>({
+                  providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
+                }),
+                trustDeclined: false,
+              };
+            }),
           _workspacePicker: {
             setSelectedWorkspace: () => calls.push("workspace"),
           },
@@ -7419,23 +7432,27 @@ suite("NewChatWidget", () => {
         get currentDefaultAccount() {
           return currentDefaultAccount;
         },
-        async getDefaultAccount() {
-          accountRequests++;
-          currentDefaultAccount = {
-            authenticationProvider: { id: "github", enterprise: false },
-            sessionId: "initial-session",
-          };
-          return currentDefaultAccount;
+        getDefaultAccount() {
+          return asPromise(() => {
+            accountRequests++;
+            currentDefaultAccount = {
+              authenticationProvider: { id: "github", enterprise: false },
+              sessionId: "initial-session",
+            };
+            return currentDefaultAccount;
+          });
         },
       },
       logService: { warn: () => assert.fail("Unexpected profile warning") },
-      async _fetchGitHubProfileName(
+      _fetchGitHubProfileName(
         providerId: string,
         _enterprise: boolean,
         sessionId: string,
       ) {
-        profileRequests.push(`${providerId}:${sessionId}`);
-        return "Octo Cat";
+        return asPromise(() => {
+          profileRequests.push(`${providerId}:${sessionId}`);
+          return "Octo Cat";
+        });
       },
     };
 
@@ -7482,18 +7499,22 @@ suite("NewChatWidget", () => {
           authenticationProvider: { id: "microsoft", enterprise: false },
           sessionId: "s1",
         },
-        async getDefaultAccount() {
-          return this.currentDefaultAccount;
+        getDefaultAccount() {
+          return asPromise(() => {
+            return this.currentDefaultAccount;
+          });
         },
       },
       logService: { warn: () => assert.fail("Unexpected profile warning") },
-      async _fetchGitHubProfileName(
+      _fetchGitHubProfileName(
         providerId: string,
         _enterprise: boolean,
         sessionId: string,
       ) {
-        profileRequests.push(`${providerId}:${sessionId}`);
-        return "Alice";
+        return asPromise(() => {
+          profileRequests.push(`${providerId}:${sessionId}`);
+          return "Alice";
+        });
       },
     };
 
@@ -7573,16 +7594,20 @@ suite("NewChatWidget", () => {
     const profileName = await fetchGitHubProfileName.call(
       {
         authenticationService: {
-          async getSessions() {
-            authenticationRequests++;
-            return [];
+          getSessions() {
+            return asPromise(() => {
+              authenticationRequests++;
+              return [];
+            });
           },
         },
         defaultAccountService: { resolveGitHubUrl: () => undefined },
         gitHubService: {
-          async acquireAccountApiClient() {
-            profileRequests++;
-            throw new Error("Unexpected profile request");
+          acquireAccountApiClient() {
+            return asPromise(() => {
+              profileRequests++;
+              throw new Error("Unexpected profile request");
+            });
           },
         },
         logService: { warn: (message) => warnings.push(message) },
@@ -7638,24 +7663,28 @@ suite("NewChatWidget", () => {
       let clientDisposals = 0;
       const harness: ThisParameterType<typeof fetchGitHubProfileName> = {
         authenticationService: {
-          async getSessions(...args) {
-            authenticationRequests.push(args);
-            return sessions;
+          getSessions(...args) {
+            return asPromise(() => {
+              authenticationRequests.push(args);
+              return sessions;
+            });
           },
         },
         defaultAccountService: {
           resolveGitHubUrl: () => session.authorizationServer?.toString(),
         },
         gitHubService: {
-          async acquireAccountApiClient(...args) {
-            assert.ok(args.length === 3);
-            const [providerId, session] = args;
-            acquisitions.push({ providerId, session });
-            return upcastPartial<IGitHubAccountClient>({
-              users: upcastPartial<IUsersClient>({ getAuthenticated }),
-              dispose: () => {
-                clientDisposals++;
-              },
+          acquireAccountApiClient(...args) {
+            return asPromise(() => {
+              assert.ok(args.length === 3);
+              const [providerId, session] = args;
+              acquisitions.push({ providerId, session });
+              return upcastPartial<IGitHubAccountClient>({
+                users: upcastPartial<IUsersClient>({ getAuthenticated }),
+                dispose: () => {
+                  clientDisposals++;
+                },
+              });
             });
           },
         },
@@ -7859,14 +7888,17 @@ suite("NewChatWidget", () => {
       test(`propagates ${failure} errors and releases any acquired client`, async () => {
         const error = new Error("GitHub profile unavailable");
         let profileRequests = 0;
-        const state = createProfileHarness(selectedSession, async () => {
-          profileRequests++;
-          throw error;
-        });
-        if (failure === "acquisition") {
-          state.harness.gitHubService.acquireAccountApiClient = async () => {
+        const state = createProfileHarness(selectedSession, () =>
+          asPromise(() => {
+            profileRequests++;
             throw error;
-          };
+          }),
+        );
+        if (failure === "acquisition") {
+          state.harness.gitHubService.acquireAccountApiClient = () =>
+            asPromise(() => {
+              throw error;
+            });
         }
 
         await assert.rejects(
@@ -7996,13 +8028,14 @@ suite("NewChatWidget", () => {
       pendingPreferredUpgrade,
       newSessionCreation,
       sessionTypesChanged.event,
-      async () => {
-        createCount++;
-        return {
-          session: createCount === 1 ? undefined : session,
-          trustDeclined: false,
-        };
-      },
+      () =>
+        asPromise(() => {
+          createCount++;
+          return {
+            session: createCount === 1 ? undefined : session,
+            trustDeclined: false,
+          };
+        }),
     );
     harness._applyPreferredDevContainer = (created) => {
       if (created) {
@@ -8176,9 +8209,10 @@ suite("NewChatWidget", () => {
                 supportsWorktreeConfiguration: true,
               },
             ],
-            setIsolationMode: async (id, mode) => {
-              calls.push(`${id}:${mode}`);
-            },
+            setIsolationMode: (id, mode) =>
+              asPromise(() => {
+                calls.push(`${id}:${mode}`);
+              }),
           }),
       },
       _isPreferredServable: () => true,
@@ -8216,10 +8250,11 @@ suite("NewChatWidget", () => {
       },
       uriIdentityService: { extUri },
       sessionsService: {
-        openNewSession: async (options) => {
-          requests.push(options);
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: (options) =>
+          asPromise(() => {
+            requests.push(options);
+            return { session: undefined, trustDeclined: false };
+          }),
       },
       _isPreferredServable: () => true,
       _requestsDevContainer: () => false,
@@ -8613,10 +8648,11 @@ suite("NewChatWidget", () => {
       },
       _workspacePicker: { selectedResolved: { providerId: "local" } },
       sessionsService: {
-        openNewSession: async (options) => {
-          requests.push(options);
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: (options) =>
+          asPromise(() => {
+            requests.push(options);
+            return { session: undefined, trustDeclined: false };
+          }),
       },
       _isPreferredServable: () => true,
       _requestsDevContainer: () => false,
@@ -8754,10 +8790,11 @@ suite("NewChatWidget", () => {
         selectedResolved: { providerId: LOCAL_AGENT_HOST_PROVIDER_ID },
       },
       sessionsService: {
-        openNewSession: async (options) => {
-          requests.push(options);
-          return { session: undefined, trustDeclined: false };
-        },
+        openNewSession: (options) =>
+          asPromise(() => {
+            requests.push(options);
+            return { session: undefined, trustDeclined: false };
+          }),
       },
       _isPreferredServable: () => true,
       _requestsDevContainer: () => false,
@@ -9310,20 +9347,21 @@ suite("NewChatWidget", () => {
               }),
             }),
           },
-          _onWorkspaceSelected: async (
+          _onWorkspaceSelected: (
             folderUri: URI,
             pick?: IPreferredSessionType,
             background?: boolean,
             draftOptions?: ICreateNewSessionOptions,
-          ) => {
-            created.push({
-              folder: folderUri.path,
-              pick,
-              background,
-              isolation: draftOptions?.isolationMode,
-            });
-            return undefined;
-          },
+          ) =>
+            asPromise(() => {
+              created.push({
+                folder: folderUri.path,
+                pick,
+                background,
+                isolation: draftOptions?.isolationMode,
+              });
+              return undefined;
+            }),
         },
         [
           "_handleWorkspaceSelection",
@@ -9422,9 +9460,10 @@ suite("NewChatWidget", () => {
         _draftsWithoutKeptChoices: new WeakSet<ISession>(),
         _checkCarriedChoices: checkCarriedChoices,
         _getEffectiveWorktreeConfiguration: getEffectiveWorktreeConfiguration,
-        _onWorkspaceSelected: async (folderUri: URI) => {
-          replaced.push(folderUri.path);
-        },
+        _onWorkspaceSelected: (folderUri: URI) =>
+          asPromise(() => {
+            replaced.push(folderUri.path);
+          }),
       });
       results.push({ name: options.name, replaced });
     }
@@ -9617,11 +9656,12 @@ suite("NewChatWidget", () => {
         _workspacePicker: picker,
         _isDraftInSelectedWorkspaceFolders: (candidate: ITestSessionWithChat) =>
           !!options.current?.includes(candidate.sessionId),
-        _handleSelectedWorkspaceFoldersChange: async () => {
-          if (!options.inProgress) {
-            replace();
-          }
-        },
+        _handleSelectedWorkspaceFoldersChange: () =>
+          asPromise(() => {
+            if (!options.inProgress) {
+              replace();
+            }
+          }),
         notificationService: {
           warn: (message: string) => warnings.push(message),
         },
@@ -9772,9 +9812,10 @@ suite("NewChatWidget", () => {
           ISendHarness["sessionsManagementService"]
         >({
           onDidSendRequest: Event.None,
-          sendNewChatRequest: async (sentTo: ISession) => {
-            sent.push(sentTo.sessionId);
-          },
+          sendNewChatRequest: (sentTo: ISession) =>
+            asPromise(() => {
+              sent.push(sentTo.sessionId);
+            }),
         }),
         _reconcileDraftBeforeSend: reconcileDraftBeforeSend,
         _isCurrentSendTarget: Reflect.get(
@@ -9895,9 +9936,10 @@ suite("NewChatWidget", () => {
           ISendHarness["sessionsManagementService"]
         >({
           onDidSendRequest: Event.None,
-          sendNewChatRequest: async (sentTo: ISession) => {
-            sent.push(sentTo.sessionId);
-          },
+          sendNewChatRequest: (sentTo: ISession) =>
+            asPromise(() => {
+              sent.push(sentTo.sessionId);
+            }),
         }),
         _reconcileDraftBeforeSend: reconcileDraftBeforeSend,
         _isCurrentSendTarget: isCurrentSendTarget,
@@ -9997,18 +10039,19 @@ suite("NewChatWidget", () => {
         _getEffectiveWorktreeConfiguration: getEffectiveWorktreeConfiguration,
         // It creates its draft, while the user picks another agent whose draft is shown when it returns, or fails and returns
         // the draft shown, which it did not create
-        _onWorkspaceSelected: async () => {
-          const shown =
-            outcome === "otherAgent"
-              ? draft("otherAgent")
-              : outcome === "failed"
-                ? draft("fallback")
-                : created;
-          session.set(shown, undefined);
-          return outcome === "failed"
-            ? { session: shown, trustDeclined: false }
-            : { session: created, trustDeclined: false, created: true };
-        },
+        _onWorkspaceSelected: () =>
+          asPromise(() => {
+            const shown =
+              outcome === "otherAgent"
+                ? draft("otherAgent")
+                : outcome === "failed"
+                  ? draft("fallback")
+                  : created;
+            session.set(shown, undefined);
+            return outcome === "failed"
+              ? { session: shown, trustDeclined: false }
+              : { session: created, trustDeclined: false, created: true };
+          }),
       });
       results.push(replacements.get(alpha)?.sessionId);
     }
@@ -10079,28 +10122,34 @@ suite("NewChatWidget", () => {
           }),
         },
         sessionsManagementService: {
-          configureNewSessionDraft: async (
+          configureNewSessionDraft: (
             target: ISession,
             options: ICreateNewSessionOptions,
-          ) => {
-            configured.push({ session: target.sessionId, options });
-          },
+          ) =>
+            asPromise(() => {
+              configured.push({ session: target.sessionId, options });
+            }),
         },
         logService: { error: () => {} },
         _carriedChoicesCheck: disposables.add(new MutableDisposable()),
         _draftsWithoutKeptChoices: new WeakSet<ISession>(),
         _checkCarriedChoices: checkCarriedChoices,
         _getEffectiveWorktreeConfiguration: getEffectiveWorktreeConfiguration,
-        _onWorkspaceSelected: async (
+        _onWorkspaceSelected: (
           folderUri: URI,
           pick: IPreferredSessionType | undefined,
           background: boolean | undefined,
           options: ICreateNewSessionOptions | undefined,
-        ) => {
-          created.push({ folder: folderUri.path, pick, background, options });
-          session.set(replacement, undefined);
-          return { session: replacement, trustDeclined: false, created: true };
-        },
+        ) =>
+          asPromise(() => {
+            created.push({ folder: folderUri.path, pick, background, options });
+            session.set(replacement, undefined);
+            return {
+              session: replacement,
+              trustDeclined: false,
+              created: true,
+            };
+          }),
       };
       composer._getDraftOptions = (target: ISession, folderUri?: URI) =>
         getDraftOptions.call(composer, target, folderUri);
@@ -10357,9 +10406,10 @@ suite("NewChatWidget", () => {
           },
         },
         sessionsManagementService: {
-          configureNewSessionDraft: async (target: ISession) => {
-            configured.push(target.sessionId);
-          },
+          configureNewSessionDraft: (target: ISession) =>
+            asPromise(() => {
+              configured.push(target.sessionId);
+            }),
         },
         notificationService: {
           warn: (message: string) => warnings.push(message),
@@ -10665,13 +10715,14 @@ suite("NewChatWidget", () => {
       _draftsWithoutKeptChoices: new WeakSet<ISession>(),
       _checkCarriedChoices: checkCarriedChoices,
       _getEffectiveWorktreeConfiguration: getEffectiveWorktreeConfiguration,
-      _onWorkspaceSelected: async (folderUri: URI) => {
-        if (fail) {
-          fail = false;
-          throw new Error("Cannot create the draft");
-        }
-        replaced.push(folderUri.path);
-      },
+      _onWorkspaceSelected: (folderUri: URI) =>
+        asPromise(() => {
+          if (fail) {
+            fail = false;
+            throw new Error("Cannot create the draft");
+          }
+          replaced.push(folderUri.path);
+        }),
     };
     const failing = handleFoldersChange.call(composer);
     const later = handleFoldersChange.call(composer);
@@ -10802,10 +10853,11 @@ suite("NewChatWidget", () => {
               selectedResolved: { providerId: "workspace-provider" },
             },
             sessionsService: {
-              openNewSession: async (opts) => {
-                options = opts;
-                return { session: undefined, trustDeclined: false };
-              },
+              openNewSession: (opts) =>
+                asPromise(() => {
+                  options = opts;
+                  return { session: undefined, trustDeclined: false };
+                }),
             },
             logService: { error: () => {} },
             _isPreferredServable: () => servable,
@@ -10872,10 +10924,11 @@ suite("NewChatWidget", () => {
             }),
         },
         commandService: {
-          executeCommand: async <T>(commandId: string, ...args: unknown[]) => {
-            calls.push({ commandId, args });
-            return localRepository.fsPath as T;
-          },
+          executeCommand: <T>(commandId: string, ...args: unknown[]) =>
+            asPromise(() => {
+              calls.push({ commandId, args });
+              return localRepository.fsPath as T;
+            }),
         },
         logService: { error: () => {} },
         _isPreferredServable: (folderUri) => folderUri.scheme === "file",
@@ -10926,10 +10979,11 @@ suite("NewChatWidget", () => {
       Event.None,
       () => Promise.resolve({ session: undefined, trustDeclined: true }),
     );
-    harness._createSessionNow = async (_folderUri, userPick) => {
-      receivedPick = userPick;
-      return { session: undefined, trustDeclined: true };
-    };
+    harness._createSessionNow = (_folderUri, userPick) =>
+      asPromise(() => {
+        receivedPick = userPick;
+        return { session: undefined, trustDeclined: true };
+      });
 
     await harness._createNewSession(URI.file("/repos/vscode"), pick);
 
@@ -11086,10 +11140,11 @@ suite("NewChatWidget", () => {
               },
             },
             _isPreferredServable: () => servable,
-            _createNewSession: async () => {
-              recreated = true;
-              return { session: undefined, trustDeclined: false };
-            },
+            _createNewSession: () =>
+              asPromise(() => {
+                recreated = true;
+                return { session: undefined, trustDeclined: false };
+              }),
           },
           folder,
           pick,
@@ -11138,10 +11193,11 @@ suite("NewChatWidget", () => {
           sessionTypePicker: { getPreferredSessionType: () => undefined },
         },
         _isPreferredServable: () => true,
-        _createNewSession: async (_folderUri, userPick) => {
-          recreatedWith = userPick;
-          return { session: undefined, trustDeclined: false };
-        },
+        _createNewSession: (_folderUri, userPick) =>
+          asPromise(() => {
+            recreatedWith = userPick;
+            return { session: undefined, trustDeclined: false };
+          }),
       },
       folder,
       pick,
@@ -11182,21 +11238,16 @@ suite("NewChatWidget", () => {
       },
       _isPreferredServable: () => true,
       sessionsManagementService: { onDidChangeSessionTypes: Event.None },
-      _createNewSession: async (
-        folderUri,
-        userPick,
-        _token,
-        background,
-        options,
-      ) => {
-        recreated.push({
-          folder: folderUri.path,
-          userPick,
-          background,
-          options,
-        });
-        return { session: undefined, trustDeclined: false };
-      },
+      _createNewSession: (folderUri, userPick, _token, background, options) =>
+        asPromise(() => {
+          recreated.push({
+            folder: folderUri.path,
+            userPick,
+            background,
+            options,
+          });
+          return { session: undefined, trustDeclined: false };
+        }),
     };
     composer._recreateOnProviderChange = recreateOnProviderChange;
     // The session types changed while the replacement was created
@@ -11380,9 +11431,10 @@ suite("NewChatWidget", () => {
     const harness: IPromptOptionsWorkspaceHarness = {
       uriIdentityService: { extUri },
       _newChatInput: { clearPromptOptions: () => changes.push("cleared") },
-      _refreshPromptOptions: async () => {
-        changes.push("refreshed");
-      },
+      _refreshPromptOptions: () =>
+        asPromise(() => {
+          changes.push("refreshed");
+        }),
     };
     const first = URI.file("/first");
     const second = URI.file("/second");
@@ -11886,10 +11938,11 @@ suite("NewChatWidget", () => {
         },
         sessionsManagementService: {
           onDidSendRequest: Event.None,
-          sendNewChatRequest: async (_session, options) => {
-            sentOptions = options;
-            stages.push("send");
-          },
+          sendNewChatRequest: (_session, options) =>
+            asPromise(() => {
+              sentOptions = options;
+              stages.push("send");
+            }),
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [primaryFolder],
@@ -11986,9 +12039,10 @@ suite("NewChatWidget", () => {
         newSessionComposerService: { notifyWillSendRequest: () => {} },
         sessionsManagementService: {
           onDidSendRequest: Event.None,
-          sendNewChatRequest: async () => {
-            sendCount++;
-          },
+          sendNewChatRequest: () =>
+            asPromise(() => {
+              sendCount++;
+            }),
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [],
@@ -12024,17 +12078,18 @@ suite("NewChatWidget", () => {
           _session: activeSession,
           _workspacePicker: {
             selectedFolderUri: URI.file("/project.worktrees/deleted"),
-            validateSelectedWorkspace: async () => {
-              calls.push("validate");
-              if (outcome === "error") {
-                throw new Error("Cannot check workspace");
-              }
-              if (outcome === "changed") {
-                activeSession.set(undefined, undefined);
-                return true;
-              }
-              return false;
-            },
+            validateSelectedWorkspace: () =>
+              asPromise(() => {
+                calls.push("validate");
+                if (outcome === "error") {
+                  throw new Error("Cannot check workspace");
+                }
+                if (outcome === "changed") {
+                  activeSession.set(undefined, undefined);
+                  return true;
+                }
+                return false;
+              }),
             clearAttachedContext: () => calls.push("clearContext"),
             showPicker: () => calls.push("showPicker"),
           },
@@ -12058,9 +12113,10 @@ suite("NewChatWidget", () => {
           },
           sessionsManagementService: {
             onDidSendRequest: Event.None,
-            sendNewChatRequest: async () => {
-              calls.push("send");
-            },
+            sendNewChatRequest: () =>
+              asPromise(() => {
+                calls.push("send");
+              }),
           },
           _getWorkspaceRoots: () => [],
           _reconcileDraftBeforeSend: (session: ISession) =>
@@ -12124,9 +12180,10 @@ suite("NewChatWidget", () => {
               ? upcastPartial<ITestSessionWithChat>({ sessionId: "quick-chat" })
               : undefined;
           },
-          _restoreNoWorkspaceDraft: async () => {
-            events.push("restoreChat");
-          },
+          _restoreNoWorkspaceDraft: () =>
+            asPromise(() => {
+              events.push("restoreChat");
+            }),
         },
         undefined,
       );
@@ -12269,9 +12326,10 @@ suite("NewChatWidget", () => {
           newSessionComposerService: { notifyWillSendRequest: () => {} },
           sessionsManagementService: {
             onDidSendRequest: Event.None,
-            sendNewChatRequest: async () => {
-              throw error;
-            },
+            sendNewChatRequest: () =>
+              asPromise(() => {
+                throw error;
+              }),
           },
           logService: { error: (_message, error) => errors.push(error) },
           _getWorkspaceRoots: () => [],
@@ -12373,12 +12431,13 @@ suite("NewChatWidget", () => {
         },
         sessionsService: {
           unsetNewSession: () => assert.fail("Unexpected navigation"),
-          openSession: async (resource, options) => {
-            opened.push({ resource, options });
-            if (openFails) {
-              throw openError;
-            }
-          },
+          openSession: (resource, options) =>
+            asPromise(() => {
+              opened.push({ resource, options });
+              if (openFails) {
+                throw openError;
+              }
+            }),
         },
         _pendingBackgroundSends: pendingSends,
         recentWorkspacesService: {
@@ -12393,9 +12452,10 @@ suite("NewChatWidget", () => {
         newSessionComposerService: { notifyWillSendRequest: () => {} },
         sessionsManagementService: {
           onDidSendRequest: onDidSendRequest.event,
-          sendNewChatRequest: async (_session, options) => {
-            sentOptions = options;
-          },
+          sendNewChatRequest: (_session, options) =>
+            asPromise(() => {
+              sentOptions = options;
+            }),
         },
         logService: { error: () => assert.fail("Unexpected error") },
         _getWorkspaceRoots: () => [folderUri],
@@ -12404,9 +12464,10 @@ suite("NewChatWidget", () => {
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,
-        _createNewSession: async () => {
-          picker.selectedFolderUri = URI.file("/different-workspace");
-        },
+        _createNewSession: () =>
+          asPromise(() => {
+            picker.selectedFolderUri = URI.file("/different-workspace");
+          }),
       };
       await send.call(harness, "hello", undefined, true);
       const beforeSuccess = {
@@ -12537,12 +12598,13 @@ suite("NewChatWidget", () => {
         agentFeedbackService: { removeFeedback: () => {} },
         sessionsManagementService: {
           onDidSendRequest: sent.event,
-          sendNewChatRequest: async (_session, sendOptions) => {
-            options.push(sendOptions);
-            if (outcome === "failed") {
-              throw new Error("test failure");
-            }
-          },
+          sendNewChatRequest: (_session, sendOptions) =>
+            asPromise(() => {
+              options.push(sendOptions);
+              if (outcome === "failed") {
+                throw new Error("test failure");
+              }
+            }),
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [],
@@ -12756,12 +12818,10 @@ suite("NewChatWidget", () => {
           accessibilityService: { status: () => {} },
           instantiationService,
           sessionsService: {
-            openSession: async (
-              resource: URI,
-              options?: IOpenSessionOptions,
-            ) => {
-              opened.push({ resource, options });
-            },
+            openSession: (resource: URI, options?: IOpenSessionOptions) =>
+              asPromise(() => {
+                opened.push({ resource, options });
+              }),
           },
           sessionsManagementService: { onDidReplaceSession: Event.None },
           _isShown: () => true,
@@ -12876,9 +12936,10 @@ suite("NewChatWidget", () => {
     ): INewSessionDraftHost {
       return {
         slot,
-        openStartedSession: async (session) => {
-          opened.push(session);
-        },
+        openStartedSession: (session) =>
+          asPromise(() => {
+            opened.push(session);
+          }),
         trackBackgroundSend: (send) => {
           const entry = { send, cancelled: false };
           tracked.push(entry);
@@ -12906,10 +12967,11 @@ suite("NewChatWidget", () => {
         },
         _workspacePicker: { selectedResolved: { providerId: "local" } },
         sessionsService: {
-          openNewSession: async (options) => {
-            requests.push(options);
-            return { session: undefined, trustDeclined: false };
-          },
+          openNewSession: (options) =>
+            asPromise(() => {
+              requests.push(options);
+              return { session: undefined, trustDeclined: false };
+            }),
         },
         _isPreferredServable: () => true,
         _requestsDevContainer: () => false,
@@ -12997,9 +13059,10 @@ suite("NewChatWidget", () => {
           agentFeedbackService: { removeFeedback: () => {} },
           sessionsManagementService: {
             onDidSendRequest: Event.None,
-            sendNewChatRequest: async () => {
-              sent++;
-            },
+            sendNewChatRequest: () =>
+              asPromise(() => {
+                sent++;
+              }),
           },
           logService: { error: () => {} },
           _getWorkspaceRoots: () => [],
@@ -13086,12 +13149,13 @@ suite("NewChatWidget", () => {
             onDidEndNewSessionRequest: ended.event,
             onDidDispatchNewSessionRequest: Event.None,
             onDidChangeSession: Event.None,
-            sendNewChatRequest: async () => {
-              trackedWhenSent = tracked.length;
-              if (outcome === "rejected") {
-                throw new Error("rejected");
-              }
-            },
+            sendNewChatRequest: () =>
+              asPromise(() => {
+                trackedWhenSent = tracked.length;
+                if (outcome === "rejected") {
+                  throw new Error("rejected");
+                }
+              }),
           },
           logService: { error: () => {} },
           _getWorkspaceRoots: () => [],
@@ -13246,24 +13310,25 @@ suite("NewChatWidget", () => {
           sessionsManagementService: {
             onDidSendRequest: Event.None,
             onDidAcceptNewSessionRequest: accepted.event,
-            sendNewChatRequest: async () => {
-              accepted.fire({
-                session: upcastPartial<ISession>({ sessionId: "other" }),
-                owner: slot,
-                background: true,
-              });
-              accepted.fire({
-                session: draft,
-                owner: upcastPartial<INewSessionDraftSlot>({ id: "other" }),
-                background: true,
-              });
-              accepted.fire({
-                session: draft,
-                owner: slot,
-                background: letGo === "sent",
-              });
-              throw new Error("container failed");
-            },
+            sendNewChatRequest: () =>
+              asPromise(() => {
+                accepted.fire({
+                  session: upcastPartial<ISession>({ sessionId: "other" }),
+                  owner: slot,
+                  background: true,
+                });
+                accepted.fire({
+                  session: draft,
+                  owner: upcastPartial<INewSessionDraftSlot>({ id: "other" }),
+                  background: true,
+                });
+                accepted.fire({
+                  session: draft,
+                  owner: slot,
+                  background: letGo === "sent",
+                });
+                throw new Error("container failed");
+              }),
           },
           logService: { error: () => {} },
           _getWorkspaceRoots: () => [],
@@ -13330,9 +13395,10 @@ suite("NewChatWidget", () => {
           onDidEndNewSessionRequest: Event.None,
           onDidChangeSession: changed.event,
           getSession: (resource) => known.get(resource.toString()),
-          sendNewChatRequest: async (_session, sendOptions) => {
-            options.push(sendOptions);
-          },
+          sendNewChatRequest: (_session, sendOptions) =>
+            asPromise(() => {
+              options.push(sendOptions);
+            }),
         },
         logService: { error: () => assert.fail("Unexpected error") },
         _getWorkspaceRoots: () => [],
@@ -13499,11 +13565,12 @@ suite("NewChatWidget", () => {
         sessionsManagementService: {
           ...managementEvents,
           onDidSendRequest: Event.None,
-          sendNewChatRequest: async () => {
-            if (reject) {
-              throw new CancellationError();
-            }
-          },
+          sendNewChatRequest: () =>
+            asPromise(() => {
+              if (reject) {
+                throw new CancellationError();
+              }
+            }),
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [],
@@ -13645,18 +13712,17 @@ suite("NewChatWidget", () => {
           _syncWorkspacePickerFromActiveSession: () => false,
           _draftHost: target && { requestedTarget: constObservable(target) },
           sessionsProvidersService,
-          _createNewSession: async (
-            folderUri: URI,
-            pick?: IPreferredSessionType,
-          ) => {
-            calls.push({ create: folderUri.path, pick });
-          },
+          _createNewSession: (folderUri: URI, pick?: IPreferredSessionType) =>
+            asPromise(() => {
+              calls.push({ create: folderUri.path, pick });
+            }),
           _selectRequestedNoWorkspace: (requested: INewSessionTarget) => {
             calls.push({ noWorkspace: requested });
           },
-          _restoreNoWorkspaceDraft: async () => {
-            calls.push("restore no workspace");
-          },
+          _restoreNoWorkspaceDraft: () =>
+            asPromise(() => {
+              calls.push("restore no workspace");
+            }),
           _seedRequestedTarget: (requested: INewSessionTarget) =>
             seedRequestedTarget.call(harness, requested),
           _pendingWorktreePlacement: observableValue<object | undefined>(
@@ -14699,13 +14765,14 @@ suite("NewChatWidget", () => {
             agentHostFilterService: { selectedHost: undefined },
             // As the sessions service creates a draft of a slot (`openNewSession`).
             sessionsService: {
-              openNewSession: async (options: IOpenNewSessionOptions) => ({
-                session: options.draftSlot!.createNewSession(
-                  options.folderUri!,
-                  options,
-                ),
-                trustDeclined: false,
-              }),
+              openNewSession: (options: IOpenNewSessionOptions) =>
+                asPromise(() => ({
+                  session: options.draftSlot!.createNewSession(
+                    options.folderUri!,
+                    options,
+                  ),
+                  trustDeclined: false,
+                })),
             },
             _isPreferredServable: () => true,
             _requestsDevContainer: () => false,
@@ -15019,18 +15086,20 @@ suite("NewChatWidget", () => {
             _inEditorWindow: true,
             _syncWorkspacePickerFromActiveSession: () => false,
             _reconcileWorkspaceEnvironment: () => {},
-            _restoreNoWorkspaceDraft: async () => {
-              calls.push("no workspace draft");
-            },
-            _createNewSession: async (
+            _restoreNoWorkspaceDraft: () =>
+              asPromise(() => {
+                calls.push("no workspace draft");
+              }),
+            _createNewSession: (
               folderUri: URI,
               pick: { sessionTypeId?: string } | undefined,
-            ) => {
-              calls.push(
-                `draft of ${folderUri.path}${pick ? ` ${pick.sessionTypeId}` : ""}`,
-              );
-              return undefined;
-            },
+            ) =>
+              asPromise(() => {
+                calls.push(
+                  `draft of ${folderUri.path}${pick ? ` ${pick.sessionTypeId}` : ""}`,
+                );
+                return undefined;
+              }),
           }),
           [
             "_getNoWorkspaceOption",
@@ -15106,10 +15175,11 @@ suite("NewChatWidget", () => {
               {
                 _inEditorWindow: true,
                 _reconcileWorkspaceEnvironment: () => {},
-                _createNewSession: async (folderUri: URI) => {
-                  calls.push(`draft of ${folderUri.path}`);
-                  return undefined;
-                },
+                _createNewSession: (folderUri: URI) =>
+                  asPromise(() => {
+                    calls.push(`draft of ${folderUri.path}`);
+                    return undefined;
+                  }),
               },
             ),
             ["_seedRequestedTarget", "_getEditorWindowFolder"],
@@ -15624,25 +15694,28 @@ suite("NewChatWidget", () => {
               },
               sessionsService: {
                 // As `SessionsService.openNewSession` for a draft slot: a folder no provider can serve leaves the slot's draft.
-                openNewSession: async (options: IOpenNewSessionOptions) => {
-                  try {
-                    return {
-                      session: options.draftSlot!.createNewSession(
-                        options.folderUri!,
-                        options,
-                      ),
-                      trustDeclined: false,
-                      created: true,
-                    };
-                  } catch {
-                    return {
-                      session: options.draftSlot!.newSession.get(),
-                      trustDeclined: false,
-                    };
-                  }
-                },
-                openSession: async () =>
-                  assert.fail("A hosted composer must not change the grid"),
+                openNewSession: (options: IOpenNewSessionOptions) =>
+                  asPromise(() => {
+                    try {
+                      return {
+                        session: options.draftSlot!.createNewSession(
+                          options.folderUri!,
+                          options,
+                        ),
+                        trustDeclined: false,
+                        created: true,
+                      };
+                    } catch {
+                      return {
+                        session: options.draftSlot!.newSession.get(),
+                        trustDeclined: false,
+                      };
+                    }
+                  }),
+                openSession: () =>
+                  asPromise(() =>
+                    assert.fail("A hosted composer must not change the grid"),
+                  ),
               },
             }),
             [
@@ -15735,15 +15808,18 @@ suite("NewChatWidget", () => {
                 ...workspaceIdentity(agents.providers),
               },
               sessionsService: {
-                openNewSession: async (options: IOpenNewSessionOptions) => ({
-                  session: options.draftSlot!.createNewSession(
-                    options.folderUri!,
-                    options,
+                openNewSession: (options: IOpenNewSessionOptions) =>
+                  asPromise(() => ({
+                    session: options.draftSlot!.createNewSession(
+                      options.folderUri!,
+                      options,
+                    ),
+                    trustDeclined: false,
+                  })),
+                openSession: () =>
+                  asPromise(() =>
+                    assert.fail("A hosted composer must not change the grid"),
                   ),
-                  trustDeclined: false,
-                }),
-                openSession: async () =>
-                  assert.fail("A hosted composer must not change the grid"),
               },
             }),
             [
@@ -15828,20 +15904,23 @@ suite("NewChatWidget", () => {
               },
               sessionsService: {
                 // As `SessionsService.openNewSession`: a draft that requires a Dev Container is created in one.
-                openNewSession: async (options: IOpenNewSessionOptions) => {
-                  const session = options.draftSlot!.createNewSession(
-                    options.folderUri!,
-                    options,
-                  );
-                  if (options.requireDevContainer) {
-                    provider.preferDevContainer(session.sessionId, {
-                      required: true,
-                    });
-                  }
-                  return { session, trustDeclined: false };
-                },
-                openSession: async () =>
-                  assert.fail("A hosted composer must not change the grid"),
+                openNewSession: (options: IOpenNewSessionOptions) =>
+                  asPromise(() => {
+                    const session = options.draftSlot!.createNewSession(
+                      options.folderUri!,
+                      options,
+                    );
+                    if (options.requireDevContainer) {
+                      provider.preferDevContainer(session.sessionId, {
+                        required: true,
+                      });
+                    }
+                    return { session, trustDeclined: false };
+                  }),
+                openSession: () =>
+                  asPromise(() =>
+                    assert.fail("A hosted composer must not change the grid"),
+                  ),
               },
             }),
             [
@@ -15948,16 +16027,18 @@ suite("NewChatWidget", () => {
               },
               sessionsService: {
                 // The user declines the trust of B.
-                openNewSession: async (options: IOpenNewSessionOptions) =>
-                  options.folderUri!.path === b.path
-                    ? { session: undefined, trustDeclined: true }
-                    : {
-                        session: options.draftSlot!.createNewSession(
-                          options.folderUri!,
-                          options,
-                        ),
-                        trustDeclined: false,
-                      },
+                openNewSession: (options: IOpenNewSessionOptions) =>
+                  asPromise(() =>
+                    options.folderUri!.path === b.path
+                      ? { session: undefined, trustDeclined: true }
+                      : {
+                          session: options.draftSlot!.createNewSession(
+                            options.folderUri!,
+                            options,
+                          ),
+                          trustDeclined: false,
+                        },
+                  ),
               },
             }),
             [
@@ -16037,10 +16118,11 @@ suite("NewChatWidget", () => {
               setSelectedWorkspace: () => {},
               ...workspaceIdentity(agents.providers),
               showPicker: () => asked.push("picker"),
-              validateSelectedWorkspace: async () => {
-                asked.push(`send ${agents.slot.newSession.get()?.sessionId}`);
-                return false;
-              },
+              validateSelectedWorkspace: () =>
+                asPromise(() => {
+                  asked.push(`send ${agents.slot.newSession.get()?.sessionId}`);
+                  return false;
+                }),
             },
             sessionsService: {
               openNewSession: async (options: IOpenNewSessionOptions) => {
@@ -16054,8 +16136,10 @@ suite("NewChatWidget", () => {
                   created: true,
                 };
               },
-              openSession: async () =>
-                assert.fail("A hosted composer must not change the grid"),
+              openSession: () =>
+                asPromise(() =>
+                  assert.fail("A hosted composer must not change the grid"),
+                ),
             },
             _getComparisonIntent: () => undefined,
             _feedbackItems: constObservable([]),
@@ -16178,15 +16262,18 @@ suite("NewChatWidget", () => {
                 ...workspaceIdentity(agents.providers),
               },
               sessionsService: {
-                openNewSession: async (options: IOpenNewSessionOptions) => ({
-                  session: options.draftSlot!.createNewSession(
-                    options.folderUri!,
-                    options,
+                openNewSession: (options: IOpenNewSessionOptions) =>
+                  asPromise(() => ({
+                    session: options.draftSlot!.createNewSession(
+                      options.folderUri!,
+                      options,
+                    ),
+                    trustDeclined: false,
+                  })),
+                openSession: () =>
+                  asPromise(() =>
+                    assert.fail("A hosted composer must not change the grid"),
                   ),
-                  trustDeclined: false,
-                }),
-                openSession: async () =>
-                  assert.fail("A hosted composer must not change the grid"),
               },
             }),
             [
@@ -16287,14 +16374,12 @@ suite("NewChatWidget", () => {
             },
             uriIdentityService: { extUri },
             _isPreferredServable: () => servable,
-            _createNewSession: async (
-              folderUri: URI,
-              pick?: IPreferredSessionType,
-            ) => {
-              created.push(
-                `${folderUri.path} ${pick?.providerId}/${pick?.sessionTypeId}`,
-              );
-            },
+            _createNewSession: (folderUri: URI, pick?: IPreferredSessionType) =>
+              asPromise(() => {
+                created.push(
+                  `${folderUri.path} ${pick?.providerId}/${pick?.sessionTypeId}`,
+                );
+              }),
           },
           [
             "_isRequestedAgent",
@@ -16432,12 +16517,10 @@ suite("NewChatWidget", () => {
           _isCurrentSendTarget: () => true,
           _hasSelectionFollowedFrom: () => false,
           _getComparisonIntent: () => undefined,
-          _createNewSession: async (
-            folderUri: URI,
-            pick?: IPreferredSessionType,
-          ) => {
-            created.push({ folder: folderUri.path, pick });
-          },
+          _createNewSession: (folderUri: URI, pick?: IPreferredSessionType) =>
+            asPromise(() => {
+              created.push({ folder: folderUri.path, pick });
+            }),
           _clearBackgroundSendOnFailure: (...args) =>
             clearBackgroundSendOnFailure.apply(harness, args),
           _backgroundReseedTarget: (session, folderUri) =>
@@ -16513,9 +16596,11 @@ suite("NewChatWidget", () => {
           },
           instantiationService,
           sessionsService: {
-            openSession: async () =>
-              assert.fail(
-                "A hosted composer must not open sessions in the main window",
+            openSession: () =>
+              asPromise(() =>
+                assert.fail(
+                  "A hosted composer must not open sessions in the main window",
+                ),
               ),
           },
           sessionsManagementService: { onDidReplaceSession: replaced.event },
@@ -17883,31 +17968,32 @@ suite("NewChatWidget", () => {
           },
         },
         sessionComparisonService: {
-          startComparison: async (
+          startComparison: (
             value: IStartSessionComparisonOptions,
-          ): Promise<{ id: string }> => {
-            if (fail) {
-              throw new Error("Provider unavailable");
-            }
-            options = value;
-            if (interruption === "draft") {
-              currentDraft.set(nextDraft, undefined);
-              activeSession.set(nextDraft, undefined);
-            } else if (interruption === "navigation") {
-              activeSession.set(undefined, undefined);
-            } else if (interruption === "workspace") {
-              harness._workspacePicker.selectedFolderUri =
-                URI.file("/other-workspace");
-            } else if (interruption === "pending") {
-              pendingCreation = Promise.resolve({
-                session: undefined,
-                trustDeclined: false,
-              });
-            } else if (interruption === "disposal") {
-              widgetStore.dispose();
-            }
-            return { id: "comparison" };
-          },
+          ): Promise<{ id: string }> =>
+            asPromise(() => {
+              if (fail) {
+                throw new Error("Provider unavailable");
+              }
+              options = value;
+              if (interruption === "draft") {
+                currentDraft.set(nextDraft, undefined);
+                activeSession.set(nextDraft, undefined);
+              } else if (interruption === "navigation") {
+                activeSession.set(undefined, undefined);
+              } else if (interruption === "workspace") {
+                harness._workspacePicker.selectedFolderUri =
+                  URI.file("/other-workspace");
+              } else if (interruption === "pending") {
+                pendingCreation = Promise.resolve({
+                  session: undefined,
+                  trustDeclined: false,
+                });
+              } else if (interruption === "disposal") {
+                widgetStore.dispose();
+              }
+              return { id: "comparison" };
+            }),
         },
         sessionsService: {
           activeSession,
@@ -17917,32 +18003,34 @@ suite("NewChatWidget", () => {
           getHostOfWindow: () =>
             upcastPartial<ISessionHost>({ session: activeSession }),
         }),
-        _createNewSession: async (folderUri: URI) => {
-          assert.strictEqual(folderUri, workspace);
-          navigation.push("reseedWorkspace");
-          currentDraft.set(nextDraft, undefined);
-          activeSession.set(nextDraft, undefined);
-        },
+        _createNewSession: (folderUri: URI) =>
+          asPromise(() => {
+            assert.strictEqual(folderUri, workspace);
+            navigation.push("reseedWorkspace");
+            currentDraft.set(nextDraft, undefined);
+            activeSession.set(nextDraft, undefined);
+          }),
         _openQuickChat: () => {
           navigation.push("reseedQuickChat");
           currentDraft.set(nextDraft, undefined);
           activeSession.set(nextDraft, undefined);
         },
         commandService: {
-          executeCommand: async (id: string, comparisonId: string) => {
-            assert.deepStrictEqual(
-              [id, comparisonId],
-              ["sessions.openComparison", "comparison"],
-            );
-            selectionStatesDuringNavigation.push({
-              stage: "openGrid",
-              enabled: selection.enabled.get(),
-            });
-            navigation.push("openGrid");
-            if (navigationFails) {
-              throw new Error("Navigation unavailable");
-            }
-          },
+          executeCommand: (id: string, comparisonId: string) =>
+            asPromise(() => {
+              assert.deepStrictEqual(
+                [id, comparisonId],
+                ["sessions.openComparison", "comparison"],
+              );
+              selectionStatesDuringNavigation.push({
+                stage: "openGrid",
+                enabled: selection.enabled.get(),
+              });
+              navigation.push("openGrid");
+              if (navigationFails) {
+                throw new Error("Navigation unavailable");
+              }
+            }),
         },
         logService: { error: () => {} },
         notificationService: { error: (error: Error) => errors.push(error) },
@@ -18334,9 +18422,10 @@ suite("NewChatWidget", () => {
         newSessionComposerService: { notifyWillSendRequest: () => {} },
         sessionsManagementService: {
           onDidSendRequest: Event.None,
-          sendNewChatRequest: async (_session, options) => {
-            sentOptions = options;
-          },
+          sendNewChatRequest: (_session, options) =>
+            asPromise(() => {
+              sentOptions = options;
+            }),
         },
         logService: { error: () => assert.fail("Unexpected send failure") },
         _getWorkspaceRoots: () => [folder],
@@ -19156,18 +19245,19 @@ suite("NewChatWidget", () => {
           isQuickChatTargetAvailable: () => true,
         },
         sessionsService: {
-          openNewSession: async (
+          openNewSession: (
             options: IOpenNewSessionOptions,
-          ): Promise<IOpenNewSessionResult> => {
-            openRequests.push(options);
-            return options.promptForTrust === false
-              ? {
-                  session: undefined,
-                  trustDeclined: false,
-                  trustRequired: true,
-                }
-              : { session: undefined, trustDeclined: true };
-          },
+          ): Promise<IOpenNewSessionResult> =>
+            asPromise(() => {
+              openRequests.push(options);
+              return options.promptForTrust === false
+                ? {
+                    session: undefined,
+                    trustDeclined: false,
+                    trustRequired: true,
+                  }
+                : { session: undefined, trustDeclined: true };
+            }),
         },
         logService: {
           trace: () => {},

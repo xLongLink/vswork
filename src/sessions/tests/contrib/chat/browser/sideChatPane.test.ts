@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { pixelSpinnerIcon } from "@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -140,10 +140,12 @@ class TestEditors extends Disposable {
       .map((editor) => ({ editor, groupId: 1 }));
   }
 
-  async closeEditors(editors: readonly IEditorIdentifier[]): Promise<void> {
-    for (const { editor } of editors) {
-      this.close(editor);
-    }
+  closeEditors(editors: readonly IEditorIdentifier[]): Promise<void> {
+    return asPromise(() => {
+      for (const { editor } of editors) {
+        this.close(editor);
+      }
+    });
   }
 
   /** Closes every editor, as applying another working set does. */
@@ -255,10 +257,11 @@ suite("SideChatPaneContribution", () => {
         getSession: (resource) =>
           isEqual(resource, session.resource) ? session : undefined,
         onDidChangeSessions: onDidChangeSessions.event,
-        markChatRead: async (_session, read) => {
-          reads.push(read.title.get());
-          return true;
-        },
+        markChatRead: (_session, read) =>
+          asPromise(() => {
+            reads.push(read.title.get());
+            return true;
+          }),
       }),
     );
     instantiationService.stub(ISessionEditorWorkingSetService, workingSets);

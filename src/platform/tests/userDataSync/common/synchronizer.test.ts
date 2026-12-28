@@ -5,7 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -152,73 +152,77 @@ class TestSynchroniser extends AbstractSynchroniser {
     return Promise.resolve(true);
   }
 
-  protected async getMergeResult(
+  protected getMergeResult(
     resourcePreview: ITestResourcePreview,
     _token: CancellationToken,
   ): Promise<IMergeResult> {
-    return {
-      content: resourcePreview.ref,
-      localChange: Change.Modified,
-      remoteChange: Change.Modified,
-      hasConflicts: this.syncResult.hasConflicts,
-    };
+    return asPromise(() => {
+      return {
+        content: resourcePreview.ref,
+        localChange: Change.Modified,
+        remoteChange: Change.Modified,
+        hasConflicts: this.syncResult.hasConflicts,
+      };
+    });
   }
 
-  protected async getAcceptResult(
+  protected getAcceptResult(
     resourcePreview: ITestResourcePreview,
     resource: URI,
     content: string | null | undefined,
     _token: CancellationToken,
   ): Promise<IAcceptResult> {
-    if (isEqual(resource, resourcePreview.localResource)) {
-      return {
-        content: resourcePreview.localContent,
-        localChange: Change.None,
-        remoteChange:
-          resourcePreview.localContent === null
-            ? Change.Deleted
-            : Change.Modified,
-      };
-    }
-
-    if (isEqual(resource, resourcePreview.remoteResource)) {
-      return {
-        content: resourcePreview.remoteContent,
-        localChange:
-          resourcePreview.remoteContent === null
-            ? Change.Deleted
-            : Change.Modified,
-        remoteChange: Change.None,
-      };
-    }
-
-    if (isEqual(resource, resourcePreview.previewResource)) {
-      if (content === undefined) {
+    return asPromise(() => {
+      if (isEqual(resource, resourcePreview.localResource)) {
         return {
-          content: resourcePreview.ref,
-          localChange: Change.Modified,
-          remoteChange: Change.Modified,
-        };
-      } else {
-        return {
-          content,
-          localChange:
-            content === null
-              ? resourcePreview.localContent !== null
-                ? Change.Deleted
-                : Change.None
-              : Change.Modified,
+          content: resourcePreview.localContent,
+          localChange: Change.None,
           remoteChange:
-            content === null
-              ? resourcePreview.remoteContent !== null
-                ? Change.Deleted
-                : Change.None
+            resourcePreview.localContent === null
+              ? Change.Deleted
               : Change.Modified,
         };
       }
-    }
 
-    throw new Error(`Invalid Resource: ${resource.toString()}`);
+      if (isEqual(resource, resourcePreview.remoteResource)) {
+        return {
+          content: resourcePreview.remoteContent,
+          localChange:
+            resourcePreview.remoteContent === null
+              ? Change.Deleted
+              : Change.Modified,
+          remoteChange: Change.None,
+        };
+      }
+
+      if (isEqual(resource, resourcePreview.previewResource)) {
+        if (content === undefined) {
+          return {
+            content: resourcePreview.ref,
+            localChange: Change.Modified,
+            remoteChange: Change.Modified,
+          };
+        } else {
+          return {
+            content,
+            localChange:
+              content === null
+                ? resourcePreview.localContent !== null
+                  ? Change.Deleted
+                  : Change.None
+                : Change.Modified,
+            remoteChange:
+              content === null
+                ? resourcePreview.remoteContent !== null
+                  ? Change.Deleted
+                  : Change.None
+                : Change.Modified,
+          };
+        }
+      }
+
+      throw new Error(`Invalid Resource: ${resource.toString()}`);
+    });
   }
 
   protected async applyResult(

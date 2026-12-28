@@ -9,7 +9,11 @@ import * as dom from "@vswork/core/browser/dom.js";
 import { HoverStyle } from "@vswork/core/browser/ui/hover/hover.js";
 import { Radio } from "@vswork/core/browser/ui/radio/radio.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -101,9 +105,10 @@ suite("CreatePullRequestWidget", () => {
             operationId: "create-pr",
             prepareChatRequest: (query) => Promise.resolve({ query }),
             prepare: () => Promise.resolve(details),
-            create: async (options) => {
-              submissions.push(options);
-            },
+            create: (options) =>
+              asPromise(() => {
+                submissions.push(options);
+              }),
             ...creation,
           },
           onCancel,
@@ -276,13 +281,14 @@ suite("CreatePullRequestWidget", () => {
       };
       const sent: ISessionPullRequestChatOptions[] = [];
       const { widget, submissions, preferences } = createWidget(
-        { prepare: async () => ({ ...details, context }) },
+        { prepare: () => asPromise(() => ({ ...details, context })) },
         undefined,
         {
           preferences: { primaryAction },
-          sendToChat: async (options) => {
-            sent.push(options);
-          },
+          sendToChat: (options) =>
+            asPromise(() => {
+              sent.push(options);
+            }),
         },
       );
       await widget.ready;
@@ -310,13 +316,21 @@ suite("CreatePullRequestWidget", () => {
     const chats: { operation: string; chat: string | undefined }[] = [];
     const { widget } = createWidget(
       {
-        prepare: async (_token, requestedChat) => {
-          chats.push({ operation: "prepare", chat: requestedChat?.toString() });
-          return details;
-        },
-        create: async (_options, requestedChat) => {
-          chats.push({ operation: "create", chat: requestedChat?.toString() });
-        },
+        prepare: (_token, requestedChat) =>
+          asPromise(() => {
+            chats.push({
+              operation: "prepare",
+              chat: requestedChat?.toString(),
+            });
+            return details;
+          }),
+        create: (_options, requestedChat) =>
+          asPromise(() => {
+            chats.push({
+              operation: "create",
+              chat: requestedChat?.toString(),
+            });
+          }),
       },
       undefined,
       { chat },
@@ -362,9 +376,10 @@ suite("CreatePullRequestWidget", () => {
       undefined,
       undefined,
       {
-        sendToChat: async (options) => {
-          sent.push(options);
-        },
+        sendToChat: (options) =>
+          asPromise(() => {
+            sent.push(options);
+          }),
         onDidSendToChat: () => completed++,
       },
     );
@@ -412,9 +427,10 @@ suite("CreatePullRequestWidget", () => {
       undefined,
       {
         preferences: { primaryAction: "sendToChat" },
-        sendToChat: async () => {
-          sent++;
-        },
+        sendToChat: () =>
+          asPromise(() => {
+            sent++;
+          }),
       },
     );
     await widget.ready;
@@ -585,7 +601,7 @@ suite("CreatePullRequestWidget", () => {
       operationId: "create-pr",
       prepare: () => Promise.resolve(details),
       prepareChatRequest: (query) => Promise.resolve({ query }),
-      create: async () => assert.fail("Must not create"),
+      create: () => asPromise(() => assert.fail("Must not create")),
     };
     contextView.show(anchor, creation);
     await timeout(0);
@@ -612,12 +628,13 @@ suite("CreatePullRequestWidget", () => {
     const recreated = createContextView(storage);
     recreated.contextView.show(recreated.anchor, {
       ...creation,
-      prepare: async () => ({
-        ...details,
-        title: "A different session",
-        repository: "another/repository",
-        branchName: "another-branch",
-      }),
+      prepare: () =>
+        asPromise(() => ({
+          ...details,
+          title: "A different session",
+          repository: "another/repository",
+          branchName: "another-branch",
+        })),
     });
     await timeout(0);
     assert.deepStrictEqual(
@@ -818,9 +835,10 @@ suite("CreatePullRequestWidget", () => {
       undefined,
       {
         preferences: { mergeMode: "agent", agentMergeOptions },
-        sendToChat: async (options) => {
-          sent.push(options);
-        },
+        sendToChat: (options) =>
+          asPromise(() => {
+            sent.push(options);
+          }),
       },
     );
     input(widget, "input", "Do not send this title");
@@ -1045,7 +1063,7 @@ suite("CreatePullRequestWidget", () => {
     test(`explains ${name} in the auto-merge hover and accessible description`, async () => {
       const items = sinon.spy(Radio.prototype, "setItems");
       const { widget, submissions } = createWidget(
-        { prepare: async () => ({ ...details, ...overrides }) },
+        { prepare: () => asPromise(() => ({ ...details, ...overrides })) },
         undefined,
         { initialDraft: draft },
       );
@@ -1135,7 +1153,7 @@ suite("CreatePullRequestWidget", () => {
         operationId: "create-pr",
         prepare: () => Promise.resolve(details),
         prepareChatRequest: (query) => Promise.resolve({ query }),
-        create: async () => assert.fail("Must not create directly"),
+        create: () => asPromise(() => assert.fail("Must not create directly")),
       },
       {
         sendToChat: async () => {
@@ -1184,7 +1202,7 @@ suite("CreatePullRequestWidget", () => {
         operationId: "create-pr",
         prepare: () => Promise.resolve(details),
         prepareChatRequest: (query) => Promise.resolve({ query }),
-        create: async () => assert.fail("Must not create directly"),
+        create: () => asPromise(() => assert.fail("Must not create directly")),
       };
       contextView.show(anchor, creation, { sendToChat: () => completion.p });
       await timeout(0);
@@ -1314,7 +1332,8 @@ suite("CreatePullRequestWidget", () => {
 
   test("explains branch creation for changes on the base branch", async () => {
     const { widget } = createWidget({
-      prepare: async () => ({ ...details, branchName: details.baseBranchName }),
+      prepare: () =>
+        asPromise(() => ({ ...details, branchName: details.baseBranchName })),
     });
     await widget.ready;
     assert.deepStrictEqual(
@@ -1335,7 +1354,8 @@ suite("CreatePullRequestWidget", () => {
 
   test("places the repository after the heading and the base to the left of the source", async () => {
     const { widget } = createWidget({
-      prepare: async () => ({ ...details, baseBranchName: "release/1.0" }),
+      prepare: () =>
+        asPromise(() => ({ ...details, baseBranchName: "release/1.0" })),
     });
     await widget.ready;
     const repository = element(widget, ".create-pr-repository");
@@ -1419,12 +1439,13 @@ suite("CreatePullRequestWidget", () => {
     const repository =
       "organization-with-a-long-name/repository-with-a-long-name";
     const { widget } = createWidget({
-      prepare: async () => ({
-        ...details,
-        branchName,
-        baseBranchName,
-        repository,
-      }),
+      prepare: () =>
+        asPromise(() => ({
+          ...details,
+          branchName,
+          baseBranchName,
+          repository,
+        })),
     });
     await widget.ready;
     assert.deepStrictEqual(
@@ -1630,11 +1651,12 @@ suite("CreatePullRequestWidget", () => {
 
   test("honors repository merge methods and hides unavailable Agent Merge", async () => {
     const { widget } = createWidget({
-      prepare: async () => ({
-        ...details,
-        mergeMethods: ["MERGE"],
-        agentMergeAvailable: false,
-      }),
+      prepare: () =>
+        asPromise(() => ({
+          ...details,
+          mergeMethods: ["MERGE"],
+          agentMergeAvailable: false,
+        })),
     });
     await widget.ready;
     select(widget, "Auto-Merge");
@@ -1768,7 +1790,8 @@ suite("CreatePullRequestWidget", () => {
 
   test("retrying text generation does not reset edited Agent Merge configuration", async () => {
     const { widget, submissions } = createWidget({
-      prepare: async () => ({ ...details, generationError: "Unavailable" }),
+      prepare: () =>
+        asPromise(() => ({ ...details, generationError: "Unavailable" })),
     });
     await widget.ready;
     select(widget, "Agent Merge");
@@ -1805,7 +1828,8 @@ suite("CreatePullRequestWidget", () => {
 
   test("does not send configuration to a host that only supports enabling Agent Merge", async () => {
     const { widget, submissions } = createWidget({
-      prepare: async () => ({ ...details, agentMergeOptions: undefined }),
+      prepare: () =>
+        asPromise(() => ({ ...details, agentMergeOptions: undefined })),
     });
     await widget.ready;
     select(widget, "Agent Merge");
@@ -1912,9 +1936,10 @@ suite("CreatePullRequestWidget", () => {
       {
         artifactIntegrations: true,
         preferences: { mergeMode: "agent", primaryAction: "sendToChat" },
-        sendToChat: async (options) => {
-          sent.push(options);
-        },
+        sendToChat: (options) =>
+          asPromise(() => {
+            sent.push(options);
+          }),
       },
     );
     const loading = modes(widget);
@@ -2132,12 +2157,13 @@ suite("CreatePullRequestWidget", () => {
 
   test("an empty generation error still offers retry and manual entry", async () => {
     const { widget } = createWidget({
-      prepare: async () => ({
-        ...details,
-        title: "",
-        description: "",
-        generationError: "",
-      }),
+      prepare: () =>
+        asPromise(() => ({
+          ...details,
+          title: "",
+          description: "",
+          generationError: "",
+        })),
     });
     await widget.ready;
     assert.deepStrictEqual(
@@ -2161,20 +2187,23 @@ suite("CreatePullRequestWidget", () => {
       let signIns = 0;
       const signInRequired = new SessionPullRequestSignInRequiredError(
         message,
-        async () => {
-          signIns++;
-        },
+        () =>
+          asPromise(() => {
+            signIns++;
+          }),
       );
       const { widget, created } = createWidget({
-        prepare: async () => {
-          if (++preparations === 1 && stage === "preparation") {
+        prepare: () =>
+          asPromise(() => {
+            if (++preparations === 1 && stage === "preparation") {
+              throw signInRequired;
+            }
+            return details;
+          }),
+        create: () =>
+          asPromise(() => {
             throw signInRequired;
-          }
-          return details;
-        },
-        create: async () => {
-          throw signInRequired;
-        },
+          }),
       });
       await widget.ready;
       if (stage === "creation") {
@@ -2548,9 +2577,10 @@ suite("CreatePullRequestWidget", () => {
         cancellation = token;
         return generation.p;
       },
-      create: async () => {
-        created = true;
-      },
+      create: () =>
+        asPromise(() => {
+          created = true;
+        }),
     });
     const dialog = host.querySelector<HTMLElement>('[role="dialog"]');
     assert.ok(dialog);
@@ -2628,9 +2658,10 @@ suite("CreatePullRequestWidget", () => {
       operationId: "create-pr",
       prepare: () => Promise.resolve(details),
       prepareChatRequest: (query) => Promise.resolve({ query }),
-      create: async () => {
-        created = true;
-      },
+      create: () =>
+        asPromise(() => {
+          created = true;
+        }),
     });
     await timeout(0);
     const outside = dom.append(
@@ -2655,15 +2686,16 @@ suite("CreatePullRequestWidget", () => {
     let preparations = 0;
     contextView.show(anchor, {
       operationId: "create-pr",
-      prepare: async () => {
-        if (++preparations === 1) {
-          throw new SessionPullRequestSignInRequiredError(
-            "Sign in with repository access.",
-            () => signedIn.p,
-          );
-        }
-        return details;
-      },
+      prepare: () =>
+        asPromise(() => {
+          if (++preparations === 1) {
+            throw new SessionPullRequestSignInRequiredError(
+              "Sign in with repository access.",
+              () => signedIn.p,
+            );
+          }
+          return details;
+        }),
       prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => {},
     });
@@ -2860,14 +2892,16 @@ suite("CreatePullRequestWidget", () => {
         operationId: "create-pr",
         prepare: () => Promise.resolve(details),
         prepareChatRequest: (query) => Promise.resolve({ query }),
-        create: async () => {
-          throw new SessionPullRequestSignInRequiredError(
-            "Sign in with repository access.",
-            async () => {
-              signIns++;
-            },
-          );
-        },
+        create: () =>
+          asPromise(() => {
+            throw new SessionPullRequestSignInRequiredError(
+              "Sign in with repository access.",
+              () =>
+                asPromise(() => {
+                  signIns++;
+                }),
+            );
+          }),
       },
       {
         branchName: "feature",
@@ -2923,15 +2957,17 @@ suite("CreatePullRequestWidget", () => {
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",
         prepareChatRequest: (query) => Promise.resolve({ query }),
-        prepare: async () =>
-          ++attempts === 1
-            ? details
-            : {
-                ...details,
-                title: "Regenerated title",
-                description: "Regenerated description",
-              },
-        create: async () => assert.fail("Must not create"),
+        prepare: () =>
+          asPromise(() =>
+            ++attempts === 1
+              ? details
+              : {
+                  ...details,
+                  title: "Regenerated title",
+                  description: "Regenerated description",
+                },
+          ),
+        create: () => asPromise(() => assert.fail("Must not create")),
       };
       contextView.show(anchor, creation);
       await timeout(0);
@@ -2981,7 +3017,7 @@ suite("CreatePullRequestWidget", () => {
           cancellation ??= token;
           return ++attempts === 1 ? generation.p : Promise.resolve(details);
         },
-        create: async () => assert.fail("Must not create"),
+        create: () => asPromise(() => assert.fail("Must not create")),
       };
       contextView.show(anchor, creation);
       const input = host.querySelector<HTMLInputElement | HTMLTextAreaElement>(
@@ -3025,14 +3061,16 @@ suite("CreatePullRequestWidget", () => {
         operationId: "create-pr",
         prepare: () => Promise.resolve(details),
         prepareChatRequest: (query) => Promise.resolve({ query }),
-        create: async () => {
-          created++;
-        },
+        create: () =>
+          asPromise(() => {
+            created++;
+          }),
       };
       const options = {
-        sendToChat: async () => {
-          sent++;
-        },
+        sendToChat: () =>
+          asPromise(() => {
+            sent++;
+          }),
       };
       contextView.show(anchor, creation, options);
       await timeout(0);
@@ -3089,7 +3127,7 @@ suite("CreatePullRequestWidget", () => {
         operationId: "create-pr",
         prepare: () => Promise.resolve(details),
         prepareChatRequest: (query) => Promise.resolve({ query }),
-        create: async () => assert.fail("Must not create"),
+        create: () => asPromise(() => assert.fail("Must not create")),
       };
       const options = {
         chat: URI.parse("agent-session:/session"),
@@ -3197,18 +3235,21 @@ suite("CreatePullRequestWidget", () => {
     const creation: ISessionPullRequestCreation = {
       operationId: "create-pr",
       prepareChatRequest: (query) => Promise.resolve({ query }),
-      prepare: async () =>
-        ++attempts === 1
-          ? { ...details, context }
-          : {
-              ...details,
-              context: refreshedContext,
-              autoMergeAllowed: false,
-              description: "Regenerated description",
-            },
-      create: async (options) => {
-        submissions.push(options);
-      },
+      prepare: () =>
+        asPromise(() =>
+          ++attempts === 1
+            ? { ...details, context }
+            : {
+                ...details,
+                context: refreshedContext,
+                autoMergeAllowed: false,
+                description: "Regenerated description",
+              },
+        ),
+      create: (options) =>
+        asPromise(() => {
+          submissions.push(options);
+        }),
     };
     contextView.show(anchor, creation);
     await timeout(0);
@@ -3268,7 +3309,8 @@ suite("CreatePullRequestWidget", () => {
       contextView.close();
       contextView.show(anchor, {
         operationId: "create-pr",
-        prepare: async () => ({ ...details, title: "Another session" }),
+        prepare: () =>
+          asPromise(() => ({ ...details, title: "Another session" })),
         prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async () => {},
       });

@@ -10,7 +10,7 @@ import { extractRangeFromFilter } from "../../../../src/contrib/search/common/se
 suite("extractRangeFromFilter", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("basics", async function () {
+  test("basics", function () {
     assert.ok(!extractRangeFromFilter(""));
     assert.ok(!extractRangeFromFilter("/some/path"));
     assert.ok(!extractRangeFromFilter("/some/path/file.txt"));
@@ -37,7 +37,7 @@ suite("extractRangeFromFilter", () => {
     }
   });
 
-  test("allow space after path", async function () {
+  test("allow space after path", function () {
     const res = extractRangeFromFilter("/some/path/file.txt (19,20)");
 
     assert.strictEqual(res?.filter, "/some/path/file.txt");

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -248,15 +249,17 @@ suite("ChatEditingService", function () {
 
     store.add(
       textModelService.registerTextModelContentProvider("test", {
-        async provideTextContent(resource) {
-          return store.add(
-            modelService.createModel(
-              resource.path.repeat(10),
-              null,
-              resource,
-              false,
-            ),
-          );
+        provideTextContent(resource) {
+          return asPromise(() => {
+            return store.add(
+              modelService.createModel(
+                resource.path.repeat(10),
+                null,
+                resource,
+                false,
+              ),
+            );
+          });
         },
       }),
     );
@@ -334,10 +337,12 @@ suite("ChatEditingService", function () {
     );
     assert.strictEqual(session.isGlobalEditingSession.get(), true);
 
-    await assertThrowsAsync(async () => {
-      // DUPE not allowed
-      editingService.createEditingSession(model);
-    });
+    await assertThrowsAsync(() =>
+      asPromise(() => {
+        // DUPE not allowed
+        editingService.createEditingSession(model);
+      }),
+    );
 
     session.dispose();
     modelRef.dispose();

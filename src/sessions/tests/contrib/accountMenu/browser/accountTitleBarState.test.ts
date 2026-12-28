@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { FileAccess } from "@vswork/core/common/network.js";
@@ -331,10 +332,12 @@ suite("Sessions - Account Title Bar State", () => {
     };
     const authenticationService =
       new (class extends mock<IAuthenticationService>() {
-        override async getSessions(
+        override getSessions(
           providerId: string,
         ): Promise<ReadonlyArray<AuthenticationSession>> {
-          return sessions[providerId];
+          return asPromise(() => {
+            return sessions[providerId];
+          });
         }
       })();
     const microsoftAccount: IDefaultAccount = {

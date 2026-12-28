@@ -8,7 +8,11 @@ import { SinonStub, stub } from "sinon";
 import { $ } from "@vswork/core/browser/dom.js";
 import { safeSetInnerHtml } from "@vswork/core/browser/domSanitize.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -166,9 +170,11 @@ suite("Release notes Try This", () => {
     webview = new (class extends mock<IWebview>() {
       override readonly onMessage = onMessage.event;
       override readonly onDidDispose = onDispose.event;
-      override async postMessage(message: object): Promise<boolean> {
-        messages.push(message);
-        return true;
+      override postMessage(message: object): Promise<boolean> {
+        return asPromise(() => {
+          messages.push(message);
+          return true;
+        });
       }
       override focus(): void {
         focusCount++;
@@ -858,10 +864,11 @@ suite("Release notes Try This", () => {
 
   test("activates the selected shorthand occurrence with release-note attribution", async () => {
     const options: (IOnboardingTryoutRunOptions | undefined)[] = [];
-    runImplementation = async (_id, _token, runOptions) => {
-      options.push(runOptions);
-      return { kind: "opened" };
-    };
+    runImplementation = (_id, _token, runOptions) =>
+      asPromise(() => {
+        options.push(runOptions);
+        return { kind: "opened" };
+      });
     await render("`try(sample,First Example)` `try(sample,Second Example)`");
     attach();
     request("run", { index: 1 });
@@ -907,10 +914,11 @@ suite("Release notes Try This", () => {
 
   test("runs ready examples only after an explicit validated activation", async () => {
     const options: (IOnboardingTryoutRunOptions | undefined)[] = [];
-    runImplementation = async (_id, _token, runOptions) => {
-      options.push(runOptions);
-      return { kind: "opened" };
-    };
+    runImplementation = (_id, _token, runOptions) =>
+      asPromise(() => {
+        options.push(runOptions);
+        return { kind: "opened" };
+      });
     await render();
     attach();
     request();
@@ -1067,14 +1075,15 @@ suite("Release notes Try This", () => {
     test(`restores source focus for a ${kind} result`, async () => {
       await render();
       attach();
-      runImplementation = async () => {
-        if (kind === "failure") {
-          throw new Error("Could not prepare the example.");
-        }
-        return kind === "unavailable"
-          ? { kind, message: "Target closed." }
-          : { kind };
-      };
+      runImplementation = () =>
+        asPromise(() => {
+          if (kind === "failure") {
+            throw new Error("Could not prepare the example.");
+          }
+          return kind === "unavailable"
+            ? { kind, message: "Target closed." }
+            : { kind };
+        });
       request();
       await timeout(0);
       assert.deepStrictEqual(

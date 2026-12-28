@@ -6,7 +6,7 @@
 import assert from "assert";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -1055,9 +1055,10 @@ suite("SessionTypePicker", () => {
         {
           peerChat: {
             chat,
-            selectHarness: async (harness) => {
-              selected.push(harness);
-            },
+            selectHarness: (harness) =>
+              asPromise(() => {
+                selected.push(harness);
+              }),
           },
         },
         actionWidgetService,
@@ -2442,10 +2443,11 @@ suite("SessionTypePicker", () => {
     const prepared: IPickedSessionType[] = [];
     let allowSelection = false;
     const picker = createPicker(disposables, session, management, storage, {
-      prepareSessionTypeSelection: async (pick) => {
-        prepared.push(pick);
-        return allowSelection;
-      },
+      prepareSessionTypeSelection: (pick) =>
+        asPromise(() => {
+          prepared.push(pick);
+          return allowSelection;
+        }),
     });
     const fired: IPickedSessionType[] = [];
     disposables.add(
@@ -2488,12 +2490,13 @@ suite("SessionTypePicker", () => {
       sessionType("local", "local", "Local"),
     ]);
     const picker = createPicker(disposables, session, management, storage, {
-      prepareSessionTypeSelection: async () => {
-        management.setSessionTypesForFolder(folder, [
-          sessionType("local", "local", "Local"),
-        ]);
-        return true;
-      },
+      prepareSessionTypeSelection: () =>
+        asPromise(() => {
+          management.setSessionTypesForFolder(folder, [
+            sessionType("local", "local", "Local"),
+          ]);
+          return true;
+        }),
     });
     const fired: IPickedSessionType[] = [];
     disposables.add(

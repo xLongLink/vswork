@@ -64,7 +64,11 @@ import {
   ITestSessionOptions,
   TestSessionsManagementService,
 } from "./sessionsListTestUtils.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -835,25 +839,29 @@ suite("Move Chats Drag and Drop", () => {
       };
       const sessionsManagementService =
         new (class extends mock<ISessionsManagementService>() {
-          override async moveChat(
+          override moveChat(
             session: ISession,
             chat: IChat,
             destination: ISessionChatMoveTarget,
           ): Promise<void> {
-            fail();
-            calls.push(
-              describeMove({ kind: "chat", session, chat, destination }),
-            );
+            return asPromise(() => {
+              fail();
+              calls.push(
+                describeMove({ kind: "chat", session, chat, destination }),
+              );
+            });
           }
-          override async moveSessionUnder(
+          override moveSessionUnder(
             session: ISession,
             destination: ISession,
             after: IChat | undefined,
           ): Promise<void> {
-            fail();
-            calls.push(
-              describeMove({ kind: "session", session, destination, after }),
-            );
+            return asPromise(() => {
+              fail();
+              calls.push(
+                describeMove({ kind: "session", session, destination, after }),
+              );
+            });
           }
         })();
       const logService = new (class extends NullLogService {
@@ -1129,11 +1137,13 @@ suite("Move Chats Drag and Drop - sessions list feedback", () => {
     harness.instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm(
+        override confirm(
           confirmation: IConfirmation,
         ): Promise<IConfirmationResult> {
-          moves.push(`dialog: ${confirmation.message}`);
-          return { confirmed: true };
+          return asPromise(() => {
+            moves.push(`dialog: ${confirmation.message}`);
+            return { confirmed: true };
+          });
         }
       })(),
     );
@@ -1519,36 +1529,38 @@ suite("Move Chats Drag and Drop - sessions list feedback", () => {
     };
   }
 
-  test(`the end of a chat row's drag goes to the chat drag end handler with its session and chat, a session row's with its session only`, async () => {
-    const source = listSession("Source", ["s1"]);
-    const list = render([source]);
-    list.setExpanded("Source", true);
-    const ended: string[] = [];
-    const handler = registerSessionChatDragEndHandler(
-      async (e, offsetElement, session, chat, name) => {
-        ended.push(
-          `${session.title.get()} ${chat?.toString() ?? "(its chat)"} ${name} ${offsetElement.classList.contains("monaco-list-row")}`,
-        );
-        return false;
-      },
-    );
+  test(`the end of a chat row's drag goes to the chat drag end handler with its session and chat, a session row's with its session only`, () =>
+    asPromise(() => {
+      const source = listSession("Source", ["s1"]);
+      const list = render([source]);
+      list.setExpanded("Source", true);
+      const ended: string[] = [];
+      const handler = registerSessionChatDragEndHandler(
+        (e, offsetElement, session, chat, name) =>
+          asPromise(() => {
+            ended.push(
+              `${session.title.get()} ${chat?.toString() ?? "(its chat)"} ${name} ${offsetElement.classList.contains("monaco-list-row")}`,
+            );
+            return false;
+          }),
+      );
 
-    try {
-      list.dragOver("s1", undefined).end();
-      list.dragOver("Source", undefined).end();
-    } finally {
-      handler.dispose();
-      list.dispose();
-    }
+      try {
+        list.dragOver("s1", undefined).end();
+        list.dragOver("Source", undefined).end();
+      } finally {
+        handler.dispose();
+        list.dispose();
+      }
 
-    assert.deepStrictEqual(ended, [
-      `Source ${source.chats
-        .get()
-        .find((chat) => chat.title.get() === "s1")!
-        .resource.toString()} s1 true`,
-      "Source (its chat) Source true",
-    ]);
-  });
+      assert.deepStrictEqual(ended, [
+        `Source ${source.chats
+          .get()
+          .find((chat) => chat.title.get() === "s1")!
+          .resource.toString()} s1 true`,
+        "Source (its chat) Source true",
+      ]);
+    }));
 
   test("a nested session dropped anywhere on a session row goes to its end, highlighting the session like a folder", async () => {
     const target = listSession("Target", ["t1", "t2"]);
@@ -2711,10 +2723,12 @@ suite("Move Chats Drag and Drop - sessions list feedback", () => {
         override canMoveChat(): boolean {
           return true;
         }
-        override async moveChat(): Promise<void> {
-          throw new SessionMoveRefusedError(
-            `Chats can't be moved out of an archived session.`,
-          );
+        override moveChat(): Promise<void> {
+          return asPromise(() => {
+            throw new SessionMoveRefusedError(
+              `Chats can't be moved out of an archived session.`,
+            );
+          });
         }
       })([own]),
     );
@@ -2962,10 +2976,12 @@ suite("Move Chats Drag and Drop - sessions list feedback", () => {
           override canMoveChat(): boolean {
             return true;
           }
-          override async moveChat(): Promise<void> {
-            throw new SessionMoveRefusedError(
-              `Chats can't be moved out of an archived session.`,
-            );
+          override moveChat(): Promise<void> {
+            return asPromise(() => {
+              throw new SessionMoveRefusedError(
+                `Chats can't be moved out of an archived session.`,
+              );
+            });
           }
         })([own, target]),
       );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   derived,
@@ -51,21 +52,23 @@ export class TestWindowCanvasService extends mock<IWindowCanvasService>() {
     });
   }
 
-  override async openCanvas(
+  override openCanvas(
     id: string,
     options?: { readonly source?: "history" },
   ): Promise<void> {
-    if (!this.canvases.get().some((canvas) => canvas.id === id)) {
-      throw new Error(`Unavailable canvas: ${id}`);
-    }
-    const request: IWindowCanvasOpenRequest = {
-      id,
-      source: options?.source ?? "explicit",
-    };
-    transaction((tx) => {
-      this.navigationRequest.set(request, tx);
-      this.customViewService.hideCustomView(tx);
-      this.activeCanvasOpen.set(request, tx);
+    return asPromise(() => {
+      if (!this.canvases.get().some((canvas) => canvas.id === id)) {
+        throw new Error(`Unavailable canvas: ${id}`);
+      }
+      const request: IWindowCanvasOpenRequest = {
+        id,
+        source: options?.source ?? "explicit",
+      };
+      transaction((tx) => {
+        this.navigationRequest.set(request, tx);
+        this.customViewService.hideCustomView(tx);
+        this.activeCanvasOpen.set(request, tx);
+      });
     });
   }
 

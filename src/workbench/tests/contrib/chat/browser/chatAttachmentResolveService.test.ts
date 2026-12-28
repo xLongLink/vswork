@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -83,18 +83,27 @@ suite("ChatAttachmentResolveService", () => {
 
     // Stub IFileService with resolve() that uses the directoryTree map
     instantiationService.stub(IFileService, {
-      stat: async (resource: URI): Promise<IFileStatWithMetadata> => {
-        fileStatCalls++;
-        return createFileStat(resource, false, true, false);
-      },
-      resolve: async (resource: URI): Promise<IFileStatWithMetadata> => {
-        const children = directoryTree.get(resource.toString());
-        if (children !== undefined) {
-          return createFileStat(resource, false, false, true, false, children);
-        }
-        // Treat as a file
-        return createFileStat(resource, false, true, false);
-      },
+      stat: (resource: URI): Promise<IFileStatWithMetadata> =>
+        asPromise(() => {
+          fileStatCalls++;
+          return createFileStat(resource, false, true, false);
+        }),
+      resolve: (resource: URI): Promise<IFileStatWithMetadata> =>
+        asPromise(() => {
+          const children = directoryTree.get(resource.toString());
+          if (children !== undefined) {
+            return createFileStat(
+              resource,
+              false,
+              false,
+              true,
+              false,
+              children,
+            );
+          }
+          // Treat as a file
+          return createFileStat(resource, false, true, false);
+        }),
     });
 
     instantiationService.stub(IEditorService, {});
@@ -115,19 +124,20 @@ suite("ChatAttachmentResolveService", () => {
 
     // Override resolveImageEditorAttachContext to avoid DOM dependencies (canvas, Image, etc.)
     // and return a predictable image entry for files in the imageFileUris set.
-    service.resolveImageEditorAttachContext = async (
+    service.resolveImageEditorAttachContext = (
       resource: URI,
-    ): Promise<IChatRequestVariableEntry | undefined> => {
-      if (imageFileUris.has(resource.toString())) {
-        return {
-          id: resource.toString(),
-          name: resource.path.split("/").pop()!,
-          value: new Uint8Array([1, 2, 3]),
-          kind: "image",
-        };
-      }
-      return undefined;
-    };
+    ): Promise<IChatRequestVariableEntry | undefined> =>
+      asPromise(() => {
+        if (imageFileUris.has(resource.toString())) {
+          return {
+            id: resource.toString(),
+            name: resource.path.split("/").pop()!,
+            value: new Uint8Array([1, 2, 3]),
+            kind: "image",
+          };
+        }
+        return undefined;
+      });
   });
 
   test("resolves associated browser editor inputs through the live browser", async () => {
@@ -149,10 +159,11 @@ suite("ChatAttachmentResolveService", () => {
     );
     knownBrowserViews.set(browserId, browserEditor);
     let resolvedBrowserId: string | undefined;
-    service.resolveBrowserViewAttachContext = async (id) => {
-      resolvedBrowserId = id;
-      return undefined;
-    };
+    service.resolveBrowserViewAttachContext = (id) =>
+      asPromise(() => {
+        resolvedBrowserId = id;
+        return undefined;
+      });
 
     await service.resolveEditorAttachContext({
       resource: associatedResource,
@@ -247,20 +258,21 @@ suite("ChatAttachmentResolveService", () => {
     ]);
     let resolveCalls = 0;
     instantiationService.stub(IFileService, {
-      resolve: async (resource: URI) => {
-        resolveCalls++;
-        if (resource.toString() !== root.toString()) {
-          throw new Error("Unexpected directory traversal");
-        }
-        return createFileStat(
-          resource,
-          false,
-          false,
-          true,
-          false,
-          directoryTree.get(resource.toString()),
-        );
-      },
+      resolve: (resource: URI) =>
+        asPromise(() => {
+          resolveCalls++;
+          if (resource.toString() !== root.toString()) {
+            throw new Error("Unexpected directory traversal");
+          }
+          return createFileStat(
+            resource,
+            false,
+            false,
+            true,
+            false,
+            directoryTree.get(resource.toString()),
+          );
+        }),
     });
     service = instantiationService.createInstance(ChatAttachmentResolveService);
     service.resolveImageEditorAttachContext = () => {
@@ -378,12 +390,13 @@ suite("ChatAttachmentResolveService", () => {
     const root = URI.file("/test/retry");
     let resolveCalls = 0;
     instantiationService.stub(IFileService, {
-      resolve: async (resource: URI) => {
-        if (++resolveCalls === 1) {
-          throw new Error("Permission denied");
-        }
-        return createFileStat(resource, false, false, true, false, []);
-      },
+      resolve: (resource: URI) =>
+        asPromise(() => {
+          if (++resolveCalls === 1) {
+            throw new Error("Permission denied");
+          }
+          return createFileStat(resource, false, false, true, false, []);
+        }),
     });
     service = instantiationService.createInstance(ChatAttachmentResolveService);
 
@@ -411,28 +424,29 @@ suite("ChatAttachmentResolveService", () => {
       })(),
     );
     instantiationService.stub(IFileService, {
-      resolve: async (resource: URI) => {
-        if (resource.path === missing.path) {
-          throw new Error("Directory not found");
-        }
-        const children =
-          resource.path === root.path
-            ? [
-                { resource: sibling, isDirectory: true },
-                { resource: missing, isDirectory: true },
-                ...Array.from({ length: 11 }, (_, index) => ({
-                  resource: URI.file(`/test/root/${index}.png`),
-                  isFile: true,
-                })),
-              ]
-            : [
-                {
-                  resource: URI.file("/test/root/sibling/other.jpg"),
-                  isFile: true,
-                },
-              ];
-        return createFileStat(resource, false, false, true, false, children);
-      },
+      resolve: (resource: URI) =>
+        asPromise(() => {
+          if (resource.path === missing.path) {
+            throw new Error("Directory not found");
+          }
+          const children =
+            resource.path === root.path
+              ? [
+                  { resource: sibling, isDirectory: true },
+                  { resource: missing, isDirectory: true },
+                  ...Array.from({ length: 11 }, (_, index) => ({
+                    resource: URI.file(`/test/root/${index}.png`),
+                    isFile: true,
+                  })),
+                ]
+              : [
+                  {
+                    resource: URI.file("/test/root/sibling/other.jpg"),
+                    isFile: true,
+                  },
+                ];
+          return createFileStat(resource, false, false, true, false, children);
+        }),
     });
     service = instantiationService.createInstance(ChatAttachmentResolveService);
 
@@ -528,28 +542,30 @@ suite("ChatAttachmentResolveService", () => {
     const dirUri = URI.file("/test/unreadable");
     // Override resolve to throw for this URI
     instantiationService.stub(IFileService, {
-      resolve: async (resource: URI): Promise<IFileStatWithMetadata> => {
-        if (resource.toString() === dirUri.toString()) {
-          throw new Error("Permission denied");
-        }
-        return createFileStat(resource, false, true, false);
-      },
+      resolve: (resource: URI): Promise<IFileStatWithMetadata> =>
+        asPromise(() => {
+          if (resource.toString() === dirUri.toString()) {
+            throw new Error("Permission denied");
+          }
+          return createFileStat(resource, false, true, false);
+        }),
     });
     // Re-create service with the new stub
     service = instantiationService.createInstance(ChatAttachmentResolveService);
-    service.resolveImageEditorAttachContext = async (
+    service.resolveImageEditorAttachContext = (
       resource: URI,
-    ): Promise<IChatRequestVariableEntry | undefined> => {
-      if (imageFileUris.has(resource.toString())) {
-        return {
-          id: resource.toString(),
-          name: resource.path.split("/").pop()!,
-          value: new Uint8Array([1, 2, 3]),
-          kind: "image",
-        };
-      }
-      return undefined;
-    };
+    ): Promise<IChatRequestVariableEntry | undefined> =>
+      asPromise(() => {
+        if (imageFileUris.has(resource.toString())) {
+          return {
+            id: resource.toString(),
+            name: resource.path.split("/").pop()!,
+            value: new Uint8Array([1, 2, 3]),
+            kind: "image",
+          };
+        }
+        return undefined;
+      });
 
     const result = await service.resolveDirectoryImages(dirUri);
     assert.deepStrictEqual(result, []);
@@ -589,8 +605,8 @@ suite("ChatAttachmentResolveService - resolveBrowserViewAttachContext", () => {
     browserViews = new Map();
 
     instantiationService.stub(IFileService, {
-      resolve: async (resource: URI) =>
-        createFileStat(resource, false, true, false),
+      resolve: (resource: URI) =>
+        asPromise(() => createFileStat(resource, false, true, false)),
     });
     instantiationService.stub(IEditorService, {});
     instantiationService.stub(ITextModelService, {});
@@ -622,17 +638,19 @@ suite("ChatAttachmentResolveService - resolveBrowserViewAttachContext", () => {
       sharingState: opts.sharingState,
       storageScope: opts.storageScope ?? BrowserViewStorageScope.Agent,
     };
-    model.setSharedWithAgent = async () =>
-      opts.shareResult === false
-        ? undefined
-        : (opts.shareResult ?? (model as IBrowserViewModel));
+    model.setSharedWithAgent = () =>
+      asPromise(() =>
+        opts.shareResult === false
+          ? undefined
+          : (opts.shareResult ?? (model as IBrowserViewModel)),
+      );
     return {
       id,
       resource,
       model: model as IBrowserViewModel,
       getName: () => `Page ${id}`,
       getTitle: () => `Title ${id}`,
-      resolve: async () => model as IBrowserViewModel,
+      resolve: () => asPromise(() => model as IBrowserViewModel),
     };
   }
 
@@ -728,11 +746,12 @@ suite("ChatAttachmentResolveService - resolveBrowserViewAttachContext", () => {
       model: undefined, // model not yet resolved
       getName: () => "Unresolved Page",
       getTitle: () => "Unresolved Title",
-      resolve: async () => {
-        resolved = true;
-        editor.model = model as IBrowserViewModel;
-        return model as IBrowserViewModel;
-      },
+      resolve: () =>
+        asPromise(() => {
+          resolved = true;
+          editor.model = model as IBrowserViewModel;
+          return model as IBrowserViewModel;
+        }),
     };
     browserViews.set("b4", editor);
 

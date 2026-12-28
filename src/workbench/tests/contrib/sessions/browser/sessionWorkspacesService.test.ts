@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import {
@@ -255,13 +259,14 @@ suite("SessionWorkspacesService", () => {
     instantiationService.stub(
       IWorkspacesService,
       upcastPartial<IWorkspacesService>({
-        getRecentlyOpened: async () => {
-          recentlyOpened.reads++;
-          if (options.recentlyOpened instanceof Error) {
-            throw options.recentlyOpened;
-          }
-          return { workspaces: options.recentlyOpened ?? [], files: [] };
-        },
+        getRecentlyOpened: () =>
+          asPromise(() => {
+            recentlyOpened.reads++;
+            if (options.recentlyOpened instanceof Error) {
+              throw options.recentlyOpened;
+            }
+            return { workspaces: options.recentlyOpened ?? [], files: [] };
+          }),
       }),
     );
     const warnings: string[] = [];

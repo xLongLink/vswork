@@ -17,7 +17,7 @@ import { mainWindow } from "@vswork/core/browser/window.js";
 import { Separator } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Color } from "@vswork/core/common/color.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ResolvedKeybinding } from "@vswork/core/common/keybindings.js";
 import {
@@ -166,13 +166,15 @@ class TestCommandService extends mock<ICommandService>() {
   onExecute:
     ((commandId: string, args: readonly unknown[]) => void) | undefined;
 
-  override async executeCommand<T = unknown>(
+  override executeCommand<T = unknown>(
     commandId: string,
     ...args: unknown[]
   ): Promise<T | undefined> {
-    this.calls.push({ commandId, args });
-    this.onExecute?.(commandId, args);
-    return undefined;
+    return asPromise(() => {
+      this.calls.push({ commandId, args });
+      this.onExecute?.(commandId, args);
+      return undefined;
+    });
   }
 }
 
@@ -190,8 +192,10 @@ class TestSessionsService extends mock<ISessionsService>() {
   readonly openedChats: URI[] = [];
   readonly closedSessions: string[] = [];
 
-  override async openChat(_session: ISession, chatUri: URI): Promise<void> {
-    this.openedChats.push(chatUri);
+  override openChat(_session: ISession, chatUri: URI): Promise<void> {
+    return asPromise(() => {
+      this.openedChats.push(chatUri);
+    });
   }
 
   override closeSession(session: ISession | undefined): void {
@@ -488,12 +492,14 @@ function createHarness(
     ISessionsManagementService,
     new (class extends mock<ISessionsManagementService>() {
       override readonly onDidChangeSessions = Event.None;
-      override async renameChat(
+      override renameChat(
         _session: ISession,
         chatResource: URI,
         title: string,
       ): Promise<void> {
-        renamedChats.push(`${chatResource.toString()}: ${title}`);
+        return asPromise(() => {
+          renamedChats.push(`${chatResource.toString()}: ${title}`);
+        });
       }
     })(),
   );
@@ -1983,52 +1989,54 @@ suite("Sessions - ChatCompositeBar", () => {
     assert.deepStrictEqual(results, expected);
   });
 
-  test(`the end of a chat tab's drag goes to the chat drag end handler with its session and chat`, async () => {
-    const { tabs, session, chats } = createHarness(disposables);
-    const ended: {
-      session: boolean;
-      chat: string;
-      name: string;
-      offset: boolean;
-    }[] = [];
-    const handler = registerSessionChatDragEndHandler(
-      async (e, offsetElement, endedSession, chat, name) => {
-        ended.push({
-          session: endedSession === session,
-          chat: String(chat),
-          name,
-          offset: offsetElement === tabs[1],
-        });
-        return false;
-      },
-    );
-
-    try {
-      const dataTransfer = new DataTransfer();
-      tabs[1].dispatchEvent(
-        new DragEvent("dragstart", {
-          bubbles: true,
-          cancelable: true,
-          dataTransfer,
-        }),
+  test(`the end of a chat tab's drag goes to the chat drag end handler with its session and chat`, () =>
+    asPromise(() => {
+      const { tabs, session, chats } = createHarness(disposables);
+      const ended: {
+        session: boolean;
+        chat: string;
+        name: string;
+        offset: boolean;
+      }[] = [];
+      const handler = registerSessionChatDragEndHandler(
+        (e, offsetElement, endedSession, chat, name) =>
+          asPromise(() => {
+            ended.push({
+              session: endedSession === session,
+              chat: String(chat),
+              name,
+              offset: offsetElement === tabs[1],
+            });
+            return false;
+          }),
       );
-      tabs[1].dispatchEvent(
-        new DragEvent("dragend", { bubbles: true, dataTransfer }),
-      );
-    } finally {
-      handler.dispose();
-    }
 
-    const secondary = chats.get()[1];
-    assert.deepStrictEqual(ended, [
-      {
-        session: true,
-        chat: secondary.resource.toString(),
-        name: secondary.title.get(),
-        offset: true,
-      },
-    ]);
-  });
+      try {
+        const dataTransfer = new DataTransfer();
+        tabs[1].dispatchEvent(
+          new DragEvent("dragstart", {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer,
+          }),
+        );
+        tabs[1].dispatchEvent(
+          new DragEvent("dragend", { bubbles: true, dataTransfer }),
+        );
+      } finally {
+        handler.dispose();
+      }
+
+      const secondary = chats.get()[1];
+      assert.deepStrictEqual(ended, [
+        {
+          session: true,
+          chat: secondary.resource.toString(),
+          name: secondary.title.get(),
+          offset: true,
+        },
+      ]);
+    }));
 
   test("creates scoped chat tab presentation elements", () => {
     const { tabs } = createHarness(disposables);

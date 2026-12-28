@@ -7,7 +7,7 @@ import assert from "assert";
 import { AnchorPosition } from "@vswork/core/common/layout.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { runWhenWindowIdle } from "@vswork/core/browser/dom.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { errorHandler } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -137,7 +137,7 @@ suite("FolderLocationStatusBarContribution", () => {
               : undefined,
           onDidChangeLocation: onDidChangeCurrentLocation.event,
           canSetLocation: () => true,
-          getLocations: async () => [...alternates],
+          getLocations: () => asPromise(() => [...alternates]),
           onDidChangeLocations: onDidChangeLocations.event,
           onDidChangeProviders: Event.None,
           onDidChangeCanSetLocation: Event.None,
@@ -569,9 +569,10 @@ suite("FolderLocationStatusBarContribution", () => {
           ? { getWorkspace: () => workspace }
           : id === IWorkspaceEditingService
             ? {
-                setFolderLocation: async (l: URI, o?: { reason?: string }) => {
-                  calls.push([l, o?.reason]);
-                },
+                setFolderLocation: (l: URI, o?: { reason?: string }) =>
+                  asPromise(() => {
+                    calls.push([l, o?.reason]);
+                  }),
               }
             : id === IWorkspaceFolderLocationService
               ? identityFake(() => workspace)
@@ -722,12 +723,10 @@ suite("FolderLocationStatusBarContribution", () => {
                     }
                   : id === IWorkspaceEditingService
                     ? {
-                        setFolderLocation: async (
-                          l: URI,
-                          o?: { reason?: string },
-                        ) => {
-                          calls.push([l.toString(), o?.reason]);
-                        },
+                        setFolderLocation: (l: URI, o?: { reason?: string }) =>
+                          asPromise(() => {
+                            calls.push([l.toString(), o?.reason]);
+                          }),
                       }
                     : undefined,
       } as unknown as ServicesAccessor;
@@ -963,9 +962,10 @@ suite("FolderLocationStatusBarContribution", () => {
                     ? widget
                     : id === IWorkspaceEditingService
                       ? {
-                          setFolderLocation: async (l: URI) => {
-                            calls.push(l.toString());
-                          },
+                          setFolderLocation: (l: URI) =>
+                            asPromise(() => {
+                              calls.push(l.toString());
+                            }),
                         }
                       : undefined,
         } as unknown as ServicesAccessor;
@@ -1112,16 +1112,18 @@ suite("FolderLocationStatusBarContribution", () => {
                               group: "Worktrees",
                               providerId: "worktrees",
                             },
-                      getLocationGroups: async () =>
-                        locations.length
-                          ? [
-                              {
-                                providerId: "worktrees",
-                                label: "Worktrees",
-                                locations,
-                              },
-                            ]
-                          : [],
+                      getLocationGroups: () =>
+                        asPromise(() =>
+                          locations.length
+                            ? [
+                                {
+                                  providerId: "worktrees",
+                                  label: "Worktrees",
+                                  locations,
+                                },
+                              ]
+                            : [],
+                        ),
                     }
                   : id === IUriIdentityService
                     ? { extUri }
@@ -1129,9 +1131,10 @@ suite("FolderLocationStatusBarContribution", () => {
                       ? widget
                       : id === IWorkspaceEditingService
                         ? {
-                            setFolderLocation: async (l: URI) => {
-                              calls.push(l.toString());
-                            },
+                            setFolderLocation: (l: URI) =>
+                              asPromise(() => {
+                                calls.push(l.toString());
+                              }),
                           }
                         : undefined,
           } as unknown as ServicesAccessor;
@@ -1251,30 +1254,31 @@ suite("FolderLocationStatusBarContribution", () => {
                 ? {
                     ...identityFake(() => workspace),
                     getLocation: () => undefined,
-                    getLocationGroups: async () => [
-                      {
-                        providerId: "worktrees",
-                        label: "Worktrees",
-                        locations: [
-                          {
-                            uri: alternate,
-                            label: "Alternate",
-                            icon: Codicon.folder,
-                          },
-                        ],
-                      },
-                      {
-                        providerId: "cloud",
-                        label: undefined,
-                        locations: [
-                          {
-                            uri: URI.file("/work/cloud"),
-                            label: "Cloud",
-                            icon: Codicon.cloud,
-                          },
-                        ],
-                      },
-                    ],
+                    getLocationGroups: () =>
+                      asPromise(() => [
+                        {
+                          providerId: "worktrees",
+                          label: "Worktrees",
+                          locations: [
+                            {
+                              uri: alternate,
+                              label: "Alternate",
+                              icon: Codicon.folder,
+                            },
+                          ],
+                        },
+                        {
+                          providerId: "cloud",
+                          label: undefined,
+                          locations: [
+                            {
+                              uri: URI.file("/work/cloud"),
+                              label: "Cloud",
+                              icon: Codicon.cloud,
+                            },
+                          ],
+                        },
+                      ]),
                   }
                 : id === IUriIdentityService
                   ? { extUri }
@@ -1345,8 +1349,10 @@ suite("FolderLocationStatusBarContribution", () => {
           id,
           label,
           provideLocations: () => Promise.resolve(locations),
-          resolveLocation: async (_primary, uri) =>
-            locations.find((candidate) => extUri.isEqual(candidate.uri, uri)),
+          resolveLocation: (_primary, uri) =>
+            asPromise(() =>
+              locations.find((candidate) => extUri.isEqual(candidate.uri, uri)),
+            ),
         });
         ds.add(
           folderLocationService.registerProvider(
@@ -1490,31 +1496,36 @@ suite("FolderLocationStatusBarContribution", () => {
                       group: "Worktrees",
                       providerId: "two",
                     }),
-                    getLocationGroups: async () => [
-                      {
-                        providerId: "one",
-                        label: "Worktrees",
-                        locations: [
-                          { uri: first, label: "First", icon: Codicon.folder },
-                        ],
-                      },
-                      {
-                        providerId: "two",
-                        label: "Worktrees",
-                        locations: [
-                          {
-                            uri: alternate,
-                            label: "Alternate",
-                            icon: Codicon.folder,
-                          },
-                          {
-                            uri: second,
-                            label: "Second",
-                            icon: Codicon.folder,
-                          },
-                        ],
-                      },
-                    ],
+                    getLocationGroups: () =>
+                      asPromise(() => [
+                        {
+                          providerId: "one",
+                          label: "Worktrees",
+                          locations: [
+                            {
+                              uri: first,
+                              label: "First",
+                              icon: Codicon.folder,
+                            },
+                          ],
+                        },
+                        {
+                          providerId: "two",
+                          label: "Worktrees",
+                          locations: [
+                            {
+                              uri: alternate,
+                              label: "Alternate",
+                              icon: Codicon.folder,
+                            },
+                            {
+                              uri: second,
+                              label: "Second",
+                              icon: Codicon.folder,
+                            },
+                          ],
+                        },
+                      ]),
                   }
                 : id === IUriIdentityService
                   ? { extUri }
@@ -1522,9 +1533,10 @@ suite("FolderLocationStatusBarContribution", () => {
                     ? widget
                     : id === IWorkspaceEditingService
                       ? {
-                          setFolderLocation: async (l: URI) => {
-                            calls.push(l.toString());
-                          },
+                          setFolderLocation: (l: URI) =>
+                            asPromise(() => {
+                              calls.push(l.toString());
+                            }),
                         }
                       : undefined,
         } as unknown as ServicesAccessor;

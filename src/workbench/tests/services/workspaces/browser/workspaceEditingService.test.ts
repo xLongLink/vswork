@@ -15,7 +15,11 @@ import {
 } from "@vswork/platform/workspace/common/workspace.js";
 import { IResolvedFolderLocation } from "@vswork/platform/workspace/common/folderLocations.js";
 import { extUri } from "@vswork/core/common/resources.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 
 suite("WorkspaceEditingService", () => {
   suite("DidEnterWorkspaceEvent", () => {
@@ -45,15 +49,17 @@ suite("WorkspaceEditingService", () => {
       let executed2 = false;
 
       event.join(
-        (async () => {
-          executed1 = true;
-        })(),
+        (() =>
+          asPromise(() => {
+            executed1 = true;
+          }))(),
       );
 
       event.join(
-        (async () => {
-          executed2 = true;
-        })(),
+        (() =>
+          asPromise(() => {
+            executed2 = true;
+          }))(),
       );
 
       await event.wait();
@@ -129,15 +135,13 @@ suite("WorkspaceEditingService", () => {
       return {
         getWorkbenchState: () => WorkbenchState.FOLDER,
         getWorkspace: () => ({ folders: [{ uri: current }], uri: primary }),
-        setFolderLocation: async (
-          location: URI,
-          o?: { onApplied?: () => void },
-        ) => {
-          switched.push(location);
-          current = location;
-          o?.onApplied?.();
-          return true;
-        },
+        setFolderLocation: (location: URI, o?: { onApplied?: () => void }) =>
+          asPromise(() => {
+            switched.push(location);
+            current = location;
+            o?.onApplied?.();
+            return true;
+          }),
       };
     }
 
@@ -182,23 +186,26 @@ suite("WorkspaceEditingService", () => {
               uri: URI.file("/work/project"),
             }),
             getWorkspaceFolder: (uri: URI) => ({ uri, name: "project" }),
-            removeFolders: async (folders: URI[]) => {
-              events.push(`removed:${folders.map((f) => f.path).join(",")}`);
-            },
-            updateFolders: async () => {
-              events.push("updated");
-            },
-            setFolderLocation: async (
+            removeFolders: (folders: URI[]) =>
+              asPromise(() => {
+                events.push(`removed:${folders.map((f) => f.path).join(",")}`);
+              }),
+            updateFolders: () =>
+              asPromise(() => {
+                events.push("updated");
+              }),
+            setFolderLocation: (
               location: URI,
               o?: { trusted?: boolean; onApplied?: () => void },
-            ) => {
-              events.push("switch");
-              current = location;
-              switched.push(location);
-              switchTrust.push(o?.trusted);
-              o?.onApplied?.();
-              return true;
-            },
+            ) =>
+              asPromise(() => {
+                events.push("switch");
+                current = location;
+                switched.push(location);
+                switchTrust.push(o?.trusted);
+                o?.onApplied?.();
+                return true;
+              }),
           },
           undefined,
           undefined,
@@ -209,36 +216,39 @@ suite("WorkspaceEditingService", () => {
           undefined,
           undefined,
           {
-            confirm: async (dialog: {
+            confirm: (dialog: {
               message: string;
               detail?: string;
               primaryButton?: string;
-            }) => {
-              if (dialog.primaryButton) {
-                dialogs.push(dialog);
-                return { confirmed: options.vetoConfirmed ?? false };
-              }
-              prompts.push("trust");
-              return { confirmed: options.confirmed ?? false };
-            },
+            }) =>
+              asPromise(() => {
+                if (dialog.primaryButton) {
+                  dialogs.push(dialog);
+                  return { confirmed: options.vetoConfirmed ?? false };
+                }
+                prompts.push("trust");
+                return { confirmed: options.confirmed ?? false };
+              }),
           },
           undefined,
           { extUri },
           {
             isWorkspaceTrusted: () =>
               options.currentTrusted ?? options.primaryTrusted,
-            getUriTrustInfo: async (uri: URI) => {
-              trustLookups.push(uri);
-              return {
-                trusted: extUri.isEqual(uri, URI.file("/work/project"))
-                  ? options.primaryTrusted
-                  : (options.destinationTrusted ?? false) ||
-                    trusted.some((t) => extUri.isEqual(t, uri)),
-              };
-            },
-            setUrisTrust: async (uris: URI[]) => {
-              trusted.push(...uris);
-            },
+            getUriTrustInfo: (uri: URI) =>
+              asPromise(() => {
+                trustLookups.push(uri);
+                return {
+                  trusted: extUri.isEqual(uri, URI.file("/work/project"))
+                    ? options.primaryTrusted
+                    : (options.destinationTrusted ?? false) ||
+                      trusted.some((t) => extUri.isEqual(t, uri)),
+                };
+              }),
+            setUrisTrust: (uris: URI[]) =>
+              asPromise(() => {
+                trusted.push(...uris);
+              }),
           },
           undefined,
           undefined,
@@ -247,18 +257,19 @@ suite("WorkspaceEditingService", () => {
             canSetLocation: () =>
               (options.state ?? WorkbenchState.FOLDER) ===
               WorkbenchState.FOLDER,
-            resolveLocation: async (_primary: URI, location: URI) => {
-              resolved.push(location);
-              return options.unresolved
-                ? undefined
-                : {
-                    uri: location,
-                    label: "L",
-                    icon: Codicon.folder,
-                    providerId: "test",
-                    builtIn: options.builtIn ?? true,
-                  };
-            },
+            resolveLocation: (_primary: URI, location: URI) =>
+              asPromise(() => {
+                resolved.push(location);
+                return options.unresolved
+                  ? undefined
+                  : {
+                      uri: location,
+                      label: "L",
+                      icon: Codicon.folder,
+                      providerId: "test",
+                      builtIn: options.builtIn ?? true,
+                    };
+              }),
             setLocation: (
               _folder: unknown,
               _location: unknown,
@@ -274,20 +285,23 @@ suite("WorkspaceEditingService", () => {
         service.onWillRemoveFolders((e) => {
           events.push(`willRemove:${e.folders.map((f) => f.path).join(",")}`);
           if (options.vetoReasons) {
-            e.veto(options.vetoReasons, async () => {
-              events.push("stop");
-              if (options.stopFails) {
-                throw new Error("cannot stop");
-              }
-            });
+            e.veto(options.vetoReasons, () =>
+              asPromise(() => {
+                events.push("stop");
+                if (options.stopFails) {
+                  throw new Error("cannot stop");
+                }
+              }),
+            );
           }
         }),
       );
       (
         service as unknown as { createAndEnterWorkspace(): Promise<void> }
-      ).createAndEnterWorkspace = async () => {
-        events.push("entered");
-      };
+      ).createAndEnterWorkspace = () =>
+        asPromise(() => {
+          events.push("entered");
+        });
       return {
         service,
         reasons,
@@ -754,9 +768,10 @@ suite("WorkspaceEditingService", () => {
           {
             getWorkbenchState: () => WorkbenchState.FOLDER,
             getWorkspace: () => ({ folders: [{ uri: primary }], uri: primary }),
-            setFolderLocation: async (location: URI) => {
-              switched.push(location);
-            },
+            setFolderLocation: (location: URI) =>
+              asPromise(() => {
+                switched.push(location);
+              }),
           },
           undefined,
           undefined,
@@ -907,25 +922,28 @@ suite("WorkspaceEditingService", () => {
           { extUri },
           {
             isWorkspaceTrusted: () => true,
-            getUriTrustInfo: async (uri: URI) => ({
-              trusted: extUri.isEqual(uri, primary),
-            }),
-            setUrisTrust: async (uris: URI[]) => {
-              trusted.push(...uris);
-            },
+            getUriTrustInfo: (uri: URI) =>
+              asPromise(() => ({
+                trusted: extUri.isEqual(uri, primary),
+              })),
+            setUrisTrust: (uris: URI[]) =>
+              asPromise(() => {
+                trusted.push(...uris);
+              }),
           },
           undefined,
           undefined,
           undefined,
           {
             canSetLocation: () => true,
-            resolveLocation: async (_primary: URI, location: URI) => ({
-              uri: location,
-              label: "Alt",
-              icon: Codicon.folder,
-              providerId: "test",
-              builtIn: false,
-            }),
+            resolveLocation: (_primary: URI, location: URI) =>
+              asPromise(() => ({
+                uri: location,
+                label: "Alt",
+                icon: Codicon.folder,
+                providerId: "test",
+                builtIn: false,
+              })),
             setLocation: () => {},
           },
           { isWorkspaceTrustEnabled: () => true },
@@ -966,15 +984,16 @@ suite("WorkspaceEditingService", () => {
           {
             getWorkbenchState: () => WorkbenchState.FOLDER,
             getWorkspace: () => ({ folders, uri: identity }),
-            setFolderLocation: async (
+            setFolderLocation: (
               location: URI,
               o?: { onApplied?: () => void },
-            ) => {
-              switched.push(location);
-              folders = [{ uri: location }];
-              o?.onApplied?.();
-              return true;
-            },
+            ) =>
+              asPromise(() => {
+                switched.push(location);
+                folders = [{ uri: location }];
+                o?.onApplied?.();
+                return true;
+              }),
           },
           undefined,
           undefined,
@@ -993,22 +1012,24 @@ suite("WorkspaceEditingService", () => {
               extUri.isEqual(uri, primary)
                 ? trustInfo.p
                 : Promise.resolve({ trusted: false }),
-            setUrisTrust: async (uris: URI[]) => {
-              trusted.push(...uris);
-            },
+            setUrisTrust: (uris: URI[]) =>
+              asPromise(() => {
+                trusted.push(...uris);
+              }),
           },
           undefined,
           undefined,
           undefined,
           {
             canSetLocation: () => true,
-            resolveLocation: async (_primary: URI, location: URI) => ({
-              uri: location,
-              label: "Alt",
-              icon: Codicon.folder,
-              providerId: "test",
-              builtIn: true,
-            }),
+            resolveLocation: (_primary: URI, location: URI) =>
+              asPromise(() => ({
+                uri: location,
+                label: "Alt",
+                icon: Codicon.folder,
+                providerId: "test",
+                builtIn: true,
+              })),
             setLocation: (
               _folder: unknown,
               location: IResolvedFolderLocation | undefined,
@@ -1133,9 +1154,10 @@ suite("WorkspaceEditingService", () => {
           { extUri },
           {
             isWorkspaceTrusted: () => true,
-            getUriTrustInfo: async (uri: URI) => ({
-              trusted: extUri.isEqual(uri, primary),
-            }),
+            getUriTrustInfo: (uri: URI) =>
+              asPromise(() => ({
+                trusted: extUri.isEqual(uri, primary),
+              })),
             setUrisTrust: async (uris: URI[]) => {
               trusted.push(...uris);
               await grant.p;
@@ -1146,13 +1168,14 @@ suite("WorkspaceEditingService", () => {
           undefined,
           {
             canSetLocation: () => true,
-            resolveLocation: async (_primary: URI, location: URI) => ({
-              uri: location,
-              label: "Alt",
-              icon: Codicon.folder,
-              providerId: "test",
-              builtIn: true,
-            }),
+            resolveLocation: (_primary: URI, location: URI) =>
+              asPromise(() => ({
+                uri: location,
+                label: "Alt",
+                icon: Codicon.folder,
+                providerId: "test",
+                builtIn: true,
+              })),
             setLocation: () => {},
           },
           { isWorkspaceTrustEnabled: () => true },
@@ -1220,13 +1243,14 @@ suite("WorkspaceEditingService", () => {
           undefined,
           {
             canSetLocation: () => true,
-            resolveLocation: async (_primary: URI, location: URI) => ({
-              uri: location,
-              label: "L",
-              icon: Codicon.folder,
-              providerId: "test",
-              builtIn: true,
-            }),
+            resolveLocation: (_primary: URI, location: URI) =>
+              asPromise(() => ({
+                uri: location,
+                label: "L",
+                icon: Codicon.folder,
+                providerId: "test",
+                builtIn: true,
+              })),
             setLocation: (_folder: unknown, location: { uri: URI }) => {
               located.push(location.uri.toString());
             },
@@ -1282,16 +1306,18 @@ suite("WorkspaceEditingService", () => {
           undefined,
           {
             canSetLocation: () => true,
-            resolveLocation: async (_primary: URI, location: URI) =>
-              extUri.isEqual(location, unknown)
-                ? undefined
-                : {
-                    uri: location,
-                    label: "L",
-                    icon: Codicon.folder,
-                    providerId: "test",
-                    builtIn: true,
-                  },
+            resolveLocation: (_primary: URI, location: URI) =>
+              asPromise(() =>
+                extUri.isEqual(location, unknown)
+                  ? undefined
+                  : {
+                      uri: location,
+                      label: "L",
+                      icon: Codicon.folder,
+                      providerId: "test",
+                      builtIn: true,
+                    },
+              ),
             setLocation: (
               _folder: unknown,
               location: { uri: URI } | undefined,
@@ -1374,12 +1400,14 @@ suite("WorkspaceEditingService", () => {
           { extUri },
           {
             isWorkspaceTrusted: () => true,
-            getUriTrustInfo: async (uri: URI) => ({
-              trusted: extUri.isEqual(uri, primary),
-            }),
-            setUrisTrust: async (uris: URI[]) => {
-              trusted.push(...uris);
-            },
+            getUriTrustInfo: (uri: URI) =>
+              asPromise(() => ({
+                trusted: extUri.isEqual(uri, primary),
+              })),
+            setUrisTrust: (uris: URI[]) =>
+              asPromise(() => {
+                trusted.push(...uris);
+              }),
           },
           undefined,
           undefined,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { homedir } from "os";
 import { join } from "@vswork/core/common/path.js";
@@ -81,11 +82,12 @@ suite("NativeMcpDiscoveryHelperService", () => {
           APPDATA: "/process/app-data",
           XDG_CONFIG_HOME: "/process/config",
         },
-        async () => ({
-          ...shellEnvironment,
-          APPDATA: "/shell/app-data",
-          XDG_CONFIG_HOME: "/shell/config",
-        }),
+        () =>
+          asPromise(() => ({
+            ...shellEnvironment,
+            APPDATA: "/shell/app-data",
+            XDG_CONFIG_HOME: "/shell/config",
+          })),
       ).load();
 
       assert.deepStrictEqual(

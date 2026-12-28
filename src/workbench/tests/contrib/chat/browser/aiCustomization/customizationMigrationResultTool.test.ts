@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -38,10 +39,10 @@ suite("Customization migration result tool", () => {
     const cleared: URI[] = [];
     const tool = new CustomizationMigrationResultTool(
       new (class extends mock<ICustomizationMigrationTelemetryService>() {
-        override async reportAgentMigrationResult(
-          result: unknown,
-        ): Promise<void> {
-          reports.push(result);
+        override reportAgentMigrationResult(result: unknown): Promise<void> {
+          return asPromise(() => {
+            reports.push(result);
+          });
         }
       })(),
       new (class extends mock<IAgentHostActiveClientService>() {
@@ -142,10 +143,10 @@ suite("Customization migration result tool", () => {
     const reports: unknown[] = [];
     const tool = new CustomizationMigrationResultTool(
       new (class extends mock<ICustomizationMigrationTelemetryService>() {
-        override async reportAgentMigrationResult(
-          result: unknown,
-        ): Promise<void> {
-          reports.push(result);
+        override reportAgentMigrationResult(result: unknown): Promise<void> {
+          return asPromise(() => {
+            reports.push(result);
+          });
         }
       })(),
       new (class extends mock<IAgentHostActiveClientService>() {})(),

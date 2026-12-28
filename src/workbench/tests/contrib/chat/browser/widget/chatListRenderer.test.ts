@@ -17,6 +17,7 @@ import {
   toAction,
 } from "@vswork/core/common/actions.js";
 import {
+  asPromise,
   DeferredPromise,
   raceTimeout,
   retry,
@@ -2416,10 +2417,11 @@ suite("ChatListRenderer", () => {
         "Send Now",
         ThemeIcon.asClassName(Codicon.newLine),
         true,
-        async () => {
-          sent++;
-          void ran.complete();
-        },
+        () =>
+          asPromise(() => {
+            sent++;
+            void ran.complete();
+          }),
       ),
     );
     viewModel.setScheduledRequests([
@@ -2531,9 +2533,10 @@ suite("ChatListRenderer", () => {
         "Edit",
         ThemeIcon.asClassName(Codicon.edit),
         true,
-        async () => {
-          edits++;
-        },
+        () =>
+          asPromise(() => {
+            edits++;
+          }),
       ),
     );
     const send = disposables.add(
@@ -2542,9 +2545,10 @@ suite("ChatListRenderer", () => {
         "Send Now",
         ThemeIcon.asClassName(Codicon.newLine),
         true,
-        async () => {
-          sends++;
-        },
+        () =>
+          asPromise(() => {
+            sends++;
+          }),
       ),
     );
     viewModel.setScheduledRequests([
@@ -2629,14 +2633,16 @@ suite("ChatListRenderer", () => {
           selectTime: toAction({
             id: "time",
             label: "Time",
-            run: async (anchor?: HTMLElement) => {
-              timeAnchor = anchor;
-              editing.runAt = "2099-01-16T10:00:00Z";
-            },
+            run: (anchor?: HTMLElement) =>
+              asPromise(() => {
+                timeAnchor = anchor;
+                editing.runAt = "2099-01-16T10:00:00Z";
+              }),
           }),
-          save: async () => {
-            saved.push(editing.text, editing.runAt);
-          },
+          save: () =>
+            asPromise(() => {
+              saved.push(editing.text, editing.runAt);
+            }),
           cancel: () => {
             cancelled++;
           },
@@ -2868,9 +2874,10 @@ suite("ChatListRenderer", () => {
         "Edit",
         ThemeIcon.asClassName(Codicon.edit),
         true,
-        async () => {
-          edits++;
-        },
+        () =>
+          asPromise(() => {
+            edits++;
+          }),
       ),
     );
     const states = [true, false].map((enabled) => {
@@ -7013,10 +7020,11 @@ suite("ChatListRenderer", () => {
         instantiationService.stub(
           IOpenerService,
           upcastPartial<IOpenerService>({
-            open: async (resource) => {
-              opened.push(resource.toString());
-              return true;
-            },
+            open: (resource) =>
+              asPromise(() => {
+                opened.push(resource.toString());
+                return true;
+              }),
           }),
         );
         const previews = new Map<
@@ -8639,12 +8647,13 @@ suite("ChatListRenderer", () => {
       renderer.renderElement(node, 0, template);
       if (success) {
         await retry(
-          async () => {
-            const image = template.value.querySelector<HTMLImageElement>(
-              ".chat-generated-image-result img",
-            );
-            assert.ok(image?.complete && image.naturalWidth > 0);
-          },
+          () =>
+            asPromise(() => {
+              const image = template.value.querySelector<HTMLImageElement>(
+                ".chat-generated-image-result img",
+              );
+              assert.ok(image?.complete && image.naturalWidth > 0);
+            }),
           20,
           50,
         );
@@ -8820,12 +8829,14 @@ suite("ChatListRenderer", () => {
       };
       await finish(2);
       await retry(
-        async () =>
-          assert.strictEqual(
-            template.value
-              .querySelector(".chat-generated-image-result .image-attachment")
-              ?.getAttribute("aria-busy"),
-            "false",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              template.value
+                .querySelector(".chat-generated-image-result .image-attachment")
+                ?.getAttribute("aria-busy"),
+              "false",
+            ),
           ),
         10,
         50,
@@ -8855,11 +8866,13 @@ suite("ChatListRenderer", () => {
         .querySelector<HTMLElement>(".chat-image-generation-batch-thumbnail")!
         .click();
       await retry(
-        async () =>
-          assert.ok(
-            template.value.querySelector<HTMLImageElement>(
-              ".chat-generated-image-result img",
-            )?.naturalWidth,
+        () =>
+          asPromise(() =>
+            assert.ok(
+              template.value.querySelector<HTMLImageElement>(
+                ".chat-generated-image-result img",
+              )?.naturalWidth,
+            ),
           ),
         10,
         50,
@@ -8948,12 +8961,14 @@ suite("ChatListRenderer", () => {
       } satisfies IToolResult;
       await tools[0].didExecuteTool(result);
       await retry(
-        async () =>
-          assert.strictEqual(
-            template.value
-              .querySelector(".chat-generated-image-result .image-attachment")
-              ?.getAttribute("aria-busy"),
-            "false",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              template.value
+                .querySelector(".chat-generated-image-result .image-attachment")
+                ?.getAttribute("aria-busy"),
+              "false",
+            ),
           ),
         10,
         50,
@@ -8976,12 +8991,14 @@ suite("ChatListRenderer", () => {
       };
       await tools[1].didExecuteTool(result);
       await retry(
-        async () =>
-          assert.strictEqual(
-            template.value
-              .querySelector(".chat-generated-image-result .image-attachment")
-              ?.getAttribute("aria-busy"),
-            "false",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              template.value
+                .querySelector(".chat-generated-image-result .image-attachment")
+                ?.getAttribute("aria-busy"),
+              "false",
+            ),
           ),
         10,
         50,
@@ -9607,9 +9624,11 @@ suite("ChatListRenderer", () => {
         }
         await imageBytes.complete(bytes);
         await retry(
-          async () =>
-            assert.ok(
-              template.value.querySelector(".chat-image-reveal.revealing"),
+          () =>
+            asPromise(() =>
+              assert.ok(
+                template.value.querySelector(".chat-image-reveal.revealing"),
+              ),
             ),
           10,
           50,
@@ -9754,9 +9773,11 @@ suite("ChatListRenderer", () => {
         },
       });
       await retry(
-        async () =>
-          assert.ok(
-            template.value.querySelector(".chat-image-reveal.revealing"),
+        () =>
+          asPromise(() =>
+            assert.ok(
+              template.value.querySelector(".chat-image-reveal.revealing"),
+            ),
           ),
         10,
         50,
@@ -9811,12 +9832,14 @@ suite("ChatListRenderer", () => {
         )!;
       await restoredImage.decode();
       await retry(
-        async () =>
-          assert.strictEqual(
-            restoredImage
-              .closest(".image-attachment")
-              ?.getAttribute("aria-busy"),
-            "false",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              restoredImage
+                .closest(".image-attachment")
+                ?.getAttribute("aria-busy"),
+              "false",
+            ),
           ),
         10,
         50,
@@ -10725,12 +10748,14 @@ suite("ChatListRenderer", () => {
         });
       const settledImage = async () => {
         await retry(
-          async () =>
-            assert.strictEqual(
-              preview
-                .querySelector(".image-attachment")
-                ?.getAttribute("aria-busy"),
-              "false",
+          () =>
+            asPromise(() =>
+              assert.strictEqual(
+                preview
+                  .querySelector(".image-attachment")
+                  ?.getAttribute("aria-busy"),
+                "false",
+              ),
             ),
           10,
           50,
@@ -11423,12 +11448,14 @@ suite("ChatListRenderer", () => {
       };
       await finish(2);
       await retry(
-        async () =>
-          assert.strictEqual(
-            preview
-              .querySelector(".image-attachment")
-              ?.getAttribute("aria-busy"),
-            "false",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              preview
+                .querySelector(".image-attachment")
+                ?.getAttribute("aria-busy"),
+              "false",
+            ),
           ),
         10,
         50,
@@ -11595,14 +11622,15 @@ suite("ChatListRenderer", () => {
         );
       }
       await retry(
-        async () => {
-          assert.strictEqual(
-            preview
-              .querySelector(".image-attachment")
-              ?.getAttribute("aria-busy"),
-            "false",
-          );
-        },
+        () =>
+          asPromise(() => {
+            assert.strictEqual(
+              preview
+                .querySelector(".image-attachment")
+                ?.getAttribute("aria-busy"),
+              "false",
+            );
+          }),
         10,
         50,
       );
@@ -11621,12 +11649,14 @@ suite("ChatListRenderer", () => {
       );
       await preview.querySelector<HTMLImageElement>("img")!.decode();
       await retry(
-        async () =>
-          assert.strictEqual(
-            preview
-              .querySelector(".image-attachment")
-              ?.getAttribute("aria-busy"),
-            "false",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              preview
+                .querySelector(".image-attachment")
+                ?.getAttribute("aria-busy"),
+              "false",
+            ),
           ),
         10,
         50,
@@ -11787,12 +11817,13 @@ suite("ChatListRenderer", () => {
           observations.push(snapshot());
           renderer.renderElement(node, 0, template);
           await retry(
-            async () => {
-              const image = template.value.querySelector<HTMLImageElement>(
-                ".chat-generated-image-result img",
-              );
-              assert.ok(image?.complete && image.naturalWidth > 0);
-            },
+            () =>
+              asPromise(() => {
+                const image = template.value.querySelector<HTMLImageElement>(
+                  ".chat-generated-image-result img",
+                );
+                assert.ok(image?.complete && image.naturalWidth > 0);
+              }),
             20,
             50,
           );
@@ -11909,32 +11940,34 @@ suite("ChatListRenderer", () => {
       };
       const checkWidth = async () =>
         retry(
-          async () => {
-            const batchBounds = batch.getBoundingClientRect();
-            const details = batch.querySelector(
-              ".chat-confirmation-widget-message",
-            )!;
-            const detailBounds = details.getBoundingClientRect();
-            assert.deepStrictEqual(
-              {
-                batchFillsTranscript:
-                  Math.abs(
-                    batchBounds.width -
-                      template.value.getBoundingClientRect().width,
-                  ) < 1,
-                detailsReachRightEdge:
-                  Math.abs(detailBounds.right - batchBounds.right) < 2,
-                onlyGutterReserved: batchBounds.width - detailBounds.width < 40,
-                noOverflow: detailBounds.right <= batchBounds.right + 1,
-              },
-              {
-                batchFillsTranscript: true,
-                detailsReachRightEdge: true,
-                onlyGutterReserved: true,
-                noOverflow: true,
-              },
-            );
-          },
+          () =>
+            asPromise(() => {
+              const batchBounds = batch.getBoundingClientRect();
+              const details = batch.querySelector(
+                ".chat-confirmation-widget-message",
+              )!;
+              const detailBounds = details.getBoundingClientRect();
+              assert.deepStrictEqual(
+                {
+                  batchFillsTranscript:
+                    Math.abs(
+                      batchBounds.width -
+                        template.value.getBoundingClientRect().width,
+                    ) < 1,
+                  detailsReachRightEdge:
+                    Math.abs(detailBounds.right - batchBounds.right) < 2,
+                  onlyGutterReserved:
+                    batchBounds.width - detailBounds.width < 40,
+                  noOverflow: detailBounds.right <= batchBounds.right + 1,
+                },
+                {
+                  batchFillsTranscript: true,
+                  detailsReachRightEdge: true,
+                  onlyGutterReserved: true,
+                  noOverflow: true,
+                },
+              );
+            }),
           10,
           50,
         );
@@ -12159,7 +12192,10 @@ suite("ChatListRenderer", () => {
             ".chat-generated-image-result img",
           )!;
           await retry(
-            async () => assert.ok(image.complete && image.naturalWidth > 0),
+            () =>
+              asPromise(() =>
+                assert.ok(image.complete && image.naturalWidth > 0),
+              ),
             10,
             50,
           );
@@ -12321,14 +12357,16 @@ suite("ChatListRenderer", () => {
       };
     };
     await retry(
-      async () =>
-        assert.deepStrictEqual(snapshot(), {
-          rowCounts: [5, 5],
-          leftAlignedWithSpareSpace: true,
-          preservesAspectRatios: true,
-          noOverflow: true,
-          noScrollbar: true,
-        }),
+      () =>
+        asPromise(() =>
+          assert.deepStrictEqual(snapshot(), {
+            rowCounts: [5, 5],
+            leftAlignedWithSpareSpace: true,
+            preservesAspectRatios: true,
+            noOverflow: true,
+            noScrollbar: true,
+          }),
+        ),
       10,
       50,
     );
@@ -12347,14 +12385,16 @@ suite("ChatListRenderer", () => {
     container.style.width = "360px";
     renderer.layout(container.clientWidth);
     await retry(
-      async () =>
-        assert.deepStrictEqual(snapshot(), {
-          rowCounts: [3, 3, 2, 2],
-          leftAlignedWithSpareSpace: true,
-          preservesAspectRatios: true,
-          noOverflow: true,
-          noScrollbar: true,
-        }),
+      () =>
+        asPromise(() =>
+          assert.deepStrictEqual(snapshot(), {
+            rowCounts: [3, 3, 2, 2],
+            leftAlignedWithSpareSpace: true,
+            preservesAspectRatios: true,
+            noOverflow: true,
+            noScrollbar: true,
+          }),
+        ),
       10,
       50,
     );
@@ -12552,10 +12592,12 @@ suite("ChatListRenderer", () => {
         ),
       ];
       await retry(
-        async () =>
-          assert.strictEqual(
-            mainWindow.getComputedStyle(buttons[0]).display,
-            "flex",
+        () =>
+          asPromise(() =>
+            assert.strictEqual(
+              mainWindow.getComputedStyle(buttons[0]).display,
+              "flex",
+            ),
           ),
         10,
         50,
@@ -12827,10 +12869,12 @@ suite("ChatListRenderer", () => {
       };
       const waitForDownload = () =>
         retry(
-          async () =>
-            assert.notStrictEqual(
-              getDownload().getAttribute("aria-disabled"),
-              "true",
+          () =>
+            asPromise(() =>
+              assert.notStrictEqual(
+                getDownload().getAttribute("aria-disabled"),
+                "true",
+              ),
             ),
           10,
           100,
@@ -13532,7 +13576,10 @@ suite("ChatListRenderer", () => {
       (part) => part instanceof ChatMarkdownContentPart,
     )!;
     await retry(
-      async () => assert.strictEqual(followingPart.codeblocks?.length, 1),
+      () =>
+        asPromise(() =>
+          assert.strictEqual(followingPart.codeblocks?.length, 1),
+        ),
       10,
       50,
     );
@@ -15368,8 +15415,8 @@ suite("ChatListRenderer", () => {
       "",
       "Continue",
       "Cancel",
-      async () => ElicitationState.Accepted,
-      async () => ElicitationState.Rejected,
+      () => asPromise(() => ElicitationState.Accepted),
+      () => asPromise(() => ElicitationState.Rejected),
     );
     for (const part of [confirmation, question, review, elicitation]) {
       model.acceptResponseProgress(request, part);
@@ -16327,8 +16374,8 @@ suite("ChatListRenderer", () => {
                 "",
                 "Continue",
                 "Cancel",
-                async () => ElicitationState.Accepted,
-                async () => ElicitationState.Rejected,
+                () => asPromise(() => ElicitationState.Accepted),
+                () => asPromise(() => ElicitationState.Rejected),
               );
       model.acceptResponseProgress(request, part);
       renderer.renderElement(node, 0, template);
@@ -23159,15 +23206,17 @@ suite("ChatListRenderer", () => {
         instantiationService.stub(
           IEditorService,
           new (class extends mock<IEditorService>() {
-            override async openEditor(
+            override openEditor(
               editor:
                 | Parameters<IEditorService["openEditor"]>[0]
                 | IUntypedEditorInput,
             ) {
-              if (isResourceMultiDiffEditorInput(editor)) {
-                opened.push(editor);
-              }
-              return undefined;
+              return asPromise(() => {
+                if (isResourceMultiDiffEditorInput(editor)) {
+                  opened.push(editor);
+                }
+                return undefined;
+              });
             }
           })(),
         );
@@ -26291,13 +26340,14 @@ suite("ChatListRenderer", () => {
         }
         await timeout(0);
         await retry(
-          async () => {
-            assert.ok(
-              template.value.textContent?.includes(
-                "The latest chunk is retained.",
-              ),
-            );
-          },
+          () =>
+            asPromise(() => {
+              assert.ok(
+                template.value.textContent?.includes(
+                  "The latest chunk is retained.",
+                ),
+              );
+            }),
           10,
           100,
         );
@@ -27695,21 +27745,22 @@ suite("ChatListRenderer", () => {
       });
       instantiationService.stub(IChatOutputRendererService, {
         hasCodeBlockRenderer: (identifier) => identifier === "mermaid",
-        renderCodeBlock: async (_identifier, _data, parent) => {
-          const output = dom.append(
-            parent,
-            dom.$("div", undefined, "Rendered diagram"),
-          );
-          return {
-            webview: upcastPartial<RenderedOutputPart["webview"]>({
-              onDidUpdateState: Event.None,
-            }),
-            onDidChangeHeight: Event.None,
-            reinitialize: () =>
-              remountedWhileConnected.push(parent.isConnected),
-            dispose: () => output.remove(),
-          };
-        },
+        renderCodeBlock: (_identifier, _data, parent) =>
+          asPromise(() => {
+            const output = dom.append(
+              parent,
+              dom.$("div", undefined, "Rendered diagram"),
+            );
+            return {
+              webview: upcastPartial<RenderedOutputPart["webview"]>({
+                onDidUpdateState: Event.None,
+              }),
+              onDidChangeHeight: Event.None,
+              reinitialize: () =>
+                remountedWhileConnected.push(parent.isConnected),
+              dispose: () => output.remove(),
+            };
+          }),
       });
       model.acceptResponseProgress(request, {
         kind: "markdownContent",
@@ -27880,13 +27931,14 @@ suite("ChatListRenderer", () => {
         });
         renderer.renderElement(node, 0, template);
         await retry(
-          async () => {
-            assert.strictEqual(
-              template.value.querySelector(".chat-markdown-part p:last-child")
-                ?.textContent,
-              "Generated an image.",
-            );
-          },
+          () =>
+            asPromise(() => {
+              assert.strictEqual(
+                template.value.querySelector(".chat-markdown-part p:last-child")
+                  ?.textContent,
+                "Generated an image.",
+              );
+            }),
           10,
           100,
         );
@@ -28025,13 +28077,15 @@ suite("ChatListRenderer", () => {
           });
           renderer.renderElement(node, 0, template);
           await retry(
-            async () => {
-              assert.strictEqual(
-                template.value.querySelector(".chat-markdown-part p:last-child")
-                  ?.textContent,
-                "Message received.",
-              );
-            },
+            () =>
+              asPromise(() => {
+                assert.strictEqual(
+                  template.value.querySelector(
+                    ".chat-markdown-part p:last-child",
+                  )?.textContent,
+                  "Message received.",
+                );
+              }),
             10,
             100,
           );
@@ -28059,15 +28113,16 @@ suite("ChatListRenderer", () => {
           renderer.renderElement(node, 0, template);
           samples.push(measure());
           await retry(
-            async () => {
-              samples.push(measure());
-              assert.strictEqual(
-                template.rowContainer.classList.contains(
-                  "chat-response-loading",
-                ),
-                false,
-              );
-            },
+            () =>
+              asPromise(() => {
+                samples.push(measure());
+                assert.strictEqual(
+                  template.rowContainer.classList.contains(
+                    "chat-response-loading",
+                  ),
+                  false,
+                );
+              }),
             10,
             100,
           );
@@ -29140,8 +29195,8 @@ suite("ChatListRenderer", () => {
                 "",
                 "Continue",
                 "Cancel",
-                async () => ElicitationState.Accepted,
-                async () => ElicitationState.Rejected,
+                () => asPromise(() => ElicitationState.Accepted),
+                () => asPromise(() => ElicitationState.Rejected),
               )
             : {
                 kind: "mcpServersStartingSlow" as const,
@@ -30497,30 +30552,31 @@ suite("ChatListRenderer", () => {
       let reinitializations = 0;
       instantiationService.stub(IChatOutputRendererService, {
         hasCodeBlockRenderer: (identifier) => identifier === "mermaid",
-        renderCodeBlock: async (_identifier, _data, parent) => {
-          const iframe = mainWindow.document.createElement("iframe");
-          frames.push(iframe);
-          loads.push(
-            new Promise<void>((resolve) => {
-              disposables.add(
-                dom.addDisposableListener(iframe, "load", () => resolve()),
-              );
-            }),
-          );
-          iframe.srcdoc =
-            "<!DOCTYPE html><html><body>Rendered diagram</body></html>";
-          parent.appendChild(iframe);
-          return {
-            webview: upcastPartial<RenderedOutputPart["webview"]>({
-              onDidUpdateState: Event.None,
-            }),
-            onDidChangeHeight: Event.None,
-            reinitialize: () => {
-              reinitializations++;
-            },
-            dispose: () => iframe.remove(),
-          };
-        },
+        renderCodeBlock: (_identifier, _data, parent) =>
+          asPromise(() => {
+            const iframe = mainWindow.document.createElement("iframe");
+            frames.push(iframe);
+            loads.push(
+              new Promise<void>((resolve) => {
+                disposables.add(
+                  dom.addDisposableListener(iframe, "load", () => resolve()),
+                );
+              }),
+            );
+            iframe.srcdoc =
+              "<!DOCTYPE html><html><body>Rendered diagram</body></html>";
+            parent.appendChild(iframe);
+            return {
+              webview: upcastPartial<RenderedOutputPart["webview"]>({
+                onDidUpdateState: Event.None,
+              }),
+              onDidChangeHeight: Event.None,
+              reinitialize: () => {
+                reinitializations++;
+              },
+              dispose: () => iframe.remove(),
+            };
+          }),
       });
 
       const model = disposables.add(
@@ -30626,9 +30682,10 @@ suite("ChatListRenderer", () => {
           .getCodeBlockInfosForResponse(response)
           .map((info) => info?.codeBlockIndex);
         await retry(
-          async () => {
-            assert.strictEqual(reinitializations, 1);
-          },
+          () =>
+            asPromise(() => {
+              assert.strictEqual(reinitializations, 1);
+            }),
           10,
           100,
         );
@@ -30644,9 +30701,10 @@ suite("ChatListRenderer", () => {
         });
         renderer.renderElement(node, 0, template);
         await retry(
-          async () => {
-            assert.ok(template.value.textContent?.includes(`Following ${i}`));
-          },
+          () =>
+            asPromise(() => {
+              assert.ok(template.value.textContent?.includes(`Following ${i}`));
+            }),
           10,
           100,
         );
@@ -30658,9 +30716,10 @@ suite("ChatListRenderer", () => {
       });
       renderer.renderElement(node, 0, template);
       await retry(
-        async () => {
-          assert.strictEqual(frames.length, 2);
-        },
+        () =>
+          asPromise(() => {
+            assert.strictEqual(frames.length, 2);
+          }),
         10,
         100,
       );
@@ -30668,9 +30727,10 @@ suite("ChatListRenderer", () => {
       request.response?.complete();
       renderer.renderElement(node, 0, template);
       await retry(
-        async () => {
-          assert.strictEqual(response.renderData, undefined);
-        },
+        () =>
+          asPromise(() => {
+            assert.strictEqual(response.renderData, undefined);
+          }),
         10,
         100,
       );
@@ -30750,20 +30810,21 @@ suite("ChatListRenderer", () => {
       const remounts: boolean[] = [];
       instantiationService.stub(IChatOutputRendererService, {
         hasCodeBlockRenderer: (identifier) => identifier === "mermaid",
-        renderCodeBlock: async (_identifier, _data, parent) => {
-          const output = dom.append(
-            parent,
-            dom.$("div", undefined, "Rendered diagram"),
-          );
-          return {
-            webview: upcastPartial<RenderedOutputPart["webview"]>({
-              onDidUpdateState: Event.None,
-            }),
-            onDidChangeHeight: Event.None,
-            reinitialize: () => remounts.push(parent.isConnected),
-            dispose: () => output.remove(),
-          };
-        },
+        renderCodeBlock: (_identifier, _data, parent) =>
+          asPromise(() => {
+            const output = dom.append(
+              parent,
+              dom.$("div", undefined, "Rendered diagram"),
+            );
+            return {
+              webview: upcastPartial<RenderedOutputPart["webview"]>({
+                onDidUpdateState: Event.None,
+              }),
+              onDidChangeHeight: Event.None,
+              reinitialize: () => remounts.push(parent.isConnected),
+              dispose: () => output.remove(),
+            };
+          }),
       });
 
       const model = disposables.add(
@@ -31014,9 +31075,10 @@ suite("ChatListRenderer", () => {
     assert.ok(secondPart && secondPart !== firstPart);
 
     await retry(
-      async () => {
-        assert.ok(firstPart.isRenderComplete && secondPart.isRenderComplete);
-      },
+      () =>
+        asPromise(() => {
+          assert.ok(firstPart.isRenderComplete && secondPart.isRenderComplete);
+        }),
       10,
       100,
     );
@@ -31537,12 +31599,13 @@ suite("ChatListRenderer", () => {
             gallery;
 
           await retry(
-            async () => {
-              const image = template.value.querySelector<HTMLImageElement>(
-                ".chat-generated-image-result img",
-              );
-              assert.ok(image?.complete && image.naturalWidth > 0);
-            },
+            () =>
+              asPromise(() => {
+                const image = template.value.querySelector<HTMLImageElement>(
+                  ".chat-generated-image-result img",
+                );
+                assert.ok(image?.complete && image.naturalWidth > 0);
+              }),
             20,
             50,
           );
@@ -32369,17 +32432,20 @@ suite("ChatListRenderer", () => {
       });
       renderer.renderElement(node, 0, template);
       await retry(
-        async () => {
-          const images = [
-            ...template.value.querySelectorAll<HTMLImageElement>(
-              ".chat-generated-image-result img",
-            ),
-          ];
-          assert.ok(
-            images.length === index + 1 &&
-              images.every((image) => image.complete && image.naturalWidth > 0),
-          );
-        },
+        () =>
+          asPromise(() => {
+            const images = [
+              ...template.value.querySelectorAll<HTMLImageElement>(
+                ".chat-generated-image-result img",
+              ),
+            ];
+            assert.ok(
+              images.length === index + 1 &&
+                images.every(
+                  (image) => image.complete && image.naturalWidth > 0,
+                ),
+            );
+          }),
         20,
         50,
       );
@@ -33607,11 +33673,12 @@ suite("ChatListRenderer", () => {
       instantiationService.stub(
         IChatThinkingTitleService,
         "generateTitle",
-        async (input: IChatThinkingTitleRequest) => {
-          requests.push(input.content);
-          void generated.complete();
-          return "Reviewed the implementation";
-        },
+        (input: IChatThinkingTitleRequest) =>
+          asPromise(() => {
+            requests.push(input.content);
+            void generated.complete();
+            return "Reviewed the implementation";
+          }),
       );
       model.acceptResponseProgress(request, {
         kind: "thinking",
@@ -33668,10 +33735,11 @@ suite("ChatListRenderer", () => {
       restored.instantiationService.stub(
         IChatThinkingTitleService,
         "generateTitle",
-        async () => {
-          requests.push("unexpected history backfill");
-          return "Unexpected";
-        },
+        () =>
+          asPromise(() => {
+            requests.push("unexpected history backfill");
+            return "Unexpected";
+          }),
       );
       restored.renderer.renderElement(restored.node, 0, restored.template);
       restored.renderer.setVisible(false);

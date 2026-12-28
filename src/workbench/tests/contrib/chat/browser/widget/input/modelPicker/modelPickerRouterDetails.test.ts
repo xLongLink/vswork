@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -46,10 +47,11 @@ suite("ModelRouterDetails", () => {
       IEditorService,
       {},
       "openEditor",
-      async (input: IResourceEditorInput) => {
-        events.push(input);
-        return undefined;
-      },
+      (input: IResourceEditorInput) =>
+        asPromise(() => {
+          events.push(input);
+          return undefined;
+        }),
     );
     const card = mainWindow.document.body.appendChild(
       mainWindow.document.createElement("div"),

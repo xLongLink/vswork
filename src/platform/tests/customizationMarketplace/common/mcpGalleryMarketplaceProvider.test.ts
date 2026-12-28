@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -81,18 +82,20 @@ suite("McpGalleryMarketplaceProvider", () => {
     const requests: IMcpGalleryQueryPageOptions[] = [];
     const registryUrls: string[] = [];
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(
+      override queryPage(
         options: IMcpGalleryQueryPageOptions,
         _token: CancellationToken,
         registry?: IMcpGalleryManifest,
       ) {
-        requests.push(options);
-        registryUrls.push(registry?.url ?? "");
-        return {
-          items: [server],
-          total: 2,
-          nextCursor: options.cursor ? undefined : "opaque+/=",
-        };
+        return asPromise(() => {
+          requests.push(options);
+          registryUrls.push(registry?.url ?? "");
+          return {
+            items: [server],
+            total: 2,
+            nextCursor: options.cursor ? undefined : "opaque+/=",
+          };
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -191,16 +194,18 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("uses the registry page size that produces valid continuation cursors", async () => {
     const requests: IMcpGalleryQueryPageOptions[] = [];
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(options: IMcpGalleryQueryPageOptions) {
-        requests.push(options);
-        const start = options.cursor ? 100 : 0;
-        return {
-          items: Array.from({ length: 100 }, (_, index) => ({
-            ...server,
-            name: `io.github.owner/server-${start + index}`,
-          })),
-          nextCursor: options.cursor ? undefined : "next",
-        };
+      override queryPage(options: IMcpGalleryQueryPageOptions) {
+        return asPromise(() => {
+          requests.push(options);
+          const start = options.cursor ? 100 : 0;
+          return {
+            items: Array.from({ length: 100 }, (_, index) => ({
+              ...server,
+              name: `io.github.owner/server-${start + index}`,
+            })),
+            nextCursor: options.cursor ? undefined : "next",
+          };
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -228,16 +233,18 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("buffers native pages so visible pagination does not immediately use a registry cursor", async () => {
     const requests: IMcpGalleryQueryPageOptions[] = [];
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(options: IMcpGalleryQueryPageOptions) {
-        requests.push(options);
-        const start = options.cursor ? 100 : 0;
-        return {
-          items: Array.from({ length: 100 }, (_, index) => ({
-            ...server,
-            name: `io.github.owner/server-${start + index}`,
-          })),
-          nextCursor: options.cursor ? undefined : "native-next",
-        };
+      override queryPage(options: IMcpGalleryQueryPageOptions) {
+        return asPromise(() => {
+          requests.push(options);
+          const start = options.cursor ? 100 : 0;
+          return {
+            items: Array.from({ length: 100 }, (_, index) => ({
+              ...server,
+              name: `io.github.owner/server-${start + index}`,
+            })),
+            nextCursor: options.cursor ? undefined : "native-next",
+          };
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -281,17 +288,19 @@ suite("McpGalleryMarketplaceProvider", () => {
     const requests: (string | undefined)[] = [];
     let cancelNextContinuation = true;
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(options: IMcpGalleryQueryPageOptions) {
-        requests.push(options.cursor);
-        if (options.cursor && cancelNextContinuation) {
-          cancelNextContinuation = false;
-          throw new CancellationError();
-        }
-        const start = options.cursor ? 1 : 0;
-        return {
-          items: [{ ...server, name: `io.github.owner/server-${start}` }],
-          nextCursor: start ? undefined : "next",
-        };
+      override queryPage(options: IMcpGalleryQueryPageOptions) {
+        return asPromise(() => {
+          requests.push(options.cursor);
+          if (options.cursor && cancelNextContinuation) {
+            cancelNextContinuation = false;
+            throw new CancellationError();
+          }
+          const start = options.cursor ? 1 : 0;
+          return {
+            items: [{ ...server, name: `io.github.owner/server-${start}` }],
+            nextCursor: start ? undefined : "next",
+          };
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -333,17 +342,19 @@ suite("McpGalleryMarketplaceProvider", () => {
     const firstServer = { ...server, name: "io.github.owner/first" };
     const secondServer = { ...server, name: "io.github.owner/second" };
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(options: IMcpGalleryQueryPageOptions) {
-        requests.push(options);
-        if (options.cursor === "invalid") {
-          throw new McpGalleryInvalidCursorError();
-        }
-        if (options.cursor === "recovery") {
-          return { items: [firstServer, secondServer] };
-        }
-        return options.pageSize === 100
-          ? { items: [firstServer], nextCursor: "invalid" }
-          : { items: [firstServer], nextCursor: "recovery" };
+      override queryPage(options: IMcpGalleryQueryPageOptions) {
+        return asPromise(() => {
+          requests.push(options);
+          if (options.cursor === "invalid") {
+            throw new McpGalleryInvalidCursorError();
+          }
+          if (options.cursor === "recovery") {
+            return { items: [firstServer, secondServer] };
+          }
+          return options.pageSize === 100
+            ? { items: [firstServer], nextCursor: "invalid" }
+            : { items: [firstServer], nextCursor: "recovery" };
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -383,22 +394,27 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("recovery can replay more than four full native pages", async () => {
     const requests: IMcpGalleryQueryPageOptions[] = [];
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(options: IMcpGalleryQueryPageOptions) {
-        requests.push(options);
-        const cursor = options.cursor
-          ? Number(options.cursor.split("-")[1])
-          : 0;
-        if (options.pageSize === 100 && cursor === 400) {
-          throw new McpGalleryInvalidCursorError();
-        }
-        const items = Array.from({ length: options.pageSize }, (_, index) => ({
-          ...server,
-          name: `io.github.owner/server-${cursor + index}`,
-        }));
-        return {
-          items,
-          nextCursor: `${options.pageSize === 100 ? "native" : "recovery"}-${cursor + options.pageSize}`,
-        };
+      override queryPage(options: IMcpGalleryQueryPageOptions) {
+        return asPromise(() => {
+          requests.push(options);
+          const cursor = options.cursor
+            ? Number(options.cursor.split("-")[1])
+            : 0;
+          if (options.pageSize === 100 && cursor === 400) {
+            throw new McpGalleryInvalidCursorError();
+          }
+          const items = Array.from(
+            { length: options.pageSize },
+            (_, index) => ({
+              ...server,
+              name: `io.github.owner/server-${cursor + index}`,
+            }),
+          );
+          return {
+            items,
+            nextCursor: `${options.pageSize === 100 ? "native" : "recovery"}-${cursor + options.pageSize}`,
+          };
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -449,14 +465,16 @@ suite("McpGalleryMarketplaceProvider", () => {
     const secondServer = { ...server, name: "io.github.owner/second" };
     const bufferedServer = { ...server, name: "io.github.owner/buffered" };
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(options: IMcpGalleryQueryPageOptions) {
-        if (options.cursor) {
-          throw new McpGalleryInvalidCursorError();
-        }
-        return {
-          items: [firstServer, secondServer, bufferedServer],
-          nextCursor: `invalid-${options.pageSize}`,
-        };
+      override queryPage(options: IMcpGalleryQueryPageOptions) {
+        return asPromise(() => {
+          if (options.cursor) {
+            throw new McpGalleryInvalidCursorError();
+          }
+          return {
+            items: [firstServer, secondServer, bufferedServer],
+            nextCursor: `invalid-${options.pageSize}`,
+          };
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -541,17 +559,19 @@ suite("McpGalleryMarketplaceProvider", () => {
       }
     })();
     const manifests = new (class extends mock<IMcpGalleryManifestService>() {
-      override async getMcpGalleryManifest() {
-        return {
-          url: customUrl,
-          version: "v0.1",
-          resources: [
-            {
-              type: McpGalleryResourceType.McpServerLatestVersionUri,
-              id: `${customUrl}/v0.1/servers/{name}/versions/latest`,
-            },
-          ],
-        };
+      override getMcpGalleryManifest() {
+        return asPromise(() => {
+          return {
+            url: customUrl,
+            version: "v0.1",
+            resources: [
+              {
+                type: McpGalleryResourceType.McpServerLatestVersionUri,
+                id: `${customUrl}/v0.1/servers/{name}/versions/latest`,
+              },
+            ],
+          };
+        });
       }
     })();
     const page = await new McpGalleryMarketplaceProvider(
@@ -573,18 +593,20 @@ suite("McpGalleryMarketplaceProvider", () => {
 
   test("uses an item page or repository as its review link, never the registry root", async () => {
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage() {
-        return {
-          items: [
-            { ...server, webUrl: undefined },
-            {
-              ...server,
-              name: "io.github.owner/no-link",
-              webUrl: undefined,
-              repositoryUrl: undefined,
-            },
-          ],
-        };
+      override queryPage() {
+        return asPromise(() => {
+          return {
+            items: [
+              { ...server, webUrl: undefined },
+              {
+                ...server,
+                name: "io.github.owner/no-link",
+                webUrl: undefined,
+                repositoryUrl: undefined,
+              },
+            ],
+          };
+        });
       }
     })();
     const page = await new McpGalleryMarketplaceProvider(
@@ -609,9 +631,11 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("skips the gallery for unrelated types and propagates registry errors", async () => {
     let calls = 0;
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(): Promise<never> {
-        calls++;
-        throw new Error("registry unavailable");
+      override queryPage(): Promise<never> {
+        return asPromise(() => {
+          calls++;
+          throw new Error("registry unavailable");
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(
@@ -638,11 +662,13 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("advances past empty filtered registry pages without dropping later results", async () => {
     const cursors: (string | undefined)[] = [];
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(options: IMcpGalleryQueryPageOptions) {
-        cursors.push(options.cursor);
-        return options.cursor
-          ? { items: [server], nextCursor: undefined }
-          : { items: [], nextCursor: "next" };
+      override queryPage(options: IMcpGalleryQueryPageOptions) {
+        return asPromise(() => {
+          cursors.push(options.cursor);
+          return options.cursor
+            ? { items: [server], nextCursor: undefined }
+            : { items: [], nextCursor: "next" };
+        });
       }
     })();
     const result = await new McpGalleryMarketplaceProvider(
@@ -669,9 +695,11 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("does not query the product registry without an explicit custom registry", async () => {
     let calls = 0;
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(): Promise<never> {
-        calls++;
-        throw new Error("Product registry queried");
+      override queryPage(): Promise<never> {
+        return asPromise(() => {
+          calls++;
+          throw new Error("Product registry queried");
+        });
       }
     })();
     const results = [];
@@ -714,13 +742,15 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("default feed queries the pinned product manifest independently of a configured custom gallery", async () => {
     const urls: string[] = [];
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(
+      override queryPage(
         _options: IMcpGalleryQueryPageOptions,
         _token: CancellationToken,
         registry?: IMcpGalleryManifest,
       ) {
-        urls.push(registry?.url ?? "");
-        return { items: [server], total: 1 };
+        return asPromise(() => {
+          urls.push(registry?.url ?? "");
+          return { items: [server], total: 1 };
+        });
       }
     })();
     const manifests = new (class extends mock<IMcpGalleryManifestService>() {
@@ -785,15 +815,19 @@ suite("McpGalleryMarketplaceProvider", () => {
     let galleryCalls = 0;
     let manifestCalls = 0;
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage() {
-        galleryCalls++;
-        return { items: [], total: 0 };
+      override queryPage() {
+        return asPromise(() => {
+          galleryCalls++;
+          return { items: [], total: 0 };
+        });
       }
     })();
     const manifests = new (class extends mock<IMcpGalleryManifestService>() {
-      override async getDefaultMcpGalleryManifest(): Promise<IMcpGalleryManifest> {
-        manifestCalls++;
-        return { url: productUrl, version: "v0.1", resources: [] };
+      override getDefaultMcpGalleryManifest(): Promise<IMcpGalleryManifest> {
+        return asPromise(() => {
+          manifestCalls++;
+          return { url: productUrl, version: "v0.1", resources: [] };
+        });
       }
     })();
     const pages = [
@@ -835,13 +869,15 @@ suite("McpGalleryMarketplaceProvider", () => {
   test("continues to query a distinct custom registry when the default registry is disabled", async () => {
     const registryUrls: string[] = [];
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(
+      override queryPage(
         _options: IMcpGalleryQueryPageOptions,
         _token: CancellationToken,
         registry?: IMcpGalleryManifest,
       ) {
-        registryUrls.push(registry?.url ?? "");
-        return { items: [server], total: 1 };
+        return asPromise(() => {
+          registryUrls.push(registry?.url ?? "");
+          return { items: [server], total: 1 };
+        });
       }
     })();
     const page = await new McpGalleryMarketplaceProvider(
@@ -870,24 +906,30 @@ suite("McpGalleryMarketplaceProvider", () => {
     let activeManifestCalls = 0;
     let defaultManifestCalls = 0;
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage(
+      override queryPage(
         _options: IMcpGalleryQueryPageOptions,
         _token: CancellationToken,
         registry?: IMcpGalleryManifest,
       ) {
-        queryCalls++;
-        assert.strictEqual(registry?.url, activeUrl);
-        return { items: [server], total: 1 };
+        return asPromise(() => {
+          queryCalls++;
+          assert.strictEqual(registry?.url, activeUrl);
+          return { items: [server], total: 1 };
+        });
       }
     })();
     const manifests = new (class extends mock<IMcpGalleryManifestService>() {
-      override async getMcpGalleryManifest() {
-        activeManifestCalls++;
-        return { url: activeUrl, version: "v0.1", resources: [] };
+      override getMcpGalleryManifest() {
+        return asPromise(() => {
+          activeManifestCalls++;
+          return { url: activeUrl, version: "v0.1", resources: [] };
+        });
       }
-      override async getDefaultMcpGalleryManifest() {
-        defaultManifestCalls++;
-        return null;
+      override getDefaultMcpGalleryManifest() {
+        return asPromise(() => {
+          defaultManifestCalls++;
+          return null;
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(

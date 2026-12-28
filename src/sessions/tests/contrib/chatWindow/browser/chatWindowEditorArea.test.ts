@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   constObservable,
@@ -122,9 +123,11 @@ suite("Chat window editor area", () => {
       override getEditors() {
         return editors;
       }
-      override async openEditor(editor: EditorInput) {
-        events.push(`activate:${editor.resource?.path}`);
-        return undefined;
+      override openEditor(editor: EditorInput) {
+        return asPromise(() => {
+          events.push(`activate:${editor.resource?.path}`);
+          return undefined;
+        });
       }
     })();
     const mainPart = new (class extends mock<IContentPart>() {
@@ -234,9 +237,11 @@ suite("Chat window editor area", () => {
       instantiationService.stub(
         ICommandService,
         new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(id: string): Promise<R | undefined> {
-            events.push(id);
-            return undefined;
+          override executeCommand<R>(id: string): Promise<R | undefined> {
+            return asPromise(() => {
+              events.push(id);
+              return undefined;
+            });
           }
         })(),
       );
@@ -323,15 +328,17 @@ suite("Chat window editor area", () => {
         override getChangesEditorResource(resource: URI) {
           return resource;
         }
-        override async openChangesEditor(
+        override openChangesEditor(
           resource: URI,
           options: ISessionChangesEditorOptions | undefined,
           group: IEditorGroup,
         ) {
-          events.push(
-            `changes:${resource.path}:${options?.chatResource?.path}:${group.id}`,
-          );
-          return group;
+          return asPromise(() => {
+            events.push(
+              `changes:${resource.path}:${options?.chatResource?.path}:${group.id}`,
+            );
+            return group;
+          });
         }
       })(),
     );
@@ -380,12 +387,16 @@ suite("Chat window editor area", () => {
               `changes:${resource.path}${chatResource?.path ?? ""}`,
             );
           }
-          override async openChangesEditor(
+          override openChangesEditor(
             resource: URI,
             options: ISessionChangesEditorOptions | undefined,
           ) {
-            events.push(`open:${resource.path}:${options?.chatResource?.path}`);
-            return undefined;
+            return asPromise(() => {
+              events.push(
+                `open:${resource.path}:${options?.chatResource?.path}`,
+              );
+              return undefined;
+            });
           }
         })(),
       );
@@ -423,23 +434,26 @@ suite("Chat window editor area", () => {
         }
       })(),
     );
-    const openEditor = async (
+    const openEditor = (
       _editor: unknown,
       _options: unknown,
       target: IEditorGroup,
-    ) => {
-      events.push(`browser:${target.id}`);
-      return { getId: () => "pane" } as unknown as IEditorPane;
-    };
+    ) =>
+      asPromise(() => {
+        events.push(`browser:${target.id}`);
+        return { getId: () => "pane" } as unknown as IEditorPane;
+      });
     instantiationService.stub(IEditorService, {
       openEditor: openEditor as unknown as IEditorService["openEditor"],
     });
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<R>(id: string): Promise<R> {
-          events.push(id);
-          return undefined as R;
+        override executeCommand<R>(id: string): Promise<R> {
+          return asPromise(() => {
+            events.push(id);
+            return undefined as R;
+          });
         }
       })(),
     );

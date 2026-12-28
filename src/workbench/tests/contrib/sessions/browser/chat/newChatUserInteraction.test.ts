@@ -5,7 +5,7 @@
 
 import { ChatSubmitRequestOutcome } from "../../../../../src/contrib/chat/browser/chatSubmitRequestHandlerService.js";
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationError, errorHandler } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -181,9 +181,10 @@ suite("Sessions - New chat user-perceived TTFP", () => {
             hasFocus: () => false,
             focus: () => {},
             getAttachedContext: () => ({ asArray: () => [] }),
-            acceptInput: async () => {
-              query = "";
-            },
+            acceptInput: () =>
+              asPromise(() => {
+                query = "";
+              }),
           },
         },
         _store: { isDisposed: false },
@@ -282,10 +283,12 @@ suite("Sessions - New chat user-perceived TTFP", () => {
       let sentOptions: ISendRequestOptions | undefined;
       const { input } = createInput(
         h,
-        createSend(h, newSession, async (options) => {
-          sentOptions = options;
-          options.onDidCreateResponse?.(undefined, "queued");
-        }),
+        createSend(h, newSession, (options) =>
+          asPromise(() => {
+            sentOptions = options;
+            options.onDidCreateResponse?.(undefined, "queued");
+          }),
+        ),
       );
       assert.strictEqual(await input.submit(), true);
       const response = h.createResponse();
@@ -394,10 +397,11 @@ suite("Sessions - New chat user-perceived TTFP", () => {
     const sent: string[] = [];
     const { input } = createInput(
       h,
-      async (request) => {
-        sent.push(request.query);
-        return false;
-      },
+      (request) =>
+        asPromise(() => {
+          sent.push(request.query);
+          return false;
+        }),
       undefined,
       (query) => {
         confirmed.push(query);
@@ -500,10 +504,12 @@ suite("Sessions - New chat user-perceived TTFP", () => {
   test("background composer submissions do not start a measurement", async () => {
     const h = createHarness();
     let sent: INewChatInputSendRequest | undefined;
-    const { input } = createInput(h, async (request) => {
-      sent = request;
-      return true;
-    });
+    const { input } = createInput(h, (request) =>
+      asPromise(() => {
+        sent = request;
+        return true;
+      }),
+    );
     assert.deepStrictEqual(
       {
         sent: await input.submit(true),
@@ -527,13 +533,15 @@ suite("Sessions - New chat user-perceived TTFP", () => {
       h.sourceVisible.set(!initial, undefined);
       const { input } = createInput(
         h,
-        createSend(h, true, async (options) => {
-          requests++;
-          const response = h.createResponse();
-          options.onDidCreateResponse?.(response.response);
-          h.addWidget(response.response);
-          response.progress();
-        }),
+        createSend(h, true, (options) =>
+          asPromise(() => {
+            requests++;
+            const response = h.createResponse();
+            options.onDidCreateResponse?.(response.response);
+            h.addWidget(response.response);
+            response.progress();
+          }),
+        ),
         () => handler.p,
       );
       const send = input.submit();
@@ -657,16 +665,18 @@ suite("Sessions - New chat user-perceived TTFP", () => {
       let requests = 0;
       const { input } = createInput(
         h,
-        async () => {
-          requests++;
-          return true;
-        },
-        async () => {
-          if (outcome instanceof Error) {
-            throw outcome;
-          }
-          return outcome;
-        },
+        () =>
+          asPromise(() => {
+            requests++;
+            return true;
+          }),
+        () =>
+          asPromise(() => {
+            if (outcome instanceof Error) {
+              throw outcome;
+            }
+            return outcome;
+          }),
       );
       await input.submit();
       assert.strictEqual(requests, 0);
@@ -745,14 +755,15 @@ suite("Sessions - New chat user-perceived TTFP", () => {
         const service: ChatService = Object.assign(
           Object.create(ChatService.prototype),
           {
-            sendRequestInternal: async (
+            sendRequestInternal: (
               _resource: URI,
               _request: string,
               options: IChatSendRequestOptions | undefined,
-            ) => {
-              requestOptions = options;
-              return result;
-            },
+            ) =>
+              asPromise(() => {
+                requestOptions = options;
+                return result;
+              }),
           },
         );
         const observed: [

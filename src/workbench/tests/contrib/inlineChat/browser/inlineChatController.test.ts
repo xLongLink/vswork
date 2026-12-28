@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -108,10 +109,11 @@ suite("InlineChatController", () => {
           return Promise.resolve({ success: false, editors: [] });
         }
       })(),
-      async (source, target, message) => {
-        disposedSessions.push(source);
-        replays.push({ resource: target, message });
-      },
+      (source, target, message) =>
+        asPromise(() => {
+          disposedSessions.push(source);
+          replays.push({ resource: target, message });
+        }),
       new (class extends mock<ILogService>() {})(),
     );
 
@@ -146,17 +148,18 @@ suite("InlineChatController", () => {
           return [editor];
         }
 
-        override async save(
-          _editor: IEditorIdentifier,
-        ): Promise<ISaveEditorsResult> {
-          const savedEditor: IUntypedEditorInput = { resource: target };
-          return { success: true, editors: [savedEditor] };
+        override save(_editor: IEditorIdentifier): Promise<ISaveEditorsResult> {
+          return asPromise(() => {
+            const savedEditor: IUntypedEditorInput = { resource: target };
+            return { success: true, editors: [savedEditor] };
+          });
         }
       })(),
-      async (source, target, message) => {
-        disposedSessions.push(source);
-        replays.push({ resource: target, message });
-      },
+      (source, target, message) =>
+        asPromise(() => {
+          disposedSessions.push(source);
+          replays.push({ resource: target, message });
+        }),
       new (class extends mock<ILogService>() {})(),
     );
 

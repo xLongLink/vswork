@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
@@ -526,46 +527,48 @@ class MockChatAgentContribution
       };
 
       const agentImpl: IChatAgentImplementation = {
-        async invoke(
+        invoke(
           request,
           progress: (parts: IChatProgress[]) => void,
           _history,
           _token,
         ) {
-          console.log(
-            `[Sessions Web Test] Mock agent "${agentId}" invoked: "${request.message}"`,
-          );
-          const response = getMockResponseWithEdits(request.message);
-
-          // Stream the text response
-          progress([
-            {
-              kind: "markdownContent",
-              content: {
-                value: response.text,
-                isTrusted: false,
-                supportThemeIcons: false,
-                supportHtml: false,
-              },
-            },
-          ]);
-
-          // Emit file edits through the real ChatModel pipeline so
-          // ChatEditingService computes actual diffs
-          if (response.fileEdits) {
-            emitFileEdits(response.fileEdits, progress);
+          return asPromise(() => {
             console.log(
-              `[Sessions Web Test] Emitted ${response.fileEdits.length} file edits OK`,
+              `[Sessions Web Test] Mock agent "${agentId}" invoked: "${request.message}"`,
             );
-          }
+            const response = getMockResponseWithEdits(request.message);
 
-          self.addSessionItem(
-            request.sessionResource,
-            request.message,
-            response.text,
-            response.fileEdits,
-          );
-          return { metadata: { mock: true } };
+            // Stream the text response
+            progress([
+              {
+                kind: "markdownContent",
+                content: {
+                  value: response.text,
+                  isTrusted: false,
+                  supportThemeIcons: false,
+                  supportHtml: false,
+                },
+              },
+            ]);
+
+            // Emit file edits through the real ChatModel pipeline so
+            // ChatEditingService computes actual diffs
+            if (response.fileEdits) {
+              emitFileEdits(response.fileEdits, progress);
+              console.log(
+                `[Sessions Web Test] Emitted ${response.fileEdits.length} file edits OK`,
+              );
+            }
+
+            self.addSessionItem(
+              request.sessionResource,
+              request.message,
+              response.text,
+              response.fileEdits,
+            );
+            return { metadata: { mock: true } };
+          });
         },
       };
 
@@ -611,26 +614,28 @@ class MockChatAgentContribution
                 history,
                 isCompleteObs: isComplete,
                 onWillDispose: disposeEmitter.event,
-                async requestHandler(request, progress, _history, _token) {
-                  console.log(
-                    `[Sessions Web Test] Session request: "${request.message}"`,
-                  );
-                  const response = getMockResponseWithEdits(request.message);
-                  progress([
-                    {
-                      kind: "markdownContent",
-                      content: {
-                        value: response.text,
-                        isTrusted: false,
-                        supportThemeIcons: false,
-                        supportHtml: false,
+                requestHandler(request, progress, _history, _token) {
+                  return asPromise(() => {
+                    console.log(
+                      `[Sessions Web Test] Session request: "${request.message}"`,
+                    );
+                    const response = getMockResponseWithEdits(request.message);
+                    progress([
+                      {
+                        kind: "markdownContent",
+                        content: {
+                          value: response.text,
+                          isTrusted: false,
+                          supportThemeIcons: false,
+                          supportHtml: false,
+                        },
                       },
-                    },
-                  ]);
-                  if (response.fileEdits) {
-                    emitFileEdits(response.fileEdits, progress);
-                  }
-                  isComplete.set(true, undefined);
+                    ]);
+                    if (response.fileEdits) {
+                      emitFileEdits(response.fileEdits, progress);
+                    }
+                    isComplete.set(true, undefined);
+                  });
                 },
                 dispose() {
                   disposeEmitter.fire();
@@ -824,8 +829,10 @@ class MockAgentHostGroupContribution
             operations: constObservable([]),
             originalCheckpointRef: constObservable(undefined),
             modifiedCheckpointRef: constObservable(undefined),
-            async invokeOperation(operation) {
-              throw new Error(`Unknown operation ${operation}`);
+            invokeOperation(operation) {
+              return asPromise(() => {
+                throw new Error(`Unknown operation ${operation}`);
+              });
             },
           },
         ]),
@@ -895,7 +902,7 @@ class MockAgentHostGroupContribution
       deleteNewSession(id) {
         sessions.delete(id);
       },
-      createNewChat: async (id) => sessions.get(id)!.mainChat.get(),
+      createNewChat: (id) => asPromise(() => sessions.get(id)!.mainChat.get()),
       async sendRequest(id, resource, options) {
         const session = sessions.get(id)!;
         const ref = await chatService.acquireOrLoadSession(
@@ -1016,21 +1023,26 @@ class MockLanguageModelContribution
     this._register(
       languageModelsService.registerLanguageModelProvider(vendor, {
         onDidChange: onDidChange.event,
-        provideLanguageModelChatInfo: async () => [
-          { metadata, identifier: `${vendor}/${metadata.id}` },
-        ],
-        sendChatRequest: async () => ({
-          stream: (async function* () {
-            yield {
-              type: "text",
-              value: "This is a mock model response.",
-            } as const;
-          })(),
-          result: Promise.resolve(undefined),
-        }),
-        provideTokenCount: async (_modelId, message) =>
-          (typeof message === "string" ? message : JSON.stringify(message))
-            .length / 4,
+        provideLanguageModelChatInfo: () =>
+          asPromise(() => [
+            { metadata, identifier: `${vendor}/${metadata.id}` },
+          ]),
+        sendChatRequest: () =>
+          asPromise(() => ({
+            stream: (async function* () {
+              yield {
+                type: "text",
+                value: "This is a mock model response.",
+              } as const;
+            })(),
+            result: Promise.resolve(undefined),
+          })),
+        provideTokenCount: (_modelId, message) =>
+          asPromise(
+            () =>
+              (typeof message === "string" ? message : JSON.stringify(message))
+                .length / 4,
+          ),
       }),
     );
     onDidChange.fire();

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -216,9 +216,11 @@ suite("Workbench - Test Service", () => {
 
     test("does not start discovery with a pre-cancelled token", async () => {
       let expanded = false;
-      const { ident, service } = createExpandableCollection(async () => {
-        expanded = true;
-      });
+      const { ident, service } = createExpandableCollection(() =>
+        asPromise(() => {
+          expanded = true;
+        }),
+      );
       const iterator = testsInFile(
         service,
         ident,

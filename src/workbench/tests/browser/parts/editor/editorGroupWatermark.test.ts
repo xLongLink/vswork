@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
   $,
@@ -145,12 +146,14 @@ suite("EditorGroupWatermark", () => {
     instantiationService.stub(
       ICommandService,
       new (class extends mock<ICommandService>() {
-        override async executeCommand<T>(id: string): Promise<T | undefined> {
-          executedCommands.push(id);
-          if (commandError) {
-            throw commandError;
-          }
-          return undefined;
+        override executeCommand<T>(id: string): Promise<T | undefined> {
+          return asPromise(() => {
+            executedCommands.push(id);
+            if (commandError) {
+              throw commandError;
+            }
+            return undefined;
+          });
         }
       })(),
     );

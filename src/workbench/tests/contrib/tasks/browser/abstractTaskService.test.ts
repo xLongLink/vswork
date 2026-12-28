@@ -5,7 +5,7 @@
 
 import * as assert from "assert";
 import * as sinon from "sinon";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { WorkspaceFolder } from "@vswork/platform/workspace/common/workspace.js";
@@ -78,7 +78,7 @@ suite("AbstractTaskService", () => {
           Object.create(AbstractTaskService.prototype),
           {
             _workspaceTrustManagementService: trust,
-            _trust: async () => trust.isWorkspaceTrusted(),
+            _trust: () => asPromise(() => trust.isWorkspaceTrusted()),
             _createResolver: () => ({}),
             _saveBeforeRun: async () => {
               if (preparation === "save") {
@@ -230,18 +230,21 @@ suite("AbstractTaskService", () => {
             _isProvideTasksEnabled: () => true,
             _log: () => {},
             _showOutput: () => {},
-            getWorkspaceTasks: async () =>
-              new Map<string, IWorkspaceFolderTaskResult>([
-                [
-                  folder.uri.toString(),
-                  {
-                    workspaceFolder: folder,
-                    set: undefined,
-                    configurations: undefined,
-                    hasErrors: false,
-                  },
-                ],
-              ]),
+            getWorkspaceTasks: () =>
+              asPromise(
+                () =>
+                  new Map<string, IWorkspaceFolderTaskResult>([
+                    [
+                      folder.uri.toString(),
+                      {
+                        workspaceFolder: folder,
+                        set: undefined,
+                        configurations: undefined,
+                        hasErrors: false,
+                      },
+                    ],
+                  ]),
+              ),
           },
         ) as { _getGroupedTasks(): Promise<{ all(): Task[] }> };
         let settled = false;

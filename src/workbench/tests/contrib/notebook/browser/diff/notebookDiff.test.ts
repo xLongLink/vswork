@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -988,35 +989,36 @@ suite("NotebookDiff", () => {
           { metadata: { collapsed: false }, executionOrder: 1 },
         ],
       ],
-      async (model) => {
-        const diff = new LcsDiff(
-          new CellSequence(model.original.notebook),
-          new CellSequence(model.modified.notebook),
-        );
-        const diffResult = diff.ComputeDiff(false);
-        assert.deepStrictEqual(
-          diffResult.changes.map((change) => ({
-            originalStart: change.originalStart,
-            originalLength: change.originalLength,
-            modifiedStart: change.modifiedStart,
-            modifiedLength: change.modifiedLength,
-          })),
-          [
-            {
-              originalStart: 2,
-              originalLength: 0,
-              modifiedStart: 2,
-              modifiedLength: 1,
-            },
-            {
-              originalStart: 3,
-              originalLength: 1,
-              modifiedStart: 4,
-              modifiedLength: 0,
-            },
-          ],
-        );
-      },
+      (model) =>
+        asPromise(() => {
+          const diff = new LcsDiff(
+            new CellSequence(model.original.notebook),
+            new CellSequence(model.modified.notebook),
+          );
+          const diffResult = diff.ComputeDiff(false);
+          assert.deepStrictEqual(
+            diffResult.changes.map((change) => ({
+              originalStart: change.originalStart,
+              originalLength: change.originalLength,
+              modifiedStart: change.modifiedStart,
+              modifiedLength: change.modifiedLength,
+            })),
+            [
+              {
+                originalStart: 2,
+                originalLength: 0,
+                modifiedStart: 2,
+                modifiedLength: 1,
+              },
+              {
+                originalStart: 3,
+                originalLength: 1,
+                modifiedStart: 4,
+                modifiedLength: 0,
+              },
+            ],
+          );
+        }),
     );
   });
 
@@ -1116,53 +1118,54 @@ suite("NotebookDiff", () => {
         ],
         ["x", "javascript", CellKind.Code, [], {}],
       ],
-      async (model) => {
-        const diff = new LcsDiff(
-          new CellSequence(model.original.notebook),
-          new CellSequence(model.modified.notebook),
-        );
-        const diffResult = diff.ComputeDiff(false);
-        prettyChanges(
-          model.original.notebook,
-          model.modified.notebook,
-          diffResult,
-        );
+      (model) =>
+        asPromise(() => {
+          const diff = new LcsDiff(
+            new CellSequence(model.original.notebook),
+            new CellSequence(model.modified.notebook),
+          );
+          const diffResult = diff.ComputeDiff(false);
+          prettyChanges(
+            model.original.notebook,
+            model.modified.notebook,
+            diffResult,
+          );
 
-        assert.deepStrictEqual(
-          diffResult.changes.map((change) => ({
-            originalStart: change.originalStart,
-            originalLength: change.originalLength,
-            modifiedStart: change.modifiedStart,
-            modifiedLength: change.modifiedLength,
-          })),
-          [
-            {
-              originalStart: 2,
-              originalLength: 0,
-              modifiedStart: 2,
-              modifiedLength: 1,
-            },
-            {
-              originalStart: 3,
-              originalLength: 1,
-              modifiedStart: 4,
-              modifiedLength: 0,
-            },
-            {
-              originalStart: 5,
-              originalLength: 0,
-              modifiedStart: 5,
-              modifiedLength: 1,
-            },
-            {
-              originalStart: 6,
-              originalLength: 1,
-              modifiedStart: 7,
-              modifiedLength: 0,
-            },
-          ],
-        );
-      },
+          assert.deepStrictEqual(
+            diffResult.changes.map((change) => ({
+              originalStart: change.originalStart,
+              originalLength: change.originalLength,
+              modifiedStart: change.modifiedStart,
+              modifiedLength: change.modifiedLength,
+            })),
+            [
+              {
+                originalStart: 2,
+                originalLength: 0,
+                modifiedStart: 2,
+                modifiedLength: 1,
+              },
+              {
+                originalStart: 3,
+                originalLength: 1,
+                modifiedStart: 4,
+                modifiedLength: 0,
+              },
+              {
+                originalStart: 5,
+                originalLength: 0,
+                modifiedStart: 5,
+                modifiedLength: 1,
+              },
+              {
+                originalStart: 6,
+                originalLength: 1,
+                modifiedStart: 7,
+                modifiedLength: 0,
+              },
+            ],
+          );
+        }),
     );
   });
 
@@ -1187,35 +1190,36 @@ suite("NotebookDiff", () => {
         ["var f = 6;", "javascript", CellKind.Code, [], {}],
         ["var g = 7;", "javascript", CellKind.Code, [], {}],
       ],
-      async (model) => {
-        const diff = new LcsDiff(
-          new CellSequence(model.original.notebook),
-          new CellSequence(model.modified.notebook),
-        );
-        const diffResult = diff.ComputeDiff(false);
-        prettyChanges(
-          model.original.notebook,
-          model.modified.notebook,
-          diffResult,
-        );
+      (model) =>
+        asPromise(() => {
+          const diff = new LcsDiff(
+            new CellSequence(model.original.notebook),
+            new CellSequence(model.modified.notebook),
+          );
+          const diffResult = diff.ComputeDiff(false);
+          prettyChanges(
+            model.original.notebook,
+            model.modified.notebook,
+            diffResult,
+          );
 
-        assert.deepStrictEqual(
-          diffResult.changes.map((change) => ({
-            originalStart: change.originalStart,
-            originalLength: change.originalLength,
-            modifiedStart: change.modifiedStart,
-            modifiedLength: change.modifiedLength,
-          })),
-          [
-            {
-              originalStart: 4,
-              originalLength: 0,
-              modifiedStart: 4,
-              modifiedLength: 1,
-            },
-          ],
-        );
-      },
+          assert.deepStrictEqual(
+            diffResult.changes.map((change) => ({
+              originalStart: change.originalStart,
+              originalLength: change.originalLength,
+              modifiedStart: change.modifiedStart,
+              modifiedLength: change.modifiedLength,
+            })),
+            [
+              {
+                originalStart: 4,
+                originalLength: 0,
+                modifiedStart: 4,
+                modifiedLength: 1,
+              },
+            ],
+          );
+        }),
     );
   });
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -140,7 +141,7 @@ suite("New skill file", () => {
     await fileService.writeFile(skillFileUri, VSBuffer.fromString("existing"));
     let opened = false;
     instantiationService.stub(IOpenerService, {
-      open: async () => (opened = true),
+      open: () => asPromise(() => (opened = true)),
     });
     await fileService.createFolder(
       URI.joinPath(targetFolder, "folder-without-skill"),
@@ -190,7 +191,7 @@ suite("New skill file", () => {
     await fileService.writeFile(skillFileUri, VSBuffer.fromString("existing"));
     let opened = false;
     instantiationService.stub(IOpenerService, {
-      open: async () => (opened = true),
+      open: () => asPromise(() => (opened = true)),
     });
     const errors: string[] = [];
     instantiationService.stub(INotificationService, {

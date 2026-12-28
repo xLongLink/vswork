@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -210,14 +210,16 @@ suite("WorktreeSuggestionService", () => {
       override isDevContainerEnabled(): boolean {
         return options.devContainer ?? false;
       }
-      override async setIsolationMode(
+      override setIsolationMode(
         sessionId: string,
         mode: string,
       ): Promise<void> {
-        if (sessionId === options.isolationFailsFor) {
-          throw new Error("The host rejected the isolation.");
-        }
-        isolationChanges.push(`${sessionId}:${mode}`);
+        return asPromise(() => {
+          if (sessionId === options.isolationFailsFor) {
+            throw new Error("The host rejected the isolation.");
+          }
+          isolationChanges.push(`${sessionId}:${mode}`);
+        });
       }
     })();
     const opened: unknown[] = [];
@@ -297,26 +299,30 @@ suite("WorktreeSuggestionService", () => {
           }
         })(),
         new (class extends mock<ISessionChangesService>() {
-          override async openChangesEditor(
+          override openChangesEditor(
             sessionResource: URI,
             options?: ISessionChangesEditorOptions,
           ): Promise<undefined> {
-            opened.push({
-              editor: sessionResource.toString(),
-              changeset: options?.changesetSelection,
-              reveal:
-                options?.viewState?.revealData?.resource.modified?.toString(),
+            return asPromise(() => {
+              opened.push({
+                editor: sessionResource.toString(),
+                changeset: options?.changesetSelection,
+                reveal:
+                  options?.viewState?.revealData?.resource.modified?.toString(),
+              });
+              return undefined;
             });
-            return undefined;
           }
         })(),
         new (class extends mock<IViewsService>() {
-          override async openView<T extends IView>(
+          override openView<T extends IView>(
             id: string,
             focus?: boolean,
           ): Promise<T | null> {
-            opened.push({ view: id, focus });
-            return null;
+            return asPromise(() => {
+              opened.push({ view: id, focus });
+              return null;
+            });
           }
         })(),
         new (class extends mock<IAgentWorkbenchLayoutService>() {

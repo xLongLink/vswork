@@ -5,7 +5,11 @@
 
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -249,8 +253,8 @@ suite("GitHubResourceDetails", () => {
       new GitHubResourceDetailsResolver(
         upcastPartial<IWorkbenchGitHubService>({
           onDidChangeDefaultClient: Event.None,
-          acquireDefaultAccountClient: async () =>
-            new ImmortalReference(client),
+          acquireDefaultAccountClient: () =>
+            asPromise(() => new ImmortalReference(client)),
         }),
         new (class extends NullLogService {
           override warn(message: string): void {
@@ -724,8 +728,8 @@ suite("GitHubResourceDetails", () => {
       new GitHubResourceDetailsResolver(
         upcastPartial<IWorkbenchGitHubService>({
           onDidChangeDefaultClient: Event.None,
-          acquireDefaultAccountClient: async () =>
-            new ImmortalReference(client),
+          acquireDefaultAccountClient: () =>
+            asPromise(() => new ImmortalReference(client)),
         }),
         new NullLogService(),
       ),
@@ -1071,11 +1075,13 @@ suite("GitHubResourceDetails", () => {
       const target = { owner: "microsoft", repo: "vscode", number: 1 };
       await resolver.resolvePullRequest(target);
       await timeout(30_000);
-      setRefresh(async (fragment) => {
-        if (fragment === "checks") {
-          throw new Error("offline");
-        }
-      });
+      setRefresh((fragment) =>
+        asPromise(() => {
+          if (fragment === "checks") {
+            throw new Error("offline");
+          }
+        }),
+      );
       const updated = await resolver.resolvePullRequest(target);
       assert.deepStrictEqual(
         {
@@ -1201,8 +1207,8 @@ suite("GitHubResourceDetails", () => {
       new GitHubResourceDetailsResolver(
         upcastPartial<IWorkbenchGitHubService>({
           onDidChangeDefaultClient: Event.None,
-          acquireDefaultAccountClient: async () =>
-            new ImmortalReference(client),
+          acquireDefaultAccountClient: () =>
+            asPromise(() => new ImmortalReference(client)),
         }),
         new (class extends NullLogService {
           override warn(message: string): void {
@@ -1301,8 +1307,8 @@ suite("GitHubResourceDetails", () => {
           new GitHubResourceDetailsResolver(
             upcastPartial<IWorkbenchGitHubService>({
               onDidChangeDefaultClient: changed.event,
-              acquireDefaultAccountClient: async () =>
-                new ImmortalReference(client),
+              acquireDefaultAccountClient: () =>
+                asPromise(() => new ImmortalReference(client)),
             }),
             new (class extends NullLogService {
               override warn(message: string): void {
@@ -1405,9 +1411,10 @@ suite("GitHubResourceDetails", () => {
           upcastPartial<ReturnType<IGitHubClient["query"]["subscribeIssue"]>>({
             resource: { ref: upcastPartial({}), state: issue },
             update: () => {},
-            refresh: async () => {
-              operations.push("issue.refresh");
-            },
+            refresh: () =>
+              asPromise(() => {
+                operations.push("issue.refresh");
+              }),
             dispose: () => operations.push("issue.dispose"),
           }),
       }),
@@ -1418,22 +1425,24 @@ suite("GitHubResourceDetails", () => {
           >({
             resource: { ref: upcastPartial({}), snapshot: pullRequest },
             update: () => {},
-            refresh: async (fragment) => {
-              operations.push(`pullRequest.refresh.${fragment}`);
-            },
+            refresh: (fragment) =>
+              asPromise(() => {
+                operations.push(`pullRequest.refresh.${fragment}`);
+              }),
             dispose: () => operations.push("pullRequest.dispose"),
           }),
       }),
     });
     const service = upcastPartial<IWorkbenchGitHubService>({
       onDidChangeDefaultClient: Event.None,
-      acquireDefaultAccountClient: async () => {
-        operations.push("client.acquire");
-        return {
-          object: client,
-          dispose: () => operations.push("client.dispose"),
-        };
-      },
+      acquireDefaultAccountClient: () =>
+        asPromise(() => {
+          operations.push("client.acquire");
+          return {
+            object: client,
+            dispose: () => operations.push("client.dispose"),
+          };
+        }),
     });
     const resolver = store.add(
       new GitHubResourceDetailsResolver(service, new NullLogService()),
@@ -1737,8 +1746,8 @@ suite("GitHubResourceDetails", () => {
         new GitHubResourceDetailsResolver(
           upcastPartial<IWorkbenchGitHubService>({
             onDidChangeDefaultClient: Event.None,
-            acquireDefaultAccountClient: async () =>
-              new ImmortalReference(client),
+            acquireDefaultAccountClient: () =>
+              asPromise(() => new ImmortalReference(client)),
           }),
           new NullLogService(),
         ),
@@ -1816,11 +1825,12 @@ suite("GitHubResourceDetails", () => {
                   IGitHubClient["pullRequests"]["subscribePullRequest"]
                 >
               >({
-                refresh: async (_fragment, token) => {
-                  refreshCancellation.push(
-                    token?.isCancellationRequested ?? false,
-                  );
-                },
+                refresh: (_fragment, token) =>
+                  asPromise(() => {
+                    refreshCancellation.push(
+                      token?.isCancellationRequested ?? false,
+                    );
+                  }),
                 dispose: () => {},
                 resource: {
                   ref: upcastPartial({}),
@@ -1909,13 +1919,14 @@ suite("GitHubResourceDetails", () => {
       new GitHubResourceDetailsResolver(
         upcastPartial<IWorkbenchGitHubService>({
           onDidChangeDefaultClient: Event.None,
-          acquireDefaultAccountClient: async () => {
-            acquisitions++;
-            if (acquisitions === 1) {
-              throw new Error("offline");
-            }
-            return { object: client, dispose: () => {} };
-          },
+          acquireDefaultAccountClient: () =>
+            asPromise(() => {
+              acquisitions++;
+              if (acquisitions === 1) {
+                throw new Error("offline");
+              }
+              return { object: client, dispose: () => {} };
+            }),
         }),
         new NullLogService(),
       ),

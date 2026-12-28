@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { toAction } from "@vswork/core/common/actions.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -93,16 +94,18 @@ suite("NotificationAccessibleView", () => {
       options: Parameters<IOpenerService["open"]>[1];
     }[] = [];
     instantiationService.stub(IOpenerService, {
-      open: async (uri, options) => {
-        opened.push({ uri: uri.toString(), options });
-        return true;
-      },
+      open: (uri, options) =>
+        asPromise(() => {
+          opened.push({ uri: uri.toString(), options });
+          return true;
+        }),
     });
     instantiationService.stub(ICommandService, {
-      executeCommand: async () => {
-        list.setFocus([0]);
-        return undefined;
-      },
+      executeCommand: () =>
+        asPromise(() => {
+          list.setFocus([0]);
+          return undefined;
+        }),
     });
     const implementation = new NotificationAccessibleView();
     return {

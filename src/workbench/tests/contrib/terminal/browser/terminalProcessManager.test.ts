@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, ok, strictEqual } from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import { encodeHex, VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -77,9 +81,11 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
   onProcessReady = this._onProcessReady.event;
   onProcessTitleChanged = Event.None;
   onProcessShellTypeChanged = Event.None;
-  async start(): Promise<undefined> {
-    this.calls.push("start");
-    return undefined;
+  start(): Promise<undefined> {
+    return asPromise(() => {
+      this.calls.push("start");
+      return undefined;
+    });
   }
   shutdown(_immediate: boolean): void {}
   input(_data: string): void {}
@@ -112,38 +118,41 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
     options: ITerminalProcessOptions;
   }[] = [];
   refuseRevivedAttach = false;
-  async getBackend() {
-    return {
-      onPtyHostExit: Event.None,
-      onPtyHostUnresponsive: Event.None,
-      onPtyHostResponsive: Event.None,
-      onPtyHostRestart: this.ptyHostRestartEmitter.event,
-      onDidMoveWindowInstance: Event.None,
-      onDidRequestDetach: Event.None,
-      createProcess: (
-        shellLaunchConfig: any,
-        cwd: string,
-        cols: number,
-        rows: number,
-        unicodeVersion: "6" | "11",
-        env: IProcessEnvironment,
-        options: ITerminalProcessOptions,
-        shouldPersist: boolean,
-      ) => {
-        this.createProcessRequests.push({ env: { ...env }, options });
-        const childProcess = new TestTerminalChildProcess(shouldPersist);
-        childProcess.id = this.createdProcesses.push(childProcess);
-        return childProcess;
-      },
-      attachToRevivedProcess: async (id: number, pid: number) => {
-        this.revivedAttachArgs.push([id, pid]);
-        return this.refuseRevivedAttach
-          ? undefined
-          : new TestTerminalChildProcess(true);
-      },
-      getLatency: () => Promise.resolve([]),
-      getShellEnvironment: () => Promise.resolve({}),
-    } as unknown as ITerminalBackend;
+  getBackend() {
+    return asPromise(() => {
+      return {
+        onPtyHostExit: Event.None,
+        onPtyHostUnresponsive: Event.None,
+        onPtyHostResponsive: Event.None,
+        onPtyHostRestart: this.ptyHostRestartEmitter.event,
+        onDidMoveWindowInstance: Event.None,
+        onDidRequestDetach: Event.None,
+        createProcess: (
+          shellLaunchConfig: any,
+          cwd: string,
+          cols: number,
+          rows: number,
+          unicodeVersion: "6" | "11",
+          env: IProcessEnvironment,
+          options: ITerminalProcessOptions,
+          shouldPersist: boolean,
+        ) => {
+          this.createProcessRequests.push({ env: { ...env }, options });
+          const childProcess = new TestTerminalChildProcess(shouldPersist);
+          childProcess.id = this.createdProcesses.push(childProcess);
+          return childProcess;
+        },
+        attachToRevivedProcess: (id: number, pid: number) =>
+          asPromise(() => {
+            this.revivedAttachArgs.push([id, pid]);
+            return this.refuseRevivedAttach
+              ? undefined
+              : new TestTerminalChildProcess(true);
+          }),
+        getLatency: () => Promise.resolve([]),
+        getShellEnvironment: () => Promise.resolve({}),
+      } as unknown as ITerminalBackend;
+    });
   }
 }
 
@@ -234,11 +243,13 @@ suite("Workbench - TerminalProcessManager", () => {
       });
       if (remote) {
         instantiationService.stub(IRemoteAgentService, {
-          getEnvironment: async () =>
-            upcastPartial<IRemoteAgentEnvironment>({
-              os: OperatingSystem.Linux,
-              userHome: URI.file("/home/test"),
-            }),
+          getEnvironment: () =>
+            asPromise(() =>
+              upcastPartial<IRemoteAgentEnvironment>({
+                os: OperatingSystem.Linux,
+                userHome: URI.file("/home/test"),
+              }),
+            ),
         });
       }
       const taskManager = store.add(
@@ -354,16 +365,22 @@ suite("Workbench - TerminalProcessManager", () => {
             attachment === "live" || attachment === "live with revival lookup";
           const channel =
             new (class extends mock<RemoteTerminalChannelClient>() {
-              override async start() {
-                calls.push("start");
-                return undefined;
+              override start() {
+                return asPromise(() => {
+                  calls.push("start");
+                  return undefined;
+                });
               }
-              override async shutdown(id: number, immediate: boolean) {
-                calls.push(`shutdown ${immediate}`);
-                allocations.delete(id);
+              override shutdown(id: number, immediate: boolean) {
+                return asPromise(() => {
+                  calls.push(`shutdown ${immediate}`);
+                  allocations.delete(id);
+                });
               }
-              override async detachFromProcess() {
-                calls.push("detach");
+              override detachFromProcess() {
+                return asPromise(() => {
+                  calls.push("detach");
+                });
               }
             })();
           const child = remote
@@ -377,16 +394,20 @@ suite("Workbench - TerminalProcessManager", () => {
               )
             : Object.assign(new TestTerminalChildProcess(true), {
                 isRevived: attachment === "revived",
-                async detach() {
-                  calls.push("detach");
+                detach() {
+                  return asPromise(() => {
+                    calls.push("detach");
+                  });
                 },
                 shutdown(immediate: boolean) {
                   calls.push(`shutdown ${immediate}`);
                   allocations.delete(1);
                 },
-                async start() {
-                  calls.push("start");
-                  return undefined;
+                start() {
+                  return asPromise(() => {
+                    calls.push("start");
+                    return undefined;
+                  });
                 },
               });
           const backend = await terminalInstanceService.getBackend();
@@ -403,11 +424,13 @@ suite("Workbench - TerminalProcessManager", () => {
           });
           if (remote) {
             instantiationService.stub(IRemoteAgentService, {
-              getEnvironment: async () =>
-                upcastPartial<IRemoteAgentEnvironment>({
-                  os: OperatingSystem.Linux,
-                  userHome: URI.file("/home/test"),
-                }),
+              getEnvironment: () =>
+                asPromise(() =>
+                  upcastPartial<IRemoteAgentEnvironment>({
+                    os: OperatingSystem.Linux,
+                    userHome: URI.file("/home/test"),
+                  }),
+                ),
             });
           }
           const taskManager = store.add(
@@ -697,11 +720,13 @@ suite("Workbench - TerminalProcessManager", () => {
   ]) {
     test(`uses remote OS ${os} and case-insensitive authority for process options and updates`, async () => {
       instantiationService.stub(IRemoteAgentService, {
-        getEnvironment: async () =>
-          upcastPartial<IRemoteAgentEnvironment>({
-            os,
-            userHome: URI.file("/home/test"),
-          }),
+        getEnvironment: () =>
+          asPromise(() =>
+            upcastPartial<IRemoteAgentEnvironment>({
+              os,
+              userHome: URI.file("/home/test"),
+            }),
+          ),
       });
       setCollection("remote.extension", {
         remoteAuthority: "wsl+ubuntu",
@@ -1012,7 +1037,7 @@ suite("Workbench - TerminalProcessManager", () => {
       instantiationService.stub(
         IHostService,
         "getNativeWindowHandle",
-        async (windowId: number) => windowHandle(windowId),
+        (windowId: number) => asPromise(() => windowHandle(windowId)),
       );
     });
 
@@ -1071,10 +1096,8 @@ suite("Workbench - TerminalProcessManager", () => {
     });
 
     test("passes all bytes of the window handle through unchanged", async () => {
-      instantiationService.stub(
-        IHostService,
-        "getNativeWindowHandle",
-        async () => windowHandle(0x80001234, 0x00000001),
+      instantiationService.stub(IHostService, "getNativeWindowHandle", () =>
+        asPromise(() => windowHandle(0x80001234, 0x00000001)),
       );
       await manager.setParentWindow(4);
       await manager.createProcess({}, 80, 24, false);
@@ -1139,8 +1162,10 @@ suite("Workbench - TerminalProcessManager", () => {
       instantiationService.stub(
         IHostService,
         "getNativeWindowHandle",
-        async (windowId: number) =>
-          windowId === 5 ? undefined : windowHandle(windowId),
+        (windowId: number) =>
+          asPromise(() =>
+            windowId === 5 ? undefined : windowHandle(windowId),
+          ),
       );
       await manager.setParentWindow(4);
       await manager.createProcess({}, 80, 24, false);

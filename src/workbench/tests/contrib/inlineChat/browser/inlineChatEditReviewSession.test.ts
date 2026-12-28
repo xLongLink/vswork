@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -155,16 +156,18 @@ suite("InlineChatEditReviewSession", () => {
     editActions = [];
 
     const textModelService = new (class extends mock<ITextModelService>() {
-      override async createModelReference(
+      override createModelReference(
         resource: URI,
       ): Promise<IReference<IResolvedTextEditorModel>> {
-        return {
-          dispose: () => {},
-          object: {
-            textEditorModel: getModel(resource),
-            getLanguageId: () => "typescript",
-          } as IResolvedTextEditorModel,
-        };
+        return asPromise(() => {
+          return {
+            dispose: () => {},
+            object: {
+              textEditorModel: getModel(resource),
+              getLanguageId: () => "typescript",
+            } as IResolvedTextEditorModel,
+          };
+        });
       }
     })();
     const textFileService = new (class extends mock<ITextFileService>() {
@@ -183,13 +186,15 @@ suite("InlineChatEditReviewSession", () => {
     })();
     const filesConfigurationService =
       new (class extends mock<IFilesConfigurationService>() {
-        override async updateReadonly(
+        override updateReadonly(
           resource: URI | URI[],
           value: true | false | "toggle" | "reset" | { value: string },
         ): Promise<void> {
-          for (const uri of Array.isArray(resource) ? resource : [resource]) {
-            readonlyUpdates.push({ resource: uri, value });
-          }
+          return asPromise(() => {
+            for (const uri of Array.isArray(resource) ? resource : [resource]) {
+              readonlyUpdates.push({ resource: uri, value });
+            }
+          });
         }
         override getAutoSaveConfiguration(
           _resource: URI,
@@ -202,10 +207,12 @@ suite("InlineChatEditReviewSession", () => {
       override watch(_resource: URI) {
         return Disposable.None;
       }
-      override async readFile(resource: URI): Promise<IFileContent> {
-        return {
-          value: VSBuffer.fromString(beforeContents.get(resource) ?? ""),
-        } as IFileContent;
+      override readFile(resource: URI): Promise<IFileContent> {
+        return asPromise(() => {
+          return {
+            value: VSBuffer.fromString(beforeContents.get(resource) ?? ""),
+          } as IFileContent;
+        });
       }
     })();
 

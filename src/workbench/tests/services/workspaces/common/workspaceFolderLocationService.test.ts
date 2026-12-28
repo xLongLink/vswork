@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -50,18 +51,22 @@ suite("WorkspaceFolderLocationService", () => {
   ): IWorkspaceFolderLocationProvider {
     return {
       id,
-      provideLocations: async () => {
-        if (fail) {
-          throw new Error("fail");
-        }
-        return locations;
-      },
-      resolveLocation: async (_primary, location) => {
-        if (fail) {
-          throw new Error("fail");
-        }
-        return locations.find((l) => l.uri.toString() === location.toString());
-      },
+      provideLocations: () =>
+        asPromise(() => {
+          if (fail) {
+            throw new Error("fail");
+          }
+          return locations;
+        }),
+      resolveLocation: (_primary, location) =>
+        asPromise(() => {
+          if (fail) {
+            throw new Error("fail");
+          }
+          return locations.find(
+            (l) => l.uri.toString() === location.toString(),
+          );
+        }),
     };
   }
 

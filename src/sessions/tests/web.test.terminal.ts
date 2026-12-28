@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IProcessEnvironment } from "@vswork/core/common/platform.js";
@@ -129,9 +130,10 @@ class MockTerminalBackendContribution
           getCwd: () => Promise.resolve(cwd),
           getLatency: () => Promise.resolve([]),
           processBinary: async () => {},
-          refreshProperty: async (property: ProcessPropertyType) => {
-            throw new Error(`Not supported: ${property}`);
-          },
+          refreshProperty: (property: ProcessPropertyType) =>
+            asPromise(() => {
+              throw new Error(`Not supported: ${property}`);
+            }),
           updateProperty: async () => {},
           clearUnrespondedRequest: () => {},
         };
