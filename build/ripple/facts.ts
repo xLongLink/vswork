@@ -5,20 +5,25 @@
 
 import type { ExportTarget, Heritage, Origin, Reference } from './graph.ts';
 
+interface ScopeInput {
+	declarations: ({ Root: string[]; Member?: never } | { Member: [parent: number, name: string, instance: boolean]; Root?: never })[];
+	symbols: [name: string | null, binding: number | null, owners: number[], references: [source: number | null, member: string | null][]][];
+	receivers: [source: number, property: string | null][];
+	local_exports: [string, string][];
+	exports: [string, ExportTarget][];
+}
+
 interface Syntax {
+	declarations?: never;
 	aliases: string[];
 	types: [string, Origin[]][];
 	classes: [number, Origin[], [Origin, Reference | null] | null][];
 	segments: string[];
-	gates: [number, string][];
 	uses: [number, string][];
-	decls: { key: string; refs?: Reference[]; members?: [string, number][]; children?: number[]; pinned: boolean }[];
+	decls: [pinned: boolean, refs: Reference[]][];
 	specs: string[];
 	bindings: { spec: number; imported: 'Namespace' | 'Default' | { Named: string } }[];
-	references: [number, { Locals?: number[]; Binding?: number }, string | null][];
-	exported_bindings: number[];
 	pending_imports: [number, number[]][];
-	exports: [string, ExportTarget][];
 	stars: number[];
 	escaping: boolean[];
 	calls: number[][];
@@ -73,7 +78,7 @@ function compareRefs(a: Reference, b: Reference) {
 	return b.Global !== undefined ? compare(a.Global!, b.Global) : 1;
 }
 
-function effects(s: Syntax, refs: Reference[][]) {
+function effects(s: Syntax, refs: Reference[][], children: number[][]) {
 	const { escaping, calls, load_calls, decls, writes, order_pos } = s;
 	const callers: number[][] = decls.map(() => []);
 	const stack: number[] = [];
@@ -98,7 +103,7 @@ function effects(s: Syntax, refs: Reference[][]) {
 		if (!callees || callees.some(t => escaping[t])) {
 			global = true;
 			if (owner) {
-				decls[owner].pinned = true;
+				decls[owner][0] = true;
 			}
 		}
 		const seen = new Set(callees);
@@ -119,14 +124,14 @@ function effects(s: Syntax, refs: Reference[][]) {
 		if (writer) {
 			order_pos[writer] = Math.min(order_pos[writer], s.starts[writer]);
 		}
-		for (const target of [state, ...(decls[state].children ?? [])]) {
+		for (const target of [state, ...children[state]]) {
 			if (target !== writer) {
 				refs[target].push({ Local: writer });
 			}
 		}
 	}
 	for (const [d, pos, locals] of s.state_reads) {
-		if (d && locals.some(t => written.has(t) || decls[t].children?.some(c => written.has(c)))) {
+		if (d && locals.some(t => written.has(t) || children[t].some(c => written.has(c)))) {
 			order_pos[d] = Math.min(order_pos[d], pos);
 		}
 	}
@@ -176,29 +181,97 @@ function heritage(s: Syntax) {
 	return { types: [...types].sort(([a], [b]) => compare(a, b)), classes };
 }
 
-function extract(s: Syntax, data: Buffer) {
-	const { decls, bindings, specs } = s;
-	const refs = decls.map(d => d.refs ?? []);
-	const used = new Set(s.exported_bindings);
-	for (const [src, target, member] of s.references) {
-		if (target.Binding !== undefined) {
-			used.add(target.Binding);
-			refs[src].push({ Import: { binding: target.Binding, member } });
+function uniqueKey(counts: Map<string, number>, name: string) {
+	const count = counts.get(name) ?? 0;
+	counts.set(name, count + 1);
+	return count ? `${name}#${count}` : name;
+}
+
+function bind(input: ScopeInput) {
+	const roots = new Map<string, number>();
+	const keys: string[] = [];
+	const members = input.declarations.map(() => new Map<string, number>());
+	const children: number[][] = input.declarations.map(() => []);
+	const refs: Reference[][] = input.declarations.map(() => []);
+	const gates = input.declarations.map(() => 0n);
+	const counts = new Map<string, number>();
+	for (const [i, declaration] of input.declarations.entries()) {
+		if (declaration.Root) {
+			keys.push(uniqueKey(roots, declaration.Root.length ? declaration.Root.join(',') : '<anonymous>'));
+			counts.clear();
+			continue;
+		}
+		const [parent, name, instance] = declaration.Member;
+		keys.push(uniqueKey(counts, `${keys[parent]}${instance ? '.prototype' : ''}.${name}`));
+		children[parent].push(i);
+		if (instance) {
+			gates[i] = nameId(name);
 		} else {
-			for (const local of target.Locals!) {
-				const t = member === null ? local : (decls[local].members?.find(([n]) => n === member)?.[1] ?? local);
-				if (t !== src) {
-					refs[src].push({ Local: t });
-				}
+			const first = members[parent].get(name);
+			if (first === undefined) {
+				members[parent].set(name, i);
+			} else {
+				// Accessor pairs resolve through their first declaration.
+				refs[first].push({ Local: i });
 			}
 		}
 	}
-	const imports = s.pending_imports.map(([spec, ids]) => [spec, ids.some(id => used.has(id))]);
-	const global = effects(s, refs);
-	const gates = decls.map(() => 0n);
-	for (const [d, name] of s.gates) {
-		gates[d] = nameId(name);
+	function localRef(src: number, local: number, member: string | null) {
+		const target = member === null ? local : (members[local].get(member) ?? local);
+		if (src !== target) {
+			refs[src].push({ Local: target });
+		}
 	}
+	for (const [src, property] of input.receivers) {
+		const declaration = input.declarations[src];
+		if (declaration.Member) {
+			localRef(src, declaration.Member[0], property);
+		}
+	}
+	const used = new Set<number>();
+	const byName = new Map<string, ExportTarget[]>();
+	const locals = input.symbols.map(([name, binding, owners, references]) => {
+		const targets = binding === null ? [...new Set(owners)] : [];
+		if (name !== null && (binding !== null || targets.length)) {
+			byName.set(name, binding === null ? targets.map(Local => ({ Local })) : [{ Binding: binding }]);
+		}
+		for (const [src, member] of references) {
+			if (binding !== null) {
+				used.add(binding);
+				if (src !== null) {
+					refs[src].push({ Import: { binding, member } });
+				}
+			} else if (src !== null) {
+				for (const local of targets) {
+					localRef(src, local, member);
+				}
+			}
+		}
+		return targets;
+	});
+	for (const [exported, local] of input.local_exports) {
+		for (const target of byName.get(local) ?? []) {
+			input.exports.push([exported, target]);
+		}
+	}
+	const decls = keys.map((key, i) => [key, [...members[i]].sort(([a], [b]) => compare(a, b)), children[i]]);
+	return { layout: { decls, locals }, scope: { keys, children, gates, refs, used, targets: input.exports.sort(([a], [b]) => compare(a, b)) } };
+}
+
+type BoundScope = ReturnType<typeof bind>['scope'];
+
+function extract(s: Syntax, data: Buffer, { refs, used, targets, keys, children, gates }: BoundScope) {
+	const { decls, bindings, specs } = s;
+	if (decls.length !== keys.length) {
+		throw new Error('Incomplete declaration layout');
+	}
+	for (const [i, [, extra]] of decls.entries()) {
+		for (const ref of extra) {
+			refs[i].push(ref);
+		}
+	}
+	const imports = s.pending_imports.map(([spec, ids]) => [spec, ids.some(id => used.has(id))]);
+	const global = effects(s, refs, children);
 	const uses = decls.map(() => new Set<bigint>());
 	for (const [d, name] of s.uses) {
 		uses[d].add(nameId(name));
@@ -240,10 +313,10 @@ function extract(s: Syntax, data: Buffer) {
 		if (!d) {
 			order.push([hash(take(size)) ^ 1n, 0]);
 		} else {
-			const nodes = [d, ...(decls[d].children ?? [])].filter(n => s.order_pos[n] !== 0xffffffff);
+			const nodes = [d, ...children[d]].filter(n => s.order_pos[n] !== 0xffffffff);
 			nodes.sort((a, b) => s.order_pos[a] - s.order_pos[b] || a - b);
 			for (const n of nodes) {
-				order.push([hash(bytes(decls[n].key)), n]);
+				order.push([hash(bytes(keys[n])), n]);
 			}
 		}
 	}
@@ -252,10 +325,10 @@ function extract(s: Syntax, data: Buffer) {
 	}
 	// Include the binding of each export, even if its target declaration did not change.
 	const exports = new Map<string, bigint>();
-	for (const [name, target] of s.exports) {
+	for (const [name, target] of targets) {
 		let value: string;
 		if (target.Local !== undefined) {
-			value = 'local:' + decls[target.Local].key;
+			value = 'local:' + keys[target.Local];
 		} else if (target.Binding !== undefined) {
 			value = 'import:' + imported(target.Binding).join('\0');
 		} else if (target.ReExport !== undefined) {
@@ -267,9 +340,9 @@ function extract(s: Syntax, data: Buffer) {
 		exports.set(name, hash(previous === undefined ? bytes(value) : Buffer.concat([littleEndian(previous), bytes(value)])));
 	}
 	const star = s.stars.length ? hash(bytes(s.stars.map(i => specs[i] + '\0').join(''))) : null;
-	const result = decls.map((decl, d) => [hashes[d], refs[d], gates[d], [...uses[d]].sort(byId), decl.pinned]);
+	const result = decls.map(([pinned], d) => [hashes[d], refs[d], gates[d], [...uses[d]].sort(byId), pinned]);
 	const segments = [...new Set(s.segments.map(nameId))].sort(byId);
-	return { decls: result, order, imports, global, exports: [...exports], star, segments, ...heritage(s) };
+	return { decls: result, order, imports, global, targets, exports: [...exports], star, segments, ...heritage(s) };
 }
 
 if (import.meta.main) {
@@ -277,6 +350,8 @@ if (import.meta.main) {
 	// Length-prefixed JSON metadata followed by the lexer and syntax-tree bytes.
 	let buffer = Buffer.alloc(65536);
 	let length = 0;
+	// Each analysis thread binds one module, then sends its effects and tokens.
+	let scope: BoundScope | undefined;
 	for await (const chunk of Bun.stdin.stream()) {
 		if (length + chunk.length > buffer.length) {
 			const next = Buffer.allocUnsafe(Math.max(length + chunk.length, buffer.length * 2));
@@ -289,9 +364,22 @@ if (import.meta.main) {
 			continue;
 		}
 		const start = 8 + buffer.readUInt32LE(4);
-		const input: Syntax | string[] | null = JSON.parse(buffer.toString('utf8', 8, start));
+		const input: Syntax | ScopeInput | string[] | null = JSON.parse(buffer.toString('utf8', 8, start));
 		const payload = buffer.subarray(start, length);
-		const result = input === null ? hash(payload) : Array.isArray(input) ? input.map(nameId) : extract(input, payload);
+		let result: unknown;
+		if (input === null || Array.isArray(input)) {
+			result = input === null ? hash(payload) : input.map(nameId);
+		} else if (input.declarations) {
+			const bound = bind(input);
+			scope = bound.scope;
+			result = bound.layout;
+		} else {
+			if (!scope) {
+				throw new Error('Missing lexical scope');
+			}
+			result = extract(input, payload, scope);
+			scope = undefined;
+		}
 		console.log(JSON.stringify(result, (_, v) => (typeof v === 'bigint' ? rawJSON(v.toString()) : v)));
 		length = 0;
 	}

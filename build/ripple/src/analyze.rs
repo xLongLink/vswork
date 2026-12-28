@@ -98,7 +98,7 @@ pub enum TypeOrigin {
 	Local(String),
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ExportTarget {
 	Local(u32),
 	Binding(u32),
@@ -235,10 +235,29 @@ enum Escape {
 	Call(SymbolId),
 }
 
-#[derive(Clone, Serialize)]
-enum SymbolTarget {
-	Binding(u32),
-	Locals(Vec<u32>),
+#[derive(Serialize)]
+enum DeclarationName {
+	Root(Vec<String>),
+	Member(u32, String, bool),
+}
+
+type ValueUse = (Option<u32>, Option<Box<str>>);
+type LexicalSymbol<'a> = (Option<&'a str>, Option<u32>, Vec<u32>, Vec<ValueUse>);
+type DeclarationLayout = (String, Vec<(Box<str>, u32)>, Vec<u32>);
+
+#[derive(Serialize)]
+struct ScopeInput<'a> {
+	declarations: Vec<DeclarationName>,
+	symbols: Vec<LexicalSymbol<'a>>,
+	receivers: Vec<(u32, Option<&'a str>)>,
+	local_exports: Vec<(String, String)>,
+	exports: Vec<(String, ExportTarget)>,
+}
+
+#[derive(Deserialize)]
+struct Layout {
+	decls: Vec<DeclarationLayout>,
+	locals: Vec<Vec<u32>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -667,38 +686,19 @@ struct MemberSpan {
 
 /// Adds the members of declaration `parent` as declarations of their own.
 fn memberize(
-	facts: &mut FileFacts,
+	declarations: &mut Vec<DeclarationName>,
 	parent: u32,
 	members: Vec<Member>,
 	gates: &mut HashMap<u32, String>,
 	spans: &mut Vec<MemberSpan>,
 ) {
-	let parent_key = facts.decls[parent as usize].key.clone();
-	let mut named = Vec::new();
-	let mut children = Vec::new();
-	// Keys must be unique: an accessor pair shares one name.
-	let mut key_counts: HashMap<String, u32> = HashMap::new();
 	for m in members {
-		let child = facts.decls.len() as u32;
-		if m.kind == MemberKind::Instance {
+		let child = declarations.len() as u32;
+		let instance = m.kind == MemberKind::Instance;
+		if instance {
 			gates.insert(child, m.name.clone());
 		}
-		let key = if m.kind == MemberKind::Instance {
-			format!("{parent_key}.prototype.{}", m.name)
-		} else {
-			format!("{parent_key}.{}", m.name)
-		};
-		let count = key_counts.entry(key.clone()).or_insert(0);
-		let key = if *count == 0 {
-			key
-		} else {
-			format!("{key}#{count}")
-		};
-		*count += 1;
-		facts.decls.push(Decl {
-			key,
-			..Decl::default()
-		});
+		declarations.push(DeclarationName::Member(parent, m.name, instance));
 		spans.push(MemberSpan {
 			span: m.span,
 			decl: child,
@@ -706,24 +706,7 @@ fn memberize(
 			kind: m.kind,
 			ordered: m.ordered,
 		});
-		children.push(child);
-		if m.kind != MemberKind::Instance {
-			named.push((m.name.into_boxed_str(), child));
-		}
 	}
-	named.sort();
-	// Members sharing a name, such as a getter and its setter, are one dependency: `X.name`
-	// resolves to the first, which depends on the others.
-	for group in named.chunk_by(|a, b| a.0 == b.0) {
-		for &(_, other) in &group[1..] {
-			facts.decls[group[0].1 as usize]
-				.refs
-				.push(Ref::Local(other));
-		}
-	}
-	named.dedup_by(|a, b| a.0 == b.0);
-	facts.decls[parent as usize].members = named;
-	facts.decls[parent as usize].children = children;
 }
 
 fn looks_like_path(s: &str, config: &Config) -> bool {
@@ -815,30 +798,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	};
 
 	let mut owners = vec![Owner::Skip; body.len()];
-	facts.decls.push(Decl {
-		key: "<init>".into(),
-		..Decl::default()
-	});
-	let mut key_counts: HashMap<String, u32> = HashMap::new();
-	let mut add_decl = |facts: &mut FileFacts, names: &[String]| -> u32 {
-		let base = if names.is_empty() {
-			"<anonymous>".to_owned()
-		} else {
-			names.join(",")
-		};
-		let count = key_counts.entry(base.clone()).or_insert(0);
-		let key = if *count == 0 {
-			base
-		} else {
-			format!("{base}#{count}")
-		};
-		*count += 1;
-		facts.decls.push(Decl {
-			key,
-			..Decl::default()
-		});
-		(facts.decls.len() - 1) as u32
-	};
+	let mut declarations = vec![DeclarationName::Root(vec!["<init>".into()])];
 	let mut gates = HashMap::new();
 	let mut member_spans: Vec<MemberSpan> = Vec::new();
 	let push_spec = |facts: &mut FileFacts, specifier: String, type_only: bool| -> u32 {
@@ -969,13 +929,20 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 					_ => true,
 				};
 				if runtime {
-					let idx = add_decl(&mut facts, &["default".to_owned()]);
+					let idx = declarations.len() as u32;
+					declarations.push(DeclarationName::Root(vec!["default".into()]));
 					owners[i] = Owner::Decl(idx);
 					exports.push(("default".to_owned(), ExportTarget::Local(idx)));
 					if let ExportDefaultDeclarationKind::ClassDeclaration(c) = &d.declaration {
 						let mut members = Vec::new();
 						class_members(c, &mut members);
-						memberize(&mut facts, idx, members, &mut gates, &mut member_spans);
+						memberize(
+							&mut declarations,
+							idx,
+							members,
+							&mut gates,
+							&mut member_spans,
+						);
 					}
 				}
 			}
@@ -987,20 +954,21 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				match decl {
 					Some(decl) => {
 						if let Some(names) = runtime_names(decl) {
-							let idx = add_decl(&mut facts, &names);
+							let idx = declarations.len() as u32;
 							owners[i] = Owner::Decl(idx);
 							if matches!(stmt, Statement::ExportDeclaration(_)) {
 								for n in &names {
 									exports.push((n.clone(), ExportTarget::Local(idx)));
 								}
 							}
-							if let Declaration::TSNamespaceDeclaration(n) = decl {
-								if let Some(scope) = n.scope_id.get() {
-									namespace_scopes.push(scope);
-								}
+							declarations.push(DeclarationName::Root(names));
+							if let Declaration::TSNamespaceDeclaration(n) = decl
+								&& let Some(scope) = n.scope_id.get()
+							{
+								namespace_scopes.push(scope);
 							}
 							memberize(
-								&mut facts,
+								&mut declarations,
 								idx,
 								member_list(decl, config),
 								&mut gates,
@@ -1032,98 +1000,63 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		}
 	};
 
-	// Map each top-level symbol, and each symbol declared directly in a namespace, to the runtime
-	// declarations that declare it.
+	let mut symbols = Vec::new();
+	let mut ids = Vec::new();
 	let root = scoping.root_scope_id();
-	let mut targets: Vec<(SymbolId, SymbolTarget)> = Vec::new();
-	let mut local_by_name: HashMap<String, SymbolTarget> = HashMap::new();
-	for (scope_index, scope) in std::iter::once(root)
-		.chain(namespace_scopes.iter().copied())
-		.enumerate()
-	{
+	for scope in std::iter::once(root).chain(namespace_scopes) {
 		for sym in scoping.iter_bindings_in(scope) {
-			let target = if let Some(&b) = binding_by_symbol.get(&sym) {
-				SymbolTarget::Binding(b)
-			} else {
-				let mut locals = Vec::new();
-				let spans = std::iter::once(scoping.symbol_span(sym))
-					.chain(scoping.symbol_redeclarations(sym).iter().map(|r| r.span));
-				for span in spans {
-					let owner = if scope_index == 0 {
-						match stmt_index(span.start).map(|si| owners[si]) {
-							Some(Owner::Decl(d)) => Some(d),
-							Some(Owner::Init) => Some(0),
-							_ => None,
-						}
-					} else {
-						node_at(span.start)
-					};
-					if let Some(d) = owner {
-						if !locals.contains(&d) {
-							locals.push(d);
-						}
+			let name = (scope == root).then(|| scoping.symbol_name(sym));
+			let binding = binding_by_symbol.get(&sym).copied();
+			let declarations = std::iter::once(scoping.symbol_span(sym))
+				.chain(scoping.symbol_redeclarations(sym).iter().map(|r| r.span))
+				.filter_map(|span| {
+					if scope != root {
+						return node_at(span.start);
 					}
-				}
-				if locals.is_empty() {
-					continue;
-				}
-				SymbolTarget::Locals(locals)
-			};
-			if scope_index == 0 {
-				local_by_name.insert(scoping.symbol_name(sym).to_owned(), target.clone());
-			}
-			targets.push((sym, target));
-		}
-	}
-
-	let mut references = Vec::new();
-	let mut exported_bindings = Vec::new();
-	for (sym, target) in &targets {
-		for &rid in scoping.get_resolved_reference_ids(*sym) {
-			let reference = scoping.get_reference(rid);
-			if !reference.flags().is_value() {
-				continue;
-			}
-			let node_id = reference.node_id();
-			let span = nodes.get_node(node_id).kind().span();
-			let Some(si) = stmt_index(span.start) else {
-				continue;
-			};
-			if owners[si] == Owner::ExportList {
-				if let SymbolTarget::Binding(b) = target {
-					exported_bindings.push(*b);
-				}
-				continue;
-			}
-			let Some(src) = node_at(span.start) else {
-				continue;
-			};
-			let member: Option<Box<str>> = match nodes.parent_kind(node_id) {
-				AstKind::StaticMemberExpression(m) if m.object.span() == span => {
-					Some(m.property.name.as_str().into())
-				}
-				AstKind::ComputedMemberExpression(m) if m.object.span() == span => {
-					match &m.expression {
-						Expression::StringLiteral(s) => Some(js_str(&s.value).into_boxed_str()),
+					match owners[stmt_index(span.start)?] {
+						Owner::Decl(d) => Some(d),
+						Owner::Init => Some(0),
 						_ => None,
 					}
+				})
+				.collect();
+			let mut references = Vec::new();
+			for &rid in scoping.get_resolved_reference_ids(sym) {
+				let reference = scoping.get_reference(rid);
+				if !reference.flags().is_value() {
+					continue;
 				}
-				_ => None,
-			};
-			references.push((src, target, member));
+				let node_id = reference.node_id();
+				let span = nodes.get_node(node_id).kind().span();
+				let Some(si) = stmt_index(span.start) else {
+					continue;
+				};
+				if owners[si] == Owner::ExportList {
+					references.push((None, None));
+					continue;
+				}
+				let Some(src) = node_at(span.start) else {
+					continue;
+				};
+				let member: Option<Box<str>> = match nodes.parent_kind(node_id) {
+					AstKind::StaticMemberExpression(m) if m.object.span() == span => {
+						Some(m.property.name.as_str().into())
+					}
+					AstKind::ComputedMemberExpression(m) if m.object.span() == span => {
+						match &m.expression {
+							Expression::StringLiteral(s) => Some(js_str(&s.value).into_boxed_str()),
+							_ => None,
+						}
+					}
+					_ => None,
+				};
+				references.push((Some(src), member));
+			}
+			ids.push(sym);
+			symbols.push((name, binding, declarations, references));
 		}
 	}
-
-	// `this` and `super` in a static member or an object literal member stand for the class or
-	// the object. Code reaches such a member directly (`X.member`), without its parent, so the
-	// member depends on the sibling that `this.name` names, or else on the parent. (Instance
-	// members are only reachable through their class, so they need no edge.)
-	let mut parent_of: HashMap<u32, u32> = HashMap::new();
-	for (p, decl) in facts.decls.iter().enumerate() {
-		for &c in &decl.children {
-			parent_of.insert(c, p as u32);
-		}
-	}
+	let mut receivers = Vec::new();
 	for node in nodes.iter() {
 		let span = match node.kind() {
 			AstKind::ThisExpression(t) => t.span,
@@ -1140,38 +1073,47 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		if !matches!(kind, MemberKind::Static | MemberKind::Object) {
 			continue;
 		}
-		let Some(&parent) = parent_of.get(&member) else {
-			continue;
-		};
-		let sibling = match (node.kind(), nodes.parent_kind(node.id())) {
+
+		let property = match (node.kind(), nodes.parent_kind(node.id())) {
 			(AstKind::ThisExpression(_), AstKind::StaticMemberExpression(m))
 				if m.object.span() == span =>
 			{
-				let members = &facts.decls[parent as usize].members;
-				members
-					.binary_search_by(|(n, _)| (**n).cmp(m.property.name.as_str()))
-					.ok()
-					.map(|i| members[i].1)
+				Some(m.property.name.as_str())
 			}
 			_ => None,
 		};
-		let target = sibling.unwrap_or(parent);
-		if target != member {
-			facts.decls[member as usize].refs.push(Ref::Local(target));
-		}
+		receivers.push((member, property));
 	}
-
-	for (exported, local) in local_exports {
-		match local_by_name.get(&local) {
-			Some(SymbolTarget::Binding(b)) => exports.push((exported, ExportTarget::Binding(*b))),
-			Some(SymbolTarget::Locals(locals)) => {
-				for &l in locals {
-					exports.push((exported.clone(), ExportTarget::Local(l)));
-				}
-			}
-			None => {}
-		}
-	}
+	let count = declarations.len();
+	let layout: Layout = extract(
+		ScopeInput {
+			declarations,
+			symbols,
+			receivers,
+			local_exports,
+			exports,
+		},
+		&[],
+	)?;
+	anyhow::ensure!(
+		layout.decls.len() == count && layout.locals.len() == ids.len(),
+		"incomplete lexical bindings for {path}"
+	);
+	let locals_of: HashMap<SymbolId, Vec<u32>> = ids
+		.into_iter()
+		.zip(layout.locals)
+		.filter(|(_, locals)| !locals.is_empty())
+		.collect();
+	facts.decls = layout
+		.decls
+		.into_iter()
+		.map(|(key, members, children)| Decl {
+			key,
+			members,
+			children,
+			..Decl::default()
+		})
+		.collect();
 
 	// Whether an effect on an expression (calling it or assigning to it) can be observed outside
 	// this module: its root is an import or an unknown global. Methods of local values and literals
@@ -1321,14 +1263,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	let mut load_calls: Vec<(usize, SymbolId)> = Vec::new();
 	let mut load_member_calls: Vec<(usize, Vec<u32>)> = Vec::new();
 	let debug_effects = std::env::var_os("RIPPLE_EFFECT_DEBUG").is_some();
-	// Top-level declarations by symbol, and whether a symbol is mutable module state (`let`/`var`).
-	let locals_of: HashMap<SymbolId, Vec<u32>> = targets
-		.iter()
-		.filter_map(|(sym, t)| match t {
-			SymbolTarget::Locals(l) => Some((*sym, l.clone())),
-			SymbolTarget::Binding(_) => None,
-		})
-		.collect();
 	let is_mutable = |sym: SymbolId| {
 		let flags = scoping.symbol_flags(sym);
 		flags.contains(SymbolFlags::FunctionScopedVariable)
@@ -2229,8 +2163,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		}
 		previous = (m.kind == MemberKind::Enum).then_some(m.decl);
 	}
-	exports.sort_by(|a, b| a.0.cmp(&b.0));
-	facts.exports = exports;
 	let syntax = Syntax {
 		aliases: config
 			.aliases()
@@ -2240,15 +2172,15 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		types: type_decls,
 		classes,
 		segments,
-		gates: gates.into_iter().collect(),
 		uses,
-		decls: &facts.decls,
+		decls: facts
+			.decls
+			.iter()
+			.map(|d| (d.pinned, d.refs.as_slice()))
+			.collect(),
 		specs: facts.specs.iter().map(|s| s.specifier.as_str()).collect(),
 		bindings: &facts.bindings,
-		references,
-		exported_bindings,
 		pending_imports,
-		exports: &facts.exports,
 		stars: &facts.stars,
 		escaping,
 		calls: member_calls,
@@ -2263,6 +2195,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		sizes: data.iter().take(facts.decls.len()).map(Vec::len).collect(),
 	};
 	let result: Extracted = extract(syntax, &data)?;
+	facts.exports = result.targets;
 	facts.path_segments = result.segments;
 	facts.type_decls = result.types;
 	for (d, heritage) in result.classes {
@@ -2318,15 +2251,11 @@ struct Syntax<'a> {
 	types: Vec<(String, Vec<TypeOrigin>)>,
 	classes: Vec<ClassHeritage>,
 	segments: Vec<String>,
-	gates: Vec<(u32, String)>,
 	uses: Vec<(u32, String)>,
-	decls: &'a [Decl],
+	decls: Vec<(bool, &'a [Ref])>,
 	specs: Vec<&'a str>,
 	bindings: &'a [ImportBinding],
-	references: Vec<(u32, &'a SymbolTarget, Option<Box<str>>)>,
-	exported_bindings: Vec<u32>,
 	pending_imports: Vec<(u32, Vec<u32>)>,
-	exports: &'a [(String, ExportTarget)],
 	stars: &'a [u32],
 	escaping: Vec<bool>,
 	calls: Vec<Vec<u32>>,
@@ -2344,6 +2273,7 @@ struct Syntax<'a> {
 type DeclarationFacts = (u64, Vec<Ref>, u64, Vec<u64>, bool);
 #[derive(Deserialize)]
 struct Extracted {
+	targets: Vec<(String, ExportTarget)>,
 	types: Vec<(String, Vec<TypeOrigin>)>,
 	classes: Vec<(u32, Vec<Heritage>)>,
 	segments: Vec<u64>,
@@ -2549,6 +2479,34 @@ mod tests {
 			vec![Ref::Local(find(&a, "Token.None").0)]
 		);
 		assert_eq!(find(&a, "Token.is").1.hash, find(&b, "Token.is").1.hash);
+	}
+
+	#[test]
+	fn merged_exports_keep_each_declaration_but_ignore_shadowed_uses() {
+		let facts = analyze(
+			"a.ts",
+			"function Token() {} namespace Token { export const kind = 1; }
+			export { Token as Alias };
+			export function local(Token: number) { return Token; }
+			export function outer() { return Token; }",
+		);
+		let targets: Vec<_> = facts
+			.exports
+			.iter()
+			.filter_map(|(name, target)| match target {
+				ExportTarget::Local(d) if name == "Alias" => Some(*d),
+				_ => None,
+			})
+			.collect();
+		assert_eq!(
+			targets,
+			[find(&facts, "Token").0, find(&facts, "Token#1").0]
+		);
+		assert_eq!(
+			find(&facts, "outer").1.refs,
+			targets.into_iter().map(Ref::Local).collect::<Vec<_>>()
+		);
+		assert!(find(&facts, "local").1.refs.is_empty());
 	}
 
 	#[test]
