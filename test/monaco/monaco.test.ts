@@ -13,7 +13,7 @@ import {
   it,
 } from "bun:test";
 import { strict as assert } from "node:assert";
-import { injectAxe } from "axe-playwright";
+import { getViolations, injectAxe } from "axe-playwright";
 import { serve } from "./server.mts";
 
 const server = serve(`${import.meta.dirname}/dist`);
@@ -22,12 +22,15 @@ const APP = new URL("core.html", server.url).href;
 let browser: playwright.Browser;
 let page: playwright.Page;
 
-type BrowserType = "chromium" | "firefox" | "webkit";
-
-const browserType: BrowserType =
-  (process.env.BROWSER as BrowserType) || "chromium";
-
 beforeAll(async () => {
+  const browserType = process.env.BROWSER || "chromium";
+  if (
+    browserType !== "chromium" &&
+    browserType !== "firefox" &&
+    browserType !== "webkit"
+  ) {
+    throw new Error(`Unsupported browser: ${browserType}`);
+  }
   console.log(`Starting browser: ${browserType}`);
   browser = await playwright[browserType].launch();
 });
@@ -65,11 +68,11 @@ describe("API Integration Tests", function (): void {
     await page.goto(APP);
   });
 
-  it("`monaco` is not exposed as global", async function (): Promise<any> {
+  it("`monaco` is not exposed as global", async () => {
     assert.strictEqual(await page.evaluate(`typeof monaco`), "undefined");
   });
 
-  it("Focus and Type", async function (): Promise<any> {
+  it("Focus and Type", async () => {
     await page.evaluate(`
 		(function () {
 			instance.focus();
@@ -85,7 +88,7 @@ describe("API Integration Tests", function (): void {
     );
   });
 
-  it("Type and Undo", async function (): Promise<any> {
+  it("Type and Undo", async () => {
     await page.evaluate(`
 		(function () {
 			instance.focus();
@@ -102,7 +105,7 @@ describe("API Integration Tests", function (): void {
     );
   });
 
-  it("Multi Cursor", async function (): Promise<any> {
+  it("Multi Cursor", async () => {
     await page.evaluate(`
 		(function () {
 			instance.focus();
@@ -159,90 +162,23 @@ describe("API Integration Tests", function (): void {
     });
 
     it("Editor should not have critical accessibility violations", async () => {
-      let violationCount = 0;
-      const checkedElements = new Set<string>();
-
-      // Run axe and get all results (passes and violations)
-      const axeResults = await page.evaluate(() => {
-        return window.axe.run(document, {
-          runOnly: {
-            type: "tag",
-            values: [
-              "wcag2a",
-              "wcag2aa",
-              "wcag21a",
-              "wcag21aa",
-              "best-practice",
-            ],
-          },
-        });
+      const violations = await getViolations(page, undefined, {
+        runOnly: {
+          type: "tag",
+          values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"],
+        },
       });
-
-      axeResults.violations.forEach((v: any) => {
-        const isCritical = v.impact === "critical";
-        const emoji = isCritical ? "❌" : undefined;
-        v.nodes.forEach((node: any) => {
-          const selector = node.target?.join(" ");
-          if (selector && emoji) {
-            checkedElements.add(selector);
-            console.log(
-              `${emoji} FAIL: ${selector} - ${v.id} - ${v.description}`,
-            );
-          }
-        });
-        violationCount += isCritical ? 1 : 0;
-      });
-
-      axeResults.passes.forEach((pass: any) => {
-        pass.nodes.forEach((node: any) => {
-          const selector = node.target?.join(" ");
-          if (selector && !checkedElements.has(selector)) {
-            checkedElements.add(selector);
-          }
-        });
-      });
-
-      playwright.expect(violationCount).toBe(0);
+      assert.deepStrictEqual(
+        violations.filter((v) => v.impact === "critical"),
+        [],
+      );
     });
 
     it("Editor should not have color contrast accessibility violations", async () => {
-      let violationCount = 0;
-      const checkedElements = new Set<string>();
-
-      const axeResults = await page.evaluate(() => {
-        return window.axe.run(document, {
-          runOnly: {
-            type: "rule",
-            values: ["color-contrast"],
-          },
-        });
+      const violations = await getViolations(page, undefined, {
+        runOnly: { type: "rule", values: ["color-contrast"] },
       });
-
-      axeResults.violations.forEach((v: any) => {
-        const isCritical = v.impact === "critical";
-        const emoji = isCritical ? "❌" : undefined;
-        v.nodes.forEach((node: any) => {
-          const selector = node.target?.join(" ");
-          if (selector && emoji) {
-            checkedElements.add(selector);
-            console.log(
-              `${emoji} FAIL: ${selector} - ${v.id} - ${v.description}`,
-            );
-          }
-        });
-        violationCount += 1;
-      });
-
-      axeResults.passes.forEach((pass: any) => {
-        pass.nodes.forEach((node: any) => {
-          const selector = node.target?.join(" ");
-          if (selector && !checkedElements.has(selector)) {
-            checkedElements.add(selector);
-          }
-        });
-      });
-
-      playwright.expect(violationCount).toBe(0);
+      assert.deepStrictEqual(violations, []);
     });
     it("Monaco editor container should have an ARIA role", async () => {
       const role = await page.evaluate(() => {
