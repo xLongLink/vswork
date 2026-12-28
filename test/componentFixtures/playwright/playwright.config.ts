@@ -19,10 +19,10 @@ export default defineConfig({
 		trace: { mode: 'retain-on-failure', snapshots: false }
 	},
 	webServer: {
-		command: 'bun run --bun component-explorer serve -p ../component-explorer.json --background --attach -vv',
+		command: 'bun ../server.mts',
 		cwd: __dirname,
 		wait: {
-			stdout: /current: http:\/\/localhost:(?<component_explorer_port>\d+)\/___explorer/
+			stdout: /http:\/\/localhost:(?<component_explorer_port>\d+)\//
 		},
 		timeout: 120_000
 	}

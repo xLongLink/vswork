@@ -50,7 +50,7 @@ const installedThemes = new WeakSet<ColorThemeData>();
 export type ReverseStylesheetsOption = boolean | { readonly fromIndex: number; readonly toIndex: number };
 
 /**
- * Matches the `@css-source: <path>` marker that `cssSourceMarkerLoader` injects
+ * Matches the `@css-source: <path>` marker that the fixture server adds
  * before each source file's CSS in the concatenated bundle. These markers are
  * the canonical per-source-file delimiters: every CSS module processed by the
  * build gets exactly one, and it carries the module's repo-relative path.

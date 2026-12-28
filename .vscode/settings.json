@@ -30,9 +30,6 @@
 		"editor.defaultFormatter": "rust-lang.rust-analyzer",
 		"editor.formatOnSave": true
 	},
-	"[github-issues]": {
-		"editor.wordWrap": "on"
-	},
 	"css.format.spaceAroundSelectorSeparator": true,
 	"emmet.excludeLanguages": [],
 
@@ -133,27 +130,5 @@
 	"githubPullRequests.assignCreated": "${user}",
 	"githubPullRequests.defaultMergeMethod": "squash",
 	"githubPullRequests.ignoredPullRequestBranches": ["main"],
-	"githubPullRequests.enableAttestationCommits": true,
-
-	// Debugging and coverage
-	"debug.breakpointsView.presentation": "tree",
-	"debug.javascript.terminalOptions": {
-		"outFiles": ["${workspaceFolder}/out/**/*.js"]
-	},
-	"extension-test-runner.debugOptions": {
-		"outFiles": ["${workspaceFolder}/src/extensions/*/out/**/*.js"]
-	},
-	"lcov.path": [
-		"./.build/coverage/lcov.info",
-		"./.build/coverage-single/lcov.info"
-	],
-	"lcov.watch": [
-		{
-			"pattern": "**/*.test.js",
-			"command": "${workspaceFolder}/build/scripts/test.sh --coverage --run ${file}",
-			"windows": {
-				"command": "${workspaceFolder}\\build\\scripts\\test.bat --coverage --run ${file}"
-			}
-		}
-	]
+	"githubPullRequests.enableAttestationCommits": true
 }

@@ -20,11 +20,13 @@
 		"baseline": "baseline",
 		"current": "current"
 	},
-	"vite": {
-		"hmr": {
-			"allowedPaths": [
-				"*.css"
-			]
-		}
+	"server": {
+		"type": "http",
+		"cmd": "bun test/componentFixtures/server.mts",
+		"cwd": "../../",
+		"wait": {
+			"stdout": "http://localhost:(?<port>\\d+)/"
+		},
+		"url": "http://localhost:${var:port}"
 	}
 }

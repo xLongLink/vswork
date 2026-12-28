@@ -14,7 +14,7 @@ import { isClientSource, applyIncrementalClientChanges, mapWithConcurrency, MAX_
 const STATE_SCHEMA = 2;
 const BUILD_RECIPE = 6;
 const LOCK_STALE_AFTER_MS = 30_000;
-const BUILD_SCOPES = ['src', '.vscode/extensions', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
+const BUILD_SCOPES = ['src', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
 const API_PROPOSALS_OUTPUT = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/workbench/src/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['src/extensions/build/compile.mts', 'transpile'];
@@ -360,7 +360,7 @@ function affectsLane(filePath: string, lane: BuildLane): boolean {
 	}
 	switch (lane) {
 		case 'client': return isClientSource(filePath);
-		case 'extensions': return filePath.startsWith('src/extensions/') || filePath.startsWith('.vscode/extensions/');
+		case 'extensions': return filePath.startsWith('src/extensions/');
 	}
 }
 

@@ -13,7 +13,6 @@ package-lock.json
 /cgmanifest.json
 /cglicenses.json
 /src/extensions/copilot/chat-lib/LICENSE.txt
-.vscode/extensions/**/out/
 src/extensions/**/dist/
 src/core/src/browser/ui/codicons/codicon/codicon.ttf
 /src/core/src/browser/dompurify/dompurify.js

@@ -22,7 +22,6 @@ import { $, ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
 import { getBaseLayerHoverDelegate, setBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
 import { disableScrollbarRevealOnScroll } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
 // eslint-disable-next-line local/code-import-patterns
-import '../../../../../../build/vite/style.css';
 import '../../../src/browser/media/style.css';
 // Import auxiliaryBarPart.css here (before any contrib/chat CSS) so the cascade
 // matches the product: chat.css loads later and overrides the auxiliarybar
@@ -320,11 +319,7 @@ class NullStorageService implements IStorageService {
 // Themes
 // ============================================================================
 
-// Eagerly bundle the built-in color theme JSON files so they can be served
-// through the IExtensionResourceLoaderService code path. The
-// rspack config maps these JSON files to `asset/source`, so they are imported
-// as raw text (not parsed JSON) — this lets VS Code's JSONC parser handle
-// comments and trailing commas the way it does in the real product.
+// Bundle themes as text so the product JSONC parser handles comments and trailing commas.
 /* eslint-disable local/code-import-patterns */
 import dark_2026 from '../../../../extensions/theme-defaults/themes/2026-dark.json' with { type: 'json' };
 import dark_modern from '../../../../extensions/theme-defaults/themes/dark_modern.json' with { type: 'json' };

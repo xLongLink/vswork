@@ -153,13 +153,6 @@ export const correctnessExceptions: LintOverride[] = [
 	},
 	{
 		files: [
-			'build/vite/index.ts',
-			'build/vite/setup-dev.ts',
-		],
-		rules: { 'typescript/triple-slash-reference': 'off' },
-	},
-	{
-		files: [
 			'src/platform/tests/files/node/diskFileService.integrationTest.ts',
 			'src/platform/tests/files/node/nodejsWatcher.test.ts',
 			'src/workbench/src/common/configuration.ts',

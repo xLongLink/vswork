@@ -13,9 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { endpoints, type EndpointDef, type EndpointResponseMode } from './endpoints.ts';
 
-const transpiler = new Bun.Transpiler({ loader: 'ts', target: 'browser' });
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
-const PUBLIC_DIR = path.join(import.meta.dirname, 'public');
 
 const DEFAULT_SCHEMA_RELATIVE_PATH = 'copilot-agent-runtime/schema/managed-settings-schema.json';
 const DEFAULT_SCHEMA_SOURCE = resolveDefaultSchemaSource();
@@ -40,16 +38,6 @@ if (args.help) {
 	printHelp();
 	process.exit(0);
 }
-
-/** Explicit assets ensure GUI routing cannot shadow proxied API paths. */
-const GUI_ASSETS = new Map<string, string>([
-	['/', path.join(PUBLIC_DIR, 'index.html')],
-	['/index.html', path.join(PUBLIC_DIR, 'index.html')],
-	['/style.css', path.join(PUBLIC_DIR, 'style.css')],
-	['/app.js', path.join(PUBLIC_DIR, 'app.ts')],
-	// Shared with the server, so it lives one level up.
-	['/endpoints.js', path.join(import.meta.dirname, 'endpoints.ts')]
-]);
 
 interface EndpointState {
 	status: number;
@@ -98,7 +86,7 @@ const CONTROL_ROUTES = [
 	{ method: 'DELETE', path: '/api/cache', purpose: 'Clear the managed-settings disk cache on the server machine.', returns: 'Cleared directories with file counts and missing directories.', sideEffects: 'filesystem' }
 ] as const;
 
-/** Rolling log of what this server has served, newest first. Shown in the GUI. */
+/** Rolling log of what this server has served, newest first. */
 let requestLog: LogEntry[] = [];
 const REQUEST_LOG_LIMIT = 200;
 
@@ -107,7 +95,7 @@ const server = http.createServer((req, res) => {
 	const pathname = url.pathname;
 
 	try {
-		// Control API and GUI assets are same-origin only — no CORS headers — so
+		// Control routes are same-origin only — no CORS headers — so
 		// an unrelated website cannot drive filesystem control routes.
 		if (pathname === '/api' || pathname.startsWith('/api/')) {
 			if (!isAllowedControlOrigin(req)) {
@@ -116,17 +104,9 @@ const server = http.createServer((req, res) => {
 			return handleControlApi(req, res, pathname);
 		}
 
-		if (req.method === 'GET' && GUI_ASSETS.has(pathname)) {
-			return serveAsset(GUI_ASSETS.get(pathname)!, res);
-		}
-
-		// The GUI page triggers an automatic favicon request. Answering it here
-		// keeps it out of both the upstream proxy and the request log, which
-		// otherwise shows a confusing 404 the user never asked for.
-		if (pathname === '/favicon.ico') {
-			res.writeHead(204);
-			res.end();
-			return;
+		if (pathname === '/') {
+			res.writeHead(302, { Location: '/api' });
+			return res.end();
 		}
 
 		// A credential-free browser probe to the upstream URL is redirected here
@@ -173,7 +153,7 @@ function setMockResponseHeaders(res: ServerResponse): void {
 	res.setHeader('Access-Control-Expose-Headers', MOCK_SERVER_HEADER);
 }
 
-/** Same-origin control API used by the GUI. */
+/** Same-origin control API. */
 function handleControlApi(req: IncomingMessage, res: ServerResponse, pathname: string): void {
 	if (pathname === '/api/state' && req.method === 'GET') {
 		return sendJson(res, 200, getState());
@@ -190,7 +170,7 @@ function handleControlApi(req: IncomingMessage, res: ServerResponse, pathname: s
 			},
 			persistence: {
 				stateFile: STATE_FILE,
-				description: 'Valid endpoint bodies and response configuration are written atomically after every update and restored at server startup. The GUI also keeps response-body drafts in browser storage.'
+				description: 'Valid endpoint bodies and response configuration are written atomically after every update and restored at server startup.'
 			},
 			recommendedWorkflow: [
 				'GET /api/state and choose endpoint and preset ids from the response.',
@@ -629,8 +609,7 @@ server.listen(PORT, HOST, () => {
 	console.log('  Mock Copilot policy endpoints dev server');
 	console.log('  ----------------------------------------');
 	console.log('');
-	console.log(`  Open the GUI: ${base}/`);
-	console.log('  Configure endpoint mocking and client routing in the GUI.');
+	console.log(`  Control API: ${base}/api`);
 	console.log('');
 	console.log(`  Upstream  ${UPSTREAM}  (anything not mocked is proxied here)`);
 	console.log(`  Schema    ${schemaSource}`);
@@ -697,7 +676,7 @@ function managedSettingsCacheDirs(): string[] {
 
 /**
  * Delete every managed-settings cache entry, reporting how many files were
- * removed per directory so the GUI can say something more useful than "done".
+ * removed per directory.
  * A missing directory is the normal case, not an error.
  */
 function clearManagedSettingsCache(): { cleared: { dir: string; files: number }[]; missing: string[] } {
@@ -813,7 +792,7 @@ function primaryCheckoutRoot(): string | undefined {
 	return undefined;
 }
 
-/** Build the state object the GUI renders. */
+/** Build the control API state response. */
 function getState() {
 	return {
 		endpoints: endpoints.map(e => ({
@@ -873,42 +852,6 @@ function getFileDeployment() {
 			}
 		}
 	};
-}
-
-/**
- * Serve one allowlisted GUI asset.
- *
- * `filePath` always comes from {@link GUI_ASSETS}, so there is no
- * user-controlled path to traverse out of and no way for a static read to
- * shadow an API path that should be proxied upstream.
- */
-function serveAsset(filePath: string, res: ServerResponse): void {
-	let source: Buffer | string;
-	try {
-		source = fs.readFileSync(filePath);
-	} catch {
-		return sendJson(res, 404, { error: `Missing GUI asset ${path.basename(filePath)}` });
-	}
-
-	if (filePath.endsWith('.ts')) {
-		source = transpiler.transformSync(source);
-	}
-
-	res.writeHead(200, { 'Content-Type': contentType(filePath), 'Cache-Control': 'no-store' });
-	res.end(source);
-}
-
-function contentType(filePath: string): string {
-	switch (path.extname(filePath)) {
-		case '.html': return 'text/html; charset=utf-8';
-		case '.js': return 'text/javascript; charset=utf-8';
-		// `.ts` assets are served type-stripped, so they are JavaScript by the
-		// time they reach the browser.
-		case '.ts': return 'text/javascript; charset=utf-8';
-		case '.css': return 'text/css; charset=utf-8';
-		case '.json': return 'application/json; charset=utf-8';
-		default: return 'application/octet-stream';
-	}
 }
 
 function sendJson(res: ServerResponse, status: number, obj: unknown): void {

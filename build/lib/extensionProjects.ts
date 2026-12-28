@@ -49,8 +49,4 @@ export const extensionProjects = [
 	'src/extensions/vscode-colorize-tests/tsconfig.json',
 	'src/extensions/vscode-colorize-perf-tests/tsconfig.json',
 	'src/extensions/vscode-test-resolver/tsconfig.json',
-
-	'.vscode/extensions/vscode-selfhost-test-provider/tsconfig.json',
-	'.vscode/extensions/vscode-selfhost-import-aid/tsconfig.json',
-	'.vscode/extensions/vscode-pr-pinger/tsconfig.json',
 ];

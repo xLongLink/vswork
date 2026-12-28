@@ -9,5 +9,13 @@
 	"redirection": {
 		"port": 5341
 	},
-	"viteConfig": "vite.fixture.config.ts"
+	"server": {
+		"type": "http",
+		"cmd": "bun test/componentFixtures/server.mts --mermaid",
+		"cwd": "../../../",
+		"wait": {
+			"stdout": "http://localhost:(?<port>\\d+)/"
+		},
+		"url": "http://localhost:${var:port}"
+	}
 }

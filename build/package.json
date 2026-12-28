@@ -28,9 +28,7 @@
     "test": "bun test --parallel=4 --timeout 30000 ./ci/ ./lib/ ./shared/ ./bundle/ ./npm/ ../tools/licenses/ ../src/desktop/build/launcher/ ./lint/tests/"
   },
   "workspaces": [
-    "lint",
-    "rspack",
-    "vite"
+    "lint"
   ],
   "trustedDependencies": [
     "@vscode/vsce-sign",
