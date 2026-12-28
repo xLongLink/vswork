@@ -24,6 +24,7 @@ import {
 import { WorkspaceService } from "../../../../src/services/configuration/browser/configurationService.js";
 import {
   ConfigurationEditing,
+  ConfigurationEditingError,
   ConfigurationEditingErrorCode,
   EditableConfigurationTarget,
 } from "../../../../src/services/configuration/common/configurationEditing.js";
@@ -88,6 +89,19 @@ class ConfigurationCache implements IConfigurationCache {
   }
   async write(): Promise<void> {}
   async remove(): Promise<void> {}
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+function parseSettings(text: string) {
+  const value: unknown = json.parse(text);
+  assert.ok(isRecord(value));
+  return value;
+}
+function firstTask(settings: Record<string, unknown>) {
+  const tasks = settings.tasks;
+  return Array.isArray(tasks) && isRecord(tasks[0]) ? tasks[0] : undefined;
 }
 
 suite("ConfigurationEditing", () => {
@@ -259,7 +273,8 @@ suite("ConfigurationEditing", () => {
         { key: "unknown.key", value: "value" },
         { donotNotifyError: true },
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      assert.ok(error instanceof ConfigurationEditingError);
       assert.strictEqual(
         error.code,
         ConfigurationEditingErrorCode.ERROR_UNKNOWN_KEY,
@@ -277,7 +292,8 @@ suite("ConfigurationEditing", () => {
         { key: "configurationEditing.service.testSetting", value: "value" },
         { donotNotifyError: true },
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      assert.ok(error instanceof ConfigurationEditingError);
       assert.strictEqual(
         error.code,
         ConfigurationEditingErrorCode.ERROR_NO_WORKSPACE_OPENED,
@@ -298,7 +314,8 @@ suite("ConfigurationEditing", () => {
         { key: "configurationEditing.service.testSetting", value: "value" },
         { donotNotifyError: true },
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      assert.ok(error instanceof ConfigurationEditingError);
       assert.strictEqual(
         error.code,
         ConfigurationEditingErrorCode.ERROR_INVALID_CONFIGURATION,
@@ -326,7 +343,8 @@ suite("ConfigurationEditing", () => {
         },
         { donotNotifyError: true },
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      assert.ok(error instanceof ConfigurationEditingError);
       assert.strictEqual(
         error.code,
         ConfigurationEditingErrorCode.ERROR_INVALID_CONFIGURATION,
@@ -344,7 +362,8 @@ suite("ConfigurationEditing", () => {
         { key: "configurationEditing.service.testSetting", value: "value" },
         { donotNotifyError: true },
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      assert.ok(error instanceof ConfigurationEditingError);
       assert.strictEqual(
         error.code,
         ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_DIRTY,
@@ -481,19 +500,19 @@ suite("ConfigurationEditing", () => {
 
         assert.deepStrictEqual(
           {
-            settings: json.parse(
+            settings: parseSettings(
               (
                 await fileService.readFile(profile.settingsResource)
               ).value.toString(),
             ),
-            otherSettings: json.parse(
+            otherSettings: parseSettings(
               (
                 await fileService.readFile(otherProfile.settingsResource)
               ).value.toString(),
             ),
             dirty: textFileService.isDirty(profile.settingsResource),
             otherDirty: textFileService.isDirty(otherProfile.settingsResource),
-            otherDraft: json.parse(
+            otherDraft: parseSettings(
               otherModel.object.textEditorModel.getValue(),
             ),
           },
@@ -563,7 +582,7 @@ suite("ConfigurationEditing", () => {
         Event.filter(
           textFileService.files.onDidSave,
           (event) =>
-            json.parse(event.model.textEditorModel!.getValue()).tasks?.[0]
+            firstTask(parseSettings(event.model.textEditorModel!.getValue()))
               ?.label === "Updated A",
         ),
       );
@@ -572,12 +591,12 @@ suite("ConfigurationEditing", () => {
 
       assert.deepStrictEqual(
         {
-          tasks: json.parse(
+          tasks: parseSettings(
             (
               await fileService.readFile(profile.tasksResource)
             ).value.toString(),
           ),
-          otherTasks: json.parse(
+          otherTasks: parseSettings(
             (
               await fileService.readFile(otherProfile.tasksResource)
             ).value.toString(),
@@ -622,7 +641,8 @@ suite("ConfigurationEditing", () => {
         { key: "configurationEditing.service.testSetting", value: "value" },
         { donotNotifyError: true },
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      assert.ok(error instanceof ConfigurationEditingError);
       assert.strictEqual(false, target.calledOnce);
       assert.strictEqual(
         error.code,
@@ -652,7 +672,8 @@ suite("ConfigurationEditing", () => {
           { key: "configurationEditing.service.policySetting", value: "value" },
           { donotNotifyError: true },
         );
-      } catch (error) {
+      } catch (error: unknown) {
+        assert.ok(error instanceof ConfigurationEditingError);
         assert.strictEqual(
           error.code,
           ConfigurationEditingErrorCode.ERROR_POLICY_CONFIGURATION,
@@ -671,7 +692,7 @@ suite("ConfigurationEditing", () => {
     const contents = await fileService.readFile(
       userDataProfileService.currentProfile.settingsResource,
     );
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(
       parsed["configurationEditing.service.policySetting"],
       "value",
@@ -686,7 +707,7 @@ suite("ConfigurationEditing", () => {
     const contents = await fileService.readFile(
       userDataProfileService.currentProfile.settingsResource,
     );
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(
       parsed["configurationEditing.service.testSetting"],
       "value",
@@ -706,7 +727,7 @@ suite("ConfigurationEditing", () => {
     const contents = await fileService.readFile(
       userDataProfileService.currentProfile.settingsResource,
     );
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(
       parsed["configurationEditing.service.testSetting"],
       "value",
@@ -729,7 +750,7 @@ suite("ConfigurationEditing", () => {
     const contents = await fileService.readFile(
       userDataProfileService.currentProfile.settingsResource,
     );
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.deepStrictEqual(Object.keys(parsed), ["my.super.setting"]);
     assert.strictEqual(parsed["my.super.setting"], "my.super.value");
   });
@@ -747,7 +768,7 @@ suite("ConfigurationEditing", () => {
     const contents = await fileService.readFile(
       userDataProfileService.currentProfile.settingsResource,
     );
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.deepStrictEqual(Object.keys(parsed), ["my.super.setting"]);
     assert.strictEqual(parsed["my.super.setting"], "my.super.value");
   });
@@ -765,7 +786,7 @@ suite("ConfigurationEditing", () => {
     const contents = await fileService.readFile(
       userDataProfileService.currentProfile.settingsResource,
     );
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.deepStrictEqual(parsed[key], value);
   });
 
@@ -785,7 +806,7 @@ suite("ConfigurationEditing", () => {
         FOLDER_SETTINGS_PATH,
       ),
     );
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.deepStrictEqual(parsed[key], value);
   });
 
@@ -805,7 +826,7 @@ suite("ConfigurationEditing", () => {
     );
 
     const contents = await fileService.readFile(folderSettingsFile);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.deepStrictEqual(parsed[key], value);
   });
 
@@ -820,7 +841,7 @@ suite("ConfigurationEditing", () => {
     });
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed["service.testSetting"], "value");
   });
 
@@ -835,7 +856,7 @@ suite("ConfigurationEditing", () => {
     );
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed["service.testSetting"], "value");
   });
 
@@ -855,7 +876,7 @@ suite("ConfigurationEditing", () => {
     });
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed["service.testSetting"], "value");
     assert.strictEqual(parsed["my.super.setting"], "my.super.value");
   });
@@ -876,7 +897,7 @@ suite("ConfigurationEditing", () => {
     );
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed["service.testSetting"], "value");
     assert.strictEqual(parsed["my.super.setting"], "my.super.value");
   });
@@ -897,7 +918,7 @@ suite("ConfigurationEditing", () => {
     );
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed["service.testSetting"], "value");
     assert.strictEqual(parsed["my.super.setting"], "my.super.value");
   });
@@ -913,9 +934,9 @@ suite("ConfigurationEditing", () => {
       WORKSPACE_STANDALONE_CONFIGURATIONS.tasks,
     );
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed.version, "1.0.0");
-    assert.strictEqual(parsed.tasks[0].taskName, "myTask");
+    assert.strictEqual(firstTask(parsed)?.taskName, "myTask");
   });
 
   test("write user standalone setting - empty file - full JSON", async () => {
@@ -932,9 +953,9 @@ suite("ConfigurationEditing", () => {
       USER_STANDALONE_CONFIGURATIONS.tasks,
     );
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed.version, "1.0.0");
-    assert.strictEqual(parsed.tasks[0].taskName, "myTask");
+    assert.strictEqual(firstTask(parsed)?.taskName, "myTask");
   });
 
   test("write workspace standalone setting - existing file - full JSON", async () => {
@@ -953,9 +974,9 @@ suite("ConfigurationEditing", () => {
     });
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed.version, "1.0.0");
-    assert.strictEqual(parsed.tasks[0].taskName, "myTask");
+    assert.strictEqual(firstTask(parsed)?.taskName, "myTask");
   });
 
   test("write user standalone setting - existing file - full JSON", async () => {
@@ -977,9 +998,9 @@ suite("ConfigurationEditing", () => {
     );
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed.version, "1.0.0");
-    assert.strictEqual(parsed.tasks[0].taskName, "myTask");
+    assert.strictEqual(firstTask(parsed)?.taskName, "myTask");
   });
 
   test("write workspace standalone setting - existing file with JSON errors - full JSON", async () => {
@@ -998,9 +1019,9 @@ suite("ConfigurationEditing", () => {
     });
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed.version, "1.0.0");
-    assert.strictEqual(parsed.tasks[0].taskName, "myTask");
+    assert.strictEqual(firstTask(parsed)?.taskName, "myTask");
   });
 
   test("write user standalone setting - existing file with JSON errors - full JSON", async () => {
@@ -1022,9 +1043,9 @@ suite("ConfigurationEditing", () => {
     );
 
     const contents = await fileService.readFile(target);
-    const parsed = json.parse(contents.value.toString());
+    const parsed = parseSettings(contents.value.toString());
     assert.strictEqual(parsed.version, "1.0.0");
-    assert.strictEqual(parsed.tasks[0].taskName, "myTask");
+    assert.strictEqual(firstTask(parsed)?.taskName, "myTask");
   });
 
   test("write workspace standalone setting should replace complete file", async () => {

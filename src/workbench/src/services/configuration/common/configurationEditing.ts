@@ -1157,14 +1157,11 @@ export class ConfigurationEditing {
         target === EditableConfigurationTarget.USER_LOCAL
           ? USER_STANDALONE_CONFIGURATIONS
           : WORKSPACE_STANDALONE_CONFIGURATIONS;
-      const standaloneConfigurationKeys = Object.keys(
-        standaloneConfigurationMap,
-      );
-      for (const key of standaloneConfigurationKeys) {
+      for (const [key, path] of Object.entries(standaloneConfigurationMap)) {
         const resource = this.getConfigurationFileResource(
           target,
           key,
-          standaloneConfigurationMap[key],
+          path,
           overrides.resource,
           undefined,
         );
