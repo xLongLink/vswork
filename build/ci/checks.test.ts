@@ -163,6 +163,20 @@ test('shared runner packages run all tests while integration dependencies stay s
 	assert.ok(select({}, ['helper.ts']).runAllIntegration);
 });
 
+test('Ripple checks exclusions per trigger and orders overlapping reasons by UTF-8 bytes', () => {
+	const config = { modules: [], runEverything: { '\u{1f600}': ['test/**'], '\ue000': ['test/**', '!test/fixtures/**'] } };
+	const full = (path: string) => fullSuiteReason(config, new Set([path]), new Set(), () => '');
+	assert.equal(full('test/main.ts'), '\ue000 (test/main.ts)');
+	assert.equal(full('test/fixtures/mock.ts'), '\u{1f600} (test/fixtures/mock.ts)');
+});
+
+test('Ripple rejects malformed exclusions before an early full-suite decision', () => {
+	for (const pattern of ['!test/[', '!test/[z-a]', '!test/{a,b', '!test/}', '!test/\\']) {
+		const config = { modules: [], runEverything: { runner: ['test/**'] }, runEveryIntegrationTest: { other: [pattern] } };
+		assert.throws(() => fullSuiteReason(config, new Set(['test/main.ts']), new Set(), () => ''), /invalid glob pattern/);
+	}
+});
+
 test('full-suite checks follow runner dependencies without treating type-only or excluded scripts as runtime inputs', () => {
 	const config = {
 		modules: ['src/**/*.ts'],

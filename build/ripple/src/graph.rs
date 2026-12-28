@@ -17,14 +17,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::analyze::{FileFacts, IMPLICIT_METHODS, name_ids};
-use crate::config::{Config, Role};
+use crate::config::{Classification, Config, Role};
 use crate::worker::Worker;
 
 #[derive(Clone)]
 pub struct Entry {
 	pub path: Arc<str>,
 	pub oid: Arc<str>,
-	pub role: Role,
+	pub class: Classification,
 	pub facts: Option<Arc<FileFacts>>,
 }
 
@@ -45,7 +45,7 @@ impl Snapshot {
 	/// The role of a path in this snapshot, `Asset` if it does not exist.
 	pub fn role(&self, path: &str) -> Role {
 		self.find(path)
-			.map_or(Role::Asset, |i| self.entries[i as usize].role)
+			.map_or(Role::Asset, |i| self.entries[i as usize].class.role)
 	}
 }
 
@@ -108,7 +108,7 @@ fn test_data_folders(snap: &Snapshot) -> Vec<(&str, TestFolders<'_>)> {
 	}
 	let mut tests: HashMap<&str, Vec<u32>> = HashMap::new();
 	for (f, e) in snap.entries.iter().enumerate() {
-		if e.role.is_test() {
+		if e.class.role.is_test() {
 			tests.entry(dir_of(&e.path)).or_default().push(f as u32);
 		}
 	}
@@ -118,7 +118,7 @@ fn test_data_folders(snap: &Snapshot) -> Vec<(&str, TestFolders<'_>)> {
 		for (i, _) in e.path.match_indices('/') {
 			let folder = &e.path[..i];
 			if tests.contains_key(dir_of(folder)) {
-				*folders.entry(folder).or_default() |= e.role.is_module();
+				*folders.entry(folder).or_default() |= e.class.role.is_module();
 			}
 		}
 	}
@@ -222,7 +222,7 @@ impl Graph {
 				.entries
 				.iter()
 				.enumerate()
-				.filter_map(|(i, e)| e.role.is_test().then_some(i))
+				.filter_map(|(i, e)| e.class.role.is_test().then_some(i))
 				.collect(),
 			folders,
 		};

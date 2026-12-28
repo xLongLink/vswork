@@ -85,7 +85,7 @@ fn weight<S: AsRef<str>>(snap: &Snapshot, files: impl Iterator<Item = S>) -> f64
 	files
 		.filter_map(|p| snap.find(p.as_ref()))
 		.map(|i| &snap.entries[i as usize])
-		.filter(|e| e.role == Role::UnitTest)
+		.filter(|e| e.class.role == Role::UnitTest)
 		.map(|e| e.facts.as_ref().map_or(1, |f| f.tests.max(1)) as f64)
 		// Not `sum()`: an empty float sum is -0.0, which prints as "-0.0%".
 		.fold(0.0, |total, w| total + w)
@@ -116,7 +116,7 @@ fn main() -> Result<()> {
 			let facts = analyze::analyze(path, &source, &config)?;
 			println!(
 				"role={:?} global_effects={} decls={} loads={}",
-				config.role(path),
+				config.classify(&[path])?[0].role,
 				facts.global_effects,
 				facts.decls.len(),
 				facts.loads.len()
@@ -177,7 +177,7 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 		.filter_map(|e| e.facts.as_ref())
 		.map(|f| f.decls.iter().filter(|d| d.pinned).count())
 		.sum();
-	let tests = |role: Role| snap.entries.iter().filter(|e| e.role == role).count();
+	let tests = |role: Role| snap.entries.iter().filter(|e| e.class.role == role).count();
 	println!(
 		"files: {} ({} modules, {} parse errors), unit test files: {}, integration test files: {}",
 		snap.entries.len(),
@@ -255,13 +255,13 @@ fn affected(mut engine: Engine<'_>, base: &str, head: &str) -> Result<()> {
 	let mut files: Vec<&Arc<str>> = if sel.run_all.is_some() {
 		hs.entries
 			.iter()
-			.filter(|e| e.role.is_test())
+			.filter(|e| e.class.role.is_test())
 			.map(|e| &e.path)
 			.collect()
 	} else if sel.run_all_integration.is_some() {
 		hs.entries
 			.iter()
-			.filter(|e| e.role == Role::IntegrationTest)
+			.filter(|e| e.class.role == Role::IntegrationTest)
 			.map(|e| &e.path)
 			.chain(
 				sel.decl
@@ -313,7 +313,7 @@ fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -
 	let all = |role: Role| -> Vec<&str> {
 		hs.entries
 			.iter()
-			.filter(|e| e.role == role)
+			.filter(|e| e.class.role == role)
 			.map(|e| &*e.path)
 			.collect()
 	};
@@ -588,12 +588,14 @@ fn replay(
 		let hg = Graph::build(&head, config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
 		step_ms += t.elapsed().as_millis();
-		let touches_modules = changes.iter().any(|c| config.role(&c.path).is_module());
+		let touches_modules = changes
+			.iter()
+			.any(|c| head.role(&c.path).is_module() || base.role(&c.path).is_module());
 		module_commits += touches_modules as usize;
 		let all_tests: HashSet<Arc<str>> = head
 			.entries
 			.iter()
-			.filter(|e| e.role == Role::UnitTest)
+			.filter(|e| e.class.role == Role::UnitTest)
 			.map(|e| e.path.clone())
 			.collect();
 		let total = weight(&head, all_tests.iter());
@@ -627,7 +629,7 @@ fn replay(
 					.dependent_files(&[seed])?
 					.iter()
 					.enumerate()
-					.filter(|(i, r)| **r && head.entries[*i].role == Role::UnitTest)
+					.filter(|(i, r)| **r && head.entries[*i].class.role == Role::UnitTest)
 					.count() as f64 / unit_tests;
 				let entry = &head.entries[f as usize];
 				let local = (seed - hg.summary.base[f as usize]) as usize;
