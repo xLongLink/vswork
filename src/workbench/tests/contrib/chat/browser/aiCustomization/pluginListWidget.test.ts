@@ -18,7 +18,7 @@ import {
   observableValue,
 } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
+import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
@@ -91,6 +91,13 @@ import {
   ICustomizationMarketplaceOperations,
   ICustomizationMarketplacePluginEntry,
 } from "../../../../../src/contrib/chat/common/customizationHarness/customizationMarketplaceOperations.js";
+
+function createWidget(fields: object) {
+  const widget: unknown = Object.create(PluginListWidget.prototype);
+  assert.ok(widget instanceof PluginListWidget);
+  Object.assign(widget, fields);
+  return widget;
+}
 
 suite("pluginListWidget", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -185,7 +192,7 @@ suite("pluginListWidget", () => {
         }
       })();
     const getMenu = (supported: boolean, target = item): IAction[] => {
-      const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+      const widget = createWidget({
         harnessService: {
           ...harnessService,
           getDescriptorForSession: () =>
@@ -195,7 +202,7 @@ suite("pluginListWidget", () => {
         notificationService,
         pluginUpdatesService,
       });
-      return widget.getInstalledPluginActions(
+      return widget["getInstalledPluginActions"](
         target,
         store.add(new DisposableStore()),
       );
@@ -253,7 +260,7 @@ suite("pluginListWidget", () => {
       NonNullable<IPluginUpdatesState["provider"]>
     >() {})();
     const calls: string[] = [];
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService: {
         ...harnessService,
         getDescriptorForSession: () => ({ pluginUpdateProvider: provider }),
@@ -262,8 +269,10 @@ suite("pluginListWidget", () => {
       renderPluginUpdateAction: () => calls.push("update"),
       renderPluginAddAction: () => calls.push("add"),
     });
-    widget.renderPluginTreeGroupActions(
-      { group: "user" },
+    widget["renderPluginTreeGroupActions"](
+      upcastPartial<
+        Parameters<PluginListWidget["renderPluginTreeGroupActions"]>[0]
+      >({ group: "user" }),
       $("div"),
       store.add(new DisposableStore()),
     );
@@ -276,7 +285,7 @@ suite("pluginListWidget", () => {
     >() {})();
     const calls: string[] = [];
     const updating = observableValue("updating", false);
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService: {
         ...harnessService,
         getDescriptorForSession: () => ({ pluginUpdateProvider: provider }),
@@ -295,12 +304,16 @@ suite("pluginListWidget", () => {
     });
     const run = async () => {
       const button = { enabled: true };
-      const update = widget.runUpdatePluginsAction(button);
-      const wasRunning = widget.updateCommandRunning.get();
+      const update = widget["runUpdatePluginsAction"](
+        upcastPartial<
+          Parameters<PluginListWidget["runUpdatePluginsAction"]>[0]
+        >(button),
+      );
+      const wasRunning = widget["updateCommandRunning"].get();
       await update;
       return {
         wasRunning,
-        running: widget.updateCommandRunning.get(),
+        running: widget["updateCommandRunning"].get(),
         enabled: button.enabled,
       };
     };
@@ -325,7 +338,7 @@ suite("pluginListWidget", () => {
     const snapshots = [false, true].map((isSessionsWindow) => {
       const updating = observableValue("updating", false);
       const commandRunning = observableValue("commandRunning", false);
-      const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+      const widget = createWidget({
         harnessService: {
           ...harnessService,
           getDescriptorForSession: () => ({ pluginUpdateProvider: provider }),
@@ -338,7 +351,7 @@ suite("pluginListWidget", () => {
         },
       });
       const container = $("div");
-      widget.renderPluginUpdateAction(
+      widget["renderPluginUpdateAction"](
         container,
         store.add(new DisposableStore()),
       );
@@ -516,7 +529,7 @@ suite("pluginListWidget", () => {
 
   test(`a harness plugin menu opens a local plugin's folder, uninstalls through the harness, and explains a plugin the organization requires`, async () => {
     const uninstalled: string[] = [];
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService,
       instantiationService: store.add(new TestInstantiationService()),
       pluginOperations: constObservable(
@@ -553,7 +566,7 @@ suite("pluginListWidget", () => {
     });
     const describe = (item: IHarnessPluginItem) =>
       (
-        widget.getInstalledPluginActions(
+        widget["getInstalledPluginActions"](
           item,
           store.add(new DisposableStore()),
         ) as Action[]
@@ -569,7 +582,7 @@ suite("pluginListWidget", () => {
       onAgentHost: describe(onAgentHost),
     };
     await (
-      widget.getInstalledPluginActions(
+      widget["getInstalledPluginActions"](
         removable,
         store.add(new DisposableStore()),
       ) as Action[]
@@ -622,7 +635,7 @@ suite("pluginListWidget", () => {
       pluginUri: undefined,
       ...overrides,
     });
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService: {
         ...harnessService,
         getActiveDescriptor: () => ({ itemProvider: {} }),
@@ -661,17 +674,17 @@ suite("pluginListWidget", () => {
       browseMode: false,
       filterGeneration: 0,
     });
-    await widget.filterPlugins();
-    const { host, client } = widget.getSessionPluginEntries();
+    await widget["filterPlugins"]();
+    const { host, client } = widget["getSessionPluginEntries"]();
 
     assert.deepStrictEqual(
       {
-        installed: widget.installedItems.map(
+        installed: widget["installedItems"].map(
           (item: IHarnessPluginItem) => item.name,
         ),
         host: host.map((item: ICustomizationItem) => item.name),
         client: client.map((item: ICustomizationItem) => item.name),
-        itemCount: widget.itemCount,
+        itemCount: widget["itemCount"],
       },
       {
         installed: ["alpha", "beta"],
@@ -698,15 +711,16 @@ suite("pluginListWidget", () => {
         });
       })();
     const opened: PluginDetailInput[] = [];
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       pluginOperations: constObservable(operations),
       _onDidSelectPlugin: {
         fire: (input: PluginDetailInput) => opened.push(input),
       },
     });
 
-    widget.openPluginEntry({ type: "plugin-item", item: onAgentHost });
-    const byUri = widget.getInstalledPluginDetailInput(
+    widget["openPluginEntry"]({ type: "plugin-item", item: onAgentHost });
+    assert.ok(onAgentHost.plugin.contentUri);
+    const byUri = widget["getInstalledPluginDetailInput"](
       onAgentHost.plugin.contentUri,
     );
 
@@ -714,7 +728,7 @@ suite("pluginListWidget", () => {
       {
         opened,
         byUri,
-        unknown: widget.getInstalledPluginDetailInput(
+        unknown: widget["getInstalledPluginDetailInput"](
           URI.file("/plugins/unknown"),
         ),
       },
@@ -745,17 +759,15 @@ suite("pluginListWidget", () => {
           ],
         });
       })();
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       pluginOperations: constObservable(operations),
     });
 
     assert.deepStrictEqual(
-      widget
-        .getUninstalledMarketplaceItems([
-          createMarketplacePluginItem("installed"),
-          createMarketplacePluginItem("available"),
-        ])
-        .map((item: IHarnessMarketplacePluginItem) => item.pluginName),
+      widget["getUninstalledMarketplaceItems"]([
+        createMarketplacePluginItem("installed"),
+        createMarketplacePluginItem("available"),
+      ]).map((item: IHarnessMarketplacePluginItem) => item.pluginName),
       ["available"],
     );
   });
@@ -814,12 +826,14 @@ suite("pluginListWidget", () => {
       mcpServers: constObservable(undefined),
       catalog: constObservable(undefined),
     };
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessOperations: constObservable(harnessOperations),
     });
 
-    const items: IHarnessMarketplacePluginItem[] =
-      await widget.getMarketplacePlugins("re", CancellationToken.None);
+    const items = await widget["getMarketplacePlugins"](
+      "re",
+      CancellationToken.None,
+    );
     await installHarnessMarketplacePlugin(items[1]);
 
     assert.deepStrictEqual(
@@ -965,13 +979,7 @@ suite("pluginListWidget", () => {
   test("This Workspace badge opens the existing scope action without changing scope until confirmed", async () => {
     let menu: IContextMenuDelegate | undefined;
     let calls = 0;
-    const widget: {
-      renderRemotePluginToggle(
-        item: ICustomizationItem,
-        actions: HTMLElement,
-        disposables: DisposableStore,
-      ): HTMLElement | undefined;
-    } = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService,
       filterPlugins: async () => {},
       notificationService: new TestNotificationService(),
@@ -1014,7 +1022,7 @@ suite("pluginListWidget", () => {
       ],
     };
     const actions = $("div");
-    widget.renderRemotePluginToggle(
+    widget["renderRemotePluginToggle"](
       item,
       actions,
       store.add(new DisposableStore()),
@@ -1068,7 +1076,7 @@ suite("pluginListWidget", () => {
       const refreshStarted = new DeferredPromise<void>();
       const refresh = new DeferredPromise<void>();
       const errors: string[] = [];
-      const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+      const widget = createWidget({
         harnessService,
         hoverService: new (class extends mock<IHoverService>() {
           override setupDelayedHover() {
@@ -1112,15 +1120,15 @@ suite("pluginListWidget", () => {
         ],
       };
       const actions = $("div");
-      widget.renderRemotePluginToggle(
+      widget["renderRemotePluginToggle"](
         item,
         actions,
         store.add(new DisposableStore()),
       );
       const menuActions = store.add(new DisposableStore());
-      const [staleToggle, scopeAction] = widget
-        .getRemotePluginActions(item)
-        .map((action: Action) => menuActions.add(action));
+      const [staleToggle, scopeAction] = widget["getRemotePluginActions"](
+        item,
+      ).map((action: Action) => menuActions.add(action));
       const operation = scopeAction.run();
       const snapshot = (container: HTMLElement) => ({
         busy: container.getAttribute("aria-busy"),
@@ -1141,18 +1149,18 @@ suite("pluginListWidget", () => {
         /cannot be changed right now/,
       );
       const duringRerender = $("div");
-      widget.renderRemotePluginToggle(
+      widget["renderRemotePluginToggle"](
         { ...item },
         duringRerender,
         store.add(new DisposableStore()),
       );
       const rerendered = snapshot(duringRerender);
-      const disabledActions = widget
-        .getRemotePluginActions(item)
-        .map((action: Action) => {
+      const disabledActions = widget["getRemotePluginActions"](item).map(
+        (action: Action) => {
           menuActions.add(action);
           return action.enabled;
-        });
+        },
+      );
       if (fail) {
         void request.error(new Error("runtime refused"));
       } else {
@@ -1197,13 +1205,7 @@ suite("pluginListWidget", () => {
   }
 
   test("renders unavailable plugin enablement as a disabled switch with an accessible explanation", () => {
-    const widget: {
-      renderRemotePluginToggle(
-        item: ICustomizationItem,
-        actions: HTMLElement,
-        disposables: DisposableStore,
-      ): HTMLElement | undefined;
-    } = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService,
       hoverService: new (class extends mock<IHoverService>() {
         override setupDelayedHover() {
@@ -1234,25 +1236,21 @@ suite("pluginListWidget", () => {
         },
       ],
     };
-    const pending = widget
-      .renderRemotePluginToggle(
-        item,
-        $("div"),
-        store.add(new DisposableStore()),
-      )!
-      .querySelector("button")!;
+    const pending = widget["renderRemotePluginToggle"](
+      item,
+      $("div"),
+      store.add(new DisposableStore()),
+    )!.querySelector("button")!;
     pending.click();
     const pendingCalls = calls;
-    const ready = widget
-      .renderRemotePluginToggle(
-        {
-          ...item,
-          actions: [{ ...item.actions![0], enabled: true, tooltip: undefined }],
-        },
-        $("div"),
-        store.add(new DisposableStore()),
-      )!
-      .querySelector("button")!;
+    const ready = widget["renderRemotePluginToggle"](
+      {
+        ...item,
+        actions: [{ ...item.actions![0], enabled: true, tooltip: undefined }],
+      },
+      $("div"),
+      store.add(new DisposableStore()),
+    )!.querySelector("button")!;
     ready.click();
     assert.deepStrictEqual(
       {
@@ -1285,14 +1283,14 @@ suite("pluginListWidget", () => {
         return { show() {}, hide() {}, update() {}, dispose() {} };
       }
     })();
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService,
       hoverService,
       notificationService: new TestNotificationService(),
     });
     const renderer = new PluginRemoteItemRenderer(
       (item, actions, disposables) =>
-        widget.renderRemoteListActions(item, actions, disposables),
+        widget["renderRemoteListActions"](item, actions, disposables),
       hoverService,
     );
     const row = $("div");
@@ -1443,7 +1441,7 @@ suite("pluginListWidget", () => {
 
   test("organization locks prevent switch and scope changes without blocking other actions", async () => {
     const calls: string[] = [];
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService,
       hoverService: new (class extends mock<IHoverService>() {
         override setupDelayedHover() {
@@ -1488,7 +1486,7 @@ suite("pluginListWidget", () => {
       ],
     };
     const controls = $("div");
-    widget.renderRemotePluginToggle(
+    widget["renderRemotePluginToggle"](
       item,
       controls,
       store.add(new DisposableStore()),
@@ -1503,7 +1501,7 @@ suite("pluginListWidget", () => {
         bubbles: true,
       }),
     );
-    const actions: Action[] = widget.getRemotePluginActions(item);
+    const actions: Action[] = widget["getRemotePluginActions"](item);
     actions.forEach((action) => store.add(action));
     for (const action of actions.slice(0, 2)) {
       await assert.rejects(
@@ -1541,14 +1539,14 @@ suite("pluginListWidget", () => {
         return { show() {}, hide() {}, update() {}, dispose() {} };
       }
     })();
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       harnessService,
       hoverService,
       notificationService: new TestNotificationService(),
     });
     const renderer = new PluginRemoteItemRenderer(
       (item, actions, disposables) =>
-        widget.renderRemoteListActions(item, actions, disposables),
+        widget["renderRemoteListActions"](item, actions, disposables),
       hoverService,
     );
     const row = $("div");
@@ -1596,7 +1594,7 @@ suite("pluginListWidget", () => {
           ".plugin-list-item-status-icon",
         )!;
         return {
-          label: widget.getPluginEntryAriaLabel(entry),
+          label: widget["getPluginEntryAriaLabel"](entry),
           icon: ["loading", "warning", "error"].find((kind) =>
             status.classList.contains(kind),
           ),
@@ -1752,7 +1750,11 @@ suite("pluginListWidget", () => {
       new (class extends mock<ICustomizationPluginOperations>() {
         override readonly plugins = installed;
       })();
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const harnessOperations = observableValue("harnessOperations", {
+      marketplaces: constObservable(marketplaceOperations),
+      plugins: constObservable(pluginOperations),
+    });
+    const widget = createWidget({
       configurationService: new TestConfigurationService({
         [CustomizationMarketplaceConfiguration.MarketplaceEnabled]: false,
       }),
@@ -1761,14 +1763,11 @@ suite("pluginListWidget", () => {
       emptyText: { textContent: "" },
       emptySubtext: { textContent: "" },
       showEmptySurface: () => shown.push("loading"),
-      harnessOperations: observableValue("harnessOperations", {
-        marketplaces: constObservable(marketplaceOperations),
-        plugins: constObservable(pluginOperations),
-      }),
+      harnessOperations,
       pluginOperations: constObservable(pluginOperations),
       updateMarketplaceList: () =>
         shown.push(
-          `results ${widget.marketplaceItems.map((item: IHarnessMarketplacePluginItem) => item.pluginName).join(", ")}`,
+          `results ${widget["marketplaceItems"].map((item: IHarnessMarketplacePluginItem) => item.pluginName).join(", ")}`,
         ),
     });
     const queryMarketplace = Reflect.get(
@@ -1799,7 +1798,7 @@ suite("pluginListWidget", () => {
     );
     await queryMarketplace.call(widget, { quiet: true });
     // Another session's harness lists other marketplaces.
-    widget.harnessOperations.set(
+    harnessOperations.set(
       {
         marketplaces: constObservable(
           createMarketplaceOperations("other", ["format"]),
@@ -1809,7 +1808,7 @@ suite("pluginListWidget", () => {
       undefined,
     );
     await queryMarketplace.call(widget, { quiet: true });
-    widget.marketplaceCts?.dispose();
+    widget["marketplaceCts"]?.dispose();
 
     assert.deepStrictEqual(
       { shown, queries },
@@ -1835,7 +1834,7 @@ suite("pluginListWidget", () => {
       readonly children?: readonly unknown[];
     };
     const renders: (readonly TreeNode[] | undefined)[] = [];
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       list: {
         setChildren: (_input: null, children?: readonly TreeNode[]) =>
           renders.push(children),
@@ -1879,17 +1878,17 @@ suite("pluginListWidget", () => {
 
     renderPluginTree.call(widget);
     const initial = describeRenders();
-    widget.installedItems = [
-      ...widget.installedItems,
+    widget["installedItems"] = [
+      ...widget["installedItems"],
       createItem("user-two", null),
     ];
     renderPluginTree.call(widget);
     const afterPluginAdded = describeRenders();
-    widget.searchQuery = "one";
+    widget["searchQuery"] = "one";
     renderPluginTree.call(widget);
     const whileSearching = describeRenders();
-    widget.searchQuery = "";
-    widget.browseMode = true;
+    widget["searchQuery"] = "";
+    widget["browseMode"] = true;
     renderPluginTree.call(widget);
     const whileBrowsing = describeRenders();
 
@@ -1921,7 +1920,7 @@ suite("pluginListWidget", () => {
         readonly children?: readonly TreeNode[];
       };
       let renderedChildren: readonly TreeNode[] = [];
-      const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+      const widget = createWidget({
         list: {
           setChildren: (_input: null, children?: readonly TreeNode[]) => {
             renderedChildren = children ?? [];
@@ -1999,12 +1998,7 @@ suite("pluginListWidget", () => {
   });
 
   test("host plugin accessibility labels do not imply a remote connection", () => {
-    const widget: {
-      getPluginEntryAriaLabel(element: {
-        type: "remote-item";
-        item: ICustomizationItem;
-      }): string;
-    } = Object.create(PluginListWidget.prototype);
+    const widget = createWidget({});
     const item: ICustomizationItem = {
       uri: URI.file("/plugins/host-plugin"),
       type: "plugin",
@@ -2015,12 +2009,12 @@ suite("pluginListWidget", () => {
     };
     assert.deepStrictEqual(
       [
-        widget.getPluginEntryAriaLabel({ type: "remote-item", item }),
-        widget.getPluginEntryAriaLabel({
+        widget["getPluginEntryAriaLabel"]({ type: "remote-item", item }),
+        widget["getPluginEntryAriaLabel"]({
           type: "remote-item",
           item: { ...item, status: "loaded" },
         }),
-        widget.getPluginEntryAriaLabel({
+        widget["getPluginEntryAriaLabel"]({
           type: "remote-item",
           item: {
             ...item,
@@ -2028,11 +2022,11 @@ suite("pluginListWidget", () => {
             statusMessage: "Invalid plugin manifest",
           },
         }),
-        widget.getPluginEntryAriaLabel({
+        widget["getPluginEntryAriaLabel"]({
           type: "remote-item",
           item: { ...item, origin: { kind: "account", label: "contoso" } },
         }),
-        widget.getPluginEntryAriaLabel({
+        widget["getPluginEntryAriaLabel"]({
           type: "remote-item",
           item: {
             ...item,
@@ -2049,15 +2043,15 @@ suite("pluginListWidget", () => {
             ],
           },
         }),
-        widget.getPluginEntryAriaLabel({
+        widget["getPluginEntryAriaLabel"]({
           type: "remote-item",
           item: { ...item, teamProvided: true },
         }),
-        widget.getPluginEntryAriaLabel({
+        widget["getPluginEntryAriaLabel"]({
           type: "remote-item",
           item: { ...item, teamProvided: true, organizationControl: {} },
         }),
-        widget.getPluginEntryAriaLabel({
+        widget["getPluginEntryAriaLabel"]({
           type: "remote-item",
           item: { ...item, delivery: "syncedFromClient" },
         }),
@@ -2107,7 +2101,7 @@ suite("pluginListWidget", () => {
         toResource: (path: string) => URI.joinPath(secondUri, path),
       },
     ];
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       list: {
         setChildren: (_input: null, children?: readonly TreeNode[]) =>
           (renderedChildren = children ?? []),
@@ -2180,7 +2174,7 @@ suite("pluginListWidget", () => {
       },
     };
     const calls: string[] = [];
-    const widget = Object.assign(Object.create(PluginListWidget.prototype), {
+    const widget = createWidget({
       browseMode: false,
       searchQuery: "",
       filterPlugins: async () => {},
@@ -2199,11 +2193,11 @@ suite("pluginListWidget", () => {
           calls.push(entries[0] === targetEntry ? "select" : "select-other"),
         domFocus: () => calls.push("dom-focus"),
       },
-    }) as PluginListWidget;
+    });
 
     assert.deepStrictEqual(
       {
-        revealed: await widget.revealAndSelectItemByUri(targetUri),
+        revealed: await widget["revealAndSelectItemByUri"](targetUri),
         calls,
       },
       {

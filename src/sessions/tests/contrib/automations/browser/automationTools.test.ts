@@ -609,6 +609,37 @@ function getText(result: IToolResult): string {
   return part.value;
 }
 
+function getJson(result: IToolResult): unknown {
+  return JSON.parse(getText(result));
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  assert.ok(value && typeof value === "object" && !Array.isArray(value));
+  return value as Record<string, unknown>;
+}
+
+function getProviders(result: IToolResult) {
+  const providers = getJson(result);
+  assert.ok(Array.isArray(providers));
+  return providers.map((entry: unknown) => {
+    const {
+      state,
+      automations,
+      historyState,
+      scheduling,
+      pendingScheduledRequests,
+    } = asRecord(entry);
+    assert.ok(Array.isArray(automations));
+    return {
+      state,
+      historyState,
+      scheduling,
+      pendingScheduledRequests,
+      automations: automations.map(asRecord),
+    };
+  });
+}
+
 suite("AutomationTools", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -752,7 +783,7 @@ suite("AutomationTools", () => {
     ];
     assert.deepStrictEqual(
       results.map((result) => ({
-        text: JSON.parse(getText(result)),
+        text: getJson(result),
         data: result.toolSpecificData,
       })),
       [
@@ -787,9 +818,9 @@ suite("AutomationTools", () => {
       service,
       createConfigurationService(),
     );
-    const [running] = JSON.parse(getText(await invoke(tool, {})));
+    const [running] = getProviders(await invoke(tool, {}));
     service.runs.set([], undefined);
-    const [idle] = JSON.parse(getText(await invoke(tool, {})));
+    const [idle] = getProviders(await invoke(tool, {}));
     assert.deepStrictEqual(
       {
         active: running.automations[0].activeRun,
@@ -958,7 +989,7 @@ suite("AutomationTools", () => {
 
     const result = await invoke(tool, {});
 
-    assert.deepStrictEqual(JSON.parse(getText(result)), [
+    assert.deepStrictEqual(getJson(result), [
       {
         providerId: "local-agent-host",
         providerLabel: "Local Agent Host",
@@ -1039,7 +1070,7 @@ suite("AutomationTools", () => {
       [{ id: "cloud", enabled: false }],
     );
     const result = await invoke(tool, {});
-    assert.deepStrictEqual(JSON.parse(getText(result)), []);
+    assert.deepStrictEqual(getJson(result), []);
   });
 
   test("listAutomations keeps ready provider results independent from an unavailable provider", async () => {
@@ -1068,7 +1099,7 @@ suite("AutomationTools", () => {
 
     assert.deepStrictEqual(
       {
-        providers: JSON.parse(getText(result)),
+        providers: getJson(result),
         message: result.toolResultMessage,
       },
       {
@@ -1142,14 +1173,12 @@ suite("AutomationTools", () => {
     );
 
     const result = await invoke(tool, {});
-    const providers = JSON.parse(getText(result));
+    const providers = getProviders(result);
 
     assert.deepStrictEqual(
       {
         state: providers[0].state,
-        ids: providers[0].automations.map(
-          (automation: { id: string }) => automation.id,
-        ),
+        ids: providers[0].automations.map((automation) => automation.id),
         availableOperations: providers[0].automations[0].availableOperations,
         message: result.toolResultMessage,
       },
@@ -1171,7 +1200,7 @@ suite("AutomationTools", () => {
     );
 
     const result = await invoke(tool, {});
-    const listed = JSON.parse(getText(result))[0].automations[0];
+    const listed = getProviders(result)[0].automations[0];
 
     assert.deepStrictEqual(
       {
@@ -1228,7 +1257,7 @@ suite("AutomationTools", () => {
           typeof message === "string" ? message : message?.value,
         calls: runner.calls,
         runTokenCancelledAfterDispatch,
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
       },
       {
         confirmationTitle: "Run Automation?",
@@ -1276,7 +1305,7 @@ suite("AutomationTools", () => {
     assert.deepStrictEqual(
       {
         calls: runner.calls,
-        status: JSON.parse(getText(result)).status,
+        status: asRecord(getJson(result)).status,
       },
       {
         calls: [{ automationId: "automation-1", cancelled: false }],
@@ -1301,7 +1330,7 @@ suite("AutomationTools", () => {
       { automationId: automation.id },
       SESSION_RESOURCE,
     );
-    assert.deepStrictEqual(JSON.parse(getText(result)), {
+    assert.deepStrictEqual(getJson(result), {
       status: "accepted",
       automation: { id: automation.id, name: automation.name },
     });
@@ -1341,7 +1370,7 @@ suite("AutomationTools", () => {
         confirmation: prepared.confirmationMessages,
         // The runner owns the claim, so the tool still dispatches and lets it decline.
         runsCreated: automationService.runs.get().length,
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
       },
       {
         confirmation: undefined,
@@ -1420,7 +1449,7 @@ suite("AutomationTools", () => {
         options: prepared?.confirmationMessages?.customOptions,
         deleted: automationService.deleted,
         automations: automationService.automations.get(),
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
       },
       {
         confirmationTitle: "Delete Automation?",
@@ -1638,7 +1667,7 @@ suite("AutomationTools", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
         deleted: automationService.deleted,
         automations: automationService.automations.get(),
       },
@@ -1670,7 +1699,7 @@ suite("AutomationTools", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
         deleted: automationService.deleted,
         automations: automationService.automations.get(),
       },
@@ -1706,7 +1735,7 @@ suite("AutomationTools", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
         deleted: automationService.deleted,
         automations: automationService.automations.get(),
       },
@@ -1892,7 +1921,8 @@ suite("AutomationTools", () => {
     assert.deepStrictEqual(
       {
         patches: automationService.updated.map((update) => update.patch),
-        conditions: JSON.parse(getText(result)).automation.disableConditions,
+        conditions: asRecord(asRecord(getJson(result)).automation)
+          .disableConditions,
       },
       {
         patches: [{ enabled: true }, { disableConditions }],
@@ -2126,8 +2156,9 @@ suite("AutomationTools", () => {
     assert.deepStrictEqual(
       {
         created: service.created,
-        status: JSON.parse(getText(result)).status,
-        conversation: JSON.parse(getText(result)).automation.conversation,
+        status: asRecord(getJson(result)).status,
+        conversation: asRecord(asRecord(getJson(result)).automation)
+          .conversation,
         confirmsPromptAndDestination:
           confirmation?.includes(parameters.prompt) &&
           confirmation.includes("The original conversation"),
@@ -2217,15 +2248,17 @@ suite("AutomationTools", () => {
       providers,
       scheduled,
     );
-    const [provider] = JSON.parse(getText(await invoke(tool, {})));
+    const [provider] = getProviders(await invoke(tool, {}));
+    const scheduling = asRecord(provider.scheduling);
+    assert.ok(typeof scheduling.currentTime === "string");
     assert.deepStrictEqual(
       {
-        support: provider.scheduling.supportsOneTime,
-        canSchedule: provider.scheduling.canSchedule,
-        reason: provider.scheduling.unavailableReason,
+        support: scheduling.supportsOneTime,
+        canSchedule: scheduling.canSchedule,
+        reason: scheduling.unavailableReason,
         hasClock:
-          Number.isFinite(Date.parse(provider.scheduling.currentTime)) &&
-          typeof provider.scheduling.timeZone === "string",
+          Number.isFinite(Date.parse(scheduling.currentTime)) &&
+          typeof scheduling.timeZone === "string",
         pending: provider.pendingScheduledRequests,
         receipt: provider.automations[0].oneTimeRunId,
         destination: provider.automations[0].conversation,
@@ -2288,7 +2321,7 @@ suite("AutomationTools", () => {
     );
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
         data: result.toolSpecificData,
         created: service.created,
       },
@@ -2639,7 +2672,7 @@ suite("AutomationTools", () => {
       );
       assert.deepStrictEqual(
         {
-          status: JSON.parse(getText(result)).status,
+          status: asRecord(getJson(result)).status,
           created: service.created,
         },
         { status: "cancelled", created: [] },
@@ -2848,7 +2881,7 @@ suite("AutomationTools", () => {
       context.parameters,
     );
     assert.deepStrictEqual(
-      { result: JSON.parse(getText(result)), errors },
+      { result: getJson(result), errors },
       {
         result: {
           status: "queued",
@@ -2920,7 +2953,7 @@ suite("AutomationTools", () => {
     });
     assert.deepStrictEqual(
       {
-        status: JSON.parse(getText(result)).status,
+        status: asRecord(getJson(result)).status,
         schedules: automationService.created.map(
           (automation) => automation.schedule,
         ),
@@ -2971,7 +3004,7 @@ suite("AutomationTools", () => {
     ];
     assert.deepStrictEqual(
       {
-        statuses: results.map((result) => JSON.parse(getText(result)).status),
+        statuses: results.map((result) => asRecord(getJson(result)).status),
         updates: automationService.updated,
       },
       {
@@ -3068,7 +3101,7 @@ suite("AutomationTools", () => {
     assert.deepStrictEqual(
       {
         created: automationService.created,
-        status: JSON.parse(getText(result)).status,
+        status: asRecord(getJson(result)).status,
         toolSpecificData: result.toolSpecificData,
       },
       {
@@ -3230,13 +3263,13 @@ suite("AutomationTools", () => {
         },
         CHAT_RESOURCE,
       );
-      const response = JSON.parse(getText(result));
+      const response = asRecord(getJson(result));
       assert.deepStrictEqual(
         {
           error: result.toolResultError,
           created: automationService.created,
           status: response.status,
-          returnedConditions: response.automation.disableConditions,
+          returnedConditions: asRecord(response.automation).disableConditions,
         },
         {
           error: undefined,
@@ -3287,7 +3320,7 @@ suite("AutomationTools", () => {
         },
         CHAT_RESOURCE,
       );
-      statuses.push(JSON.parse(getText(valid)).status);
+      statuses.push(asRecord(getJson(valid)).status);
     }
     const invalid = await invoke(
       tool,
@@ -3349,7 +3382,7 @@ suite("AutomationTools", () => {
         ...change,
       });
       results.push({
-        status: JSON.parse(getText(result)).status,
+        status: asRecord(getJson(result)).status,
         patch: service.updated[0]?.patch,
       });
     }
@@ -3652,7 +3685,7 @@ suite("AutomationTools", () => {
     assert.deepStrictEqual(
       {
         updated: automationService.updated,
-        status: JSON.parse(getText(result)).status,
+        status: asRecord(getJson(result)).status,
         toolSpecificData: result.toolSpecificData,
       },
       {
@@ -3712,8 +3745,8 @@ suite("AutomationTools", () => {
     assert.deepStrictEqual(
       {
         updated: automationService.updated,
-        limitedAutomation: JSON.parse(getText(limitedResult)).automation,
-        unlimitedAutomation: JSON.parse(getText(unlimitedResult)).automation,
+        limitedAutomation: asRecord(getJson(limitedResult)).automation,
+        unlimitedAutomation: asRecord(getJson(unlimitedResult)).automation,
       },
       {
         updated: [
@@ -3954,8 +3987,8 @@ suite("AutomationTools", () => {
       createListAutomationsTool(automationService, configurationService),
       {},
     );
-    const returnedTemplate = JSON.parse(getText(listed))[0].automations[0]
-      .sessionTemplate;
+    const returnedTemplate =
+      getProviders(listed)[0].automations[0].sessionTemplate;
     const tool = createConfigureAutomationTool(
       automationService,
       new FakeSessionsManagementService(undefined),
@@ -4167,7 +4200,7 @@ suite("AutomationTools", () => {
 
     assert.deepStrictEqual(
       {
-        status: JSON.parse(getText(result)).status,
+        status: asRecord(getJson(result)).status,
         updated: automationService.updated,
       },
       {
@@ -4222,7 +4255,7 @@ suite("AutomationTools", () => {
       assert.deepStrictEqual(
         {
           error: result.toolResultError,
-          status: JSON.parse(getText(result)).status,
+          status: asRecord(getJson(result)).status,
           updates: automationService.updated.length,
           creates: automationService.created.length,
           owner: update?.patch.target?.providerId,
@@ -4446,7 +4479,7 @@ suite("AutomationTools", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: getJson(result),
         created: automationService.created,
       },
       {
