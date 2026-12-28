@@ -58,7 +58,7 @@ impl DepImpact {
 		files: PackageFiles,
 		snapshot: RunnerSnapshot<'_>,
 		changed: &[&str],
-		scan: impl FnMut(&str) -> Result<Vec<String>>,
+		scan: impl FnMut(&[String]) -> Result<Vec<Vec<String>>>,
 	) -> Result<Self> {
 		let input = serde_json::json!({
 			"config": {
@@ -98,7 +98,7 @@ pub fn harness_modules(
 
 fn run_bun<T: serde::de::DeserializeOwned>(
 	input: impl Serialize,
-	mut scan: impl FnMut(&str) -> Result<Vec<String>>,
+	mut scan: impl FnMut(&[String]) -> Result<Vec<Vec<String>>>,
 ) -> Result<T> {
 	// Embed the same classifier as CI so historical revisions supply data only.
 	let mut child = Command::new("bun")
@@ -123,10 +123,7 @@ fn run_bun<T: serde::de::DeserializeOwned>(
 				return Ok(serde_json::from_str(&line)?);
 			}
 			let paths: Vec<String> = serde_json::from_str(&line)?;
-			let imports = paths
-				.iter()
-				.map(|path| scan(path))
-				.collect::<Result<Vec<_>>>()?;
+			let imports = scan(&paths)?;
 			writeln!(stdin, "{}", serde_json::to_string(&imports)?)?;
 		}
 		anyhow::bail!("Bun returned no dependency analysis")
@@ -263,7 +260,7 @@ mod tests {
 			..Default::default()
 		};
 		let i = DepImpact::analyze(for_tests(), lockfile(before, after), snapshot, &[], |_| {
-			Ok(vec!["server".into()])
+			Ok(vec![vec!["server".into()]])
 		})
 		.unwrap();
 		assert_eq!(
@@ -285,7 +282,7 @@ mod tests {
 			..Default::default()
 		};
 		let i = DepImpact::analyze(for_tests(), lockfile(before, after), snapshot, &[], |_| {
-			Ok(vec!["launcher".into()])
+			Ok(vec![vec!["launcher".into()]])
 		})
 		.unwrap();
 		assert_eq!(

@@ -264,8 +264,13 @@ export function classifier(config: PathConfig) {
 
 type Reports = typeof import('./planOutput.ts');
 
-export async function serve(dispatch: (args: string[]) => unknown, { preparePlan, affectedReport }: Reports) {
+export async function serve(
+	dispatch: (args: string[]) => unknown,
+	{ preparePlan, affectedReport }: Reports,
+	parser: typeof import('./runner.ts').runnerParser
+) {
 	let classify: ReturnType<typeof classifier>['classify'] | undefined;
+	let scan: ReturnType<typeof parser> | undefined;
 	// The caller waits for a reply before sending the next batch.
 	let chunks: Uint8Array[] = [];
 	for await (const chunk of Bun.stdin.stream()) {
@@ -273,7 +278,9 @@ export async function serve(dispatch: (args: string[]) => unknown, { preparePlan
 		if (chunk.at(-1) !== 10) {
 			continue;
 		}
-		const input: string | string[] | import('./planOutput.ts').ReportInput = JSON.parse(Buffer.concat(chunks).toString());
+		const input: string | string[] | (import('./planOutput.ts').ReportInput & { runners?: never }) | import('./runner.ts').RunnerInput = JSON.parse(
+			Buffer.concat(chunks).toString()
+		);
 		chunks = [];
 		if (Array.isArray(input)) {
 			if (classify) {
@@ -286,6 +293,10 @@ export async function serve(dispatch: (args: string[]) => unknown, { preparePlan
 				}
 			}
 		} else if (typeof input === 'object') {
+			if (input.runners) {
+				console.log(JSON.stringify(scan!(input)));
+				continue;
+			}
 			if (input.affected) {
 				console.log(JSON.stringify(affectedReport(input, input.affected)));
 				continue;
@@ -304,6 +315,7 @@ export async function serve(dispatch: (args: string[]) => unknown, { preparePlan
 		} else {
 			try {
 				const config = parseConfig(input);
+				scan = parser(Object.keys(config.pathAliases), config.moduleLoaders, process.env.RIPPLE_PARSER!);
 				classify = classifier(config).classify;
 				const aliases = Object.entries(config.pathAliases).sort(([a], [b]) => Buffer.byteLength(b) - Buffer.byteLength(a) || compare(a, b));
 				const injectedGlobals = Object.entries(config.injectedGlobals).sort(([a], [b]) => compare(a, b));

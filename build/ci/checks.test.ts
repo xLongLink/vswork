@@ -14,9 +14,34 @@ import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/pac
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { affectedReport, preparePlan, type PlanInput } from '../ripple/planOutput.ts';
 import { replayReporter } from '../ripple/replay.ts';
+import { runnerParser } from '../ripple/runner.ts';
 import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
+
+test('Ripple runner imports follow value bindings across edits and isolate parse failures', () => {
+	const scan = runnerParser([], ['loadModule'], readFileSync(new URL('../ripple/runnerPlugin.ts', import.meta.url), 'utf8'));
+	const source = `import { café } from 'library';
+		interface Keys { [café]: typeof café }
+		function run(café: Keys) { return café; }
+		loadModule('driver');`;
+	const [first, broken] = scan({
+		runners: [
+			['runner.ts', source],
+			['broken.ts', 'const x = ;']
+		]
+	});
+	assert.deepEqual(first?.specs, ['driver']);
+	assert.equal(broken, null);
+	const [changed, repaired] = scan({
+		runners: [
+			['runner.ts', source + 'run(café);'],
+			['broken.ts', `require('helper');`]
+		]
+	});
+	assert.deepEqual(changed?.specs, ['library', 'driver']);
+	assert.deepEqual(repaired?.specs, ['helper']);
+});
 
 test('Ripple replay streams weighted shares and distinguishes hub reach from selected work', t => {
 	const dir = mkdtempSync(join(tmpdir(), 'ripple replay-'));
