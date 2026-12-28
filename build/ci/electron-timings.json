@@ -1,8 +1,0 @@
-{
-	"vs/workbench/contrib/chat/test/browser/widget/chatListWidget.test": 71186,
-	"vs/workbench/contrib/chat/test/browser/widget/chatListRenderer.test": 50047,
-	"vs/workbench/contrib/chat/test/browser/widget/chatPetWidget.test": 46315,
-	"vs/workbench/test/browser/parts/editor/multiEditorTabsControl.test": 37693,
-	"vs/sessions/contrib/sessions/test/browser/sessionsList.test": 34906,
-	"vs/workbench/contrib/chat/test/browser/widget/chatWorkingLogoAtlas.test": 32740
-}
