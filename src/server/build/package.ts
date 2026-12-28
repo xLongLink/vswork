@@ -12,7 +12,7 @@ import {
 import { gunzipSync } from "node:zlib";
 import * as path from "path";
 import { Readable } from "stream";
-import { through, merge, mapStreamSync } from "../../../build/lib/streams.ts";
+import { merge, mapStreamSync } from "../../../build/lib/streams.ts";
 import * as util from "../../../build/lib/util.ts";
 import { getVersion } from "../../../build/lib/getVersion.ts";
 import * as task from "../../../build/lib/task.ts";
@@ -43,15 +43,12 @@ import {
   compileNativeExtensionsBuildTask,
   compileExtensionMediaBuildTask,
 } from "../../extensions/build/tasks.mts";
-import crypto from "crypto";
-import log from "../../../build/lib/log.ts";
 import { runBundle } from "../../../build/bundle/run.ts";
 import {
   bundleDirectory,
   getBootstrapEntryPointsForTarget,
 } from "../../../build/bundle/targets.ts";
 import { fetchUrls } from "../../../build/lib/fetch.ts";
-import { downloadFeedPackage } from "../../../build/lib/azureFeed.ts";
 import { getRipgrepExcludeFilter } from "../../../build/lib/ripgrep.ts";
 import { getServerNodeVersion } from "../../../build/lib/node.ts";
 
@@ -75,29 +72,25 @@ const BUILD_TARGETS = [
   { platform: "linux", arch: "alpine" },
 ];
 
-function getNodeChecksum(expectedName: string): string | undefined {
-  const nodeJsChecksums = fs.readFileSync(
-    path.join(REPO_ROOT, "build", "checksums", "nodejs.txt"),
-    "utf8",
-  );
-  for (const line of nodeJsChecksums.split("\n")) {
-    const [checksum, name] = line.split(/\s+/);
-    if (name === expectedName) {
-      return checksum;
-    }
-  }
-  return undefined;
-}
+const nodeVersion = getServerNodeVersion(REPO_ROOT);
+const nodeChecksums: Readonly<Record<string, string>> = {
+  "darwin-arm64":
+    "ff6e17d4874b76d272212b908cc020d6e815fba5a6c7eaaa06add725840307fd",
+  "darwin-x64":
+    "977614af0504c81045e7fd85596dbca0e5f951b96681516dadafedcca8c447f7",
+  "linux-arm64":
+    "261af2af250dfd7e9f25cf151d1b2713a0adf8f10a9ad116c4947f68627affe8",
+  "linux-x64":
+    "061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2",
+  "win32-arm64":
+    "172e320db179ce416fc012b96b9917dacfb442beb081de57c4deaed7b5a24644",
+  "win32-x64":
+    "86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6",
+};
+const alpineDigest =
+  "sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5";
 
-function extractAlpinefromDocker(
-  nodeVersion: string,
-  platform: string,
-  arch: string,
-) {
-  const imageName = arch === "arm64" ? "arm64v8/node" : "node";
-  log(
-    `Downloading node.js ${nodeVersion} ${platform} ${arch} from docker image ${imageName}`,
-  );
+function extractAlpineNode(arch: string) {
   const {
     stdout: contents,
     success,
@@ -106,7 +99,9 @@ function extractAlpinefromDocker(
     "docker",
     "run",
     "--rm",
-    `${imageName}:${nodeVersion}-alpine`,
+    "--platform",
+    arch === "arm64" ? "linux/arm64" : "linux/amd64",
+    `node:${nodeVersion}-alpine@${alpineDigest}`,
     "/bin/sh",
     "-c",
     'cat "$(command -v node)"',
@@ -164,59 +159,6 @@ function patchElfLoadAlign(): NodeJS.ReadWriteStream {
   });
 }
 
-const { nodeVersion, internalNodeVersion } = getServerNodeVersion(REPO_ROOT);
-
-// In product builds, the server (reh) Node.js binaries are fetched on demand
-// from our Azure Artifacts feed named by `product.nodejsArtifactFeed` using the
-// `az` CLI, instead of from nodejs.org (which is used by OSS builds when no feed
-// is configured). Each universal package contains exactly one file, named after
-// the asset minus its last extension, lowercased and sanitized (e.g.
-// `node-v24.15.0-linux-x64.tar`, `win-x64-node`).
-const nodejsArtifactFeed = product.nodejsArtifactFeed;
-
-function internalNodeFeedPackageName(assetName: string): string {
-  return assetName
-    .replace(/\.[^.]+$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, "-")
-    .replace(/^[._-]+/, "")
-    .replace(/[._-]+$/, "");
-}
-
-function fetchNodejsFromInternalFeed(
-  feed: string,
-  assetName: string,
-  version: string,
-  checksumSha256: string | undefined,
-): NodeJS.ReadWriteStream {
-  const result = through();
-  (async () => {
-    try {
-      const filePath = await downloadFeedPackage(REPO_ROOT, "nodejs-feed", {
-        feed,
-        name: internalNodeFeedPackageName(assetName),
-        version,
-      });
-      const contents = await fs.promises.readFile(filePath);
-      if (checksumSha256) {
-        const actual = crypto
-          .createHash("sha256")
-          .update(contents)
-          .digest("hex");
-        if (actual !== checksumSha256) {
-          throw new Error(
-            `Checksum mismatch for ${assetName} (expected ${checksumSha256}, actual ${actual})`,
-          );
-        }
-      }
-      result.end(new File({ path: path.basename(filePath), contents }));
-    } catch (err) {
-      result.emit("error", err);
-    }
-  })();
-  return result;
-}
-
 BUILD_TARGETS.forEach(({ platform, arch }) => {
   task.task(
     task.define(`node-${platform}-${arch}`, () => {
@@ -227,8 +169,9 @@ BUILD_TARGETS.forEach(({ platform, arch }) => {
         `${platform}-${arch}`,
       );
 
-      if (!fs.existsSync(nodePath)) {
-        return nodejs(platform, arch)!.pipe(writeFiles(nodePath));
+      const executable = platform === "win32" ? "node.exe" : "node";
+      if (!fs.existsSync(path.join(nodePath, executable))) {
+        return nodejs(platform, arch).pipe(writeFiles(nodePath));
       }
 
       return Promise.resolve(null);
@@ -252,104 +195,39 @@ function decompressNode() {
   });
 }
 
-function nodejs(
-  platform: string,
-  arch: string,
-): NodeJS.ReadableStream | undefined {
-  if (arch === "alpine") {
-    platform = "alpine";
-    arch = "x64";
-  }
-
-  log(
-    `Downloading node.js ${nodeVersion} ${platform} ${arch} from ${nodejsArtifactFeed || "https://nodejs.org"}...`,
-  );
-
-  const glibcPrefix = process.env["VSCODE_NODE_GLIBC"] ?? "";
-  let expectedName: string | undefined;
-  switch (platform) {
-    case "win32":
-      expectedName = nodejsArtifactFeed
-        ? `win-${arch}-node.exe`
-        : `win-${arch}/node.exe`;
-      break;
-
-    case "darwin":
-      expectedName = `node-v${nodeVersion}-${platform}-${arch}.tar.gz`;
-      break;
-    case "linux":
-      expectedName = `node-v${nodeVersion}${glibcPrefix}-${platform}-${arch}.tar.gz`;
-      break;
-    case "alpine":
-      expectedName = `node-v${nodeVersion}-linux-${arch}-musl.tar.gz`;
-      break;
-  }
-  const checksumSha256 = expectedName
-    ? getNodeChecksum(expectedName)
-    : undefined;
-
-  if (checksumSha256) {
-    log(`Using SHA256 checksum for checking integrity: ${checksumSha256}`);
-  } else {
-    log.warn(
-      `Unable to verify integrity of downloaded node.js binary because no SHA256 checksum was found!`,
+function nodejs(platform: string, arch: string): NodeJS.ReadableStream {
+  if (nodeVersion !== "24.22.3") {
+    throw new Error(
+      `Update server runtime checksums for Node.js ${nodeVersion}`,
     );
   }
-
-  switch (platform) {
-    case "win32":
-      return (
-        nodejsArtifactFeed
-          ? fetchNodejs(expectedName!, checksumSha256)
-          : fetchUrls(`/dist/v${nodeVersion}/win-${arch}/node.exe`, {
-              base: "https://nodejs.org",
-              checksumSha256,
-            })
-      ).pipe(rename("node.exe"));
-    case "darwin":
-    case "linux": {
-      const downloaded = (
-        nodejsArtifactFeed
-          ? fetchNodejs(expectedName!, checksumSha256)
-          : fetchUrls(
-              `/dist/v${nodeVersion}/node-v${nodeVersion}-${platform}-${arch}.tar.gz`,
-              { base: "https://nodejs.org", checksumSha256 },
-            )
-      )
-        .pipe(decompressNode())
-        .pipe(untar())
-        .pipe(filter("**/node"))
-        .pipe(util.setExecutableBit("**"))
-        .pipe(rename("node"));
-      return platform === "linux" && arch === "x64"
-        ? downloaded.pipe(patchElfLoadAlign())
-        : downloaded;
-    }
-    case "alpine":
-      return nodejsArtifactFeed
-        ? fetchNodejs(expectedName!, checksumSha256)
-            .pipe(decompressNode())
-            .pipe(untar())
-            .pipe(filter("**/node"))
-            .pipe(util.setExecutableBit("**"))
-            .pipe(rename("node"))
-        : extractAlpinefromDocker(nodeVersion, platform, arch);
+  if (platform === "alpine" || arch === "alpine") {
+    return extractAlpineNode(arch === "alpine" ? "x64" : arch);
   }
-}
-
-// Fetches a server (reh) Node.js asset from the Azure Artifacts feed named by
-// `product.nodejsArtifactFeed`. Only called when that feed is configured.
-function fetchNodejs(
-  assetName: string,
-  checksumSha256: string | undefined,
-): NodeJS.ReadWriteStream {
-  const version = `${nodeVersion}-${internalNodeVersion}`;
-  return fetchNodejsFromInternalFeed(
-    nodejsArtifactFeed,
-    assetName,
-    version,
+  const name =
+    platform === "win32"
+      ? `win-${arch}/node.exe`
+      : `node-v${nodeVersion}-${platform}-${arch}.tar.gz`;
+  const checksumSha256 = nodeChecksums[`${platform}-${arch}`];
+  if (!checksumSha256) {
+    throw new Error(`No pinned SHA-256 for Node.js ${nodeVersion}/${name}`);
+  }
+  const archive = fetchUrls(`/dist/v${nodeVersion}/${name}`, {
+    base: "https://nodejs.org",
     checksumSha256,
-  );
+  });
+  if (platform === "win32") {
+    return archive.pipe(rename("node.exe"));
+  }
+  const downloaded = archive
+    .pipe(decompressNode())
+    .pipe(untar())
+    .pipe(filter("**/node"))
+    .pipe(util.setExecutableBit("**"))
+    .pipe(rename("node"));
+  return platform === "linux" && arch === "x64"
+    ? downloaded.pipe(patchElfLoadAlign())
+    : downloaded;
 }
 
 function packageTask(

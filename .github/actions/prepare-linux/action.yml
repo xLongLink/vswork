@@ -15,7 +15,7 @@ inputs:
     required: true
 outputs:
   electron:
-    description: Electron runtime version and build
+    description: Electron version
     value: ${{ steps.inputs.outputs.electron }}
 runs:
   using: composite
@@ -134,7 +134,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ~/.cache/ccache
-        key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/bun.lock', 'build/runtimes/bun.lock', 'build/checksums/*', 'build/npm/headers/**') }}
+        key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/bun.lock', 'build/runtimes/bun.lock', 'build/npm/headers/**') }}
         restore-keys: native-ubuntu24-${{ runner.arch }}-
     - name: Install build tools without rebuilding native workspaces
       if: steps.validate.outcome == 'success' && steps.plan.outputs.missing == 'build'
@@ -193,7 +193,7 @@ runs:
           flags=(--exclude='*/build/Release/obj.target/*.o' --exclude='*/build/Release/.deps')
           if [[ "$dir" == root ]]; then
             find . ./build/scripts -path ./build -prune -o -name node_modules -prune -print0 |
-              tar "${flags[@]}" -cf "$archive" .build/typings --null -T -
+              tar "${flags[@]}" -cf "$archive" --null -T -
           else
             if [[ "$dir" == runtimes ]]; then dir=build/runtimes; fi
             find "$dir" -mindepth 1 \( -path build/scripts -o -path build/runtimes \) -prune -o -name node_modules -prune -print0 | tar "${flags[@]}" -cf "$archive" --null -T -

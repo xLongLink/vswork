@@ -9,23 +9,14 @@ import { readNativeBuildConfig } from "../npm/nativeBuildEnv.ts";
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
-/**
- * The Electron version that the product ships, and its build in Microsoft's internal feeds: the
- * `target` and `msBuildId` of the `nativeBuild` field of the root `package.json`.
- */
-export interface ElectronVersion {
-  readonly electronVersion: string;
-  readonly msBuildId: string;
-}
-
-export function getElectronVersion(rootDir: string = root): ElectronVersion {
+export function getElectronVersion(rootDir: string = root): string {
   const config = readNativeBuildConfig(rootDir);
-  if (config?.runtime !== "electron" || !config.target || !config.msBuildId) {
+  if (config?.runtime !== "electron" || !config.target) {
     throw new Error(
-      `The nativeBuild field of ${path.join(rootDir, "package.json")} must have the runtime "electron", a target and an msBuildId.`,
+      `The nativeBuild field of ${path.join(rootDir, "package.json")} must have the runtime "electron" and a version.`,
     );
   }
-  return { electronVersion: config.target, msBuildId: config.msBuildId };
+  return config.target;
 }
 
 export function shouldDownloadElectron(
@@ -40,7 +31,7 @@ export function shouldDownloadElectron(
     return true;
   }
 
-  const { electronVersion } = getElectronVersion(repoRoot);
+  const electronVersion = getElectronVersion(repoRoot);
   const executable = electronExecutable(repoRoot, platform);
   try {
     const installedVersion = fs
@@ -93,7 +84,7 @@ export function electronExecutable(
  * Check the cached Electron version without launching it or requiring installed dependencies.
  */
 export function isExpectedElectronInstalled(rootDir: string = root): boolean {
-  const { electronVersion } = getElectronVersion(rootDir);
+  const electronVersion = getElectronVersion(rootDir);
   try {
     const installedVersion = fs
       .readFileSync(path.join(rootDir, ".build", "electron", "version"), "utf8")

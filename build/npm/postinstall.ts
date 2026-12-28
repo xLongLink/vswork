@@ -9,7 +9,6 @@ import * as os from "os";
 import { $ } from "bun";
 import { createHash } from "node:crypto";
 import { separateRoots, distroRoots } from "./dirs.ts";
-import { ensureElectronTypes } from "./electronTypes.ts";
 import { finishCloudSandbox } from "./cloudSandbox.ts";
 import {
   getNativeBuildEnv,
@@ -302,7 +301,6 @@ async function main() {
     throw new Error(`Use "bun run setup" with Bun ${pinned}.`);
   }
   await import("./preinstall.ts");
-  await ensureElectronTypes();
 
   // Older branches, such as release branches, skip their install scripts when
   // node_modules/.postinstall-state matches their inputs. Remove it on every install here, so

@@ -111,34 +111,26 @@ export const SUPPORTED_TARGETS: ReadonlySet<string> = new Set([
 export function getPinnedRuntimeIntegrityByTarget(): Readonly<
   Record<string, string>
 > {
-  const checksumFile = path.join(
-    THIS_DIR,
-    "../../../../build/checksums",
-    "dictation-runtime.txt",
-  );
-  const entries: Record<string, string> = {};
-  for (const line of fs
-    .readFileSync(checksumFile, "utf8")
-    .trim()
-    .split(/\r?\n/)) {
-    const [artifact, archiveSha256, extra] = line.trim().split(/\s+/);
-    const match = /^([^/]+)\/([a-z0-9-]+)\.tgz$/.exec(artifact);
-    if (
-      !match ||
-      match[1] !== getRuntimeVersion() ||
-      !SUPPORTED_TARGETS.has(match[2]) ||
-      entries[match[2]] ||
-      extra ||
-      !/^[a-f0-9]{64}$/.test(archiveSha256)
-    ) {
-      throw new Error(
-        `Invalid or outdated dictation runtime checksum: ${line}`,
-      );
-    }
-    entries[match[2]] = archiveSha256;
-  }
-  if (Object.keys(entries).length !== SUPPORTED_TARGETS.size) {
-    throw new Error(`Missing dictation runtime checksums in ${checksumFile}.`);
+  const entries: Readonly<Record<string, string>> = {
+    "darwin-arm64":
+      "72389a3348277154f741215aa3b9dff5241bae68b5d76792ea0334dc25f14859",
+    "linux-arm64":
+      "8b301d765e7a4f9eedec9a17f78893f2b0656b3f63a0967fef8c97a8866e8c74",
+    "linux-x64":
+      "7a859e6b70bab6a24b9e5d4423ce106281684d548602228921a6bc2a0810b465",
+    "win32-arm64":
+      "8eb466ae6156df25b0e22bc9849e10da57a7ce77726a35614f44c339476d7b2a",
+    "win32-x64":
+      "09da074781d68e6eee7c3a7d2067872e733e18fd5e1542fa09ca363b67a27bbf",
+  };
+  if (
+    getRuntimeVersion() !== "2.2.1" ||
+    Object.keys(entries).length !== SUPPORTED_TARGETS.size ||
+    [...SUPPORTED_TARGETS].some(
+      (target) => !/^[a-f0-9]{64}$/.test(entries[target]),
+    )
+  ) {
+    throw new Error("Invalid or outdated dictation runtime checksums");
   }
   return entries;
 }

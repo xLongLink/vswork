@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import electronChecksums from "electron/checksums.json" with { type: "json" };
 import fs from "fs";
 import path from "path";
 import { createHash } from "crypto";
@@ -28,9 +29,8 @@ export async function retryTransientDownload<T>(
     try {
       return await download();
     } catch (err) {
-      const statusCode = (
-        err as { response?: { statusCode?: unknown } } | undefined
-      )?.response?.statusCode;
+      const statusCode = (err as { response?: Response } | undefined)?.response
+        ?.status;
       const clientError =
         typeof statusCode === "number" &&
         statusCode >= 400 &&
@@ -51,19 +51,9 @@ export async function retryTransientDownload<T>(
 export async function verifyLibcxxArtifact(
   filePath: string,
   artifactName: string,
-  checksums = fs.readFileSync(
-    path.join(
-      import.meta.dirname,
-      "../../../../build/checksums",
-      "electron.txt",
-    ),
-    "utf8",
-  ),
+  checksums: Readonly<Record<string, string>> = electronChecksums,
 ): Promise<void> {
-  const expected = checksums
-    .split(/\r?\n/)
-    .map((line) => line.trim().split(/\s+/))
-    .find(([, name]) => name === `*${artifactName}`)?.[0];
+  const expected = checksums[artifactName];
   if (!expected || !/^[a-f0-9]{64}$/.test(expected)) {
     throw new Error(`No pinned SHA-256 for ${artifactName}`);
   }
@@ -85,17 +75,16 @@ export async function downloadLibcxxHeaders(
   electronVersion: string,
   lib_name: string,
 ): Promise<void> {
-  if (await fs.existsSync(path.resolve(outDir, "include"))) {
+  if (fs.existsSync(path.resolve(outDir, "include"))) {
     return;
   }
-  if (!(await fs.existsSync(outDir))) {
-    await fs.mkdirSync(outDir, { recursive: true });
-  }
+  fs.mkdirSync(outDir, { recursive: true });
 
   d(`downloading ${lib_name}_headers`);
   const headers = await retryTransientDownload(`${lib_name}_headers`, () =>
     downloadArtifact({
       version: electronVersion,
+      checksums: electronChecksums,
       isGeneric: true,
       artifactName: `${lib_name}_headers.zip`,
     }),
@@ -111,12 +100,10 @@ export async function downloadLibcxxObjects(
   electronVersion: string,
   targetArch: string = "x64",
 ): Promise<void> {
-  if (await fs.existsSync(path.resolve(outDir, "libc++.a"))) {
+  if (fs.existsSync(path.resolve(outDir, "libc++.a"))) {
     return;
   }
-  if (!(await fs.existsSync(outDir))) {
-    await fs.mkdirSync(outDir, { recursive: true });
-  }
+  fs.mkdirSync(outDir, { recursive: true });
 
   d(`downloading libcxx-objects-linux-${targetArch}`);
   const objects = await retryTransientDownload(
@@ -124,6 +111,7 @@ export async function downloadLibcxxObjects(
     () =>
       downloadArtifact({
         version: electronVersion,
+        checksums: electronChecksums,
         platform: "linux",
         artifactName: "libcxx-objects",
         arch: targetArch,
@@ -144,7 +132,7 @@ async function main(): Promise<void> {
   const libcxxabiHeadersDownloadDir =
     process.env["VSCODE_LIBCXXABI_HEADERS_DIR"];
   const arch = process.env["VSCODE_ARCH"];
-  const { electronVersion } = getElectronVersion();
+  const electronVersion = getElectronVersion();
 
   if (
     !libcxxObjectsDirPath ||

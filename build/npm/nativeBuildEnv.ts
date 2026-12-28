@@ -6,25 +6,6 @@
 import fs from "fs";
 import path from "path";
 
-/**
- * How an install root builds its native modules: the `nativeBuild` field of its `package.json`.
- * This is the one place that describes the field. For example, in the root `package.json`:
- *
- * ```json
- * "nativeBuild": {
- *   "runtime": "electron",
- *   "target": "43.8.3",
- *   "disturl": "https://electronjs.org/headers",
- *   "msBuildId": "15784459",
- *   "buildFromSource": true
- * }
- * ```
- *
- * The root `package.json` has the Electron version (read with `getElectronVersion()` of
- * `build/lib/electronVersion.ts`), `build/runtimes/package.json` the Node.js version of the server (read
- * with `getServerNodeVersion()` of `build/lib/node.ts`). An Electron or Node.js
- * update changes `target`, `msBuildId` and the checksums in `build/checksums/`.
- */
 export interface NativeBuildConfig {
   readonly modules?: readonly string[];
   /** The runtime that the native modules run in (`npm_config_runtime`). */
@@ -33,11 +14,6 @@ export interface NativeBuildConfig {
   readonly target?: string;
   /** Where node-gyp downloads the headers of the runtime from (`npm_config_disturl`). */
   readonly disturl: string;
-  /**
-   * The build of the runtime in Microsoft's internal feeds (`npm_config_ms_build_id`): product
-   * builds download Electron and the server's Node.js of this build.
-   */
-  readonly msBuildId?: string;
   /** Build native modules from source instead of downloading prebuilt binaries (`npm_config_build_from_source`). */
   readonly buildFromSource?: boolean;
   /** Give node-gyp the Clang settings from `process.config` for macOS server builds. */
@@ -51,7 +27,6 @@ const nativeBuildFields: Readonly<
   runtime: "string",
   target: "string",
   disturl: "string",
-  msBuildId: "string",
   buildFromSource: "boolean",
   forceProcessConfig: "boolean",
 };
@@ -64,7 +39,9 @@ export function readNativeBuildConfig(
   rootDir: string,
 ): NativeBuildConfig | undefined {
   const file = path.join(rootDir, "package.json");
-  const value: unknown = JSON.parse(fs.readFileSync(file, "utf8")).nativeBuild;
+  const { nativeBuild: value, devDependencies } = JSON.parse(
+    fs.readFileSync(file, "utf8"),
+  );
   if (value === undefined) {
     return undefined;
   }
@@ -100,6 +77,17 @@ export function readNativeBuildConfig(
   if (config.disturl === undefined) {
     throw fail('"disturl" is required');
   }
+  if (config.runtime === "electron") {
+    const target = devDependencies?.electron;
+    if (
+      config.target !== undefined ||
+      typeof target !== "string" ||
+      !/^\d+\.\d+\.\d+$/.test(target)
+    ) {
+      throw fail("pin Electron only in devDependencies.electron");
+    }
+    return { ...config, target };
+  }
   return config;
 }
 
@@ -110,7 +98,6 @@ export function getNativeBuildEnv(
   return {
     npm_config_disturl: config?.disturl,
     npm_config_target: config?.target,
-    npm_config_ms_build_id: config?.msBuildId,
     npm_config_runtime: config?.runtime,
     npm_config_build_from_source: config?.buildFromSource?.toString(),
     npm_config_force_process_config:

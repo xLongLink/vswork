@@ -3,7 +3,7 @@
 
 # Provisions WSL on the Windows Server 2022 CI agents. Their image only has the inbox WSL (wsl.exe 10.0.20348)
 # without a WSL2 kernel, and with the 2021 standalone kernel its utility VM intermittently hangs on import or
-# crashes processes, so CI installs the WSL release pinned in build/checksums/wsl.txt instead.
+# crashes processes, so CI installs the WSL release pinned below instead.
 
 $ErrorActionPreference = 'Stop'
 $script:WslExe = Join-Path $env:SystemRoot 'System32\wsl.exe'
@@ -85,7 +85,7 @@ function Write-WslHostInfo {
 
 <#
 .SYNOPSIS
-Installs the WSL release pinned in build/checksums/wsl.txt and makes WSL2 the default version, unless that release or
+Installs the WSL release pinned below and makes WSL2 the default version, unless that release or
 a newer one is already installed. Needs administrator rights.
 #>
 function Install-Wsl {
@@ -96,14 +96,9 @@ function Install-Wsl {
 		[switch] $DownloadOnly
 	)
 
-	$checksumFile = Join-Path $PSScriptRoot '..\..\..\..\build\checksums\wsl.txt'
-	$pin = Get-Content -LiteralPath $checksumFile | Where-Object { $_.Trim() } | Select-Object -First 1
-	if ($pin -notmatch '^(?<hash>[0-9a-f]{64})\s+\*?(?<file>wsl\.(?<release>\d+\.\d+\.\d+)\.\d+\.x64\.msi)\s*$') {
-		throw "Unexpected WSL installer pin in ${checksumFile}: $pin"
-	}
-	$hash = $Matches.hash
-	$file = $Matches.file
-	$release = $Matches.release
+	$release = '3.0.3'
+	$file = "wsl.$release.0.x64.msi"
+	$hash = 'ae977286974255bd26bf925f00f40f5692c6b2084155cbc0563c09aea091f211'
 	$installer = Join-Path $CacheDirectory $file
 
 	if (-not $DownloadOnly) {

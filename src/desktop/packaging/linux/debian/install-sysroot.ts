@@ -16,7 +16,6 @@ import type { DebianArchString } from "./types.ts";
 // Based on https://source.chromium.org/chromium/chromium/src/+/main:build/linux/sysroot_scripts/install-sysroot.py.
 const URL_PREFIX = "https://msftelectronbuild.z5.web.core.windows.net";
 const URL_PATH = "sysroots/toolchain";
-const REPO_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
 const ghApiHeaders: Record<string, string> = {
   Accept: "application/vnd.github.v3+json",
@@ -57,19 +56,22 @@ function getSha(filename: fs.PathLike): string {
   return hash.digest("hex");
 }
 
-function getVSCodeSysrootChecksum(expectedName: string) {
-  const checksums = fs.readFileSync(
-    path.join(REPO_ROOT, "build", "checksums", "vscode-sysroot.txt"),
-    "utf8",
-  );
-  for (const line of checksums.split("\n")) {
-    const [checksum, name] = line.split(/\s+/);
-    if (name === expectedName) {
-      return checksum;
-    }
-  }
-  return undefined;
-}
+const sysrootChecksums: Readonly<Record<string, string>> = {
+  "aarch64-linux-gnu-glibc-2.28-gcc-10.5.0.tar.gz":
+    "38fa5acc4e4f17cb7e3f599b5226a511b22cbdceeb38277d224b45f7280f518f",
+  "aarch64-linux-gnu-glibc-2.28-gcc-8.5.0.tar.gz":
+    "bcff71257397f76a4f7a76bbcfc425b4b60b16449e10b01a2cfce574c21d60da",
+  "aarch64-linux-musl-gcc-10.3.0.tar.gz":
+    "58cd59ee4038291fe8a7f4adccac0ecbe8d23cbad1cb650b381e45e7e1e22424",
+  "arm-rpi-linux-gnueabihf-glibc-2.28-gcc-10.5.0.tar.gz":
+    "a0a1573e93191ae5e3735eb6107f4daeb4be7f99c5af229114d990ac77db33eb",
+  "arm-rpi-linux-gnueabihf-glibc-2.28-gcc-8.5.0.tar.gz":
+    "375ecbb95c7eed95d6c7918af3c4418f2907e92e2f8d1b827a65bf46a8bbfc74",
+  "x86_64-linux-gnu-glibc-2.28-gcc-10.5.0.tar.gz":
+    "ac4b6b14b4cec027a22a51bbbb049b3504958a78106c8a8d5cec144206b767d1",
+  "x86_64-linux-gnu-glibc-2.28-gcc-8.5.0.tar.gz":
+    "1ebb6ef1fe2983269fd0855a88f9c9a37f9b515d16524a9146198e4cabdf34f7",
+};
 
 // Use native tar to preserve symlinks in the compiler toolchain sysroot.
 async function fetchUrl(options: IFetchOptions): Promise<void> {
@@ -142,7 +144,7 @@ export async function getVSCodeSysroot(
       break;
   }
   console.log(`Fetching ${expectedName} for ${triple}`);
-  const checksumSha256 = getVSCodeSysrootChecksum(expectedName);
+  const checksumSha256 = sysrootChecksums[expectedName];
   if (!checksumSha256) {
     throw new Error(`Could not find checksum for ${expectedName}`);
   }
@@ -175,7 +177,7 @@ export async function getVSCodeSysroot(
 export async function getChromiumSysroot(
   arch: DebianArchString,
 ): Promise<string> {
-  const sysrootJSONUrl = `https://raw.githubusercontent.com/electron/electron/v${getElectronVersion().electronVersion}/script/sysroots.json`;
+  const sysrootJSONUrl = `https://raw.githubusercontent.com/electron/electron/v${getElectronVersion()}/script/sysroots.json`;
   const sysrootDictLocation = `${tmpdir()}/sysroots.json`;
   const result = spawnSync("curl", [sysrootJSONUrl, "-o", sysrootDictLocation]);
   if (result.status !== 0) {

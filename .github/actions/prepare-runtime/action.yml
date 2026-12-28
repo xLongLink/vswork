@@ -12,7 +12,7 @@ inputs:
     description: Test suite or cache to prepare
   electron:
     required: true
-    description: Electron version and build
+    description: Electron version
 runs:
   using: composite
   steps:
@@ -52,7 +52,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: .build/electron
-        key: electron-${{ runner.os }}-${{ runner.arch }}-${{ inputs.electron }}-${{ hashFiles('build/checksums/electron.txt', 'product.json') }}
+        key: electron-${{ runner.os }}-${{ runner.arch }}-${{ inputs.electron }}-${{ hashFiles('bun.lock', 'product.json') }}
     - if: inputs.suite == 'cache-electron' && steps.electron.outputs.cache-hit != 'true'
       shell: bash
       run: bun run electron

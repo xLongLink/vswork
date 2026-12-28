@@ -12,7 +12,7 @@ import { patchWindowsRuntime } from "./win32Resources.ts";
 import packageJson from "../../package.json" with { type: "json" };
 import { getElectronVersion } from "./electronVersion.ts";
 import { getVersion } from "./getVersion.ts";
-import { downloadFeedPackage } from "./azureFeed.ts";
+import checksums from "electron/checksums.json" with { type: "json" };
 
 type DarwinDocumentSuffix = "document" | "script" | "file" | "source code";
 type DarwinDocumentType = {
@@ -125,9 +125,7 @@ function darwinBundleDocumentTypes(
   });
 }
 
-const { electronVersion, msBuildId } = getElectronVersion();
-
-const electronFeed: string | undefined = product.electronArtifactFeed;
+const electronVersion = getElectronVersion();
 
 const config = {
   copyright: "Copyright (C) 2026 Microsoft. All rights reserved",
@@ -327,27 +325,6 @@ export async function extractElectron(
   arch: string,
   artifactSuffix?: "symbols" | "pdb",
 ) {
-  const checksums = Object.fromEntries(
-    fs
-      .readFileSync(path.join(root, "build/checksums/electron.txt"), "utf8")
-      .trim()
-      .split(/\r?\n/)
-      .map((line) => line.split(/\s+\*?/).reverse()),
-  );
-  const feed = electronFeed;
-  const downloader = feed
-    ? {
-        async download(url: string, target: string) {
-          const name = path.basename(new URL(url).pathname, ".zip");
-          const source = await downloadFeedPackage(root, "electron-feed", {
-            feed,
-            name,
-            version: `${electronVersion}-${msBuildId}`,
-          });
-          await fs.promises.copyFile(source, target);
-        },
-      }
-    : undefined;
   const archive = await downloadArtifact({
     artifactName: "electron",
     version: electronVersion,
@@ -355,7 +332,6 @@ export async function extractElectron(
     arch: arch === "armhf" ? "armv7l" : arch,
     artifactSuffix,
     checksums,
-    downloader,
   });
   await new Bun.Archive(Bun.file(archive)).extract(destination);
 }

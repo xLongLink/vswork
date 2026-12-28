@@ -148,7 +148,7 @@ async function main(buildDir?: string): Promise<void> {
     preAutoEntitlements: false,
     preEmbedProvisioningProfile: false,
     keychain: getKeychainPath(tempDir),
-    version: getElectronVersion(root).electronVersion,
+    version: getElectronVersion(root),
     identity,
   };
 

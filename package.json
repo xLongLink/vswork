@@ -5,9 +5,7 @@
   "distro": "12a6f19e3171a5cc47967c67f3dd07ab0c70523b",
   "nativeBuild": {
     "runtime": "electron",
-    "target": "43.8.13",
     "disturl": "https://electronjs.org/headers",
-    "msBuildId": "16373930",
     "buildFromSource": true,
     "modules": [
       "@parcel/watcher",
@@ -95,9 +93,7 @@
     "core-ci": "bun build/ci/core.ts",
     "perf": "bun build/scripts/code-perf.mts",
     "perf:css": "bun build/scripts/workbench-css-performance.mts",
-    "update-build-ts-version": "bun add -D typescript@npm:@typescript/typescript6@^6.0.2 && bun add -D @typescript/native@npm:typescript@next && bun run --cwd build typecheck",
-    "setup-feed": "bun build/npm/feed.ts",
-    "reauth-feed": "bun build/npm/feed.ts --force"
+    "update-build-ts-version": "bun add -D typescript@npm:@typescript/typescript6@^6.0.2 && bun add -D @typescript/native@npm:typescript@next && bun run --cwd build typecheck"
   },
   "dependencies": {
     "@microsoft/1ds-core-js": "^3.2.13",
@@ -190,6 +186,7 @@
     "chromium-pickle-js": "^0.2.0",
     "cookie": "^0.7.2",
     "dompurify": "3.5.0",
+    "electron": "43.8.13",
     "events": "^3.3.0",
     "js-yaml": "^4.2.0",
     "jsonc-parser": "3.3.1",
