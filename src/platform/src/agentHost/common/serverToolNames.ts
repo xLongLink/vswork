@@ -16,22 +16,24 @@
  * This is a `const enum`: it is only ever referenced member-by-member and is
  * never iterated at runtime, so its members inline to plain string literals.
  */
-export const enum SessionServerToolName {
-  ListSessions = "list_sessions",
-  GetCurrentSession = "get_current_session",
-  SetWorkspace = "set_workspace",
-  IsolateSession = "isolate_session",
-  CreateSession = "create_session",
-  ListModels = "list_models",
-  CreateChat = "create_chat",
-  RenameChat = "rename_chat",
-  ArchiveChat = "archive_chat",
-  SendMessage = "send_message",
-  GetSessionContext = "get_session_context",
-  DeleteSession = "delete_session",
-  MoveSession = "move_session",
-  CheckoutPullRequestSession = "checkout_pr_session",
-}
+export const SessionServerToolName = {
+  ListSessions: "list_sessions",
+  GetCurrentSession: "get_current_session",
+  SetWorkspace: "set_workspace",
+  IsolateSession: "isolate_session",
+  CreateSession: "create_session",
+  ListModels: "list_models",
+  CreateChat: "create_chat",
+  RenameChat: "rename_chat",
+  ArchiveChat: "archive_chat",
+  SendMessage: "send_message",
+  GetSessionContext: "get_session_context",
+  DeleteSession: "delete_session",
+  MoveSession: "move_session",
+  CheckoutPullRequestSession: "checkout_pr_session",
+} as const;
+export type SessionServerToolName =
+  (typeof SessionServerToolName)[keyof typeof SessionServerToolName];
 
 /**
  * Whether {@link toolName} (a tool name as seen on a tool call) refers to
@@ -73,9 +75,11 @@ export const enum ArtifactIntegrationServerToolName {
 }
 
 /** Name of the tool that presents finished work to the user, shared between `common/` and `node/`. */
-export const enum WorkPresentationServerToolName {
-  PresentWork = "present_work",
-}
+export const WorkPresentationServerToolName = {
+  PresentWork: "present_work",
+} as const;
+export type WorkPresentationServerToolName =
+  (typeof WorkPresentationServerToolName)[keyof typeof WorkPresentationServerToolName];
 
 /** Whether {@link toolName} (bare, or prefixed like Claude's `mcp__<server>__<name>`) refers to `present_work`. */
 export function isPresentWorkTool(toolName: string): boolean {

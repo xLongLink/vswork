@@ -186,7 +186,9 @@ export function isMessageOfType(message: VSBuffer, type: MessageType): boolean {
   }
 }
 
-export const enum NativeLogMarkers {
-  Start = "START_NATIVE_LOG",
-  End = "END_NATIVE_LOG",
-}
+export const NativeLogMarkers = {
+  Start: "START_NATIVE_LOG",
+  End: "END_NATIVE_LOG",
+} as const;
+export type NativeLogMarkers =
+  (typeof NativeLogMarkers)[keyof typeof NativeLogMarkers];

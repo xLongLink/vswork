@@ -1836,22 +1836,24 @@ export interface IChatAgentFeedbackPullRequestThreadLink {
  * session from the file resource so a rendered tool call can link to a comment
  * without knowing the session URI.
  */
-export const enum AgentFeedbackReviewCommandId {
+export const AgentFeedbackReviewCommandId = {
   /** `(sessionOrChatResource)` -> `IChatAgentFeedbackReviewComment[]` (the `created` reviewable comments). */
-  GetComments = "_agentFeedbackReview.getComments",
+  GetComments: "_agentFeedbackReview.getComments",
   /** `(sessionOrChatResource)` -> `IChatAgentFeedbackPullRequestThreadLink[]` for comments mirrored from a pull request review thread. */
-  GetPullRequestThreadLinks = "_agentFeedbackReview.getPullRequestThreadLinks",
+  GetPullRequestThreadLinks: "_agentFeedbackReview.getPullRequestThreadLinks",
   /** `(sessionOrChatResource, commentId)` -> opens the file and reveals the comment. */
-  Reveal = "_agentFeedbackReview.reveal",
+  Reveal: "_agentFeedbackReview.reveal",
   /** `(resourceUri, range)` -> resolves the owning session and reveals the comment at that file range. */
-  RevealAt = "_agentFeedbackReview.revealAt",
+  RevealAt: "_agentFeedbackReview.revealAt",
   /** `(pullRequestThreadId, sessionOrChatResource?)` -> reveals the comment mirroring that GitHub review thread in the given session (or focused session when omitted); `false` when none does. */
-  RevealPullRequestThread = "_agentFeedbackReview.revealPullRequestThread",
+  RevealPullRequestThread: "_agentFeedbackReview.revealPullRequestThread",
   /** `(sessionOrChatResource, commentId)` -> deletes the comment entirely. */
-  Delete = "_agentFeedbackReview.delete",
+  Delete: "_agentFeedbackReview.delete",
   /** `(sessionOrChatResource, commentIds)` -> accepts (reveals) the given comments. */
-  Accept = "_agentFeedbackReview.accept",
-}
+  Accept: "_agentFeedbackReview.accept",
+} as const;
+export type AgentFeedbackReviewCommandId =
+  (typeof AgentFeedbackReviewCommandId)[keyof typeof AgentFeedbackReviewCommandId];
 
 export interface IChatMcpServersStarting {
   readonly kind: "mcpServersStarting";

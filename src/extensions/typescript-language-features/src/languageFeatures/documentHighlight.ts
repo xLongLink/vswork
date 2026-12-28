@@ -84,15 +84,15 @@ class TypeScriptDocumentHighlightProvider
 function convertDocumentHighlight(
   highlight: Proto.DocumentHighlightsItem,
 ): ReadonlyArray<vscode.DocumentHighlight> {
-  return highlight.highlightSpans.map(
-    (span) =>
-      new vscode.DocumentHighlight(
-        typeConverters.Range.fromTextSpan(span),
-        span.kind === "writtenReference"
-          ? vscode.DocumentHighlightKind.Write
-          : vscode.DocumentHighlightKind.Read,
-      ),
-  );
+  return highlight.highlightSpans.map((span) => {
+    const kind: `${typeof span.kind}` = span.kind;
+    return new vscode.DocumentHighlight(
+      typeConverters.Range.fromTextSpan(span),
+      kind === "writtenReference"
+        ? vscode.DocumentHighlightKind.Write
+        : vscode.DocumentHighlightKind.Read,
+    );
+  });
 }
 
 export function register(

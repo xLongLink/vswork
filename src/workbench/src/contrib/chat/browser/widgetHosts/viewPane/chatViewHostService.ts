@@ -173,9 +173,9 @@ export class ChatViewPaneHost implements IChatViewHost {
     visible: boolean,
   ): void {
     let part:
-      | Parts.PANEL_PART
-      | Parts.SIDEBAR_PART
-      | Parts.AUXILIARYBAR_PART
+      | typeof Parts.PANEL_PART
+      | typeof Parts.SIDEBAR_PART
+      | typeof Parts.AUXILIARYBAR_PART
       | undefined;
     switch (location) {
       case ViewContainerLocation.Panel:

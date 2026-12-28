@@ -139,7 +139,7 @@ interface Change {
   readonly uri: vscode.Uri;
   readonly originalUri: vscode.Uri;
   readonly renameUri: vscode.Uri | undefined;
-  readonly status: number;
+  readonly status: GitStatus;
 }
 
 interface RepositoryState {

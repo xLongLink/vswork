@@ -233,7 +233,11 @@ export function windowsKeyboardMappingEquals(
   if (!a || !b) {
     return false;
   }
-  for (let scanCode = 0; scanCode < ScanCode.MAX_VALUE; scanCode++) {
+  for (
+    let scanCode = ScanCode.None;
+    scanCode < ScanCode.MAX_VALUE;
+    scanCode++
+  ) {
     const strScanCode = ScanCodeUtils.toString(scanCode);
     const aEntry = a[strScanCode];
     const bEntry = b[strScanCode];
@@ -272,7 +276,11 @@ export function macLinuxKeyboardMappingEquals(
   if (!a || !b) {
     return false;
   }
-  for (let scanCode = 0; scanCode < ScanCode.MAX_VALUE; scanCode++) {
+  for (
+    let scanCode = ScanCode.None;
+    scanCode < ScanCode.MAX_VALUE;
+    scanCode++
+  ) {
     const strScanCode = ScanCodeUtils.toString(scanCode);
     const aEntry = a[strScanCode];
     const bEntry = b[strScanCode];

@@ -7,10 +7,10 @@ import { TextDocument, SemanticTokenData } from "./languageModes.js";
 import * as ts from "typescript";
 
 export function getSemanticTokenLegend() {
-  if (tokenTypes.length !== TokenType._) {
+  if (tokenTypes.length !== tokenTypeCount) {
     console.warn("TokenType has added new entries.");
   }
-  if (tokenModifiers.length !== TokenModifier._) {
+  if (tokenModifiers.length !== tokenModifierCount) {
     console.warn("TokenModifier has added new entries.");
   }
   return { types: tokenTypes, modifiers: tokenModifiers };
@@ -64,8 +64,8 @@ const enum TokenType {
   property = 9,
   function = 10,
   method = 11,
-  _ = 12,
 }
+const tokenTypeCount = 12;
 
 const enum TokenModifier {
   declaration = 0,
@@ -74,8 +74,8 @@ const enum TokenModifier {
   readonly = 3,
   defaultLibrary = 4,
   local = 5,
-  _ = 6,
 }
+const tokenModifierCount = 6;
 
 const TokenEncodingConsts = {
   typeOffset: 8,

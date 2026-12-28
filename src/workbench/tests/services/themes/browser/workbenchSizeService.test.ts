@@ -337,12 +337,13 @@ suite("WorkbenchSizeService", () => {
           return Position.BOTTOM;
         }
         override isVisible(part: Parts) {
-          return [
+          const visible: Parts[] = [
             Parts.TITLEBAR_PART,
             Parts.SIDEBAR_PART,
             Parts.EDITOR_PART,
             Parts.STATUSBAR_PART,
-          ].includes(part);
+          ];
+          return visible.includes(part);
         }
       })();
       const read = () => ({

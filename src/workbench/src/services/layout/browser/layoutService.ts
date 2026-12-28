@@ -28,19 +28,20 @@ export const IWorkbenchLayoutService = refineServiceDecorator<
   IWorkbenchLayoutService
 >(ILayoutService);
 
-export const enum Parts {
-  TITLEBAR_PART = "workbench.parts.titlebar",
-  BANNER_PART = "workbench.parts.banner",
-  ACTIVITYBAR_PART = "workbench.parts.activitybar",
-  SIDEBAR_PART = "workbench.parts.sidebar",
-  PANEL_PART = "workbench.parts.panel",
-  AUXILIARYBAR_PART = "workbench.parts.auxiliarybar",
-  SESSIONS_PART = "workbench.parts.sessions",
-  CUSTOM_VIEW_GRID_PART = "workbench.parts.customViewGrid",
-  CHAT_PART = "workbench.parts.chat",
-  EDITOR_PART = "workbench.parts.editor",
-  STATUSBAR_PART = "workbench.parts.statusbar",
-}
+export const Parts = {
+  TITLEBAR_PART: "workbench.parts.titlebar",
+  BANNER_PART: "workbench.parts.banner",
+  ACTIVITYBAR_PART: "workbench.parts.activitybar",
+  SIDEBAR_PART: "workbench.parts.sidebar",
+  PANEL_PART: "workbench.parts.panel",
+  AUXILIARYBAR_PART: "workbench.parts.auxiliarybar",
+  SESSIONS_PART: "workbench.parts.sessions",
+  CUSTOM_VIEW_GRID_PART: "workbench.parts.customViewGrid",
+  CHAT_PART: "workbench.parts.chat",
+  EDITOR_PART: "workbench.parts.editor",
+  STATUSBAR_PART: "workbench.parts.statusbar",
+} as const;
+export type Parts = (typeof Parts)[keyof typeof Parts];
 
 export const enum ZenModeSettings {
   SHOW_TABS = "zenMode.showTabs",
@@ -635,7 +636,9 @@ export function partOpensMaximizedFromString(
 }
 
 export type MULTI_WINDOW_PARTS =
-  Parts.EDITOR_PART | Parts.STATUSBAR_PART | Parts.TITLEBAR_PART;
+  | typeof Parts.EDITOR_PART
+  | typeof Parts.STATUSBAR_PART
+  | typeof Parts.TITLEBAR_PART;
 export type SINGLE_WINDOW_PARTS = Exclude<Parts, MULTI_WINDOW_PARTS>;
 
 export function isMultiWindowPart(part: Parts): part is MULTI_WINDOW_PARTS {

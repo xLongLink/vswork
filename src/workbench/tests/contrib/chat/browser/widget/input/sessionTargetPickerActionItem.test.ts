@@ -96,7 +96,9 @@ const baseAction: IAction = {
 };
 
 function createCodexItem(
-  type: AgentSessionProviders.Codex | AgentSessionProviders.AgentHostCodex,
+  type:
+    | typeof AgentSessionProviders.Codex
+    | typeof AgentSessionProviders.AgentHostCodex,
 ): ISessionTypeItem {
   return {
     type,

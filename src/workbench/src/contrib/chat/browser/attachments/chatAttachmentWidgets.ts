@@ -740,10 +740,10 @@ export class TerminalCommandAttachmentWidget extends AbstractChatAttachmentWidge
   }
 }
 
-const enum TerminalConstants {
-  MaxAttachmentOutputLineCount = 5,
-  MaxAttachmentOutputLineLength = 80,
-}
+const TerminalConstants = {
+  MaxAttachmentOutputLineCount: 5,
+  MaxAttachmentOutputLineLength: 80,
+} as const;
 
 function createTerminalCommandElements(
   element: HTMLElement,

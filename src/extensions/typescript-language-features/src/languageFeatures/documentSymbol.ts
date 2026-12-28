@@ -12,7 +12,7 @@ import * as PConst from "../tsServer/protocol/protocol.const";
 import * as typeConverters from "../typeConverters";
 import { ITypeScriptServiceClient } from "../typescriptService";
 
-const getSymbolKind = (kind: string): vscode.SymbolKind => {
+const getSymbolKind = (kind: Proto.ScriptElementKind): vscode.SymbolKind => {
   switch (kind) {
     case PConst.Kind.module:
       return vscode.SymbolKind.Module;

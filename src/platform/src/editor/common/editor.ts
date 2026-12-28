@@ -577,20 +577,20 @@ export const enum TextEditorSelectionRevealType {
   NearTopIfOutsideViewport = 3,
 }
 
-export const enum TextEditorSelectionSource {
+export const TextEditorSelectionSource = {
   /**
    * Programmatic source indicates a selection change that
    * was not triggered by the user via keyboard or mouse
    * but through text editor APIs.
    */
-  PROGRAMMATIC = "api",
+  PROGRAMMATIC: "api",
 
   /**
    * Navigation source indicates a selection change that
    * was caused via some command or UI component such as
    * an outline tree.
    */
-  NAVIGATION = "code.navigation",
+  NAVIGATION: "code.navigation",
 
   /**
    * Jump source indicates a selection change that
@@ -598,8 +598,10 @@ export const enum TextEditorSelectionSource {
    * location in the same or different text editor such
    * as "Go to definition".
    */
-  JUMP = "code.jump",
-}
+  JUMP: "code.jump",
+} as const;
+export type TextEditorSelectionSource =
+  (typeof TextEditorSelectionSource)[keyof typeof TextEditorSelectionSource];
 
 export interface ITextEditorOptions extends IEditorOptions {
   /**

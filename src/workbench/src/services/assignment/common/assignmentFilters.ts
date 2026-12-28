@@ -28,52 +28,55 @@ import {
 import { IChatEntitlementService } from "../../chat/common/chatEntitlementService.js";
 import { IExtensionService } from "../../extensions/common/extensions.js";
 
-export enum ExtensionsFilter {
+export const ExtensionsFilter = {
   /**
    * Version of the github.copilot extension.
    */
-  CopilotExtensionVersion = "X-Copilot-RelatedPluginVersion-githubcopilot",
+  CopilotExtensionVersion: "X-Copilot-RelatedPluginVersion-githubcopilot",
 
   /**
    * Version of the github.copilot-chat extension.
    */
-  CopilotChatExtensionVersion = "X-Copilot-RelatedPluginVersion-githubcopilotchat",
+  CopilotChatExtensionVersion:
+    "X-Copilot-RelatedPluginVersion-githubcopilotchat",
 
   /**
    * Version of the completions version.
    */
-  CompletionsVersionInCopilotChat = "X-VSCode-CompletionsInChatExtensionVersion",
+  CompletionsVersionInCopilotChat: "X-VSCode-CompletionsInChatExtensionVersion",
 
   /**
    * SKU of the copilot entitlement.
    */
-  CopilotSku = "X-GitHub-Copilot-SKU",
+  CopilotSku: "X-GitHub-Copilot-SKU",
 
   /**
    * The internal org of the user.
    */
-  MicrosoftInternalOrg = "X-Microsoft-Internal-Org",
+  MicrosoftInternalOrg: "X-Microsoft-Internal-Org",
 
   /**
    * The tracking ID of the user from Copilot entitlement API.
    */
-  CopilotTrackingId = "X-Copilot-CopilotTrackingId",
+  CopilotTrackingId: "X-Copilot-CopilotTrackingId",
 
   /**
    * Whether the `sn` flag is set to `'1'` in the copilot token.
    */
-  CopilotIsSn = "X-GitHub-Copilot-IsSn",
+  CopilotIsSn: "X-GitHub-Copilot-IsSn",
 
   /**
    * Whether the `fcv1` flag is set to `'1'` in the copilot token.
    */
-  CopilotIsFcv1 = "X-GitHub-Copilot-IsFcv1",
+  CopilotIsFcv1: "X-GitHub-Copilot-IsFcv1",
 
   /**
    * Whether the account belongs to a Proxima deployment.
    */
-  CopilotIsProxima = "X-GitHub-Copilot-IsProxima",
-}
+  CopilotIsProxima: "X-GitHub-Copilot-IsProxima",
+} as const;
+export type ExtensionsFilter =
+  (typeof ExtensionsFilter)[keyof typeof ExtensionsFilter];
 
 enum StorageVersionKeys {
   CopilotExtensionVersion = "extensionsAssignmentFilterProvider.copilotExtensionVersion",
@@ -434,19 +437,21 @@ function parseBillableOwner(
  * the GitHub account signals available in core. Hex org/business ids are not yet parsed
  * in core, so they are intentionally omitted here.
  */
-export enum GitHubAssignmentsFilter {
-  CopilotTrackingId = "copilottrackingid",
+export const GitHubAssignmentsFilter = {
+  CopilotTrackingId: "copilottrackingid",
   /** Whether the account is staff or belongs to a recognized internal organization. */
-  IsGhOrMsftStaff = "github_core_isghormsftstaff",
-  GhMsftOrExternal = "github_core_ghmsftorexternal",
-  CopilotSku = "github_core_copilotsku",
-  CopilotIsSn = "github_core_issn",
-  CopilotIsFcv1 = "github_core_isfcv1",
+  IsGhOrMsftStaff: "github_core_isghormsftstaff",
+  GhMsftOrExternal: "github_core_ghmsftorexternal",
+  CopilotSku: "github_core_copilotsku",
+  CopilotIsSn: "github_core_issn",
+  CopilotIsFcv1: "github_core_isfcv1",
   /** The universal key of who pays for the user's Copilot. */
-  CopilotBillableEntityId = "github_core_copilotbillableentityid",
+  CopilotBillableEntityId: "github_core_copilotbillableentityid",
   /** Whether the account belongs to a Proxima deployment. */
-  CopilotIsProxima = "github_core_isproxima",
-}
+  CopilotIsProxima: "github_core_isproxima",
+} as const;
+export type GitHubAssignmentsFilter =
+  (typeof GitHubAssignmentsFilter)[keyof typeof GitHubAssignmentsFilter];
 
 /**
  * Emits the core-available GitHub account filters for the new TAS assignments API using

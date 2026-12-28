@@ -14,11 +14,13 @@ export const METERED_CONNECTION_CHANNEL = "meteredConnection";
 /**
  * Commands supported by the metered connection IPC channel.
  */
-export enum MeteredConnectionCommand {
-  OnDidChangeIsConnectionMetered = "OnDidChangeIsConnectionMetered",
-  IsConnectionMetered = "IsConnectionMetered",
-  SetIsBrowserConnectionMetered = "SetIsBrowserConnectionMetered",
-}
+export const MeteredConnectionCommand = {
+  OnDidChangeIsConnectionMetered: "OnDidChangeIsConnectionMetered",
+  IsConnectionMetered: "IsConnectionMetered",
+  SetIsBrowserConnectionMetered: "SetIsBrowserConnectionMetered",
+} as const;
+export type MeteredConnectionCommand =
+  (typeof MeteredConnectionCommand)[keyof typeof MeteredConnectionCommand];
 
 /**
  * IPC channel client for the metered connection service.

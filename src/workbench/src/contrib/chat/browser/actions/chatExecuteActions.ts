@@ -322,7 +322,10 @@ abstract class SubmitAction extends Action2 {
   private async handleDelegation(
     accessor: ServicesAccessor,
     widget: IChatWidget,
-    delegationTarget: Exclude<AgentSessionTarget, AgentSessionProviders.Local>,
+    delegationTarget: Exclude<
+      AgentSessionTarget,
+      typeof AgentSessionProviders.Local
+    >,
   ): Promise<void> {
     const chatSessionsService = accessor.get(IChatSessionsService);
 

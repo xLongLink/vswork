@@ -118,7 +118,7 @@ class TypeScriptWorkspaceSymbolProvider
   private toSymbolInformation(
     item: Proto.NavtoItem,
   ): vscode.SymbolInformation | undefined {
-    if (item.kind === "alias" && !item.containerName) {
+    if (item.kind === PConst.Kind.alias && !item.containerName) {
       return;
     }
 
@@ -145,7 +145,10 @@ class TypeScriptWorkspaceSymbolProvider
 
   private static getLabel(item: Proto.NavtoItem) {
     const label = item.name;
-    if (item.kind === "method" || item.kind === "function") {
+    if (
+      item.kind === PConst.Kind.method ||
+      item.kind === PConst.Kind.function
+    ) {
       return label + "()";
     }
     return label;

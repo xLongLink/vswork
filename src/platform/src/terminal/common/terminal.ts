@@ -1235,9 +1235,11 @@ export const enum ShellIntegrationInjectionFailureReason {
   FailedToCreateTmpDir = "failedToCreateTmpDir",
 }
 
-export const enum ShellIntegrationTimeoutOverride {
-  DisableForTests = -2,
-}
+export const ShellIntegrationTimeoutOverride = {
+  DisableForTests: -2,
+} as const;
+export type ShellIntegrationTimeoutOverride =
+  (typeof ShellIntegrationTimeoutOverride)[keyof typeof ShellIntegrationTimeoutOverride];
 
 export enum TerminalExitReason {
   Unknown = 0,

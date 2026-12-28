@@ -1274,7 +1274,7 @@ suite("ActivitybarPart", () => {
     part.show();
 
     // A visible title and status bar means neither edge is a window edge.
-    const visible = new Set([Parts.TITLEBAR_PART, Parts.STATUSBAR_PART]);
+    const visible = new Set<Parts>([Parts.TITLEBAR_PART, Parts.STATUSBAR_PART]);
     layoutService.isVisible = (partId: Parts) => visible.has(partId);
     part.layout(100, 300);
 

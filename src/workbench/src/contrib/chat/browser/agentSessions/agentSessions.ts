@@ -46,16 +46,18 @@ export async function markCloudTaskOpen(
   }
 }
 
-export enum AgentSessionProviders {
-  Local = SessionType.Local,
-  Background = SessionType.CopilotCLI,
-  Cloud = SessionType.CopilotCloud,
-  Codex = SessionType.Codex,
-  Growth = SessionType.Growth,
-  AgentHostCopilot = SessionType.AgentHostCopilot,
-  AgentHostClaude = SessionType.AgentHostClaude,
-  AgentHostCodex = SessionType.AgentHostCodex,
-}
+export const AgentSessionProviders = {
+  Local: SessionType.Local,
+  Background: SessionType.CopilotCLI,
+  Cloud: SessionType.CopilotCloud,
+  Codex: SessionType.Codex,
+  Growth: SessionType.Growth,
+  AgentHostCopilot: SessionType.AgentHostCopilot,
+  AgentHostClaude: SessionType.AgentHostClaude,
+  AgentHostCodex: SessionType.AgentHostCodex,
+} as const;
+export type AgentSessionProviders =
+  (typeof AgentSessionProviders)[keyof typeof AgentSessionProviders];
 
 /**
  * A session target is either a well-known {@link AgentSessionProviders} enum

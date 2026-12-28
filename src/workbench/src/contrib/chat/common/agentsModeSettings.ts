@@ -19,8 +19,8 @@ import { ChatConfiguration } from "./constants.js";
  */
 export function isOnInAgentsMode(
   setting:
-    | ChatConfiguration.EditorWindowEnableWorktree
-    | ChatConfiguration.ChatViewSessionsListEnabled,
+    | typeof ChatConfiguration.EditorWindowEnableWorktree
+    | typeof ChatConfiguration.ChatViewSessionsListEnabled,
   configurationService: IConfigurationService,
   agentsModeService: IAgentsModeService,
 ): boolean {
@@ -33,8 +33,8 @@ export function isOnInAgentsMode(
 /** {@link isOnInAgentsMode} as the setting and the window's mode change. */
 export function observeOnInAgentsMode(
   setting:
-    | ChatConfiguration.EditorWindowEnableWorktree
-    | ChatConfiguration.ChatViewSessionsListEnabled,
+    | typeof ChatConfiguration.EditorWindowEnableWorktree
+    | typeof ChatConfiguration.ChatViewSessionsListEnabled,
   configurationService: IConfigurationService,
   agentsModeService: IAgentsModeService,
 ): IObservable<boolean> {

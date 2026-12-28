@@ -145,10 +145,10 @@ export const hashAsync = (input: string | ArrayBufferView | VSBuffer) => {
     .then(toHexString); // CodeQL [SM04514] we use sha1 here for validating old stored client state, not for security
 };
 
-const enum SHA1Constant {
-  BLOCK_SIZE = 64, // 512 / 8
-  UNICODE_REPLACEMENT = 0xfffd,
-}
+const SHA1Constant = {
+  BLOCK_SIZE: 64, // 512 / 8
+  UNICODE_REPLACEMENT: 0xfffd,
+} as const;
 
 function leftRotate(
   value: number,

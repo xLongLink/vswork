@@ -3,9 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export const enum CopilotToolId {
-  ReadFile = "copilot_readFile",
-}
+export const CopilotToolId = {
+  ReadFile: "copilot_readFile",
+} as const;
+export type CopilotToolId = (typeof CopilotToolId)[keyof typeof CopilotToolId];
 
 export const enum CopilotChatSettingId {
   Gpt55ReadFileToolEnabled = "github.copilot.chat.gpt55ReadFileTool.enabled",

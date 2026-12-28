@@ -3,38 +3,47 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export class Kind {
-  public static readonly alias = "alias";
-  public static readonly callSignature = "call";
-  public static readonly class = "class";
-  public static readonly const = "const";
-  public static readonly constructorImplementation = "constructor";
-  public static readonly constructSignature = "construct";
-  public static readonly directory = "directory";
-  public static readonly enum = "enum";
-  public static readonly enumMember = "enum member";
-  public static readonly externalModuleName = "external module name";
-  public static readonly function = "function";
-  public static readonly indexSignature = "index";
-  public static readonly interface = "interface";
-  public static readonly keyword = "keyword";
-  public static readonly let = "let";
-  public static readonly localFunction = "local function";
-  public static readonly localVariable = "local var";
-  public static readonly method = "method";
-  public static readonly memberGetAccessor = "getter";
-  public static readonly memberSetAccessor = "setter";
-  public static readonly memberVariable = "property";
-  public static readonly module = "module";
-  public static readonly primitiveType = "primitive type";
-  public static readonly script = "script";
-  public static readonly type = "type";
-  public static readonly variable = "var";
-  public static readonly warning = "warning";
-  public static readonly string = "string";
-  public static readonly parameter = "parameter";
-  public static readonly typeParameter = "type parameter";
-}
+import type * as Proto from "./protocol";
+
+const kinds = {
+  alias: "alias",
+  callSignature: "call",
+  class: "class",
+  const: "const",
+  constructorImplementation: "constructor",
+  constructSignature: "construct",
+  directory: "directory",
+  enum: "enum",
+  enumMember: "enum member",
+  externalModuleName: "external module name",
+  function: "function",
+  indexSignature: "index",
+  interface: "interface",
+  keyword: "keyword",
+  let: "let",
+  localFunction: "local function",
+  localVariable: "local var",
+  method: "method",
+  memberGetAccessor: "getter",
+  memberSetAccessor: "setter",
+  memberVariable: "property",
+  module: "module",
+  primitiveType: "primitive type",
+  script: "script",
+  type: "type",
+  variable: "var",
+  warning: "warning",
+  string: "string",
+  parameter: "parameter",
+  typeParameter: "type parameter",
+} as const satisfies Record<string, `${Proto.ScriptElementKind}`>;
+
+export const Kind = kinds as {
+  readonly [K in keyof typeof kinds]: Extract<
+    Proto.ScriptElementKind,
+    (typeof kinds)[K]
+  >;
+};
 
 export class DiagnosticCategory {
   public static readonly error = "error";

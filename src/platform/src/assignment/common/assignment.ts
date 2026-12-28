@@ -50,73 +50,74 @@ https://experimentation.visualstudio.com/Analysis%20and%20Experimentation/_git/A
 "X-VSCode-ReleaseDate": "releasedate",
 "X-VSCode-WindowKind": "windowkind"
 */
-export enum Filters {
+export const Filters = {
   /**
    * The market in which the extension is distributed.
    */
-  Market = "X-MSEdge-Market",
+  Market: "X-MSEdge-Market",
 
   /**
    * The corporation network.
    */
-  CorpNet = "X-FD-Corpnet",
+  CorpNet: "X-FD-Corpnet",
 
   /**
    * Version of the application which uses experimentation service.
    */
-  ApplicationVersion = "X-VSCode-AppVersion",
+  ApplicationVersion: "X-VSCode-AppVersion",
 
   /**
    * Insiders vs Stable.
    */
-  Build = "X-VSCode-Build",
+  Build: "X-VSCode-Build",
 
   /**
    * Client Id which is used as primary unit for the experimentation.
    */
-  ClientId = "X-MSEdge-ClientId",
+  ClientId: "X-MSEdge-ClientId",
 
   /**
    * Developer Device Id which can be used as an alternate unit for experimentation.
    */
-  DeveloperDeviceId = "X-VSCode-DevDeviceId",
+  DeveloperDeviceId: "X-VSCode-DevDeviceId",
 
   /**
    * Extension header.
    */
-  ExtensionName = "X-VSCode-ExtensionName",
+  ExtensionName: "X-VSCode-ExtensionName",
 
   /**
    * The version of the extension.
    */
-  ExtensionVersion = "X-VSCode-ExtensionVersion",
+  ExtensionVersion: "X-VSCode-ExtensionVersion",
 
   /**
    * The language in use by VS Code
    */
-  Language = "X-VSCode-Language",
+  Language: "X-VSCode-Language",
 
   /**
    * The target population.
    * This is used to separate internal, early preview, GA, etc.
    */
-  TargetPopulation = "X-VSCode-TargetPopulation",
+  TargetPopulation: "X-VSCode-TargetPopulation",
 
   /**
    * The platform (OS) on which VS Code is running.
    */
-  Platform = "X-VSCode-Platform",
+  Platform: "X-VSCode-Platform",
 
   /**
    * The release/build date of VS Code (UTC) in the format yyyymmddHH.
    */
-  ReleaseDate = "X-VSCode-ReleaseDate",
+  ReleaseDate: "X-VSCode-ReleaseDate",
 
   /**
    * The kind of window VS Code is running in (`editor` or `agents`).
    */
-  WindowKind = "X-VSCode-WindowKind",
-}
+  WindowKind: "X-VSCode-WindowKind",
+} as const;
+export type Filters = (typeof Filters)[keyof typeof Filters];
 
 export const enum WindowKind {
   Editor = "editor",
@@ -201,18 +202,20 @@ function formatReleaseDate(iso: string): string {
  * userParam names for the new TAS assignments API (POST /api/v1/assignments), emitted by
  * {@link VSCodeCoreAssignmentsFilterProvider}. These are sent only in the new endpoint's JSON body.
  */
-export enum AssignmentsFilters {
-  IntegratorId = "integratorid",
-  ApplicationVersion = "vscode_core_appversion",
-  Build = "vscode_core_build",
-  DeveloperDeviceId = "devdeviceid",
-  ExtensionName = "vscode_core_extensionname",
-  ExtensionNameShort = "extensionname",
-  TargetPopulation = "vscode_core_targetpopulation",
-  Platform = "vscode_core_platform",
-  ReleaseDate = "vscode_core_releasedate",
-  WindowKind = "vscode_core_windowkind",
-}
+export const AssignmentsFilters = {
+  IntegratorId: "integratorid",
+  ApplicationVersion: "vscode_core_appversion",
+  Build: "vscode_core_build",
+  DeveloperDeviceId: "devdeviceid",
+  ExtensionName: "vscode_core_extensionname",
+  ExtensionNameShort: "extensionname",
+  TargetPopulation: "vscode_core_targetpopulation",
+  Platform: "vscode_core_platform",
+  ReleaseDate: "vscode_core_releasedate",
+  WindowKind: "vscode_core_windowkind",
+} as const;
+export type AssignmentsFilters =
+  (typeof AssignmentsFilters)[keyof typeof AssignmentsFilters];
 
 /**
  * Emits the shared integrator and VS Code core userParams for the new TAS assignments API.

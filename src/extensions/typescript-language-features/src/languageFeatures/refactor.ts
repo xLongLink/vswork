@@ -573,7 +573,7 @@ class SelectCodeAction extends vscode.CodeAction {
 type TsCodeAction = InlinedCodeAction | MoveToFileCodeAction | SelectCodeAction;
 
 class TypeScriptRefactorProvider implements vscode.CodeActionProvider<TsCodeAction> {
-  private static readonly _declarationKinds = new Set([
+  private static readonly _declarationKinds = new Set<Proto.ScriptElementKind>([
     PConst.Kind.module,
     PConst.Kind.class,
     PConst.Kind.interface,

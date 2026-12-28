@@ -305,15 +305,16 @@ function validateFrame(firstByte: number, payloadLength: number): void {
   }
 }
 
+const validOpcodes: readonly number[] = [
+  WebSocketOpcode.Continuation,
+  WebSocketOpcode.Text,
+  WebSocketOpcode.Binary,
+  WebSocketOpcode.Close,
+  WebSocketOpcode.Ping,
+  WebSocketOpcode.Pong,
+];
 function validateOpcode(opcode: number): asserts opcode is WebSocketOpcode {
-  if (
-    opcode !== WebSocketOpcode.Continuation &&
-    opcode !== WebSocketOpcode.Text &&
-    opcode !== WebSocketOpcode.Binary &&
-    opcode !== WebSocketOpcode.Close &&
-    opcode !== WebSocketOpcode.Ping &&
-    opcode !== WebSocketOpcode.Pong
-  ) {
+  if (!validOpcodes.includes(opcode)) {
     throw new Error(`WebSocket frame has reserved opcode ${opcode}.`);
   }
 }

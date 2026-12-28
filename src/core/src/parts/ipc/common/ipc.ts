@@ -378,7 +378,7 @@ export function serialize(writer: IWriter, data: any): void {
 }
 
 export function deserialize(reader: IReader): any {
-  const type = reader.read(1).readUInt8(0);
+  const type: DataType = reader.read(1).readUInt8(0);
 
   switch (type) {
     case DataType.Undefined:

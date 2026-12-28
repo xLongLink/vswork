@@ -146,22 +146,22 @@ interface IDetachedTerminalCommandMirror {
   onDidChangeRowHeight: Event<void>;
 }
 
-const enum ChatTerminalMirrorMetrics {
-  MirrorRowCount = 10,
-  MirrorColCountFallback = 80,
+const ChatTerminalMirrorMetrics = {
+  MirrorRowCount: 10,
+  MirrorColCountFallback: 80,
   /**
    * Pre-attach estimate of the horizontal space the mirror content cannot use: the gutter
    * every workbench xterm gets via `.monaco-workbench .xterm { padding-left: 20px }`
    * (terminal.css). Once attached, the real value is measured from computed styles.
    */
-  MirrorHorizontalPaddingPx = 20,
+  MirrorHorizontalPaddingPx: 20,
   /**
    * Maximum number of lines for which we compute the max column width.
    * Computing max column width iterates the entire buffer, so we skip it
    * for large outputs to avoid performance issues.
    */
-  MaxLinesForColumnWidthComputation = 100,
-}
+  MaxLinesForColumnWidthComputation: 100,
+} as const;
 
 /**
  * Computes the number of columns a chat terminal mirror should use to fill the available width
