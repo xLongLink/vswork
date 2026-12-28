@@ -15,22 +15,63 @@ for multiple AI agents.
 vswork/                # Repository root
 ├── .github/           # GitHub workflows, actions, and issue templates
 ├── build/             # Compilation, bundling, and release tooling
+│   ├── client/        # Workspace builds and runtime module paths
+│   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
 │   ├── lint/          # Custom Oxlint rules and their tests
 │   ├── packaging/     # Linux and Windows installer inputs
 │   ├── runtimes/      # Server and web dependency manifests
 │   └── scripts/       # Commands to launch, test, and maintain VSWork
 ├── src/               # Product source and assets
+│   ├── agents/        # Agent Host services and provider integration
 │   ├── cli/           # Rust command-line client and remote tunnels
+│   ├── core/          # Shared utilities, bootstrap and localization
+│   ├── desktop/       # Electron entry points and native windows
+│   ├── editor/        # Code editor and Monaco
 │   ├── extensions/    # Built-in extensions, themes, and language support
+│   ├── platform/      # Platform services and shared Agent Host contracts
 │   ├── resources/     # Icons, launchers, completions, and README images
-│   └── vs/            # Editor, workbench, platform, and server
+│   ├── server/        # Remote server and server CLI
+│   ├── sessions/      # Sessions window and mobile application
+│   ├── typings/       # Shared ambient declarations
+│   ├── vscode-dts/    # Stable and proposed extension APIs
+│   ├── web/           # Browser entry points
+│   └── workbench/     # Workspace UI, contributions and extension host
 ├── test/              # Test suites, fixtures, and automation
 ├── .build/            # Build caches, downloaded binaries, and logs
 ├── .vscode-test/      # Isolated user data and extensions for test runs
 ├── node_modules/      # Installed JavaScript dependencies
 └── out/               # Compiled client and server
 ```
+
+## Component workspaces
+
+The application uses private Bun workspaces. Each has a `package.json`,
+`tsconfig.json`, and `src/` tree. Install dependencies at the repository
+root with `bun run setup`. The Rust CLI uses Cargo in `src/cli/`.
+
+- DO keep production dependencies acyclic.
+- DO use relative imports within a component.
+- DO keep component tests next to the features they cover.
+- DO declare each dependency in the consuming workspace's `package.json`.
+- DO use `workspace:*` for local packages and import their exported subpaths, such as `@vswork/core/common/uri.js`.
+- DON'T combine Electron native modules with the Node.js installations in `build/runtimes/`.
+
+## Build and verify
+
+Run `bun run build`, `bun run check`, or `bun run test` inside the
+component. Component builds emit the selected projects and their dependencies
+into `out/`. Desktop, web and server also support `bun run dev`.
+
+At the root, `bun run build --force` rebuilds the client and extensions.
+`bun run compile` includes type checks. `bun run test` runs build tooling
+tests. `bun run test-node` runs application tests after a build.
+`bun run package` packages the current desktop platform.
+
+- DON'T edit generated `out/` or `out-src-*` trees.
+- DO keep packaged entry points and `vs/` runtime module IDs stable.
+- DO update `build/client/layout.ts` and `build/ripple/vscode.jsonc` when moving module roots.
+- DO verify affected bundles when changing module paths, worker entry points or localization.
 
 ## Modernize the codebase
 
