@@ -9,12 +9,7 @@ import { FileAccess } from "../../src/common/network.js";
 import { URI } from "../../src/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "../common/utils.js";
 
-suite("URI - perf", function () {
-  // COMMENT THIS OUT TO RUN TEST
-  if (1) {
-    return;
-  }
-
+suite.skip("URI - perf", function () {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   let manyFileUris: URI[];

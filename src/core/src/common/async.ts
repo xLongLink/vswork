@@ -2322,7 +2322,7 @@ export class AsyncIterableObject<T> implements AsyncIterable<T> {
     let i = 0;
     return {
       next: async () => {
-        do {
+        while (true) {
           if (this._state === AsyncIterableSourceState.DoneError) {
             throw this._error;
           }
@@ -2333,7 +2333,7 @@ export class AsyncIterableObject<T> implements AsyncIterable<T> {
             return { done: true, value: undefined };
           }
           await Event.toPromise(this._onStateChanged.event);
-        } while (true);
+        }
       },
       return: async () => {
         this._onReturn?.();
@@ -2911,7 +2911,7 @@ export class AsyncReader<T> {
     predicate: (value: T) => boolean,
     callback: (element: T) => unknown,
   ): Promise<void> {
-    do {
+    while (true) {
       const piece = await this.peek();
       if (piece === AsyncReaderEndOfStream) {
         break;
@@ -2921,7 +2921,7 @@ export class AsyncReader<T> {
       }
       await this.read(); // consume
       await callback(piece);
-    } while (true);
+    }
   }
 
   public readBufferedOrThrow(): T | typeof AsyncReaderEndOfStream {

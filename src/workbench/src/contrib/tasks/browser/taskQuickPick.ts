@@ -459,7 +459,7 @@ export class TaskQuickPick extends Disposable {
         disposables,
       );
     }
-    do {
+    while (true) {
       if (Types.isString(firstLevelTask)) {
         if (name) {
           await this._doPickerFirstLevel(
@@ -504,7 +504,7 @@ export class TaskQuickPick extends Disposable {
         disposables.dispose();
         return firstLevelTask;
       }
-    } while (true);
+    }
   }
 
   private async _doPickerFirstLevel(

@@ -47,14 +47,14 @@ function inflateRenderLineOutput(renderLineOutput: RenderLineOutput2) {
   html = html.replace(/<\/span>$/, "");
   const spans: string[] = [];
   let lastIndex = 0;
-  do {
+  while (true) {
     const newIndex = html.indexOf("<span", lastIndex + 1);
     if (newIndex === -1) {
       break;
     }
     spans.push(html.substring(lastIndex, newIndex));
     lastIndex = newIndex;
-  } while (true);
+  }
   spans.push(html.substring(lastIndex));
 
   return {

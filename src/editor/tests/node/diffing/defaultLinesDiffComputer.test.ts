@@ -13,7 +13,6 @@ import {
 import { OffsetRange } from "../../../src/common/core/ranges/offsetRange.js";
 import { LinesSliceCharSequence } from "../../../src/common/diff/defaultLinesDiffComputer/linesSliceCharSequence.js";
 import { MyersDiffAlgorithm } from "../../../src/common/diff/defaultLinesDiffComputer/algorithms/myersDiffAlgorithm.js";
-import { DynamicProgrammingDiffing } from "../../../src/common/diff/defaultLinesDiffComputer/algorithms/dynamicProgrammingDiffing.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ArrayText } from "../../../src/common/core/text/abstractText.js";
 import { DefaultLinesDiffComputer } from "../../../src/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.js";
@@ -167,8 +166,7 @@ suite("myers", () => {
       true,
     );
 
-    const a = true ? new MyersDiffAlgorithm() : new DynamicProgrammingDiffing();
-    a.compute(s1, s2);
+    new MyersDiffAlgorithm().compute(s1, s2);
   });
 });
 

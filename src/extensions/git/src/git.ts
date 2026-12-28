@@ -1239,7 +1239,7 @@ export function parseGitCommits(data: string): Commit[] {
   let shortStat;
   let match;
 
-  do {
+  while (true) {
     match = commitRegex.exec(data);
     if (match === null) {
       break;
@@ -1275,7 +1275,7 @@ export function parseGitCommits(data: string): Commit[] {
       shortStat: shortStat ? parseGitDiffShortStat(shortStat) : undefined,
       coAuthors: parseCoAuthors(message),
     });
-  } while (true);
+  }
 
   return commits;
 }
@@ -1443,7 +1443,7 @@ function parseGitStashes(raw: string): Stash[] {
     authorDate,
     commitDate;
 
-  do {
+  while (true) {
     match = stashRegex.exec(raw);
     if (match === null) {
       break;
@@ -1469,7 +1469,7 @@ function parseGitStashes(raw: string): Stash[] {
       authorDate: authorDate ? new Date(Number(authorDate) * 1000) : undefined,
       commitDate: commitDate ? new Date(Number(commitDate) * 1000) : undefined,
     });
-  } while (true);
+  }
 
   return result;
 }
@@ -1764,7 +1764,7 @@ function parseRefs(data: string): (Ref | Branch)[] {
   let match: RegExpExecArray | null;
   let refMatch: RegExpExecArray | null;
 
-  do {
+  while (true) {
     match = refRegex.exec(data);
     if (match === null) {
       break;
@@ -1832,7 +1832,7 @@ function parseRefs(data: string): (Ref | Branch)[] {
         type: RefType.Tag,
       });
     }
-  } while (true);
+  }
 
   return refs;
 }

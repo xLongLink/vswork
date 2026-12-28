@@ -195,7 +195,7 @@ class TextModelSnapshot implements model.ITextSnapshot {
     let resultCnt = 0;
     let resultLength = 0;
 
-    do {
+    while (true) {
       const tmp = this._source.read();
 
       if (tmp === null) {
@@ -216,7 +216,7 @@ class TextModelSnapshot implements model.ITextSnapshot {
       if (resultLength >= 64 * 1024) {
         return result.join("");
       }
-    } while (true);
+    }
   }
 }
 

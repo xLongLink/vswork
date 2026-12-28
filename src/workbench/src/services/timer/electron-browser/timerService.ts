@@ -18,7 +18,6 @@ import {
   ITimerService,
 } from "../browser/timerService.js";
 import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
-import { process } from "@vswork/core/parts/sandbox/electron-browser/globals.js";
 import {
   InstantiationType,
   registerSingleton,
@@ -97,17 +96,7 @@ export class TimerService extends AbstractTimerService {
       info.loadavg = osStatistics.loadavg;
       info.isARM64Emulated = isARM64Emulated;
 
-      // TODO(deepak1556): Re-enable with Electron 44; it can crash during shutdown (#344240).
-      if (false) {
-        // @ts-ignore.
-        const processMemoryInfo = await process.getProcessMemoryInfo();
-        info.meminfo = {
-          workingSetSize: processMemoryInfo.residentSet,
-          privateBytes: processMemoryInfo.private,
-          sharedBytes: processMemoryInfo.shared,
-        };
-      }
-
+      // TODO(deepak1556): Restore process memory metrics with Electron 44; getProcessMemoryInfo can crash during shutdown (#344240).
       info.isVMLikelyhood = Math.round(virtualMachineHint * 100);
 
       const rawCpus = osProperties.cpus;
