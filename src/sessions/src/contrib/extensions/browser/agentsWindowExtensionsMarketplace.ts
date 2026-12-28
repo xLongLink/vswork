@@ -486,8 +486,11 @@ export class MarketplaceExtensionRowRenderer implements IListRenderer<
     // Like the Extensions view, only the focused row's actions are in the tab order, and they must not steal tree focus when clicked.
     actionBar.setFocusable(false);
     templateDisposables.add(
-      DOM.addDisposableGenericMouseDownListener(actionsContainer, (event) =>
-        DOM.EventHelper.stop(event, true),
+      DOM.addDisposableGenericMouseDownListener(
+        actionsContainer,
+        (event: Event) => {
+          DOM.EventHelper.stop(event, true);
+        },
       ),
     );
     templateDisposables.add(

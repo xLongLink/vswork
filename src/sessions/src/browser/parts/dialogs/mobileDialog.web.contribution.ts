@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
 import {
@@ -94,7 +97,8 @@ export class MobileDialogHandlerContribution
           );
         }
       } catch (error) {
-        result = error;
+        result =
+          error instanceof Error ? error : new Error(getErrorMessage(error));
       }
 
       this.currentDialog.close(result);

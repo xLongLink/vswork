@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Codicon } from "@vswork/core/common/codicons.js";
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -248,7 +249,9 @@ export class DownloadRemoteFileAction extends Action2 {
           .download(sources);
       }
     } catch (error) {
-      notificationService.error(error);
+      notificationService.error(
+        error instanceof Error ? error : getErrorMessage(error),
+      );
       throw error;
     }
   }

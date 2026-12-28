@@ -50,7 +50,7 @@ suite("SessionsDiffEditorCommandsService", () => {
       return {
         type: property.type,
         enum: property.enum,
-        default: property.default,
+        default: property.default as unknown,
         experiment: property.experiment,
       };
     };
@@ -90,7 +90,7 @@ suite("SessionsDiffEditorCommandsService", () => {
     visibleEditorPanes: readonly IVisibleEditorPane[] = [],
   ): {
     service: SessionsDiffEditorCommandsService;
-    getToggleCount(): number;
+    getToggleCount: () => number;
     setModes: DiffEditorViewMode[];
   } {
     const editorService = new (class extends mock<IEditorService>() {

@@ -147,12 +147,12 @@ export function getGetStartedItemCopy(
 /** How long a just-completed item keeps its quiet highlight. */
 const JUST_COMPLETED_MS = 1_600;
 
-let lastFocusedWidget: GetStartedChecklistWidget | undefined;
+const focusState: { widget?: GetStartedChecklistWidget } = {};
 
 /** The checklist widget that last had focus, for the accessibility help. */
 export function getFocusedGetStartedChecklistWidget():
   GetStartedChecklistWidget | undefined {
-  return lastFocusedWidget;
+  return focusState.widget;
 }
 
 /** A compact, keyboard-accessible "Get started" checklist card. */
@@ -304,13 +304,13 @@ export class GetStartedChecklistWidget extends Disposable {
     const focusTracker = this._register(DOM.trackFocus(this.domNode));
     this._register(
       focusTracker.onDidFocus(() => {
-        lastFocusedWidget = this;
+        focusState.widget = this;
       }),
     );
     this._register(
       toDisposable(() => {
-        if (lastFocusedWidget === this) {
-          lastFocusedWidget = undefined;
+        if (focusState.widget === this) {
+          focusState.widget = undefined;
         }
       }),
     );

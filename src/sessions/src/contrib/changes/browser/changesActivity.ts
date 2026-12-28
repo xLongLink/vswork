@@ -186,13 +186,20 @@ export class SeenChangesStore extends Disposable {
       return entries;
     }
     try {
-      const stored: readonly IStoredSeenChanges[] = JSON.parse(raw);
+      const stored: unknown = JSON.parse(raw);
       if (!Array.isArray(stored)) {
         return entries;
       }
-      for (const entry of stored.slice(-MAX_SEEN_CHANGES_CHATS)) {
+      const changes: readonly unknown[] = stored;
+      for (const entry of changes.slice(-MAX_SEEN_CHANGES_CHATS)) {
         if (
-          typeof entry?.chat === "string" &&
+          typeof entry === "object" &&
+          entry !== null &&
+          "chat" in entry &&
+          typeof entry.chat === "string" &&
+          "files" in entry &&
+          "insertions" in entry &&
+          "deletions" in entry &&
           typeof entry.files === "number" &&
           typeof entry.insertions === "number" &&
           typeof entry.deletions === "number"

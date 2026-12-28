@@ -410,14 +410,17 @@ suite("GitHubFileSystemProvider", () => {
       let cancelled = false;
       let responseBytes = 0;
       const transport = store.add(
-        new GitHubTransport(async (input) => {
-          const path = new URL(String(input)).pathname;
+        new GitHubTransport((input) => {
+          const path = new URL(input instanceof Request ? input.url : input)
+            .pathname;
           requests.push(path);
           if (path === "/repos/owner/repo/git/trees/HEAD") {
-            return Response.json({
-              ...tree,
-              tree: [{ ...tree.tree[0], size: reportedSize }],
-            });
+            return Promise.resolve(
+              Response.json({
+                ...tree,
+                tree: [{ ...tree.tree[0], size: reportedSize }],
+              }),
+            );
           }
           assert.strictEqual(path, "/repos/owner/repo/git/blobs/readme");
           // Each 45-byte block forms a complete 60-character base64 line.
@@ -450,22 +453,24 @@ suite("GitHubFileSystemProvider", () => {
           body.set(suffix, body.byteLength - suffix.byteLength);
           responseBytes = body.byteLength;
           let offset = 0;
-          return new Response(
-            new ReadableStream<Uint8Array>({
-              pull(controller) {
-                if (offset === body.byteLength) {
-                  controller.close();
-                } else {
-                  const end = Math.min(offset + 64 * 1024, body.byteLength);
-                  controller.enqueue(body.subarray(offset, end));
-                  offset = end;
-                }
-              },
-              cancel: () => {
-                cancelled = true;
-              },
-            }),
-            { headers: { "content-type": "application/json" } },
+          return Promise.resolve(
+            new Response(
+              new ReadableStream<Uint8Array>({
+                pull(controller) {
+                  if (offset === body.byteLength) {
+                    controller.close();
+                  } else {
+                    const end = Math.min(offset + 64 * 1024, body.byteLength);
+                    controller.enqueue(body.subarray(offset, end));
+                    offset = end;
+                  }
+                },
+                cancel: () => {
+                  cancelled = true;
+                },
+              }),
+              { headers: { "content-type": "application/json" } },
+            ),
           );
         }),
       );

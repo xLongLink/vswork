@@ -377,6 +377,12 @@ suite("Automation dialog creation", () => {
     let refresh: () => Promise<void> = async () => {};
     const hovers: string[] = [];
     const delayedHovers = new Map<HTMLElement, () => string>();
+    const hoverText = (content: IHoverOptions["content"]) =>
+      typeof content === "string"
+        ? content
+        : "value" in content
+          ? content.value
+          : (content.textContent ?? "");
     const setupDelayedHover: IHoverService["setupDelayedHover"] = (
       target,
       options,
@@ -384,7 +390,7 @@ suite("Automation dialog creation", () => {
       delayedHovers.set(target, () => {
         const content = (typeof options === "function" ? options() : options)
           .content;
-        return typeof content === "string" ? content : String(content);
+        return hoverText(content);
       });
       return toDisposable(() => delayedHovers.delete(target));
     };
@@ -392,11 +398,7 @@ suite("Automation dialog creation", () => {
     instantiationService.stub(IHoverService, {
       ...NullHoverService,
       showInstantHover: (options: IHoverOptions) => {
-        hovers.push(
-          typeof options.content === "string"
-            ? options.content
-            : String(options.content),
-        );
+        hovers.push(hoverText(options.content));
         let disposed = false;
         return {
           get isDisposed() {
@@ -8557,7 +8559,7 @@ class RecordingActionWidgetService extends mock<IActionWidgetService>() {
         delegate.onSelect(item);
       }
     };
-    this.hideWidget = delegate.onHide;
+    this.hideWidget = delegate.onHide?.bind(delegate);
   }
 
   override updateItems<T>(

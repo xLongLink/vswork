@@ -260,13 +260,14 @@ suite("sshAuthorityString", () => {
   });
 
   test("encodes like Remote - SSH, which identifies the remote by this string", () => {
+    const plus: unknown = JSON.parse(
+      decodeHex(sshAuthorityString({ hostName: "a+b" })).toString(),
+    );
     assert.deepStrictEqual(
       {
         underscore: sshAuthorityString({ hostName: "my_host" }),
         ipv6: sshAuthorityString({ hostName: "fe80::1" }),
-        plus: JSON.parse(
-          decodeHex(sshAuthorityString({ hostName: "a+b" })).toString(),
-        ),
+        plus,
       },
       {
         underscore: "my_host",

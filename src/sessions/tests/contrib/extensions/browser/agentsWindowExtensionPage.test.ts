@@ -175,7 +175,7 @@ suite("AgentsWindowExtensionPageWorkbenchService", () => {
     await confirmed.service.uninstall(installedTools);
     const error = await cancelled.service.uninstall(installedTools).then(
       () => undefined,
-      (error) => error,
+      (error: unknown) => error,
     );
 
     assert.deepStrictEqual(

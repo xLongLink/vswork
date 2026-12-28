@@ -32,6 +32,7 @@ import { Delayer } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
+  getErrorMessage,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -667,7 +668,9 @@ class ExtensionRowRenderer implements IListRenderer<
     templateDisposables.add(
       DOM.addDisposableGenericMouseDownListener(
         runtimeAction.element,
-        (event) => DOM.EventHelper.stop(event, true),
+        (event: Event) => {
+          DOM.EventHelper.stop(event, true);
+        },
       ),
     );
 
@@ -686,8 +689,11 @@ class ExtensionRowRenderer implements IListRenderer<
     toggle.setTabIndex(-1);
     container.appendChild(toggle.domNode);
     templateDisposables.add(
-      DOM.addDisposableGenericMouseDownListener(toggle.domNode, (event) =>
-        DOM.EventHelper.stop(event, true),
+      DOM.addDisposableGenericMouseDownListener(
+        toggle.domNode,
+        (event: Event) => {
+          DOM.EventHelper.stop(event, true);
+        },
       ),
     );
 
@@ -707,8 +713,11 @@ class ExtensionRowRenderer implements IListRenderer<
     moreActions.element.classList.add("agents-window-extension-more-actions");
     moreActions.element.tabIndex = -1;
     templateDisposables.add(
-      DOM.addDisposableGenericMouseDownListener(moreActions.element, (event) =>
-        DOM.EventHelper.stop(event, true),
+      DOM.addDisposableGenericMouseDownListener(
+        moreActions.element,
+        (event: Event) => {
+          DOM.EventHelper.stop(event, true);
+        },
       ),
     );
 
@@ -1404,7 +1413,9 @@ export class AgentsWindowExtensionsWidget
     this.element.classList.add("shows-extension-page");
     this.page.show(extension, options).catch((error) => {
       if (!isCancellationError(error)) {
-        this.notificationService.error(error);
+        this.notificationService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
       }
     });
     this.page.layout();
@@ -1933,7 +1944,9 @@ export class AgentsWindowExtensionsWidget
       );
     } catch (error) {
       if (!isCancellationError(error)) {
-        this.notificationService.error(error);
+        this.notificationService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
       }
     }
     // Re-render so a cancelled or failed change does not leave the switch in the requested state.
@@ -2158,7 +2171,9 @@ export class AgentsWindowExtensionsWidget
         await this.extensionsWorkbenchService.updateRunningExtensions();
       }
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(
+        error instanceof Error ? error : getErrorMessage(error),
+      );
     }
   }
 

@@ -267,7 +267,8 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
   }
 
   protected getCompositeBarOptions(): IPaneCompositeBarOptions {
-    const $this = this;
+    const isTitle = () =>
+      this.getCompositeBarPosition() === CompositeBarPosition.TITLE;
     return {
       partContainerClass: "auxiliarybar",
       pinnedViewContainersKey: AuxiliaryBarPart.pinnedViewsKey,
@@ -289,32 +290,30 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
       compositeSize: 0,
       iconSize: 16,
       get overflowActionSize() {
-        return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
-          ? 40
-          : 30;
+        return isTitle() ? 40 : 30;
       },
       colors: (theme) => ({
         activeBackgroundColor: theme.getColor(agentsPanelBackground),
         inactiveBackgroundColor: theme.getColor(agentsPanelBackground),
         get activeBorderBottomColor() {
-          return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+          return isTitle()
             ? theme.getColor(PANEL_ACTIVE_TITLE_BORDER)
             : theme.getColor(ACTIVITY_BAR_TOP_ACTIVE_BORDER);
         },
         get activeForegroundColor() {
-          return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+          return isTitle()
             ? theme.getColor(PANEL_ACTIVE_TITLE_FOREGROUND)
             : theme.getColor(ACTIVITY_BAR_TOP_FOREGROUND);
         },
         get inactiveForegroundColor() {
-          return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+          return isTitle()
             ? theme.getColor(PANEL_INACTIVE_TITLE_FOREGROUND)
             : theme.getColor(ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND);
         },
         badgeBackground: theme.getColor(agentsBadgeBackground),
         badgeForeground: theme.getColor(agentsBadgeForeground),
         get dragAndDropBorder() {
-          return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+          return isTitle()
             ? theme.getColor(PANEL_DRAG_AND_DROP_BORDER)
             : theme.getColor(ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER);
         },

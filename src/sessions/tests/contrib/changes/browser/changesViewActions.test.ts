@@ -3272,7 +3272,7 @@ suite("Changes View Actions", () => {
     );
   });
 
-  test("collapse and expand all diffs act on the Changes editor whose title they are invoked from, such as in a chat window, else on the active one", async () => {
+  test("collapse and expand all diffs act on the Changes editor whose title they are invoked from, such as in a chat window, else on the active one", () => {
     const calls: string[] = [];
     // A Changes editor, as the actions check, that records what they do to it.
     const pane = (name: string) =>

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isNonEmptyArray } from "@vswork/core/common/arrays.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IWorkbench,
@@ -32,8 +33,9 @@ export function create(
   mark("code/didLoadWorkbenchMain");
 
   // Register embedder commands (same as workbench/browser/web.factory.ts)
-  if (Array.isArray(options.commands)) {
-    for (const command of options.commands) {
+  const commands = options.commands;
+  if (isNonEmptyArray(commands)) {
+    for (const command of commands) {
       CommandsRegistry.registerCommand(command.id, (_accessor, ...args) => {
         return command.handler(...args);
       });

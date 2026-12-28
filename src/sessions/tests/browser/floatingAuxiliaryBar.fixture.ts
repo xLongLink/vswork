@@ -14,13 +14,8 @@ import {
 } from "@vswork/workbench/tests/browser/componentFixtures/fixtureUtils.js";
 import { FloatingAuxiliaryBarController } from "../../src/browser/floatingAuxiliaryBarController.js";
 
-function renderFocusedPanel({
-  container,
-  disposableStore,
-  theme,
-  focus,
-  overrideFocus,
-}: ComponentFixtureContext): void {
+function renderFocusedPanel(context: ComponentFixtureContext): void {
+  const { container, disposableStore, theme, overrideFocus } = context;
   container.classList.add("agent-sessions-workbench", "dock-detail-panel");
   Object.assign(container.style, {
     width: "420px",
@@ -82,7 +77,7 @@ function renderFocusedPanel({
   if (!panel) {
     throw new Error("Floating details panel was not created");
   }
-  focus(panel);
+  context.focus(panel);
   if (overrideFocus && document.activeElement !== panel) {
     throw new Error("Floating details panel did not receive focus");
   }

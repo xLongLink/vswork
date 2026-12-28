@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import type { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import assert from "assert";
 import { useFakeTimers } from "sinon";
 import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
@@ -110,7 +111,7 @@ suite("Automations Contribution", () => {
   test("registers Automations as enabled by default on all builds with automatic experiments", () => {
     assert.deepStrictEqual(
       {
-        default: automationEnabledProperty.default,
+        default: automationEnabledProperty.default as unknown,
         included: automationEnabledProperty.included,
         tags: automationEnabledProperty.tags,
         experiment: automationEnabledProperty.experiment,
@@ -129,7 +130,7 @@ suite("Automations Contribution", () => {
     assert.deepStrictEqual(
       {
         id: CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
-        default: property.default,
+        default: property.default as unknown,
         scope: property.scope,
         tags: property.tags,
         experiment: property.experiment,
@@ -249,7 +250,7 @@ suite("Automations Contribution", () => {
         get items() {
           return state.picks;
         },
-        set items(items) {
+        set items(items: readonly IQuickPickItem[]) {
           state.picks = [...items];
           picker.activeItems = [];
         },
@@ -393,7 +394,9 @@ suite("Automations Contribution", () => {
       const item = MenuRegistry.getMenuItems(MenuId.CommandPalette)
         .filter(isIMenuItem)
         .find((item) => item.command.id === commandId)!;
-      const context = store.add(new MockContextKeyService());
+      const context: IContextKeyService = store.add(
+        new MockContextKeyService(),
+      );
       const chatEnabled = ChatContextKeys.enabled.bindTo(context);
       const automationsEnabled = ChatAutomationsEnabledContext.bindTo(context);
       const visibility = [];
@@ -407,7 +410,7 @@ suite("Automations Contribution", () => {
         automationsEnabled.set(automations);
         visibility.push(
           item.when!.evaluate({
-            getValue: (key) => context.getContextKeyValue(key),
+            getValue: <T>(key: string) => context.getContextKeyValue<T>(key),
           }),
         );
       }

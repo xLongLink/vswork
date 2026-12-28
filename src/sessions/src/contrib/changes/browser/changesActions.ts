@@ -27,7 +27,6 @@ import {
   ISessionChangesStatsCache,
   readSessionChangesStats,
 } from "@vswork/workbench/services/sessions/common/sessionChangesStatsCache.js";
-import { IChangesViewService } from "@vswork/workbench/contrib/sessions/common/changesViewService.js";
 import { ChangesMultiDiffSourceResolver } from "@vswork/workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js";
 import { ISessionChangesService } from "@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js";
 import { VIEW_SESSION_CHANGES_COMMAND_ID } from "@vswork/workbench/contrib/sessions/common/changes.js";

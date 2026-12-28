@@ -636,14 +636,18 @@ suite("Sessions - Layout Actions", () => {
       .map((item) => ({
         group: item.group,
         order: item.order,
-        title: isIMenuItem(item) ? item.command.title : `${item.title} >`,
+        title: isIMenuItem(item) ? item.command.title : item.title,
+        submenu: !isIMenuItem(item),
       }))
       .sort(
         (first, second) =>
           (first.group ?? "").localeCompare(second.group ?? "") ||
           (first.order ?? 0) - (second.order ?? 0),
       )
-      .map(({ group, title }) => `${group}: ${title}`);
+      .map(
+        ({ group, title, submenu }) =>
+          `${group}: ${typeof title === "string" ? title : title.value}${submenu ? " >" : ""}`,
+      );
     const positions = MenuRegistry.getMenuItems(
       Menus.SessionActivityBarPosition,
     )

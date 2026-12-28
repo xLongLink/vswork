@@ -244,7 +244,7 @@ class MaximizeMainEditorPartAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): void {
     const layoutService = accessor.get(IAgentWorkbenchLayoutService);
     const viewsService = accessor.get(IViewsService);
     let hidTerminalPanel = false;
@@ -301,7 +301,7 @@ class RestoreMainEditorPartAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): void {
     const layoutService = accessor.get(IAgentWorkbenchLayoutService);
     const shouldRestoreTerminalPanel =
       terminalPanelHiddenForMaximizedEditor.has(layoutService);

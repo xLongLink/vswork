@@ -362,12 +362,12 @@ suite("CustomizationsPanelDataSource", () => {
       customizations: {
         authenticateMcpServer: (session, id) =>
           asPromise(() => {
-            calls.push(`signIn ${session} ${id}`);
+            calls.push(`signIn ${String(session)} ${id}`);
             return true;
           }),
         showMcpServerLog: (session, id) =>
           asPromise(() => {
-            calls.push(`output ${session} ${id}`);
+            calls.push(`output ${String(session)} ${id}`);
           }),
       },
       editorService: {
@@ -377,7 +377,7 @@ suite("CustomizationsPanelDataSource", () => {
             return pane;
           })) as unknown as IEditorService["openEditor"],
       },
-      bindSession: (session) => calls.push(`bind ${session}`),
+      bindSession: (session) => calls.push(`bind ${String(session)}`),
     });
     const row = getCustomizationsPanelRows(source.input.get())[0];
 
@@ -461,7 +461,9 @@ suite("CustomizationsPanelDataSource", () => {
         snapshots.push(
           source.input
             .read(reader)
-            .mcpServers.map((server) => server.icon?.toString()),
+            .mcpServers.map((server) =>
+              URI.isUri(server.icon) ? server.icon.toString() : undefined,
+            ),
         ),
       ),
     );

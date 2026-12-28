@@ -390,7 +390,7 @@ export class MobileMultiDiffView extends Disposable {
     store.add(Gesture.addTarget(header));
     store.add(DOM.addDisposableListener(header, DOM.EventType.CLICK, toggle));
     store.add(
-      DOM.addDisposableListener(header, TouchEventType.Tap, (e) => {
+      DOM.addDisposableListener(header, TouchEventType.Tap, (e: UIEvent) => {
         e.preventDefault();
         toggle(e);
       }),

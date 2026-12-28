@@ -206,7 +206,7 @@ suite("Sessions - Sessions Part", () => {
       )?.dataset.chatResource,
       chat: view.host.chat.get()?.resource.toString(),
     });
-    const content = () => Reflect.get(view, "_contentObs").get();
+    const content = () => view["_contentObs"].get();
     const before = { shown: shown(), content: content() };
 
     initialChat = child;
@@ -272,10 +272,7 @@ suite("Sessions - Sessions Part", () => {
     part.layout(1202, 802, 0, 0);
     /** The grid of the chat groups of the view of `c`, and the views of its groups, in order. */
     const groupsOfC = () => {
-      const groupsView = Reflect.get(
-        content.getSessionView("c")!,
-        "_groupsView",
-      );
+      const groupsView = content.getSessionView("c")!["_groupsView"];
       return {
         groupsGrid: Reflect.get(
           groupsView,
@@ -360,7 +357,7 @@ suite("Sessions - Sessions Part", () => {
     part.layout(1200, 800, 0, 0);
     content.getSessionView("c")!.splitActiveChat("right");
     await timeout(0);
-    const groupsView = Reflect.get(content.getSessionView("c")!, "_groupsView");
+    const groupsView = content.getSessionView("c")!["_groupsView"];
     const groupsGrid = Reflect.get(
       groupsView,
       "_grid",

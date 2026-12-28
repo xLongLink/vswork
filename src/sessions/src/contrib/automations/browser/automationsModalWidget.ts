@@ -10,7 +10,7 @@ import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { ITableContextMenuEvent } from "@vswork/core/browser/ui/table/table.js";
 import { Switch } from "@vswork/core/browser/ui/toggle/switch.js";
 import { ActionRunner } from "@vswork/core/common/actions.js";
-import { IntervalTimer } from "@vswork/core/common/async.js";
+import { asPromise, IntervalTimer } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
   getErrorMessage,
@@ -2281,7 +2281,7 @@ export class AutomationsModalWidget extends Disposable {
     }
     const slot = this.widget.openForm(title, {
       // The form closes as it answers, so no save starts committing before the widget cancels it.
-      canClose: async () => form.tryClose(),
+      canClose: () => asPromise(() => form.tryClose()),
       didClose: (saved) => {
         if (this.inlineForm === form) {
           this.inlineForm = undefined;

@@ -259,7 +259,7 @@ registerAction2(
         icon: Codicon.eyeClosed,
       });
     }
-    async run(accessor: ServicesAccessor, context: ItemContext): Promise<void> {
+    run(accessor: ServicesAccessor, context: ItemContext): void {
       if (typeof context !== "object" || URI.isUri(context)) {
         return;
       }
@@ -294,7 +294,7 @@ registerAction2(
         icon: Codicon.eye,
       });
     }
-    async run(accessor: ServicesAccessor, context: ItemContext): Promise<void> {
+    run(accessor: ServicesAccessor, context: ItemContext): void {
       if (typeof context !== "object" || URI.isUri(context)) {
         return;
       }

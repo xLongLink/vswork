@@ -273,7 +273,8 @@ suite("AquariumService", () => {
     const auxiliaryDocument = iframe.contentDocument!;
     const toggleContainer = document.createElement("div");
     auxiliaryDocument.body.appendChild(toggleContainer);
-    const createElement = auxiliaryDocument.createElement;
+    const createElement =
+      auxiliaryDocument.createElement.bind(auxiliaryDocument);
     auxiliaryDocument.createElement = () => {
       throw new Error(
         "Not allowed to create elements in child window JavaScript context.",

@@ -3123,7 +3123,7 @@ suite("Sessions - Editor Contribution", () => {
     instantiationService.stub(
       IInstantiationService,
       new (class extends mock<IInstantiationService>() {
-        override invokeFunction<R, TS extends any[] = []>(
+        override invokeFunction<R, TS extends unknown[] = []>(
           fn: (accessor: ServicesAccessor, ...args: TS) => R,
           ..._args: TS
         ): R {
@@ -3546,7 +3546,7 @@ suite("Sessions - Editor Contribution", () => {
         new (class extends mock<IConfigurationService>() {
           override updateValue(key: string, value: unknown): Promise<void> {
             return asPromise(() => {
-              log.push(`set ${key} ${value}`);
+              log.push(`set ${key} ${String(value)}`);
             });
           }
         })(),

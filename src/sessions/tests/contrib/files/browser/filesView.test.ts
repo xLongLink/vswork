@@ -200,7 +200,7 @@ suite("SessionsExplorerView folder reveal", () => {
     { uri: resource, reveal: "force", retry: 1 },
     { uri: undefined, reveal: "force", retry: 0 },
   ] as const) {
-    test(`does not change tabs for automatic selection or retries (${reveal}, ${retry}, ${uri})`, async () => {
+    test(`does not change tabs for automatic selection or retries (${reveal}, ${retry}, ${String(uri)})`, async () => {
       const calls: object[] = [];
       const view = createView(async () => {}, calls);
       await view.selectResource(uri, reveal, retry);

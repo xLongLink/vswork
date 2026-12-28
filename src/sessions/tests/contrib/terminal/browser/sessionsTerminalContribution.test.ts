@@ -39,6 +39,7 @@ import {
   ILogService,
 } from "@vswork/platform/log/common/log.js";
 import {
+  ICreateTerminalOptions,
   ITerminalGroup,
   ITerminalGroupService,
   ITerminalInstance,
@@ -441,7 +442,7 @@ suite("SessionsTerminalContribution", () => {
   let onDidCreateInstance: Emitter<ITerminalInstance>;
   let onDidDisposeInstance: Emitter<ITerminalInstance>;
 
-  let createdTerminals: { cwd: URI }[];
+  let createdTerminals: { cwd: URI | undefined }[];
   let agentHostTerminalAddresses: string[];
   /** The agent host each agent host terminal runs on, keyed by instance id. */
   let agentHostTerminalAddressById: Map<number, string>;
@@ -595,14 +596,18 @@ suite("SessionsTerminalContribution", () => {
         override getPanelDefaultCwd(): Promise<URI> | undefined {
           return localDefaultCwdCalls.at(-1);
         }
-        override async createTerminal(opts?: any): Promise<ITerminalInstance> {
-          const cwdUri: URI | undefined = opts?.config?.cwd;
+        override async createTerminal(
+          opts?: ICreateTerminalOptions,
+        ): Promise<ITerminalInstance> {
+          const config = opts?.config;
+          const cwd = config && "cwd" in config ? config.cwd : undefined;
+          const cwdUri = typeof cwd === "string" ? URI.file(cwd) : cwd;
           const cwdStr = cwdUri?.fsPath ?? "";
           terminalCreationStarted.push(cwdStr);
           await terminalCreationBarriers.get(cwdStr)?.p;
           const id = nextInstanceId++;
           const instance = makeTerminalInstance(id, cwdStr);
-          createdTerminals.push({ cwd: opts?.config?.cwd });
+          createdTerminals.push({ cwd: cwdUri });
           terminalInstances.set(id, instance);
           if (disposeOnCreatePaths.has(cwdStr)) {
             instance._testSetDisposed(true);
@@ -1357,7 +1362,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.strictEqual(createdTerminals.length, 1);
-    assert.strictEqual(createdTerminals[0].cwd.fsPath, worktreeUri.fsPath);
+    assert.strictEqual(createdTerminals[0].cwd?.fsPath, worktreeUri.fsPath);
   });
 
   test("falls back to repository when worktree is undefined for a background session", async () => {
@@ -1370,7 +1375,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.strictEqual(createdTerminals.length, 1);
-    assert.strictEqual(createdTerminals[0].cwd.fsPath, repoUri.fsPath);
+    assert.strictEqual(createdTerminals[0].cwd?.fsPath, repoUri.fsPath);
   });
 
   // --- Terminal view hidden: create terminals lazily ---
@@ -1397,7 +1402,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.deepStrictEqual(
-      createdTerminals.map((t) => t.cwd.fsPath),
+      createdTerminals.map((t) => t.cwd?.fsPath),
       [],
     );
   });
@@ -1430,7 +1435,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.deepStrictEqual(
-      createdTerminals.map((t) => t.cwd.fsPath),
+      createdTerminals.map((t) => t.cwd?.fsPath),
       [URI.file("/worktree-b").fsPath],
     );
   });
@@ -1460,7 +1465,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((t) => t.cwd.fsPath),
+        created: createdTerminals.map((t) => t.cwd?.fsPath),
         backgrounded: [...backgroundedInstances],
       },
       { created: [], backgrounded: [] },
@@ -1495,7 +1500,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((t) => t.cwd.fsPath),
+        created: createdTerminals.map((t) => t.cwd?.fsPath),
         disposed: disposedInstances.map((i) => i.instanceId),
       },
       { created: [], disposed: [] },
@@ -1754,7 +1759,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((t) => t.cwd.fsPath),
+        created: createdTerminals.map((t) => t.cwd?.fsPath),
         backgrounded: [...backgroundedInstances],
       },
       {
@@ -1838,7 +1843,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((t) => t.cwd.fsPath),
+        created: createdTerminals.map((t) => t.cwd?.fsPath),
         disposed: disposedInstances.map((i) => i.instanceId),
       },
       { created: [], disposed: [] },
@@ -1873,7 +1878,7 @@ suite("SessionsTerminalContribution", () => {
     // It is the terminal the view shows, for example with `terminal.integrated.cwd` set.
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((t) => t.cwd.fsPath),
+        created: createdTerminals.map((t) => t.cwd?.fsPath),
         disposed: disposedInstances.map((i) => i.instanceId),
       },
       { created: [], disposed: [] },
@@ -1942,7 +1947,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((t) => t.cwd.fsPath),
+        created: createdTerminals.map((t) => t.cwd?.fsPath),
         backgrounded: [...backgroundedInstances].includes(
           viewTerminal.instanceId,
         ),
@@ -1982,7 +1987,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.deepStrictEqual(
-      createdTerminals.map((t) => t.cwd.fsPath),
+      createdTerminals.map((t) => t.cwd?.fsPath),
       [URI.file("/worktree-a").fsPath],
     );
   });
@@ -2116,7 +2121,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.strictEqual(createdTerminals.length, 1);
-    assert.strictEqual(createdTerminals[0].cwd.fsPath, worktreeUri.fsPath);
+    assert.strictEqual(createdTerminals[0].cwd?.fsPath, worktreeUri.fsPath);
   });
 
   test("creates an Agent Host terminal even when the local cwd check would fail", async () => {
@@ -2148,7 +2153,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.strictEqual(createdTerminals.length, 1);
     assert.strictEqual(
-      createdTerminals[0].cwd.fsPath,
+      createdTerminals[0].cwd?.fsPath,
       URI.file("/worktree").fsPath,
     );
   });
@@ -2163,7 +2168,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.strictEqual(createdTerminals.length, 1);
     assert.strictEqual(
-      createdTerminals[0].cwd.fsPath,
+      createdTerminals[0].cwd?.fsPath,
       URI.file("/worktree").fsPath,
     );
   });
@@ -2176,7 +2181,7 @@ suite("SessionsTerminalContribution", () => {
     assert.deepStrictEqual(
       {
         createdCwds: createdTerminals.map((terminal) =>
-          terminal.cwd.toString(),
+          terminal.cwd?.toString(),
         ),
         defaultCwd: defaultCwdCalls.at(-1)?.toString(),
       },
@@ -2231,7 +2236,7 @@ suite("SessionsTerminalContribution", () => {
 
       const beforeResolved = {
         createdCwds: createdTerminals.map((terminal) =>
-          terminal.cwd.toString(),
+          terminal.cwd?.toString(),
         ),
         addresses: [...agentHostTerminalAddresses],
         defaultCwd: defaultCwdCalls.at(-1)?.toString(),
@@ -2253,7 +2258,7 @@ suite("SessionsTerminalContribution", () => {
         {
           beforeResolved,
           createdCwds: createdTerminals.map((terminal) =>
-            terminal.cwd.toString(),
+            terminal.cwd?.toString(),
           ),
           addresses: agentHostTerminalAddresses,
           defaultCwd: defaultCwdCalls.at(-1)?.toString(),
@@ -2298,7 +2303,7 @@ suite("SessionsTerminalContribution", () => {
 
       assert.deepStrictEqual(
         {
-          createdCwds: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+          createdCwds: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
           activeInstanceId,
           backgrounded: [...backgroundedInstances],
           disposed: disposedInstances.map((instance) => instance.instanceId),
@@ -2348,7 +2353,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        createdCwds: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        createdCwds: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         defaultCwd: defaultCwdCalls.at(-1)?.fsPath,
         activeInstanceId,
         backgrounded: [...backgroundedInstances],
@@ -2368,7 +2373,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.strictEqual(createdTerminals.length, 1);
-    assert.strictEqual(createdTerminals[0].cwd.fsPath, HOME_DIR.fsPath);
+    assert.strictEqual(createdTerminals[0].cwd?.fsPath, HOME_DIR.fsPath);
   });
 
   test("uses the host working directory for a workspaceless remote session", async () => {
@@ -2390,7 +2395,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        cwds: createdTerminals.map((terminal) => terminal.cwd.toString()),
+        cwds: createdTerminals.map((terminal) => terminal.cwd?.toString()),
         addresses: agentHostTerminalAddresses,
         defaultCwd: defaultCwdCalls.at(-1)?.toString(),
       },
@@ -2424,14 +2429,14 @@ suite("SessionsTerminalContribution", () => {
     });
     activeSessionObs.set(session, undefined);
     await tick();
-    const before = createdTerminals.map((terminal) => terminal.cwd.toString());
+    const before = createdTerminals.map((terminal) => terminal.cwd?.toString());
     workingDirectory.set("file:///home/remote-user", undefined);
     await tick();
 
     assert.deepStrictEqual(
       {
         before,
-        after: createdTerminals.map((terminal) => terminal.cwd.toString()),
+        after: createdTerminals.map((terminal) => terminal.cwd?.toString()),
         addresses: agentHostTerminalAddresses,
         defaultCwd: defaultCwdCalls.at(-1)?.toString(),
       },
@@ -2495,7 +2500,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.strictEqual(createdTerminals.length, 1);
-    assert.strictEqual(createdTerminals[0].cwd.fsPath, worktreeUri.fsPath);
+    assert.strictEqual(createdTerminals[0].cwd?.fsPath, worktreeUri.fsPath);
   });
 
   test("waits for the worktree before creating a terminal", async () => {
@@ -2513,7 +2518,7 @@ suite("SessionsTerminalContribution", () => {
     session.worktreePending.set(false, undefined);
     await tick();
     assert.deepStrictEqual(
-      createdTerminals.map((terminal) => terminal.cwd.fsPath),
+      createdTerminals.map((terminal) => terminal.cwd?.fsPath),
       [worktreeUri.fsPath],
     );
   });
@@ -2564,7 +2569,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((terminal) => terminal.cwd.path),
+        created: createdTerminals.map((terminal) => terminal.cwd?.path),
         addresses: agentHostTerminalAddresses,
         defaultCwd: defaultCwdCalls.at(-1)?.path,
       },
@@ -2594,7 +2599,7 @@ suite("SessionsTerminalContribution", () => {
     session.remoteConnectionStatus!.set({ kind: "reconnecting" }, undefined);
     await tick();
     const duringReconnect = {
-      created: createdTerminals.map((terminal) => terminal.cwd.path),
+      created: createdTerminals.map((terminal) => terminal.cwd?.path),
       defaultCwd: defaultCwdCalls.at(-1),
     };
     session.remoteConnectionStatus!.set({ kind: "connected" }, undefined);
@@ -2603,7 +2608,7 @@ suite("SessionsTerminalContribution", () => {
     assert.deepStrictEqual(
       {
         duringReconnect,
-        created: createdTerminals.map((terminal) => terminal.cwd.path),
+        created: createdTerminals.map((terminal) => terminal.cwd?.path),
         defaultCwd: defaultCwdCalls.at(-1)?.path,
       },
       {
@@ -2637,7 +2642,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        created: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         disposed: disposedInstances.map((instance) => instance.instanceId),
         remaining: [...terminalInstances.keys()],
       },
@@ -2698,7 +2703,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.strictEqual(createdTerminals.length, 2);
-    assert.strictEqual(createdTerminals[1].cwd.fsPath, worktree2.fsPath);
+    assert.strictEqual(createdTerminals[1].cwd?.fsPath, worktree2.fsPath);
   });
 
   // --- ensureTerminal ---
@@ -2708,7 +2713,7 @@ suite("SessionsTerminalContribution", () => {
     await contribution.ensureTerminal(cwd, false);
 
     assert.strictEqual(createdTerminals.length, 1);
-    assert.strictEqual(createdTerminals[0].cwd.fsPath, cwd.fsPath);
+    assert.strictEqual(createdTerminals[0].cwd?.fsPath, cwd.fsPath);
     assert.strictEqual(activeInstanceSet.length, 1);
     assert.strictEqual(focusCalls, 0);
   });
@@ -2845,7 +2850,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        created: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         disposed: disposedInstances.map((instance) => instance.instanceId),
         remaining: [...terminalInstances.keys()],
       },
@@ -3026,7 +3031,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        createdCwds: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        createdCwds: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         firstStillAlive: terminalInstances.has(firstTerminal.instanceId),
         secondStillAlive: secondTerminal
           ? terminalInstances.has(secondTerminal.instanceId)
@@ -3071,7 +3076,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        createdCwds: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        createdCwds: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         activeTerminalId: activeInstanceId,
         disposed: disposedInstances.map((instance) => instance.instanceId),
       },
@@ -3486,7 +3491,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        created: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         disposed: disposedInstances.map((instance) => instance.instanceId),
         remaining: [...terminalInstances.keys()],
         activeInstanceId,
@@ -3794,7 +3799,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        created: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         disposed: disposedInstances.map((instance) => instance.instanceId),
         remaining: [...terminalInstances.keys()],
       },
@@ -3897,7 +3902,7 @@ suite("SessionsTerminalContribution", () => {
 
     assert.deepStrictEqual(
       {
-        created: createdTerminals.map((terminal) => terminal.cwd.fsPath),
+        created: createdTerminals.map((terminal) => terminal.cwd?.fsPath),
         disposed: disposedInstances.map((instance) => instance.instanceId),
         remaining: [...terminalInstances.keys()],
       },
@@ -3989,7 +3994,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.strictEqual(createdTerminals.length, 1);
-    assert.strictEqual(createdTerminals[0].cwd.fsPath, repoUri.fsPath);
+    assert.strictEqual(createdTerminals[0].cwd?.fsPath, repoUri.fsPath);
 
     // Switch the active session to a different cwd so the repo cwd is no longer
     // the protected active cwd (mirrors archiving flipping the active session
@@ -4845,7 +4850,7 @@ suite("SessionsTerminalContribution", () => {
     await tick();
 
     assert.deepStrictEqual(
-      createdTerminals.map((terminal) => terminal.cwd.fsPath),
+      createdTerminals.map((terminal) => terminal.cwd?.fsPath),
       [cwd.fsPath, cwd.fsPath],
     );
     assert.ok(
@@ -4974,7 +4979,7 @@ suite("SessionsTerminalContribution", () => {
       "should create a terminal at the unwrapped repository path",
     );
     assert.strictEqual(
-      createdTerminals[0].cwd.fsPath,
+      createdTerminals[0].cwd?.fsPath,
       URI.file("/Users/user/repo").fsPath,
     );
   });

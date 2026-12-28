@@ -886,7 +886,7 @@ export class SessionsSetUpService
       const defaultProfile = this.userDataProfilesService.defaultProfile;
       await this.userDataProfileStorageService.withProfileScopedStorageService(
         defaultProfile,
-        async (storageService) => {
+        (storageService) => {
           const defaultContext = this.instantiationService
             .createChild(
               new ServiceCollection([IStorageService, storageService]),
@@ -902,6 +902,7 @@ export class SessionsSetUpService
           } finally {
             defaultContext.dispose();
           }
+          return Promise.resolve();
         },
       );
     } catch (error) {

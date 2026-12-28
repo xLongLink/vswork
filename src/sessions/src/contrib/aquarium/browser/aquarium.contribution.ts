@@ -122,14 +122,16 @@ class SimulateFishFeedingStreakAction extends Action2 {
         "aquarium.simulateStreak.countPrompt",
         "How many days should the streak be?",
       ),
-      validateInput: async (value) => {
+      validateInput: (value) => {
         const n = Number(value);
-        return !Number.isInteger(n) || n <= 0
-          ? localize(
-              "aquarium.simulateStreak.countInvalid",
-              "Enter a whole number greater than 0.",
-            )
-          : undefined;
+        return Promise.resolve(
+          !Number.isInteger(n) || n <= 0
+            ? localize(
+                "aquarium.simulateStreak.countInvalid",
+                "Enter a whole number greater than 0.",
+              )
+            : undefined,
+        );
       },
     });
     if (raw === undefined) {

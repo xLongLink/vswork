@@ -72,10 +72,11 @@ export default defineThemedFixtureGroup(
 );
 
 function renderEditor(
-  { container, disposableStore, theme, focus }: ComponentFixtureContext,
+  context: ComponentFixtureContext,
   width = 480,
   focusTarget?: "action" | "search",
 ): void {
+  const { container, disposableStore, theme } = context;
   container.style.width = `${width}px`;
   container.style.height = "360px";
   container.classList.add("agent-sessions-workbench");
@@ -113,6 +114,6 @@ function renderEditor(
     if (!target) {
       throw new Error(`Expected the ${focusTarget} focus target`);
     }
-    focus(target);
+    context.focus(target);
   }
 }

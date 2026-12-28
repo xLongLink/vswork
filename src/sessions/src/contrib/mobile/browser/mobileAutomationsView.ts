@@ -11,6 +11,7 @@ import {
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { cancelOnDispose } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -208,7 +209,9 @@ export class MobileAutomationsView extends AbstractCustomView {
         const item = button && this.automations.getAutomation(button.value);
         if (item) {
           void this.manage(item).catch((error) =>
-            this.notifications.error(error),
+            this.notifications.error(
+              error instanceof Error ? error : getErrorMessage(error),
+            ),
           );
         }
       }),
@@ -242,7 +245,11 @@ export class MobileAutomationsView extends AbstractCustomView {
     create.label = `$(add) ${localize("newAutomation", "New Automation")}`;
     this._register(
       create.onDidClick(() =>
-        this.showCreation().catch((error) => this.notifications.error(error)),
+        this.showCreation().catch((error) =>
+          this.notifications.error(
+            error instanceof Error ? error : getErrorMessage(error),
+          ),
+        ),
       ),
     );
 
@@ -326,7 +333,9 @@ export class MobileAutomationsView extends AbstractCustomView {
     this._register(
       options.onDidClick(() =>
         this.pick(filterLabel, filterChoices.get()).catch((error) =>
-          this.notifications.error(error),
+          this.notifications.error(
+            error instanceof Error ? error : getErrorMessage(error),
+          ),
         ),
       ),
     );

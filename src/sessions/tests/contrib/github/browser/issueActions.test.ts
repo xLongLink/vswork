@@ -244,7 +244,7 @@ suite("Issue Actions", () => {
           scheme: uri.scheme,
           authority: uri.authority,
           path: uri.path,
-          query: JSON.parse(uri.query),
+          query: JSON.parse(uri.query) as unknown,
           trusted: options?.trusted,
         })),
         opened: openerService.opened,

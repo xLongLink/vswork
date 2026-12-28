@@ -16,7 +16,10 @@ import {
   contrastBorder,
   editorBackground,
 } from "@vswork/platform/theme/common/colorRegistry.js";
-import { isHighContrast } from "@vswork/platform/theme/common/theme.js";
+import {
+  isHighContrast,
+  ThemeTypeSelector,
+} from "@vswork/platform/theme/common/theme.js";
 import {
   EDITOR_GROUP_HEADER_TABS_BORDER,
   TAB_BORDER,
@@ -42,6 +45,40 @@ interface IBuiltinThemeManifest {
   readonly contributes?: {
     readonly themes?: readonly Omit<IThemeExtensionPoint, "_watch">[];
   };
+}
+function isThemeManifest(value: unknown): value is IBuiltinThemeManifest {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("name" in value) ||
+    typeof value.name !== "string" ||
+    !("publisher" in value) ||
+    typeof value.publisher !== "string"
+  ) {
+    return false;
+  }
+  if (!("contributes" in value)) return true;
+  const { contributes } = value;
+  if (!contributes || typeof contributes !== "object") return false;
+  if (!("themes" in contributes)) return true;
+  return (
+    Array.isArray(contributes.themes) &&
+    contributes.themes.every(
+      (theme: unknown) =>
+        theme &&
+        typeof theme === "object" &&
+        "id" in theme &&
+        typeof theme.id === "string" &&
+        "path" in theme &&
+        typeof theme.path === "string" &&
+        (!("label" in theme) || typeof theme.label === "string") &&
+        (!("description" in theme) || typeof theme.description === "string") &&
+        (!("uiTheme" in theme) ||
+          Object.values(ThemeTypeSelector).some(
+            (type) => theme.uiTheme === type,
+          )),
+    )
+  );
 }
 
 suite("Sessions - Built-in theme borders", () => {
@@ -73,9 +110,10 @@ suite("Sessions - Built-in theme borders", () => {
 
     for (const extension of extensions) {
       const extensionPath = join(extensionsPath, extension.name);
-      const manifest: IBuiltinThemeManifest = JSON.parse(
+      const manifest: unknown = JSON.parse(
         await fs.readFile(join(extensionPath, "package.json"), "utf8"),
       );
+      assert.ok(isThemeManifest(manifest), extension.name);
       for (const contribution of manifest.contributes?.themes ?? []) {
         const theme = ColorThemeData.fromExtensionTheme(
           { ...contribution, _watch: false },

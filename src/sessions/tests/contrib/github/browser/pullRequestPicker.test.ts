@@ -227,7 +227,7 @@ suite("Create Session from Pull Request", () => {
         icon: attachment.icon?.id,
         uri: attachment.uri.toString(),
         readyMessage: attachment.readyMessage,
-        value: JSON.parse(attachment.value ?? ""),
+        value: JSON.parse(attachment.value ?? "") as unknown,
       },
       {
         kind: "transcriptContext",

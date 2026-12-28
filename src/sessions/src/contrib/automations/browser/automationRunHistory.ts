@@ -6,7 +6,6 @@
 import * as DOM from "@vswork/core/browser/dom.js";
 import {
   Gesture,
-  GestureEvent,
   EventType as TouchEventType,
 } from "@vswork/core/browser/touch.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -1272,9 +1271,10 @@ export class AutomationHistorySection extends Disposable {
       disposables.add(Gesture.addTarget(element));
       for (const eventType of [DOM.EventType.CLICK, TouchEventType.Tap]) {
         disposables.add(
-          DOM.addDisposableListener(element, eventType, (event) => {
+          DOM.addDisposableListener(element, eventType, (event: Event) => {
             const target =
-              (event as GestureEvent).initialTarget ?? event.target;
+              ("initialTarget" in event ? event.initialTarget : undefined) ??
+              event.target;
             if (target instanceof Node && DOM.isAncestor(target, actions)) {
               return;
             }

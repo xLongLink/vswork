@@ -307,9 +307,9 @@ class RowRenderer implements ITreeRenderer<
     const preventFocus = (element: HTMLElement) => {
       element.tabIndex = -1;
       templateDisposables.add(
-        DOM.addDisposableGenericMouseDownListener(element, (event) =>
-          DOM.EventHelper.stop(event, true),
-        ),
+        DOM.addDisposableGenericMouseDownListener(element, (event: Event) => {
+          DOM.EventHelper.stop(event, true);
+        }),
       );
     };
     const iconButtonStyles = getButtonStyles({
@@ -348,8 +348,11 @@ class RowRenderer implements ITreeRenderer<
     toggle.setTabIndex(-1);
     end.appendChild(toggle.domNode);
     templateDisposables.add(
-      DOM.addDisposableGenericMouseDownListener(toggle.domNode, (event) =>
-        DOM.EventHelper.stop(event, true),
+      DOM.addDisposableGenericMouseDownListener(
+        toggle.domNode,
+        (event: Event) => {
+          DOM.EventHelper.stop(event, true);
+        },
       ),
     );
 
