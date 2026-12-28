@@ -2,11 +2,11 @@
 
 import { rm } from "node:fs/promises";
 import {
-  buildExtensionMedia,
   packageNonNativeExtensions,
   packageLocalExtensions,
   packageMarketplaceExtensions,
-} from "../../../build/lib/extensions.ts";
+} from "./extensions.mts";
+import { buildExtensionMedia } from "./extensionMedia.mts";
 
 async function cleanExtensions() {
   await rm(new URL("../../../.build/extensions", import.meta.url), {

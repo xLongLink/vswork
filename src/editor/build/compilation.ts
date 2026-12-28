@@ -3,7 +3,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
-import { BuildFile } from "./buildFiles.ts";
+import { BuildFile } from "../../../build/lib/buildFiles.ts";
 
 export function compileEditor(src: string) {
   const rootDir = path.resolve(src);

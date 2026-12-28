@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { writeApiProposalNames } from "../lib/apiProposalNames.ts";
 import { writeExtensionPointNames } from "../lib/extractExtensionPoints.ts";
-import { MonacoGenerator } from "../lib/monacoGenerator.ts";
+import { MonacoGenerator } from "../../src/editor/build/monacoGenerator.ts";
 import { copyCodicons } from "../lib/prepareClient.ts";
 import { runTypeScript } from "../lib/typescript.ts";
 import { buildExtensions } from "../../src/extensions/build/compile.mts";

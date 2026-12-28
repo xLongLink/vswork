@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { parseServerArgs, startServer } from "@vswork/build/startServer";
-import { getBuiltInExtensions } from "../../../build/lib/builtInExtensions.ts";
+import { getBuiltInExtensions } from "../../extensions/build/builtInExtensions.mts";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";

@@ -11,12 +11,12 @@ import os from "os";
 import path from "path";
 import { suite, test } from "node:test";
 import { ZipFile } from "yazl";
-import { ensureBuiltInExtension } from "../builtInExtensions.ts";
+import { ensureBuiltInExtension } from "../../../src/extensions/build/builtInExtensions.mts";
 import {
   createVscodeignoreFilter,
   copySharedDependency,
   isPackagedTypeScriptFile,
-} from "../extensions.ts";
+} from "../../../src/extensions/build/extensions.mts";
 
 test("a verified VSIX replaces the cached extension only after its manifest is validated", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vswork-vsix-"));

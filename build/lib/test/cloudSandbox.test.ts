@@ -709,12 +709,7 @@ suite("Cloud Sandbox install setup", () => {
       JSON.stringify({ name: "electron", version: "43.7.7" }),
     );
     fs.writeFileSync(path.join(npmDirectory, "browserLibraries.ts"), "");
-    fs.writeFileSync(
-      path.join(npmDirectory, "dirs.ts"),
-      `
-			export const separateRoots = [];
-		`,
-    );
+    fs.writeFileSync(path.join(root, "build/package.json"), "{}");
     fs.writeFileSync(
       path.join(root, "package.json"),
       JSON.stringify({
@@ -758,6 +753,7 @@ suite("Cloud Sandbox install setup", () => {
     const env = {
       ...inheritedEnv,
       GITHUB_ENVIRONMENT_ID: "",
+      VSCODE_SKIP_REMOTE_INSTALL: "1",
       npm_config_user_agent: "",
       // The preinstall checks for Visual Studio on Windows; any existing folder passes.
       vs2026_install: root,

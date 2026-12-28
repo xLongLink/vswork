@@ -8,7 +8,7 @@ import { suite, test } from "node:test";
 import {
   getExtensionTarget,
   getPlatformSpecificAssetName,
-} from "../extensionTarget.ts";
+} from "../../../src/extensions/build/extensionTarget.mts";
 
 suite("extensionTarget", () => {
   test("getExtensionTarget resolves marketplace target platforms", () => {

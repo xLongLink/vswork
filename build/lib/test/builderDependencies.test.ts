@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { compileEditor } from "../compilation.ts";
+import { compileEditor } from "../../../src/editor/build/compilation.ts";
 
 test("editor builds recheck imports and triple-slash references after signature changes", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "builder-dependencies-"));

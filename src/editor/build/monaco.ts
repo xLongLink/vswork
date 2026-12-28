@@ -21,11 +21,11 @@ import { getVersion } from "../../../build/lib/getVersion.ts";
 import { pipeline } from "node:stream/promises";
 import { through, merge } from "../../../build/lib/streams.ts";
 import * as i18n from "../../../build/lib/i18n.ts";
-import * as standalone from "../../../build/lib/standalone.ts";
-import { applyMonacoConditionals } from "../../../build/lib/monacoConditionals.ts";
-import { compileEditor } from "../../../build/lib/compilation.ts";
+import * as standalone from "./standalone.ts";
+import { applyMonacoConditionals } from "./monacoConditionals.ts";
+import { compileEditor } from "./compilation.ts";
 import { nls } from "../../../build/lib/nls.ts";
-import * as monacoapi from "../../../build/lib/monaco-api.ts";
+import * as monacoapi from "./monaco-api.ts";
 import * as fs from "fs";
 import monacoPackage from "../packaging/package.json" with { type: "json" };
 import rootPackage from "../../../package.json" with { type: "json" };
@@ -216,7 +216,7 @@ function finalEditorResources() {
           setUnsetField(json, "dependencies", {
             marked: rootPackage.devDependencies.marked,
             dompurify: rootPackage.devDependencies.dompurify,
-            // Imported by Monaco-only code (see // #if MONACO in build/lib/monacoConditionals.ts).
+            // Imported by Monaco-only code (see monacoConditionals.ts).
             "@vscode/diff": rootPackage.dependencies["@vscode/diff"],
           });
 

@@ -24,11 +24,11 @@ import {
   readMobileExtensions,
   writeMobileManifest,
   type MobileAsset,
-} from "../mobile.ts";
+} from "../../../src/sessions/build/mobile.ts";
 import { getBootstrapEntryPointsForTarget } from "../targets.ts";
 import { writeBunLockfile } from "../../lib/test/bunLockfileFixture.ts";
 import { getResourcePaths } from "../resources.ts";
-import policy from "../mobilePolicy.json" with { type: "json" };
+import policy from "../../../src/sessions/build/mobilePolicy.json" with { type: "json" };
 import packageJson from "../../../package.json" with { type: "json" };
 
 const entrypoints = {
@@ -260,7 +260,7 @@ suite("isolated mobile package", () => {
     );
     await assert.rejects(
       checkMobileBoundary(root),
-      /Unreviewed contribution: src\/vs\/workbench\/contrib\/accidental\/browser\/accidental\.contribution\.ts[\s\S]*build\/bundle\/mobilePolicy\.json[\s\S]*osortega/,
+      /Unreviewed contribution: src\/vs\/workbench\/contrib\/accidental\/browser\/accidental\.contribution\.ts[\s\S]*src\/sessions\/build\/mobilePolicy\.json[\s\S]*osortega/,
     );
     await assert.rejects(fs.access(path.join(root, mobileDirectory)), {
       code: "ENOENT",

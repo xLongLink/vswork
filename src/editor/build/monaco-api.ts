@@ -5,7 +5,7 @@
 
 import fs from "fs";
 import path from "path";
-import buildLog, { style } from "./log.ts";
+import buildLog, { style } from "../../../build/lib/log.ts";
 import {
   type IFileMap,
   TypeScriptLanguageServiceHost,
@@ -14,15 +14,12 @@ import ts from "typescript";
 
 const dtsv = "3";
 
-const SRC = path.join(import.meta.dirname, "../../src");
+const SRC = path.resolve(import.meta.dirname, "../..");
 export const RECIPE_PATH = path.join(
   import.meta.dirname,
-  "../../src/editor/packaging/monaco.d.ts.recipe",
+  "../packaging/monaco.d.ts.recipe",
 );
-const DECLARATION_PATH = path.join(
-  import.meta.dirname,
-  "../../src/editor/src/monaco.d.ts",
-);
+const DECLARATION_PATH = path.join(import.meta.dirname, "../src/monaco.d.ts");
 
 function logErr(message: any, ...rest: unknown[]): void {
   buildLog(style("yellow", "[monaco.d.ts]"), message, ...rest);

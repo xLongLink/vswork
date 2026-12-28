@@ -6,9 +6,8 @@
 import * as fs from "fs";
 import * as path from "path";
 import product from "../../product.json" with { type: "json" };
-import type { IScannedBuiltinExtension } from "../lib/extensions.ts";
 import type { BuildTarget } from "./targets.ts";
-import { mobileDirectory } from "./mobile.ts";
+import { mobileDirectory } from "../../src/sessions/build/mobile.ts";
 
 const REPO_ROOT = path.dirname(path.dirname(import.meta.dirname));
 
@@ -16,21 +15,19 @@ const REPO_ROOT = path.dirname(path.dirname(import.meta.dirname));
  * Scan for built-in extensions in the given directory.
  * Returns an array of extension entries for the builtinExtensionsScannerService.
  */
-async function scanBuiltinExtensions(
-  extensionsRoot: string,
-  required = false,
-): Promise<IScannedBuiltinExtension[]> {
-  const { isWebExtension } = await import("../lib/extensions.ts");
-  const scannedExtensions: Array<IScannedBuiltinExtension> = [];
+async function scanBuiltinExtensions(extensionsRoot: string, required = false) {
+  const { isWebExtension } =
+    await import("../../src/extensions/build/extensions.mts");
   const extensionsPath = path.join(REPO_ROOT, extensionsRoot);
 
   if (!fs.existsSync(extensionsPath)) {
     if (required) {
       throw new Error(`Missing local extension sources: ${extensionsPath}`);
     }
-    return scannedExtensions;
+    return [];
   }
 
+  const scannedExtensions = [];
   for (const extensionFolder of fs.readdirSync(extensionsPath).sort()) {
     const packageJSONPath = path.join(
       extensionsPath,
@@ -48,9 +45,9 @@ async function scanBuiltinExtensions(
       const children = fs
         .readdirSync(path.join(extensionsPath, extensionFolder))
         .sort();
-      const packageNLSPath = children.filter(
+      const packageNLSPath = children.find(
         (child) => child === "package.nls.json",
-      )[0];
+      );
       const packageNLS = packageNLSPath
         ? JSON.parse(
             fs.readFileSync(
@@ -59,12 +56,12 @@ async function scanBuiltinExtensions(
             ),
           )
         : undefined;
-      const readme = children.filter((child) =>
+      const readme = children.find((child) =>
         /^readme(\.txt|\.md|)$/i.test(child),
-      )[0];
-      const changelog = children.filter((child) =>
+      );
+      const changelog = children.find((child) =>
         /^changelog(\.txt|\.md|)$/i.test(child),
-      )[0];
+      );
 
       scannedExtensions.push({
         extensionPath: extensionFolder,
