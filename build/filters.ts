@@ -49,6 +49,7 @@ export const unicodeFilter = Object.freeze<string[]>([
 
   "!**/*.{dll,exe,png,bmp,jpg,gif,webp,scpt,cur,ttf,woff,eot,template,ico,icns,opus,wasm}",
   "!**/test/**",
+  "!src/*/tests/**",
   "!**/*.test.ts",
   "!**/*.{d.ts,json,md}",
   "!**/*.mp3",
@@ -245,6 +246,7 @@ export const tsFormattingFilter = Object.freeze<string[]>([
 
 export const stylelintFilter = Object.freeze<string[]>([
   "src/*/src/**/*.css",
+  "src/*/tests/**/*.css",
   "src/extensions/**/*.css",
   "!src/extensions/**/node_modules/**",
   "!src/extensions/**/test/**",

@@ -37,6 +37,7 @@
 		"../../src/server/src/**/*.ts",
 		"../../src/desktop/src/**/*.ts",
 		"../../src/web/src/**/*.ts",
+		"../../src/*/tests/**/*.ts",
 		"../../src/vscode-dts/vscode.proposed.*.d.ts",
 		"../../src/vscode-dts/vscode.d.ts",
 		"../../src/typings"

@@ -18,7 +18,7 @@ exports.initialize = function (loaderConfig: {
 }) {
   const instrumenter = iLibInstrument.createInstrumenter();
   loaderConfig.nodeInstrumenter = function (contents, source) {
-    if (path.matchesGlob(source, "**/test/**")) {
+    if (path.matchesGlob(source, "**/{test,tests}/**")) {
       // tests don't get instrumented
       return contents;
     }

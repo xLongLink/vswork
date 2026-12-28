@@ -15,7 +15,7 @@ import type { BuildTarget } from "../bundle/targets.ts";
 const root = path.resolve(import.meta.dirname, "../..");
 
 async function test(component: string, args: string[]) {
-  const files = globSync(`src/${component}/src/**/test/**/*.test.ts`, {
+  const files = globSync(`src/${component}/tests/**/*.test.ts`, {
     cwd: root,
   });
   if (!files.length) {

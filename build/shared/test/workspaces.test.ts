@@ -66,7 +66,7 @@ test("components can build from declared dependencies without a production cycle
         const dependency = id.split("/").slice(0, 2).join("/");
         const version =
           pkg.dependencies[dependency] ??
-          (source.includes("/test/")
+          (source.startsWith(`${name}/tests/`)
             ? pkg.devDependencies?.[dependency]
             : undefined);
         assert.equal(

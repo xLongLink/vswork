@@ -52,21 +52,40 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
     "src/editor/src/mainView.ts",
     `export { value } from '@vswork/core/common/value.js';`,
   );
-  await write(root, "src/editor/src/test/view.test.ts", "export {};");
+  await write(
+    root,
+    "src/core/tests/common/helper.ts",
+    `export { value } from '../../src/common/value.js';`,
+  );
+  await write(
+    root,
+    "src/editor/tests/view/browser/view.test.ts",
+    `export { value } from '@vswork/core/tests/common/helper.js';`,
+  );
   await write(root, "src/web/dist/keep", "");
   await buildComponents(["editor"], undefined, false, root);
   assert.ok(!fs.existsSync(path.join(root, "out")));
   assert.ok(fs.existsSync(path.join(root, "src/web/dist/keep")));
   assert.ok(
     !fs.existsSync(
-      path.join(root, "src/editor/dist/vs/editor/test/view.test.js"),
+      path.join(
+        root,
+        "src/editor/dist/vs/editor/view/test/browser/view.test.js",
+      ),
     ),
   );
   const dist = path.join(root, "src/core/dist/vs/base/common/value.js");
   const assembled = path.join(root, "out/vs/base/common/value.js");
   assert.ok(fs.existsSync(dist));
   await buildComponents(["editor"], "out", true, root);
-  assert.ok(fs.existsSync(path.join(root, "out/vs/editor/test/view.test.js")));
+  assert.equal(
+    (
+      await import(
+        path.join(root, "out/vs/editor/view/test/browser/view.test.js")
+      )
+    ).value,
+    1,
+  );
   assert.equal(
     (await import(path.join(root, "out/vs/editor/mainView.js"))).value,
     1,

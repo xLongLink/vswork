@@ -72,7 +72,7 @@ export async function buildComponents(
   const root = path.join(repoRoot, "src");
   const names = await dependencies(root, components, tests);
   const { sources, resources } = clientFiles(
-    tests ? [] : ["**/test/**"],
+    tests ? [] : ["*/tests/**"],
     root,
     names,
     !!outDir,

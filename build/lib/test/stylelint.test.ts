@@ -60,7 +60,7 @@ suite("stylelint", () => {
     ] = await Promise.all([
       hasClassAttributeSubstringError("src/workbench/src/browser/example.css"),
       hasClassAttributeSubstringError(
-        "src/workbench/src/test/browser/componentFixtures/example.css",
+        "src/workbench/tests/browser/componentFixtures/example.css",
       ),
       hasClassAttributeSubstringError(
         "src/workbench/src/test-data/example.css",

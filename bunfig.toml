@@ -12,7 +12,7 @@ ignorePatterns = [
 	"src/core/src/browser/dompurify/", "src/core/src/common/lit-html/",
 	"src/core/src/common/signals-core/", "src/core/src/common/marked/",
 	"src/core/src/common/semver/", "src/core/src/common/jsonc-parser.js",
-	"src/core/src/common/yaml-parser.js", "src/core/src/test/common/filters.perf.data.js",
+	"src/core/src/common/yaml-parser.js", "src/core/tests/common/filters.perf.data.js",
 	"test/unit/assert.js",
 ]
 
@@ -66,7 +66,7 @@ ignorePatterns = [
 	"src/core/src/common/semver/semver.js",
 	"src/core/src/common/jsonc-parser.js",
 	"src/core/src/common/yaml-parser.js",
-	"src/core/src/test/common/filters.perf.data.js",
+	"src/core/tests/common/filters.perf.data.js",
 	"test/unit/assert.js",
 	"**/codicon/**",
 	"src/*/src/*/**/*.d.ts",

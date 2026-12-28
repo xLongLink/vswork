@@ -18,7 +18,7 @@ for multiple AI agents.
 vswork/                # Repository root
 ├── .github/           # GitHub workflows, actions, and issue templates
 ├── build/             # Compilation, bundling, and release tooling
-│   ├── client/        # Workspace builds and runtime module paths
+│   ├── shared/        # Workspace builds and runtime module paths
 │   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
 │   ├── runtimes/      # Server and web dependency manifests
@@ -55,7 +55,7 @@ root with `bun run setup`. The Rust CLI uses Cargo in `src/cli/`.
 
 - DO keep production dependencies acyclic.
 - DO use relative imports within a component.
-- DO keep component tests next to the features they cover.
+- DO keep component tests in `src/<component>/tests/`, mirroring feature paths under `src/`.
 - DO declare each dependency in the consuming workspace's `package.json`.
 - DO use `workspace:*` for local packages and import their exported subpaths, such as `@vswork/core/common/uri.js`.
 - DON'T combine Electron native modules with the Node.js installations in `build/runtimes/`.

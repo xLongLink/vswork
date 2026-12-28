@@ -1,0 +1,11 @@
+{
+	"name": "sessions-e2e-tests",
+	"version": "0.0.1",
+	"private": true,
+	"description": "Automated E2E tests for the Agent Sessions window using playwright-cli",
+	"scripts": {
+		"serve": "bun ../../../../build/scripts/code-sessions-web.mts --port 9222 --skip-welcome --mock",
+		"generate": "bun generate.mts",
+		"test": "bun test.mts"
+	}
+}

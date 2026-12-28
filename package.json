@@ -277,7 +277,7 @@
     "src/extensions/vscode-colorize-tests",
     "src/extensions/vscode-test-resolver",
     "build/scripts",
-    "src/sessions/src/test/e2e",
+    "src/sessions/tests/e2e",
     "test/automation",
     "test/componentFixtures/playwright",
     "test/integration/browser",
