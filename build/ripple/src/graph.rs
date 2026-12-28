@@ -148,10 +148,6 @@ pub struct Summary {
 	reads: HashMap<Box<str>, Readers>,
 	data_dirs: HashMap<Box<str>, Vec<ComputedRead>>,
 	pub globals: HashMap<String, u32>,
-	pub loads: Vec<Box<[u32]>>,
-	pub effectful: Vec<bool>,
-	pub edges: usize,
-	pub unresolved: u32,
 }
 
 pub struct Graph {
@@ -176,7 +172,7 @@ impl Graph {
 			builtins: &'a [&'a str],
 			entries: Vec<(&'a str, Option<&'a FileFacts>)>,
 			implicit: Vec<String>,
-			tests: Vec<usize>,
+			tests: Vec<(usize, Role)>,
 			folders: Vec<(Vec<usize>, TestFolders<'a>)>,
 		}
 		let folders = test_data_folders(snap);
@@ -222,7 +218,7 @@ impl Graph {
 				.entries
 				.iter()
 				.enumerate()
-				.filter_map(|(i, e)| e.class.role.is_test().then_some(i))
+				.filter_map(|(i, e)| e.class.role.is_test().then_some((i, e.class.role)))
 				.collect(),
 			folders,
 		};
@@ -231,22 +227,6 @@ impl Graph {
 			&[("RIPPLE_RESOLVER", include_str!("../packageImpact.ts"))],
 		)?;
 		let summary: Summary = worker.request(input)?;
-		if std::env::var_os("RIPPLE_DEBUG").is_some() {
-			let mut list: Vec<_> = summary.reads.iter().collect();
-			list.sort_by_key(|(d, _)| (d.matches('/').count(), d.len()));
-			for (d, (_, files)) in list.iter().take(40) {
-				let names: Vec<&str> = files
-					.iter()
-					.take(3)
-					.map(|&f| &*snap.entries[f as usize].path)
-					.collect();
-				eprintln!(
-					"read by path: {d} <- {} refs, e.g. {}",
-					files.len(),
-					names.join(", ")
-				);
-			}
-		}
 		Ok(Self {
 			summary,
 			worker: RefCell::new(worker),
@@ -321,8 +301,16 @@ impl Graph {
 			.request(json!({"kind":"imports","seeds":seeds,"runtime":runtime}))
 	}
 
-	pub fn node_count(&self) -> usize {
-		self.summary.node_file.len()
+	pub fn stats(&self, analyze_ms: u128, link_ms: u128) -> Result<String> {
+		self.worker.borrow_mut().request(json!({
+			"kind": "stats", "analyzeMs": analyze_ms, "linkMs": link_ms, "threads": rayon::current_num_threads()
+		}))
+	}
+
+	pub fn diagnostics(&self, changes: Vec<serde_json::Value>) -> Result<String> {
+		self.worker
+			.borrow_mut()
+			.request(json!({"kind": "diagnostics", "changes": changes}))
 	}
 
 	/// The nodes of a snapshot entry.

@@ -12,7 +12,7 @@ import { dispatch } from '../ripple/cli.ts';
 import { blobs, changes, firstParentCommits, repoRoot, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
-import { preparePlan, type PlanInput } from '../ripple/planOutput.ts';
+import { affectedReport, preparePlan, type PlanInput } from '../ripple/planOutput.ts';
 import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
@@ -178,6 +178,30 @@ test('Ripple CLI uses the first revision supplied and defaults the comparison to
 	const result = dispatch(['plan', '--base', 'main', '--config', 'config.json', '--base', 'later', '--out-dir', 'test lists']);
 	assert.deepEqual(result.operation, { Ok: { Plan: ['main', 'HEAD', 'test lists'] } });
 	assert.deepEqual(dispatch(['why', '--config', 'config.json']).operation, { Err: '--test is required' });
+});
+
+test('Ripple affected expands only the triggered suite and keeps diagnostics out of the file list', () => {
+	const input: PlanInput = {
+		changedFiles: 3,
+		changedDeclarations: 2,
+		outDir: null,
+		runAll: null,
+		runAllIntegration: 'runner',
+		tests: [
+			['a.int.ts', 'IntegrationTest', 1, true],
+			['b.test.ts', 'UnitTest', 1, false],
+			['c.test.ts', 'UnitTest', 1, true],
+			['d.int.ts', 'IntegrationTest', 1, false]
+		]
+	};
+	const counts = { fileAll: 4, fileRuntime: 3, elapsedMs: 5 };
+	const [files, diagnostic] = affectedReport(input, counts);
+	assert.equal(files, 'a.int.ts\nc.test.ts\nd.int.ts\n');
+	assert.match(diagnostic, /3 test files \(file-level: 4, runtime file-level: 3\); run every integration test: runner/);
+	const [all, reason] = affectedReport({ ...input, runAll: 'toolchain' }, counts);
+	assert.equal(all, 'a.int.ts\nb.test.ts\nc.test.ts\nd.int.ts\n');
+	assert.match(reason, /run everything: toolchain/);
+	assert.equal(affectedReport({ ...input, tests: [], runAllIntegration: null }, counts)[0], '');
 });
 
 test('Ripple replaces stale lists, preserves weighted selection and appends only selected suites to the summary', t => {

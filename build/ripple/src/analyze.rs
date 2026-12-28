@@ -172,7 +172,7 @@ pub struct FileFacts {
 	/// The types that the module declares or exports (interfaces, type aliases, classes and
 	/// re-exports), with the types they extend, are aliases of or re-export, sorted by name.
 	pub type_decls: Vec<(String, Vec<TypeOrigin>)>,
-	#[serde(skip)]
+	#[serde(skip_serializing_if = "std::ops::Not::not")]
 	pub error: bool,
 }
 

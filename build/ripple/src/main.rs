@@ -65,8 +65,10 @@ fn main() -> Result<()> {
 	let engine = Engine::new(snapshots, &config);
 	match request.operation.map_err(anyhow::Error::msg)? {
 		Operation::Stats(rev) => stats(engine, &rev),
-		Operation::Affected(base, head) => affected(engine, &base, &head),
-		Operation::Plan(base, head, out) => plan(engine, &base, &head, out.as_deref()),
+		Operation::Affected(base, head) => report_tests(engine, &base, &head, true, None),
+		Operation::Plan(base, head, out) => {
+			report_tests(engine, &base, &head, false, out.as_deref())
+		}
 		Operation::Blame(test, since, until) => blame(engine, &test, &since, &until),
 		Operation::Why(test, base, head) => why(engine, &test, &base, &head),
 		Operation::Replay(since, until, out, hubs) => {
@@ -94,147 +96,24 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 	let t = Instant::now();
 	let graph = Graph::build(&snap, engine.config)?;
 	let link_ms = t.elapsed().as_millis();
-	let code = snap.entries.iter().filter(|e| e.facts.is_some()).count();
-	let errors = snap
-		.entries
-		.iter()
-		.filter(|e| e.facts.as_ref().is_some_and(|f| f.error))
-		.count();
-	let decls: usize = snap
-		.entries
-		.iter()
-		.filter_map(|e| e.facts.as_ref())
-		.map(|f| f.decls.len())
-		.sum();
-	let pinned: usize = snap
-		.entries
-		.iter()
-		.filter_map(|e| e.facts.as_ref())
-		.map(|f| f.decls.iter().filter(|d| d.pinned).count())
-		.sum();
-	let tests = |role: Role| snap.entries.iter().filter(|e| e.class.role == role).count();
-	println!(
-		"files: {} ({} modules, {} parse errors), unit test files: {}, integration test files: {}",
-		snap.entries.len(),
-		code,
-		errors,
-		tests(Role::UnitTest),
-		tests(Role::IntegrationTest)
-	);
-	println!(
-		"nodes: {} ({} declarations, {} pinned to module load, {} packages), edges: {}, unresolved imports: {}",
-		graph.node_count(),
-		decls,
-		pinned,
-		graph.summary.packages.len(),
-		graph.summary.edges,
-		graph.summary.unresolved
-	);
-	println!(
-		"read + analyze: {analyze_ms} ms, link: {link_ms} ms ({} threads)",
-		rayon::current_num_threads()
-	);
-	let roots = snap
-		.entries
-		.iter()
-		.filter(|e| e.facts.as_ref().is_some_and(|f| f.global_effects))
-		.count();
-	let closure = graph.summary.effectful.iter().filter(|e| **e).count();
-	println!(
-		"modules with global load-time effects: {roots}, modules that load one (transitively): {closure} of {code}"
-	);
-	if let Ok(list) = std::env::var("RIPPLE_EFFECTS") {
-		for p in list.split(',') {
-			if let Some(i) = snap.find(p) {
-				let e = &snap.entries[i as usize];
-				println!(
-					"  {p}: global_effects={} effectful={}",
-					e.facts.as_ref().is_some_and(|f| f.global_effects),
-					graph.summary.effectful[i as usize]
-				);
-				// Follow effectful loads down to a module with its own global effects.
-				let mut cur = i;
-				let mut chain = Vec::new();
-				while snap.entries[cur as usize]
-					.facts
-					.as_ref()
-					.is_some_and(|f| !f.global_effects)
-					&& chain.len() < 20
-				{
-					let Some(&next) = graph.summary.loads[cur as usize]
-						.iter()
-						.find(|&&t| graph.summary.effectful[t as usize])
-					else {
-						break;
-					};
-					chain.push(snap.entries[next as usize].path.to_string());
-					cur = next;
-				}
-				if !chain.is_empty() {
-					println!("    via {}", chain.join(" -> "));
-				}
-			}
-		}
-	}
+	println!("{}", graph.stats(analyze_ms, link_ms)?);
 	Ok(())
 }
 
-fn affected(mut engine: Engine<'_>, base: &str, head: &str) -> Result<()> {
-	let config = engine.config;
+fn report_tests(
+	mut engine: Engine<'_>,
+	base: &str,
+	head: &str,
+	explain: bool,
+	out_dir: Option<&str>,
+) -> Result<()> {
 	let t = Instant::now();
-	let bs = engine.snapshot(base)?;
-	let hs = engine.snapshot(head)?;
-	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
-	let changes = engine.snapshots.changes(base, head)?;
-	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, true)?;
-	let mut files: Vec<&Arc<str>> = if sel.run_all.is_some() {
-		hs.entries
-			.iter()
-			.filter(|e| e.class.role.is_test())
-			.map(|e| &e.path)
-			.collect()
-	} else if sel.run_all_integration.is_some() {
-		hs.entries
-			.iter()
-			.filter(|e| e.class.role == Role::IntegrationTest)
-			.map(|e| &e.path)
-			.chain(
-				sel.decl
-					.iter()
-					.filter(|p| hs.role(p) != Role::IntegrationTest),
-			)
-			.collect()
-	} else {
-		sel.decl.iter().collect()
-	};
-	files.sort();
-	for f in &files {
-		println!("{f}");
-	}
-	eprintln!(
-		"{} changed files, {} changed declarations -> {} test files (file-level: {}, runtime file-level: {}){} in {} ms",
-		changes.len(),
-		sel.changed_decls,
-		files.len(),
-		sel.file_all.len(),
-		sel.file_runtime.len(),
-		match (&sel.run_all, &sel.run_all_integration) {
-			(Some(r), _) => format!("; run everything: {r}"),
-			(None, Some(r)) => format!("; run every integration test: {r}"),
-			(None, None) => String::new(),
-		},
-		t.elapsed().as_millis()
-	);
-	Ok(())
-}
-
-fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -> Result<()> {
 	let config = engine.config;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
-	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, false)?;
+	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, explain)?;
 
 	let tests: Vec<_> = hs
 		.entries
@@ -250,15 +129,26 @@ fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -
 		})
 		.collect();
 	let mut worker = config.session()?;
-	let (json, reason, integration_reason): (String, String, String) =
-		worker.request(serde_json::json!({
-			"tests": tests,
-			"changedDeclarations": sel.changed_decls,
-			"changedFiles": changes.len(),
-			"runAll": sel.run_all,
-			"runAllIntegration": sel.run_all_integration,
-			"outDir": out_dir,
-		}))?;
+	let mut input = serde_json::json!({
+		"tests": tests,
+		"changedDeclarations": sel.changed_decls,
+		"changedFiles": changes.len(),
+		"runAll": sel.run_all,
+		"runAllIntegration": sel.run_all_integration,
+		"outDir": out_dir,
+	});
+	if explain {
+		input["affected"] = serde_json::json!({
+			"fileAll": sel.file_all.len(),
+			"fileRuntime": sel.file_runtime.len(),
+			"elapsedMs": t.elapsed().as_millis(),
+		});
+		let (files, diagnostic): (String, String) = worker.request(input)?;
+		print!("{files}");
+		eprintln!("{diagnostic}");
+		return Ok(());
+	}
+	let (json, reason, integration_reason): (String, String, String) = worker.request(input)?;
 	println!("{json}");
 	eprintln!("{reason}\n{integration_reason}");
 	if let Some(errno) = worker.reply::<Option<i32>>()? {
