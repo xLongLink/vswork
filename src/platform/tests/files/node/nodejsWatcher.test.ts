@@ -456,11 +456,9 @@ suite.skip("File Watcher (node.js)", function () {
       FileChangeType.ADDED,
     );
 
-    await Promise.all([
-      await Promises.writeFile(newFilePath1, "Hello World 1"),
-      await Promises.writeFile(newFilePath2, "Hello World 2"),
-      await Promises.writeFile(newFilePath3, "Hello World 3"),
-    ]);
+    await Promises.writeFile(newFilePath1, "Hello World 1");
+    await Promises.writeFile(newFilePath2, "Hello World 2");
+    await Promises.writeFile(newFilePath3, "Hello World 3");
 
     await Promise.all([addedFuture1, addedFuture2, addedFuture3]);
 
@@ -482,11 +480,9 @@ suite.skip("File Watcher (node.js)", function () {
       FileChangeType.UPDATED,
     );
 
-    await Promise.all([
-      await Promises.writeFile(newFilePath1, "Hello Update 1"),
-      await Promises.writeFile(newFilePath2, "Hello Update 2"),
-      await Promises.writeFile(newFilePath3, "Hello Update 3"),
-    ]);
+    await Promises.writeFile(newFilePath1, "Hello Update 1");
+    await Promises.writeFile(newFilePath2, "Hello Update 2");
+    await Promises.writeFile(newFilePath3, "Hello Update 3");
 
     await Promise.all([changeFuture1, changeFuture2, changeFuture3]);
 
@@ -546,11 +542,9 @@ suite.skip("File Watcher (node.js)", function () {
       FileChangeType.DELETED,
     );
 
-    await Promise.all([
-      await fs.promises.unlink(newFilePath1),
-      await fs.promises.unlink(newFilePath2),
-      await fs.promises.unlink(newFilePath3),
-    ]);
+    await fs.promises.unlink(newFilePath1);
+    await fs.promises.unlink(newFilePath2);
+    await fs.promises.unlink(newFilePath3);
 
     await Promise.all([deleteFuture1, deleteFuture2, deleteFuture3]);
   });
