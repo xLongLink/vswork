@@ -29,6 +29,7 @@ import {
   toPackagedLayout,
 } from "../../../build/lib/dependencies.ts";
 import { prepareElectron } from "../../../build/lib/electron.ts";
+import { nodeModuleGlobs } from "../../../build/config/nodeModules.ts";
 import { getElectronVersion } from "../../../build/lib/electronVersion.ts";
 import { createAsar } from "../../../build/lib/asar.ts";
 import { parseArgs } from "node:util";
@@ -238,20 +239,7 @@ function packageTask(
     const cleanedDeps = readFiles(dependenciesSrc, { base: ".", dot: true })
       .pipe(toPackagedLayout(productionDependencies))
       .pipe(filter(depFilterPattern))
-      .pipe(
-        util.cleanNodeModules(
-          path.join(import.meta.dirname, "../../../build", ".moduleignore"),
-        ),
-      )
-      .pipe(
-        util.cleanNodeModules(
-          path.join(
-            import.meta.dirname,
-            "../../../build",
-            `.moduleignore.${process.platform}`,
-          ),
-        ),
-      );
+      .pipe(filter(nodeModuleGlobs()));
     const osProxyResolverPlatformPackage = readFiles(
       getOSProxyResolverPlatformFiles(platform, arch),
       { base: ".", dot: true, allowEmpty: true },

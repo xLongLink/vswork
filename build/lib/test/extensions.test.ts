@@ -152,12 +152,7 @@ suite("copySharedDependency", () => {
       fs.mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
       fs.writeFileSync(path.join(folder, file), file);
     }
-    const moduleIgnore = path.join(root, ".moduleignore");
-    fs.writeFileSync(moduleIgnore, "x/README.md\n");
-
-    copySharedDependency(folder, "extensions/node_modules/x", root, [
-      moduleIgnore,
-    ]);
+    copySharedDependency(folder, "extensions/node_modules/x", root);
     const packaged = path.join(root, "extensions/node_modules/x");
     assert.deepStrictEqual(fs.readdirSync(packaged), ["index.js"]);
     assert.strictEqual(
