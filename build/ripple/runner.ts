@@ -61,7 +61,7 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 				}
 			}
 		} catch (error) {
-			if (!['EDQUOT', 'ENOSPC', 'EACCES', 'EROFS', 'ENOENT'].includes(error.code)) {
+			if (!['EDQUOT', 'ENOSPC', 'EACCES', 'EROFS', 'ENOENT', 'ENOTDIR'].includes(error.code)) {
 				throw error;
 			}
 			break;

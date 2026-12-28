@@ -35,7 +35,7 @@ fn declaration_source<'a>(path: &str, bytes: &'a [u8]) -> Option<&'a str> {
 		.map_or(text, |(_, s)| s);
 	if !body.contains('(')
 		|| (body.len() <= 2048
-			&& !["=>", "import(", "`", "namespace ", "if ("]
+			&& !["import(", "`", "namespace "]
 				.iter()
 				.any(|word| body.contains(word)))
 		|| ((body.contains("interface ") || body.contains("type "))

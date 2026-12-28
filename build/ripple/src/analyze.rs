@@ -1562,6 +1562,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 
 #[derive(Deserialize)]
 pub struct ParsedModule {
+	tests: u32,
 	specs: Vec<(String, bool)>,
 	bindings: Vec<ImportBinding>,
 	stars: Vec<u32>,
@@ -1572,6 +1573,7 @@ pub struct ParsedModule {
 impl ParsedModule {
 	pub fn facts(self, path: &str, source: &str) -> anyhow::Result<FileFacts> {
 		let facts = FileFacts {
+			tests: self.tests,
 			specs: self
 				.specs
 				.into_iter()
@@ -1774,6 +1776,13 @@ mod tests {
 			"export const categories = Object.freeze({ view: localize('view'), test: localize('test') });",
 			"import { Base, type I } from './lib'; export class Child extends Base implements I { constructor(x: number) { super(); this.x = x; } } new Child(1);",
 			"const state = { x: 0 }; function update() { state.x = 1; } update(); export const result = state.x;",
+			"export const add = x => (y: number) => x + y; export const n = add(1)(2);",
+			"const x = 42; export const values = [1, 2].map(x => ({ value: x * 2 }));",
+			"const off = false; if (off) { report(); } else { Math.max(1, 2); }",
+			"const state = { x: 0 }; export const run = () => { if (state.x) return 1; return state['x']; }; run();",
+			"export const result = (() => { const x = load(); return x.items[0].value; })();",
+			"export function testValue(x: number) { while (x) { if (x > 2) throw new Error(); return (x + 1) * 2; } }",
+			"import { read } from './api'; suite('nested', () => { test('first', () => read().value); it('second', async () => await read()); });",
 			"export const x = ;",
 			"const x = 1; const x = 2; export { x };",
 		];
@@ -1791,7 +1800,7 @@ mod tests {
 				continue;
 			}
 			let actual = module
-				.expect("Bun skipped a supported module")
+				.unwrap_or_else(|| panic!("Bun skipped: {source}"))
 				.facts("test.ts", source)
 				.unwrap();
 			assert_eq!(
