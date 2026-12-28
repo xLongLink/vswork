@@ -13,8 +13,8 @@ use anyhow::Result;
 use rayon::prelude::*;
 
 use crate::analyze::{ExportTarget, FileFacts, analyze, name_id};
-use crate::config::{Config, Scope};
-use crate::deps::{DepImpact, PackageFiles, RunnerScript};
+use crate::config::Config;
+use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RuntimeImports};
 use crate::git::{BlobReader, Change, ls_tree};
 use crate::graph::{Entry, Graph, Scratch, Snapshot, join};
 
@@ -62,17 +62,22 @@ fn dependency_impact(
 	{
 		files.lock_after = Some(read(&head.entries[i as usize].oid)?);
 	}
-	let scripts = runner_scripts(config, head, read);
-	let impact = DepImpact::analyze(
-		config,
-		files,
-		scripts.as_deref().unwrap_or_default(),
-		script_changes,
-	)?;
-	// A metadata-only manifest change doesn't need a readable runner graph.
-	if !script_changes.is_empty() || !impact.packages.is_empty() {
-		scripts?;
-	}
+	let roots: Vec<_> = head
+		.entries
+		.iter()
+		.filter(|e| is_script(&e.path))
+		.filter_map(|e| {
+			let (group, scope) = config.trigger(&e.path)?;
+			Some(RunnerRoot {
+				path: e.path.to_string(),
+				group: group.to_owned(),
+				scope,
+			})
+		})
+		.collect();
+	let impact = DepImpact::analyze(config, files, &roots, script_changes, |path| {
+		runtime_imports(config, head, read, path)
+	})?;
 	Ok(Some(impact))
 }
 
@@ -84,81 +89,39 @@ fn is_script(path: &str) -> bool {
 		&& !path.ends_with(".d.ts")
 }
 
-/// The scripts that every unit test or every integration test depends on: those that
-/// `runEverything` or `runEveryIntegrationTest` lists, and the scripts they load through relative
-/// imports, such as `build/lib/electronVersion.ts` for `build/lib/electron.ts`. Modules are
-/// analyzed with the tests, so only scripts outside the modules count. The scripts of
-/// `runEverything` come first, and a script that both groups load counts for every test.
-fn runner_scripts(
+/// Resolve one script using the same semantic facts and snapshot as the declaration graph.
+fn runtime_imports(
 	config: &Config,
 	snap: &Snapshot,
 	read: &mut ReadBlob,
-) -> Result<Vec<RunnerScript>> {
-	let mut scripts: Vec<RunnerScript> = Vec::new();
-	let mut seen: HashSet<u32> = HashSet::new();
-	let mut next = 0;
-	for scope in [Scope::All, Scope::Integration] {
-		for (i, e) in snap.entries.iter().enumerate() {
-			if let Some((group, _)) = config
-				.trigger(&e.path)
-				.filter(|&(_, s)| s == scope && is_script(&e.path))
-				&& seen.insert(i as u32)
-			{
-				scripts.push(RunnerScript {
-					path: e.path.to_string(),
-					group: group.to_owned(),
-					scope,
-					loaded_by: None,
-					imports: Vec::new(),
-				});
-			}
+	path: &str,
+) -> Result<RuntimeImports> {
+	let i = snap
+		.find(path)
+		.ok_or_else(|| anyhow::anyhow!("unknown runner {path}"))?;
+	let facts = analyze(path, &read(&snap.entries[i as usize].oid)?, config);
+	if facts.error {
+		anyhow::bail!("{path}: cannot find the files it loads");
+	}
+	let dir = path.rsplit_once('/').map_or("", |(dir, _)| dir);
+	let mut result = RuntimeImports::default();
+	for spec in facts.specs {
+		if spec.type_only || spec.root || spec.data.is_some() {
+			continue;
 		}
-		while next < scripts.len() {
-			let i = snap.find(&scripts[next].path).unwrap();
-			let facts = analyze(
-				&scripts[next].path,
-				&read(&snap.entries[i as usize].oid)?,
-				config,
-			);
-			if facts.error {
-				anyhow::bail!("{}: cannot find the files it loads", scripts[next].path);
+		if !spec.specifier.starts_with('.') {
+			result.imports.push(spec.specifier);
+		} else if let Some(t) = join(dir, &spec.specifier).and_then(|p| snap.resolve_file(&p)) {
+			let e = &snap.entries[t as usize];
+			if is_script(&e.path)
+				&& !e.role.is_module()
+				&& !config.excluded_from_run_everything(&e.path)
+			{
+				result.targets.push(e.path.to_string());
 			}
-			let dir = scripts[next]
-				.path
-				.rsplit_once('/')
-				.map_or("", |(d, _)| d)
-				.to_owned();
-			for spec in facts.specs {
-				if spec.type_only || spec.root || spec.data.is_some() {
-					continue;
-				}
-				if !spec.specifier.starts_with('.') {
-					scripts[next].imports.push(spec.specifier);
-					continue;
-				}
-				let Some(t) = join(&dir, &spec.specifier).and_then(|p| snap.resolve_file(&p))
-				else {
-					continue;
-				};
-				let e = &snap.entries[t as usize];
-				if is_script(&e.path)
-					&& !e.role.is_module()
-					&& !config.excluded_from_run_everything(&e.path)
-					&& seen.insert(t)
-				{
-					scripts.push(RunnerScript {
-						path: e.path.to_string(),
-						group: scripts[next].group.clone(),
-						scope: scripts[next].scope,
-						loaded_by: Some(scripts[next].path.clone()),
-						imports: Vec::new(),
-					});
-				}
-			}
-			next += 1;
 		}
 	}
-	Ok(scripts)
+	Ok(result)
 }
 
 /// A module that the test runners load into every test run, or that serves requests of the
@@ -848,7 +811,7 @@ mod tests {
 				"tools/version.js",
 				"const semver = require('semver');\nexports.version = require('./deep.js').v;\n",
 			),
-			("tools/deep.js", "exports.v = 1;\n"),
+			("tools/deep.js", "require('./version.js'); exports.v = 1;\n"),
 			("tools/other.js", "exports.o = 1;\n"),
 			("src/lib/a.ts", "export const a = 1;\n"),
 			TEST_A,

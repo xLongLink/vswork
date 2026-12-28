@@ -6,6 +6,7 @@
 //! Maps `package.json` and `package-lock.json` changes to the npm packages they affect, so a
 //! dependency bump only selects the tests that load the bumped package.
 
+use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, ensure};
@@ -16,12 +17,16 @@ use crate::graph::BUILTINS;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RunnerScript {
+pub struct RunnerRoot {
 	pub path: String,
 	pub group: String,
 	pub scope: Scope,
-	pub loaded_by: Option<String>,
+}
+
+#[derive(Default, Serialize)]
+pub struct RuntimeImports {
 	pub imports: Vec<String>,
+	pub targets: Vec<String>,
 }
 
 #[derive(Default, Serialize)]
@@ -50,8 +55,9 @@ impl DepImpact {
 	pub fn analyze(
 		config: &Config,
 		files: PackageFiles,
-		scripts: &[RunnerScript],
+		roots: &[RunnerRoot],
 		changed: &[&str],
+		mut scan: impl FnMut(&str) -> Result<RuntimeImports>,
 	) -> Result<Self> {
 		// Embed the same classifier as CI so historical revisions supply data only.
 		let mut child = Command::new("bun")
@@ -75,18 +81,42 @@ impl DepImpact {
 				"builtins": BUILTINS,
 			},
 			"files": files,
-			"scripts": scripts,
+			"roots": roots,
 			"changed": changed,
 		});
-		let write = serde_json::to_writer(child.stdin.take().context("missing Bun stdin")?, &input);
-		let output = child.wait_with_output()?;
+		#[derive(Deserialize)]
+		#[serde(untagged)]
+		enum Reply {
+			Scan(Vec<String>),
+			Done(DepImpact),
+		}
+		let mut exchange = || -> Result<Self> {
+			let mut stdin = child.stdin.take().context("missing Bun stdin")?;
+			let stdout = child.stdout.take().context("missing Bun stdout")?;
+			writeln!(stdin, "{}", serde_json::to_string(&input)?)?;
+			for line in BufReader::new(stdout).lines() {
+				match serde_json::from_str(&line?)? {
+					Reply::Done(impact) => return Ok(impact),
+					Reply::Scan(paths) => {
+						let imports = paths
+							.iter()
+							.map(|path| scan(path))
+							.collect::<Result<Vec<_>>>()?;
+						writeln!(stdin, "{}", serde_json::to_string(&imports)?)?;
+					}
+				}
+			}
+			anyhow::bail!("Bun returned no dependency analysis")
+		};
+		let result = exchange();
+		let status = child.wait()?;
+		let impact = result?;
 		ensure!(
-			output.status.success(),
+			status.success(),
 			"Bun dependency analysis failed: {}",
-			output.status
+			status
 		);
-		write?;
-		Ok(serde_json::from_slice(&output.stdout)?)
+		Ok(impact)
 	}
 }
 
@@ -113,7 +143,7 @@ mod tests {
 	}
 
 	fn analyze(files: PackageFiles) -> DepImpact {
-		DepImpact::analyze(for_tests(), files, &[], &[]).unwrap()
+		DepImpact::analyze(for_tests(), files, &[], &[], |_| unreachable!()).unwrap()
 	}
 
 	#[test]
@@ -195,14 +225,18 @@ mod tests {
 	fn packages_of_files_every_test_depends_on_run_everything() {
 		let before = r#"{"packages":{"":{},"node_modules/server":{"version":"1","dependencies":{"mime":"^1"}},"node_modules/mime":{"version":"1"}}}"#;
 		let after = r#"{"packages":{"":{},"node_modules/server":{"version":"1","dependencies":{"mime":"^1"}},"node_modules/mime":{"version":"2"}}}"#;
-		let runners = [RunnerScript {
+		let runners = [RunnerRoot {
 			path: "test/runner.js".into(),
 			group: "test runner".into(),
 			scope: Scope::All,
-			loaded_by: None,
-			imports: vec!["server".into()],
 		}];
-		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[]).unwrap();
+		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[], |_| {
+			Ok(RuntimeImports {
+				imports: vec!["server".into()],
+				..Default::default()
+			})
+		})
+		.unwrap();
 		assert_eq!(
 			(i.run_all.as_deref(), i.run_all_integration),
 			(Some("test runner package 'server' (test/runner.js)"), None)
@@ -213,14 +247,18 @@ mod tests {
 	fn packages_of_files_every_integration_test_depends_on_run_every_integration_test() {
 		let before = r#"{"packages":{"":{},"node_modules/launcher":{"version":"1"}}}"#;
 		let after = r#"{"packages":{"":{},"node_modules/launcher":{"version":"2"}}}"#;
-		let runners = [RunnerScript {
+		let runners = [RunnerRoot {
 			path: "scripts/integration.ts".into(),
 			group: "integration test runner".into(),
 			scope: Scope::Integration,
-			loaded_by: None,
-			imports: vec!["launcher".into()],
 		}];
-		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[]).unwrap();
+		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[], |_| {
+			Ok(RuntimeImports {
+				imports: vec!["launcher".into()],
+				..Default::default()
+			})
+		})
+		.unwrap();
 		assert_eq!(
 			(i.run_all, i.run_all_integration.as_deref()),
 			(

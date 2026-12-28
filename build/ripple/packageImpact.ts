@@ -133,12 +133,51 @@ export function dependencyImpact(config: PackageConfig, files: PackageFiles) {
 	return { packages: [...packages].sort(), packageJson, runAll };
 }
 
-export interface RunnerScript {
+export interface RunnerRoot {
 	path: string;
 	group: string;
 	scope: 'all' | 'integration';
+}
+
+interface PendingScript extends RunnerRoot {
 	loadedBy?: string;
+}
+
+export interface RunnerScript extends PendingScript {
 	imports: string[];
+}
+
+interface RuntimeImports {
+	imports: string[];
+	targets: string[];
+}
+
+// Request one breadth-first layer at a time. A shared helper inherits the widest scope.
+export function* runnerScripts(roots: RunnerRoot[]): Generator<string[], RunnerScript[], RuntimeImports[]> {
+	const seen = new Set<string>();
+	const scripts: RunnerScript[] = [];
+	for (const scope of ['all', 'integration'] as const) {
+		let layer: PendingScript[] = roots.filter(root => root.scope === scope && !seen.has(root.path));
+		for (const root of layer) {
+			seen.add(root.path);
+		}
+		while (layer.length) {
+			const facts = yield layer.map(script => script.path);
+			const next: typeof layer = [];
+			for (const [index, script] of layer.entries()) {
+				const { imports, targets } = facts[index];
+				scripts.push({ ...script, imports });
+				for (const path of targets) {
+					if (!seen.has(path)) {
+						seen.add(path);
+						next.push({ path, scope, group: script.group, loadedBy: script.path });
+					}
+				}
+			}
+			layer = next;
+		}
+	}
+	return scripts;
 }
 
 interface RunnerConfig extends PackageConfig {
@@ -159,7 +198,6 @@ export function runnerImpact(config: RunnerConfig, impact: ReturnType<typeof dep
 	const packages = new Map<string, { scope: RunnerScript['scope']; reason: string }>();
 	let runAll: string | undefined;
 	let runAllIntegration: string | undefined;
-	// Both scanners visit all-test roots and their dependencies before integration-only roots.
 	for (const script of scripts) {
 		if (script.loadedBy && changed.has(script.path)) {
 			const reason = `${script.group} (${script.loadedBy} loads ${script.path})`;
@@ -197,6 +235,22 @@ export function runnerImpact(config: RunnerConfig, impact: ReturnType<typeof dep
 }
 
 if (import.meta.main) {
-	const { config, files, scripts, changed } = await Bun.stdin.json();
-	console.log(JSON.stringify(runnerImpact(config, dependencyImpact(config, files), scripts, new Set(changed))));
+	const lines = console[Symbol.asyncIterator]();
+	const read = async () => {
+		const line = await lines.next();
+		if (!line.value) {
+			// The snapshot reader reports the original error when it closes the pipe.
+			process.exit(1);
+		}
+		return JSON.parse(line.value);
+	};
+	const { config, files, roots, changed } = await read();
+	const impact = dependencyImpact(config, files);
+	const walk = runnerScripts(impact.packages.length || changed.length ? roots : []);
+	let batch = walk.next();
+	while (!batch.done) {
+		console.log(JSON.stringify(batch.value));
+		batch = walk.next(await read());
+	}
+	console.log(JSON.stringify(runnerImpact(config, impact, batch.value, new Set(changed))));
 }
