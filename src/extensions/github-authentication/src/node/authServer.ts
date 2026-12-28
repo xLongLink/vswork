@@ -104,9 +104,9 @@ export class LoopbackAuthServer implements ILoopbackServer {
       resolve: (result: IOAuthResult) => void;
       reject: (reason: any) => void;
     };
-    this._resultPromise = new Promise<IOAuthResult>(
-      (resolve, reject) => (deferred = { resolve, reject }),
-    );
+    this._resultPromise = new Promise<IOAuthResult>((resolve, reject) => {
+      deferred = { resolve, reject };
+    });
 
     const appNameQueryParam = `&app_name=${encodeURIComponent(env.appName)}`;
     this._server = http.createServer((req, res) => {

@@ -1720,7 +1720,9 @@ suite("ChatInputNotificationWidget", () => {
     });
 
     clickAction(widget);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
     return { switchedModels, pickerOpenCount };
   }
 
@@ -1842,7 +1844,9 @@ suite("ChatInputNotificationWidget", () => {
     });
 
     clickAction(widget);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       { switchedModels, applyCount, pickerOpenCount },

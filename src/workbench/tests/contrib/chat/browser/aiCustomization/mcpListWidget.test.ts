@@ -7228,12 +7228,12 @@ suite("mcpListWidget", () => {
       let resolveFirstAuthentication: (result: boolean) => void;
       let resolveSecondAuthentication: (result: boolean) => void;
       const authentications = [
-        new Promise<boolean>(
-          (resolve) => (resolveFirstAuthentication = resolve),
-        ),
-        new Promise<boolean>(
-          (resolve) => (resolveSecondAuthentication = resolve),
-        ),
+        new Promise<boolean>((resolve) => {
+          resolveFirstAuthentication = resolve;
+        }),
+        new Promise<boolean>((resolve) => {
+          resolveSecondAuthentication = resolve;
+        }),
       ];
       let attempts = 0;
       const ctx = createRenderer(
@@ -7363,9 +7363,9 @@ suite("mcpListWidget", () => {
 
     test("does not restore sign-in after the host reports starting before authentication resolves", async () => {
       let resolveAuthentication: (result: boolean) => void;
-      const authentication = new Promise<boolean>(
-        (resolve) => (resolveAuthentication = resolve),
-      );
+      const authentication = new Promise<boolean>((resolve) => {
+        resolveAuthentication = resolve;
+      });
       const ctx = createRenderer(
         createAgentHostServer({
           status: McpServerStatus.AuthRequired,
@@ -7503,9 +7503,9 @@ suite("mcpListWidget", () => {
       });
       const calls: [URI, string][] = [];
       let resolveAuthentication!: (result: boolean) => void;
-      const authentication = new Promise<boolean>(
-        (resolve) => (resolveAuthentication = resolve),
-      );
+      const authentication = new Promise<boolean>((resolve) => {
+        resolveAuthentication = resolve;
+      });
       const service = {
         authenticateMcpServer: (resource: URI, id: string) => {
           calls.push([resource, id]);
@@ -7591,9 +7591,9 @@ suite("mcpListWidget", () => {
       );
       const actionStore = disposables.add(new DisposableStore());
       let rejectAuthentication: (error: Error) => void;
-      const authentication = new Promise<boolean>(
-        (_resolve, reject) => (rejectAuthentication = reject),
-      );
+      const authentication = new Promise<boolean>((_resolve, reject) => {
+        rejectAuthentication = reject;
+      });
       const errors: string[] = [];
       registerMcpSignInButtonAction(
         actionStore,
@@ -7630,9 +7630,9 @@ suite("mcpListWidget", () => {
 
       actionStore.dispose();
       let resolveAuthentication: (result: boolean) => void;
-      const pendingAuthentication = new Promise<boolean>(
-        (resolve) => (resolveAuthentication = resolve),
-      );
+      const pendingAuthentication = new Promise<boolean>((resolve) => {
+        resolveAuthentication = resolve;
+      });
       const pendingActionStore = disposables.add(new DisposableStore());
       registerMcpSignInButtonAction(
         pendingActionStore,

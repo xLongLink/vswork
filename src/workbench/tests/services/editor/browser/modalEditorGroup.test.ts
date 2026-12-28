@@ -2630,11 +2630,11 @@ suite("Modal Editor Group", () => {
       const groupView = modalPart.activeGroup as IEditorGroupView;
       const titleHeight = groupView.titleHeight.total;
       modalPart.activeGroup.stickEditor(otherInput);
-      await new Promise((resolve) =>
+      await new Promise((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.requestAnimationFrame(resolve),
-        ),
-      ); // the tabs lay out in an animation frame
+        );
+      }); // the tabs lay out in an animation frame
 
       assert.deepStrictEqual(
         {

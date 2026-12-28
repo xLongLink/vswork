@@ -240,7 +240,8 @@ suite("Level Up editor", () => {
     const whenRendered = (condition: () => boolean) =>
       new Promise<void>((resolve) => {
         if (condition()) {
-          return resolve();
+          resolve();
+          return;
         }
         const observer = new MutationObserver(() => {
           if (condition()) {

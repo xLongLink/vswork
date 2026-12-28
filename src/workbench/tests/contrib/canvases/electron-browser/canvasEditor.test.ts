@@ -301,11 +301,11 @@ suite("CanvasEditor", () => {
       /** Shows the pane and lets its scheduled layout run, so no layout is pending afterwards. */
       show: async () => {
         editor.setVisible(true);
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           store.add(
             scheduleAtNextAnimationFrame(getWindow(parent), () => resolve()),
-          ),
-        );
+          );
+        });
       },
     };
   }

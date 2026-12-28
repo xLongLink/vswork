@@ -584,11 +584,11 @@ suite("Shared IconPicker", () => {
     const widths = [harness.grid().clientWidth];
     for (const width of [280, 720]) {
       harness.host.style.width = `${width}px`;
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.requestAnimationFrame(() => resolve()),
-        ),
-      );
+        );
+      });
       widths.push(harness.grid().clientWidth);
     }
     harness.hidden.fire({ reason: QuickInputHideReason.Gesture });

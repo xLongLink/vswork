@@ -235,11 +235,11 @@ function createCollapsibleWidget(
 }
 
 function settleLayout(): Promise<void> {
-  return new Promise((resolve) =>
+  return new Promise((resolve) => {
     mainWindow.requestAnimationFrame(() =>
       mainWindow.requestAnimationFrame(() => resolve()),
-    ),
-  );
+    );
+  });
 }
 
 function createSearchableWidget(
@@ -2138,7 +2138,9 @@ suite("TabbedActionListWidget", () => {
     control.focus();
     refreshed = true;
     widget.refreshActiveList();
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -2193,7 +2195,9 @@ suite("TabbedActionListWidget", () => {
           cancelable: true,
         }),
       );
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
       const afterFirstEscape = {
         visible: widget.isVisible,
         panelHidden: panel.style.display === "none",
@@ -2278,11 +2282,11 @@ suite("TabbedActionListWidget", () => {
       const animations = moved.getAnimations();
       const animated = animations.length > 0;
       animations.forEach((animation) => animation.finish());
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.requestAnimationFrame(() => resolve()),
-        ),
-      );
+        );
+      });
       const after = panel.getBoundingClientRect();
 
       assert.deepStrictEqual(
@@ -2781,7 +2785,9 @@ suite("TabbedActionListWidget", () => {
     await Promise.all(
       animations.map((animation) => animation.finished.catch(() => undefined)),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {

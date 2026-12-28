@@ -53,7 +53,9 @@ suite("cancelPreviousCalls decorator", () => {
     ): Promise<void> {
       this.callArgs1.push([arg1, arg2, cancellationToken]);
 
-      await new Promise((resolve) => setTimeout(resolve, 25));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 25);
+      });
     }
 
     @cancelPreviousCalls
@@ -64,7 +66,9 @@ suite("cancelPreviousCalls decorator", () => {
     ): Promise<void> {
       this.callArgs2.push([arg1, arg2, cancellationToken]);
 
-      await new Promise((resolve) => setTimeout(resolve, 25));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 25);
+      });
     }
   }
 
@@ -122,7 +126,9 @@ suite("cancelPreviousCalls decorator", () => {
     const instance = disposables.add(new MockDisposable());
 
     instance.doSomethingAsync(1, "foo");
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
     instance.doSomethingAsync(2, "bar");
 
     const callArguments = instance.callArguments1;
@@ -198,7 +204,9 @@ suite("cancelPreviousCalls decorator", () => {
     const instance = disposables.add(new MockDisposable());
 
     instance.doSomethingAsync(10, "baz");
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
     instance.doSomethingElseAsync(25, "qux");
 
     assert.strictEqual(

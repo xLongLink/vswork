@@ -1045,7 +1045,11 @@ suite("AsyncEmitter", function () {
     ds.add(
       emitter.event((e) => {
         globalState += 1;
-        e.waitUntil(new Promise((_r, reject) => reject(new Error())));
+        e.waitUntil(
+          new Promise((_r, reject) => {
+            reject(new Error());
+          }),
+        );
       }),
     );
 

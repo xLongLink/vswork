@@ -213,7 +213,7 @@ export async function findInFilesCommand(
       useExcludeSettingsAndIgnoreFiles: args.useExcludeSettingsAndIgnoreFiles,
       onlyOpenEditors: args.onlyOpenEditors,
       showIncludesExcludes: !!(
-        args.filesToExclude ||
+        args.filesToInclude ||
         args.filesToExclude ||
         !args.useExcludeSettingsAndIgnoreFiles
       ),

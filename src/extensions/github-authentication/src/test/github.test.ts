@@ -1855,7 +1855,9 @@ function registerMicrosoftBrokeredSessionTests(
 
     /** Lets a window finish reacting to a change another window made to the shared storage. */
     function settle(): Promise<void> {
-      return new Promise((resolve) => setTimeout(resolve, 0));
+      return new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
     }
 
     async function heldAccounts(window: IWindow): Promise<string[]> {

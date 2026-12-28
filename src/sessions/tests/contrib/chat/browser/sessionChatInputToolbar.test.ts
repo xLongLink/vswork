@@ -1030,7 +1030,9 @@ suite("SessionChatInputToolbar", () => {
       SessionArtifactKind.PullRequest,
       LOCAL_AGENT_HOST_PROVIDER_ID,
       (_uri, _context, token) =>
-        new Promise((resolve) => pending.push({ token, resolve })),
+        new Promise((resolve) => {
+          pending.push({ token, resolve });
+        }),
     );
     const before = toolbar.activityBarActions.get().length;
     toolbar.setSession(session, peer);
@@ -1064,7 +1066,9 @@ suite("SessionChatInputToolbar", () => {
       SessionArtifactKind.PullRequest,
       LOCAL_AGENT_HOST_PROVIDER_ID,
       (_uri, _context, token) =>
-        new Promise((resolve) => pending.push({ token, resolve })),
+        new Promise((resolve) => {
+          pending.push({ token, resolve });
+        }),
     );
     sentiment.set({ hidden: true }, undefined);
     pending[0].resolve(upcastPartial<IExternalUriOpener>({ id: "late" }));

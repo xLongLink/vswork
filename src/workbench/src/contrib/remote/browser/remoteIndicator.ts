@@ -477,13 +477,11 @@ export class RemoteStatusIndicator
       const extensionId = this.remoteExtensionMetadata[i].id;
       const supportedPlatforms =
         this.remoteExtensionMetadata[i].supportedPlatforms;
-      const isInstalled = (
+      const isInstalled = !!(
         await this.extensionManagementService.getInstalled()
       ).find((value) =>
         ExtensionIdentifier.equals(value.identifier.id, extensionId),
-      )
-        ? true
-        : false;
+      );
 
       this.remoteExtensionMetadata[i].installed = isInstalled;
       if (isInstalled) {

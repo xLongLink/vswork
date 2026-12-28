@@ -629,7 +629,9 @@ async function renderWorkspaceEditor(
         ".session-workspace-editor-add-folder .action-label",
       )
       ?.click();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     await widget.flush();
   } else if (interaction === "clearName") {
     const name = editorHost.querySelector<HTMLInputElement>(

@@ -299,7 +299,9 @@ function makeQuotaSnapshot(
 }
 
 async function flushPromises(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
 }
 
 function makeRateLimitSnapshot(

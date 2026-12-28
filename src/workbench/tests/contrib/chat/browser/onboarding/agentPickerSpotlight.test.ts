@@ -202,9 +202,9 @@ suite("AgentPickerSpotlight", () => {
         ? scenario.trigger.signal
         : undefined;
     const frame = () =>
-      new Promise<void>((resolve) =>
-        store.add(scheduleAtNextAnimationFrame(getWindow(button), resolve)),
-      );
+      new Promise<void>((resolve) => {
+        store.add(scheduleAtNextAnimationFrame(getWindow(button), resolve));
+      });
     const setEnabled = async (value: boolean) => {
       await configuration.setUserConfiguration(
         ChatConfiguration.AgentsPickerInAttachContextMenu,

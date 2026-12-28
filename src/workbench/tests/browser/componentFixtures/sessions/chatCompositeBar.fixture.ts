@@ -403,9 +403,9 @@ async function renderStickyMessageFrame(
   const targetWindow = getWindow(content);
   for (let attempt = 0; attempt < 60; attempt++) {
     listWidget.scrollTop = 160;
-    await new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
     if (
       listWidget.scrollTop === 160 &&
       listWidget.stickyScrollDomNode?.querySelector(

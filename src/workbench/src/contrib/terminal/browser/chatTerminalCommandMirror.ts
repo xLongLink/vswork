@@ -1180,9 +1180,9 @@ export class DetachedTerminalSnapshotMirror extends Disposable {
     const text = output.text ?? "";
     if (!text) {
       if (this._lastRenderedText) {
-        await new Promise<void>((resolve) =>
-          terminal.xterm.write("\x1b[2J\x1b[3J\x1b[H", resolve),
-        );
+        await new Promise<void>((resolve) => {
+          terminal.xterm.write("\x1b[2J\x1b[3J\x1b[H", resolve);
+        });
       }
       const lineCount = output.lineCount ?? 0;
       this._renderedVersion = outputVersion;
@@ -1198,9 +1198,9 @@ export class DetachedTerminalSnapshotMirror extends Disposable {
       appended ??
       (this._lastRenderedText ? `\x1b[2J\x1b[3J\x1b[H${text}` : text);
     if (write) {
-      await new Promise<void>((resolve) =>
-        terminal.xterm.write(write, resolve),
-      );
+      await new Promise<void>((resolve) => {
+        terminal.xterm.write(write, resolve);
+      });
     }
     if (this._store.isDisposed) {
       return undefined;

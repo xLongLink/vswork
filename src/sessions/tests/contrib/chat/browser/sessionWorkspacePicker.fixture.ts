@@ -304,7 +304,9 @@ async function renderPicker(
   if (focus) {
     const targetWindow = dom.getWindow(container);
     // As a user who reads the opened picker first: after its rows settle, which refreshes them
-    await new Promise<void>((resolve) => setTimeout(resolve, 300));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 300);
+    });
     // As Up Arrow moves from the selected recent folder to the last workspace above it, the missing one
     actionWidgetService.focusPrevious();
     if (focus === "workspaceRow") {
@@ -312,9 +314,9 @@ async function renderPicker(
       actionWidgetService.focusPrevious();
     }
     if (focus === "missingRowAction") {
-      await new Promise<void>((resolve) =>
-        targetWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        targetWindow.requestAnimationFrame(() => resolve());
+      });
       const list = targetWindow.document.querySelector<HTMLElement>(
         ".action-widget .monaco-list",
       );

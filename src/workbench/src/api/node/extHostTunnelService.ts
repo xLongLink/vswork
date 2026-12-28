@@ -302,7 +302,9 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
       this.logService.trace(
         `ForwardedPorts: (ExtHostTunnelService) next candidate port scan in ${delay} ms.`,
       );
-      await new Promise<void>((resolve) => setTimeout(() => resolve(), delay));
+      await new Promise<void>((resolve) => {
+        setTimeout(() => resolve(), delay);
+      });
     }
   }
 

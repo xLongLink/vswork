@@ -439,7 +439,9 @@ suite("OnboardingSequencePresentation", () => {
     const abort = disposables.add(new Emitter<void>());
     let tokenCancelled = false;
     let signalStarted!: () => void;
-    const started = new Promise<void>((resolve) => (signalStarted = resolve));
+    const started = new Promise<void>((resolve) => {
+      signalStarted = resolve;
+    });
     const presentation = disposables.add(new OnboardingSequencePresentation());
 
     const resultPromise = presentation.run(

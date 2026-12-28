@@ -28,7 +28,9 @@ suite("Workbench - Terminal Link Helpers", () => {
     cols = 11,
   ): Promise<TerminalLinkLine> {
     const terminal = await createTerminal(cols);
-    await new Promise<void>((resolve) => terminal.write(text, resolve));
+    await new Promise<void>((resolve) => {
+      terminal.write(text, resolve);
+    });
     const buffer = terminal.buffer.active;
     return new TerminalLinkLine(
       Array.from({ length: buffer.cursorY + 1 }, (_, i) => buffer.getLine(i)!),
@@ -47,7 +49,9 @@ suite("Workbench - Terminal Link Helpers", () => {
       >("@xterm/addon-unicode11", "lib/addon-unicode11.js");
       terminal.loadAddon(new Unicode11Addon());
       terminal.unicode.activeVersion = "11";
-      await new Promise<void>((resolve) => terminal.write("abcd🙂x", resolve));
+      await new Promise<void>((resolve) => {
+        terminal.write("abcd🙂x", resolve);
+      });
       const buffer = terminal.buffer.active;
       const line = new TerminalLinkLine(
         [buffer.getLine(0)!, buffer.getLine(1)!],
@@ -69,9 +73,9 @@ suite("Workbench - Terminal Link Helpers", () => {
     });
     test("should stop at the visible edge of a wide character clipped in the alternate buffer", async () => {
       const terminal = await createTerminal(7);
-      await new Promise<void>((resolve) =>
-        terminal.write("\x1b[?1049habcd文Z", resolve),
-      );
+      await new Promise<void>((resolve) => {
+        terminal.write("\x1b[?1049habcd文Z", resolve);
+      });
       terminal.resize(5, terminal.rows);
       const line = new TerminalLinkLine(
         [terminal.buffer.active.getLine(0)!],
@@ -96,9 +100,9 @@ suite("Workbench - Terminal Link Helpers", () => {
     });
     test("should measure wrapped rows once for multiple overlapping and out-of-order links", async () => {
       const terminal = await createTerminal(5);
-      await new Promise<void>((resolve) =>
-        terminal.write("abcd文xyz", resolve),
-      );
+      await new Promise<void>((resolve) => {
+        terminal.write("abcd文xyz", resolve);
+      });
       const rows = [
         terminal.buffer.active.getLine(0)!,
         terminal.buffer.active.getLine(1)!,

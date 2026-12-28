@@ -684,7 +684,9 @@ export class PlaywrightDriver {
    * Wait for a specified time in milliseconds.
    */
   async waitForTime(ms: number): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, ms));
+    await new Promise((resolve) => {
+      setTimeout(resolve, ms);
+    });
   }
 
   /**
@@ -925,9 +927,9 @@ export class PlaywrightDriver {
     let exited = false;
     if ("browserWindow" in this.application) {
       const application = this.application;
-      const whenExited = new Promise<void>((resolve) =>
-        application.once("close", () => resolve()),
-      );
+      const whenExited = new Promise<void>((resolve) => {
+        application.once("close", () => resolve());
+      });
       try {
         await measureAndLog(
           () => application.evaluate(({ app }) => app.quit()),
@@ -1390,7 +1392,9 @@ export class PlaywrightDriver {
 }
 
 export function wait(ms: number): Promise<void> {
-  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 /**

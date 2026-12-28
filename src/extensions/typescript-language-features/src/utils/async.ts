@@ -185,6 +185,8 @@ export function raceTimeout<T>(
 
   return Promise.race([
     promise.finally(() => clearTimeout(timer)),
-    new Promise<T | undefined>((resolve) => (promiseResolve = resolve)),
+    new Promise<T | undefined>((resolve) => {
+      promiseResolve = resolve;
+    }),
   ]);
 }

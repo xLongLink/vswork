@@ -386,9 +386,9 @@ suite("Markdown editor rich links", () => {
   test("keeps a restored presentation visible while loading in the background", async () => {
     const requestRefresh = new vscode.EventEmitter<void>();
     let completeRefresh!: (value: { kind: "issue"; title: string }) => void;
-    const refresh = new Promise<{ kind: "issue"; title: string }>(
-      (resolve) => (completeRefresh = resolve),
-    );
+    const refresh = new Promise<{ kind: "issue"; title: string }>((resolve) => {
+      completeRefresh = resolve;
+    });
     const presentation = createAsyncLinkPresentation(
       "https://example.com/issues/1",
       { kind: "issue", title: "Cached issue", isLoading: true },
@@ -431,7 +431,9 @@ suite("Markdown editor rich links", () => {
         resolveCount++;
         return resolveCount === 1
           ? Promise.resolve({ kind: "issue", title: "Fresh issue" })
-          : new Promise((resolve) => (completeRefresh = resolve));
+          : new Promise((resolve) => {
+              completeRefresh = resolve;
+            });
       },
       () => ({ kind: "issue", status: { kind: "error", label: "Error" } }),
       [requestRefresh.event],

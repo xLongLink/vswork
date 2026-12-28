@@ -168,9 +168,9 @@ suite.skip("vscode API - Copy Paste", function () {
     const b_id = "b";
 
     let providerAResolve: () => void;
-    const providerAFinished = new Promise<void>(
-      (resolve) => (providerAResolve = resolve),
-    );
+    const providerAFinished = new Promise<void>((resolve) => {
+      providerAResolve = resolve;
+    });
 
     testDisposables.push(
       vscode.languages.registerDocumentPasteEditProvider(
@@ -243,9 +243,9 @@ suite.skip("vscode API - Copy Paste", function () {
     editor.selections = [new vscode.Selection(0, 0, 0, 3)];
 
     let providerAResolve: () => void;
-    const providerAFinished = new Promise<void>(
-      (resolve) => (providerAResolve = resolve),
-    );
+    const providerAFinished = new Promise<void>((resolve) => {
+      providerAResolve = resolve;
+    });
 
     testDisposables.push(
       vscode.languages.registerDocumentPasteEditProvider(

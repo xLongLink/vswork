@@ -688,7 +688,9 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
 
     // avoid returning until cancellation is requested, otherwise ipc disposes of the token
     if (!token.isCancellationRequested && !res.some((r) => r.error)) {
-      await new Promise((r) => token.onCancellationRequested(r));
+      await new Promise((r) => {
+        token.onCancellationRequested(r);
+      });
     }
 
     cts.dispose(true);

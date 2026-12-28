@@ -1077,7 +1077,7 @@ suite("Tasks version 0.1.0", () => {
       .command()
       .suppressTaskName(true)
       .presentation()
-      .echo(Platform.isWindows ? false : true);
+      .echo(!Platform.isWindows);
     const external: IExternalTaskRunnerConfiguration = {
       version: "0.1.0",
       command: "tsc",

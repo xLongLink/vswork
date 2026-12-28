@@ -285,9 +285,9 @@ suite("FolderLocationStatusBarContribution", () => {
     element.style.cssText = "width: 10px; height: 10px; display: block";
     ds.add({ dispose: () => element.remove() });
     const settle = async () => {
-      await new Promise<void>((resolve) =>
-        runWhenWindowIdle(mainWindow, () => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        runWhenWindowIdle(mainWindow, () => resolve());
+      });
       await timeout(0);
     };
     const state = () =>
@@ -302,9 +302,9 @@ suite("FolderLocationStatusBarContribution", () => {
 
     const steps: unknown[] = [state()];
     await settle();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     steps.push(state(), { introduces: introduces() });
     fixture.setAlternates([]);
     await timeout(0);
@@ -338,9 +338,9 @@ suite("FolderLocationStatusBarContribution", () => {
 
   test("on Windows, the folder at its own location is named by its last segment, also at a drive or UNC share root, and is still at its own location with its path in other case", async () => {
     const settle = async () => {
-      await new Promise<void>((resolve) =>
-        runWhenWindowIdle(mainWindow, () => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        runWhenWindowIdle(mainWindow, () => resolve());
+      });
       await timeout(0);
     };
     const windowsFixture = (folder: URI) =>
@@ -403,9 +403,9 @@ suite("FolderLocationStatusBarContribution", () => {
     element.style.cssText = "width: 10px; height: 10px; display: none";
     ds.add({ dispose: () => element.remove() });
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
     fixture.switchTo();
     await nextFrame();
@@ -461,9 +461,9 @@ suite("FolderLocationStatusBarContribution", () => {
       ds.add({ dispose: () => element.remove() });
       const frames = async (count: number) => {
         for (let i = 0; i < count; i++) {
-          await new Promise<void>((resolve) =>
-            mainWindow.requestAnimationFrame(() => resolve()),
-          );
+          await new Promise<void>((resolve) => {
+            mainWindow.requestAnimationFrame(() => resolve());
+          });
         }
       };
       return { fixture, signal, element, frames };
@@ -530,7 +530,9 @@ suite("FolderLocationStatusBarContribution", () => {
         return original.call(mainWindow, callback);
       };
       try {
-        await new Promise<void>((resolve) => setTimeout(resolve, 300));
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 300);
+        });
       } finally {
         mainWindow.requestAnimationFrame = original;
       }
@@ -679,7 +681,9 @@ suite("FolderLocationStatusBarContribution", () => {
                             firstShown = { items: pick.items, busy: pick.busy };
                             const settle = async () => {
                               await Promise.resolve();
-                              await new Promise((r) => setTimeout(r, 0));
+                              await new Promise((r) => {
+                                setTimeout(r, 0);
+                              });
                               shownAtAccept = pick.items.map(
                                 (item) => item.label,
                               );
@@ -783,7 +787,9 @@ suite("FolderLocationStatusBarContribution", () => {
 
     test("accepting before the locations resolve keeps the current location", async () => {
       let release!: () => void;
-      const lookup = new Promise<void>((resolve) => (release = resolve));
+      const lookup = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       const early = await pickLocation(
         (items) =>
           items.findIndex((item) => item.description?.endsWith("(Current)")),
@@ -816,7 +822,9 @@ suite("FolderLocationStatusBarContribution", () => {
             undefined,
             undefined,
             false,
-            new Promise<void>((resolve) => (release = resolve)),
+            new Promise<void>((resolve) => {
+              release = resolve;
+            }),
           )
         ).calls,
         [],
@@ -835,7 +843,9 @@ suite("FolderLocationStatusBarContribution", () => {
           false,
           Promise.reject(failure),
         );
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0);
+        });
         assert.deepStrictEqual(
           { calls: rejected.calls, errors },
           { calls: [[primary.toString(), "user"]], errors: [failure] },
@@ -888,7 +898,9 @@ suite("FolderLocationStatusBarContribution", () => {
         let aria: ((item: ListItem) => string) | undefined;
         let delegate!: { onSelect(item: Entry): void; onHide(): void };
         let release!: () => void;
-        const lookup = new Promise<void>((resolve) => (release = resolve));
+        const lookup = new Promise<void>((resolve) => {
+          release = resolve;
+        });
         const widget = {
           show: (
             _user: string,

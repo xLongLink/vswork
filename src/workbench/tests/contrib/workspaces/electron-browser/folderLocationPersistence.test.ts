@@ -271,7 +271,10 @@ suite("FolderLocationPersistenceContribution", () => {
     };
   }
 
-  const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const settle = () =>
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
   test("a confirmed location becomes the current location and is persisted", async () => {
     const fixture = createFixture({ persisted, providerAvailable: true });

@@ -619,9 +619,9 @@ async function renderStickyBackgroundContinuity(
 
   const targetWindow = dom.getWindow(context.container);
   const nextFrame = () =>
-    new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
   await nextFrame();
   scrollToStickyRequest();
   await nextFrame();

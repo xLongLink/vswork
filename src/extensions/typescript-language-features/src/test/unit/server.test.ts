@@ -168,7 +168,9 @@ suite("TS Server stderr", () => {
     stderr.write(
       " 2: 00007FF7B7D5A3EF node::OOMErrorHandler+114207\r\n112: 0x181af4d7c start [/usr/lib/dyld]\n",
     );
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => {
+      setImmediate(resolve);
+    });
 
     assert.strictEqual(
       tail.read(),

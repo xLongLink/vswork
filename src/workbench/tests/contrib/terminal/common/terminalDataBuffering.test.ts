@@ -8,7 +8,10 @@ import { Emitter } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { TerminalDataBufferer } from "@vswork/platform/terminal/common/terminalDataBuffering.js";
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 suite("Workbench - TerminalDataBufferer", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();

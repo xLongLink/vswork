@@ -2677,10 +2677,11 @@ flakySuite("Disk File Service", function () {
         newContent,
       );
     } finally {
-      await Promise.allSettled([
-        await provider.close(fd1),
-        await provider.close(fd2),
-      ]);
+      try {
+        await provider.close(fd1);
+      } finally {
+        await provider.close(fd2);
+      }
     }
   });
 

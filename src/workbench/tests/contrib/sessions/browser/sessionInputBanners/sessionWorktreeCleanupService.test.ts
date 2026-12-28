@@ -4925,7 +4925,9 @@ suite("SessionWorktreeCleanupService", () => {
           true,
           async (session) => {
             if (session.title.get() === "slow") {
-              await new Promise<void>((resolve) => setTimeout(resolve, 30_000));
+              await new Promise<void>((resolve) => {
+                setTimeout(resolve, 30_000);
+              });
             }
             return ByteSize.GB;
           },

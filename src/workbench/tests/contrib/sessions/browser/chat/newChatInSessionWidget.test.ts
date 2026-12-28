@@ -368,7 +368,9 @@ suite("NewChatInSessionWidget", () => {
         logService: new NullLogService(),
         sessionsService: new (class extends mock<ISessionsService>() {
           override openNewChatInSession(): Promise<void> {
-            return new Promise<void>((resolve) => (finishOpen = resolve));
+            return new Promise<void>((resolve) => {
+              finishOpen = resolve;
+            });
           }
         })(),
         sessionsManagementService:
@@ -448,9 +450,9 @@ suite("NewChatInSessionWidget", () => {
         sessionsManagementService:
           new (class extends mock<ISessionsManagementService>() {
             override deleteChat(): Promise<boolean> {
-              return new Promise<boolean>(
-                (resolve) => (finishDelete = () => resolve(true)),
-              );
+              return new Promise<boolean>((resolve) => {
+                finishDelete = () => resolve(true);
+              });
             }
           })(),
       },
@@ -459,7 +461,9 @@ suite("NewChatInSessionWidget", () => {
     input = { inputText: "typed before the switch", attachments: [] };
 
     const switched = widget.selectHarness("other");
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
     widget.setChat(otherDraft);
     const inOtherChat = input;
     input = { inputText: "edited in the other chat", attachments: [] };
@@ -515,13 +519,12 @@ suite("NewChatInSessionWidget", () => {
             options?: ICreateNewChatInSessionOptions,
           ): Promise<void> {
             opened.push(options?.harness);
-            return new Promise<void>(
-              (resolve) =>
-                (finishOpen = () => {
-                  activeChat.set(chat("replacement"), undefined);
-                  resolve();
-                }),
-            );
+            return new Promise<void>((resolve) => {
+              finishOpen = () => {
+                activeChat.set(chat("replacement"), undefined);
+                resolve();
+              };
+            });
           }
         })(),
         sessionsManagementService:
@@ -579,13 +582,12 @@ suite("NewChatInSessionWidget", () => {
         logService: new NullLogService(),
         sessionsService: new (class extends mock<ISessionsService>() {
           override openNewChatInSession(): Promise<void> {
-            return new Promise<void>(
-              (resolve) =>
-                (finishOpen = () => {
-                  activeChat.set(replacement, undefined);
-                  resolve();
-                }),
-            );
+            return new Promise<void>((resolve) => {
+              finishOpen = () => {
+                activeChat.set(replacement, undefined);
+                resolve();
+              };
+            });
           }
         })(),
         sessionsManagementService:

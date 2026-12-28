@@ -35,7 +35,9 @@ suite("PromptInputModel", () => {
   let onCommandFinished: Emitter<ITerminalCommand>;
 
   async function writePromise(data: string) {
-    await new Promise<void>((r) => xterm.write(data, r));
+    await new Promise<void>((r) => {
+      xterm.write(data, r);
+    });
   }
 
   function fireCommandStart() {

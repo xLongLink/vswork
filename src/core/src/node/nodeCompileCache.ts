@@ -234,7 +234,9 @@ export async function waitForNodeCompileCacheReady(): Promise<void> {
       }
     }
     if (pendingKinds.size > 0) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
     }
   }
 }

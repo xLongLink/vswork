@@ -1374,7 +1374,9 @@ export class BrowserView extends Disposable {
           // so retry a few times.
           if (error instanceof Error && error.message === "UnknownVizError") {
             lastError = error;
-            await new Promise((resolve) => setTimeout(resolve, 16));
+            await new Promise((resolve) => {
+              setTimeout(resolve, 16);
+            });
             continue;
           } else {
             throw error;
@@ -1547,7 +1549,9 @@ export class BrowserView extends Disposable {
             "new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))",
           awaitPromise: true,
         }),
-        new Promise<void>((resolve) => setTimeout(resolve, WAIT_TIMEOUT_MS)),
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, WAIT_TIMEOUT_MS);
+        }),
       ]);
     } catch {
       // `Runtime.evaluate` can throw if the page navigates while we're waiting;

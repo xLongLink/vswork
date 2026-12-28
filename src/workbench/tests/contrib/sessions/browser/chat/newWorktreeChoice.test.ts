@@ -81,9 +81,9 @@ suite("NewWorktreeChoice", () => {
         }
         if (options?.deferred) {
           // A write the agent does not take, as one it cancels, which is not reported as an unexpected error
-          return new Promise<void>((_resolve, reject) =>
-            rejects.push(() => reject(new CancellationError())),
-          );
+          return new Promise<void>((_resolve, reject) => {
+            rejects.push(() => reject(new CancellationError()));
+          });
         }
         if (options?.synchronous) {
           // As the agent host's provider does: its cache changes and it tells at once, which applies the default

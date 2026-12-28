@@ -529,13 +529,13 @@ flakySuite("FileSearchEngine", () => {
         });
 
         const paths: string[] = [];
-        await new Promise<void>((resolve, reject) =>
+        await new Promise<void>((resolve, reject) => {
           engine.search(
             (result) => paths.push(path.join(root, result.relativePath)),
             () => {},
             (error) => (error ? reject(error) : resolve()),
-          ),
-        );
+          );
+        });
 
         assert.deepStrictEqual(
           {

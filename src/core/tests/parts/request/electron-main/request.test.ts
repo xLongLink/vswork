@@ -164,7 +164,9 @@ suite("Request", () => {
           },
           source.token,
         );
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 100);
+        });
         source.cancel();
         await res;
         assert.fail("Should fail with cancellation");

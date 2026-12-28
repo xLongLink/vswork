@@ -43,13 +43,13 @@ function buildContainer(tables: string[][][]): HTMLDivElement {
 
 /** Resolves after the table scrollbars measured at the next animation frame have been updated. */
 function afterNextAnimationFrame(): Promise<void> {
-  return new Promise((resolve) =>
+  return new Promise((resolve) => {
     scheduleAtNextAnimationFrame(
       mainWindow,
       resolve,
       -20000 /* after dom.modify */,
-    ),
-  );
+    );
+  });
 }
 
 /** Describes whether each table's horizontal scrollbar has been measured, and whether it can scroll within `width`. */

@@ -61,7 +61,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "../common/utils.js";
       const pending = cache.waitForNodeCompileCacheReady().then(() => {
         completed = true;
       });
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       const completedBeforeLastMarker = completed;
       try {
         await markReady(lastKind);

@@ -1590,15 +1590,15 @@ suite("Sessions - ChatCompositeBar", () => {
     }
     root.classList.add("modern-ui-connected-editor-tabs");
     root.style.width = "2000px";
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
           );
         }),
-      ),
-    );
+      );
+    });
 
     assert.deepStrictEqual(
       {

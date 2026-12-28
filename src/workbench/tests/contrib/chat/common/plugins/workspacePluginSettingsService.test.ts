@@ -301,7 +301,9 @@ suite("WorkspacePluginSettingsService", () => {
 
       const service = createService();
       // Give the async read a chance to complete with faked timers.
-      await new Promise<void>((r) => queueMicrotask(r));
+      await new Promise<void>((r) => {
+        queueMicrotask(r);
+      });
 
       assert.strictEqual(service.enabledPlugins.get().size, 0);
     }));
@@ -349,7 +351,9 @@ suite("WorkspacePluginSettingsService", () => {
   test("returns empty observables when no settings files exist", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const service = createService();
-      await new Promise<void>((r) => queueMicrotask(r));
+      await new Promise<void>((r) => {
+        queueMicrotask(r);
+      });
 
       assert.strictEqual(service.enabledPlugins.get().size, 0);
       assert.strictEqual(service.extraMarketplaces.get().length, 0);

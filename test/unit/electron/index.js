@@ -988,12 +988,12 @@ app.on("ready", async () => {
     const reporters = createReporters(runner, attempt);
 
     /** @type {Promise<IPCRunner>} */
-    const done = new Promise((resolve) =>
+    const done = new Promise((resolve) => {
       runner.once("all done", async () => {
         await Promise.all(reporters.map((r) => r.drain?.()));
         resolve(runner);
-      }),
-    );
+      });
+    });
 
     return { win, done };
   }
@@ -1187,7 +1187,9 @@ app.on("ready", async () => {
 
   reportFlakyTests(records);
 
-  await new Promise((resolve) => remoteResourceServer.close(resolve));
+  await new Promise((resolve) => {
+    remoteResourceServer.close(resolve);
+  });
   app.exit(exitCode);
 });
 

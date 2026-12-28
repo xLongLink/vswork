@@ -323,9 +323,9 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
     );
 
     // In search on type case, delay the streaming of results just a bit, so that we don't flash the only "local results" fast path
-    this._startStreamDelay = new Promise((resolve) =>
-      setTimeout(resolve, this.searchConfig.searchOnType ? 150 : 0),
-    );
+    this._startStreamDelay = new Promise((resolve) => {
+      setTimeout(resolve, this.searchConfig.searchOnType ? 150 : 0);
+    });
 
     const req = this.doSearch(
       query,
@@ -351,7 +351,6 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
 
     const progressEmitterPromise = new Promise((resolve) => {
       event = Event.once(progressEmitter.event)(resolve);
-      return event;
     });
 
     Promise.race([asyncResults, progressEmitterPromise]).finally(() => {

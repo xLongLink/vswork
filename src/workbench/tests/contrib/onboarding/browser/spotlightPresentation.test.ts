@@ -2306,9 +2306,9 @@ suite("SpotlightPresentation", () => {
     }
 
     function nextFrame(): Promise<void> {
-      return new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      return new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     }
 
     /** Runs virtual time well past the settle delay and then the next frames, so a step that would restore has restored. */

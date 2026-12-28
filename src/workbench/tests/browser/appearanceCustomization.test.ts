@@ -1689,7 +1689,9 @@ suite("AppearanceCustomization", () => {
     const states: { open: boolean; searchFocused: boolean }[] = [];
     for (const target of [targetWindow, input]) {
       target.dispatchEvent(new FocusEvent("blur"));
-      await new Promise<void>((resolve) => targetWindow.setTimeout(resolve, 0));
+      await new Promise<void>((resolve) => {
+        targetWindow.setTimeout(resolve, 0);
+      });
       states.push({
         open: !!panel(),
         searchFocused: targetWindow.document.activeElement === input,
@@ -1701,7 +1703,9 @@ suite("AppearanceCustomization", () => {
     const outside = dom.append(targetWindow.document.body, dom.$("button"));
     outside.focus();
     input.dispatchEvent(new FocusEvent("blur"));
-    await new Promise<void>((resolve) => targetWindow.setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      targetWindow.setTimeout(resolve, 0);
+    });
     const dismissed = {
       open: !!panel(),
       externalFocused: targetWindow.document.activeElement === outside,
@@ -1753,7 +1757,9 @@ suite("AppearanceCustomization", () => {
     item("Rename...").dispatchEvent(
       new MouseEvent("mouseout", { bubbles: true, relatedTarget: null }),
     );
-    await new Promise<void>((resolve) => targetWindow.setTimeout(resolve, 800));
+    await new Promise<void>((resolve) => {
+      targetWindow.setTimeout(resolve, 800);
+    });
     const afterBlur = {
       open: !!panel(),
       searchFocused: targetWindow.document.activeElement === input,
@@ -1764,7 +1770,9 @@ suite("AppearanceCustomization", () => {
     const outside = dom.append(targetWindow.document.body, dom.$("button"));
     outside.focus();
     input.dispatchEvent(new FocusEvent("blur"));
-    await new Promise<void>((resolve) => targetWindow.setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      targetWindow.setTimeout(resolve, 0);
+    });
     const dismissed = {
       open: !!panel(),
       externalFocused: targetWindow.document.activeElement === outside,

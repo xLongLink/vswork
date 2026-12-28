@@ -2341,9 +2341,9 @@ suite("Move Chats Drag and Drop - sessions list feedback", () => {
   /** Lets the list catch up with changed sessions, which it renders on the next animation frames. */
   async function settle(): Promise<void> {
     for (let i = 0; i < 3; i++) {
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     }
   }
 

@@ -504,7 +504,7 @@ export class McpElicitationService implements IMcpElicitationService {
             token,
           );
           if (result.type === "value") {
-            result.value = result.value === "true" ? true : false;
+            result.value = result.value === "true";
           }
         } else if (isLegacyTitledEnumSchema(schema)) {
           result = await this._handleEnumField(

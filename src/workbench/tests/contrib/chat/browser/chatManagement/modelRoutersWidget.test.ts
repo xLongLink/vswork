@@ -1021,13 +1021,13 @@ suite("ModelRoutersWidget", () => {
     const viewport = page.querySelector<HTMLElement>(
       ".model-routers-form-viewport",
     )!;
-    const scrolled = new Promise<void>((resolve) =>
+    const scrolled = new Promise<void>((resolve) => {
       store.add(
         DOM.addDisposableListener(viewport, DOM.EventType.SCROLL, () =>
           resolve(),
         ),
-      ),
-    );
+      );
+    });
     container
       .querySelector<HTMLElement>('[aria-label="Guidance for route 2"]')!
       .focus();
@@ -1061,11 +1061,11 @@ suite("ModelRoutersWidget", () => {
       ".model-routers-form-viewport",
     )!;
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
+      new Promise<void>((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.requestAnimationFrame(() => resolve()),
-        ),
-      );
+        );
+      });
     container
       .querySelector<HTMLElement>('[aria-label="Guidance for route 3"]')!
       .focus();

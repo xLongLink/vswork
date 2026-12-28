@@ -572,7 +572,7 @@ export function isDecorationOptionsArr(
   if (something.length === 0) {
     return true;
   }
-  return isDecorationOptions(something[0]) ? true : false;
+  return !!isDecorationOptions(something[0]);
 }
 
 export namespace MarkdownString {

@@ -14,9 +14,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "../common/utils.js";
 
 async function waitForAnimationFrames(count: number): Promise<void> {
   for (let i = 0; i < count; i++) {
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
   }
 }
 

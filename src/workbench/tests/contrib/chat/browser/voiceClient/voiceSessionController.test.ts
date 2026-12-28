@@ -368,9 +368,9 @@ class TestVoiceClientService extends mock<IVoiceClientService>() {
     toolArgs?: Readonly<Record<string, unknown>>;
   }[] = [];
   private toolResultResolver: (() => void) | undefined;
-  readonly toolResultReceived = new Promise<void>(
-    (resolve) => (this.toolResultResolver = resolve),
-  );
+  readonly toolResultReceived = new Promise<void>((resolve) => {
+    this.toolResultResolver = resolve;
+  });
   override sendToolResult(
     callId: string,
     result: string | IVoiceDispatchResult,
@@ -2011,7 +2011,9 @@ suite("VoiceSessionController", () => {
       await connectVoice(controller, client);
 
       chatEntitlementService.setEntitlement(entitlement);
-      await new Promise<void>((resolve) => queueMicrotask(resolve));
+      await new Promise<void>((resolve) => {
+        queueMicrotask(resolve);
+      });
       results.push({ entitlement, connected: controller.isConnected.get() });
     }
 
@@ -2045,7 +2047,9 @@ suite("VoiceSessionController", () => {
       ChatEntitlement.Unresolved,
       ChatEntitlement.ProPlus,
     );
-    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
 
     assert.strictEqual(controller.isConnected.get(), true);
   });

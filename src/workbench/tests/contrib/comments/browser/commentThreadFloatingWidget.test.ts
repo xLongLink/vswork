@@ -420,11 +420,11 @@ suite("Comment thread floating widget", () => {
     let unchangedFrames = 0;
     for (let frame = 0; frame < 10; frame++) {
       // The resize observers report the changes after the animation frame callbacks, so the widget is measured after the frame.
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.setTimeout(resolve, 0),
-        ),
-      );
+        );
+      });
       const current = measure();
       unchangedFrames = current === previous ? unchangedFrames + 1 : 0;
       if (unchangedFrames === 2) {
@@ -515,7 +515,9 @@ suite("Comment thread floating widget", () => {
         mainWindow.document.activeElement === control;
       pointerUp();
       outside.focus();
-      await new Promise<void>((resolve) => mainWindow.setTimeout(resolve, 0));
+      await new Promise<void>((resolve) => {
+        mainWindow.setTimeout(resolve, 0);
+      });
       const inactiveAfterBlur = canAssertFocusExit
         ? !container.querySelector(".comment-thread-floating-connector.active")
         : undefined;

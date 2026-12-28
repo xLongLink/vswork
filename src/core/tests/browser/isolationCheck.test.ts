@@ -214,7 +214,9 @@ suite("Isolation check", () => {
       const afterAll = Promise.resolve(runHook(hooks._afterAll[0])).then(() => {
         afterAllDone = true;
       });
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       const doneBeforeReset = afterAllDone;
       finishReset();
       await afterAll;
@@ -263,7 +265,9 @@ suite("Isolation check", () => {
         /** Expires the pending `timeout`, as the real clock would. */
         expireTimeout: () => {},
         timeout: () =>
-          new Promise<void>((resolve) => (host.expireTimeout = resolve)),
+          new Promise<void>((resolve) => {
+            host.expireTimeout = resolve;
+          }),
         scheduleAtNextAnimationFrame: (runner: () => void) => {
           host.requests++;
           queued.push(runner);

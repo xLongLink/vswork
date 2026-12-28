@@ -155,7 +155,8 @@ function findSpecificGit(
 ): Promise<IGit> {
   return new Promise<IGit>((c, e) => {
     if (!onValidate(path)) {
-      return e(new Error(`Path "${path}" is invalid.`));
+      e(new Error(`Path "${path}" is invalid.`));
+      return;
     }
 
     const buffers: Buffer[] = [];
@@ -618,7 +619,12 @@ export class Git {
     let count = 1;
 
     if (!options.targetName) {
-      while (count < 20 && (await new Promise((c) => exists(folderPath, c)))) {
+      while (
+        count < 20 &&
+        (await new Promise((c) => {
+          exists(folderPath, c);
+        }))
+      ) {
         folderName = `${baseFolderName}-${count++}`;
         folderPath = path.join(options.parentPath, folderName);
       }
@@ -734,13 +740,14 @@ export class Git {
 
           try {
             const networkPath = await new Promise<string | undefined>(
-              (resolve) =>
+              (resolve) => {
                 realpath.native(
                   `${letter}:\\`,
                   { encoding: "utf8" },
                   (err, resolvedPath) =>
                     resolve(err !== null ? undefined : resolvedPath),
-                ),
+                );
+              },
             );
             if (networkPath !== undefined) {
               // If the repository is at the root of the mapped drive then we

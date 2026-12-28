@@ -79,7 +79,9 @@ export function withRandomFileEditor(
 }
 
 export const wait = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(() => resolve(), ms));
+  new Promise<void>((resolve) => {
+    setTimeout(() => resolve(), ms);
+  });
 
 export const joinLines = (...args: string[]) =>
   args.join(os.platform() === "win32" ? "\r\n" : "\n");
@@ -131,15 +133,15 @@ export async function updateConfig(
 
   for (const configKey of Object.keys(newConfig)) {
     oldConfig[configKey] = config.get(configKey);
-    await new Promise<void>((resolve, reject) =>
+    await new Promise<void>((resolve, reject) => {
       config
         .update(
           configKey,
           newConfig[configKey],
           vscode.ConfigurationTarget.Global,
         )
-        .then(() => resolve(), reject),
-    );
+        .then(() => resolve(), reject);
+    });
   }
   return oldConfig;
 }
@@ -172,7 +174,7 @@ export function onChangedDocument(
   documentUri: vscode.Uri,
   disposables: vscode.Disposable[],
 ) {
-  return new Promise<vscode.TextDocument>((resolve) =>
+  return new Promise<vscode.TextDocument>((resolve) => {
     vscode.workspace.onDidChangeTextDocument(
       (e) => {
         if (e.document.uri.toString() === documentUri.toString()) {
@@ -181,8 +183,8 @@ export function onChangedDocument(
       },
       undefined,
       disposables,
-    ),
-  );
+    );
+  });
 }
 
 export async function retryUntilDocumentChanges(

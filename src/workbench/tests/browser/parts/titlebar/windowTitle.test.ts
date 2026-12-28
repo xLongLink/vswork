@@ -144,7 +144,9 @@ suite("Folder Location in Window Title and Command Center", () => {
     let count = 0;
     const listener = title.onDidChange(() => count++);
     await action();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
     listener.dispose();
     return count;
   }

@@ -813,9 +813,9 @@ suite("SimpleFileDialog", () => {
     const fastFolder = URI.file("/fast");
 
     let resolveSlow!: (stat: IFileStat) => void;
-    const slowResolve = new Promise<IFileStat>(
-      (resolve) => (resolveSlow = resolve),
-    );
+    const slowResolve = new Promise<IFileStat>((resolve) => {
+      resolveSlow = resolve;
+    });
 
     function folderStat(resource: URI): IFileStat {
       return {

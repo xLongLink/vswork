@@ -1143,8 +1143,7 @@ namespace CommandConfiguration {
       value: Tasks.IPresentationOptions,
       context: IParseContext,
     ): Tasks.IPresentationOptions | undefined {
-      const defaultEcho =
-        context.engine === Tasks.ExecutionEngine.Terminal ? true : false;
+      const defaultEcho = context.engine === Tasks.ExecutionEngine.Terminal;
       return _fillDefaults(
         value,
         {

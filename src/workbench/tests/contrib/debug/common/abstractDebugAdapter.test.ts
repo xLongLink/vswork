@@ -24,9 +24,9 @@ suite("Debug - AbstractDebugAdapter", () => {
     });
 
     const evaluate = async (expression: string) => {
-      await new Promise((resolve) =>
-        adapter.sendRequest("evaluate", { expression }, resolve),
-      );
+      await new Promise((resolve) => {
+        adapter.sendRequest("evaluate", { expression }, resolve);
+      });
       output.push(`=${expression}`);
       Promise.resolve().then(() => output.push("--end microtask--"));
     };

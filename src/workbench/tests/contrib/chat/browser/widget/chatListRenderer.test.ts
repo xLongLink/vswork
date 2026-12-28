@@ -3204,11 +3204,11 @@ suite("ChatListRenderer", () => {
       });
     };
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
+      new Promise<void>((resolve) => {
         disposables.add(
           dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
     return {
       disposables,
       renderer,
@@ -4628,9 +4628,9 @@ suite("ChatListRenderer", () => {
       filterData: undefined,
     };
     renderer.renderElement(node, 0, template);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const footer = template.value.querySelector(".chat-working-progress");
     const label = () => footer?.textContent?.replace(/\u00a0/g, " ").trim();
     const measure = sinon.spy(template.rowContainer, "getBoundingClientRect");
@@ -5343,12 +5343,12 @@ suite("ChatListRenderer", () => {
       fixture.request.response!.complete();
       fixture.renderer.renderElement(fixture.node, 0, fixture.template);
       const nextFrame = () =>
-        new Promise<void>((resolve) =>
+        new Promise<void>((resolve) => {
           dom.scheduleAtNextAnimationFrame(
             dom.getWindow(fixture.container),
             () => resolve(),
-          ),
-        );
+          );
+        });
       await nextFrame();
       await nextFrame();
       const height = Math.ceil(
@@ -5650,11 +5650,11 @@ suite("ChatListRenderer", () => {
     });
     renderer.renderElement(node, 0, template);
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
+      new Promise<void>((resolve) => {
         dom.scheduleAtNextAnimationFrame(dom.getWindow(container), () =>
           resolve(),
-        ),
-      );
+        );
+      });
     await nextFrame();
     const progress = container.querySelector(".chat-working-progress");
     measurements = 0;
@@ -6048,9 +6048,9 @@ suite("ChatListRenderer", () => {
             }
             request.response?.complete();
             renderer.renderElement(node, 0, template);
-            await new Promise<void>((resolve) =>
-              mainWindow.requestAnimationFrame(() => resolve()),
-            );
+            await new Promise<void>((resolve) => {
+              mainWindow.requestAnimationFrame(() => resolve());
+            });
             await timeout(0);
             const disclosure = template.completedResponseDisclosure;
             const visibleMarkdown = Array.from(
@@ -6110,9 +6110,9 @@ suite("ChatListRenderer", () => {
           }
           request.response?.complete();
           renderer.renderElement(node, 0, template);
-          await new Promise<void>((resolve) =>
-            mainWindow.requestAnimationFrame(() => resolve()),
-          );
+          await new Promise<void>((resolve) => {
+            mainWindow.requestAnimationFrame(() => resolve());
+          });
           await timeout(0);
           assert.deepStrictEqual(
             {
@@ -7774,16 +7774,16 @@ suite("ChatListRenderer", () => {
       ChatProgressAnimation.Draw,
     );
     renderer.renderElement(node, 0, template);
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       dom.scheduleAtNextAnimationFrame(dom.getWindow(container), () =>
         resolve(),
-      ),
-    );
-    await new Promise<void>((resolve) =>
+      );
+    });
+    await new Promise<void>((resolve) => {
       dom.scheduleAtNextAnimationFrame(dom.getWindow(container), () =>
         resolve(),
-      ),
-    );
+      );
+    });
 
     const workingProgress = template.value.querySelector<HTMLElement>(
       ".chat-working-progress",
@@ -7924,11 +7924,11 @@ suite("ChatListRenderer", () => {
     ].map((path) => path.getAttribute("d"));
     // Exercise the progressive-render interval instead of relying on two frames finishing before it.
     await timeout(100);
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       mainWindow.requestAnimationFrame(() =>
         mainWindow.requestAnimationFrame(() => resolve()),
-      ),
-    );
+      );
+    });
     const pathsAfterFrames = [
       ...logo.querySelectorAll<SVGPathElement>(".chat-working-logo-draw-band"),
     ].map((path) => path.getAttribute("d"));
@@ -8109,11 +8109,11 @@ suite("ChatListRenderer", () => {
       );
       assert.ok(thinking);
       thinking.expandContent();
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         dom.scheduleAtNextAnimationFrame(dom.getWindow(template.value), () =>
           resolve(),
-        ),
-      );
+        );
+      });
       assert.deepStrictEqual(
         {
           innerWorkingRows: thinking.domNode.querySelectorAll(
@@ -9508,11 +9508,11 @@ suite("ChatListRenderer", () => {
         }
         renderer.renderElement(node, 0, template);
         const nextFrame = () =>
-          new Promise<void>((resolve) =>
+          new Promise<void>((resolve) => {
             disposables.add(
               dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-            ),
-          );
+            );
+          });
         const geometry = () => {
           const bounds = template.value
             .querySelector(".chat-image-generation-line")!
@@ -9741,11 +9741,11 @@ suite("ChatListRenderer", () => {
       for (const fraction of [0, 0.5, 1]) {
         clock.currentTime =
           Number(clock.effect?.getTiming().duration) * fraction;
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
         revealOffsets.push(offset(template.value, ".chat-image-reveal"));
       }
       const imageSize = () => [
@@ -10685,11 +10685,11 @@ suite("ChatListRenderer", () => {
         ),
       ];
       const nextFrame = () =>
-        new Promise<void>((resolve) =>
+        new Promise<void>((resolve) => {
           disposables.add(
             dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
       const settledImage = async () => {
         await retry(
           async () =>
@@ -12403,11 +12403,11 @@ suite("ChatListRenderer", () => {
         ".chat-image-generation-batch-thumbnails",
       )!;
       const nextFrame = () =>
-        new Promise<void>((resolve) =>
+        new Promise<void>((resolve) => {
           disposables.add(
             dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
       await nextFrame();
       const heights = () =>
         [
@@ -12429,12 +12429,12 @@ suite("ChatListRenderer", () => {
           .split(",")[1];
         // Tiles take their shape from the image's load event, which WebKit can dispatch after decode() resolves and a frame renders.
         // This capture listener runs before the batch's own load listener, so measure on the next frame.
-        const loaded = new Promise<void>((resolve) =>
+        const loaded = new Promise<void>((resolve) => {
           grid.addEventListener("load", () => resolve(), {
             capture: true,
             once: true,
-          }),
-        );
+          });
+        });
         await tool.didExecuteTool({
           content: [],
           toolSpecificData: { kind: "generatedImage" },
@@ -13717,9 +13717,9 @@ suite("ChatListRenderer", () => {
 
       const targetWindow = dom.getWindow(field);
       const nextFrame = () =>
-        new Promise<void>((resolve) =>
-          dom.scheduleAtNextAnimationFrame(targetWindow, () => resolve()),
-        );
+        new Promise<void>((resolve) => {
+          dom.scheduleAtNextAnimationFrame(targetWindow, () => resolve());
+        });
       const frames = async (count: number) => {
         for (let index = 0; index < count; index++) {
           await nextFrame();
@@ -14851,9 +14851,9 @@ suite("ChatListRenderer", () => {
     b.model.acceptResponseProgress(b.request, tool);
     b.renderer.renderElement(b.node, 0, b.template);
     a.renderer.renderElement(b.node, 0, a.template);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const carousels = () =>
       [...toolCarousels].map(([name, tools]) => [name, [...tools.keys()]]);
     const registered = carousels();
@@ -14952,9 +14952,9 @@ suite("ChatListRenderer", () => {
       confirmationMessages: { title: "Read file?", message: "Reads a file." },
     });
     await renderAgain(a.node, a, b);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const carousels = [...toolCarousels].map(([name, tools]) => [
       name,
       [...tools.keys()].sort(),
@@ -15159,9 +15159,9 @@ suite("ChatListRenderer", () => {
       ),
     );
     preview.renderer.renderElement(preview.node, 0, preview.template);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const shown = {
       question: dockedIn("previewed-question"),
       tools: [...(toolCarousels.get("shown")?.keys() ?? [])],
@@ -15281,9 +15281,9 @@ suite("ChatListRenderer", () => {
       tool.toolSpecificData = toolSpecificData;
       model.acceptResponseProgress(request, tool);
       renderer.renderElement(node, 0, template);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const carousels = [...toolCarousels]
         .filter(([, tools]) => tools.size)
         .map(([name]) => name);
@@ -15344,9 +15344,9 @@ suite("ChatListRenderer", () => {
       content: new MarkdownString("The response remains visible."),
     });
     renderer.renderElement(node, 0, template);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     await timeout(0);
     assert.deepStrictEqual(
       {
@@ -15527,9 +15527,9 @@ suite("ChatListRenderer", () => {
       );
       model.acceptResponseProgress(request, question);
       renderer.renderElement(node, 0, template);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       await timeout(0);
       const suppressed = renderInputRequests === false;
       assert.deepStrictEqual(
@@ -19911,9 +19911,9 @@ suite("ChatListRenderer", () => {
     );
     model.acceptResponseProgress(request, tool);
     renderer.renderElement(node, 0, template);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.strictEqual(factories.length, 1);
     const carouselPart = disposables.add(factories[0](tool));
     const carouselSession = dom.append(
@@ -20007,9 +20007,9 @@ suite("ChatListRenderer", () => {
           content: new MarkdownString("I loaded the GitHub issue tools."),
         });
         renderer.renderElement(node, 0, template);
-        await new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
 
         const snapshot = () => {
           const message = template.value.querySelector<HTMLElement>(
@@ -20215,9 +20215,9 @@ suite("ChatListRenderer", () => {
     tool.updateStreamingMessage("");
     model.acceptResponseProgress(request, tool);
     renderer.renderElement(node, 0, template);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.ok(template.value.querySelector(".chat-tool-invocation-part"));
 
     const snapshots = ["", "Searching tools", " \n ", "Searching again"].map(
@@ -21992,9 +21992,9 @@ suite("ChatListRenderer", () => {
             request.response?.complete();
           }
           renderer.renderElement(node, 0, template);
-          await new Promise<void>((resolve) =>
-            mainWindow.requestAnimationFrame(() => resolve()),
-          );
+          await new Promise<void>((resolve) => {
+            mainWindow.requestAnimationFrame(() => resolve());
+          });
           await timeout(0);
           const disclosure = template.completedResponseDisclosure;
           const summary = disclosure?.querySelector(
@@ -22816,9 +22816,9 @@ suite("ChatListRenderer", () => {
               animation,
             );
             renderer.renderElement(node, 0, template);
-            await new Promise<void>((resolve) =>
-              mainWindow.requestAnimationFrame(() => resolve()),
-            );
+            await new Promise<void>((resolve) => {
+              mainWindow.requestAnimationFrame(() => resolve());
+            });
             template.completedResponseDisclosure
               ?.querySelector<HTMLElement>("summary")
               ?.click();
@@ -23015,9 +23015,9 @@ suite("ChatListRenderer", () => {
         content: new MarkdownString("The changes are ready."),
       });
       renderer.renderElement(node, 0, template);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       const snapshot = (header: HTMLElement) => {
         const title = header.querySelector<HTMLElement>(
@@ -23059,9 +23059,9 @@ suite("ChatListRenderer", () => {
 
       request.response?.complete();
       renderer.renderElement(node, 0, template);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const summary =
         template.completedResponseDisclosure?.querySelector<HTMLElement>(
           "summary",
@@ -23173,9 +23173,9 @@ suite("ChatListRenderer", () => {
         }
         request.response?.complete();
         renderer.renderElement(node, 0, template);
-        await new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
         await timeout(0);
         const disclosure = template.completedResponseDisclosure;
         const summary = disclosure?.querySelector<HTMLElement>("summary");
@@ -23560,9 +23560,9 @@ suite("ChatListRenderer", () => {
     });
     request.response?.complete();
     renderer.renderElement(node, 0, template);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     await timeout(0);
     const chain = template.renderedParts?.find(
       (part) => part instanceof ChatThinkingContentPart,
@@ -26159,9 +26159,9 @@ suite("ChatListRenderer", () => {
     );
     assert.ok(previous && animationContainer);
     assert.ok(animationContainer.getBoundingClientRect().height > 0);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     return { ...setup, previous, animationContainer };
   }
 
@@ -27748,9 +27748,9 @@ suite("ChatListRenderer", () => {
         animation.pause();
       }
       const nextFrame = () =>
-        new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
       await nextFrame();
       await nextFrame();
       if (completeBeforeMount) {
@@ -31927,11 +31927,11 @@ suite("ChatListRenderer", () => {
       });
       const revealStates = animate ? [revealState()] : [];
       const nextFrame = () =>
-        new Promise<void>((resolve) =>
+        new Promise<void>((resolve) => {
           disposables.add(
             dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
       const imagesLoaded = () => {
         const images = [
           ...template.value.querySelectorAll<HTMLImageElement>(
@@ -33544,9 +33544,9 @@ suite("ChatListRenderer", () => {
         value: "Considering the implementation.",
       });
       renderer.renderElement(node, 0, template);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       model.acceptResponseProgress(request, {
         kind: "markdownContent",
         content: new MarkdownString("The answer."),
@@ -37434,11 +37434,11 @@ suite("ChatListRenderer", () => {
       ): void;
     };
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
+      new Promise<void>((resolve) => {
         dom.scheduleAtNextAnimationFrame(dom.getWindow(container), () =>
           resolve(),
-        ),
-      );
+        );
+      });
 
     // Let the initial render's height activity (ResizeObserver / scheduled updates) settle.
     await nextFrame();

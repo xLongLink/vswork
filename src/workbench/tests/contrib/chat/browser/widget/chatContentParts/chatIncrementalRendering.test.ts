@@ -222,13 +222,17 @@ suite("IncrementalDOMMorpher", () => {
 
       // Flush the rAF — the full content should render since
       // there are no paragraph boundaries to buffer at.
-      await new Promise((r) => mainWindow.requestAnimationFrame(r));
+      await new Promise((r) => {
+        mainWindow.requestAnimationFrame(r);
+      });
       assert.strictEqual(rendered.length, 1);
       assert.strictEqual(rendered[0], "single block no paragraph breaks");
 
       // Further appends should also render
       morpher.tryMorph("single block no paragraph breaks — more words");
-      await new Promise((r) => mainWindow.requestAnimationFrame(r));
+      await new Promise((r) => {
+        mainWindow.requestAnimationFrame(r);
+      });
       assert.strictEqual(rendered.length, 2);
       assert.strictEqual(
         rendered[1],
@@ -369,7 +373,9 @@ suite("IncrementalDOMMorpher", () => {
       morpher.tryMorph(fullContent);
 
       // Flush the rAF so the paragraph-boundary render fires
-      await new Promise((r) => mainWindow.requestAnimationFrame(r));
+      await new Promise((r) => {
+        mainWindow.requestAnimationFrame(r);
+      });
       // Only content up to the last \n\n should have rendered
       assert.strictEqual(rendered.length, 1);
       assert.strictEqual(rendered[0], "paragraph one\n\n");
@@ -377,7 +383,9 @@ suite("IncrementalDOMMorpher", () => {
       // Signal stream completion — should schedule a render of
       // the full content including the unbounded tail.
       morpher.updateStreamRate(100, true);
-      await new Promise((r) => mainWindow.requestAnimationFrame(r));
+      await new Promise((r) => {
+        mainWindow.requestAnimationFrame(r);
+      });
 
       // The render callback should now have the full content
       assert.strictEqual(rendered.length, 2);

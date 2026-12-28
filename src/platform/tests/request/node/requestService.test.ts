@@ -459,9 +459,9 @@ suite("Request Service", () => {
         }
         res.end();
       });
-      await new Promise<void>((resolve, reject) =>
-        server.once("error", reject).listen(0, "127.0.0.1", resolve),
-      );
+      await new Promise<void>((resolve, reject) => {
+        server.once("error", reject).listen(0, "127.0.0.1", resolve);
+      });
       const address = server.address();
       assert.ok(address && typeof address !== "string");
       const rawRequest: IRawRequestFunction = (opts, callback) => {
@@ -494,9 +494,9 @@ suite("Request Service", () => {
         return { captured, received, context };
       } finally {
         server.closeAllConnections();
-        await new Promise<void>((resolve, reject) =>
-          server.close((error) => (error ? reject(error) : resolve())),
-        );
+        await new Promise<void>((resolve, reject) => {
+          server.close((error) => (error ? reject(error) : resolve()));
+        });
       }
     }
 
@@ -750,9 +750,9 @@ suite("Request Service", () => {
           res.end();
         }
       });
-      await new Promise<void>((resolve, reject) =>
-        server.once("error", reject).listen(0, "127.0.0.1", resolve),
-      );
+      await new Promise<void>((resolve, reject) => {
+        server.once("error", reject).listen(0, "127.0.0.1", resolve);
+      });
       const address = server.address();
       assert.ok(address && typeof address !== "string");
       try {
@@ -769,9 +769,9 @@ suite("Request Service", () => {
         assert.deepStrictEqual(requested, ["/start", "/pending"]);
       } finally {
         server.closeAllConnections();
-        await new Promise<void>((resolve, reject) =>
-          server.close((error) => (error ? reject(error) : resolve())),
-        );
+        await new Promise<void>((resolve, reject) => {
+          server.close((error) => (error ? reject(error) : resolve()));
+        });
       }
     });
   });
@@ -794,9 +794,9 @@ suite("Request Service", () => {
           res.write("first");
         }
       });
-      await new Promise<void>((resolve, reject) =>
-        server.once("error", reject).listen(0, "127.0.0.1", resolve),
-      );
+      await new Promise<void>((resolve, reject) => {
+        server.once("error", reject).listen(0, "127.0.0.1", resolve);
+      });
       const address = server.address();
       assert.ok(address && typeof address !== "string");
       try {
@@ -822,9 +822,9 @@ suite("Request Service", () => {
         );
       } finally {
         server.closeAllConnections();
-        await new Promise<void>((resolve, reject) =>
-          server.close((error) => (error ? reject(error) : resolve())),
-        );
+        await new Promise<void>((resolve, reject) => {
+          server.close((error) => (error ? reject(error) : resolve()));
+        });
       }
     });
   }
@@ -840,9 +840,9 @@ suite("Request Service", () => {
       });
       res.end(compressed);
     });
-    await new Promise<void>((resolve, reject) =>
-      server.once("error", reject).listen(0, "127.0.0.1", resolve),
-    );
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject).listen(0, "127.0.0.1", resolve);
+    });
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     try {
@@ -861,9 +861,9 @@ suite("Request Service", () => {
       assert.ok((await outcome.p) instanceof CancellationError);
     } finally {
       server.closeAllConnections();
-      await new Promise<void>((resolve, reject) =>
-        server.close((error) => (error ? reject(error) : resolve())),
-      );
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      });
     }
   });
 });

@@ -509,9 +509,9 @@ suite("AgentSessionsControl", () => {
       control.element!.classList.contains("can-scroll-down");
     control.layout(100, 500);
     await control.update();
-    await new Promise<void>((resolve) =>
-      store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve())),
-    );
+    await new Promise<void>((resolve) => {
+      store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+    });
     const overflowing = canScrollDown();
     control.reveal(sessions[sessions.length - 1].resource);
     const atBottom = canScrollDown();
@@ -523,9 +523,9 @@ suite("AgentSessionsControl", () => {
     const shrunk = canScrollDown();
     sessions.splice(0);
     await control.update();
-    await new Promise<void>((resolve) =>
-      store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve())),
-    );
+    await new Promise<void>((resolve) => {
+      store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+    });
 
     assert.deepStrictEqual(
       {

@@ -163,9 +163,9 @@ export class UriEventHandler
     try {
       return await Promise.race([
         codeExchangePromise.promise,
-        new Promise<string>((_, reject) =>
-          setTimeout(() => reject(TIMED_OUT_ERROR), 300_000),
-        ), // 5min timeout
+        new Promise<string>((_, reject) => {
+          setTimeout(() => reject(TIMED_OUT_ERROR), 300_000);
+        }), // 5min timeout
         promiseFromEvent<void, string>(
           token.onCancellationRequested,
           (_, __, reject) => {

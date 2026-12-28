@@ -322,14 +322,14 @@ function compareAndDisambiguateByLength(
 function startsWithLower(string: string) {
   const character = string.charAt(0);
 
-  return character.toLocaleUpperCase() !== character ? true : false;
+  return character.toLocaleUpperCase() !== character;
 }
 
 /** @returns `true` if the string starts with an uppercase letter. Otherwise, `false`. */
 function startsWithUpper(string: string) {
   const character = string.charAt(0);
 
-  return character.toLocaleLowerCase() !== character ? true : false;
+  return character.toLocaleLowerCase() !== character;
 }
 
 /**

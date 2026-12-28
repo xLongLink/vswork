@@ -979,9 +979,9 @@ export function createPublicRegistry(
       if (attempt >= retryDelaysMs.length) {
         throw new Error(`GET ${url} failed: ${error}`);
       }
-      await new Promise((resolve) =>
-        setTimeout(resolve, retryDelaysMs[attempt]),
-      );
+      await new Promise((resolve) => {
+        setTimeout(resolve, retryDelaysMs[attempt]);
+      });
     }
   };
 

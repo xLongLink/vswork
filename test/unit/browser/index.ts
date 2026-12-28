@@ -642,13 +642,12 @@ function raceTimeout(promise: Promise<unknown>, ms: number) {
       () => ({ ok: true, error: undefined }),
       (err) => ({ ok: false, error: String(err?.message ?? err) }),
     ),
-    new Promise<{ ok: false; error: string }>(
-      (resolve) =>
-        (timer = setTimeout(
-          () => resolve({ ok: false, error: `no response within ${ms}ms` }),
-          ms,
-        )),
-    ),
+    new Promise<{ ok: false; error: string }>((resolve) => {
+      timer = setTimeout(
+        () => resolve({ ok: false, error: `no response within ${ms}ms` }),
+        ms,
+      );
+    }),
   ]).finally(() => clearTimeout(timer));
 }
 

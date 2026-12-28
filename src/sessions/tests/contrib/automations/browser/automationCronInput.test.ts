@@ -153,9 +153,9 @@ suite("Automation cron segmented input", () => {
     container.classList.add("monaco-workbench", "automation-dialog");
     container.style.setProperty("--vscode-focusBorder", "blue");
     container.style.setProperty("--vscode-inputValidation-errorBorder", "red");
-    await new Promise<void>((resolve) =>
-      DOM.getWindow(container).requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      DOM.getWindow(container).requestAnimationFrame(() => resolve());
+    });
     const group = container.querySelector<HTMLElement>(
       ".automation-cron-segments",
     )!;

@@ -174,9 +174,9 @@ async function renderCarousel(
       await Promise.all(images.map((image) => image.decode()));
       return;
     }
-    await new Promise<void>((resolve) =>
-      getWindow(container).requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      getWindow(container).requestAnimationFrame(() => resolve());
+    });
   }
   throw new Error(
     `The carousel fixture did not load all ${expectedImageCount} images`,

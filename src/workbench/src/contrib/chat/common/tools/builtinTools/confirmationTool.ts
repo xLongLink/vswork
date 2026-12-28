@@ -212,7 +212,7 @@ export class ConfirmationTool implements IToolImpl {
       confirmationMessages: {
         title: parameters.title,
         message: new MarkdownString(parameters.message),
-        allowAutoConfirm: (parameters.buttons || []).length ? false : true, // We cannot auto confirm if there are custom buttons, as we don't know which one to select
+        allowAutoConfirm: !(parameters.buttons || []).length, // We cannot auto confirm if there are custom buttons, as we don't know which one to select
         customOptions: parameters.buttons?.map((label, index) => ({
           id: label,
           label,

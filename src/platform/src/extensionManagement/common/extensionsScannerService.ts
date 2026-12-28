@@ -1579,10 +1579,11 @@ class ExtensionsScanner extends Disposable {
         nlsConfiguration.pseudo ||
         !nlsConfiguration.language
       ) {
-        return c({
+        c({
           localized: joinPath(extensionLocation, "package.nls.json"),
           original: null,
         });
+        return;
       }
       loop(nlsConfiguration.language);
     });

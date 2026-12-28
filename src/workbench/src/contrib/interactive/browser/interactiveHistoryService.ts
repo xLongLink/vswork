@@ -83,6 +83,6 @@ export class InteractiveHistoryService
   }
 
   has(uri: URI) {
-    return this._history.has(uri) ? true : false;
+    return !!this._history.has(uri);
   }
 }

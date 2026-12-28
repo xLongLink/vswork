@@ -122,7 +122,7 @@ export interface IBranch {
  * Is a string null, undefined, or empty?
  */
 export function empty(s: string): boolean {
-  return s ? false : true;
+  return !s;
 }
 
 /**

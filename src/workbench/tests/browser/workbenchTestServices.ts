@@ -2621,11 +2621,15 @@ export class InMemoryTestWorkingCopyBackupService extends BrowserWorkingCopyBack
   }
 
   joinBackupResource(): Promise<void> {
-    return new Promise((resolve) => this.backupResourceJoiners.push(resolve));
+    return new Promise((resolve) => {
+      this.backupResourceJoiners.push(resolve);
+    });
   }
 
   joinDiscardBackup(): Promise<void> {
-    return new Promise((resolve) => this.discardBackupJoiners.push(resolve));
+    return new Promise((resolve) => {
+      this.discardBackupJoiners.push(resolve);
+    });
   }
 
   override async backup(

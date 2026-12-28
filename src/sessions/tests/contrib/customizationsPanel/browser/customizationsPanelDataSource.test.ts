@@ -186,9 +186,9 @@ suite("CustomizationsPanelDataSource", () => {
 
   test("waits for the host to confirm an enablement change before completing", async () => {
     let resolveEnablement!: () => void;
-    const confirmation = new Promise<void>(
-      (resolve) => (resolveEnablement = resolve),
-    );
+    const confirmation = new Promise<void>((resolve) => {
+      resolveEnablement = resolve;
+    });
     let confirmed = false;
     const { source, errors } = createDataSource({
       servers: [

@@ -191,7 +191,9 @@ suite("TerminalVoiceSession", () => {
     session.stop(true);
     activeInstanceChanged.fire(undefined);
     transcribed.complete("echo hello");
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.ok(
       sentTexts.some((t) => t.includes("echo hello")),

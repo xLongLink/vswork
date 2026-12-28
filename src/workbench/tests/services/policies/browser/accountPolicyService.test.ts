@@ -2854,13 +2854,17 @@ suite("AccountPolicyService", () => {
       APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME,
       JSON.stringify(["OnlyOtherOrg"]),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     // Restricted → Inactive (gate disabled)
     managed.setPolicy(
       APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME,
       JSON.stringify([]),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       events.map((e) => ({ state: e.state, reason: e.reason })),
@@ -2894,7 +2898,9 @@ suite("AccountPolicyService", () => {
       async seed(): Promise<void> {
         // Simulate the MultiplexPolicyService calling updatePolicyDefinitions,
         // which in production triggers the IPC round-trip and then fires onDidChange.
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0);
+        });
         this._seeded = true;
         this.setPolicy(
           APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME,
@@ -2976,7 +2982,9 @@ suite("AccountPolicyService", () => {
       JSON.stringify(["OnlyOtherOrg"]),
     );
     // `_updatePolicyDefinitions` is async — wait one turn for it to resolve.
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       policyService.gateInfo.state,

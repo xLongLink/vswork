@@ -85,7 +85,9 @@ class RequestStore {
 
     /** @type {(x: RequestStoreResult<T>) => void} */
     let resolve;
-    const promise = new Promise((r) => (resolve = r));
+    const promise = new Promise((r) => {
+      resolve = r;
+    });
 
     /** @type {RequestStoreEntry<T>} */
     const entry = { resolve, promise };
@@ -228,7 +230,9 @@ class AsyncSemaphore {
       return Promise.resolve(this.createReleaser());
     }
 
-    return new Promise((resolve) => this.waiters.push(resolve));
+    return new Promise((resolve) => {
+      this.waiters.push(resolve);
+    });
   }
 
   /**

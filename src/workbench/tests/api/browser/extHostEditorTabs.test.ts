@@ -539,9 +539,9 @@ suite("ExtHostEditorTabs", function () {
 
     const tab = extHostEditorTabs.tabGroups.all[0].tabs[0];
 
-    const p = new Promise<vscode.TabChangeEvent>((resolve) =>
-      store.add(extHostEditorTabs.tabGroups.onDidChangeTabs(resolve)),
-    );
+    const p = new Promise<vscode.TabChangeEvent>((resolve) => {
+      store.add(extHostEditorTabs.tabGroups.onDidChangeTabs(resolve));
+    });
 
     extHostEditorTabs.$acceptTabOperation({
       groupId: 12,

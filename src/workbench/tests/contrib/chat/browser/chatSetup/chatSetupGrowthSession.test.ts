@@ -83,7 +83,9 @@ suite("GrowthSessionController", () => {
     assert.strictEqual(controller.items.length, 1);
 
     // Allow the lifecycle.when() promise to resolve and register the listener
-    await new Promise<void>((r) => setTimeout(r, 0));
+    await new Promise<void>((r) => {
+      setTimeout(r, 0);
+    });
 
     // Fire widget add — should dismiss
     mockWidgetService.fireDidAddWidget();
@@ -102,7 +104,9 @@ suite("GrowthSessionController", () => {
       }),
     );
 
-    await new Promise<void>((r) => setTimeout(r, 0));
+    await new Promise<void>((r) => {
+      setTimeout(r, 0);
+    });
 
     mockWidgetService.fireDidAddWidget();
     assert.strictEqual(fired, true);
@@ -120,7 +124,9 @@ suite("GrowthSessionController", () => {
       }),
     );
 
-    await new Promise<void>((r) => setTimeout(r, 0));
+    await new Promise<void>((r) => {
+      setTimeout(r, 0);
+    });
 
     mockWidgetService.fireDidAddWidget();
     mockWidgetService.fireDidAddWidget();

@@ -645,7 +645,9 @@ function distributeTestFiles(
  * @returns a promise that resolves once the data is flushed, so exiting does not truncate it
  */
 function write(data: string | Buffer): Promise<void> {
-  return new Promise((resolve) => process.stdout.write(data, () => resolve()));
+  return new Promise((resolve) => {
+    process.stdout.write(data, () => resolve());
+  });
 }
 
 function formatDuration(ms: number): string {

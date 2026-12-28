@@ -374,7 +374,9 @@ suite("CodeActionModel", () => {
       : undefined;
 
     resolveAutomaticResult({ actions: [], dispose() {} });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     manualActions ??= codeActionModel.takeCodeActions(manualActionSet);
     const wasClaimed = !!manualActions;
     const disposeCountBeforeRelease = manualDisposeCount;

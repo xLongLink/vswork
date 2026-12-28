@@ -94,9 +94,9 @@ suite("NotificationsToasts", () => {
       toasts,
       configuration,
       flushAnimationFrame: () =>
-        new Promise((resolve) =>
-          targetWindow.requestAnimationFrame(() => resolve()),
-        ),
+        new Promise((resolve) => {
+          targetWindow.requestAnimationFrame(() => resolve());
+        }),
     };
   }
 

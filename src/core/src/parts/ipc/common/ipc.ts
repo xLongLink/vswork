@@ -786,7 +786,8 @@ export class ChannelClient implements IChannelClient, IDisposable {
 
     const result = new Promise((c, e) => {
       if (cancellationToken.isCancellationRequested) {
-        return e(new CancellationError());
+        e(new CancellationError());
+        return;
       }
 
       const doRequest = () => {

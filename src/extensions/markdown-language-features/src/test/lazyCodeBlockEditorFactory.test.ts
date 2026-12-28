@@ -72,7 +72,9 @@ suite("Markdown editor lazy embedded editors", () => {
         } else {
           load.resolve();
         }
-        await new Promise<void>((resolve) => setImmediate(resolve));
+        await new Promise<void>((resolve) => {
+          setImmediate(resolve);
+        });
       },
     };
   }

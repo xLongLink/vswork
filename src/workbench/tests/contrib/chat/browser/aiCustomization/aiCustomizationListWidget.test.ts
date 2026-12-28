@@ -2673,9 +2673,9 @@ suite("aiCustomizationListWidget", () => {
         [],
       );
       let completeLoading!: () => void;
-      const loading = new Promise<void>(
-        (resolve) => (completeLoading = resolve),
-      );
+      const loading = new Promise<void>((resolve) => {
+        completeLoading = resolve;
+      });
       instaService.stub(IAICustomizationItemsModel, {
         getItems: () => items,
         getCount: () => observableValue("test", 0),

@@ -24,16 +24,16 @@ export class BracketSelectionRangeProvider implements SelectionRangeProvider {
       result.push(bucket);
 
       const ranges = new Map<string, LinkedList<Range>>();
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         BracketSelectionRangeProvider._bracketsRightYield(
           resolve,
           0,
           model,
           position,
           ranges,
-        ),
-      );
-      await new Promise<void>((resolve) =>
+        );
+      });
+      await new Promise<void>((resolve) => {
         BracketSelectionRangeProvider._bracketsLeftYield(
           resolve,
           0,
@@ -41,8 +41,8 @@ export class BracketSelectionRangeProvider implements SelectionRangeProvider {
           position,
           ranges,
           bucket,
-        ),
-      );
+        );
+      });
     }
 
     return result;

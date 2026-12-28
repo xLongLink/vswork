@@ -146,7 +146,10 @@ import {
   type WorktreeSymlinkStatus,
 } from "./worktreeSymlink";
 
-const timeout = (millis: number) => new Promise((c) => setTimeout(c, millis));
+const timeout = (millis: number) =>
+  new Promise((c) => {
+    setTimeout(c, millis);
+  });
 
 const iconsRootPath = path.join(path.dirname(__dirname), "resources", "icons");
 
@@ -3816,7 +3819,9 @@ export class Repository implements Disposable {
         )
         .join("\n");
 
-      const document = (await new Promise((c) => fs.exists(ignoreFile, c)))
+      const document = (await new Promise((c) => {
+        fs.exists(ignoreFile, c);
+      }))
         ? await workspace.openTextDocument(ignoreFile)
         : await workspace.openTextDocument(
             Uri.file(ignoreFile).with({ scheme: "untitled" }),
@@ -3858,7 +3863,8 @@ export class Repository implements Disposable {
 
         if (filePaths.length === 0) {
           // nothing left
-          return resolve(new Set<string>());
+          resolve(new Set<string>());
+          return;
         }
 
         // https://git-scm.com/docs/git-check-ignore#git-check-ignore--z
@@ -3868,12 +3874,13 @@ export class Repository implements Disposable {
         );
 
         if (!child.stdin) {
-          return reject(
+          reject(
             new GitError({
               message: "Failed to spawn git process",
               exitCode: -1,
             }),
           );
+          return;
         }
 
         child.stdin.end(filePaths.join("\0"), "utf8");
@@ -4192,7 +4199,11 @@ export class Repository implements Disposable {
     for (const folderName of Repository.KnownHugeFolderNames) {
       const folderPath = path.join(this.repository.root, folderName);
 
-      if (await new Promise<boolean>((c) => fs.exists(folderPath, c))) {
+      if (
+        await new Promise<boolean>((c) => {
+          fs.exists(folderPath, c);
+        })
+      ) {
         folderPaths.push(folderPath);
       }
     }
@@ -4778,13 +4789,17 @@ export class Repository implements Disposable {
     try {
       const [rebaseApplyExists, rebaseMergePathExists, rebaseHead] =
         await Promise.all([
-          new Promise<boolean>((c) => fs.exists(rebaseApplyPath, c)),
-          new Promise<boolean>((c) => fs.exists(rebaseMergePath, c)),
-          new Promise<string>((c, e) =>
+          new Promise<boolean>((c) => {
+            fs.exists(rebaseApplyPath, c);
+          }),
+          new Promise<boolean>((c) => {
+            fs.exists(rebaseMergePath, c);
+          }),
+          new Promise<string>((c, e) => {
             fs.readFile(rebaseHeadPath, "utf8", (err, result) =>
               err ? e(err) : c(result),
-            ),
-          ),
+            );
+          }),
         ]);
       if (!rebaseApplyExists && !rebaseMergePathExists) {
         return undefined;
@@ -4797,7 +4812,9 @@ export class Repository implements Disposable {
 
   private isMergeInProgress(): Promise<boolean> {
     const mergeHeadPath = path.join(this.repository.dotGit.path, "MERGE_HEAD");
-    return new Promise<boolean>((resolve) => fs.exists(mergeHeadPath, resolve));
+    return new Promise<boolean>((resolve) => {
+      fs.exists(mergeHeadPath, resolve);
+    });
   }
 
   private isCherryPickInProgress(): Promise<boolean> {
@@ -4805,14 +4822,16 @@ export class Repository implements Disposable {
       this.repository.dotGit.path,
       "CHERRY_PICK_HEAD",
     );
-    return new Promise<boolean>((resolve) =>
-      fs.exists(cherryPickHeadPath, resolve),
-    );
+    return new Promise<boolean>((resolve) => {
+      fs.exists(cherryPickHeadPath, resolve);
+    });
   }
 
   private isIndexLocked(): Promise<boolean> {
     const indexLockPath = path.join(this.repository.dotGit.path, "index.lock");
-    return new Promise<boolean>((resolve) => fs.exists(indexLockPath, resolve));
+    return new Promise<boolean>((resolve) => {
+      fs.exists(indexLockPath, resolve);
+    });
   }
 
   private async maybeAutoStash<T>(runOperation: () => Promise<T>): Promise<T> {

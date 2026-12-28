@@ -524,15 +524,17 @@ flakySuite("FoundryLocalRuntime", () => {
       res.statusCode = 200;
       fs.createReadStream(file).pipe(res);
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
+    await new Promise<void>((resolve) => {
+      server.listen(0, "127.0.0.1", resolve);
+    });
     const port = (server.address() as AddressInfo).port;
     return {
       url: `http://127.0.0.1:${port}`,
       requested,
       dispose: () =>
-        new Promise<void>((resolve) => server.close(() => resolve())),
+        new Promise<void>((resolve) => {
+          server.close(() => resolve());
+        }),
     };
   }
 

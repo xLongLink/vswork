@@ -331,11 +331,11 @@ suite("ObjectTree", function () {
       tree.setFocus([1]);
       tree.setSelection([2]);
       tree.dispose();
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.setTimeout(resolve, 0),
-        ),
-      );
+        );
+      });
 
       assert.deepStrictEqual(unhandledRejections, []);
     });
@@ -614,13 +614,13 @@ suite("ObjectTree", function () {
       ]);
 
       tree.scrollTop = 1;
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       tree.scrollTop = 59;
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const stickyBeforeBoundary = container.querySelector<HTMLElement>(
         ".monaco-tree-sticky-row",
       );
@@ -633,9 +633,9 @@ suite("ObjectTree", function () {
       const positionAtBoundary = container.querySelector<HTMLElement>(
         ".monaco-tree-sticky-row",
       )?.style.top;
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const stickyAfterBoundary = container.querySelector(
         ".monaco-tree-sticky-row",
       );

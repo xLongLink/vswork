@@ -107,7 +107,9 @@ class TestSessionPorts implements ISessionPorts {
     port: number,
   ): Promise<SessionPortOperationResult<ISessionPortItem>> {
     this.forwarded.push(port);
-    return new Promise((resolve) => (this.forwardResult = resolve));
+    return new Promise((resolve) => {
+      this.forwardResult = resolve;
+    });
   }
 
   completeForward(result: SessionPortOperationResult<ISessionPortItem>): void {

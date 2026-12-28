@@ -195,7 +195,9 @@ suite("ViewContainerModel", () => {
       assert.strictEqual(target.elements.length, 0);
 
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.strictEqual(
         testObject.visibleViewDescriptors.length,
         1,
@@ -209,7 +211,9 @@ suite("ViewContainerModel", () => {
       assert.strictEqual(target.elements[0], viewDescriptor);
 
       key.set(false);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.strictEqual(
         testObject.visibleViewDescriptors.length,
         0,
@@ -226,7 +230,9 @@ suite("ViewContainerModel", () => {
       assert.strictEqual(target.elements.length, 0);
 
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.strictEqual(
         testObject.visibleViewDescriptors.length,
         0,
@@ -286,7 +292,9 @@ suite("ViewContainerModel", () => {
       );
 
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.deepStrictEqual(
         testObject.visibleViewDescriptors,
         [view1, view2],
@@ -352,7 +360,9 @@ suite("ViewContainerModel", () => {
       );
 
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.deepStrictEqual(
         testObject.visibleViewDescriptors,
         [view1, view2],
@@ -625,7 +635,9 @@ suite("ViewContainerModel", () => {
       assert.strictEqual(target.elements.length, 0);
 
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.strictEqual(
         testObject.visibleViewDescriptors.length,
         0,
@@ -693,7 +705,9 @@ suite("ViewContainerModel", () => {
       assert.deepStrictEqual(target.elements, [view2]);
 
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.deepStrictEqual(
         testObject.visibleViewDescriptors,
         [view2, view3],
@@ -702,7 +716,9 @@ suite("ViewContainerModel", () => {
       assert.deepStrictEqual(target.elements, [view2, view3]);
 
       key.set(false);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.deepStrictEqual(
         testObject.visibleViewDescriptors,
         [view2],
@@ -736,7 +752,9 @@ suite("ViewContainerModel", () => {
       ViewsRegistry.registerViews([viewDescriptor], container);
 
       const key = contextKeyService.createKey<boolean>("showview1", true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.strictEqual(
         testObject.visibleViewDescriptors.length,
         1,
@@ -757,7 +775,9 @@ suite("ViewContainerModel", () => {
         testObject.onDidRemoveVisibleViewDescriptors(targetEvent),
       );
       key.set(false);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.ok(
         !targetEvent.called,
         "remove event should not be called since it is already hidden",
@@ -1008,7 +1028,9 @@ suite("ViewContainerModel", () => {
         ),
       );
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.strictEqual(targetEvent.callCount, 1);
       assert.strictEqual(testObject.visibleViewDescriptors.length, 1);
       assert.strictEqual(target.elements.length, 1);
@@ -1054,7 +1076,9 @@ suite("ViewContainerModel", () => {
         ),
       );
       key.set(true);
-      await new Promise((c) => setTimeout(c, 30));
+      await new Promise((c) => {
+        setTimeout(c, 30);
+      });
       assert.strictEqual(targetEvent.callCount, 0);
       assert.strictEqual(testObject.visibleViewDescriptors.length, 0);
       assert.strictEqual(target.elements.length, 0);

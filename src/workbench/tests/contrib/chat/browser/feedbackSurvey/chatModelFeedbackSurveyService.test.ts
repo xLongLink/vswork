@@ -205,7 +205,9 @@ suite("ChatModelFeedbackSurveyService", () => {
     const service = disposables.add(
       instantiationService.createInstance(ChatModelFeedbackSurveyService),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0)); // let the treatment resolve
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    }); // let the treatment resolve
     return {
       service,
       events,
@@ -1005,7 +1007,9 @@ suite("ChatModelFeedbackSurveyService", () => {
     service.toggle(response);
 
     refetch.fire();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       service.getSurvey(response)?.status,

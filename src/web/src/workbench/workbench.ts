@@ -204,9 +204,9 @@ class ServerKeyedAESCrypto implements ISecretStorageCrypto {
         attempt++;
 
         // exponential backoff
-        await new Promise((resolve) =>
-          setTimeout(resolve, attempt * attempt * 100),
-        );
+        await new Promise((resolve) => {
+          setTimeout(resolve, attempt * attempt * 100);
+        });
       }
     }
 

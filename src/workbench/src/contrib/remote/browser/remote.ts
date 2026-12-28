@@ -334,9 +334,9 @@ class HelpItemValue {
               return this._url;
             });
           // We must be defensive. The command may never return, meaning that no help at all is ever shown!
-          const emptyString: Promise<string> = new Promise((resolve) =>
-            setTimeout(() => resolve(""), 500),
-          );
+          const emptyString: Promise<string> = new Promise((resolve) => {
+            setTimeout(() => resolve(""), 500);
+          });
           this._url = await Promise.race([urlCommand, emptyString]);
         }
       } else if (this.urlOrCommandOrId?.id) {
@@ -961,9 +961,9 @@ class VisibleProgress {
     this._currentProgress = null;
     this._currentTimer = null;
 
-    const promise = new Promise<void>(
-      (resolve) => (this._currentProgressPromiseResolve = resolve),
-    );
+    const promise = new Promise<void>((resolve) => {
+      this._currentProgressPromiseResolve = resolve;
+    });
 
     progressService.withProgress(
       {

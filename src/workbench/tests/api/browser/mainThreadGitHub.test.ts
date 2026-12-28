@@ -1174,14 +1174,14 @@ suite("MainThreadGitHub", () => {
         return gate.p;
       },
       respond: (_request, cancellationToken) =>
-        new Promise((_resolve, reject) =>
+        new Promise((_resolve, reject) => {
           store.add(
             cancellationToken.onCancellationRequested(() => {
               observedAbort = true;
               reject(new CancellationError());
             }),
-          ),
-        ),
+          );
+        }),
     });
     allow("alice");
 

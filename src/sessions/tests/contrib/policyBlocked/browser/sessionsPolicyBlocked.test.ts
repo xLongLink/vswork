@@ -707,9 +707,9 @@ suite("Sessions policy update explanation", () => {
       ".monaco-button.secondary",
     )!;
     button.focus();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const viewport = scrollContent.getBoundingClientRect();
     const buttonBounds = button.getBoundingClientRect();
     root.style.height = "160px";
@@ -762,9 +762,9 @@ suite("Sessions policy update explanation", () => {
       ".monaco-button.secondary",
     )!;
     lastAction.focus();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const viewport = scrollContent.getBoundingClientRect();
     const actionBounds = lastAction.getBoundingClientRect();
     assert.deepStrictEqual(

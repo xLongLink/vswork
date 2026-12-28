@@ -23,9 +23,9 @@ export function toVSDataTransfer(dataTransfer: DataTransfer): VSDataTransfer {
   for (const item of dataTransfer.items) {
     const type = item.type;
     if (item.kind === "string") {
-      const asStringValue = new Promise<string>((resolve) =>
-        item.getAsString(resolve),
-      );
+      const asStringValue = new Promise<string>((resolve) => {
+        item.getAsString(resolve);
+      });
       vsDataTransfer.append(type, createStringDataTransferItem(asStringValue));
     } else if (item.kind === "file") {
       const file = item.getAsFile();

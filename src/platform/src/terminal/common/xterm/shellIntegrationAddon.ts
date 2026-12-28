@@ -715,14 +715,14 @@ export class ShellIntegrationAddon
           }
           case "IsWindows": {
             this._createOrGetCommandDetection(this._terminal).setIsWindowsPty(
-              value === "True" ? true : false,
+              value === "True",
             );
             return true;
           }
           case "HasRichCommandDetection": {
             this._createOrGetCommandDetection(
               this._terminal,
-            ).setHasRichCommandDetection(value === "True" ? true : false);
+            ).setHasRichCommandDetection(value === "True");
             return true;
           }
           case "Prompt": {

@@ -23,9 +23,9 @@ function makeResponse(requestId: string): IChatResponseViewModel {
 }
 
 function nextAnimationFrame(node: Node): Promise<void> {
-  return new Promise<void>((resolve) =>
-    dom.scheduleAtNextAnimationFrame(dom.getWindow(node), resolve),
-  );
+  return new Promise<void>((resolve) => {
+    dom.scheduleAtNextAnimationFrame(dom.getWindow(node), resolve);
+  });
 }
 
 function stubSelection(

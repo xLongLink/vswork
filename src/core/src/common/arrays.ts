@@ -383,7 +383,9 @@ export function topAsync<T>(
         i = m, m = Math.min(m + batch, o)
       ) {
         if (i > n) {
-          await new Promise((resolve) => setTimeout(resolve)); // any other delay function would starve I/O
+          await new Promise((resolve) => {
+            setTimeout(resolve);
+          }); // any other delay function would starve I/O
         }
         if (token && token.isCancellationRequested) {
           throw new CancellationError();

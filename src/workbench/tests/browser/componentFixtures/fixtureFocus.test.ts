@@ -74,7 +74,9 @@ suite("Component fixture focus", () => {
     };
     realStore.dispose();
     second.focus();
-    await new Promise((resolve) => mainWindow.setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      mainWindow.setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {

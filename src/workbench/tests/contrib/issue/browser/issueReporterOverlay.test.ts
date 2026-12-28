@@ -961,9 +961,9 @@ suite("IssueReporterOverlay", () => {
     );
     insertNativeText(editor, source);
     previewTab.click();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.deepStrictEqual(
       {
         value: editor.value,
@@ -981,9 +981,9 @@ suite("IssueReporterOverlay", () => {
         "[command](command:workbench.action.files.openFolder)\n\n[data](data:text/html,test)\n\n[web](https://example.com)",
     });
     previewTab.click();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     descriptionPreview.querySelectorAll("a").forEach((link) => link.click());
     assert.deepStrictEqual(opened, ["https://example.com"]);
   });

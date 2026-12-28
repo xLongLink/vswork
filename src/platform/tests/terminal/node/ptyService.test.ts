@@ -45,9 +45,9 @@ suite("XtermSerializer", () => {
   test("releases each replay addon without changing the serialized screen", async () => {
     const { serializer, terminal } = createSerializer();
     const dispose = sandbox.spy(SerializeAddon.prototype, "dispose");
-    await new Promise<void>((resolve) =>
-      terminal.write("replay-ready", resolve),
-    );
+    await new Promise<void>((resolve) => {
+      terminal.write("replay-ready", resolve);
+    });
     const results = [];
     for (let index = 0; index < 3; index++) {
       const replay = await serializer.generateReplayEvent();

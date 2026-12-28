@@ -81,7 +81,9 @@ registerTerminalAction({
       return;
     }
     ctx.transferFromImageBitmap(bitmap);
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res));
+    const blob = await new Promise<Blob | null>((res) => {
+      canvas.toBlob(res);
+    });
     if (!blob) {
       return;
     }

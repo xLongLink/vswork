@@ -224,7 +224,9 @@ suite("Webview service worker", () => {
           requests,
           whenRequested: async (count) => {
             while (requests.length < count) {
-              await new Promise<void>((callback) => (onDidRequest = callback));
+              await new Promise<void>((callback) => {
+                onDidRequest = callback;
+              });
             }
             return requests.slice(0, count);
           },

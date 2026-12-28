@@ -348,7 +348,7 @@ export class DebugTaskRunner implements IDisposable {
     const getTaskKey = (t: Task) => t.getKey() ?? t.getMapKey();
     const taskKey = getTaskKey(task);
     const inactivePromise: Promise<ITaskSummary | null> = new Promise(
-      (resolve) =>
+      (resolve) => {
         store.add(
           onceFilter(this.taskService.onDidStateChange, (e) => {
             // When a task isBackground it will go inactive when it is safe to launch.
@@ -369,7 +369,8 @@ export class DebugTaskRunner implements IDisposable {
                 : null,
             );
           }),
-        ),
+        );
+      },
     );
 
     store.add(

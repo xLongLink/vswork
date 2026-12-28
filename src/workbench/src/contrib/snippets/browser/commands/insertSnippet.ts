@@ -96,7 +96,7 @@ export class InsertSnippetAction extends SnippetEditorAction {
         const { snippet, name, langId } = Args.fromUser(arg);
 
         if (snippet) {
-          return resolve(
+          resolve(
             new Snippet(
               false,
               [],
@@ -109,12 +109,14 @@ export class InsertSnippetAction extends SnippetEditorAction {
               `random/${Math.random()}`,
             ),
           );
+          return;
         }
 
         let languageId: string;
         if (langId) {
           if (!languageService.isRegisteredLanguageId(langId)) {
-            return resolve(undefined);
+            resolve(undefined);
+            return;
           }
           languageId = langId;
         } else {

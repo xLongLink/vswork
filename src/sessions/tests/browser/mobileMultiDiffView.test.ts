@@ -609,9 +609,9 @@ suite("MobileMultiDiffView", () => {
 });
 
 function animationFrame(): Promise<void> {
-  return new Promise((resolve) =>
-    mainWindow.requestAnimationFrame(() => resolve()),
-  );
+  return new Promise((resolve) => {
+    mainWindow.requestAnimationFrame(() => resolve());
+  });
 }
 
 async function animationFrames(count: number): Promise<void> {

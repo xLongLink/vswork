@@ -45,7 +45,9 @@ function cancellationToken(): CancellationToken {
 
 /** Lets every pending continuation reach the scheduler before time is advanced. */
 function flush(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
 }
 
 function unreachableUserSteps(

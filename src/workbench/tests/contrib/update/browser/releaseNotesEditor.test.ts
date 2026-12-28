@@ -537,9 +537,9 @@ suite("Release notes editor Try This integration", () => {
             return li;
           }),
         );
-        await new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
         const introBox = intro.getBoundingClientRect();
         const rowBox = layout.getBoundingClientRect();
         const textBox = text.getBoundingClientRect();

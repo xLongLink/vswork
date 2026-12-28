@@ -339,7 +339,9 @@ test(
       for (const launch of launches) {
         await Promise.race([
           launch.exited,
-          new Promise((resolve) => setTimeout(resolve, 3000)),
+          new Promise((resolve) => {
+            setTimeout(resolve, 3000);
+          }),
         ]);
         if (
           launch.child.exitCode === null &&
@@ -360,6 +362,8 @@ async function waitUntil(predicate: () => boolean): Promise<void> {
       Date.now() < deadline,
       "Timed out waiting for fake Code OSS to start",
     );
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 25);
+    });
   }
 }

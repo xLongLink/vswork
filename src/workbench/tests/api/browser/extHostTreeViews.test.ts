@@ -1119,7 +1119,9 @@ suite("ExtHostTreeView", function () {
     );
 
     // Let all pending microtasks (the async dispose) settle
-    await new Promise<void>((r) => setTimeout(r, 0));
+    await new Promise<void>((r) => {
+      setTimeout(r, 0);
+    });
 
     // The new view should work — $getChildren should return results, not reject
     const elements = await testObject.$getChildren("reRegisterTreeProvider");

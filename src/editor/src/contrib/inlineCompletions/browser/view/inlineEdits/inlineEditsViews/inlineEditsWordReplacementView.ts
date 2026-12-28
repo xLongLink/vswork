@@ -206,7 +206,9 @@ export class InlineEditsWordReplacementView
     );
     const altCount = observableFromPromise(
       this._viewData.alternativeAction?.count ??
-        new Promise<undefined>((resolve) => resolve(undefined)),
+        new Promise<undefined>((resolve) => {
+          resolve(undefined);
+        }),
     ).map((c) => c.value);
     const altModifierActive = derived(
       this,

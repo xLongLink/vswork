@@ -296,7 +296,9 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
         const response = e.request.response;
         const previousTurn = turnQueue;
         let completeTurn: (() => void) | undefined;
-        turnQueue = new Promise<void>((resolve) => (completeTurn = resolve));
+        turnQueue = new Promise<void>((resolve) => {
+          completeTurn = resolve;
+        });
 
         await previousTurn;
         if (isDisposed) {

@@ -59,9 +59,13 @@ export function holdNextWrite(secrets: TestSecretStorage): {
   release(): void;
 } {
   let release!: () => void;
-  const gate = new Promise<void>((resolve) => (release = resolve));
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   let start!: () => void;
-  const started = new Promise<void>((resolve) => (start = resolve));
+  const started = new Promise<void>((resolve) => {
+    start = resolve;
+  });
   let holding = true;
   const waitIfFirst = async () => {
     if (holding) {
@@ -91,9 +95,13 @@ export function holdNextRead(
   key: string,
 ): { readonly started: Promise<void>; release(): void } {
   let release!: () => void;
-  const gate = new Promise<void>((resolve) => (release = resolve));
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   let start!: () => void;
-  const started = new Promise<void>((resolve) => (start = resolve));
+  const started = new Promise<void>((resolve) => {
+    start = resolve;
+  });
   let holding = true;
   const read = sinon.stub(secrets, "get").callsFake(async (asked) => {
     if (holding && asked === key) {

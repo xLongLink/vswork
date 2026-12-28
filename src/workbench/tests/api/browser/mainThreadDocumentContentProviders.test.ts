@@ -88,7 +88,9 @@ suite("MainThreadDocumentContentProviders", function () {
           data: TextEdit[] | undefined,
         ) {
           // Simulate async operation
-          await new Promise((resolve) => setTimeout(resolve, 10));
+          await new Promise((resolve) => {
+            setTimeout(resolve, 10);
+          });
 
           // Dispose model during the async operation if flag is set
           if (disposeModelDuringEdit) {

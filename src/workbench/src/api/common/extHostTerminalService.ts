@@ -198,9 +198,9 @@ export class ExtHostTerminal extends Disposable {
     super();
 
     this._creationOptions = Object.freeze(this._creationOptions);
-    this._pidPromise = new Promise<number | undefined>(
-      (c) => (this._pidPromiseComplete = c),
-    );
+    this._pidPromise = new Promise<number | undefined>((c) => {
+      this._pidPromiseComplete = c;
+    });
 
     const that = this;
     this.value = {

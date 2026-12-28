@@ -215,7 +215,9 @@ suite("Markdown editor RPC", () => {
       .get(markdownEditorRenderer)
       .comments({ version, comments: [], acceptsComments: true });
     host.get(markdownEditorRenderer).highlightThemeChanged({});
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
     assert.deepStrictEqual(seen, [
       subscriptions,
       { message: "test" },
@@ -421,12 +423,16 @@ suite("Markdown editor RPC", () => {
     disposables.push({ dispose: () => connection.close() });
     const client = connection.get(markdownEditorRenderer);
     client.highlightThemeChanged({});
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
     assert.strictEqual(errors.length, 1);
     assert.match(String(errors[0]), /rejected RPC message/);
     connection.close();
     client.highlightThemeChanged({});
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
     assert.strictEqual(errors.length, 2);
   });
 
@@ -437,7 +443,9 @@ suite("Markdown editor RPC", () => {
       {
         highlight: ({ source }) =>
           source === "first"
-            ? new Promise((resolve) => (finishFirst = resolve))
+            ? new Promise((resolve) => {
+                finishFirst = resolve;
+              })
             : { tokens: [], colorMap: ["second"] },
         resolveCodeBlockEditor: () => ({
           descriptor: {
@@ -593,7 +601,10 @@ suite("Markdown editor RPC", () => {
       addComment: () => {
         comments++;
       },
-      history: () => new Promise<void>((resolve) => (finish = resolve)),
+      history: () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
     });
     const forged = {
       jsonrpc: "2.0",
@@ -632,7 +643,9 @@ suite("Markdown editor RPC", () => {
     const { host, renderer, hostInbox, rendererInbox } = pair({
       history: (_params, _context, stream) => {
         signal = stream.signal;
-        return new Promise<void>((resolve) => (finish = resolve));
+        return new Promise<void>((resolve) => {
+          finish = resolve;
+        });
       },
     });
     const pending = renderer
@@ -645,7 +658,9 @@ suite("Markdown editor RPC", () => {
     renderer.close();
     await rejected;
     finish();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     assert.deepStrictEqual(
       {
         aborted: signal?.aborted,

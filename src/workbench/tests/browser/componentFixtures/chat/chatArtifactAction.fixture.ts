@@ -187,9 +187,9 @@ async function render(
     responseFooterAction: true,
   });
   const targetWindow = dom.getWindow(context.container);
-  await new Promise<void>((resolve) =>
-    targetWindow.requestAnimationFrame(() => resolve()),
-  );
+  await new Promise<void>((resolve) => {
+    targetWindow.requestAnimationFrame(() => resolve());
+  });
   const cards = [
     ...context.container.querySelectorAll<HTMLElement>(".chat-artifact-action"),
   ];

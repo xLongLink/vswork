@@ -767,12 +767,12 @@ export class BaseIssueReporterService extends Disposable {
     extension: IssueReporterExtensionData,
   ): Promise<IssueReporterData | undefined> {
     try {
-      const timeoutPromise = new Promise<undefined>((_, reject) =>
+      const timeoutPromise = new Promise<undefined>((_, reject) => {
         setTimeout(
           () => reject(new Error("sendReporterMenu timed out")),
           10000,
-        ),
-      );
+        );
+      });
       const data = await Promise.race([
         this.issueFormService.sendReporterMenu(extension.id),
         timeoutPromise,

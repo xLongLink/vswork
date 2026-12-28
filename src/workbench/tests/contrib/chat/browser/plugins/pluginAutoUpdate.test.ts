@@ -97,7 +97,9 @@ suite("PluginAutoUpdate", () => {
 
   /** Waits for an in-flight microtask-driven update to settle. */
   function flushMicrotasks(): Promise<void> {
-    return new Promise((resolve) => queueMicrotask(resolve));
+    return new Promise((resolve) => {
+      queueMicrotask(resolve);
+    });
   }
 
   test("does not trigger update on construction", async () => {

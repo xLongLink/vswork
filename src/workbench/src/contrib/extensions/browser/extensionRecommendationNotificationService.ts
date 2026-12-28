@@ -810,11 +810,11 @@ export class ExtensionRecommendationNotificationService
         recommendationsNotification.show();
       }
       await raceCancellation(
-        new Promise((c) =>
+        new Promise((c) => {
           disposables.add(
             Event.once(recommendationsNotification.onDidClose)(c),
-          ),
-        ),
+          );
+        }),
         token,
       );
       return !recommendationsNotification.isCancelled();
