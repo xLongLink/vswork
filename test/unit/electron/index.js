@@ -42,7 +42,7 @@ const {
   runEachFileAlone,
   writeWorkerReport,
 } = require("../parallel.mts");
-const { findTestFiles } = require("./testFiles.ts");
+const { findTestFiles } = require("./testFiles.mts");
 
 const { parseTestArgs } = require("../arguments.mts");
 
@@ -116,7 +116,7 @@ if (bareFiles.length > 0) {
   args._ = (args._ || []).filter((a) => !bareFiles.includes(a));
 }
 
-// The renderer reads the --runList file (see findTestFiles in testFiles.ts)
+// The renderer reads the --runList file (see findTestFiles in testFiles.mts)
 if (args.runList) {
   args.runList = path.resolve(args.runList);
 }

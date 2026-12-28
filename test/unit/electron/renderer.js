@@ -72,7 +72,7 @@ const path = require("path");
 const util = require("util");
 const coverage = require("../coverage.ts");
 const { trackTestFiles, distributeTestFiles } = require("../parallel.mts");
-const { findTestFiles } = require("./testFiles.ts");
+const { findTestFiles } = require("./testFiles.mts");
 const { runtimePath } = require("../../../build/shared/layout.ts");
 const { pathToFileURL } = require("url");
 
@@ -708,13 +708,14 @@ ipcRenderer.on("run", async (_e, opts) => {
   try {
     await runTests(opts);
   } catch (err) {
-    if (err instanceof Error) {
-      err = err.stack ?? err.message;
-    } else if (typeof err !== "string") {
-      err = JSON.stringify(err);
-    }
-    console.error(err);
-    ipcRenderer.send("error", err);
+    const message =
+      err instanceof Error
+        ? (err.stack ?? err.message)
+        : typeof err === "string"
+          ? err
+          : JSON.stringify(err);
+    console.error(message);
+    ipcRenderer.send("error", message);
   }
 });
 

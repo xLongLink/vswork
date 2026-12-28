@@ -10,7 +10,7 @@ export function findFiles(pattern: string, cwd: string): string[] {
     pattern = pattern.replaceAll("\\", "/");
   }
   const files: string[] = process.versions.bun
-    ? [...new (require("bun").Glob)(pattern).scanSync({ cwd })]
+    ? [...new Bun.Glob(pattern).scanSync({ cwd })]
     : globSync(pattern, { cwd });
   return files
     .map((file) => file.replaceAll("\\", "/"))
