@@ -17,7 +17,7 @@ export class DeferredPromise<T> {
   private completeCallback!: ValueCallback<T>;
   private errorCallback!: (err: unknown) => void;
   private outcome?:
-    | { outcome: DeferredOutcome.Rejected; value: any }
+    | { outcome: DeferredOutcome.Rejected; value: unknown }
     | { outcome: DeferredOutcome.Resolved; value: T };
 
   public get isRejected() {

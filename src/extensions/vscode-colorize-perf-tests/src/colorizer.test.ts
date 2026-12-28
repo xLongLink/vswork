@@ -161,7 +161,7 @@ async function doTest(file: Uri, times: number) {
 suite("Tokenization Performance", () => {
   const testPath = normalize(join(__dirname, "../test"));
   const fixturesPath = join(testPath, "colorize-fixtures");
-  let originalSettingValue: any;
+  let originalSettingValue: unknown;
 
   suiteSetup(async function () {
     originalSettingValue = workspace

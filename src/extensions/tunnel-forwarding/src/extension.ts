@@ -343,14 +343,18 @@ class TunnelProvider implements vscode.TunnelProvider {
 
     child.stderr
       .pipe(splitNewLines())
-      .on('data', line => {
+      .on('data', (line: Buffer) => {
         try {
-          const l: { port_format: string } = JSON.parse(line);
-          if (l.port_format && l.port_format !== lastPortFormat) {
-            lastPortFormat = l.port_format;
+          const message: unknown = JSON.parse(line.toString());
+          if (!message || typeof message !== 'object' || !('port_format' in message)) {
+            return;
+          }
+          const portFormat = message.port_format;
+          if (typeof portFormat === 'string' && portFormat && portFormat !== lastPortFormat) {
+            lastPortFormat = portFormat;
             this.state = {
               state: State.Active,
-              portFormat: l.port_format,
+              portFormat,
               process: child,
               cleanupTimeout:
                 this.state.state === State.Starting || this.state.state === State.Active
@@ -360,7 +364,7 @@ class TunnelProvider implements vscode.TunnelProvider {
             void progressP.complete();
           }
         } catch {
-          this.logger.log('error', `[forwarding] ${line}`);
+          this.logger.log('error', `[forwarding] ${line.toString()}`);
         }
       })
       .resume();

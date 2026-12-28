@@ -45,7 +45,7 @@ export function activate(context: vscode.ExtensionContext) {
 
   let connectionSlowedDown = false;
   const connectionSlowedDownEvent = new vscode.EventEmitter<boolean>();
-  const slowedDownConnections = new Set<Function>();
+  const slowedDownConnections = new Set<() => void>();
   connectionSlowedDownEvent.event((slowed) => {
     if (!slowed) {
       for (const cb of slowedDownConnections) {
@@ -413,7 +413,7 @@ export function activate(context: vscode.ExtensionContext) {
               remoteSocket
                 .on("data", (d) => dataEmitter.fire(d))
                 .on("error", (err) => {
-                  rej();
+                  rej(err);
                   closeEmitter.fire(err);
                 })
                 .on("close", () => endEmitter.fire())
@@ -558,8 +558,8 @@ export function activate(context: vscode.ExtensionContext) {
 
   const authorityResolverDisposable =
     vscode.workspace.registerRemoteAuthorityResolver("test", {
-      async getCanonicalURI(uri: vscode.Uri): Promise<vscode.Uri> {
-        return vscode.Uri.file(uri.path);
+      getCanonicalURI(uri: vscode.Uri): Promise<vscode.Uri> {
+        return Promise.resolve(vscode.Uri.file(uri.path));
       },
       resolve,
       tunnelFactory,
@@ -625,7 +625,7 @@ export function activate(context: vscode.ExtensionContext) {
           terminateProcess(extHostProcess, context.extensionPath);
         }
         vscode.workspace.registerRemoteAuthorityResolver("test", {
-          async resolve(_authority: string): Promise<vscode.ResolvedAuthority> {
+          resolve(_authority: string): Promise<vscode.ResolvedAuthority> {
             setTimeout(() => {
               (async () => {
                 await vscode.window.showErrorMessage(
@@ -636,9 +636,11 @@ export function activate(context: vscode.ExtensionContext) {
                 );
               })().catch(console.error);
             }, 2000);
-            throw vscode.RemoteAuthorityResolverError.NotAvailable(
-              "Intentional Error",
-              true,
+            return Promise.reject(
+              vscode.RemoteAuthorityResolverError.NotAvailable(
+                "Intentional Error",
+                true,
+              ),
             );
           },
         });
@@ -779,8 +781,9 @@ function getActions(): ActionItem[] {
   actions.push({
     title: "Ignore",
     isCloseAffordance: true,
-    execute: async () => {
+    execute: () => {
       vscode.commands.executeCommand("vscode-testresolver.showLog"); // no need to wait
+      return Promise.resolve();
     },
   });
   return actions;
@@ -841,12 +844,12 @@ function getConfiguration<T>(id: string): T | undefined {
 
 const remoteServers: number[] = [];
 
-async function showCandidatePort(
+function showCandidatePort(
   _host: string,
   port: number,
   _detail: string,
 ): Promise<boolean> {
-  return remoteServers.includes(port) || port === 100;
+  return Promise.resolve(remoteServers.includes(port) || port === 100);
 }
 
 async function tunnelFactory(
@@ -901,16 +904,7 @@ async function tunnelFactory(
         remoteSocket.pipe(proxySocket);
         proxySocket.pipe(remoteSocket);
       });
-      let localPort = 0;
-
-      if (tunnelOptions.localAddressPort) {
-        // When the tunnelOptions include a localAddressPort, we should use that.
-        // However, the test resolver all runs on one machine, so if the localAddressPort is the same as the remote port,
-        // then we must use a different port number.
-        localPort = tunnelOptions.localAddressPort;
-      } else {
-        localPort = tunnelOptions.remoteAddress.port;
-      }
+      let localPort = tunnelOptions.localAddressPort || 0;
 
       if (localPort === tunnelOptions.remoteAddress.port) {
         // The adjacent port may be occupied or excluded by Windows. Let the OS pick a free port.

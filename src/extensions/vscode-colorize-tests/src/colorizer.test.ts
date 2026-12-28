@@ -38,7 +38,9 @@ async function assertUnchangedTokens(
         fixture.replace(".", "_") + ".json",
       );
       if (fs.existsSync(resultPath)) {
-        const previousData = JSON.parse(fs.readFileSync(resultPath).toString());
+        const previousData: unknown = JSON.parse(
+          fs.readFileSync(resultPath).toString(),
+        );
         try {
           assert.deepStrictEqual(data, previousData);
         } catch (e) {
@@ -46,8 +48,8 @@ async function assertUnchangedTokens(
             flag: "w",
           });
           if (
-            Array.isArray(data) &&
-            Array.isArray(previousData) &&
+            isTokenArray(data) &&
+            isTokenArray(previousData) &&
             data.length === previousData.length
           ) {
             for (let i = 0; i < data.length; i++) {
@@ -69,7 +71,28 @@ async function assertUnchangedTokens(
   );
 }
 
-function hasThemeChange(d: any, p: any): boolean {
+function isTokenArray(
+  value: unknown,
+): value is { c: string; r: Record<string, unknown> }[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (token: unknown) =>
+        token !== null &&
+        typeof token === "object" &&
+        "c" in token &&
+        typeof token.c === "string" &&
+        "r" in token &&
+        token.r !== null &&
+        typeof token.r === "object",
+    )
+  );
+}
+
+function hasThemeChange(
+  d: Record<string, unknown>,
+  p: Record<string, unknown>,
+): boolean {
   const keys = Object.keys(d);
   for (const key of keys) {
     if (d[key] !== p[key]) {
@@ -84,7 +107,7 @@ suite("colorization", () => {
   const fixturesPath = join(testPath, "colorize-fixtures");
   const resultsPath = join(testPath, "colorize-results");
   const treeSitterResultsPath = join(testPath, "colorize-tree-sitter-results");
-  let originalSettingValues: any[];
+  let originalSettingValues: unknown[];
 
   suiteSetup(async function () {
     originalSettingValues = [
