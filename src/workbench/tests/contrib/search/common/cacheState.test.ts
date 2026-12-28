@@ -175,7 +175,7 @@ suite("FileQueryCacheState", () => {
 
   class MockCache {
     public cacheKeys: string[] = [];
-    public loading: { [cacheKey: string]: DeferredPromise<any> } = {};
+    public loading: { [cacheKey: string]: DeferredPromise<null> } = {};
     public disposing: { [cacheKey: string]: DeferredPromise<void> } = {};
 
     private readonly _awaitDisposal = new Map<number, (() => void)[]>();
@@ -190,8 +190,8 @@ suite("FileQueryCacheState", () => {
       return Object.assign({ cacheKey: cacheKey }, this.baseQuery);
     }
 
-    public load(query: IFileQuery): Promise<any> {
-      const promise = new DeferredPromise<any>();
+    public load(query: IFileQuery): Promise<null> {
+      const promise = new DeferredPromise<null>();
       this.loading[query.cacheKey!] = promise;
       return promise.p;
     }

@@ -11,6 +11,7 @@ import {
   ISearchTreeFileMatch,
   ISearchTreeMatch,
   isSearchTreeFileMatch,
+  hasSearchMethod,
 } from "../searchTreeModel/searchTreeCommon.js";
 import { INotebookCellMatchWithModel } from "./searchNotebookHelpers.js";
 
@@ -28,14 +29,13 @@ export interface INotebookFileInstanceMatch extends ISearchTreeFileMatch {
 }
 
 export function isNotebookFileMatch(
-  obj: any,
+  obj: unknown,
 ): obj is INotebookFileInstanceMatch {
   return (
-    obj &&
-    typeof obj.bindNotebookEditorWidget === "function" &&
-    typeof obj.updateMatchesForEditorWidget === "function" &&
-    typeof obj.unbindNotebookEditorWidget === "function" &&
-    typeof obj.updateNotebookHighlights === "function" &&
+    hasSearchMethod(obj, "bindNotebookEditorWidget") &&
+    hasSearchMethod(obj, "updateMatchesForEditorWidget") &&
+    hasSearchMethod(obj, "unbindNotebookEditorWidget") &&
+    hasSearchMethod(obj, "updateNotebookHighlights") &&
     isSearchTreeFileMatch(obj)
   );
 }
@@ -48,16 +48,18 @@ export interface IMatchInNotebook extends ISearchTreeMatch {
   webviewIndex: number | undefined;
   cell: ICellViewModel | undefined;
 }
-export function isIMatchInNotebook(obj: any): obj is IMatchInNotebook {
+export function isIMatchInNotebook(obj: unknown): obj is IMatchInNotebook {
   return (
-    typeof obj === "object" &&
-    obj !== null &&
-    typeof obj.parent === "function" &&
+    hasSearchMethod(obj, "parent") &&
+    "cellParent" in obj &&
     typeof obj.cellParent === "object" &&
-    typeof obj.isWebviewMatch === "function" &&
+    hasSearchMethod(obj, "isWebviewMatch") &&
+    "cellIndex" in obj &&
     typeof obj.cellIndex === "number" &&
-    (typeof obj.webviewIndex === "number" || obj.webviewIndex === undefined) &&
-    (typeof obj.cell === "object" || obj.cell === undefined)
+    (!("webviewIndex" in obj) ||
+      typeof obj.webviewIndex === "number" ||
+      obj.webviewIndex === undefined) &&
+    (!("cell" in obj) || typeof obj.cell === "object" || obj.cell === undefined)
   );
 }
 

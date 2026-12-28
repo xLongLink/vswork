@@ -82,32 +82,31 @@ export interface IWorkspaceSymbolProvider {
   ): ProviderResult<IWorkspaceSymbol>;
 }
 
-export namespace WorkspaceSymbolProviderRegistry {
-  const _supports: IWorkspaceSymbolProvider[] = [];
-
-  export function register(provider: IWorkspaceSymbolProvider): IDisposable {
+const providers: IWorkspaceSymbolProvider[] = [];
+export const WorkspaceSymbolProviderRegistry = {
+  register(provider: IWorkspaceSymbolProvider): IDisposable {
     let support: IWorkspaceSymbolProvider | undefined = provider;
     if (support) {
-      _supports.push(support);
+      providers.push(support);
     }
 
     return {
       dispose() {
         if (support) {
-          const idx = _supports.indexOf(support);
+          const idx = providers.indexOf(support);
           if (idx >= 0) {
-            _supports.splice(idx, 1);
+            providers.splice(idx, 1);
             support = undefined;
           }
         }
       },
     };
-  }
+  },
 
-  export function all(): IWorkspaceSymbolProvider[] {
-    return _supports.slice(0);
-  }
-}
+  all(): IWorkspaceSymbolProvider[] {
+    return providers.slice(0);
+  },
+};
 
 export class WorkspaceSymbolItem {
   constructor(

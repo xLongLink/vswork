@@ -294,7 +294,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
         editorViewState: PickerEditorState;
 
-        scorerCache: FuzzyScorerCache = Object.create(null);
+        scorerCache: FuzzyScorerCache = {};
         fileQueryCache: FileQueryCacheState | undefined = undefined;
 
         lastOriginalFilter: string | undefined = undefined;
@@ -337,7 +337,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
               this.fileQueryCache?.dispose();
               this.fileQueryCache = undefined;
             }
-            this.scorerCache = Object.create(null);
+            this.scorerCache = {};
           }
 
           // Other
@@ -671,8 +671,10 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
             ),
           );
         }
-      } catch (error) {
-        this._notificationService.error(error);
+      } catch (error: unknown) {
+        this._notificationService.error(
+          error instanceof Error ? error : String(error),
+        );
       }
     };
 
@@ -732,8 +734,8 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
           filter,
           token,
         );
-      } catch (error) {
-        this.logService.error(error);
+      } catch (error: unknown) {
+        this.logService.error(error instanceof Error ? error : String(error));
       }
 
       if (handlers.length === 0) {
@@ -1205,7 +1207,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
     // This enables to e.g. search for "someFile someFolder" by only returning
     // search results for "someFile" and not both that would normally not match.
     //
-    let filePattern = "";
+    let filePattern: string;
     if (query.values && query.values.length > 1) {
       filePattern = query.values[0].original;
     } else {
@@ -1680,7 +1682,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
     let resource: URI | undefined;
     let label: string;
-    let description: string | undefined = undefined;
+    let description: string | undefined;
     let isDirty: boolean | undefined = undefined;
     let extraClasses: string[];
     let icon: ThemeIcon | URI | undefined = undefined;

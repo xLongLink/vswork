@@ -23,7 +23,7 @@ export interface IReplaceService {
   /**
    * Replaces the given match in the file that match belongs to
    */
-  replace(match: ISearchTreeMatch): Promise<any>;
+  replace(match: ISearchTreeMatch): Promise<(boolean | undefined)[]>;
 
   /**
    *	Replace all the matches from the given file matches in the files
@@ -32,7 +32,7 @@ export interface IReplaceService {
   replace(
     files: ISearchTreeFileMatch[],
     progress?: IProgress<IProgressStep>,
-  ): Promise<any>;
+  ): Promise<(boolean | undefined)[]>;
 
   /**
    * Opens the replace preview for given file match or match
@@ -42,7 +42,7 @@ export interface IReplaceService {
     preserveFocus?: boolean,
     sideBySide?: boolean,
     pinned?: boolean,
-  ): Promise<any>;
+  ): Promise<void>;
 
   /**
    * Update the replace preview for the given file.

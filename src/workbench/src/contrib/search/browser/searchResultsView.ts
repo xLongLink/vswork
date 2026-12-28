@@ -122,7 +122,7 @@ export class TextSearchResultRenderer
   implements
     ICompressibleTreeRenderer<
       ITextSearchHeading,
-      any,
+      void,
       ITextSearchResultTemplate
     >
 {
@@ -192,7 +192,7 @@ export class TextSearchResultRenderer
   }
 
   renderElement(
-    node: ITreeNode<ITextSearchHeading, any>,
+    node: ITreeNode<ITextSearchHeading, void>,
     index: number,
     templateData: IFolderMatchTemplate,
   ): void {
@@ -200,7 +200,7 @@ export class TextSearchResultRenderer
   }
 
   private async renderElementAsync(
-    node: ITreeNode<ITextSearchHeading, any>,
+    node: ITreeNode<ITextSearchHeading, void>,
     index: number,
     templateData: IFolderMatchTemplate,
   ): Promise<void> {
@@ -262,7 +262,7 @@ export class TextSearchResultRenderer
   }
 
   renderCompressedElements(
-    _node: ITreeNode<ICompressedTreeNode<ITextSearchHeading>, any>,
+    _node: ITreeNode<ICompressedTreeNode<ITextSearchHeading>, void>,
     _index: number,
     _templateData: ITextSearchResultTemplate,
   ): void {}
@@ -270,7 +270,11 @@ export class TextSearchResultRenderer
 export class FolderMatchRenderer
   extends Disposable
   implements
-    ICompressibleTreeRenderer<ISearchTreeFolderMatch, any, IFolderMatchTemplate>
+    ICompressibleTreeRenderer<
+      ISearchTreeFolderMatch,
+      void,
+      IFolderMatchTemplate
+    >
 {
   static readonly TEMPLATE_ID = "folderMatch";
 
@@ -290,7 +294,7 @@ export class FolderMatchRenderer
   }
 
   renderCompressedElements(
-    node: ITreeNode<ICompressedTreeNode<ISearchTreeFolderMatch>, any>,
+    node: ITreeNode<ICompressedTreeNode<ISearchTreeFolderMatch>, void>,
     index: number,
     templateData: IFolderMatchTemplate,
   ): void {
@@ -382,7 +386,7 @@ export class FolderMatchRenderer
   }
 
   renderElement(
-    node: ITreeNode<ISearchTreeFolderMatch, any>,
+    node: ITreeNode<ISearchTreeFolderMatch, void>,
     index: number,
     templateData: IFolderMatchTemplate,
   ): void {
@@ -427,7 +431,7 @@ export class FolderMatchRenderer
   }
 
   disposeElement(
-    element: ITreeNode<RenderableMatch, any>,
+    element: ITreeNode<RenderableMatch, void>,
     index: number,
     templateData: IFolderMatchTemplate,
   ): void {
@@ -435,7 +439,7 @@ export class FolderMatchRenderer
   }
 
   disposeCompressedElements(
-    node: ITreeNode<ICompressedTreeNode<ISearchTreeFolderMatch>, any>,
+    node: ITreeNode<ICompressedTreeNode<ISearchTreeFolderMatch>, void>,
     index: number,
     templateData: IFolderMatchTemplate,
   ): void {
@@ -468,7 +472,7 @@ export class FolderMatchRenderer
 export class FileMatchRenderer
   extends Disposable
   implements
-    ICompressibleTreeRenderer<ISearchTreeFileMatch, any, IFileMatchTemplate>
+    ICompressibleTreeRenderer<ISearchTreeFileMatch, void, IFileMatchTemplate>
 {
   static readonly TEMPLATE_ID = "fileMatch";
 
@@ -489,7 +493,7 @@ export class FileMatchRenderer
   }
 
   renderCompressedElements(
-    _node: ITreeNode<ICompressedTreeNode<ISearchTreeFileMatch>, any>,
+    _node: ITreeNode<ICompressedTreeNode<ISearchTreeFileMatch>, void>,
     _index: number,
     _templateData: IFileMatchTemplate,
   ): void {
@@ -556,7 +560,7 @@ export class FileMatchRenderer
   }
 
   renderElement(
-    node: ITreeNode<ISearchTreeFileMatch, any>,
+    node: ITreeNode<ISearchTreeFileMatch, void>,
     index: number,
     templateData: IFileMatchTemplate,
   ): void {
@@ -618,7 +622,7 @@ export class FileMatchRenderer
   }
 
   disposeElement(
-    element: ITreeNode<RenderableMatch, any>,
+    element: ITreeNode<RenderableMatch, void>,
     index: number,
     templateData: IFileMatchTemplate,
   ): void {
@@ -736,7 +740,7 @@ export class MatchRenderer
   }
 
   renderElement(
-    node: ITreeNode<ISearchTreeMatch, any>,
+    node: ITreeNode<ISearchTreeMatch, void>,
     index: number,
     templateData: IMatchTemplate,
   ): void {

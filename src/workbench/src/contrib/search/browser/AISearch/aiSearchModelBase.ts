@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISearchTreeFileMatch } from "../searchTreeModel/searchTreeCommon.js";
+import {
+  hasSearchMethod,
+  ISearchTreeFileMatch,
+} from "../searchTreeModel/searchTreeCommon.js";
 import { Range } from "@vswork/editor/common/core/range.js";
 
 export interface ISearchTreeAIFileMatch extends ISearchTreeFileMatch {
@@ -12,7 +15,9 @@ export interface ISearchTreeAIFileMatch extends ISearchTreeFileMatch {
 }
 
 export function isSearchTreeAIFileMatch(
-  obj: any,
+  obj: unknown,
 ): obj is ISearchTreeAIFileMatch {
-  return obj && obj.getFullRange && obj.getFullRange() instanceof Range;
+  return (
+    hasSearchMethod(obj, "getFullRange") && obj.getFullRange() instanceof Range
+  );
 }

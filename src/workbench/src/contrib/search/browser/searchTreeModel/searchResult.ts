@@ -299,7 +299,7 @@ export class SearchResultImpl extends Disposable implements ISearchResult {
     this._plainTextSearchResult.remove(matches, ai);
   }
 
-  replace(match: ISearchTreeFileMatch): Promise<any> {
+  replace(match: ISearchTreeFileMatch): Promise<void> {
     return this._plainTextSearchResult.replace(match);
   }
 
@@ -373,7 +373,7 @@ export class SearchResultImpl extends Disposable implements ISearchResult {
     return this._plainTextSearchResult.rangeHighlightDecorations;
   }
 
-  replaceAll(progress: IProgress<IProgressStep>): Promise<any> {
+  replaceAll(progress: IProgress<IProgressStep>): Promise<void> {
     return this._plainTextSearchResult.replaceAll(progress);
   }
 

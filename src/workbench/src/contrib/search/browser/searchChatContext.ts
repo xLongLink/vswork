@@ -34,6 +34,7 @@ import {
 } from "../../chat/common/attachments/chatVariableEntries.js";
 import { SearchContext } from "../common/constants.js";
 import { SearchView } from "./searchView.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   basename,
@@ -117,18 +118,20 @@ class SearchViewResultChatContextPick implements IChatContextValueItem {
     );
   }
 
-  async asAttachment(): Promise<IChatRequestVariableEntry[]> {
-    const searchView = this._viewsService.getViewWithId(VIEW_ID);
-    if (!(searchView instanceof SearchView)) {
-      return [];
-    }
+  asAttachment(): Promise<IChatRequestVariableEntry[]> {
+    return asPromise<IChatRequestVariableEntry[]>(() => {
+      const searchView = this._viewsService.getViewWithId(VIEW_ID);
+      if (!(searchView instanceof SearchView)) {
+        return [];
+      }
 
-    return searchView.model.searchResult.matches().map((result) => ({
-      kind: "file",
-      id: result.resource.toString(),
-      value: result.resource,
-      name: this._labelService.getUriBasenameLabel(result.resource),
-    }));
+      return searchView.model.searchResult.matches().map((result) => ({
+        kind: "file",
+        id: result.resource.toString(),
+        value: result.resource,
+        name: this._labelService.getUriBasenameLabel(result.resource),
+      }));
+    });
   }
 }
 

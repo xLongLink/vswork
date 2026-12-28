@@ -212,13 +212,13 @@ export class FolderMatchImpl
     this.doRemoveFile(allMatches);
   }
 
-  async replace(match: FileMatchImpl): Promise<any> {
+  async replace(match: FileMatchImpl): Promise<void> {
     return this.replaceService.replace([match]).then(() => {
       this.doRemoveFile([match], true, true, true);
     });
   }
 
-  replaceAll(): Promise<any> {
+  replaceAll(): Promise<void> {
     const matches = this.matches();
     return this.batchReplace(matches);
   }
@@ -312,7 +312,10 @@ export class FolderMatchImpl
   }
 
   private isInParentChain(folderMatch: FolderMatchWithResourceImpl) {
-    let matchItem: FolderMatchImpl | ITextSearchHeading = this;
+    if (this.id() === folderMatch.id()) {
+      return true;
+    }
+    let matchItem = this.parent();
     while (matchItem instanceof FolderMatchImpl) {
       if (matchItem.id() === folderMatch.id()) {
         return true;
@@ -335,10 +338,12 @@ export class FolderMatchImpl
       !this.uriHasParent(this.resource, folderMatch.resource)
     ) {
       throw Error(
-        `${folderMatch.resource} does not belong as a child of ${this.resource}`,
+        `${String(folderMatch.resource)} does not belong as a child of ${String(this.resource)}`,
       );
     } else if (this.isInParentChain(folderMatch)) {
-      throw Error(`${folderMatch.resource} is a parent of ${this.resource}`);
+      throw Error(
+        `${String(folderMatch.resource)} is a parent of ${String(this.resource)}`,
+      );
     }
 
     this._folderMatches.set(folderMatch.resource, folderMatch);
@@ -348,7 +353,7 @@ export class FolderMatchImpl
 
   private async batchReplace(
     matches: (ISearchTreeFileMatch | ISearchTreeFolderMatchWithResource)[],
-  ): Promise<any> {
+  ): Promise<void> {
     const allMatches = getFileMatches(matches);
 
     await this.replaceService.replace(allMatches);
@@ -415,7 +420,7 @@ export class FolderMatchImpl
           folder.doRemoveFile([match], dispose, trigger);
         } else {
           throw Error(
-            `FileMatch ${match.resource} is not located within FolderMatch ${this.resource}`,
+            `FileMatch ${String(match.resource)} is not located within FolderMatch ${String(this.resource)}`,
           );
         }
       }
@@ -679,7 +684,7 @@ export class FolderMatchWorkspaceRootImpl
   ): FileMatchImpl {
     if (!this.uriHasParent(this.resource, rawFileMatch.resource)) {
       throw Error(
-        `${rawFileMatch.resource} is not a descendant of ${this.resource}`,
+        `${String(rawFileMatch.resource)} is not a descendant of ${String(this.resource)}`,
       );
     }
 
@@ -694,27 +699,24 @@ export class FolderMatchWorkspaceRootImpl
       );
       if (this.uriEquals(prevUri, uri)) {
         throw Error(
-          `${rawFileMatch.resource} is not correctly configured as a child of ${this.normalizedResource}`,
+          `${String(rawFileMatch.resource)} is not correctly configured as a child of ${String(this.normalizedResource)}`,
         );
       }
     }
 
     const root = this.closestRoot ?? this;
-    let parent: FolderMatchWithResourceImpl = this;
-    for (let i = 0; i < fileMatchParentParts.length; i++) {
-      let folderMatch: FolderMatchWithResourceImpl | undefined =
-        parent.getFolderMatch(fileMatchParentParts[i]);
-      if (!folderMatch) {
-        folderMatch = parent.createIntermediateFolderMatch(
-          fileMatchParentParts[i],
-          fileMatchParentParts[i].toString(),
+    const parent = fileMatchParentParts.reduce<FolderMatchWithResourceImpl>(
+      (parent, part) =>
+        parent.getFolderMatch(part) ??
+        parent.createIntermediateFolderMatch(
+          part,
+          part.toString(),
           -1,
           this._query,
           root,
-        );
-      }
-      parent = folderMatch;
-    }
+        ),
+      this,
+    );
     const contentPatternToUse =
       typeof this._query.contentPattern === "string"
         ? { pattern: this._query.contentPattern }

@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import * as nls from "@vswork/core/nls.js";
 import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -58,7 +59,7 @@ registerAction2(
     override async run(
       accessor: ServicesAccessor,
       match: RenderableMatch | undefined,
-    ): Promise<any> {
+    ) {
       await copyMatchCommand(accessor, match);
     }
   },
@@ -96,7 +97,7 @@ registerAction2(
       accessor: ServicesAccessor,
       fileMatch:
         ISearchTreeFileMatch | ISearchTreeFolderMatchWithResource | undefined,
-    ): Promise<any> {
+    ) {
       await copyPathCommand(accessor, fileMatch);
     }
   },
@@ -123,7 +124,7 @@ registerAction2(
     override async run(
       accessor: ServicesAccessor,
       match: RenderableMatch | undefined,
-    ): Promise<any> {
+    ) {
       await copyAllCommand(accessor, match);
     }
   },
@@ -140,28 +141,28 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      const viewsService = accessor.get(IViewsService);
-      const labelService = accessor.get(ILabelService);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => {
+        const viewsService = accessor.get(IViewsService);
+        const labelService = accessor.get(ILabelService);
 
-      const searchView = getSearchView(viewsService);
-      if (searchView) {
-        const root = searchView.searchResult;
-        const textSearchResult = allFolderMatchesToString(
-          root.folderMatches(),
-          labelService,
-        );
-        const aiSearchResult = allFolderMatchesToString(
-          root.folderMatches(true),
-          labelService,
-        );
+        const searchView = getSearchView(viewsService);
+        if (searchView) {
+          const root = searchView.searchResult;
+          const textSearchResult = allFolderMatchesToString(
+            root.folderMatches(),
+            labelService,
+          );
+          const aiSearchResult = allFolderMatchesToString(
+            root.folderMatches(true),
+            labelService,
+          );
 
-        const text = `${textSearchResult}${lineDelimiter}${lineDelimiter}${aiSearchResult}`;
+          return `${textSearchResult}${lineDelimiter}${lineDelimiter}${aiSearchResult}`;
+        }
 
-        return text;
-      }
-
-      return undefined;
+        return undefined;
+      });
     }
   },
 );
@@ -237,10 +238,6 @@ async function copyAllCommand(
   if (searchView) {
     const root = searchView.searchResult;
     const isAISearchElement = isAISearchResult(match);
-
-    if (!match) {
-      match = getSelectedRow(accessor);
-    }
 
     const text = allFolderMatchesToString(
       root.folderMatches(isAISearchElement),

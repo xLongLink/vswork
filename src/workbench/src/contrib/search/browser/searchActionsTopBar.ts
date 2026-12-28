@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { ICommandHandler } from "@vswork/platform/commands/common/commands.js";
@@ -58,8 +59,10 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      clearHistoryCommand(accessor);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => {
+        clearHistoryCommand(accessor);
+      });
     }
   },
 );
@@ -325,11 +328,13 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor, ..._args: unknown[]) {
-      const searchView = getSearchView(accessor.get(IViewsService));
-      if (searchView) {
-        searchView.requestAIResults()?.catch(onUnexpectedError);
-      }
+    run(accessor: ServicesAccessor, ..._args: unknown[]) {
+      return asPromise(() => {
+        const searchView = getSearchView(accessor.get(IViewsService));
+        if (searchView) {
+          searchView.requestAIResults()?.catch(onUnexpectedError);
+        }
+      });
     }
   },
 );
@@ -415,7 +420,8 @@ function collapseDeepestExpandedLevel(accessor: ServicesAccessor) {
      * i.e. if Matches are returned by the navigator, and if so, collapse to them, otherwise collapse all levels.
      */
     const navigator = viewer.navigate();
-    let node = navigator.first();
+    navigator.first();
+    let node;
     let canCollapseFileMatchLevel = false;
     let canCollapseFirstLevel = false;
 

@@ -52,21 +52,16 @@ export class SearchHistoryService implements ISearchHistoryService {
   }
 
   load(): ISearchHistoryValues {
-    let result: ISearchHistoryValues | undefined;
-    const raw = this.storageService.get(
-      SearchHistoryService.SEARCH_HISTORY_KEY,
-      StorageScope.WORKSPACE,
-    );
-
-    if (raw) {
-      try {
-        result = JSON.parse(raw);
-      } catch {
-        // Invalid data
-      }
+    try {
+      return (
+        this.storageService.getObject<ISearchHistoryValues>(
+          SearchHistoryService.SEARCH_HISTORY_KEY,
+          StorageScope.WORKSPACE,
+        ) || {}
+      );
+    } catch {
+      return {};
     }
-
-    return result || {};
   }
 
   save(history: ISearchHistoryValues): void {

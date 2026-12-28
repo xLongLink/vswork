@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
@@ -22,7 +23,6 @@ import { INotebookSearchService } from "../../common/notebookSearch.js";
 import { ReplacePattern } from "../../../../services/search/common/replace.js";
 import {
   IFileMatch,
-  IPatternInfo,
   ISearchComplete,
   ISearchConfigurationProperties,
   ISearchProgressItem,
@@ -176,10 +176,12 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
           type: QueryType.aiText,
         },
         tokenSource.token,
-        handleAsync(async (p: ISearchProgressItem) => {
-          onResult(p);
-          this.onSearchProgress(p, searchInstanceID, false, true);
-        }),
+        handleAsync((p: ISearchProgressItem) =>
+          asPromise(() => {
+            onResult(p);
+            this.onSearchProgress(p, searchInstanceID, false, true);
+          }),
+        ),
       )
       .finally(() => {
         tokenSource.dispose(true);
@@ -217,11 +219,13 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
     asyncResults: Promise<ISearchComplete>;
     syncResults: IFileMatch<URI>[];
   } {
-    const asyncGenerateOnProgress = async (p: ISearchProgressItem) => {
-      progressEmitter.fire();
-      this.onSearchProgress(p, searchInstanceID, false, false);
-      onProgress?.(p);
-    };
+    const asyncGenerateOnProgress = handleAsync((p: ISearchProgressItem) =>
+      asPromise(() => {
+        progressEmitter.fire();
+        this.onSearchProgress(p, searchInstanceID, false, false);
+        onProgress?.(p);
+      }),
+    );
 
     const syncGenerateOnProgress = (p: ISearchProgressItem) => {
       progressEmitter.fire();
@@ -235,12 +239,12 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
       query,
       tokenSource.token,
       searchInstanceID,
-      handleAsync(asyncGenerateOnProgress),
+      asyncGenerateOnProgress,
     );
     const textResult = this.searchService.textSearchSplitSyncAsync(
       searchQuery,
       tokenSource.token,
-      handleAsync(asyncGenerateOnProgress),
+      asyncGenerateOnProgress,
       notebookResult.openFilesToScan,
       notebookResult.allScannedFiles,
     );
@@ -425,11 +429,7 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
 
     this.searchResult.setCachedSearchComplete(completed, ai);
 
-    const options: IPatternInfo = Object.assign(
-      {},
-      this._searchQuery.contentPattern,
-    );
-    delete (options as any).pattern;
+    const { pattern: _pattern, ...options } = this._searchQuery.contentPattern;
 
     const stats = completed && (completed.stats as ITextSearchStats);
 
@@ -469,7 +469,7 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
     return completed;
   }
 
-  private onSearchError(e: any, duration: number, ai: boolean): void {
+  private onSearchError(e: unknown, duration: number, ai: boolean): void {
     if (errors.isCancellationError(e)) {
       this.onSearchCompleted(
         (

@@ -4,6 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { mock } from "@vswork/core/tests/common/mock.js";
+import { ISearchModel } from "../../../../src/contrib/search/browser/searchTreeModel/searchTreeCommon.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
@@ -18,6 +20,13 @@ import {
 } from "../../../../src/services/search/common/search.js";
 import { SearchView } from "../../../../src/contrib/search/browser/searchView.js";
 
+function createSearchView(members: object) {
+  const view: unknown = Object.create(SearchView.prototype);
+  assert.ok(view instanceof SearchView);
+  Object.assign(view, members);
+  return view;
+}
+
 suite("Search View - keyword suggestions", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -25,10 +34,7 @@ suite("Search View - keyword suggestions", () => {
     const setAIQuery = sinon.spy();
     const aiSearch = sinon.spy();
     const cachedResults: ISearchComplete = { results: [], messages: [] };
-    const view: {
-      getKeywordSuggestions(): Promise<void>;
-      _cachedResults: ISearchComplete;
-    } = Object.assign(Object.create(SearchView.prototype), {
+    const view = createSearchView({
       viewModel: {
         hasAIResults: true,
         searchResult: { setAIQueryUsingTextQuery: setAIQuery },
@@ -37,14 +43,14 @@ suite("Search View - keyword suggestions", () => {
       _cachedResults: cachedResults,
     });
 
-    await view.getKeywordSuggestions();
-    await view.getKeywordSuggestions();
+    await view["getKeywordSuggestions"]();
+    await view["getKeywordSuggestions"]();
 
     assert.deepStrictEqual(
       {
         resets: setAIQuery.callCount,
         requests: aiSearch.callCount,
-        cache: view._cachedResults,
+        cache: view["_cachedResults"],
       },
       {
         resets: 0,
@@ -67,11 +73,7 @@ suite("Search View - keyword suggestions", () => {
         return pending.p;
       },
     );
-    const view: {
-      getKeywordSuggestions(): Promise<void>;
-      _pendingSemanticSearchPromise: Promise<ISearchComplete> | undefined;
-      _cachedResults: ISearchComplete | undefined;
-    } = Object.assign(Object.create(SearchView.prototype), {
+    const view = createSearchView({
       viewModel: {
         get hasAIResults() {
           return hasAIResults;
@@ -81,11 +83,11 @@ suite("Search View - keyword suggestions", () => {
       },
     });
 
-    const first = view.getKeywordSuggestions();
-    const second = view.getKeywordSuggestions();
+    const first = view["getKeywordSuggestions"]();
+    const second = view["getKeywordSuggestions"]();
     onResult!({ resource: URI.file("/sample"), results: [] });
-    const pendingAfterMatch = view._pendingSemanticSearchPromise;
-    await view.getKeywordSuggestions();
+    const pendingAfterMatch = view["_pendingSemanticSearchPromise"];
+    await view["getKeywordSuggestions"]();
     const complete: ISearchComplete = { results: [], messages: [] };
     await pending.complete(complete);
     await Promise.all([first, second]);
@@ -95,7 +97,7 @@ suite("Search View - keyword suggestions", () => {
         resets: setAIQuery.callCount,
         requests: aiSearch.callCount,
         pendingAfterMatch,
-        cache: view._cachedResults,
+        cache: view["_cachedResults"],
       },
       {
         resets: 1,
@@ -136,16 +138,7 @@ suite("Search View - folder location change", () => {
     const cancelSearch = sinon.spy();
     const onQueryTriggered = sinon.spy();
     const state = { visible, currentFolder: options.currentFolder ?? folder };
-    const view: {
-      onDidChangeFolderLocation(): void;
-      onVisibilityChanged(visible: boolean): Promise<void>;
-      onSearchResultsChanged(): Promise<void>;
-      _onQueryChanged(preserveFocus: boolean): void;
-      replaceSearchModel(
-        searchModel: object,
-        asyncResults: Promise<ISearchComplete>,
-      ): Promise<void>;
-    } = Object.assign(Object.create(SearchView.prototype), {
+    const view = createSearchView({
       searchWidget: {
         searchInput: {
           getValue: () => query,
@@ -203,11 +196,11 @@ suite("Search View - folder location change", () => {
     });
     const setVisible = (value: boolean) => {
       state.visible = value;
-      return view.onVisibilityChanged(value);
+      return view["onVisibilityChanged"](value);
     };
     const moveTo = (uri: URI) => {
       state.currentFolder = uri;
-      view.onDidChangeFolderLocation();
+      view["onDidChangeFolderLocation"]();
     };
     return {
       view,
@@ -223,7 +216,7 @@ suite("Search View - folder location change", () => {
   test("reruns the query right away when the view is visible and the search ran in another folder", () => {
     const reruns = (options: Parameters<typeof createView>[0]) => {
       const { view, triggerQueryChange } = createView(options);
-      view.onDidChangeFolderLocation();
+      view["onDidChangeFolderLocation"]();
       return triggerQueryChange.args;
     };
 
@@ -260,8 +253,8 @@ suite("Search View - folder location change", () => {
       setVisible,
     } = createView({ visible: false });
 
-    view.onDidChangeFolderLocation();
-    await view.onSearchResultsChanged();
+    view["onDidChangeFolderLocation"]();
+    await view["onSearchResultsChanged"]();
     const rerunsWhileHidden = triggerQueryChange.callCount;
     await setVisible(true);
     await setVisible(false);
@@ -301,7 +294,7 @@ suite("Search View - folder location change", () => {
           validation: validation.p,
         },
       );
-      view._onQueryChanged(true);
+      view["_onQueryChanged"](true);
       if (move) {
         moveTo(folder);
       }
@@ -350,10 +343,10 @@ suite("Search View - folder location change", () => {
       onSearchComplete: async () => {},
       expandIfSingularResult: async () => {},
     });
-    const quickSearchModel = {
+    const quickSearchModel = Object.assign(new (mock<ISearchModel>())(), {
       searchResult: { query: { folderQueries: [{ folder: worktree }] } },
       onSearchResultChanged: () => ({ dispose: () => {} }),
-    };
+    });
 
     await view.replaceSearchModel(
       quickSearchModel,
@@ -376,17 +369,7 @@ suite("Search View - folder location change", () => {
     async function runSearch(skipAISearch: boolean) {
       const aiTextSearchResult = { hidden: true };
       const getKeywordSuggestions = sinon.spy();
-      const view: {
-        doSearch(
-          query: ITextQuery,
-          excludePatternText: string,
-          includePatternText: string,
-          triggeredOnType: boolean,
-          shouldKeepAIResults: boolean,
-          shouldUpdateAISearch: boolean,
-          skipAISearch: boolean,
-        ): Thenable<void>;
-      } = Object.assign(Object.create(SearchView.prototype), {
+      const view = createSearchView({
         progressService: {
           withProgress: (_options: object, task: () => Promise<void>) => {
             Promise.resolve(task()).catch(onUnexpectedError);
@@ -427,7 +410,7 @@ suite("Search View - folder location change", () => {
         onSearchComplete: async () => {},
       });
 
-      await view.doSearch(
+      await view["doSearch"](
         {} as ITextQuery,
         "",
         "",

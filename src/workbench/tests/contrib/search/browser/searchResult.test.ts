@@ -602,7 +602,7 @@ suite("SearchResult", () => {
 
   test("batchReplace should trigger the onChange event correctly", async function () {
     const replaceSpy = sinon.spy();
-    instantiationService.stub(IReplaceService, "replace", (arg: any) => {
+    instantiationService.stub(IReplaceService, "replace", (arg: unknown) => {
       if (Array.isArray(arg)) {
         replaceSpy(arg[0]);
       } else {
