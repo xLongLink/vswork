@@ -2085,7 +2085,7 @@ export class DebugModel extends Disposable implements IDebugModel {
         const entry = this.schedulers.get(threadId);
         if (entry !== undefined) {
           entry.scheduler.dispose();
-          entry.completeDeferred.complete();
+          void entry.completeDeferred.complete();
           this.schedulers.delete(threadId);
         }
       }
@@ -2164,7 +2164,7 @@ export class DebugModel extends Disposable implements IDebugModel {
                     }
                   })
                   .finally(() => {
-                    deferred.complete();
+                    void deferred.complete();
                     this.schedulers.delete(thread.getId());
                   });
               }, 420),

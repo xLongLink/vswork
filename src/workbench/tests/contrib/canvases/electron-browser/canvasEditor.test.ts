@@ -164,7 +164,7 @@ suite("CanvasEditor", () => {
     instantiationService.stub(IOpenerService, {
       open: async (resource, openOptions) => {
         opened.push({ resource: resource.toString(), options: openOptions });
-        openerCalled.complete();
+        void openerCalled.complete();
         return harnessOptions?.openerResult ?? true;
       },
     });
@@ -196,7 +196,7 @@ suite("CanvasEditor", () => {
         attached.push(value);
         log.push(`host.model:${value ? "attached" : "none"}`);
         if (value === model) {
-          modelAttached.complete();
+          void modelAttached.complete();
         }
       },
       setVisible: (value) => {
@@ -749,7 +749,7 @@ suite("CanvasEditor", () => {
     focusTarget.focus();
     harness.loadingState.fire({ loading: true });
     harness.loadingState.fire({ loading: false });
-    pending.complete(harness.model);
+    void pending.complete(harness.model);
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -789,7 +789,7 @@ suite("CanvasEditor", () => {
     const pending = new DeferredPromise<IBrowserViewModel>();
     harness.setView(pending.p);
     harness.reloadButton().click();
-    pending.error(new Error("load failed"));
+    void pending.error(new Error("load failed"));
     await timeout(0);
     const afterFailure = {
       offered: harness.reloadButton().style.display !== "none",
@@ -862,7 +862,7 @@ suite("CanvasEditor", () => {
         harness.editor.dispose();
       }
       button.click();
-      pending.complete(harness.model);
+      void pending.complete(harness.model);
       await timeout(0);
       results.push({
         transition,

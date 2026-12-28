@@ -72,7 +72,7 @@ suite("PromptHoverProvider", () => {
     copilotToolInventory = [];
     copilotSkillInventory = [];
     const testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,
       true,
     );

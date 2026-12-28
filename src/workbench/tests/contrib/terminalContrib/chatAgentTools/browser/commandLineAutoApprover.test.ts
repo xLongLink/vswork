@@ -55,7 +55,7 @@ suite("CommandLineAutoApprover", () => {
   }
 
   function setConfig(key: string, value: unknown) {
-    configurationService.setUserConfiguration(key, value);
+    void configurationService.setUserConfiguration(key, value);
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
       affectedKeys: new Set([key]),
@@ -1313,7 +1313,7 @@ suite("CommandLineAutoApprover", () => {
       defaultConfig: { [key: string]: boolean },
     ) {
       // Set up mock configuration with default values
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.AutoApprove,
         userConfig,
       );
@@ -1365,7 +1365,7 @@ suite("CommandLineAutoApprover", () => {
       },
     ) {
       // Set up mock configuration with default values for command line rules
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.AutoApprove,
         userConfig,
       );
@@ -1762,7 +1762,7 @@ suite("CommandLineAutoApprover", () => {
       defaultConfig: { [key: string]: boolean },
     ) {
       // Set up mock configuration with default values
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.AutoApprove,
         userConfig,
       );
@@ -1842,7 +1842,7 @@ suite("CommandLineAutoApprover", () => {
 
     test("should attribute workspace-folder-scoped rules to WORKSPACE_FOLDER target", async () => {
       const workspaceFolderConfig = { git: true };
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.AutoApprove,
         workspaceFolderConfig,
       );

@@ -257,7 +257,7 @@ suite("ChatThinkingContentPart", () => {
   });
 
   test("replace thinking phrases suppresses fun default phrases", () => {
-    mockConfigurationService.setUserConfiguration(
+    void mockConfigurationService.setUserConfiguration(
       ChatConfiguration.ThinkingPhrases,
       {
         mode: "replace",
@@ -451,11 +451,11 @@ suite("ChatThinkingContentPart", () => {
 
   suite("Persistent tool previews", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgressVerbosity,
         ChatProgressVerbosity.Compact,
       );
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
@@ -696,7 +696,7 @@ suite("ChatThinkingContentPart", () => {
     });
 
     test("does not generate titles for tool chains", () => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         true,
       );
@@ -727,7 +727,7 @@ suite("ChatThinkingContentPart", () => {
 
     for (const restored of [false, true]) {
       test(`summarizes host read facts locally and preserves their accessible title (restored=${restored})`, async () => {
-        mockConfigurationService.setUserConfiguration(
+        void mockConfigurationService.setUserConfiguration(
           ChatConfiguration.ThinkingGenerateTitles,
           true,
         );
@@ -1328,7 +1328,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("ThinkingDisplayMode.Collapsed", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -1569,7 +1569,7 @@ suite("ChatThinkingContentPart", () => {
       ThinkingDisplayMode.FixedScrolling,
     ]) {
       test(`uses collapsed preview instead of ${configuredMode} without changing the setting`, () => {
-        mockConfigurationService.setUserConfiguration(
+        void mockConfigurationService.setUserConfiguration(
           ChatConfiguration.ThinkingStyle,
           configuredMode,
         );
@@ -1613,7 +1613,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("ThinkingDisplayMode.CollapsedPreview", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.CollapsedPreview,
       );
@@ -1718,7 +1718,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("ThinkingDisplayMode.FixedScrolling", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.FixedScrolling,
       );
@@ -2095,7 +2095,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("Thinking content updates", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -2236,7 +2236,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("Reasoning summary rows", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -3285,7 +3285,7 @@ suite("ChatThinkingContentPart", () => {
     });
 
     test("respects disabled title generation without hiding multiple headings", () => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
@@ -3312,7 +3312,7 @@ suite("ChatThinkingContentPart", () => {
     });
 
     test("does not request titles or read and rewrite the title cache while restoring large history", async () => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         true,
       );
@@ -4735,7 +4735,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("Thinking group identity", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -4942,14 +4942,14 @@ suite("ChatThinkingContentPart", () => {
         modelSelections++;
         return [];
       };
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         true,
       );
       const titles: (string | null | undefined)[] = [];
       let durationRows = 0;
       for (const thinkingStyle of Object.values(ThinkingDisplayMode)) {
-        mockConfigurationService.setUserConfiguration(
+        void mockConfigurationService.setUserConfiguration(
           ChatConfiguration.ThinkingStyle,
           thinkingStyle,
         );
@@ -5280,7 +5280,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("Tool invocation appending", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -6038,7 +6038,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("State management", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -6096,7 +6096,7 @@ suite("ChatThinkingContentPart", () => {
       const context = createMockRenderContext(false);
 
       // Use CollapsedPreview to start expanded
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.CollapsedPreview,
       );
@@ -6299,7 +6299,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("hasSameContent", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -6485,7 +6485,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("DOM structure", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -6635,7 +6635,7 @@ suite("ChatThinkingContentPart", () => {
     }
 
     test("reuses identical tool titles without reparsing markdown and restores detail after expansion", () => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -6697,7 +6697,7 @@ suite("ChatThinkingContentPart", () => {
     });
 
     test("invalidates reused titles when markdown rendering metadata or mutable input changes", () => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -7459,7 +7459,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("Diff aggregation in thinking header", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );
@@ -7848,7 +7848,7 @@ suite("ChatThinkingContentPart", () => {
 
   suite("eagerDisposable lifecycle", () => {
     setup(() => {
-      mockConfigurationService.setUserConfiguration(
+      void mockConfigurationService.setUserConfiguration(
         "chat.agent.thinkingStyle",
         ThinkingDisplayMode.Collapsed,
       );

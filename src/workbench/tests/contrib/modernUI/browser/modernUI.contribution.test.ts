@@ -500,7 +500,7 @@ suite("ModernUIContribution", () => {
     ).then(() => (commandCompleted = true));
     await Promise.resolve();
     const commandCompletedBeforeUpdate = commandCompleted;
-    updateComplete.complete();
+    void updateComplete.complete();
     await commandCompletion;
 
     assert.deepStrictEqual(

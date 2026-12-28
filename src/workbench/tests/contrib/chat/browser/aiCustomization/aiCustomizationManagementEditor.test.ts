@@ -825,7 +825,7 @@ suite("aiCustomizationManagementEditor", () => {
     });
     await timeout(0);
     const beforeSectionLoaded = [...calls];
-    sectionLoad.complete();
+    void sectionLoad.complete();
     await skillNavigation;
     await revealInstalledCustomization.call(editor, {
       section: AICustomizationManagementSection.Plugins,
@@ -3696,7 +3696,7 @@ suite("aiCustomizationManagementEditor", () => {
     const navigation = editor.openSkillFromPluginDetail(skillDirectoryUri);
     // A re-enabled plugin's skills finish loading, which re-splices the sidebar.
     editor.updateSectionCount(AICustomizationManagementSection.Skills, 2);
-    skillsLoaded.complete();
+    void skillsLoaded.complete();
     await navigation;
 
     assert.deepStrictEqual(
@@ -5306,10 +5306,10 @@ suite("aiCustomizationManagementEditor", () => {
             requests.filter((request) => request.session === "/session-b")
               .length === 1
           ) {
-            firstBStarted.complete();
+            void firstBStarted.complete();
             await raceCancellationError(firstBBlocked.p, token);
           } else {
-            secondBStarted.complete();
+            void secondBStarted.complete();
             await raceCancellationError(secondBBlocked.p, token);
           }
           return [];
@@ -5343,8 +5343,8 @@ suite("aiCustomizationManagementEditor", () => {
           ...editor.customizationMigrationTargetFoldersByType.values(),
         ].flat(),
       };
-      firstBBlocked.complete();
-      secondBBlocked.complete();
+      void firstBBlocked.complete();
+      void secondBBlocked.complete();
       await Promise.all([firstB, secondB]);
 
       assert.deepStrictEqual(
@@ -5401,7 +5401,7 @@ suite("aiCustomizationManagementEditor", () => {
         async (session, token) => {
           requests.push({ session: session.path, token });
           if (requests.length === 1) {
-            firstStarted.complete();
+            void firstStarted.complete();
             await raceCancellationError(blocked.p, token);
           }
           return [];
@@ -5416,7 +5416,7 @@ suite("aiCustomizationManagementEditor", () => {
       const second = editor.refreshCustomizationMigrationInfo();
       const firstCancelled = requests[0].token.isCancellationRequested;
       // Release an uncooperative provider as well, so a cancellation regression cannot hang the test.
-      blocked.complete();
+      void blocked.complete();
       await Promise.all([first, second]);
       assert.deepStrictEqual(
         {
@@ -5462,7 +5462,7 @@ suite("aiCustomizationManagementEditor", () => {
       const { editor, applied } = createMigrationRefreshEditor(
         async (_session, token) => {
           requestToken = token;
-          started.complete();
+          void started.complete();
           await blocked.p;
           return [];
         },
@@ -5470,7 +5470,7 @@ suite("aiCustomizationManagementEditor", () => {
       const pending = editor.refreshCustomizationMigrationInfo();
       await started.p;
       editor.editorPreviewDisposables.dispose();
-      blocked.complete();
+      void blocked.complete();
       await pending;
       await timeout(0);
       assert.deepStrictEqual(
@@ -5535,7 +5535,7 @@ suite("aiCustomizationManagementEditor", () => {
           provideSourceFolders: async (_session, _type, token) => {
             folderTokens.push(token);
             if (folderTokens.length === 1) {
-              folderStarted.complete();
+              void folderStarted.complete();
               await raceCancellationError(blocked.p, token);
             }
             return [];
@@ -5547,7 +5547,7 @@ suite("aiCustomizationManagementEditor", () => {
       await folderStarted.p;
       const second = editor.refreshCustomizationMigrationInfo();
       const firstCancelled = folderTokens[0].isCancellationRequested;
-      blocked.complete();
+      void blocked.complete();
       await Promise.all([first, second]);
       assert.deepStrictEqual(
         {

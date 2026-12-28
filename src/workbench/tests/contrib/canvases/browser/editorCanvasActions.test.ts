@@ -428,7 +428,7 @@ suite("EditorCanvasActions", () => {
     await CommandsRegistry.getCommand(shownCommandId)!.handler(
       upcastPartial<ServicesAccessor>({}),
     );
-    refresh.complete([definition]);
+    void refresh.complete([definition]);
     await refresh.p;
     await timeout(0);
     const commandIdsAfterRefresh = getCommandIds();
@@ -440,7 +440,7 @@ suite("EditorCanvasActions", () => {
     definitionsChanged.fire();
     await timeout(0);
     enabled.set(false, undefined);
-    obsoleteRefresh.complete([definition]);
+    void obsoleteRefresh.complete([definition]);
     await obsoleteRefresh.p;
     await timeout(0);
     await timeout(0);

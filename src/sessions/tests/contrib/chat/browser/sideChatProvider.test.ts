@@ -576,7 +576,7 @@ suite("SessionsSideChatProviderContribution", () => {
       const entered = new DeferredPromise<void>();
       const released = new DeferredPromise<void>();
       const wait = async () => {
-        entered.complete();
+        void entered.complete();
         await released.p;
       };
       const harness = setup({
@@ -593,7 +593,7 @@ suite("SessionsSideChatProviderContribution", () => {
         { token: CancellationToken.None },
         undefined,
       );
-      released.complete();
+      void released.complete();
       await rejected;
 
       assert.deepStrictEqual(

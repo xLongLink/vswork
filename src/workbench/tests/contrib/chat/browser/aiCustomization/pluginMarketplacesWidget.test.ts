@@ -583,7 +583,7 @@ suite("PluginMarketplacesWidget", () => {
       marketplace("default", { isDefault: true, autoUpdate: true }),
     ]);
     operations.setAutoUpdate = async (marketplaceId, enabled) => {
-      toggled.complete([marketplaceId, enabled]);
+      void toggled.complete([marketplaceId, enabled]);
     };
     const fixture = await createFixture(operations);
     const rows = [
@@ -672,7 +672,7 @@ suite("PluginMarketplacesWidget", () => {
       if (outcome === "external focus") {
         fixture.widget.focus();
       }
-      pending.complete();
+      void pending.complete();
       await timeout(0);
       assert.deepStrictEqual(
         {

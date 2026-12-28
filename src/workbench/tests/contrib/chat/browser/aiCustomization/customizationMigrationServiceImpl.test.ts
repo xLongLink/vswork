@@ -222,7 +222,7 @@ class MutableMcpServerSupportScope {
       "support",
       snapshot,
     );
-    this.latestResolution.complete();
+    void this.latestResolution.complete();
   }
 
   queue(): void {
@@ -230,7 +230,7 @@ class MutableMcpServerSupportScope {
     this.latestResolution = new DeferredPromise<void>();
     this.isResolved.set(false, undefined);
     if (!previousResolution.isSettled) {
-      previousResolution.complete();
+      void previousResolution.complete();
     }
   }
 
@@ -238,7 +238,7 @@ class MutableMcpServerSupportScope {
     this.support.set(snapshot, undefined);
     this.isResolved.set(true, undefined);
     if (!this.latestResolution.isSettled) {
-      this.latestResolution.complete();
+      void this.latestResolution.complete();
     }
   }
 
@@ -3707,7 +3707,7 @@ suite("CustomizationMigrationService", () => {
     const targetWriteRefreshQueued = new DeferredPromise<void>();
     fileProvider.afterTargetWrite = () => {
       supportScope.queue();
-      targetWriteRefreshQueued.complete();
+      void targetWriteRefreshQueued.complete();
     };
     const changedDuringWrite = service.migrateMcpServers(
       activeSessionResource.get(),
@@ -3792,7 +3792,7 @@ suite("CustomizationMigrationService", () => {
     };
     const activeClientService = {
       acquireMcpServerSupportScope: () => {
-        acquired.complete();
+        void acquired.complete();
         return {
           support: constObservable(snapshot),
           isResolved: constObservable(false),
@@ -3836,7 +3836,7 @@ suite("CustomizationMigrationService", () => {
     );
     await acquired.p;
     roots = [root, secondRoot];
-    resolved.complete();
+    void resolved.complete();
     const result = await migration;
 
     assert.deepStrictEqual(
@@ -4008,7 +4008,7 @@ suite("CustomizationMigrationService", () => {
     const targetWriteRefreshQueued = new DeferredPromise<void>();
     fileProvider.afterTargetWrite = () => {
       supportScope.queue();
-      targetWriteRefreshQueued.complete();
+      void targetWriteRefreshQueued.complete();
     };
     const activeClientService = {
       acquireMcpServerSupportScope: () => supportScope,
@@ -4102,7 +4102,7 @@ suite("CustomizationMigrationService", () => {
           await super.writeFile(resource, content, options);
           if (executing && isEqual(resource, firstSource)) {
             scope.queue();
-            firstCompleted.complete();
+            void firstCompleted.complete();
           }
         }
       })(),
@@ -4445,7 +4445,7 @@ suite("CustomizationMigrationService", () => {
     let scopeDisposed = false;
     const activeClientService = {
       acquireMcpServerSupportScope: () => {
-        acquired.complete();
+        void acquired.complete();
         return {
           support: constObservable<IAgentHostMcpServerSupportSnapshot>({
             servers: [],

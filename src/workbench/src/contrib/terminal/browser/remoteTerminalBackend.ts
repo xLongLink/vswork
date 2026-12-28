@@ -105,7 +105,7 @@ class RemoteTerminalBackend
     return this._whenConnected.p;
   }
   setReady(): void {
-    this._whenConnected.complete();
+    void this._whenConnected.complete();
   }
 
   private readonly _onDidRequestDetach = this._register(

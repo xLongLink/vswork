@@ -325,7 +325,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
             (e) => {
               if (e.animationName === "kf-chat-editing-atomic-edit") {
                 // CHECK with chat.css
-                defer.complete();
+                void defer.complete();
                 listener.dispose();
               }
             },

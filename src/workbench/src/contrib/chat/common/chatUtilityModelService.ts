@@ -261,9 +261,9 @@ export class ChatUtilityModelService
     pending.callers.clear();
     pending.cancellation.dispose();
     if (error) {
-      pending.result.error(error);
+      void pending.result.error(error);
     } else {
-      pending.result.complete(text);
+      void pending.result.complete(text);
     }
   }
 

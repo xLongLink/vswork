@@ -1590,13 +1590,13 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       },
     );
     await timeout(0);
-    feeds.get("feed__PqOfrWzroUguZ-KABZICA")!.complete({ items: [] });
+    void feeds.get("feed__PqOfrWzroUguZ-KABZICA")!.complete({ items: [] });
     await timeout(0);
     assert.deepStrictEqual(progress, [
       { sections: ["Connect your work"], completed: 1 },
     ]);
-    feeds.get("feed_OufQ29dQsJosnkuqn7nf-Q")!.complete({ items: [] });
-    feeds.get("feed_mi1XpaezpCJqxQXaxB1FZg")!.complete({ items: [] });
+    void feeds.get("feed_OufQ29dQsJosnkuqn7nf-Q")!.complete({ items: [] });
+    void feeds.get("feed_mi1XpaezpCJqxQXaxB1FZg")!.complete({ items: [] });
     assert.deepStrictEqual(
       (await result)?.sections.map((section) => section.title),
       [`Editor's picks`, "Plan, build, and ship", "Connect your work"],

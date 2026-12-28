@@ -337,7 +337,7 @@ suite("SessionComparisonService", () => {
     const comparisonPromise = service.startComparison(startOptions());
     await timeout(0);
     assert.strictEqual(sessionsManagementService.createCalls.length, 2);
-    deferredAttempt.complete(stubSession("attempt-one"));
+    void deferredAttempt.complete(stubSession("attempt-one"));
 
     await assert.rejects(
       comparisonPromise,
@@ -1073,7 +1073,7 @@ suite("SessionComparisonService", () => {
         const finish = new DeferredPromise<void>();
         const holdMove = () => {
           sessionsManagementService.nestChat = async (chat) => {
-            started.complete();
+            void started.complete();
             await finish.p;
             if (refused) {
               throw new Error("Move refused");
@@ -1101,7 +1101,7 @@ suite("SessionComparisonService", () => {
         await started.p;
         archived.set(true, undefined);
         sessionsManagementService.fireArchive(parent);
-        finish.complete();
+        void finish.complete();
         await synthesis;
         await timeout(0);
         const current = service.getComparison(comparison.id)!;
@@ -1629,7 +1629,7 @@ suite("SessionComparisonService", () => {
     const comparisonPromise = service.startComparison(startOptions());
     await timeout(0);
     const groupedBeforeAllAttemptsReturn = [...groupsService.groupedSessionIds];
-    pendingSecond.complete(stubSession("attempt-two"));
+    void pendingSecond.complete(stubSession("attempt-two"));
     await comparisonPromise;
 
     assert.deepStrictEqual(
@@ -1665,7 +1665,7 @@ suite("SessionComparisonService", () => {
     sessionsManagementService.fireArchive(first);
     const afterEarlyArchive = service.getComparison(launchingComparison.id);
 
-    pendingSecond.complete(stubSession("attempt-two"));
+    void pendingSecond.complete(stubSession("attempt-two"));
     const comparison = await comparisonPromise;
 
     assert.deepStrictEqual(
@@ -1856,7 +1856,7 @@ suite("SessionComparisonService", () => {
     sessionsManagementService.fireChange();
     await timeout(0);
     groupsService.deleteGroup(comparison.groupId);
-    deferredJudge.complete(stubSession("judge"));
+    void deferredJudge.complete(stubSession("judge"));
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -1918,7 +1918,7 @@ suite("SessionComparisonService", () => {
     const synthesis = service.synthesize(comparison.id);
     await timeout(0);
     groupsService.deleteGroup(comparison.groupId);
-    deferredSynthesis.complete(stubSession("synthesis"));
+    void deferredSynthesis.complete(stubSession("synthesis"));
     await synthesis;
 
     assert.deepStrictEqual(
@@ -2158,8 +2158,8 @@ suite("SessionComparisonService", () => {
       },
     );
 
-    firstAttempt.complete(stubSession("attempt-one"));
-    secondAttempt.complete(stubSession("attempt-two"));
+    void firstAttempt.complete(stubSession("attempt-one"));
+    void secondAttempt.complete(stubSession("attempt-two"));
     const launched = await comparisonPromise;
     assert.strictEqual(launched.launching, undefined);
   });
@@ -2302,7 +2302,7 @@ suite("SessionComparisonService", () => {
     const createCallsWhilePending =
       sessionsManagementService.createCalls.length;
 
-    pendingThird.complete(third);
+    void pendingThird.complete(third);
     const comparison = await comparisonPromise;
     thirdStatus.set(SessionStatus.Completed, undefined);
     sessionsManagementService.fireChange({

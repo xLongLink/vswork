@@ -1169,7 +1169,7 @@ suite("MainThreadGitHub", () => {
       sessions: [session("alice-session", "alice")],
       acquisitionGate: () => {
         if (++arrivals === 3) {
-          arrived.complete();
+          void arrived.complete();
         }
         return gate.p;
       },
@@ -1206,7 +1206,7 @@ suite("MainThreadGitHub", () => {
     await arrived.p;
     mainThread.$releaseClient(1);
     cancellation.cancel();
-    gate.complete();
+    void gate.complete();
     const acquisitionResults = [
       await releasedDuringAcquisition,
       await cancelledAcquisition,
@@ -1370,7 +1370,7 @@ suite("MainThreadGitHub", () => {
     const { mainThread, allow, released, requests } = setup({
       sessions: [session("alice-session", "alice")],
       acquisitionGate: () => {
-        started.complete();
+        void started.complete();
         return gate.p;
       },
     });
@@ -1383,7 +1383,7 @@ suite("MainThreadGitHub", () => {
     );
     await started.p;
     allow("alice", false);
-    gate.complete();
+    void gate.complete();
     assert.deepStrictEqual(
       { result: await pending, released, requests },
       {
@@ -1478,7 +1478,7 @@ suite("MainThreadGitHub", () => {
         },
       );
     } finally {
-      lookup.complete(sessions);
+      void lookup.complete(sessions);
     }
   });
 

@@ -372,7 +372,7 @@ suite("ChatSpeechToTextService", () => {
       },
     );
 
-    stop.complete("");
+    void stop.complete("");
     await service._pendingLocalTeardown;
   });
 
@@ -474,7 +474,7 @@ suite("ChatSpeechToTextService", () => {
         },
       );
     } finally {
-      waiter?.complete();
+      void waiter?.complete();
       await clock.tickAsync(0);
       service._localSessionDisposables.dispose();
       service._maiSessionDisposables.dispose();

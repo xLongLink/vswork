@@ -1750,13 +1750,13 @@ export class EditorPart
     this.handleContextKeys();
 
     // Signal ready
-    this.whenReadyPromise.complete();
+    void this.whenReadyPromise.complete();
     this._isReady = true;
 
     // Signal restored
     Promises.settled(this.groups.map((group) => group.whenRestored)).finally(
       () => {
-        this.whenRestoredPromise.complete();
+        void this.whenRestoredPromise.complete();
       },
     );
 

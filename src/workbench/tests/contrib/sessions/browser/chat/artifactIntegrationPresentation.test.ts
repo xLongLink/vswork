@@ -2592,7 +2592,7 @@ suite("Artifact Integration Presentation", () => {
   test("an integration pill waits for the first hover and shows adjacent section hovers without another delay", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const f = fixture();
-      f.configuration.setUserConfiguration("workbench.hover.delay", 500);
+      void f.configuration.setUserConfiguration("workbench.hover.delay", 500);
       const hoverService = store.add(
         f.instantiation.createInstance(HoverService),
       );

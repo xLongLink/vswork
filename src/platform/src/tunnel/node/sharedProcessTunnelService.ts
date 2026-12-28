@@ -41,7 +41,7 @@ class TunnelData extends Disposable implements IAddressProvider {
   setAddress(address: IAddress): void {
     this._address = address;
     if (this._addressPromise) {
-      this._addressPromise.complete(address);
+      void this._addressPromise.complete(address);
       this._addressPromise = null;
     }
   }

@@ -860,7 +860,7 @@ suite("Workspace Trust", () => {
                 await super.resolveWorkspaceTrust();
                 if (pauseRecovery) {
                   pauseRecovery = false;
-                  recovering.complete();
+                  void recovering.complete();
                   await resume.p;
                 }
               }
@@ -873,7 +873,7 @@ suite("Workspace Trust", () => {
         const lookup = testObject.getUriTrustInfo(pullRequest);
         await recovering.p;
         registerSource(fork);
-        resume.complete();
+        void resume.complete();
         const result = await lookup;
         await testObject.resolveWorkspaceTrust();
 
@@ -1185,7 +1185,7 @@ suite("Workspace Trust", () => {
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
             provideCanonicalUri: () => {
-              started.complete();
+              void started.complete();
               return source.p;
             },
           }),
@@ -1284,7 +1284,7 @@ suite("Workspace Trust", () => {
               if (URI.revive(uri).path === base.path) {
                 return base;
               }
-              secondStarted.complete();
+              void secondStarted.complete();
               return secondSource.p;
             },
           }),

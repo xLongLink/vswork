@@ -39,7 +39,7 @@ suite("Inline Completions", () => {
     const provider: InlineCompletionsProvider = {
       providerId: ProviderId.fromExtensionId("GitHub.copilot"),
       provideInlineCompletions: () => {
-        providerStarted.complete();
+        void providerStarted.complete();
         return providerResponse.p;
       },
       disposeInlineCompletions: () => {},

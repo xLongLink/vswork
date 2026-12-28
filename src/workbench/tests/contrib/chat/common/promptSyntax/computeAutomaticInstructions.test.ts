@@ -131,51 +131,69 @@ suite("ComputeAutomaticInstructions", () => {
     instaService.stub(IWorkspaceContextService, workspaceContextService);
 
     testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
       true,
     );
-    testConfigService.setUserConfiguration(PromptsConfig.USE_AGENT_MD, true);
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, false);
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_AGENT_MD,
+      true,
+    );
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      false,
+    );
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_NESTED_AGENT_MD,
       false,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_AGENT_SKILLS,
       true,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
       true,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.INCLUDE_REFERENCED_INSTRUCTIONS,
       true,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
       false,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.INSTRUCTIONS_LOCATION_KEY,
       {
         [INSTRUCTIONS_DEFAULT_SOURCE_FOLDER]: true,
         [CLAUDE_RULES_SOURCE_FOLDER]: true,
       },
     );
-    testConfigService.setUserConfiguration(PromptsConfig.PROMPT_LOCATIONS_KEY, {
-      [PROMPT_DEFAULT_SOURCE_FOLDER]: true,
-    });
-    testConfigService.setUserConfiguration(PromptsConfig.MODE_LOCATION_KEY, {
-      [LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true,
-    });
-    testConfigService.setUserConfiguration(PromptsConfig.SKILLS_LOCATION_KEY, {
-      ".claude/skills": true,
-    });
-    testConfigService.setUserConfiguration(PromptsConfig.AGENTS_LOCATION_KEY, {
-      [AGENTS_SOURCE_FOLDER]: true,
-    });
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.PROMPT_LOCATIONS_KEY,
+      {
+        [PROMPT_DEFAULT_SOURCE_FOLDER]: true,
+      },
+    );
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.MODE_LOCATION_KEY,
+      {
+        [LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true,
+      },
+    );
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.SKILLS_LOCATION_KEY,
+      {
+        ".claude/skills": true,
+      },
+    );
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.AGENTS_LOCATION_KEY,
+      {
+        [AGENTS_SOURCE_FOLDER]: true,
+      },
+    );
 
     instaService.stub(IConfigurationService, testConfigService);
     instaService.stub(
@@ -403,15 +421,15 @@ suite("ComputeAutomaticInstructions", () => {
         );
       }
       {
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
           false,
         );
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
           true,
         );
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.USE_AGENT_MD,
           true,
         );
@@ -452,15 +470,15 @@ suite("ComputeAutomaticInstructions", () => {
         );
       }
       {
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
           true,
         );
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
           false,
         );
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.USE_AGENT_MD,
           true,
         );
@@ -501,15 +519,15 @@ suite("ComputeAutomaticInstructions", () => {
         );
       }
       {
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
           true,
         );
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
           true,
         );
-        testConfigService.setUserConfiguration(
+        void testConfigService.setUserConfiguration(
           PromptsConfig.USE_AGENT_MD,
           false,
         );
@@ -552,15 +570,18 @@ suite("ComputeAutomaticInstructions", () => {
     });
 
     test("should not collect when settings are disabled", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
         false,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
         false,
       );
-      testConfigService.setUserConfiguration(PromptsConfig.USE_AGENT_MD, false);
+      void testConfigService.setUserConfiguration(
+        PromptsConfig.USE_AGENT_MD,
+        false,
+      );
 
       const rootFolderName = "disabled-settings-test";
       const rootFolder = `/${rootFolderName}`;
@@ -617,7 +638,7 @@ suite("ComputeAutomaticInstructions", () => {
     });
 
     test("should collect for edit mode even when settings disabled", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
         false,
       );
@@ -1514,7 +1535,10 @@ suite("ComputeAutomaticInstructions", () => {
       const rootFolderUri = URI.file(rootFolder);
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+      void testConfigService.setUserConfiguration(
+        PromptsConfig.USE_CLAUDE_MD,
+        true,
+      );
 
       await mockFiles(fileService, [
         {
@@ -1576,7 +1600,7 @@ suite("ComputeAutomaticInstructions", () => {
       const rootFolderUri = URI.file(rootFolder);
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.AGENTS_LOCATION_KEY,
         {
           [AGENTS_SOURCE_FOLDER]: true,
@@ -1651,7 +1675,7 @@ suite("ComputeAutomaticInstructions", () => {
       const rootFolderUri = URI.file(rootFolder);
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -1762,7 +1786,7 @@ suite("ComputeAutomaticInstructions", () => {
       const rootFolderUri = URI.file(rootFolder);
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -1833,7 +1857,7 @@ suite("ComputeAutomaticInstructions", () => {
       const rootFolderUri = URI.file(rootFolder);
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         false,
       );
@@ -1892,7 +1916,7 @@ suite("ComputeAutomaticInstructions", () => {
       const rootFolderUri = URI.file(rootFolder);
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -2007,7 +2031,7 @@ suite("ComputeAutomaticInstructions", () => {
       const testSessionType = "remote-session";
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -2053,7 +2077,7 @@ suite("ComputeAutomaticInstructions", () => {
       const testSessionType = "remote-session";
 
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -2514,7 +2538,7 @@ suite("ComputeAutomaticInstructions", () => {
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 
       // Enable the config for agent skills
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -2597,7 +2621,7 @@ suite("ComputeAutomaticInstructions", () => {
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 
       // Enable the config for agent skills
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -2668,7 +2692,7 @@ suite("ComputeAutomaticInstructions", () => {
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 
       // Enable the config for agent skills
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -2714,7 +2738,7 @@ suite("ComputeAutomaticInstructions", () => {
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 
       // Disable the config for agent skills
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         false,
       );
@@ -2760,12 +2784,12 @@ suite("ComputeAutomaticInstructions", () => {
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 
       // Enable the config for agent skills
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
       // Disable workspace skills to isolate home folder skills
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {
           ".github/skills": false,
@@ -2846,7 +2870,7 @@ suite("ComputeAutomaticInstructions", () => {
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 
       // Enable the config for agent skills
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -3057,7 +3081,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is true
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3084,7 +3111,10 @@ suite("ComputeAutomaticInstructions", () => {
     );
 
     // Test when USE_CLAUDE_MD is false
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, false);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      false,
+    );
     const contextComputer2 = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3130,7 +3160,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is true
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3157,7 +3190,10 @@ suite("ComputeAutomaticInstructions", () => {
     );
 
     // Test when USE_CLAUDE_MD is false
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, false);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      false,
+    );
     const contextComputer2 = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3211,8 +3247,11 @@ suite("ComputeAutomaticInstructions", () => {
       },
     ]);
 
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
       false,
     );
@@ -3250,7 +3289,7 @@ suite("ComputeAutomaticInstructions", () => {
     );
 
     // Parent folder settings should allow finding both root and .claude CLAUDE files above the workspace folder.
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
       true,
     );
@@ -3313,12 +3352,15 @@ suite("ComputeAutomaticInstructions", () => {
       },
     ]);
 
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
       true,
     );
-    testConfigService.setUserConfiguration(PromptsConfig.USE_AGENT_MD, true);
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_AGENT_MD,
+      true,
+    );
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
       false,
     );
@@ -3355,7 +3397,7 @@ suite("ComputeAutomaticInstructions", () => {
       "Should not include parent AGENTS.md when parent search is disabled",
     );
 
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
       true,
     );
@@ -3410,7 +3452,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is true
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3437,7 +3482,10 @@ suite("ComputeAutomaticInstructions", () => {
     );
 
     // Test when USE_CLAUDE_MD is false
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, false);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      false,
+    );
     const contextComputer2 = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3482,7 +3530,7 @@ suite("ComputeAutomaticInstructions", () => {
       },
     ]);
 
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
       true,
     );
@@ -3511,7 +3559,7 @@ suite("ComputeAutomaticInstructions", () => {
       "Should include ~/.copilot/copilot-instructions.md when enabled",
     );
 
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
       false,
     );
@@ -3645,7 +3693,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is true
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3713,7 +3764,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is true
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3789,7 +3843,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is true
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3865,7 +3922,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is false
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, false);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      false,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -3941,7 +4001,10 @@ suite("ComputeAutomaticInstructions", () => {
     ]);
 
     // Test when USE_CLAUDE_MD is true
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,
       ChatModeKind.Agent,
@@ -4023,12 +4086,18 @@ suite("ComputeAutomaticInstructions", () => {
     fileSystemProvider.setRealPath(claudeMdUri, copilotUri);
 
     // Enable all three types of agent instructions
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
       true,
     );
-    testConfigService.setUserConfiguration(PromptsConfig.USE_AGENT_MD, true);
-    testConfigService.setUserConfiguration(PromptsConfig.USE_CLAUDE_MD, true);
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_AGENT_MD,
+      true,
+    );
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_CLAUDE_MD,
+      true,
+    );
 
     const contextComputer = instaService.createInstance(
       ComputeAutomaticInstructions,

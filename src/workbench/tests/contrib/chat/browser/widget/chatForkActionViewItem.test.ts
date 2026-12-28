@@ -303,7 +303,7 @@ suite("ChatForkActionViewItem", () => {
       },
     );
 
-    operation.complete();
+    void operation.complete();
     await runPromise;
 
     assert.deepStrictEqual(

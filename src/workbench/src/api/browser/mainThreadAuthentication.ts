@@ -516,7 +516,7 @@ export class MainThreadAuthentication
         ) {
           return false;
         }
-        deferredPromise.complete(uri);
+        void deferredPromise.complete(uri);
         disposable.dispose();
         return true;
       },
@@ -551,7 +551,7 @@ export class MainThreadAuthentication
       { telemetry: NotificationTelemetryId.AuthenticationContinue },
     );
     const disposable = handle.onDidClose(() => {
-      deferredPromise.complete(result);
+      void deferredPromise.complete(result);
       disposable.dispose();
     });
     return deferredPromise.p;

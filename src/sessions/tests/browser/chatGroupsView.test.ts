@@ -862,7 +862,7 @@ suite("Sessions - ChatGroupsView", () => {
       sessionsService.openChatGate = opening.p;
       const opened = view.openChatInNewGroup(peer.resource, main.resource);
       focus.viewWindow = viewWindowFocused;
-      opening.complete();
+      void opening.complete();
       await opened;
       return chatViewFactory.views
         .filter((chat) => chat.element.isConnected)
@@ -1325,7 +1325,7 @@ suite("Sessions - ChatGroupsView", () => {
       true,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       SESSION_ACTIVITY_BAR_SETTING,
       true,
     );
@@ -1399,7 +1399,7 @@ suite("Sessions - ChatGroupsView", () => {
       true,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       SESSION_ACTIVITY_BAR_SETTING,
       true,
     );
@@ -1449,7 +1449,7 @@ suite("Sessions - ChatGroupsView", () => {
         true,
         true,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         SESSION_ACTIVITY_BAR_SETTING,
         true,
       );
@@ -2917,7 +2917,7 @@ suite("Sessions - ChatGroupsView", () => {
         SessionFocusedChatIsRenameTargetContext.key,
       ),
     };
-    gate.complete();
+    void gate.complete();
     await gate.p;
     await Promise.resolve();
 
@@ -3292,7 +3292,7 @@ suite("Sessions - ChatGroupsView", () => {
       .finally(() => (settled = true));
     await Promise.resolve();
     const settledBeforeOpen = settled;
-    gate.complete();
+    void gate.complete();
     await openPromise;
     const afterSplit = Array.from(
       view.element.querySelectorAll(".chat-group-view"),
@@ -3450,7 +3450,7 @@ suite("Sessions - ChatGroupsView", () => {
           session.visibleChatTabs.set([main], tx);
         }
       });
-      gate.complete();
+      void gate.complete();
       await opening;
 
       assert.deepStrictEqual(
@@ -3518,7 +3518,7 @@ suite("Sessions - ChatGroupsView", () => {
     sessionsService.openChatGate = gate.p;
     const opening = view.openChatInNewGroup(fork.resource, source.resource);
     session.visibleChatTabs.set([main, neighbor], undefined);
-    gate.complete();
+    void gate.complete();
     await opening;
 
     assert.deepStrictEqual(
@@ -4725,7 +4725,7 @@ suite("Sessions - ChatGroupsView", () => {
     const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
     setUnexpectedErrorHandler(() => {});
     try {
-      connect.error(new Error("Expected sandbox resume failure"));
+      void connect.error(new Error("Expected sandbox resume failure"));
       await Promise.resolve();
       await Promise.resolve();
     } finally {
@@ -5687,7 +5687,7 @@ suite("Sessions - ChatGroupsView", () => {
     const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
     setUnexpectedErrorHandler(() => {});
     try {
-      connect.error(new Error("Expected automatic connect failure"));
+      void connect.error(new Error("Expected automatic connect failure"));
       await Promise.resolve();
       await Promise.resolve();
     } finally {
@@ -5743,7 +5743,7 @@ suite("Sessions - ChatGroupsView", () => {
     const otherHostProgress = readRemoteHostUnavailableState(view);
     provider.reportConnectProgress("wsl:Ubuntu", "Downloading server (80%)");
     const ownHostProgress = readRemoteHostUnavailableState(view);
-    firstConnect.complete();
+    void firstConnect.complete();
     await Promise.resolve();
     await Promise.resolve();
     const completedAttempt = readRemoteHostUnavailableState(view);
@@ -5776,7 +5776,7 @@ suite("Sessions - ChatGroupsView", () => {
     const listenerBeforeDispose = provider.hasProgressListener;
     view.dispose();
     const listenerAfterDispose = provider.hasProgressListener;
-    secondConnect.complete();
+    void secondConnect.complete();
     await Promise.resolve();
 
     assert.deepStrictEqual(
@@ -6191,7 +6191,7 @@ suite("Sessions - ChatGroupsView", () => {
             ".remote-host-unavailable-empty-state-action .monaco-button",
           )
           ?.click();
-        failedConnect.error(new Error("Expected connect failure"));
+        void failedConnect.error(new Error("Expected connect failure"));
         await Promise.resolve();
         await Promise.resolve();
       } finally {

@@ -163,7 +163,7 @@ suite("Tunnel", () => {
     );
     const existing = service.getExistingTunnel("localhost", 3000);
     const tunnels = service.tunnels;
-    creation.error(new Error("listen EADDRINUSE"));
+    void creation.error(new Error("listen EADDRINUSE"));
     const actual = {
       failed: await failed,
       joined: await joined,
@@ -198,7 +198,7 @@ suite("Tunnel", () => {
 
     const failed = service.openTunnel(addressProvider, "localhost", 3000);
     const closed = service.closeTunnel("localhost", 3000);
-    creation.error(new Error("Port forwarding is not available"));
+    void creation.error(new Error("Port forwarding is not available"));
 
     assert.deepStrictEqual(
       { failed: await failed, closed: await closed },

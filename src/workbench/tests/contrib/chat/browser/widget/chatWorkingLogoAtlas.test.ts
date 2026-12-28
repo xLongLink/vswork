@@ -562,7 +562,7 @@ suite("ChatWorkingLogoAtlas", () => {
         atlasPreparationDelay: 0,
         onAtlasError: (error) => {
           errors.push(error);
-          errorReported.complete();
+          void errorReported.complete();
         },
       }),
     );
@@ -678,7 +678,7 @@ suite("ChatWorkingLogoAtlas", () => {
     const logo = store.add(
       new ChatWorkingLogo(ChatProgressAnimation.Draw, "stable", {
         acquireAtlas: () => {
-          acquired.complete();
+          void acquired.complete();
           return Object.assign(
             toDisposable(() => released++),
             { object: pending.p },
@@ -725,7 +725,7 @@ suite("ChatWorkingLogoAtlas", () => {
           acquireAtlas: () => {
             acquiredAfter.set(name, mainWindow.performance.now() - createdAt);
             if (acquiredAfter.has("existing") && acquiredAfter.has("new")) {
-              bothAcquired.complete();
+              void bothAcquired.complete();
             }
             return Object.assign(
               toDisposable(() => {}),

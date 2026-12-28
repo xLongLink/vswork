@@ -439,9 +439,9 @@ suite("Async", () => {
         ]);
 
         if (activeRejects) {
-          activeTask.error(activeError);
+          void activeTask.error(activeError);
         } else {
-          activeTask.complete(1);
+          void activeTask.complete(1);
         }
 
         const settled = await results;
@@ -516,7 +516,7 @@ suite("Async", () => {
         throttler as unknown as { queuedPromiseFactory: unknown }
       ).queuedPromiseFactory;
 
-      activeTask.complete();
+      void activeTask.complete();
       await Promise.all([active, queued]);
       assert.deepStrictEqual(
         { retainedAfterDispose, queuedCalls },
@@ -1868,7 +1868,7 @@ suite("Async", () => {
     test("resolves", async () => {
       const deferred = new async.DeferredPromise<number>();
       assert.strictEqual(deferred.isResolved, false);
-      deferred.complete(42);
+      void deferred.complete(42);
       assert.strictEqual(await deferred.p, 42);
       assert.strictEqual(deferred.isResolved, true);
     });
@@ -1877,7 +1877,7 @@ suite("Async", () => {
       const deferred = new async.DeferredPromise<number>();
       assert.strictEqual(deferred.isRejected, false);
       const err = new Error("oh no!");
-      deferred.error(err);
+      void deferred.error(err);
       assert.strictEqual(await deferred.p.catch((e) => e), err);
       assert.strictEqual(deferred.isRejected, true);
     });
@@ -1895,12 +1895,12 @@ suite("Async", () => {
       assert.strictEqual(deferred.isResolved, false);
       assert.strictEqual(deferred.value, undefined);
 
-      deferred.complete(42);
+      void deferred.complete(42);
       assert.strictEqual(await deferred.p, 42);
       assert.strictEqual(deferred.value, 42);
       assert.strictEqual(deferred.isResolved, true);
 
-      deferred.complete(-1);
+      void deferred.complete(-1);
       assert.strictEqual(await deferred.p, 42);
       assert.strictEqual(deferred.value, 42);
       assert.strictEqual(deferred.isResolved, true);
@@ -2553,10 +2553,10 @@ suite("Async", () => {
         cts.token,
       )) {
         if (value === "a") {
-          deferredA.complete();
+          void deferredA.complete();
         } else if (value === "b") {
           cts.cancel();
-          deferredB.complete();
+          void deferredB.complete();
         } else {
           throw new Error("Unexpected value");
         }

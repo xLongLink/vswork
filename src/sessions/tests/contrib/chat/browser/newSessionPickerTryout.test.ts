@@ -459,7 +459,7 @@ suite("New session picker tryout adapter", () => {
       let forwardedToken: CancellationToken | undefined;
       const harness = createHarness(async (_options, token) => {
         forwardedToken = token;
-        started.complete();
+        void started.complete();
         await finish.p;
         return { session: undefined, trustDeclined: false };
       });
@@ -478,7 +478,7 @@ suite("New session picker tryout adapter", () => {
       } else {
         harness.contribution.dispose();
       }
-      finish.complete();
+      void finish.complete();
 
       assert.deepStrictEqual(
         {

@@ -1242,11 +1242,11 @@ suite("CodeReviewService", () => {
     await tick();
     const beforeRefresh = service.getPRReviewState(session).get().kind;
 
-    firstFetcher.getReviewThreadsGate.complete();
+    void firstFetcher.getReviewThreadsGate.complete();
     await tick();
     const afterFirstRefresh = service.getPRReviewState(session).get().kind;
 
-    secondFetcher.getReviewThreadsGate.complete();
+    void secondFetcher.getReviewThreadsGate.complete();
     await tick();
     const afterAllRefreshes = service.getPRReviewState(session).get();
 

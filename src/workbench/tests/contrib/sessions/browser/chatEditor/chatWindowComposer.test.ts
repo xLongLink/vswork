@@ -1955,8 +1955,8 @@ suite("Chat window composer", () => {
       reloaded.restore(resource(name), open),
     );
     const unaccepted = await reloaded.restore(resource("unaccepted"), open);
-    late.complete(started);
-    never.complete(undefined);
+    void late.complete(started);
+    void never.complete(undefined);
     const [lateRestored, unknownRestored] = await Promise.all(restoring);
     const inputOf = (restored: typeof unaccepted) =>
       restored?.kind === "composer"

@@ -232,7 +232,7 @@ suite("EditorGroupsService", () => {
     const input = disposables.add(
       new (class extends TestFileEditorInput {
         override async resolve() {
-          started.complete();
+          void started.complete();
           await resolved.p;
           return null;
         }

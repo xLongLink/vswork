@@ -285,7 +285,7 @@ suite("Create Session from Pull Request", () => {
     );
     await Promise.resolve();
     const whileCreatingWorktree = [...events];
-    commitBarrier.complete();
+    void commitBarrier.complete();
     const result = await resultPromise;
 
     assert.deepStrictEqual(

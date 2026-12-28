@@ -36,7 +36,7 @@ class WaitTestEditorService extends TestEditorService {
   readonly opened = new DeferredPromise<IUntypedEditorInput[]>();
 
   override async openEditors(editors: IUntypedEditorInput[]) {
-    this.opened.complete(editors);
+    void this.opened.complete(editors);
 
     return [];
   }

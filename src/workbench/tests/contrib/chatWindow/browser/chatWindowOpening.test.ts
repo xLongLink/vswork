@@ -28,7 +28,7 @@ suite("Chat window opening", () => {
     const first = inFlight.run("chat", open);
     const second = inFlight.run("chat", open);
     const other = inFlight.run("other", async () => 0);
-    pending.complete(1);
+    void pending.complete(1);
     await Promise.all([first, second, other]);
     await inFlight.run("chat", open);
 
@@ -53,7 +53,7 @@ suite("Chat window opening", () => {
       URI.parse("chat:/session/peer").toString(),
       open,
     );
-    pending.complete(1);
+    void pending.complete(1);
     await Promise.all([main, peer, peerAgain]);
 
     assert.deepStrictEqual(

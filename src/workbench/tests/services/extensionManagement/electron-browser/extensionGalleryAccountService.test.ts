@@ -274,7 +274,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
     const pending = new DeferredPromise<IRequestContext>();
     const started = new DeferredPromise<void>();
     requestHandler = () => {
-      started.complete();
+      void started.complete();
       return pending.p;
     };
     const provider = createProvider();
@@ -379,7 +379,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
         if (options.url === `${metadataUrl}/other`) {
           return response({}, 404);
         }
-        started.complete();
+        void started.complete();
         return pending.p;
       };
       const provider = createProvider();
@@ -459,7 +459,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
     const pending = new DeferredPromise<IRequestContext>();
     const started = new DeferredPromise<void>();
     requestHandler = () => {
-      started.complete();
+      void started.complete();
       return pending.p;
     };
     const signIns = Promise.all([provider.signIn(), provider.signIn()]);
@@ -1026,7 +1026,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
       const started = new DeferredPromise<void>();
       requestHandler = (options) => {
         if (options.url === metadataUrl) {
-          started.complete();
+          void started.complete();
           return pending.p;
         }
         return metadataResponse(
@@ -1067,7 +1067,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
       const pending = new DeferredPromise<IRequestContext>();
       const started = new DeferredPromise<void>();
       requestHandler = () => {
-        started.complete();
+        void started.complete();
         return pending.p;
       };
       const provider = createProvider();
@@ -1115,7 +1115,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
         const pending = new DeferredPromise<readonly AuthenticationSession[]>();
         const started = new DeferredPromise<void>();
         resourceSessions = () => {
-          started.complete();
+          void started.complete();
           return pending.p;
         };
         const signIn = provider.signIn();
@@ -1150,7 +1150,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
     const pending = new DeferredPromise<IRequestContext>();
     const started = new DeferredPromise<void>();
     requestHandler = () => {
-      started.complete();
+      void started.complete();
       return pending.p;
     };
     sessions = [];

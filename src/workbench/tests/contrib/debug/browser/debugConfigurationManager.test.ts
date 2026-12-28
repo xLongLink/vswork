@@ -221,7 +221,7 @@ suite("debugConfigurationManager", () => {
 
     remoteAgentService = new LinuxRemoteAgentService();
     contextService = new TestContextService();
-    configurationService.setUserConfiguration("launch", {
+    void configurationService.setUserConfiguration("launch", {
       version: "0.2.0",
       configurations: [
         {
@@ -254,7 +254,7 @@ suite("debugConfigurationManager", () => {
   });
 
   test("ignores null entries in launch configurations", () => {
-    configurationService.setUserConfiguration("launch", {
+    void configurationService.setUserConfiguration("launch", {
       version: "0.2.0",
       configurations: [
         { type: "node", request: "launch", name: "valid" },

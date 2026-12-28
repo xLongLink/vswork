@@ -322,11 +322,11 @@ suite("ContextKeyService", () => {
           assert.ok(e.affectsSome(new Set(["testB"])), "testB changed");
           assert.ok(e.affectsSome(new Set(["testC"])), "testC changed");
         } catch (err) {
-          def.error(err);
+          void def.error(err);
           return;
         }
 
-        def.complete(undefined);
+        void def.complete(undefined);
       }),
     );
 

@@ -811,7 +811,7 @@ export class MockDebugAdapter extends AbstractDebugAdapter {
     } else if (message.type === "response") {
       const response = message as DebugProtocol.Response;
       if (this.pendingResponses.has(response.command)) {
-        this.pendingResponses.get(response.command)!.complete(response);
+        void this.pendingResponses.get(response.command)!.complete(response);
       }
     }
   }

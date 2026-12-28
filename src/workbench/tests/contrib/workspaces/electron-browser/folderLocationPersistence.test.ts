@@ -547,7 +547,7 @@ suite("FolderLocationPersistenceContribution", () => {
         ++lookups === 1 ? stale.p : Promise.resolve(undefined),
     });
 
-    stale.complete(resolvedLocation);
+    void stale.complete(resolvedLocation);
     fixture.fireProvidersChanged();
     await settle();
 
@@ -705,7 +705,7 @@ suite("FolderLocationPersistenceContribution", () => {
       });
 
       await timeout(FOLDER_LOCATION_RESTORE_TIMEOUT + 1);
-      resolution.complete(resolvedLocation);
+      void resolution.complete(resolvedLocation);
       await timeout(1);
 
       assert.deepStrictEqual(
@@ -736,7 +736,7 @@ suite("FolderLocationPersistenceContribution", () => {
 
       await timeout(FOLDER_LOCATION_RESOLUTION_TIMEOUT + 1);
       const offered = fixture.prompts.length;
-      resolution.complete(resolvedLocation);
+      void resolution.complete(resolvedLocation);
       await timeout(1);
 
       assert.deepStrictEqual(
@@ -785,7 +785,7 @@ suite("FolderLocationPersistenceContribution", () => {
     await settle();
 
     fixture.fireProvidersChanged();
-    first.complete(undefined);
+    void first.complete(undefined);
     await settle();
 
     assert.deepStrictEqual(
@@ -810,7 +810,7 @@ suite("FolderLocationPersistenceContribution", () => {
     await settle();
 
     fixture.contribution.dispose();
-    resolution.complete(resolvedLocation);
+    void resolution.complete(resolvedLocation);
     await settle();
 
     assert.deepStrictEqual(

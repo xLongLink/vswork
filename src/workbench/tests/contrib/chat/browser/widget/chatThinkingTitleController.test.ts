@@ -284,7 +284,7 @@ suite("ChatThinkingTitleController", () => {
     const cancelled = sent[0].token.isCancellationRequested;
     await clock.tickAsync(300);
     const whileDisabled = item.header.textContent;
-    result.complete("Late generated title");
+    void result.complete("Late generated title");
     await clock.tickAsync(0);
     await setGenerationEnabled(true);
     await clock.tickAsync(300);
@@ -352,7 +352,7 @@ suite("ChatThinkingTitleController", () => {
     chat.controller.setVisible(false);
     const cancelled = sent[0].token.isCancellationRequested;
     item.registration.dispose();
-    held.complete("Late summary");
+    void held.complete("Late summary");
     await clock.tickAsync(0);
     assert.deepStrictEqual(
       {
@@ -442,7 +442,7 @@ suite("ChatThinkingTitleController", () => {
         token: CancellationToken,
       ) {
         sent.push({ content: request.content, token });
-        received.complete();
+        void received.complete();
         return "Reviewed visible reasoning";
       }
     })();

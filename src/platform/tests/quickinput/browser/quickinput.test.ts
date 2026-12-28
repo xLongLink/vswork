@@ -1530,7 +1530,7 @@ suite("QuickInput", () => {
       "below",
       async () => {
         order.push("first:start");
-        firstStarted.complete();
+        void firstStarted.complete();
         await releaseFirst.p;
         const picker = store.add(controller.createQuickPick());
         picker.show();
@@ -1554,7 +1554,7 @@ suite("QuickInput", () => {
     );
     await Promise.resolve();
     const orderWhileFirstIsPending = order.slice();
-    releaseFirst.complete();
+    void releaseFirst.complete();
     await Promise.all([first, second]);
 
     assert.deepStrictEqual(

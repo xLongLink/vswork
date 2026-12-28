@@ -110,7 +110,7 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
 
   async watch(requests: IUniversalWatchRequest[]): Promise<void> {
     if (!this.joinWatch.isSettled) {
-      this.joinWatch.complete();
+      void this.joinWatch.complete();
     }
     this.joinWatch = new DeferredPromise<void>();
 
@@ -140,7 +140,7 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
 
       return await this.updateWatchers(false /* not delayed */);
     } finally {
-      this.joinWatch.complete();
+      void this.joinWatch.complete();
     }
   }
 

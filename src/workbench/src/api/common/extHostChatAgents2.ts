@@ -1657,7 +1657,7 @@ export class ExtHostChatAgents2
       );
       if (pendingResolvers) {
         for (const deferred of pendingResolvers.values()) {
-          deferred.complete(undefined);
+          void deferred.complete(undefined);
         }
         this._pendingCarouselResolvers.delete(requestDto.requestId);
       }
@@ -1897,7 +1897,7 @@ export class ExtHostChatAgents2
 
     const deferred = requestResolvers.get(resolveId);
     if (deferred) {
-      deferred.complete(answers);
+      void deferred.complete(answers);
       requestResolvers.delete(resolveId);
     }
 

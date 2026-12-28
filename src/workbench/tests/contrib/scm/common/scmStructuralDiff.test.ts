@@ -151,7 +151,7 @@ class TestProvider implements StructuralDiffProvider {
     this.original = original;
     this.modified = modified;
     this.context = context;
-    this.started?.complete(token);
+    void this.started?.complete(token);
     if (this.error) {
       throw this.error;
     }

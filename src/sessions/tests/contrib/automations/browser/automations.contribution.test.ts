@@ -830,7 +830,7 @@ suite("Automations Contribution", () => {
           } else if (change === "unavailable") {
             runnable.clear();
           } else {
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               change === "aiDisabled"
                 ? ChatAIDisabledSettingId
                 : CHAT_AUTOMATIONS_ENABLED_SETTING,

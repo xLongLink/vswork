@@ -221,7 +221,7 @@ suite("OnboardingTryoutService", () => {
       kind: "ready",
       run: async () => {
         context.onDidLaunch?.("opened");
-        launched.complete();
+        void launched.complete();
         await finish.p;
         context.onDidFinishGuidance?.({
           outcome: OnboardingOutcome.Skipped,
@@ -240,7 +240,7 @@ suite("OnboardingTryoutService", () => {
     });
     await launched.p;
     const beforeFinishing = telemetry.events.map((event) => event.name);
-    finish.complete();
+    void finish.complete();
     await pending;
 
     assert.deepStrictEqual(
@@ -324,7 +324,7 @@ suite("OnboardingTryoutService", () => {
       kind: "ready",
       run: async () => {
         context.onDidLaunch?.("prepared");
-        launched.complete(context);
+        void launched.complete(context);
         return finish.p;
       },
     }));
@@ -341,7 +341,7 @@ suite("OnboardingTryoutService", () => {
       lastStepIndex: 1,
       stepCount: 2,
     });
-    finish.complete({ kind: "opened" });
+    void finish.complete({ kind: "opened" });
 
     assert.deepStrictEqual(telemetry.snapshot, [
       {
@@ -581,7 +581,7 @@ suite("OnboardingTryoutService", () => {
     registerTryout();
     registerPresentation(async () => {
       preparations++;
-      started.complete();
+      void started.complete();
       return finish.p;
     });
     const first = service.run("test.tryout", CancellationToken.None, {
@@ -589,7 +589,7 @@ suite("OnboardingTryoutService", () => {
     });
     await started.p;
     const second = service.run("test.tryout");
-    finish.complete({
+    void finish.complete({
       kind: "ready",
       run: async () => {
         executions++;
@@ -630,7 +630,7 @@ suite("OnboardingTryoutService", () => {
     registerPresentation(async (context) => {
       events.push(`prepare:${context.id}`);
       if (context.id === "test.tryout") {
-        firstStarted.complete();
+        void firstStarted.complete();
         return firstPreparation.p;
       }
       return {
@@ -667,7 +667,7 @@ suite("OnboardingTryoutService", () => {
     registerPresentation(async () => {
       preparations++;
       if (preparations === 1) {
-        firstStarted.complete();
+        void firstStarted.complete();
         return firstPreparation.p;
       }
       return { kind: "ready", run: async () => ({ kind: "executed" }) };
@@ -755,7 +755,7 @@ suite("OnboardingTryoutService", () => {
     registerTryout();
     registerPresentation(async (context) => {
       context.store.add(toDisposable(() => (disposed = true)));
-      started.complete();
+      void started.complete();
       return finish.p;
     });
 
@@ -763,7 +763,7 @@ suite("OnboardingTryoutService", () => {
     await started.p;
     cancellation.cancel();
     const result = await pending;
-    finish.complete({
+    void finish.complete({
       kind: "ready",
       run: async () => {
         ran = true;
@@ -787,14 +787,14 @@ suite("OnboardingTryoutService", () => {
     const finish = new DeferredPromise<OnboardingTryoutPreparation>();
     registerTryout();
     registerPresentation(async () => {
-      started.complete();
+      void started.complete();
       return finish.p;
     });
     const pending = service.run("test.tryout");
     await started.p;
     service.dispose();
     const result = await pending;
-    finish.complete({ kind: "cancelled" });
+    void finish.complete({ kind: "cancelled" });
     assert.deepStrictEqual(result, { kind: "cancelled" });
   });
 

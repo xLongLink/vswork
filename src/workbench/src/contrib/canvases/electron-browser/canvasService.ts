@@ -237,7 +237,7 @@ export class CanvasService extends Disposable implements ICanvasService {
           }
           this.workingSetSuspensions.clear();
           this.reconcileRestoredPresentations(state.owner);
-          this.restoreSettled?.complete(true);
+          void this.restoreSettled?.complete(true);
           this.restoreSettled = undefined;
         }),
       );
@@ -1351,7 +1351,7 @@ export class CanvasService extends Disposable implements ICanvasService {
       if (this.pendingCloses.get(key) === closed.p) {
         this.pendingCloses.delete(key);
       }
-      closed.complete();
+      void closed.complete();
       if (!this._store.isDisposed) {
         // Its canvas may show again meanwhile, such as beside its chat in another window.
         this.presentationsChanged.trigger(undefined);

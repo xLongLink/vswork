@@ -184,7 +184,7 @@ suite("Media Preview - ImagePreviewEditor", () => {
     });
     fileService.readFile = async (resource) => {
       if (reads++ === 0) {
-        initialReadStarted.complete();
+        void initialReadStarted.complete();
         return initialRead.p;
       }
       return {

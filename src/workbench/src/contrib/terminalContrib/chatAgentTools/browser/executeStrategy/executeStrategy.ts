@@ -272,7 +272,7 @@ export async function trackIdleOnPrompt(
   const scheduler = store.add(
     new RunOnceScheduler(() => {
       log?.(`Idle scheduler fired, completing (dataEvents=${dataEventCount})`);
-      idleOnPrompt.complete();
+      void idleOnPrompt.complete();
     }, idleDurationMs),
   );
 

@@ -205,7 +205,7 @@ class MutableAddressProvider implements IAddressProvider {
 
   setAddress(address: IAddress): void {
     this._address = address;
-    this._pending?.complete(address);
+    void this._pending?.complete(address);
     this._pending = null;
   }
 }

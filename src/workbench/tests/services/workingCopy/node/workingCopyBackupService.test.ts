@@ -462,7 +462,7 @@ suite("Streamed working copy backups", () => {
     const migrating = service.withBackupPathTransition(async () => {
       await fs.rename(joinPath(root, "backups").fsPath, newHome.fsPath);
       service.reinitialize(newHome);
-      entered.complete();
+      void entered.complete();
       await release.p;
       return "migrated";
     });
@@ -488,7 +488,7 @@ suite("Streamed working copy backups", () => {
         service.toBackupResource(secondIdentifier),
       ),
     };
-    release.complete();
+    void release.complete();
     const result = await migrating;
     await Promise.all([queued, discarded, joined]);
 
@@ -562,7 +562,7 @@ suite("Streamed working copy backups", () => {
     const release = new DeferredPromise<void>();
     const failedMigration = assert.rejects(
       service.withBackupPathTransition(async () => {
-        entered.complete();
+        void entered.complete();
         await release.p;
         throw new Error("migration failed");
       }),
@@ -570,7 +570,7 @@ suite("Streamed working copy backups", () => {
     );
     await entered.p;
     const discarded = service.discardBackups();
-    release.complete();
+    void release.complete();
     await Promise.all([failedMigration, discarded]);
     await service.backup(
       identifier,

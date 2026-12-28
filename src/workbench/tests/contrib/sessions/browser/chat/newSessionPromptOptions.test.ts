@@ -433,7 +433,7 @@ suite("NewSessionPromptOptionsWidget", () => {
 
     const firstRefresh = refreshPromptOptions.call(harness);
     const secondRefresh = refreshPromptOptions.call(harness);
-    first.complete({
+    void first.complete({
       kind: "resolved",
       options: [option("feature", "Implement a feature")],
     });
@@ -482,7 +482,7 @@ suite("NewSessionPromptOptionsWidget", () => {
       ?.click();
     await timeout(0);
     const duringInsertion = [...events];
-    inserting.complete(true);
+    void inserting.complete(true);
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -537,7 +537,10 @@ suite("NewSessionPromptOptionsWidget", () => {
         options: [option("bug", "Fix a bug")],
       })),
     ];
-    result.complete({ kind: "resolved", options: [option("ci", "Fix CI")] });
+    void result.complete({
+      kind: "resolved",
+      options: [option("ci", "Fix CI")],
+    });
 
     assert.deepStrictEqual(
       {
@@ -631,7 +634,7 @@ suite("NewSessionPromptOptionsWidget", () => {
 
     const refreshing = refreshPromptOptions.call(harness, source.token);
     source.cancel();
-    result.complete({
+    void result.complete({
       kind: "resolved",
       options: [option("feature", "Implement a feature")],
     });

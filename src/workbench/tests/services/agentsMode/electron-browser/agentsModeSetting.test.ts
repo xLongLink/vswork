@@ -300,7 +300,7 @@ suite("AgentsModeSettingContribution", () => {
       const entered = setSetting(configuration, true);
       await timeout(0);
       await change(configuration, chatEntitlement.setHidden);
-      entering?.complete();
+      void entering?.complete();
       await entered;
       await queue;
       return service.isActive;

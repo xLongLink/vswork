@@ -201,7 +201,7 @@ export class JsonRpcProtocol extends Disposable {
     const request = this._pendingRequests.get(response.id);
     if (request) {
       this._pendingRequests.delete(response.id);
-      request.promise.complete(response.result);
+      void request.promise.complete(response.result);
       request.cts.dispose(true);
     }
   }
@@ -214,7 +214,7 @@ export class JsonRpcProtocol extends Disposable {
     const request = this._pendingRequests.get(response.id);
     if (request) {
       this._pendingRequests.delete(response.id);
-      request.promise.error(
+      void request.promise.error(
         new JsonRpcError(
           response.error.code,
           response.error.message,

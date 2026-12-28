@@ -437,7 +437,7 @@ suite("ChatViewHostService", () => {
     const waiting = { accesses: accesses(), settled };
     const widget = upcastPartial<ChatWidget>({});
     Object.assign(view, { widget });
-    created.complete(widget);
+    void created.complete(widget);
     assert.deepStrictEqual(
       { unchanged, waiting, revealed: (await pending) === widget },
       {
@@ -1183,7 +1183,7 @@ suite("ChatViewHostService", () => {
     });
     const newChat = service.newChat(undefined, { ownChat: true });
     await service.openSession(URI.parse("test:/newer"));
-    opening.complete();
+    void opening.complete();
     const handled = await newChat;
 
     assert.deepStrictEqual(

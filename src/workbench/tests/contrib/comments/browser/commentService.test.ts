@@ -139,7 +139,7 @@ suite("CommentService", () => {
     );
     await timeout(0);
     const whileToggling = events.map((event) => event.data);
-    reaction.complete();
+    void reaction.complete();
     await toggled;
 
     assert.deepStrictEqual(

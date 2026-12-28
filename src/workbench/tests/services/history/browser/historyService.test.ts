@@ -128,18 +128,18 @@ suite("HistoryService", function () {
 
     const configurationService = new TestConfigurationService();
     if (scope === GoScope.EDITOR_GROUP) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "workbench.editor.navigationScope",
         "editorGroup",
       );
     } else if (scope === GoScope.EDITOR) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "workbench.editor.navigationScope",
         "editor",
       );
     }
     if (configureSearchExclude) {
-      configurationService.setUserConfiguration("search", {
+      void configurationService.setUserConfiguration("search", {
         exclude: { "**/node_modules/**": true },
       });
     }
@@ -994,7 +994,7 @@ suite("HistoryService", function () {
     const onDidActiveEditorChange = new DeferredPromise<void>();
     disposables.add(
       editorService.onDidActiveEditorChange((e) => {
-        onDidActiveEditorChange.complete(e);
+        void onDidActiveEditorChange.complete(e);
       }),
     );
 
@@ -1021,7 +1021,7 @@ suite("HistoryService", function () {
     const onDidActiveEditorChange = new DeferredPromise<void>();
     disposables.add(
       editorService.onDidActiveEditorChange((e) => {
-        onDidActiveEditorChange.complete(e);
+        void onDidActiveEditorChange.complete(e);
       }),
     );
 

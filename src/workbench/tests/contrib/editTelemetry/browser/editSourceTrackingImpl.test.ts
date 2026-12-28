@@ -1248,7 +1248,7 @@ suite("Edit Source Tracking Windows", () => {
           async (original, modified) => {
             if (firstDiff) {
               firstDiff = false;
-              diffStarted.complete();
+              void diffStarted.complete();
               await releaseDiff.p;
             }
             return computeStringDiffWithMetadata(
@@ -1300,7 +1300,7 @@ suite("Edit Source Tracking Windows", () => {
               ),
             );
           }
-          releaseDiff.complete();
+          void releaseDiff.complete();
           await timeout(10);
 
           const modes =
@@ -1368,7 +1368,7 @@ suite("Edit Source Tracking Windows", () => {
             },
           );
         } finally {
-          releaseDiff.complete();
+          void releaseDiff.complete();
           context.disposables.dispose();
           await timeout(10);
         }
@@ -1774,7 +1774,7 @@ suite("Edit Source Tracking Windows", () => {
           if (trigger !== "hashChange") {
             return undefined;
           }
-          prepareStarted.complete();
+          void prepareStarted.complete();
           await continuePrepare.p;
           return {
             flushToken: "flush-1",
@@ -1801,7 +1801,7 @@ suite("Edit Source Tracking Windows", () => {
       await prepareStarted.p;
       suppressed = true;
       onDidSuppress.fire("observation");
-      continuePrepare.complete();
+      void continuePrepare.complete();
       await timeout(10);
 
       assert.deepStrictEqual(
@@ -2679,6 +2679,6 @@ class TestExternalEditCorrelation implements IExternalEditCorrelation {
   }
 
   completeDrain(): void {
-    this._drain.complete();
+    void this._drain.complete();
   }
 }

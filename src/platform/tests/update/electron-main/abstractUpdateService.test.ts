@@ -116,7 +116,7 @@ class TestUpdateService extends AbstractUpdateService {
     try {
       await super.initialize();
     } finally {
-      this._initialized.complete();
+      void this._initialized.complete();
     }
   }
 
@@ -148,7 +148,7 @@ class TestUpdateService extends AbstractUpdateService {
   }
 
   protected override async postInitialize(): Promise<void> {
-    this._postInitializeStarted.complete();
+    void this._postInitializeStarted.complete();
     await this._postInitializeGate;
   }
 
@@ -207,7 +207,7 @@ suite("AbstractUpdateService", () => {
     },
   ): TestUpdateService {
     configurationService = new PolicyTestConfigurationService();
-    configurationService.setUserConfiguration("update.mode", mode);
+    void configurationService.setUserConfiguration("update.mode", mode);
     requestCount = 0;
 
     const lifecycleMainService = {
@@ -273,7 +273,7 @@ suite("AbstractUpdateService", () => {
     service: TestUpdateService,
     mode: string,
   ): Promise<unknown> {
-    configurationService.setUserConfiguration("update.mode", mode);
+    void configurationService.setUserConfiguration("update.mode", mode);
     const next = Event.toPromise(service.onStateChange);
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
@@ -387,7 +387,7 @@ suite("AbstractUpdateService", () => {
       assert.strictEqual(service.checkCount, 0);
 
       meteredConnectionService.setIsConnectionMetered(true);
-      connectionInitialized.complete();
+      void connectionInitialized.complete();
       await service.whenInitialized;
       await clock.tickAsync(30 * 1000);
       assert.strictEqual(service.checkCount, 0);
@@ -414,7 +414,7 @@ suite("AbstractUpdateService", () => {
       await clock.tickAsync(0);
       assert.strictEqual(service.checkCount, 0);
 
-      postInitializeGate.complete();
+      void postInitializeGate.complete();
       await service.whenInitialized;
       await clock.tickAsync(0);
       assert.strictEqual(service.checkCount, 0);
@@ -596,7 +596,7 @@ suite("AbstractUpdateService", () => {
     await timeout(0);
     assert.strictEqual(service.downloadCount, 0);
 
-    configurationService.setUserConfiguration("update.mode", "default");
+    void configurationService.setUserConfiguration("update.mode", "default");
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
     } as unknown as IConfigurationChangeEvent);
@@ -641,7 +641,7 @@ suite("AbstractUpdateService", () => {
 
       await clock.tickAsync(5 * 60 * 1000);
       meteredConnectionService.setIsConnectionMetered(true);
-      latestVersionResult.complete(false);
+      void latestVersionResult.complete(false);
       await clock.tickAsync(0);
       assert.deepStrictEqual(
         { checkCount: service.checkCount, state: service.state.type },
@@ -709,7 +709,7 @@ suite("AbstractUpdateService", () => {
       if (cancelled) {
         cts.cancel(); // the user returns while checking
       }
-      latestVersionResult.complete(true);
+      void latestVersionResult.complete(true);
       await restart;
       results[cancelled ? "cancelled" : "notCancelled"] = service.state.type;
     }
@@ -728,7 +728,7 @@ suite("AbstractUpdateService", () => {
       reason: DisablementReason.NotBuilt,
     });
 
-    configurationService.setUserConfiguration("update.mode", "none");
+    void configurationService.setUserConfiguration("update.mode", "none");
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
     } as unknown as IConfigurationChangeEvent);
@@ -752,7 +752,7 @@ suite("AbstractUpdateService", () => {
     store.add(service.onStateChange(() => stateChanges++));
 
     // Re-write the same 'none' value: this affects `update.mode` but does not change the outcome.
-    configurationService.setUserConfiguration("update.mode", "none");
+    void configurationService.setUserConfiguration("update.mode", "none");
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
     } as unknown as IConfigurationChangeEvent);
@@ -782,7 +782,7 @@ suite("AbstractUpdateService", () => {
     const states: StateType[] = [];
     store.add(service.onStateChange((s) => states.push(s.type)));
 
-    configurationService.setUserConfiguration("update.mode", "none");
+    void configurationService.setUserConfiguration("update.mode", "none");
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
     } as unknown as IConfigurationChangeEvent);
@@ -794,7 +794,7 @@ suite("AbstractUpdateService", () => {
       "should show Cancelling while cancellation is in progress",
     );
 
-    gate.complete();
+    void gate.complete();
     await timeout(0);
 
     assert.deepStrictEqual(service.state, {

@@ -100,7 +100,7 @@ suite("PromptValidator", () => {
     otherCopilotSkillInventory = undefined;
 
     testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,
       true,
     );

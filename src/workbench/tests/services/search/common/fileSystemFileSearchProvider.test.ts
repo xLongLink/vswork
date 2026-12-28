@@ -296,7 +296,7 @@ suite("FileSystemFileSearchProvider", () => {
       new (class extends InMemoryFileSystemProvider {
         override async readdir(resource: URI): Promise<[string, FileType][]> {
           if (blocked) {
-            started.complete();
+            void started.complete();
             await release.p;
           }
           return super.readdir(resource);
@@ -313,7 +313,7 @@ suite("FileSystemFileSearchProvider", () => {
     await started.p;
     cancellation.cancel();
     await assert.rejects(first, (error) => error instanceof CancellationError);
-    release.complete();
+    void release.complete();
     const second = await search.fileSearch({
       ...query,
       cacheKey: "shared",

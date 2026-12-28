@@ -70,7 +70,7 @@ class MicrosoftAuthentication extends mock<IAuthenticationService>() {
   ): Promise<readonly AuthenticationSession[]> {
     this.calls.push(args);
     if (args[1] === undefined) {
-      this.pendingIdentityStarted?.complete();
+      void this.pendingIdentityStarted?.complete();
       if (this.pendingIdentity) {
         return this.pendingIdentity.p;
       }
@@ -80,7 +80,7 @@ class MicrosoftAuthentication extends mock<IAuthenticationService>() {
         accessToken: "account-list-placeholder",
       }));
     }
-    this.pendingStarted?.complete();
+    void this.pendingStarted?.complete();
     return this.pending ? this.pending.p : this.sessions;
   }
 
@@ -88,7 +88,7 @@ class MicrosoftAuthentication extends mock<IAuthenticationService>() {
     ...args: Parameters<IAuthenticationService["createSession"]>
   ): Promise<AuthenticationSession> {
     this.created.push(args);
-    this.interactiveStarted.complete();
+    void this.interactiveStarted.complete();
     assert.ok(this.interactiveResult);
     return this.interactiveResult;
   }
@@ -536,7 +536,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       authenticate: async (request: IAgentHostAuthenticateRequest) => {
         if (request.resource === services[0].resource) {
           sent.push(request.token);
-          started.complete();
+          void started.complete();
           await release.p;
         }
       },
@@ -552,7 +552,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       offerAgents(services[0]),
       options,
     );
-    release.complete();
+    void release.complete();
     await Promise.all([first, second]);
     assert.deepStrictEqual(sent, ["cached-0"]);
   });
@@ -627,7 +627,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       authenticate: async (request: IAgentHostAuthenticateRequest) => {
         if (request.resource === services[0].resource) {
           sent.push(request.token);
-          started.complete();
+          void started.complete();
           await release.p;
         }
       },
@@ -641,7 +641,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const first = run();
     await started.p;
     const second = run();
-    release.complete();
+    void release.complete();
     const settled = await Promise.allSettled([first, second]);
     const before = sent.length;
     await f.instantiation.invokeFunction(
@@ -688,7 +688,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       authenticate: async (request: IAgentHostAuthenticateRequest) => {
         if (request.resource === services[0].resource) {
           sent.push(request.token);
-          (sent.length === 1 ? firstStarted : secondStarted).complete();
+          void (sent.length === 1 ? firstStarted : secondStarted).complete();
           await release.p;
         }
       },
@@ -703,7 +703,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
     await firstStarted.p;
     const second = run();
     await secondStarted.p;
-    release.complete();
+    void release.complete();
     const settled = await Promise.allSettled([first, second]);
     const before = sent.length;
     await f.instantiation.invokeFunction(
@@ -1014,7 +1014,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const resolved = f.resolve();
     await Promise.resolve();
     f.defaults.currentDefaultAccount = null;
-    f.authentication.pending.complete([selected]);
+    void f.authentication.pending.complete([selected]);
     await assert.rejects(resolved, isCancellationError);
   });
 
@@ -1072,7 +1072,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
         agents,
         options,
       );
-      pending.complete([selected]);
+      void pending.complete([selected]);
       await cancelled;
       assert.deepStrictEqual(
         {
@@ -1150,7 +1150,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
     const f = fixture();
     f.authentication.pending = new DeferredPromise();
     const resolved = f.resolve();
-    f.authentication.pending.error(
+    void f.authentication.pending.error(
       new Error("authentication provider unavailable"),
     );
     await assert.rejects(resolved, /authentication provider unavailable/);
@@ -1394,7 +1394,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       [{ id: selected.id, scopes: [] }],
       options,
     );
-    interactive.complete(selected);
+    void interactive.complete(selected);
     await assert.rejects(recovering, isCancellationError);
     assert.deepStrictEqual(
       { duringRecovery, tokens: forwarded.map((request) => request.token) },
@@ -1658,7 +1658,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       authenticate: async (request: IAgentHostAuthenticateRequest) => {
         forwarded.push(request.token);
         if (request.token) {
-          started.complete();
+          void started.complete();
           await accepted.p;
         }
       },
@@ -1688,7 +1688,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       [{ id: selected.id, scopes: [] }],
       options,
     );
-    accepted.complete();
+    void accepted.complete();
     await finished;
     assert.deepStrictEqual(forwarded, [selected.accessToken, ""]);
   });
@@ -1708,7 +1708,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
         },
       }),
     );
-    f.authentication.pending.error(new Error("provider unavailable"));
+    void f.authentication.pending.error(new Error("provider unavailable"));
     await assert.rejects(result, /provider unavailable/);
     assert.deepStrictEqual(
       { forwarded, prompts: f.authentication.created },
@@ -1730,7 +1730,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
         },
       });
     await f.authentication.interactiveStarted.p;
-    interactive.error(new CancellationError());
+    void interactive.error(new CancellationError());
     await assert.rejects(result, isCancellationError);
     assert.deepStrictEqual(
       { forwarded, account: f.defaults.currentDefaultAccount?.sessionId },
@@ -1756,7 +1756,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
       }),
     );
     current = false;
-    f.authentication.pending.complete([selected]);
+    void f.authentication.pending.complete([selected]);
     await assert.rejects(result, isCancellationError);
     assert.deepStrictEqual(
       { forwarded, prompts: f.authentication.created },

@@ -535,7 +535,7 @@ export class WorkbenchContributionsRegistry
         mark(`code/didCreateWorkbenchContributions/${phase}`);
 
         if (phase === LifecyclePhase.Restored) {
-          this.pendingRestoredContributions.complete();
+          void this.pendingRestoredContributions.complete();
         }
       }
     };

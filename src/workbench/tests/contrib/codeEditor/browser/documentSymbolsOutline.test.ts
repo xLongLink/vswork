@@ -324,7 +324,7 @@ suite("DocumentSymbolsOutline adapters", () => {
       if (requests++ === 0) {
         return Promise.resolve();
       }
-      pending.complete(token);
+      void pending.complete(token);
       return new Promise<void>((resolve) => {
         const listener = token.onCancellationRequested(() => {
           listener.dispose();

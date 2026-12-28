@@ -371,7 +371,7 @@ suite("TerminalCompletionService", () => {
 
     test("rejects control characters in array and list provider labels", () =>
       runWithFakedTimers({}, async () => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           TerminalSuggestSettingId.Providers,
           {},
         );
@@ -1209,7 +1209,7 @@ suite("TerminalCompletionService", () => {
     });
 
     test("cd | should show paths from $CDPATH (relative)", async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "terminal.integrated.suggest.cdPath",
         "relative",
       );
@@ -1235,7 +1235,7 @@ suite("TerminalCompletionService", () => {
     });
 
     test("cd | should show paths from $CDPATH (absolute)", async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "terminal.integrated.suggest.cdPath",
         "absolute",
       );
@@ -1272,7 +1272,7 @@ suite("TerminalCompletionService", () => {
       };
       const safeLabels: boolean[][] = [];
       for (const cdPath of ["relative", "absolute"]) {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "terminal.integrated.suggest.cdPath",
           cdPath,
         );
@@ -1299,7 +1299,7 @@ suite("TerminalCompletionService", () => {
     });
 
     test("cd | should support pulling from multiple paths in $CDPATH", async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "terminal.integrated.suggest.cdPath",
         "relative",
       );
@@ -1890,7 +1890,7 @@ suite("TerminalCompletionService", () => {
       const providers = [defaultProvider, newProvider];
 
       // Set empty configuration (no provider keys)
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalSuggestSettingId.Providers,
         {},
       );
@@ -1917,7 +1917,7 @@ suite("TerminalCompletionService", () => {
       const providers = [provider1, provider2];
 
       // Disable provider1, leave provider2 unconfigured
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalSuggestSettingId.Providers,
         {
           provider1: false,
@@ -1945,7 +1945,7 @@ suite("TerminalCompletionService", () => {
       const providers = [provider1, provider2];
 
       // Explicitly enable provider1, leave provider2 unconfigured
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalSuggestSettingId.Providers,
         {
           provider1: true,
@@ -1974,7 +1974,7 @@ suite("TerminalCompletionService", () => {
       const providers = [provider1, provider2, provider3];
 
       // Mixed configuration: enable provider1, disable provider2, leave provider3 unconfigured
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalSuggestSettingId.Providers,
         {
           provider1: true,

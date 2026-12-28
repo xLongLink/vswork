@@ -53,7 +53,7 @@ function renderCommentTreeMetadata(
   const configurationService = instantiationService.get(
     IConfigurationService,
   ) as TestConfigurationService;
-  configurationService.setUserConfiguration(COMMENTS_SECTION, {
+  void configurationService.setUserConfiguration(COMMENTS_SECTION, {
     useRelativeTime: true,
   });
 

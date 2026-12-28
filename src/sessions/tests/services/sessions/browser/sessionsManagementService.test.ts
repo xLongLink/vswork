@@ -3608,7 +3608,7 @@ suite("SessionsManagementService", () => {
       const { view, container, sessionsChanged } = harness(sessions, {
         prepare: async (session) => {
           if (session === parent) {
-            started.complete();
+            void started.complete();
             await finish.p;
           }
         },
@@ -3625,7 +3625,7 @@ suite("SessionsManagementService", () => {
       await started.p;
       sessions.splice(0, 1);
       sessionsChanged.fire({ added: [], removed: [parent], changed: [] });
-      finish.complete();
+      void finish.complete();
       await opening;
       assert.deepStrictEqual(
         {
@@ -3709,7 +3709,7 @@ suite("SessionsManagementService", () => {
       const { view, container } = harness([parent, b], {
         prepare: async (session) => {
           if (session === parent) {
-            started.complete();
+            void started.complete();
             await finish.p;
           }
         },
@@ -3724,7 +3724,7 @@ suite("SessionsManagementService", () => {
       );
       await started.p;
       view.closeSession(b);
-      finish.complete();
+      void finish.complete();
       await opening;
       assert.deepStrictEqual(
         {
@@ -4444,7 +4444,7 @@ suite("SessionsManagementService", () => {
           ".remote-host-unavailable-empty-state-progress",
         )?.textContent,
       };
-      preparation.complete();
+      void preparation.complete();
       await opening;
       assert.deepStrictEqual(
         {
@@ -4638,10 +4638,10 @@ suite("SessionsManagementService", () => {
         const retryFinished = new DeferredPromise<void>();
         Object.assign(leaf, {
           reopenChat: async () => {
-            retryStarted.complete();
+            void retryStarted.complete();
             await releaseRetry.p;
             leaf.input.value = "history restored";
-            retryFinished.complete();
+            void retryFinished.complete();
           },
         });
         let openingSettled = false;
@@ -4663,7 +4663,7 @@ suite("SessionsManagementService", () => {
           visible: slotSessionsOf(view).map((session) => session?.sessionId),
           active: activeSessionOf(view)?.sessionId,
         };
-        releaseRetry.complete();
+        void releaseRetry.complete();
         await Promise.all([opening, retryFinished.p]);
 
         assert.deepStrictEqual(
@@ -4696,7 +4696,7 @@ suite("SessionsManagementService", () => {
       const { view } = harness([first, second], {
         prepare: async (session) => {
           if (prepareFirst && session === first) {
-            preparationStarted.complete();
+            void preparationStarted.complete();
             await preparation.p;
           }
         },
@@ -4714,7 +4714,7 @@ suite("SessionsManagementService", () => {
         openingSettled,
         active: activeSessionOf(view)?.sessionId,
       };
-      preparation.complete();
+      void preparation.complete();
       await opening;
 
       assert.deepStrictEqual(
@@ -4822,7 +4822,7 @@ suite("SessionsManagementService", () => {
       const { content, view } = harness([a, b, c], {
         prepare: async (session) => {
           if (session === c) {
-            started.complete();
+            void started.complete();
             await finish.p;
           }
         },
@@ -4832,7 +4832,7 @@ suite("SessionsManagementService", () => {
       const pending = view.openSessionsAt([c], "a", "up");
       await started.p;
       await view.openSession(b.resource);
-      finish.complete();
+      void finish.complete();
       await pending;
       assert.deepStrictEqual(
         {
@@ -5393,7 +5393,7 @@ suite("SessionsManagementService", () => {
             const started = new DeferredPromise<void>();
             const finish = new DeferredPromise<void>();
             const pause = async () => {
-              started.complete();
+              void started.complete();
               await finish.p;
             };
             const { content, view, sessionsChanged } = harness(sessions, {
@@ -5444,7 +5444,7 @@ suite("SessionsManagementService", () => {
                 changed: [],
               });
             }
-            finish.complete();
+            void finish.complete();
             await opening;
             const committed = change === "unrelated";
             const opened =
@@ -5480,7 +5480,7 @@ suite("SessionsManagementService", () => {
       const { view, sessionsChanged } = harness(sessions, {
         prepare: async (session) => {
           if (session === c) {
-            started.complete();
+            void started.complete();
             await finish.p;
           }
         },
@@ -5491,7 +5491,7 @@ suite("SessionsManagementService", () => {
       const replacement = created("d");
       sessions[3] = replacement;
       sessionsChanged.fire({ added: [], removed: [], changed: [replacement] });
-      finish.complete();
+      void finish.complete();
       await opening;
       assert.deepStrictEqual(
         slotSessionsOf(view).map((session) => session?.sessionId),
@@ -7793,7 +7793,7 @@ suite("SessionsManagementService", () => {
       }
       override resolveSessionResource(resource: URI): Promise<URI | undefined> {
         if (extUriBiasedIgnorePathCase.isEqual(resource, target.resource)) {
-          resolutionStarted.complete();
+          void resolutionStarted.complete();
           return targetResolution.p;
         }
         return Promise.resolve(undefined);
@@ -7809,7 +7809,7 @@ suite("SessionsManagementService", () => {
     const openTarget = view.openSession(target.resource);
     await resolutionStarted.p;
     onDidChangeSessions.fire({ added: [], removed: [active], changed: [] });
-    targetResolution.complete(undefined);
+    void targetResolution.complete(undefined);
     await openTarget;
 
     assert.strictEqual(activeSessionOf(view)?.sessionId, "target");
@@ -8860,7 +8860,7 @@ suite("SessionsManagementService", () => {
         const provider = new (class extends TestSessionsProvider {
           override resolveSessionResource(): Promise<URI | undefined> {
             if (deferResolution) {
-              resolutionStarted.complete();
+              void resolutionStarted.complete();
               return resolution.p;
             }
             return Promise.resolve(undefined);
@@ -8886,7 +8886,7 @@ suite("SessionsManagementService", () => {
         await resolutionStarted.p;
         await open();
         deferResolution = false;
-        resolution.complete(undefined);
+        void resolution.complete(undefined);
         await navigating;
         const afterResolution =
           customViewService.activeCustomView.get()?.id ??
@@ -8979,7 +8979,7 @@ suite("SessionsManagementService", () => {
               deferResolution &&
               extUriBiasedIgnorePathCase.isEqual(resource, first.resource)
             ) {
-              resolutionStarted.complete();
+              void resolutionStarted.complete();
               return resolution.p;
             }
             return Promise.resolve(undefined);
@@ -9006,7 +9006,7 @@ suite("SessionsManagementService", () => {
           activeSessionOf(view)?.sessionId ??
           "newSession";
         await view.openSession(third.resource);
-        resolution.complete(undefined);
+        void resolution.complete(undefined);
         await navigating;
         const afterResolution = activeSessionOf(view)?.sessionId;
         await view.openPreviousSession();
@@ -9327,7 +9327,7 @@ suite("SessionsManagementService", () => {
       const creation = new DeferredPromise<IChat>();
       const provider = new (class extends TestSessionsProvider {
         override createNewChat(): Promise<IChat> {
-          creationStarted.complete();
+          void creationStarted.complete();
           return creation.p;
         }
       })(session);
@@ -9339,7 +9339,7 @@ suite("SessionsManagementService", () => {
       await creationStarted.p;
       showTestCustomView(customViewService, disposables);
       const focusCount = sessionsPartService.focusedSessions.length;
-      creation.complete(createdChat);
+      void creation.complete(createdChat);
       await opening;
 
       assert.deepStrictEqual(
@@ -9420,7 +9420,7 @@ suite("SessionsManagementService", () => {
       const resolution = new DeferredPromise<URI | undefined>();
       const provider = new (class extends TestSessionsProvider {
         override resolveSessionResource(): Promise<URI | undefined> {
-          resolutionStarted.complete();
+          void resolutionStarted.complete();
           return resolution.p;
         }
       })(session);
@@ -9433,7 +9433,7 @@ suite("SessionsManagementService", () => {
       const opening = view.openSession(session.resource);
       await resolutionStarted.p;
       await view.openNewSession();
-      resolution.complete(undefined);
+      void resolution.complete(undefined);
       await opening;
 
       assert.deepStrictEqual(
@@ -9646,7 +9646,7 @@ suite("SessionsManagementService", () => {
       const resolution = new DeferredPromise<URI | undefined>();
       const provider = new (class extends TestSessionsProvider {
         override resolveSessionResource(): Promise<URI | undefined> {
-          resolutionStarted.complete();
+          void resolutionStarted.complete();
           return resolution.p;
         }
       })(session);
@@ -9663,7 +9663,7 @@ suite("SessionsManagementService", () => {
       const opening = view.openSession(session.resource);
       await resolutionStarted.p;
       await canvasService.openCanvas("inbox");
-      resolution.complete(undefined);
+      void resolution.complete(undefined);
       await opening;
       const opened = canvasService.activeCanvasOpen.get()?.id;
       await view.openPreviousSession();
@@ -11664,7 +11664,7 @@ suite("SessionsManagementService", () => {
     await Promise.resolve();
     staleCts.cancel();
     const latestResult = await view.openNewSession({ folderUri: latestFolder });
-    staleTrust.complete(true);
+    void staleTrust.complete(true);
     const staleResult = await staleOpen;
 
     assert.deepStrictEqual(
@@ -12112,7 +12112,7 @@ suite("SessionsManagementService", () => {
     const opening = view.openSession(target.resource);
     await timeout(0);
     const activeBeforePreparation = activeSessionOf(view)?.sessionId;
-    preparation.complete();
+    void preparation.complete();
     await opening;
 
     assert.deepStrictEqual(
@@ -12148,7 +12148,7 @@ suite("SessionsManagementService", () => {
     await timeout(0);
     const duringPreparation = activeSessionOf(view)?.sessionId;
     await view.openSession(next.resource);
-    preparation.complete();
+    void preparation.complete();
     await opening;
     assert.deepStrictEqual(
       { duringPreparation, afterNavigation: activeSessionOf(view)?.sessionId },
@@ -12935,7 +12935,7 @@ suite("SessionsManagementService", () => {
         activeSessionCreatedDuringPreparation: false,
       },
     );
-    preparation.complete();
+    void preparation.complete();
     await send;
 
     assert.deepStrictEqual(
@@ -13011,7 +13011,7 @@ suite("SessionsManagementService", () => {
         requestInProgress: true,
       },
     );
-    preparation.complete();
+    void preparation.complete();
     await assert.rejects(send, /prepare failed/);
 
     assert.deepStrictEqual(
@@ -13055,7 +13055,7 @@ suite("SessionsManagementService", () => {
     const inputDuringCreate = service.getInFlightNewSessionRequest(
       session.resource,
     );
-    createChatBarrier.complete();
+    void createChatBarrier.complete();
     await send;
 
     assert.deepStrictEqual(
@@ -13090,7 +13090,7 @@ suite("SessionsManagementService", () => {
       override async createNewChat(): Promise<IChat> {
         const index = createCount++;
         if (createCount === createBarriers.length) {
-          bothCreatesStarted.complete();
+          void bothCreatesStarted.complete();
         }
         await createBarriers[index].p;
         return session.mainChat.get();
@@ -13108,12 +13108,12 @@ suite("SessionsManagementService", () => {
     const whileBothPending = service
       .getInFlightNewSessionRequests()
       .map((session) => session.sessionId);
-    createBarriers[0].complete();
+    void createBarriers[0].complete();
     await first;
     const afterFirstSettles = service
       .getInFlightNewSessionRequests()
       .map((session) => session.sessionId);
-    createBarriers[1].complete();
+    void createBarriers[1].complete();
     await second;
 
     assert.deepStrictEqual(
@@ -13152,7 +13152,7 @@ suite("SessionsManagementService", () => {
     const send = service.sendNewChatRequest(session, { query: "hi" });
     await timeout(0);
     const duringCreate = service.getInFlightNewSessionRequests();
-    createChatBarrier.complete();
+    void createChatBarrier.complete();
     await send;
 
     assert.deepStrictEqual(duringCreate, []);
@@ -13319,7 +13319,7 @@ suite("SessionsManagementService", () => {
           });
           return replacement;
         } finally {
-          sendRequestFinished.complete();
+          void sendRequestFinished.complete();
         }
       }
     })(replacement);
@@ -13595,7 +13595,7 @@ suite("SessionsManagementService", () => {
           options: ISendRequestSentEvent["options"],
         ): Promise<ISession> {
           background = options.background;
-          entered.complete();
+          void entered.complete();
           await released.p;
           if (fail) {
             throw new Error("Send failed");
@@ -13627,7 +13627,7 @@ suite("SessionsManagementService", () => {
       const completed = fail ? assert.rejects(sending, /Send failed/) : sending;
       await entered.p;
       const pending = !settled;
-      released.complete();
+      void released.complete();
       await completed;
 
       assert.deepStrictEqual(
@@ -14109,7 +14109,7 @@ suite("SessionsManagementService", () => {
         } as unknown as ISessionWorkspace;
       }
       override async getNewSessionConfig() {
-        configurationStarted.complete();
+        void configurationStarted.complete();
         await configurationBarrier.p;
         return undefined;
       }
@@ -14142,7 +14142,7 @@ suite("SessionsManagementService", () => {
     const duringConfiguration = service
       .getSessions()
       .map((session) => session.sessionId);
-    configurationBarrier.complete();
+    void configurationBarrier.complete();
     await sending;
 
     assert.deepStrictEqual(
@@ -14520,7 +14520,7 @@ suite("SessionsManagementService", () => {
       }
       override async setWorktreeConfiguration(): Promise<void> {
         events.push("configure");
-        configurationCompleted.complete();
+        void configurationCompleted.complete();
       }
       override async sendRequest(
         _sessionId: string,
@@ -14544,7 +14544,7 @@ suite("SessionsManagementService", () => {
         activity: "Fetching pull request...",
         async resolve() {
           events.push("prepare");
-          requestPreparationStarted.complete();
+          void requestPreparationStarted.complete();
           await requestOptionsBarrier.p;
           return { query: "prepared" };
         },
@@ -14565,7 +14565,7 @@ suite("SessionsManagementService", () => {
     const inFlightWhilePreparing = service
       .getInFlightNewSessionRequests()
       .map((session) => session.sessionId);
-    requestOptionsBarrier.complete();
+    void requestOptionsBarrier.complete();
     await sendPromise;
 
     assert.deepStrictEqual(
@@ -19254,7 +19254,7 @@ suite("SessionsManagementService", () => {
       });
       await view.openSession(sessionB.resource);
       trust.pending = undefined;
-      pendingTrust.complete(true);
+      void pendingTrust.complete(true);
       await closing;
       const afterTrust = {
         active: activeSessionOf(view)?.sessionId,
@@ -21328,7 +21328,7 @@ suite("SessionsManagementService", () => {
       };
       slot.createNewSession(folder);
       const ended = Event.toPromise(service.onDidEndNewSessionRequest);
-      preparation.complete();
+      void preparation.complete();
       await ended;
 
       assert.deepStrictEqual(
@@ -21643,7 +21643,7 @@ suite("SessionsManagementService", () => {
           .getInFlightNewSessionRequests()
           .map((session) => session.sessionId),
       };
-      preparation.complete();
+      void preparation.complete();
       await sending;
 
       assert.deepStrictEqual(
@@ -21710,7 +21710,7 @@ suite("SessionsManagementService", () => {
             .map((session) => session.sessionId),
           owner: ownerOf("main"),
         };
-        preparation.complete();
+        void preparation.complete();
         await sending;
 
         assert.deepStrictEqual(
@@ -21761,7 +21761,7 @@ suite("SessionsManagementService", () => {
       });
       await timeout(0);
       service.createNewSession(folder);
-      preparation.error(new Error("container failed"));
+      void preparation.error(new Error("container failed"));
       await assert.rejects(sending, /container failed/);
 
       assert.deepStrictEqual(
@@ -21861,7 +21861,7 @@ suite("SessionsManagementService", () => {
       });
       await timeout(0);
       slot.dispose();
-      trust.complete(true);
+      void trust.complete(true);
       const result = await opening;
 
       assert.deepStrictEqual(
@@ -21965,7 +21965,7 @@ suite("SessionsManagementService", () => {
       await slotSent;
       chats.set([mainChat, nextChat], undefined);
       const activeChat = activeChatOf(view)?.resource.toString();
-      mainSend.complete();
+      void mainSend.complete();
       await sendingInMain;
 
       assert.strictEqual(activeChat, nextChat.resource.toString());

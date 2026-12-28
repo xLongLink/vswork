@@ -1278,7 +1278,7 @@ suite("ExtHostAuthentication", () => {
       let lookups = 0;
       authenticationService.getSessions = async () => {
         lookups++;
-        lookupStarted.complete();
+        void lookupStarted.complete();
         return lookupResult.p;
       };
       const session: AuthenticationSession = {
@@ -1321,7 +1321,7 @@ suite("ExtHostAuthentication", () => {
       );
       const pending = getRequests("context-provider", "2_signInRequests");
       assert.strictEqual(pending.length, 1);
-      lookupResult.complete([session]);
+      void lookupResult.complete([session]);
       await Promise.all([firstUpdate, queuedUpdate]);
 
       assert.deepStrictEqual(
@@ -1366,7 +1366,7 @@ suite("ExtHostAuthentication", () => {
         let lookups = 0;
         authenticationService.getSessions = async () => {
           lookups++;
-          lookupStarted.complete();
+          void lookupStarted.complete();
           return lookupResult.p;
         };
         const session: AuthenticationSession = {
@@ -1391,7 +1391,7 @@ suite("ExtHostAuthentication", () => {
           );
           extensionsService.dispose();
         }
-        lookupResult.complete([session]);
+        void lookupResult.complete([session]);
         await update;
 
         assert.deepStrictEqual(
@@ -1429,7 +1429,7 @@ suite("ExtHostAuthentication", () => {
       disposables.add(toDisposable(() => lookupResult.complete([])));
       mainInstantiationService.get(IAuthenticationService).getSessions =
         async () => {
-          lookupStarted.complete();
+          void lookupStarted.complete();
           return lookupResult.p;
         };
       const session: AuthenticationSession = {
@@ -1455,7 +1455,7 @@ suite("ExtHostAuthentication", () => {
         2,
       );
 
-      lookupResult.complete([session]);
+      void lookupResult.complete([session]);
       await update;
 
       assert.deepStrictEqual(
@@ -1478,7 +1478,7 @@ suite("ExtHostAuthentication", () => {
             options: IAuthenticationProviderSessionOptions = {},
           ): Promise<AuthenticationSession[]> {
             if (this.holdLookups && options.resource === otherResource) {
-              lookupStarted.complete();
+              void lookupStarted.complete();
               await lookupResult.p;
             }
             return super.getSessions(scopes, options);
@@ -1510,7 +1510,7 @@ suite("ExtHostAuthentication", () => {
         getRequests("context-provider", "2_signInRequests"),
         [requests[0]],
       );
-      lookupResult.complete();
+      void lookupResult.complete();
     });
 
     test("retains context when granting deferred access with a new account", async () => {
@@ -2519,7 +2519,7 @@ suite("ExtHostAuthentication", () => {
           .onDidChangeSessions((event) => {
             if (event.providerId === "early-events") {
               received.push(event.event);
-              notified.complete();
+              void notified.complete();
             }
           }),
       );
@@ -2563,7 +2563,7 @@ suite("ExtHostAuthentication", () => {
         MainContext.MainThreadAuthentication,
         new (class extends mock<MainThreadAuthenticationShape>() {
           override async $registerAuthenticationProvider(): Promise<void> {
-            started.complete();
+            void started.complete();
             await registered.p;
           }
           override async $sendDidChangeSessions(
@@ -2589,7 +2589,7 @@ suite("ExtHostAuthentication", () => {
       const removed = { added: [], removed: [session], changed: [] };
       changes.fire(removed);
       assert.deepStrictEqual(received, []);
-      registered.complete();
+      void registered.complete();
       await rpcProtocol.sync();
       assert.deepStrictEqual(received, [added, removed]);
     });
@@ -2609,7 +2609,7 @@ suite("ExtHostAuthentication", () => {
           }
           override async $unregisterAuthenticationProvider(): Promise<void> {
             operations.push("unregister");
-            unregistered.complete();
+            void unregistered.complete();
           }
         })(),
       );
@@ -2651,7 +2651,7 @@ suite("ExtHostAuthentication", () => {
             event: AuthenticationProviderAuthenticationSessionsChangeEvent,
           ): Promise<void> {
             received.push(event);
-            notified.complete();
+            void notified.complete();
           }
           override async $unregisterAuthenticationProvider(): Promise<void> {}
         })(),
@@ -2695,7 +2695,7 @@ suite("ExtHostAuthentication", () => {
         new (class extends mock<MainThreadAuthenticationShape>() {
           override async $registerAuthenticationProvider(): Promise<void> {
             if (++registrations === 1) {
-              started.complete();
+              void started.complete();
               await registered.p;
             }
           }
@@ -2705,7 +2705,7 @@ suite("ExtHostAuthentication", () => {
           ): Promise<void> {
             received.push(...(event.added ?? []).map((session) => session.id));
             if (received.length === 2) {
-              notified.complete();
+              void notified.complete();
             }
           }
           override async $unregisterAuthenticationProvider(): Promise<void> {}
@@ -2739,7 +2739,7 @@ suite("ExtHostAuthentication", () => {
         removed: [],
         changed: [],
       });
-      registered.complete();
+      void registered.complete();
       await notified.p;
       assert.deepStrictEqual(
         {

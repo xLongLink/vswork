@@ -335,11 +335,11 @@ class TestVoiceClientService extends mock<IVoiceClientService>() {
   override invalidateSessionCache(): void {}
   override sendStartSession(): void {
     this.sessionCommands.push("start");
-    this.sessionCommandSent.complete();
+    void this.sessionCommandSent.complete();
   }
   override sendResumeSession(): void {
     this.sessionCommands.push("resume");
-    this.sessionCommandSent.complete();
+    void this.sessionCommandSent.complete();
   }
   readonly playbackCompletions: {
     sessionId: string;
@@ -509,7 +509,7 @@ class RecordingMicCaptureService extends mock<IMicCaptureService>() {
   override async startCapture(): Promise<void> {
     this.startCaptureCalls++;
     if (this.startCaptureCalls === 1) {
-      this.captureStarted.complete();
+      void this.captureStarted.complete();
     }
     await this.captureBarrier;
   }
@@ -1643,7 +1643,7 @@ suite("VoiceSessionController", () => {
     );
     const connection = controller.connect(mainWindow);
     controller.disconnect();
-    availability.error(new Error("secret-key"));
+    void availability.error(new Error("secret-key"));
 
     await connection;
 
@@ -1686,7 +1686,7 @@ suite("VoiceSessionController", () => {
       AgentsVoiceSettingId.UseBYOKVoiceModel,
       "",
     );
-    availability.complete(false);
+    void availability.complete(false);
 
     await connection;
 
@@ -1715,7 +1715,7 @@ suite("VoiceSessionController", () => {
     await controller.connect(mainWindow);
     const connectingDuringPreflight = controller.isConnecting.get();
     controller.disconnect();
-    availability.complete(true);
+    void availability.complete(true);
     await first;
     assert.deepStrictEqual(
       {
@@ -1742,7 +1742,7 @@ suite("VoiceSessionController", () => {
     const controller = createController(voiceClientService);
     const connection = controller.connect(mainWindow);
     await clock.tickAsync(60_000);
-    availability.complete(true);
+    void availability.complete(true);
     await connection;
     assert.deepStrictEqual(
       {
@@ -1892,7 +1892,7 @@ suite("VoiceSessionController", () => {
     });
     await clock.tickAsync(0);
     voiceClientService.fireRemoteAudioState(true);
-    accepted.complete(true);
+    void accepted.complete(true);
     await voiceClientService.toolResultReceived;
     assert.deepStrictEqual(
       {
@@ -2203,7 +2203,7 @@ suite("VoiceSessionController", () => {
     const voiceInstructions = new DeferredPromise<string | undefined>();
     const promptsService = new (class extends mock<IPromptsService>() {
       override getVoiceInstructions(): Promise<string | undefined> {
-        voiceInstructionsStarted.complete();
+        void voiceInstructionsStarted.complete();
         return voiceInstructions.p;
       }
     })();
@@ -2222,7 +2222,7 @@ suite("VoiceSessionController", () => {
     voiceClientService.fireConnectionState(true);
     await voiceInstructionsStarted.p;
     controller.disconnect();
-    voiceInstructions.complete("Use Contoso DB.");
+    void voiceInstructions.complete("Use Contoso DB.");
     await Promise.resolve();
 
     assert.deepStrictEqual(
@@ -2276,7 +2276,7 @@ suite("VoiceSessionController", () => {
         socketConnected: voiceClientService.isConnected,
       };
 
-      captureBarrier.complete();
+      void captureBarrier.complete();
       await voiceClientService.sessionCommandSent.p;
       results.push({
         command,
@@ -2413,7 +2413,7 @@ suite("VoiceSessionController", () => {
       undefined,
       new (class extends VoiceTestNotificationService {
         override notify(notification: INotification): INotificationHandle {
-          resetObserved.complete();
+          void resetObserved.complete();
           return super.notify(notification);
         }
       })(),
@@ -2523,7 +2523,7 @@ suite("VoiceSessionController", () => {
     voiceClientService.fireConnectionState(true);
     await micCaptureService.captureStarted.p;
     clock.tick(10_000);
-    captureBarrier.complete();
+    void captureBarrier.complete();
     await Promise.resolve();
 
     assert.deepStrictEqual(
@@ -2563,7 +2563,7 @@ suite("VoiceSessionController", () => {
     voiceClientService.fireConnectionState(true);
     await micCaptureService.captureStarted.p;
     voiceClientService.fireConnectionState(false);
-    firstCaptureBarrier.complete();
+    void firstCaptureBarrier.complete();
     await Promise.resolve();
 
     const afterDrop = {
@@ -2626,7 +2626,7 @@ suite("VoiceSessionController", () => {
     voiceClientService.fireConnectionState(true);
     await micCaptureService.captureStarted.p;
     voiceClientService.fireConnectionState(false, true);
-    firstCaptureBarrier.complete();
+    void firstCaptureBarrier.complete();
     await Promise.resolve();
     const afterDrop = {
       connecting: controller.isConnecting.get(),
@@ -9760,7 +9760,7 @@ suite("VoiceSessionController", () => {
         token: CancellationToken,
       ): Promise<IChatModelReference> {
         const listener = token.onCancellationRequested(() => (canceled = true));
-        started.complete();
+        void started.complete();
         try {
           return await loaded.p;
         } finally {
@@ -10348,7 +10348,7 @@ suite("VoiceSessionController", () => {
         .stub(chatService, "sendRequest")
         .callsFake(async (resource): Promise<ChatSendResult> => {
           calls.push(`send:${resource}`);
-          started.complete();
+          void started.complete();
           return outcome === "queued"
             ? { kind: "queued", deferred: sent.p }
             : sent.p;
@@ -10460,7 +10460,7 @@ suite("VoiceSessionController", () => {
               dispose: () => {},
             };
           }
-          started.complete();
+          void started.complete();
           return acquired.p;
         });
       const client = new TestVoiceClientService();
@@ -10640,7 +10640,7 @@ suite("VoiceSessionController", () => {
         ...args: unknown[]
       ): Promise<T> {
         if (id === "_chat.voice.switchToSession") {
-          switching.complete();
+          void switching.complete();
           return (await switched.p) as T;
         }
         return super.executeCommand<T>(id, ...args);

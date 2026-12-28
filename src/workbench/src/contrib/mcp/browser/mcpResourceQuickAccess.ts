@@ -629,8 +629,8 @@ export class McpResourcePickHelper extends Disposable {
               ),
             ]);
           } else {
-            rec.templates.complete([]);
-            rec.resources.complete([]);
+            void rec.templates.complete([]);
+            void rec.resources.complete([]);
           }
         },
       ),

@@ -566,7 +566,7 @@ suite("RemoteTunnelWorkbenchContribution", () => {
 
     await timeout(0);
     const beforeStop = resolved;
-    stopped.complete();
+    void stopped.complete();
     await turnOff;
 
     assert.deepStrictEqual(

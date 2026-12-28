@@ -71,7 +71,7 @@ suite("ExtensionRunningLocationTracker - extensionAffinity", () => {
     };
 
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "extensions.experimental.affinity",
       configuredAffinities,
     );

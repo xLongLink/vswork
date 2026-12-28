@@ -108,7 +108,7 @@ export class NotebookCellLayoutManager extends Disposable {
         this._list.updateElementHeight2(cell, height);
       } finally {
         this._layoutStack.pop();
-        deferred.complete(undefined);
+        void deferred.complete(undefined);
         if (pendingLayout) {
           pendingLayout.dispose();
           this._layoutDisposables.delete(pendingLayout);
@@ -124,7 +124,7 @@ export class NotebookCellLayoutManager extends Disposable {
 
       const disposable = toDisposable(() => {
         layoutDisposable.dispose();
-        deferred.complete(undefined);
+        void deferred.complete(undefined);
       });
       this._pendingLayouts?.set(cell, disposable);
       this._layoutDisposables.add(disposable);

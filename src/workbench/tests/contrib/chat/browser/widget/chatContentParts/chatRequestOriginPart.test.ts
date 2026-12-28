@@ -45,7 +45,7 @@ suite("ChatRequestOriginPart", () => {
     disposables.add(
       originService.registerOpener({
         open: async (origin) => {
-          opened.complete(origin.sourceSessionResource);
+          void opened.complete(origin.sourceSessionResource);
           return true;
         },
       }),

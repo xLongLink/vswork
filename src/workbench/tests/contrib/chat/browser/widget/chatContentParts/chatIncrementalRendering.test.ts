@@ -128,7 +128,7 @@ suite("IncrementalDOMMorpher", () => {
     );
 
     configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.IncrementalRenderingStyle,
       "fade",
     );
@@ -207,7 +207,7 @@ suite("IncrementalDOMMorpher", () => {
     });
 
     test("schedules render for content without any paragraph breaks", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "paragraph",
       );
@@ -288,7 +288,7 @@ suite("IncrementalDOMMorpher", () => {
 
   suite("animation style", () => {
     test("defaults to fade for invalid config value", () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingStyle,
         "invalid-style",
       );
@@ -306,7 +306,7 @@ suite("IncrementalDOMMorpher", () => {
     });
 
     test("uses configured animation style", () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingStyle,
         "rise",
       );
@@ -325,7 +325,7 @@ suite("IncrementalDOMMorpher", () => {
 
     for (const style of ["fade", "rise", "blur", "scale", "slide"] as const) {
       test(`applies ${style} animation class`, () => {
-        configService.setUserConfiguration(
+        void configService.setUserConfiguration(
           ChatConfiguration.IncrementalRenderingStyle,
           style,
         );
@@ -359,7 +359,7 @@ suite("IncrementalDOMMorpher", () => {
   suite("updateStreamRate", () => {
     test("flushes remaining buffered content on completion for paragraph buffer", async () => {
       // Use paragraph buffer (default)
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "paragraph",
       );
@@ -393,7 +393,7 @@ suite("IncrementalDOMMorpher", () => {
     });
 
     test("signals when word-buffered content has drained to the DOM", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "word",
       );

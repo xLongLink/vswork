@@ -156,7 +156,7 @@ suite("GetTerminalOutputTool", () => {
   });
 
   test("returns unchanged marker for repeated output when output deltas experiment is enabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.OutputDeltas,
       true,
     );
@@ -185,7 +185,7 @@ suite("GetTerminalOutputTool", () => {
   });
 
   test("returns only new output when output deltas experiment is enabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.OutputDeltas,
       true,
     );
@@ -218,7 +218,7 @@ suite("GetTerminalOutputTool", () => {
   });
 
   test("clears output snapshot when terminal instance is disposed", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.OutputDeltas,
       true,
     );
@@ -248,7 +248,7 @@ suite("GetTerminalOutputTool", () => {
   });
 
   test("clears output snapshot when tool is disposed", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.OutputDeltas,
       true,
     );
@@ -278,7 +278,7 @@ suite("GetTerminalOutputTool", () => {
   });
 
   test("returns current output when output delta base no longer matches", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.OutputDeltas,
       true,
     );
@@ -305,7 +305,7 @@ suite("GetTerminalOutputTool", () => {
   });
 
   test("returns only the tail on first poll when output exceeds the tail budget", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.OutputDeltas,
       true,
     );
@@ -333,7 +333,7 @@ suite("GetTerminalOutputTool", () => {
   });
 
   test("returns only the tail on non-prefix fallback when output exceeds the tail budget", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.OutputDeltas,
       true,
     );

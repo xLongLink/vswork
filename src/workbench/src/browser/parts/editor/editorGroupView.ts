@@ -544,7 +544,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
     // Signal restored once editors have restored
     restoreEditorsPromise.finally(() => {
-      this.whenRestoredPromise.complete();
+      void this.whenRestoredPromise.complete();
     });
 
     // Register Listeners

@@ -421,7 +421,7 @@ class StructuralDiffEntry<T extends object> extends Disposable {
     if (!this.disposed) {
       this.disposed = true;
       this.cancellation.cancel();
-      this.disposal.complete();
+      void this.disposal.complete();
       super.dispose();
     }
   }

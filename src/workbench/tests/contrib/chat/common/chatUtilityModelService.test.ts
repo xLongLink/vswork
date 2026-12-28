@@ -172,7 +172,7 @@ suite("ChatUtilityModelService", () => {
     startedCts.cancel();
     queuedCts.cancel();
     for (const deferred of held.values()) {
-      deferred.complete();
+      void deferred.complete();
     }
 
     assert.deepStrictEqual(
@@ -261,7 +261,7 @@ suite("ChatUtilityModelService", () => {
     );
     visible = false;
     for (const deferred of held.values()) {
-      deferred.complete();
+      void deferred.complete();
     }
     await Promise.all(started);
     assert.deepStrictEqual(
@@ -281,7 +281,7 @@ suite("ChatUtilityModelService", () => {
     await timeout(0);
     cancellation.cancel();
     const cancelled = await result;
-    completion.complete();
+    void completion.complete();
     assert.deepStrictEqual(
       { cancelled, sent: sent.map((request) => request.prompt) },
       { cancelled: undefined, sent: ["title"] },
@@ -317,7 +317,7 @@ suite("ChatUtilityModelService", () => {
     );
     cancellation.cancel();
     for (const deferred of held.values()) {
-      deferred.complete();
+      void deferred.complete();
     }
     await Promise.all(started);
     assert.deepStrictEqual(

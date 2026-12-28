@@ -73,7 +73,7 @@ suite("KeybindingsEditing", () => {
     await fileService.createFolder(userFolder);
 
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", { eol: "\n" });
+    void configService.setUserConfiguration("files", { eol: "\n" });
 
     const uriIdentityService = disposables.add(
       new UriIdentityService(fileService),

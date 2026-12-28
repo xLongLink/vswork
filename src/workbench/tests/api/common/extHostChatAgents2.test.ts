@@ -275,7 +275,7 @@ suite("ExtHostChatAgents2", function () {
       CancellationToken.None,
     );
     participant.dispose();
-    result.complete([completion]);
+    void result.complete([completion]);
     assert.deepStrictEqual(await pending, []);
   });
 

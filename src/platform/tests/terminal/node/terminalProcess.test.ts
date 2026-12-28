@@ -166,7 +166,7 @@ suite("TerminalProcess startup disposal", () => {
     const started = new DeferredPromise<void>();
     const throttle = new DeferredPromise<void>();
     const fixture = createTerminal(undefined, process.cwd(), () => {
-      started.complete();
+      void started.complete();
       return throttle.p;
     });
     try {

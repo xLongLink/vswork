@@ -465,7 +465,7 @@ export class ParcelWatcher
 
       // Signal we are ready now when the first snapshot was written
       if (counter === 1) {
-        instance.complete();
+        void instance.complete();
       }
 
       if (cts.token.isCancellationRequested) {
@@ -549,11 +549,11 @@ export class ParcelWatcher
         `Started watching: '${realPath}' with backend '${ParcelWatcher.PARCEL_WATCHER_BACKEND}'`,
       );
 
-      instance.complete(parcelWatcherInstance);
+      void instance.complete(parcelWatcherInstance);
     } catch (error) {
       this.onUnexpectedError(error, request);
 
-      instance.complete(undefined);
+      void instance.complete(undefined);
 
       watcher.notifyWatchFailed();
       this._onDidWatchFail.fire(request);
@@ -871,7 +871,7 @@ export class ParcelWatcher
           await this.startWatching(watcher.request, watcher.restarts + 1);
         }
       } finally {
-        restartPromise.complete();
+        void restartPromise.complete();
       }
     }, delay);
 

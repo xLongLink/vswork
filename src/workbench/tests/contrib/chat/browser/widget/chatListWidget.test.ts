@@ -1411,12 +1411,12 @@ suite("ChatListWidget", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("editor", {
+    void configurationService.setUserConfiguration("editor", {
       fontFamily: "monospace",
       fontLigatures: false,
       accessibilitySupport: "off",
     });
-    configurationService.setUserConfiguration("chat", {
+    void configurationService.setUserConfiguration("chat", {
       editor: {
         fontSize: 13,
         fontFamily: "default",
@@ -1425,27 +1425,30 @@ suite("ChatListWidget", () => {
         wordWrap: "on",
       },
     });
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.HtmlPreviewEnabled,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     configure?.(configurationService, instantiationService);
     instantiationService.stub(IChatService, new MockChatService());
@@ -1646,7 +1649,7 @@ suite("ChatListWidget", () => {
         createWidget(
           { defaultElementHeight: 40 },
           (configuration) => {
-            configuration.setUserConfiguration(
+            void configuration.setUserConfiguration(
               ChatConfiguration.CollapseCompletedResponses,
               false,
             );
@@ -1730,11 +1733,11 @@ suite("ChatListWidget", () => {
     const { model, viewModel, container, widget } = createWidget(
       {},
       (configuration) => {
-        configuration.setUserConfiguration(
+        void configuration.setUserConfiguration(
           ChatConfiguration.CheckpointsEnabled,
           true,
         );
-        configuration.setUserConfiguration(
+        void configuration.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Draw,
         );
@@ -2307,7 +2310,7 @@ suite("ChatListWidget", () => {
       const result = createWidget(
         { rendererOptions: { renderNativeComponents: supported } },
         (configuration) => {
-          configuration.setUserConfiguration(
+          void configuration.setUserConfiguration(
             ChatConfiguration.NativeComponentsEnabled,
             true,
           );
@@ -2569,11 +2572,11 @@ suite("ChatListWidget", () => {
         } = createWidget(
           {},
           (configuration) => {
-            configuration.setUserConfiguration(
+            void configuration.setUserConfiguration(
               ChatConfiguration.PersistentProgress,
               ChatProgressAnimation.Draw,
             );
-            configuration.setUserConfiguration(
+            void configuration.setUserConfiguration(
               ChatConfiguration.ThinkingPhrases,
               { mode: "replace", phrases: ["Working"] },
             );
@@ -2975,7 +2978,7 @@ suite("ChatListWidget", () => {
           const { model, container, widget } = createWidget(
             {},
             (configuration) => {
-              configuration.setUserConfiguration(
+              void configuration.setUserConfiguration(
                 ChatConfiguration.PersistentProgress,
                 ChatProgressAnimation.Draw,
               );
@@ -3679,11 +3682,11 @@ suite("ChatListWidget", () => {
     const { disposables, model, viewModel, container, widget } = createWidget(
       {},
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           true,
         );
@@ -4214,15 +4217,15 @@ suite("ChatListWidget", () => {
     const { disposables, container } = createWidget(
       {},
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           false,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "workbench.tree.enableStickyScroll",
           true,
         );
@@ -4241,11 +4244,11 @@ suite("ChatListWidget", () => {
     const { disposables, model, viewModel, container, widget } = createWidget(
       {},
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           true,
         );
@@ -4327,27 +4330,27 @@ suite("ChatListWidget", () => {
         rendererOptions: { editable: true },
       },
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.CheckpointsEnabled,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "chat.editRequests",
           "inline",
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "workbench.tree.enableStickyScroll",
           false,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "workbench.tree.stickyScrollMaxItemCount",
           1,
         );
@@ -5011,15 +5014,15 @@ suite("ChatListWidget", () => {
       const context = createWidget(
         {},
         (configurationService) => {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
             true,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.ExperimentalStickyScrollEnabled,
             true,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.CollapseCompletedResponses,
             false,
           );
@@ -5679,15 +5682,15 @@ suite("ChatListWidget", () => {
     const { disposables, model, container, widget } = createWidget(
       {},
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "workbench.tree.enableStickyScroll",
           false,
         );
@@ -5817,11 +5820,11 @@ suite("ChatListWidget", () => {
     const { disposables, model, container, widget } = createWidget(
       {},
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           true,
         );
@@ -5870,11 +5873,11 @@ suite("ChatListWidget", () => {
     const { disposables, model, container, widget } = createWidget(
       {},
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           true,
         );
@@ -5965,11 +5968,11 @@ suite("ChatListWidget", () => {
         getEditingValue: () => editingValue,
       },
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
           true,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ExperimentalStickyScrollEnabled,
           true,
         );
@@ -6061,7 +6064,7 @@ suite("ChatListWidget", () => {
     const { disposables, model, container, widget } = createWidget(
       options,
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Off,
         );
@@ -6232,15 +6235,18 @@ suite("ChatListWidget", () => {
     const { disposables, model, viewModel, container, widget } = createWidget(
       { getEditingValue: () => text },
       (configurationService) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Draw,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgressVerbosity,
           ChatProgressVerbosity.Compact,
         );
-        configurationService.setUserConfiguration("chat.editRequests", "input");
+        void configurationService.setUserConfiguration(
+          "chat.editRequests",
+          "input",
+        );
       },
       true,
     );
@@ -6357,23 +6363,23 @@ suite("ChatListWidget", () => {
       const result = createWidget(
         { stickyProgress: true, paddingBottom: 32, ...options },
         (configuration) => {
-          configuration.setUserConfiguration(
+          void configuration.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             ChatProgressAnimation.Draw,
           );
-          configuration.setUserConfiguration(
+          void configuration.setUserConfiguration(
             ChatConfiguration.IncrementalRendering,
             incremental,
           );
-          configuration.setUserConfiguration(
+          void configuration.setUserConfiguration(
             ChatConfiguration.ThinkingPhrases,
             { mode: "replace", phrases: ["Working"] },
           );
-          configuration.setUserConfiguration(
+          void configuration.setUserConfiguration(
             PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
             stickyScroll,
           );
-          configuration.setUserConfiguration(
+          void configuration.setUserConfiguration(
             ChatConfiguration.ExperimentalStickyScrollEnabled,
             stickyScroll,
           );
@@ -7420,19 +7426,19 @@ suite("ChatListWidget", () => {
       const { disposables, model, viewModel, container, widget } = createWidget(
         { paddingBottom: 32, pixelRatio },
         (configurationService) => {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             ChatProgressAnimation.Draw,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRendering,
             incrementalRendering,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRenderingBuffering,
             "paragraph",
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.ThinkingPhrases,
             { mode: "replace", phrases: ["Evaluating"] },
           );
@@ -8012,11 +8018,11 @@ suite("ChatListWidget", () => {
             createWidget(
               { paddingBottom: 32 },
               (configurationService) => {
-                configurationService.setUserConfiguration(
+                void configurationService.setUserConfiguration(
                   ChatConfiguration.PersistentProgress,
                   ChatProgressAnimation.Draw,
                 );
-                configurationService.setUserConfiguration(
+                void configurationService.setUserConfiguration(
                   ChatConfiguration.IncrementalRendering,
                   incrementalRendering,
                 );
@@ -8172,31 +8178,31 @@ suite("ChatListWidget", () => {
       const context = createWidget(
         { paddingBottom },
         (configurationService) => {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             ChatProgressAnimation.Draw,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgressVerbosity,
             ChatProgressVerbosity.Compact,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.ThinkingStyle,
             ThinkingDisplayMode.CollapsedPreview,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.CollapseCompletedResponses,
             false,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRendering,
             incrementalRendering,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.ExperimentalStickyScrollEnabled,
             stickyScroll,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
             stickyScroll,
           );
@@ -9033,11 +9039,11 @@ suite("ChatListWidget", () => {
       const { model, container, widget } = createWidget(
         { paddingBottom: 32 },
         (configurationService) => {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             ChatProgressAnimation.Draw,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgressVerbosity,
             ChatProgressVerbosity.Verbose,
           );

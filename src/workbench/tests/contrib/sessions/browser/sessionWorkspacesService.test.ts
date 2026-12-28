@@ -175,7 +175,7 @@ suite("SessionWorkspacesService", () => {
     configuration: TestConfigurationService,
     enabled: boolean,
   ): void {
-    configuration.setUserConfiguration(
+    void configuration.setUserConfiguration(
       SESSIONS_WORKSPACES_ENABLED_SETTING,
       enabled,
     );
@@ -1163,7 +1163,7 @@ suite("SessionWorkspacesService", () => {
         (error) => (isCancellationError(error) ? "dropped" : String(error)),
       );
     await service.removeWorkspace(removed.uri, { deleteFile: true });
-    fileService.moveBarrier.complete();
+    void fileService.moveBarrier.complete();
     await renaming;
 
     assert.deepStrictEqual(
@@ -2010,7 +2010,7 @@ suite("SessionWorkspacesService", () => {
     fileService.moveBarrier = new DeferredPromise<void>();
     const renaming = service.updateWorkspace(owned.uri, { name: "Platform" });
     await service.refresh();
-    fileService.moveBarrier.complete();
+    void fileService.moveBarrier.complete();
     const renamed = await renaming;
 
     assert.deepStrictEqual(
@@ -2565,7 +2565,7 @@ suite("SessionWorkspacesService", () => {
     await timeout(0);
     fileService.afterRead = undefined;
     for (const read of reads) {
-      read.complete();
+      void read.complete();
     }
     await Promise.all([first, second]);
 
@@ -2603,7 +2603,7 @@ suite("SessionWorkspacesService", () => {
     const renaming = service.updateWorkspace(recent, { name: "Recent" });
     await timeout(0);
     await service.removeWorkspace(owned.uri);
-    barrier.complete();
+    void barrier.complete();
     await renaming;
     fileService.beforeStat = undefined;
 

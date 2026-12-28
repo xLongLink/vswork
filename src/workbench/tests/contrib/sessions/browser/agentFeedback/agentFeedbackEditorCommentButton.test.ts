@@ -205,7 +205,7 @@ suite("AgentFeedbackEditorCommentButtonContribution", () => {
             `escape on the focused button (default prevented: ${escape.defaultPrevented}, editor focused: ${editor.hasTextFocus()})`,
           );
 
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
             false,
           );

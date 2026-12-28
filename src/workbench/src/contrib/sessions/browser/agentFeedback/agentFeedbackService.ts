@@ -1342,13 +1342,13 @@ export class AgentFeedbackService
             options?.feedbackIds,
           );
           options?.onRequestAccepted?.();
-          submitted.complete(true);
+          void submitted.complete(true);
         },
       })
       .then(
         async (response) => {
           cleanupOnce?.();
-          submitted.complete(false);
+          void submitted.complete(false);
           // A queued request that is dropped before it runs resolves without a response.
           if (!response || (await hasResponseFailed(response))) {
             this._restoreSubmittedFeedback(
@@ -1363,7 +1363,7 @@ export class AgentFeedbackService
             err,
           );
           cleanupOnce?.();
-          submitted.complete(false);
+          void submitted.complete(false);
           this._restoreSubmittedFeedback(sessionResource, submittedFeedbackIds);
         },
       );

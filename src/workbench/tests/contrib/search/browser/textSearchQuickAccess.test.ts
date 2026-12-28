@@ -90,7 +90,7 @@ suite("TextSearchQuickAccess", () => {
                   new TextSearchMatch("old", new OneLineRange(0, 0, 3)),
                 ],
               });
-              previousProgress.complete();
+              void previousProgress.complete();
             });
             return {
               syncResults: { results: [], messages: [] },
@@ -127,7 +127,7 @@ suite("TextSearchQuickAccess", () => {
         ) {
           items = value;
           if (this.value === "%new" && value.length) {
-            currentResults.complete();
+            void currentResults.complete();
           }
         }
       })();
@@ -140,7 +140,7 @@ suite("TextSearchQuickAccess", () => {
       picker.value = "%new";
       changedValue.fire(picker.value);
       await currentResults.p;
-      previousCompletion.complete({ results: [], messages: [] });
+      void previousCompletion.complete({ results: [], messages: [] });
       await clock.runAllAsync();
 
       assert.deepStrictEqual(

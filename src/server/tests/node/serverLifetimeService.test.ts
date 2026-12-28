@@ -91,7 +91,7 @@ suite("ServerLifetimeService", () => {
     const firstConsumer = service.active("first");
     firstConsumer.dispose();
     const secondConsumer = ds.add(service.active("second"));
-    shutdownBarrier.complete();
+    void shutdownBarrier.complete();
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -137,7 +137,7 @@ suite("ServerLifetimeService", () => {
     const consumer = service.active("first");
     consumer.dispose();
     service.delay();
-    shutdownBarrier.complete();
+    void shutdownBarrier.complete();
     await timeout(0);
 
     assert.deepStrictEqual(

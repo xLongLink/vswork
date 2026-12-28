@@ -1614,7 +1614,7 @@ suite("Sessions - Session View", () => {
       store,
       instantiationService,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       SESSION_ACTIVITY_BAR_SETTING,
       true,
     );

@@ -678,7 +678,7 @@ suite("ChatEditingCustomTextEditorIntegration", () => {
     assert.strictEqual(ctx.navigation.revealed.length, revealsBefore);
     assert.strictEqual(integration.currentIndex.get(), 0);
 
-    pendingDiff.complete({
+    void pendingDiff.complete({
       identical: false,
       quitEarly: false,
       changes: [],

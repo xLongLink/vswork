@@ -714,7 +714,7 @@ suite("WorkspaceTrustedUrisTable", () => {
 
     await addFolder([folder("m-middle")]);
     const pending = getState();
-    gate.complete();
+    void gate.complete();
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -787,7 +787,7 @@ suite("WorkspaceTrustedUrisTable", () => {
 
       await addFolder([folder("m-middle")]);
       trustService.addExternally(folder("b-other"));
-      gate.complete();
+      void gate.complete();
       await timeout(0);
       results.push(getState());
     }
@@ -882,7 +882,7 @@ suite("WorkspaceTrustedUrisTable", () => {
       folder("m-middle"),
     );
     const acceptedBeforeCompletion = accepted;
-    gate.complete();
+    void gate.complete();
     await edit;
 
     assert.deepStrictEqual(
@@ -1006,7 +1006,7 @@ suite("WorkspaceTrustedUrisTable", () => {
     errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
     try {
       table.dispose();
-      gate.complete();
+      void gate.complete();
       await timeout(0);
     } finally {
       errorHandler.setUnexpectedErrorHandler(previousHandler);
@@ -1028,7 +1028,7 @@ suite("WorkspaceTrustedUrisTable", () => {
     errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
     try {
       table.dispose();
-      gate.complete();
+      void gate.complete();
       await timeout(0);
     } finally {
       errorHandler.setUnexpectedErrorHandler(previousHandler);

@@ -2977,7 +2977,7 @@ suite("AgentCustomizationItemProvider", () => {
         _session: URI,
         token = CancellationToken.None,
       ) {
-        waiting.complete();
+        void waiting.complete();
         await raceCancellation(ready.p, token);
         return !token.isCancellationRequested;
       }
@@ -3027,7 +3027,7 @@ suite("AgentCustomizationItemProvider", () => {
         _session: URI,
         token = CancellationToken.None,
       ) {
-        waiting.complete();
+        void waiting.complete();
         await raceCancellation(ready.p, token);
         return !token.isCancellationRequested;
       }
@@ -4500,7 +4500,7 @@ suite("AgentCustomizationItemProvider", () => {
       CancellationToken.None,
     );
     const whileLoading = provider.getSourceFolderReadiness(sessionResource);
-    readiness.complete(true);
+    void readiness.complete(true);
     await readiness.p;
 
     assert.deepStrictEqual(

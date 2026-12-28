@@ -437,7 +437,7 @@ suite("CustomizationMigrationTelemetryService", () => {
         {
           onDidFinish: async (status) => {
             statuses.push(status);
-            lifecycleStarted.complete();
+            void lifecycleStarted.complete();
             await lifecycleRelease.p;
           },
         },
@@ -466,7 +466,7 @@ suite("CustomizationMigrationTelemetryService", () => {
     cancelled = true;
     hasActiveRequest.set(false, undefined);
     modelChange.fire({ kind: "initialize" });
-    lifecycleRelease.complete();
+    void lifecycleRelease.complete();
     await report;
 
     assert.deepStrictEqual(statuses, ["completed"]);

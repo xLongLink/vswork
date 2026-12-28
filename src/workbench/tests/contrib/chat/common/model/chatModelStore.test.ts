@@ -65,7 +65,7 @@ suite("ChatModelStore", () => {
     ref.dispose();
     assert.strictEqual(willDisposePromises.length, 1);
 
-    willDisposePromises[0].complete();
+    void willDisposePromises[0].complete();
     await testObject.waitForModelDisposals();
     assert.strictEqual(testObject.get(uri), undefined);
   });
@@ -93,7 +93,7 @@ suite("ChatModelStore", () => {
       trackDisposable(detached);
       detached.dispose();
       detached.dispose();
-      willDisposePromises[0].complete();
+      void willDisposePromises[0].complete();
       await testObject.waitForModelDisposals();
       assert.deepStrictEqual(
         {
@@ -135,7 +135,7 @@ suite("ChatModelStore", () => {
     assert.strictEqual(createdModels.length, 1);
 
     // Finish disposal of the first ref
-    willDisposePromises[0].complete();
+    void willDisposePromises[0].complete();
     await testObject.waitForModelDisposals();
 
     // Model should still exist because ref2 holds it
@@ -157,7 +157,7 @@ suite("ChatModelStore", () => {
     assert.strictEqual(testObject.has(uri), true);
 
     ref.dispose();
-    willDisposePromises[0].complete();
+    void willDisposePromises[0].complete();
     await testObject.waitForModelDisposals();
 
     assert.strictEqual(testObject.get(uri), undefined);
@@ -181,7 +181,7 @@ suite("ChatModelStore", () => {
 
     ref1.dispose();
     ref2.dispose();
-    willDisposePromises[0].complete();
+    void willDisposePromises[0].complete();
     await testObject.waitForModelDisposals();
   });
 
@@ -209,8 +209,8 @@ suite("ChatModelStore", () => {
 
     ref1.dispose();
     ref2.dispose();
-    willDisposePromises[0].complete();
-    willDisposePromises[1].complete();
+    void willDisposePromises[0].complete();
+    void willDisposePromises[1].complete();
     await testObject.waitForModelDisposals();
   });
 
@@ -266,7 +266,7 @@ suite("ChatModelStore", () => {
     ref1.dispose();
     ref2?.dispose();
     ref3?.dispose();
-    willDisposePromises[0].complete();
+    void willDisposePromises[0].complete();
     await testObject.waitForModelDisposals();
   });
 
@@ -300,7 +300,7 @@ suite("ChatModelStore", () => {
       ],
     });
 
-    willDisposePromises[0].complete();
+    void willDisposePromises[0].complete();
     await testObject.waitForModelDisposals();
   });
 
@@ -319,7 +319,7 @@ suite("ChatModelStore", () => {
     const ref2 = testObject.acquireOrCreate(props, "Rescuer");
 
     // Complete the old disposal — should NOT wipe the model or tracking
-    willDisposePromises[0].complete();
+    void willDisposePromises[0].complete();
     await testObject.waitForModelDisposals();
 
     assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
@@ -342,7 +342,7 @@ suite("ChatModelStore", () => {
     });
 
     ref2.dispose();
-    willDisposePromises[1].complete();
+    void willDisposePromises[1].complete();
     await testObject.waitForModelDisposals();
   });
 });

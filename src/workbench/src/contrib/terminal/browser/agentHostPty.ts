@@ -549,7 +549,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
         // Clear the timer explicitly — on successful hydration the store
         // lives on as the active subscription generation.
         timeout?.dispose();
-        hydration.complete(true);
+        void hydration.complete(true);
       }),
     );
     return raceCancellation(hydration.p, this._lifetime.token, false);

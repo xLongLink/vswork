@@ -452,7 +452,7 @@ suite("ChatCheckpointFileChangesSummaryContentPart", () => {
     const configurationService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.OpenChangedFileInDiffEditor,
       true,
     );

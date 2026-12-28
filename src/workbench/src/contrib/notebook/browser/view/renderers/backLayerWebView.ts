@@ -798,7 +798,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
 
     this._register(
       this.webview.onFatalError((e) => {
-        initializePromise.error(
+        void initializePromise.error(
           new Error(`Could not initialize webview: ${e.message}}`),
         );
       }),
@@ -819,13 +819,13 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
 
         switch (data.type) {
           case "initialized": {
-            initializePromise.complete();
+            void initializePromise.complete();
             this.initializeWebViewState();
             break;
           }
           case "initializedMarkup": {
             if (this.initializeMarkupPromise?.requestId === data.requestId) {
-              this.initializeMarkupPromise?.p.complete();
+              void this.initializeMarkupPromise?.p.complete();
               this.initializeMarkupPromise = undefined;
             }
             break;
@@ -1877,7 +1877,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
       return;
     }
 
-    this.initializeMarkupPromise?.p.complete();
+    void this.initializeMarkupPromise?.p.complete();
     const requestId = UUID.generateUuid();
     this.initializeMarkupPromise = {
       p: new DeferredPromise(),

@@ -155,7 +155,7 @@ suite("ChatTerminalOutputAccessibleView", () => {
       { openCount, focusCount },
       { openCount: 1, focusCount: 0 },
     );
-    openEditor.complete(true);
+    void openEditor.complete(true);
     await actionResult;
     assert.deepStrictEqual(
       { openCount, focusCount },
@@ -218,10 +218,10 @@ suite("ChatTerminalOutputAccessibleView", () => {
       assert.strictEqual(focusCount, 0);
       if (rejects) {
         const rejected = assert.rejects(result, failure);
-        opening.error(failure);
+        void opening.error(failure);
         await rejected;
       } else {
-        opening.complete(undefined);
+        void opening.complete(undefined);
         await result;
       }
       assert.strictEqual(focusCount, 1);

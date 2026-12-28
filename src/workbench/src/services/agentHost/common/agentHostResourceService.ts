@@ -458,7 +458,7 @@ export class AgentHostResourceService
     const remaining: IInternalPendingRequest[] = [];
     for (const request of this._pending.get()) {
       if (request.address === normalized) {
-        request.deferred.error(cancel);
+        void request.deferred.error(cancel);
       } else {
         remaining.push(request);
       }
@@ -693,7 +693,7 @@ export class AgentHostResourceService
       allowAlways: () => this._resolve(request, "persist"),
       deny: () => {
         this._dropPending(request);
-        deferred.error(new CancellationError());
+        void deferred.error(new CancellationError());
       },
     };
     this._pending.set([...this._pending.get(), request], undefined);
@@ -731,7 +731,7 @@ export class AgentHostResourceService
     }
 
     this._dropPending(request);
-    request.deferred.complete();
+    void request.deferred.complete();
   }
 
   private _dropPending(request: IInternalPendingRequest): void {

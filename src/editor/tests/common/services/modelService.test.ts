@@ -38,8 +38,8 @@ suite("ModelService", () => {
     disposables = new DisposableStore();
 
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", { eol: "\n" });
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration("files", { eol: "\n" });
+    void configService.setUserConfiguration(
       "files",
       { eol: "\r\n" },
       URI.file(platform.isWindows ? "c:\\myroot" : "/myroot"),

@@ -50,7 +50,7 @@ export class ExtensionActivationProgress implements IWorkbenchContribution {
         timeout(5000, CancellationToken.None),
       ]).finally(() => {
         if (--count === 0) {
-          deferred!.complete(undefined);
+          void deferred!.complete(undefined);
           deferred = undefined;
         }
       });

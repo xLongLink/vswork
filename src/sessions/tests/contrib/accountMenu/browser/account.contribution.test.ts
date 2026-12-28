@@ -107,7 +107,10 @@ suite("Sessions - Account Menu", () => {
         },
       });
       const configurationService = new TestConfigurationService();
-      configurationService.setUserConfiguration("workbench.hover.delay", 10);
+      void configurationService.setUserConfiguration(
+        "workbench.hover.delay",
+        10,
+      );
       store.add(configurationService.onDidChangeConfigurationEmitter);
       instantiationService.stub(IConfigurationService, configurationService);
       instantiationService.stub(IContextMenuService, {

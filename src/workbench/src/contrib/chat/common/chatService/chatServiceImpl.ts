@@ -2980,7 +2980,7 @@ export class ChatService extends Disposable implements IChatService {
         CancellationToken.None,
       );
       if (!newItem) {
-        materialized.complete(undefined);
+        void materialized.complete(undefined);
         return undefined;
       }
 
@@ -3033,7 +3033,7 @@ export class ChatService extends Disposable implements IChatService {
         untitledResource,
         newItem.resource,
       );
-      materialized.complete(newItem.resource);
+      void materialized.complete(newItem.resource);
       // If this ever logs twice for the
       // same untitled resource (different real resources), a single send
       // produced duplicate sessions.
@@ -3051,7 +3051,7 @@ export class ChatService extends Disposable implements IChatService {
       // untitled path rather than inheriting this failure, then propagate the
       // error to the originating caller. The forward mapping is only published
       // on success, so there is nothing to roll back here.
-      materialized.complete(undefined);
+      void materialized.complete(undefined);
       throw err;
     } finally {
       if (
@@ -3214,7 +3214,7 @@ export class ChatService extends Disposable implements IChatService {
     let responseCreatedComplete = false;
     function completeResponseCreated(): void {
       if (!responseCreatedComplete && request?.response) {
-        responseCreated.complete(request.response);
+        void responseCreated.complete(request.response);
         responseCreatedComplete = true;
       }
     }
@@ -4141,7 +4141,7 @@ export class ChatService extends Disposable implements IChatService {
         `No default agent for location ${location}`,
       );
       for (const deferred of deferreds) {
-        deferred.complete({
+        void deferred.complete({
           kind: "rejected",
           reason: "No default agent available",
         });
@@ -4178,7 +4178,7 @@ export class ChatService extends Disposable implements IChatService {
       );
       const reason = toErrorMessage(err);
       for (const deferred of deferreds) {
-        deferred.complete({ kind: "rejected", reason });
+        void deferred.complete({ kind: "rejected", reason });
       }
       return;
     }
@@ -4226,7 +4226,7 @@ export class ChatService extends Disposable implements IChatService {
       },
     };
     for (const deferred of deferreds) {
-      deferred.complete(result);
+      void deferred.complete(result);
     }
   }
 
@@ -4598,7 +4598,7 @@ export class ChatService extends Disposable implements IChatService {
     // Reject the deferred promise for the removed request
     const deferred = this._queuedRequestDeferreds.get(requestId);
     if (deferred) {
-      deferred.complete({
+      void deferred.complete({
         kind: "rejected",
         reason: "Request was removed from queue",
       });
@@ -4621,9 +4621,9 @@ export class ChatService extends Disposable implements IChatService {
     let completion: DeferredPromise<void> | undefined;
     const cancel = () => {
       if (completion) {
-        completion.error(new CancellationError());
+        void completion.error(new CancellationError());
       } else {
-        deferred.complete({
+        void deferred.complete({
           kind: "rejected",
           reason: localize(
             "chat.consumedRequestRemoved",
@@ -4645,7 +4645,7 @@ export class ChatService extends Disposable implements IChatService {
       const response = request.response;
       const agent = response?.agent;
       if (!response || !agent) {
-        deferred.complete({
+        void deferred.complete({
           kind: "rejected",
           reason: localize(
             "chat.consumedRequestUnavailable",
@@ -4658,12 +4658,12 @@ export class ChatService extends Disposable implements IChatService {
       const responseComplete = (completion = new DeferredPromise<void>());
       const checkComplete = () => {
         if (response.isComplete || response.isCanceled) {
-          responseComplete.complete();
+          void responseComplete.complete();
           store.dispose();
         }
       };
       store.add(response.onDidChange(checkComplete));
-      deferred.complete({
+      void deferred.complete({
         kind: "sent",
         data: {
           agent,
@@ -4837,7 +4837,7 @@ export class ChatService extends Disposable implements IChatService {
       }
       const deferred = this._queuedRequestDeferreds.get(local.request.id);
       if (deferred) {
-        deferred.complete({
+        void deferred.complete({
           kind: "rejected",
           reason: "Request was removed from queue",
         });

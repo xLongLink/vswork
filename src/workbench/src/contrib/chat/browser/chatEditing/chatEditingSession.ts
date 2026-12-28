@@ -830,7 +830,7 @@ export class ChatEditingSession
         );
       }
 
-      startPromise.complete();
+      void startPromise.complete();
       return completePromise.p;
     });
 
@@ -886,7 +886,7 @@ export class ChatEditingSession
           if (!this.isDisposed) {
             await this._acceptEdits(resource, [], true, responseModel, {});
             await this._resolve(responseModel.requestId, inUndoStop, resource);
-            completePromise.complete();
+            void completePromise.complete();
           }
         });
       },
@@ -1017,7 +1017,7 @@ export class ChatEditingSession
 
       this._streamingEditLocks.queue(resource.toString(), async () => {
         if (this.isDisposed) {
-          acquiredLock.complete();
+          void acquiredLock.complete();
           return;
         }
 
@@ -1071,7 +1071,7 @@ export class ChatEditingSession
           );
         }
         entry?.startExternalEdit();
-        acquiredLock.complete();
+        void acquiredLock.complete();
 
         // Wait for the lock to be released by stopExternalEdits
         return releaseLock.p;

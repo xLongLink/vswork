@@ -698,7 +698,7 @@ suite("OnboardingScenarioService", () => {
     service.start();
     await timeout(0);
     signal.set(false, undefined);
-    finish.complete();
+    void finish.complete();
     await occupant;
     await timeout(0);
     const whileIneligible = {
@@ -737,7 +737,7 @@ suite("OnboardingScenarioService", () => {
     await timeout(0);
     const explicit = service.runScenario("joined-1");
     signal.set(false, undefined);
-    finish.complete();
+    void finish.complete();
     await occupant;
     await explicit;
 
@@ -957,7 +957,7 @@ suite("OnboardingScenarioService", () => {
       runs: [...presentation.runs],
       shown: service.hasBeenShown("waiting"),
     };
-    finish.complete();
+    void finish.complete();
     await Promise.all([occupant, waiting]);
     await service.runScenario("waiting");
 
@@ -985,7 +985,7 @@ suite("OnboardingScenarioService", () => {
         const store = new DisposableStore();
         try {
           store.add(context.onAbort(() => events.push("abort")));
-          started.complete();
+          void started.complete();
           await finish.p;
           events.push("cleanup");
           return completedResult(
@@ -1016,7 +1016,7 @@ suite("OnboardingScenarioService", () => {
     cancellation.cancel();
     await timeout(0);
     const duringCleanup = [...events];
-    finish.complete();
+    void finish.complete();
     const outcomes = await Promise.all([running, joined]);
 
     assert.deepStrictEqual(

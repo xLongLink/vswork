@@ -2708,11 +2708,11 @@ suite("ActionListWidget", () => {
     typeFilter(widget, "ma");
     assert.deepStrictEqual(filters, ["m", "ma"]);
 
-    firstResult.complete([action("ma-stale-result")]);
+    void firstResult.complete([action("ma-stale-result")]);
     await timeout(0);
     assert.ok(!widget.domNode.textContent?.includes("ma-stale-result"));
 
-    secondResult.complete([action("ma-fresh-result")]);
+    void secondResult.complete([action("ma-fresh-result")]);
     await timeout(0);
     assert.ok(widget.domNode.textContent?.includes("ma-fresh-result"));
   });
@@ -2751,7 +2751,7 @@ suite("ActionListWidget", () => {
     widget.filterInput.dispatchEvent(new Event("compositionstart"));
 
     // Resolving now must not splice/re-layout the list underneath the IME candidate window.
-    pending.complete([action("stale-result")]);
+    void pending.complete([action("stale-result")]);
     await timeout(0);
     assert.ok(!widget.domNode.textContent?.includes("stale-result"));
   });

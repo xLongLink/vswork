@@ -482,7 +482,7 @@ suite("ChatFoldersContribution", () => {
     removePill("alpha");
     await timeout(0);
     const whileRemoving = pills();
-    removal.complete();
+    void removal.complete();
     await timeout(0);
     assert.deepStrictEqual(
       { calls, whileRemoving, after: pills() },
@@ -737,7 +737,7 @@ suite("ChatFoldersContribution", () => {
     const picking = setup({ dialog });
     const pickingAdd = picking.item().asAttachment(picking.widget);
     picking.showChat(otherChatResource);
-    dialog.complete([alpha]);
+    void dialog.complete([alpha]);
     await pickingAdd;
 
     const trust = new DeferredPromise<boolean>();
@@ -745,7 +745,7 @@ suite("ChatFoldersContribution", () => {
     const trustingAdd = trusting.item().asAttachment(trusting.widget);
     await timeout(0);
     trusting.showChat(otherChatResource);
-    trust.complete(true);
+    void trust.complete(true);
     await trustingAdd;
 
     assert.deepStrictEqual(
@@ -759,7 +759,7 @@ suite("ChatFoldersContribution", () => {
     const picking = setup({ dialog });
     const pickingAdd = picking.item().asAttachment(picking.widget);
     picking.closeWidget();
-    dialog.complete([alpha]);
+    void dialog.complete([alpha]);
     await pickingAdd;
 
     const trust = new DeferredPromise<boolean>();
@@ -767,7 +767,7 @@ suite("ChatFoldersContribution", () => {
     const trustingAdd = trusting.item().asAttachment(trusting.widget);
     await timeout(0);
     trusting.closeWidget();
-    trust.complete(true);
+    void trust.complete(true);
     await trustingAdd;
 
     assert.deepStrictEqual(
@@ -787,7 +787,7 @@ suite("ChatFoldersContribution", () => {
     showChat(otherChatResource);
     await timeout(0);
     const otherChatWhileRemoving = pills();
-    removal.complete();
+    void removal.complete();
     await timeout(0);
     assert.deepStrictEqual(
       { calls, otherChatWhileRemoving, after: pills() },

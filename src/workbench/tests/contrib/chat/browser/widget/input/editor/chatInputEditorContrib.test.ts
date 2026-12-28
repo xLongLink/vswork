@@ -314,7 +314,7 @@ suite("InputEditorDecorations", () => {
         setDecorationsByType: (_owner, key, options) => {
           decorations.set(key, options);
           if (key === "chat-variable-text") {
-            updated.complete();
+            void updated.complete();
           }
           return [];
         },

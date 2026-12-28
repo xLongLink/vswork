@@ -549,7 +549,7 @@ suite("GetStartedChecklistService", () => {
           service.setCollapsed(false);
           const showMe = service.showMe(GetStartedItemId.RunInParallel);
           await timeout(0);
-          onboarding.runs[0].outcome.complete(OnboardingOutcome.Completed);
+          void onboarding.runs[0].outcome.complete(OnboardingOutcome.Completed);
           await showMe;
           service.hide();
           service.show();
@@ -671,8 +671,8 @@ suite("GetStartedChecklistService", () => {
         ),
         keepChanges: { id: keepChanges.id, registered: keepChanges.registered },
       };
-      automation.outcome.complete(OnboardingOutcome.Aborted);
-      keepChanges.outcome.complete(OnboardingOutcome.Completed);
+      void automation.outcome.complete(OnboardingOutcome.Aborted);
+      void keepChanges.outcome.complete(OnboardingOutcome.Completed);
       await Promise.all([first, again, other]);
       assert.deepStrictEqual(
         {

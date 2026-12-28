@@ -273,7 +273,7 @@ suite("PullRequestResourceService", () => {
       const pending = subscription.refresh("core");
       await timeout(0);
       subscription.update({ priority: "interactive", core: true });
-      credentialReady.complete();
+      void credentialReady.complete();
       await timeout(0);
       const duringFetch = {
         calls: queries.calls.map((call) => ({
@@ -286,7 +286,7 @@ suite("PullRequestResourceService", () => {
             promotion.cancellationToken === queries.calls[0]?.cancellationToken,
         })),
       };
-      response.complete({
+      void response.complete({
         fragment: "core",
         value: core("head-1"),
         complete: true,

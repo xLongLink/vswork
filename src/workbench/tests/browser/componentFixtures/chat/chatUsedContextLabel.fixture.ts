@@ -61,7 +61,7 @@ function renderUsedContextLabel(
   const configurationService = instantiationService.get(
     IConfigurationService,
   ) as TestConfigurationService;
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     ChatConfiguration.ThinkingStyle,
     ThinkingDisplayMode.Collapsed,
   );

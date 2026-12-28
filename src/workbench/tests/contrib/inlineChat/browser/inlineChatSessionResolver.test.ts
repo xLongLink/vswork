@@ -124,7 +124,7 @@ class TestChatService extends mock<IChatService>() {
     debugOwner?: string,
   ): Promise<IChatModelReference | undefined> {
     this.acquisitionCalls.push({ location, debugOwner });
-    this.acquisitionStarted.complete();
+    void this.acquisitionStarted.complete();
     if (this.agentHostError) {
       throw this.agentHostError;
     }
@@ -534,7 +534,7 @@ suite("InlineChatSessionResolver", () => {
     );
     await chatService.acquisitionStarted.p;
     cancellationSource.cancel();
-    pendingAcquisition.complete(agentHostReference);
+    void pendingAcquisition.complete(agentHostReference);
     const result = await resolving;
 
     assert.deepStrictEqual(

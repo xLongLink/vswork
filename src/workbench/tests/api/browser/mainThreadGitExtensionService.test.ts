@@ -123,7 +123,7 @@ suite("MainThreadGitExtensionService", () => {
     const first = service.openRepository(URI.file("/first"));
     const second = service.openRepository(URI.file("/second"), cts.token);
     cts.cancel();
-    firstOpen.complete();
+    void firstOpen.complete();
     const results = await Promise.all([
       first,
       second,

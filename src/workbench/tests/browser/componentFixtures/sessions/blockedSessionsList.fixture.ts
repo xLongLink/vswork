@@ -463,7 +463,7 @@ function renderBlockedList(
 
   // Render terminal-approval labels as real (monospace) code blocks — otherwise
   // the markdown renderer emits empty code-block spans and the command is blank.
-  (
+  void (
     instantiationService.get(IConfigurationService) as TestConfigurationService
   ).setUserConfiguration("editor", { fontFamily: "monospace" });
   instantiationService

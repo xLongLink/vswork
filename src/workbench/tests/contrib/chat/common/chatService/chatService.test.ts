@@ -754,7 +754,7 @@ suite("ChatService", () => {
       const before = activate.callCount;
       rules = policyValue;
       changes.fire();
-      ready.complete();
+      void ready.complete();
       const result = await pending;
       assert.deepStrictEqual(
         {
@@ -909,7 +909,7 @@ suite("ChatService", () => {
           { blocked: false, activated: true, invocations: 2 },
         );
       } finally {
-        ready.complete();
+        void ready.complete();
       }
     });
 
@@ -1031,7 +1031,7 @@ suite("ChatService", () => {
       testDisposables.add(
         chatAgentService.registerAgentImplementation(sessionType, {
           async invoke() {
-            started.complete();
+            void started.complete();
             await complete.p;
             return {};
           },
@@ -1064,7 +1064,7 @@ suite("ChatService", () => {
           await service.adoptRequest(target, request);
         }
       } finally {
-        complete.complete();
+        void complete.complete();
         await sent.data.responseCompletePromise;
       }
       const selected = events.filter((event) =>
@@ -1124,7 +1124,7 @@ suite("ChatService", () => {
     testDisposables.add(
       chatAgentService.registerAgentImplementation("voiceAgent", {
         async invoke(request) {
-          captured.complete(request.isVoiceModeInput);
+          void captured.complete(request.isVoiceModeInput);
           return {};
         },
       }),
@@ -1673,7 +1673,7 @@ suite("ChatService", () => {
           locations: [ChatAgentLocation.Chat],
         },
         async () => {
-          started.complete();
+          void started.complete();
           await gate.p;
         },
       ),
@@ -1692,7 +1692,7 @@ suite("ChatService", () => {
       0,
       "the source draft must remain while the fork command is unresolved",
     );
-    gate.complete();
+    void gate.complete();
     const result = await sending;
     assert.ok(result?.kind === "sent");
     await result.data.responseCompletePromise;
@@ -1715,7 +1715,7 @@ suite("ChatService", () => {
           locations: [ChatAgentLocation.Chat],
         },
         async () => {
-          started.complete();
+          void started.complete();
           await gate.p;
         },
       ),
@@ -1730,7 +1730,7 @@ suite("ChatService", () => {
     );
     await started.p;
     assert.strictEqual(completed, 0);
-    gate.error(new Error("fork rejected"));
+    void gate.error(new Error("fork rejected"));
     const result = await sending;
     assert.ok(result?.kind === "sent");
     await result.data.responseCompletePromise;
@@ -2489,7 +2489,7 @@ suite("ChatService", () => {
     const completeRequest = new DeferredPromise<void>();
     const slowAgent: IChatAgentImplementation = {
       async invoke() {
-        requestStarted.complete();
+        void requestStarted.complete();
         await completeRequest.p;
         return {};
       },
@@ -2548,7 +2548,7 @@ suite("ChatService", () => {
       },
     );
 
-    completeRequest.complete();
+    void completeRequest.complete();
     await active.data.responseCompletePromise;
   });
 
@@ -2658,7 +2658,7 @@ suite("ChatService", () => {
 
     const slowAgent: IChatAgentImplementation = {
       async invoke(request, progress, history, token) {
-        requestStarted.complete();
+        void requestStarted.complete();
         await completeRequest.p;
         return {};
       },
@@ -2711,7 +2711,7 @@ suite("ChatService", () => {
     );
 
     // Complete the first request
-    completeRequest.complete();
+    void completeRequest.complete();
     await response.data.responseCompletePromise;
   });
 
@@ -2731,7 +2731,7 @@ suite("ChatService", () => {
         async invoke(request) {
           messagesByRequestId.set(request.requestId, request.message);
           if (messagesByRequestId.size === 1) {
-            firstStarted.complete();
+            void firstStarted.complete();
             await completeFirst.p;
           }
           return {};
@@ -2760,7 +2760,7 @@ suite("ChatService", () => {
       },
     );
     assert.ok(ChatSendResult.isQueued(steering));
-    completeFirst.complete();
+    void completeFirst.complete();
     await first.data.responseCompletePromise;
     const sent = await steering.deferred;
     ChatSendResult.assertSent(sent);
@@ -2814,7 +2814,7 @@ suite("ChatService", () => {
               ),
             );
             if (invocations.length === 1) {
-              started.complete();
+              void started.complete();
               await complete.p;
             }
             return {};
@@ -2829,7 +2829,7 @@ suite("ChatService", () => {
       ChatSendResult.assertSent(first);
       await started.p;
       if (!duringActiveRequest) {
-        complete.complete();
+        void complete.complete();
         await first.data.responseCompletePromise;
       }
 
@@ -2846,7 +2846,7 @@ suite("ChatService", () => {
       );
       if (duringActiveRequest) {
         assert.ok(ChatSendResult.isQueued(pending));
-        complete.complete();
+        void complete.complete();
         await first.data.responseCompletePromise;
       }
       const sent = ChatSendResult.isQueued(pending)
@@ -3139,7 +3139,7 @@ suite("ChatService", () => {
               isSystemInitiated: !!request.isSystemInitiated,
             });
             if (invoked.length === 1) {
-              started.complete();
+              void started.complete();
               await complete.p;
             }
             return {};
@@ -3178,7 +3178,7 @@ suite("ChatService", () => {
         assert.ok(ChatSendResult.isQueued(result));
         pending.push(result);
       }
-      complete.complete();
+      void complete.complete();
       await first.data.responseCompletePromise;
       for (const queued of pending) {
         const result = await queued.deferred;
@@ -3214,7 +3214,7 @@ suite("ChatService", () => {
       async invoke(request, progress, history, token) {
         invokedRequests.push(request.message);
         if (invokedRequests.length === 1) {
-          requestStarted.complete();
+          void requestStarted.complete();
           await completeRequest.p;
         }
         return {};
@@ -3267,7 +3267,7 @@ suite("ChatService", () => {
     assert.ok(ChatSendResult.isQueued(steering3));
 
     // Complete the first request - should trigger processing of combined steering requests
-    completeRequest.complete();
+    void completeRequest.complete();
     await response.data.responseCompletePromise;
 
     // Wait for all deferred promises to resolve
@@ -3344,7 +3344,7 @@ suite("ChatService", () => {
     const agent: IChatAgentImplementation = {
       async invoke(request) {
         invokedMessages.push(request.message);
-        steeringInvoked.complete();
+        void steeringInvoked.complete();
         return {};
       },
     };
@@ -3451,7 +3451,7 @@ suite("ChatService", () => {
     const agent: IChatAgentImplementation = {
       async invoke(request) {
         invokedMessages.push(request.message);
-        invoked.complete();
+        void invoked.complete();
         return {};
       },
     };
@@ -3875,7 +3875,7 @@ suite("ChatService", () => {
 
     const slowAgent: IChatAgentImplementation = {
       async invoke(request, progress, history, token) {
-        requestStarted.complete();
+        void requestStarted.complete();
         const listener = token.onCancellationRequested(() => {
           listener.dispose();
           // Simulate some cleanup delay before completing
@@ -3935,7 +3935,7 @@ suite("ChatService", () => {
 
       const hangingAgent: IChatAgentImplementation = {
         async invoke(request, progress, history, token) {
-          requestStarted.complete();
+          void requestStarted.complete();
           // Wait for external signal, ignoring cancellation to simulate a hung agent
           await completeRequest.p;
           return {};
@@ -3976,7 +3976,7 @@ suite("ChatService", () => {
       );
 
       // Let the agent finish so the test cleans up properly
-      completeRequest.complete();
+      void completeRequest.complete();
       await response.data.responseCompletePromise;
     }));
 
@@ -3989,7 +3989,7 @@ suite("ChatService", () => {
       async invoke(request, progress, history, token) {
         invokedMessages.push(request.message);
         if (invokedMessages.length === 1) {
-          requestStarted.complete();
+          void requestStarted.complete();
           await completeRequest.p;
         }
         return {};
@@ -4048,7 +4048,7 @@ suite("ChatService", () => {
     assert.strictEqual(target.getPendingRequests().length, 1);
 
     // Complete the first request so the source loop finishes
-    completeRequest.complete();
+    void completeRequest.complete();
     await response.data.responseCompletePromise;
 
     // Process the target queue — the re-sent request should be invoked
@@ -4480,7 +4480,7 @@ suite("ChatService", () => {
       async invoke(request, progress, history, token) {
         invokedMessages.push(request.message);
         if (invokedMessages.length === 1) {
-          firstStarted.complete();
+          void firstStarted.complete();
           await new Promise<void>((resolve) => {
             const listener = token.onCancellationRequested(() => {
               listener.dispose();
@@ -4488,7 +4488,7 @@ suite("ChatService", () => {
             });
           });
         } else {
-          secondInvoked.complete();
+          void secondInvoked.complete();
         }
         return {};
       },
@@ -4552,7 +4552,7 @@ suite("ChatService", () => {
           messagesByRequestId.set(request.requestId, request.message);
           invokedMessages.push(request.message);
           if (invokedMessages.length === 1) {
-            firstStarted.complete();
+            void firstStarted.complete();
             await new Promise<void>((resolve) => {
               const listener = token.onCancellationRequested(() => {
                 listener.dispose();
@@ -4641,7 +4641,7 @@ suite("ChatService", () => {
           async invoke(request, _progress, _history, token) {
             invokedMessages.push(request.message);
             if (invokedMessages.length === 1) {
-              firstStarted.complete();
+              void firstStarted.complete();
               await new Promise<void>((resolve) => {
                 const listener = token.onCancellationRequested(() => {
                   listener.dispose();
@@ -4794,7 +4794,7 @@ suite("ChatService", () => {
         async invoke(request, _progress, _history, token) {
           invokedMessages.push(request.message);
           if (invokedMessages.length === 1) {
-            firstStarted.complete();
+            void firstStarted.complete();
             await new Promise<void>((resolve) => {
               const listener = token.onCancellationRequested(() => {
                 listener.dispose();
@@ -5256,7 +5256,7 @@ suite("ChatService", () => {
         const invoked = new DeferredPromise<IChatAgentRequest>();
         const implementation: IChatAgentImplementation = {
           async invoke(request) {
-            invoked.complete(request);
+            void invoked.complete(request);
             return {};
           },
         };
@@ -5494,7 +5494,7 @@ suite("ChatService", () => {
       async invoke(request, progress, history, token) {
         invokedMessages.push(request.message);
         if (invokedMessages.length === 1) {
-          firstStarted.complete();
+          void firstStarted.complete();
           await new Promise<void>((resolve) => {
             const listener = token.onCancellationRequested(() => {
               listener.dispose();
@@ -5502,7 +5502,7 @@ suite("ChatService", () => {
             });
           });
         } else {
-          secondInvoked.complete();
+          void secondInvoked.complete();
         }
         return {};
       },
@@ -5573,7 +5573,7 @@ suite("ChatService", () => {
 
         if (invocationOrder.length === 1) {
           // First request — block until we say go
-          firstRequestStarted.complete();
+          void firstRequestStarted.complete();
           await firstRequestGate.p;
         }
         // All subsequent requests complete immediately
@@ -5632,7 +5632,7 @@ suite("ChatService", () => {
 
     // Step 3: Complete request 1 → .finally() runs processNextPendingRequest
     // This dequeues "queued-1" and starts it on the source (old) session
-    firstRequestGate.complete();
+    void firstRequestGate.complete();
     await response1.data.responseCompletePromise;
 
     // processNextPendingRequest dequeued one from the queue synchronously
@@ -6238,7 +6238,7 @@ suite("ChatService", () => {
           remoteScheme,
         ]);
 
-        agentGate.complete();
+        void agentGate.complete();
         const sent = ChatSendResult.isSent(r1) ? r1 : r2;
         ChatSendResult.assertSent(sent);
         await sent.data.responseCompletePromise;
@@ -6265,7 +6265,7 @@ suite("ChatService", () => {
               });
             }
             realResolutions++;
-            realContentRequested.complete();
+            void realContentRequested.complete();
             return realContent.p;
           },
         });
@@ -6286,7 +6286,7 @@ suite("ChatService", () => {
           ChatAgentLocation.Chat,
           CancellationToken.None,
         );
-        realContent.complete({
+        void realContent.complete({
           sessionResource: realResource,
           history: [
             {
@@ -6347,7 +6347,7 @@ suite("ChatService", () => {
         });
         const whileMaterializing = pending();
 
-        materialization.complete(realItem(realResource));
+        void materialization.complete(realItem(realResource));
         const result = await send;
         const inProgress = pending();
         const requestId = service
@@ -6627,7 +6627,7 @@ suite("ChatService", () => {
         const p2 = service.sendRequest(untitledResource, "second", {
           agentId: remoteScheme,
         });
-        gate.complete();
+        void gate.complete();
 
         const firstOutcome = await p1.then(
           () => "resolved",
@@ -11497,7 +11497,7 @@ suite("ChatService", () => {
           onDidChangeHistory: changes.event,
           agent: {
             invoke: () => {
-              invoked.complete();
+              void invoked.complete();
               return rejection.p;
             },
           },
@@ -14339,7 +14339,7 @@ suite("ChatService", () => {
         diffSettled: false,
       });
     } finally {
-      pendingDiff.complete();
+      void pendingDiff.complete();
       ref.dispose();
     }
   });

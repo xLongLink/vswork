@@ -217,7 +217,7 @@ function renderHeader(
     if (!(configurationService instanceof TestConfigurationService)) {
       throw new Error("Expected fixture configuration service");
     }
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ResponseStats,
       ChatResponseStats.Title,
     );

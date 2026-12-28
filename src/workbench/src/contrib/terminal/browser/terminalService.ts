@@ -654,7 +654,7 @@ export class TerminalService extends Disposable implements ITerminalService {
         ),
       );
       mark("code/terminal/didGetPerformanceMarks");
-      this._whenConnected.complete();
+      void this._whenConnected.complete();
     });
   }
 

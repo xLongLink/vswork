@@ -150,7 +150,7 @@ suite("ChatPillHover", () => {
                 element.getBoundingClientRect().width < expectedWidth,
         });
         const pending = measure();
-        finish.complete();
+        void finish.complete();
         await timeout(0);
         const ready = measure();
         element.remove();
@@ -501,7 +501,7 @@ suite("ChatPillHover", () => {
     };
     await render(presentation, "compact");
     const standalone = await render(presentation, "default");
-    finish.complete();
+    void finish.complete();
     await timeout(0);
     assert.deepStrictEqual(
       {
@@ -558,7 +558,7 @@ suite("ChatPillHover", () => {
     );
     const button = element.querySelector("button")!;
     button.focus();
-    finish.complete();
+    void finish.complete();
     await timeout(0);
     const updated = {
       text: element.textContent,

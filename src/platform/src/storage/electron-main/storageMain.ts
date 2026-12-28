@@ -222,7 +222,7 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
           this.state = StorageState.Initialized;
 
           // Mark init promise as completed
-          this.whenInitPromise.complete();
+          void this.whenInitPromise.complete();
         }
       })();
     }

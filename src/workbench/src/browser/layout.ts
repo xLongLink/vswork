@@ -1888,7 +1888,7 @@ export abstract class Layout
         this.focus();
       }
 
-      this.whenReadyPromise.complete();
+      void this.whenReadyPromise.complete();
 
       Promises.settled(layoutRestoredPromises).finally(() => {
         if (
@@ -1901,7 +1901,7 @@ export abstract class Layout
         }
 
         this.restored = true;
-        this.whenRestoredPromise.complete();
+        void this.whenRestoredPromise.complete();
       });
     });
   }

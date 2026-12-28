@@ -184,7 +184,7 @@ export class BrowserSessionPermissions
     this._register(
       toDisposable(() => {
         for (const pending of this._pending) {
-          pending.deferred.complete();
+          void pending.deferred.complete();
         }
         this._pending.clear();
         // Cancel any in-flight device choosers so pages aren't left hanging.
@@ -366,7 +366,7 @@ export class BrowserSessionPermissions
     }
     for (const pending of [...this._pending]) {
       if (pending.origin === origin && pending.category === category) {
-        pending.deferred.complete();
+        void pending.deferred.complete();
       }
     }
   }
@@ -645,7 +645,7 @@ export class BrowserSessionPermissions
     }
     for (const pending of [...this._pending]) {
       if (this._permissionStore.getDecision(pending.origin, pending.category)) {
-        pending.deferred.complete();
+        void pending.deferred.complete();
       }
     }
   }

@@ -227,7 +227,7 @@ suite("WorkbenchMcpGalleryManifestService", () => {
     fireConfigurationChange(configurationService, mcpGalleryServiceUrlConfig);
     assert.strictEqual((await newerManifest)?.url, "https://newer.test");
 
-    blockedManifest.complete({
+    void blockedManifest.complete({
       url: customGalleryUrl,
       version: "v0.1",
       resources: [],

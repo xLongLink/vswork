@@ -671,7 +671,7 @@ suite("Chat window", () => {
     const whileRestoring = a.window.layoutMode.get();
     group.open(queued);
     const afterUserOpen = a.window.layoutMode.get();
-    gate.complete();
+    void gate.complete();
     await restoring;
 
     assert.deepStrictEqual(
@@ -1767,7 +1767,7 @@ suite("Chat window", () => {
     const generic = service.open(session);
     const exact = service.open(session, { exactChat: true });
     const duplicate = service.open(session, { exactChat: true });
-    gate.complete();
+    void gate.complete();
     await Promise.all([generic, exact, duplicate]);
 
     assert.deepStrictEqual(
@@ -1832,7 +1832,7 @@ suite("Chat window", () => {
     const generic = service.open(main);
     const exact = service.open(main, { exactChat: true });
     await timeout(0);
-    gate.complete();
+    void gate.complete();
     const [first, second] = await Promise.all([generic, exact]);
 
     assert.deepStrictEqual(
@@ -1869,7 +1869,7 @@ suite("Chat window", () => {
     const generic = service.open(link, { window: target });
     const exact = service.open(link, { window: target, exactChat: true });
     await timeout(0);
-    gate.complete();
+    void gate.complete();
     await Promise.all([generic, exact]);
 
     assert.deepStrictEqual(events, ["add", "reveal"]);
@@ -1923,7 +1923,7 @@ suite("Chat window", () => {
     await timeout(0);
     // Completes while the slow open is held, or the test times out
     const revealed = await service.open(URI.parse("test:/session-b"));
-    gate.complete();
+    void gate.complete();
     await slow;
 
     assert.deepStrictEqual(
@@ -2140,9 +2140,9 @@ suite("Chat window", () => {
         await target.chat.group.closeEditor(target.input);
         if (outcome === "refused") {
           target.chat.group.refuseOpen = true;
-          opening.complete();
+          void opening.complete();
         } else {
-          opening.error(new Error("open failed"));
+          void opening.error(new Error("open failed"));
         }
         await timeout(0);
       });
@@ -2182,7 +2182,7 @@ suite("Chat window", () => {
     await timeout(0);
     await target.chat.group.closeEditor(target.input);
     target.chat.group.refuseOpen = true;
-    opening.complete();
+    void opening.complete();
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -2399,7 +2399,7 @@ suite("Chat window", () => {
         throw new Error("open failed");
       }
       if (path === "/slow") {
-        reached.complete({
+        void reached.complete({
           chats: a.window.chats.get().map((chat) => chat.path),
           opened: a.window.openedChats.get().map((chat) => chat.path),
         });
@@ -2421,7 +2421,7 @@ suite("Chat window", () => {
       openedAgainIn = await service.open(URI.parse("test:/slow"), {
         preserveFocus: true,
       });
-      opening.complete();
+      void opening.complete();
       await restoring;
     });
 
@@ -2456,13 +2456,13 @@ suite("Chat window", () => {
     const opening = new DeferredPromise<void>();
     const reached = new DeferredPromise<void>();
     a.chat.group.beforeOpen = async () => {
-      reached.complete();
+      void reached.complete();
       await opening.p;
     };
     const taking = service.open(URI.parse("test:/slow"), { window: a.window });
     await reached.p;
     return async () => {
-      opening.complete();
+      void opening.complete();
       await taking;
     };
   }

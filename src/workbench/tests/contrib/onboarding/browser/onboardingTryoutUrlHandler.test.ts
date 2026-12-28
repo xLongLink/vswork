@@ -322,7 +322,7 @@ suite("Onboarding tryout URL handler", () => {
     const harness = createHandler({
       scenarios: [createScenario("test.first"), createScenario("test.second")],
       confirm: async () => {
-        confirmationStarted.complete();
+        void confirmationStarted.complete();
         return confirmationResult.p;
       },
     });
@@ -334,7 +334,7 @@ suite("Onboarding tryout URL handler", () => {
     const second = await harness.handler.handleURL(
       URI.parse("vscode://tryout/test.second"),
     );
-    confirmationResult.complete({ confirmed: false });
+    void confirmationResult.complete({ confirmed: false });
     const firstHandled = await first;
 
     assert.deepStrictEqual(
@@ -371,12 +371,12 @@ suite("Onboarding tryout URL handler", () => {
         if (++confirmationCount === 1) {
           return { confirmed: true };
         }
-        secondConfirmationStarted.complete();
+        void secondConfirmationStarted.complete();
         return secondConfirmationResult.p;
       },
       run: async (id) => {
         if (id === "test.first") {
-          firstRunStarted.complete();
+          void firstRunStarted.complete();
           await finishFirstRun.p;
         }
       },
@@ -390,12 +390,12 @@ suite("Onboarding tryout URL handler", () => {
       URI.parse("vscode://tryout/test.second"),
     );
     await secondConfirmationStarted.p;
-    finishFirstRun.complete();
+    void finishFirstRun.complete();
     const firstHandled = await first;
     const thirdHandled = await harness.handler.handleURL(
       URI.parse("vscode://tryout/test.third"),
     );
-    secondConfirmationResult.complete({ confirmed: true });
+    void secondConfirmationResult.complete({ confirmed: true });
     const secondHandled = await second;
 
     assert.deepStrictEqual(

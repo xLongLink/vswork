@@ -258,27 +258,27 @@ suite("TerminalSandboxService - network domains", () => {
     workspaceContextService.setWorkspaceFolders([URI.file("/workspace-one")]);
 
     // Use an explicitly network-restricted sandbox for the restriction tests.
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxEnabled,
       AgentSandboxEnabledValue.On,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowNetwork,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       [],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       [],
     );
@@ -338,7 +338,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should report enabled when configured to allow network", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowNetwork,
       true,
     );
@@ -657,11 +657,11 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should preserve configured network domains", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com", "*.github.com"],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["blocked.example.com"],
     );
@@ -688,19 +688,19 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should disable runtime network config when configured to allow network", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowNetwork,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["blocked.example.com"],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
       {
         network: {
@@ -736,7 +736,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should write configured runtime values to sandbox config root", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
       {
         allowUnixSockets: true,
@@ -900,7 +900,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should preserve user runtime settings over command-specific runtime values", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
       {
         network: {
@@ -972,7 +972,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should omit runtime root-level entries when runtime setting is empty", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
       {},
     );
@@ -1000,7 +1000,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should rewrite sandbox config when runtime setting changes", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
       {
         allowUnixSockets: true,
@@ -1020,7 +1020,7 @@ suite("TerminalSandboxService - network domains", () => {
     );
     strictEqual(JSON.parse(initialConfigContent).allowUnixSockets, true);
 
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
       {
         allowUnixSockets: false,
@@ -1060,11 +1060,11 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should not override schema-defined network and filesystem config with runtime settings", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem,
       {
         allowWrite: ["/configured/path"],
@@ -1073,7 +1073,7 @@ suite("TerminalSandboxService - network domains", () => {
         denyWrite: [],
       },
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
       {
         network: {
@@ -1145,7 +1145,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should deny home reads while reallowing writable paths for reads", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem,
       {
         allowWrite: ["/configured/path"],
@@ -1576,7 +1576,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should expand home paths in linux filesystem sandbox config paths", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem,
       {
         allowWrite: ["~/.custom-write", "/glob/**/*.ts"],
@@ -1651,7 +1651,7 @@ suite("TerminalSandboxService - network domains", () => {
       ...remoteAgentService.remoteEnvironment!,
       os: OperatingSystem.Macintosh,
     };
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxMacFileSystem,
       {
         allowWrite: ["/configured/path"],
@@ -1727,7 +1727,7 @@ suite("TerminalSandboxService - network domains", () => {
       ...remoteAgentService.remoteEnvironment!,
       os: OperatingSystem.Macintosh,
     };
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxMacFileSystem,
       {
         allowWrite: ["~/.custom-write", "/glob/**/*.ts"],
@@ -1800,7 +1800,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should refresh allowWrite paths when workspace folders change", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem,
       {
         allowWrite: ["/configured/path"],
@@ -2046,7 +2046,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should keep commands sandboxed when unsandboxed execution is requested but disabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
       false,
     );
@@ -2115,7 +2115,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should switch to unsandboxed execution when a domain is not allowlisted", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       false,
     );
@@ -2148,7 +2148,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should request network-enabled sandbox execution for a non-allowlisted domain when enabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       true,
     );
@@ -2186,11 +2186,11 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should request network-enabled sandbox execution even when unsandboxed commands are disabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       true,
     );
@@ -2219,11 +2219,11 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should keep blocked-domain commands sandboxed when unsandboxed commands are disabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       false,
     );
@@ -2256,7 +2256,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should allow exact allowlisted domains", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
@@ -2282,7 +2282,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should allow wildcard domains", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["*.github.com"],
     );
@@ -2308,15 +2308,15 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should give denied domains precedence over allowlisted domains", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["*.github.com"],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["api.github.com"],
     );
@@ -2339,15 +2339,15 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should allow confirmed sandboxed network override for explicitly denied domains when enabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["*.github.com"],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["api.github.com"],
     );
@@ -2377,15 +2377,15 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should skip domain checks when configured to allow network", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowNetwork,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["api.github.com"],
     );
@@ -2423,7 +2423,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should match uppercase hostnames when checking allowlisted domains", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["*.github.com"],
     );
@@ -2856,7 +2856,7 @@ suite("TerminalSandboxService - network domains", () => {
   });
 
   test("should keep remote Windows sandbox disabled even when the unified setting is on", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxEnabled,
       AgentSandboxEnabledValue.On,
     );

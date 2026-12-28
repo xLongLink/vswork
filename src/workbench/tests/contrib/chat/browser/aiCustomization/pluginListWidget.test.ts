@@ -1074,7 +1074,7 @@ suite("pluginListWidget", () => {
           }
         })(),
         filterPlugins: () => {
-          refreshStarted.complete();
+          void refreshStarted.complete();
           return refresh.p;
         },
       });
@@ -1146,13 +1146,13 @@ suite("pluginListWidget", () => {
           return action.enabled;
         });
       if (fail) {
-        request.error(new Error("runtime refused"));
+        void request.error(new Error("runtime refused"));
       } else {
-        request.complete();
+        void request.complete();
         await refreshStarted.p;
       }
       const untilSettled = snapshot(actions);
-      refresh.complete();
+      void refresh.complete();
       await operation;
       const busy = {
         busy: "true",

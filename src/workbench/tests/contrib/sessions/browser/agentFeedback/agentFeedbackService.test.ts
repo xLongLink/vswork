@@ -2013,7 +2013,7 @@ suite("AgentFeedbackService - Submit (agent host)", () => {
 
   test("keeps feedback accepted when the request is not accepted by the widget", async () => {
     acceptsRequest = false;
-    acceptInputSent.complete(undefined);
+    void acceptInputSent.complete(undefined);
     service.addFeedback(session, fileA, r(10), "Please simplify");
 
     const submitted = await service.submitFeedback(session);

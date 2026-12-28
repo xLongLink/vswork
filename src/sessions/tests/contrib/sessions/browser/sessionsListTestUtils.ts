@@ -518,7 +518,7 @@ export function createListHarness(
   const store = disposables.add(new DisposableStore());
   const instantiationService = workbenchInstantiationService(undefined, store);
   // The list offers the Appearance flyout by default; tests of the separate icon and color items turn it off
-  (
+  void (
     instantiationService.get(IConfigurationService) as TestConfigurationService
   ).setUserConfiguration(AppearanceCustomizationSettings.ENABLED, true);
   // Created on first use, from the session providers stubbed by then

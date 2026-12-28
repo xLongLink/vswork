@@ -514,7 +514,7 @@ suite("ActivitybarPart", () => {
     assert.strictEqual(part.minimumWidth, ActivitybarPart.ACTIVITYBAR_WIDTH);
 
     // Switch to compact
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       LayoutSettings.ACTIVITY_BAR_COMPACT,
       true,
     );
@@ -529,7 +529,7 @@ suite("ActivitybarPart", () => {
     );
 
     // Switch back to default
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       LayoutSettings.ACTIVITY_BAR_COMPACT,
       false,
     );
@@ -553,7 +553,7 @@ suite("ActivitybarPart", () => {
     disposables.add(part.onDidChange((e) => events.push(e)));
 
     // Toggle to compact
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       LayoutSettings.ACTIVITY_BAR_COMPACT,
       true,
     );
@@ -567,7 +567,7 @@ suite("ActivitybarPart", () => {
     );
 
     // Toggle back
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       LayoutSettings.ACTIVITY_BAR_COMPACT,
       false,
     );
@@ -598,7 +598,7 @@ suite("ActivitybarPart", () => {
     disposables.add(part.onDidChange((e) => events.push(e)));
 
     layoutService.floatingPanelsEnabled = true;
-    configService.setUserConfiguration(LayoutSettings.MODERN_UI, true);
+    void configService.setUserConfiguration(LayoutSettings.MODERN_UI, true);
     fireConfigChange(configService, LayoutSettings.MODERN_UI);
 
     assert.deepStrictEqual(events, [undefined]);
@@ -619,7 +619,7 @@ suite("ActivitybarPart", () => {
     disposables.add(part.onDidChange((e) => events.push(e)));
 
     layoutService.modernUICompact = true;
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       LayoutSettings.MODERN_UI_DENSITY,
       ModernUIDensity.Compact,
     );
@@ -763,7 +763,7 @@ suite("ActivitybarPart", () => {
     assert.strictEqual(el.classList.contains("compact"), false);
 
     // Switch to compact
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       LayoutSettings.ACTIVITY_BAR_COMPACT,
       true,
     );
@@ -784,7 +784,7 @@ suite("ActivitybarPart", () => {
     assert.strictEqual(el.classList.contains("compact"), true);
 
     // Switch back
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       LayoutSettings.ACTIVITY_BAR_COMPACT,
       false,
     );
@@ -861,7 +861,7 @@ suite("ActivitybarPart", () => {
     hostService.setActiveWindow(mainWindow.vscodeWindowId);
     hostService.setFocus(false);
     const inactiveModernBackground = el.style.backgroundColor;
-    configService.setUserConfiguration(LayoutSettings.MODERN_UI, false);
+    void configService.setUserConfiguration(LayoutSettings.MODERN_UI, false);
     fireConfigChange(configService, LayoutSettings.MODERN_UI);
 
     assert.deepStrictEqual(
@@ -1491,7 +1491,7 @@ suite("ActivitybarPart", () => {
     };
 
     const setLocation = (location: string) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         LayoutSettings.ACTIVITY_BAR_LOCATION,
         location,
       );

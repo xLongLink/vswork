@@ -63,15 +63,15 @@ suite("OpenBrowserTool", () => {
 
   test("blocks reported parser-differential authorities before opening a browser page", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       [],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       [],
     );
@@ -227,11 +227,11 @@ suite("OpenBrowserTool", () => {
 
   test("blocks an external forwarded destination before opening a browser page", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["localhost"],
     );
@@ -295,15 +295,15 @@ suite("OpenBrowserTool", () => {
 
   test("blocks reserved localhost subdomains before creating or reading browser pages", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       [],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["localhost", "127.0.0.1", "[::1]", "::1"],
     );

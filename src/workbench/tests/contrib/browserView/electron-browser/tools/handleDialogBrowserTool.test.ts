@@ -110,7 +110,7 @@ suite("HandleDialogBrowserTool", () => {
       uploads = [];
       callId = 0;
       const configurationService = new TestConfigurationService();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.GlobalAutoApprove,
         false,
       );

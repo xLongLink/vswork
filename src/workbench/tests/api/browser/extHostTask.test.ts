@@ -123,7 +123,7 @@ suite("ExtHostTask", () => {
     const service = createTaskService(
       { provideTasks: () => [customTask()], resolveTask: () => undefined },
       () => {
-        requested.complete();
+        void requested.complete();
         return id.p;
       },
     );

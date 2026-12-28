@@ -185,27 +185,27 @@ async function renderSubagent(
       wordWrap: "off",
     },
   });
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     ChatConfiguration.ThinkingGenerateTitles,
     false,
   );
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     "chat.agent.thinking.collapsedTools",
     state === "thinking"
       ? CollapsedToolsDisplayMode.Always
       : CollapsedToolsDisplayMode.Off,
   );
   if (state === "thinking") {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingStyle,
       thinkingStyle,
     );
   }
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     ChatConfiguration.CheckpointsEnabled,
     false,
   );
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     ChatConfiguration.ModelLogos,
     state === "models" || state === "fusion-cascade-logos",
   );

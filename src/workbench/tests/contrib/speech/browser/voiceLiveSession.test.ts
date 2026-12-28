@@ -73,7 +73,7 @@ suite("Voice live session bridge", () => {
       source.token,
     );
     source.cancel();
-    activation.complete();
+    void activation.complete();
     const cancelledResult = await cancelled;
     registration.dispose();
     const unregistered = await service.createVoiceLiveSession(

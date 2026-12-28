@@ -1082,7 +1082,7 @@ suite("CopilotConnectorTools", () => {
     const setSuggestions = (enabled: boolean) => {
       const key =
         CustomizationMarketplaceConfiguration.CopilotConnectorSuggestionsEnabled;
-      configuration.setUserConfiguration(key, enabled);
+      void configuration.setUserConfiguration(key, enabled);
       configuration.onDidChangeConfigurationEmitter.fire({
         source: ConfigurationTarget.USER,
         affectedKeys: new Set([key]),

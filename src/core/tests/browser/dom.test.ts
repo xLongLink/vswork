@@ -548,7 +548,7 @@ suite("dom", () => {
         () => {
           count++;
           if (count === 3) {
-            promise.complete(undefined);
+            void promise.complete(undefined);
             return true;
           } else {
             return false;

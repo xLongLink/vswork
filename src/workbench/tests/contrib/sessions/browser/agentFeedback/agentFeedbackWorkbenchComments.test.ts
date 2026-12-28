@@ -401,7 +401,7 @@ suite("Agent Feedback Workbench Comments", () => {
     });
     const setEnabled = (enabled: boolean) => {
       log.push(enabled ? "enable" : "disable");
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
         enabled,
       );
@@ -1289,7 +1289,7 @@ suite("Agent Feedback Workbench Comments", () => {
     const withoutSetting = await createTemplate(2);
     const templateWithoutSetting = getTemplateState(withoutSetting);
     contribution.deleteCommentThreadMain(withoutSetting.threadId);
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AGENTS_WINDOW_PR_COMMENTS_SETTING,
       true,
     );

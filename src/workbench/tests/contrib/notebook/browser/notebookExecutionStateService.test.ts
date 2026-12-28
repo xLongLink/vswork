@@ -416,7 +416,7 @@ suite("NotebookExecutionStateService", () => {
             );
             assert.strictEqual(exe.cellHandle, e.changed?.cellHandle);
 
-            deferred.complete();
+            void deferred.complete();
           }
         }),
       );
@@ -455,7 +455,7 @@ suite("NotebookExecutionStateService", () => {
             assert.strictEqual(e.notebook.toString(), exe.notebook.toString());
             assert.ok(e.affectsNotebook(viewModel.uri));
             assert.deepStrictEqual(eventRaisedWithExecution, [true]);
-            deferred.complete();
+            void deferred.complete();
           }
         }),
       );
@@ -504,7 +504,7 @@ suite("NotebookExecutionStateService", () => {
 
             assert.ok(e.affectsNotebook(viewModel.uri));
             if (expectedNotebookEventStates.length === 0) {
-              deferred.complete();
+              void deferred.complete();
             }
           }
         },

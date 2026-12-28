@@ -2399,7 +2399,7 @@ suite("Move Chats Drag and Drop - sessions list feedback", () => {
 
       await list.dragOver("Single", "Tree", 0.5).drop();
       const pending = list.rows();
-      outcome.complete(moved);
+      void outcome.complete(moved);
       await settle();
 
       outcomes.push({

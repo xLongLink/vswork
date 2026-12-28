@@ -130,7 +130,7 @@ class DeferredTestMicCaptureService extends TestMicCaptureService {
   readonly allowStartCapture = new DeferredPromise<void>();
 
   override async startCapture(): Promise<void> {
-    this.startCaptureStarted.complete();
+    void this.startCaptureStarted.complete();
     await this.allowStartCapture.p;
   }
 }
@@ -195,7 +195,7 @@ class TestRtcPeerConnection extends mock<IGptLivePeerConnection>() {
     listener: () => void,
   ): void {
     this.iceListeners.add(listener);
-    this.gatheringStarted.complete();
+    void this.gatheringStarted.complete();
   }
 
   override removeEventListener(
@@ -1906,7 +1906,7 @@ suite("VoiceClientService", () => {
     service.audio.playResult = playing.p;
     peer.ontrack?.(new TestRtcTrackEvent(new TestMediaStreamTrack()));
     service.disconnect();
-    playing.error(
+    void playing.error(
       new DOMException("Playback requires a user gesture", "NotAllowedError"),
     );
     await playing.p.catch(() => {});
@@ -2836,7 +2836,7 @@ suite("VoiceClientService", () => {
     const connectPromise = service.connect(createTestWindow());
     await micCaptureService.startCaptureStarted.p;
     service.disconnect();
-    micCaptureService.allowStartCapture.complete();
+    void micCaptureService.allowStartCapture.complete();
     await connectPromise;
 
     assert.deepStrictEqual(

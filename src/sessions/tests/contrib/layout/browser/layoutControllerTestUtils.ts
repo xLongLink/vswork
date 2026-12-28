@@ -544,11 +544,11 @@ export function createTestHarness(
   instaService.stub(IStorageService, storageService);
 
   const configService = new TestConfigurationService();
-  configService.setUserConfiguration(
+  void configService.setUserConfiguration(
     "workbench.editor.useModal",
     options.useModal ?? "all",
   );
-  configService.setUserConfiguration(
+  void configService.setUserConfiguration(
     SESSIONS_LAYOUT_SCOPE_SETTING,
     options.chatLayoutMode ?? "session-shared",
   );

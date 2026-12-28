@@ -1111,9 +1111,9 @@ suite("SessionChangesEditorInput", () => {
       await whenRequested(name, index + 1);
       const request = viewModelRequests.get(name)![index];
       if (error) {
-        request.error(error);
+        void request.error(error);
       } else {
-        request.complete(upcastPartial<MultiDiffEditorViewModel>({}));
+        void request.complete(upcastPartial<MultiDiffEditorViewModel>({}));
       }
     };
     const parent = append(mainWindow.document.body, $(".editor-instance"));

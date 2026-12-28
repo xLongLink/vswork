@@ -268,7 +268,7 @@ function renderAgentMerge(
 
   // Without a default code block renderer the markdown pipeline emits empty
   // code-block spans, so fenced code in review feedback would render blank.
-  (
+  void (
     instantiationService.get(IConfigurationService) as TestConfigurationService
   ).setUserConfiguration("editor", { fontFamily: "monospace" });
   instantiationService

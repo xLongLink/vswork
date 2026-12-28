@@ -701,7 +701,7 @@ export async function renderChatWidget(
   const configService = instantiationService.get(
     IConfigurationService,
   ) as TestConfigurationService;
-  configService.setUserConfiguration("chat", {
+  void configService.setUserConfiguration("chat", {
     editor: {
       fontSize: 13,
       fontFamily: "default",
@@ -710,7 +710,7 @@ export async function renderChatWidget(
       wordWrap: options.codeBlockWordWrap ?? "off",
     },
   });
-  configService.setUserConfiguration("editor", {
+  void configService.setUserConfiguration("editor", {
     fontFamily: "monospace",
     fontLigatures: false,
   });
@@ -719,88 +719,88 @@ export async function renderChatWidget(
     .setDefaultCodeBlockRenderer(
       instantiationService.createInstance(EditorMarkdownCodeBlockRenderer),
     );
-  configService.setUserConfiguration(
+  void configService.setUserConfiguration(
     ChatConfiguration.ToolConfirmationCarousel,
     true,
   );
   if (options.persistentProgress !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       options.persistentProgress,
     );
   }
   if (options.persistentProgressVerbosity !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.PersistentProgressVerbosity,
       options.persistentProgressVerbosity,
     );
   }
   if (options.modelLogos !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.ModelLogos,
       options.modelLogos,
     );
   }
   if (options.thinkingStyle !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.ThinkingStyle,
       options.thinkingStyle,
     );
   }
   if (options.collapsedTools !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       options.collapsedTools,
     );
   }
   if (options.collapseCompletedResponses !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       options.collapseCompletedResponses,
     );
   }
   if (options.terminalToolsInThinking !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.TerminalToolsInThinking,
       options.terminalToolsInThinking,
     );
   }
   if (options.simpleTerminalCollapsible !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.SimpleTerminalCollapsible,
       options.simpleTerminalCollapsible,
     );
   }
   if (options.thinkingPhrases) {
-    configService.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
+    void configService.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
       mode: "replace",
       phrases: options.thinkingPhrases,
     });
   }
   if (options.checkpointsEnabled !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.CheckpointsEnabled,
       options.checkpointsEnabled,
     );
   }
   if (options.verbose !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.Verbose,
       options.verbose,
     );
   }
   if (options.inlineAttachments !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.InlineAttachmentsEnabled,
       options.inlineAttachments,
     );
   }
   if (options.stickyScroll !== undefined) {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.ExperimentalStickyScrollEnabled,
       options.stickyScroll,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       PROMPT_TIMELINE_STICKY_SCROLL_SETTING,
       options.stickyScroll,
     );
@@ -4377,12 +4377,12 @@ async function renderCompletedCodeBlock(
   const configurationService = instantiationService.get(
     IConfigurationService,
   ) as TestConfigurationService;
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     ChatConfiguration.IncrementalRendering,
     incremental,
   );
   if (context.container.classList.contains("disable-animations")) {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRenderingStyle,
       "none",
     );

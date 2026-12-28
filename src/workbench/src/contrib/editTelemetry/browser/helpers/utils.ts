@@ -83,7 +83,7 @@ export function iterateObservableChanges<T, TChange>(
     );
     store.add(toDisposable(() => finished.complete()));
   } else {
-    finished.complete();
+    void finished.complete();
   }
   return source;
 }

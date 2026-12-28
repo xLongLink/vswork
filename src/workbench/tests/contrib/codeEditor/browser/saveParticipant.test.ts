@@ -153,7 +153,9 @@ suite("Save Participants", function () {
 
     await model.resolve();
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", { insertFinalNewline: true });
+    void configService.setUserConfiguration("files", {
+      insertFinalNewline: true,
+    });
     const participant = new FinalNewLineParticipant(configService, undefined!);
 
     // No new line for empty lines
@@ -199,7 +201,9 @@ suite("Save Participants", function () {
 
     await model.resolve();
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", { trimFinalNewlines: true });
+    void configService.setUserConfiguration("files", {
+      trimFinalNewlines: true,
+    });
     const participant = new TrimFinalNewLinesParticipant(
       configService,
       undefined!,
@@ -252,7 +256,9 @@ suite("Save Participants", function () {
 
     await model.resolve();
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", { trimFinalNewlines: true });
+    void configService.setUserConfiguration("files", {
+      trimFinalNewlines: true,
+    });
     const participant = new TrimFinalNewLinesParticipant(
       configService,
       undefined!,
@@ -305,7 +311,9 @@ suite("Save Participants", function () {
 
     await model.resolve();
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", { trimFinalNewlines: true });
+    void configService.setUserConfiguration("files", {
+      trimFinalNewlines: true,
+    });
     const participant = new TrimFinalNewLinesParticipant(
       configService,
       undefined!,
@@ -353,7 +361,7 @@ suite("Save Participants", function () {
 
     await model.resolve();
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", {
+    void configService.setUserConfiguration("files", {
       trimTrailingWhitespace: true,
     });
     const participant = new TrimWhitespaceParticipant(
@@ -443,7 +451,7 @@ suite("Save Participants", function () {
       accessor.get(IUriIdentityService),
     );
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("files", {
+    void configService.setUserConfiguration("files", {
       trimTrailingWhitespace: true,
       trimFinalNewlines: true,
     });

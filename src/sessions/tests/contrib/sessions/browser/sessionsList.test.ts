@@ -698,7 +698,7 @@ suite("Sessions - SessionsList", () => {
           parent.session,
           sibling.session,
         ]);
-        (
+        void (
           harness.instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -1426,7 +1426,7 @@ suite("Sessions - SessionsList", () => {
               }
             : {},
         );
-        (
+        void (
           harness.instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -3833,7 +3833,7 @@ suite("Sessions - SessionsList", () => {
             );
             ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
             instantiationService.stub(IContextKeyService, contextKeyService);
-            (
+            void (
               instantiationService.get(
                 IConfigurationService,
               ) as TestConfigurationService
@@ -4265,7 +4265,7 @@ suite("Sessions - SessionsList", () => {
                   IContextKeyService,
                   contextKeyService,
                 );
-                (
+                void (
                   instantiationService.get(
                     IConfigurationService,
                   ) as TestConfigurationService
@@ -6006,7 +6006,7 @@ suite("Sessions - SessionsList", () => {
             IMenuService,
             disposables.add(instantiationService.createInstance(MenuService)),
           );
-          (
+          void (
             instantiationService.get(
               IConfigurationService,
             ) as TestConfigurationService
@@ -6346,7 +6346,7 @@ suite("Sessions - SessionsList", () => {
             instantiationService.get(IContextKeyService);
           ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
           ChatAutomationsEnabledContext.bindTo(contextKeyService).set(true);
-          (
+          void (
             instantiationService.get(
               IConfigurationService,
             ) as TestConfigurationService
@@ -6549,7 +6549,7 @@ suite("Sessions - SessionsList", () => {
             );
             ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
             instantiationService.stub(IContextKeyService, contextKeyService);
-            (
+            void (
               instantiationService.get(
                 IConfigurationService,
               ) as TestConfigurationService
@@ -6691,7 +6691,7 @@ suite("Sessions - SessionsList", () => {
           IContextKeyService,
           contextKeyService,
         );
-        (
+        void (
           harness.instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -6834,7 +6834,7 @@ suite("Sessions - SessionsList", () => {
       );
       ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
       harness.instantiationService.stub(IContextKeyService, contextKeyService);
-      (
+      void (
         harness.instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService
@@ -8795,7 +8795,7 @@ suite("Sessions - SessionsList", () => {
     ) {
       const harness = createListHarness(disposables, sessions, options);
       if (!options.useDefaultSetting) {
-        (
+        void (
           harness.instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -9972,11 +9972,11 @@ suite("Sessions - SessionsList", () => {
             const configurationService = instantiationService.get(
               IConfigurationService,
             ) as TestConfigurationService;
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
               mode,
             );
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING,
               false,
             );
@@ -10152,7 +10152,7 @@ suite("Sessions - SessionsList", () => {
         ).map(([name, options, groupExternalSessions, pinned]) => {
           const session = createTestSession(name, options).session;
           const { triggers } = renderList([session], (instantiationService) => {
-            (
+            void (
               instantiationService.get(
                 IConfigurationService,
               ) as TestConfigurationService
@@ -10201,11 +10201,11 @@ suite("Sessions - SessionsList", () => {
             const configurationService = instantiationService.get(
               IConfigurationService,
             ) as TestConfigurationService;
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
               mode,
             );
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING,
               showFrom,
             );
@@ -10350,7 +10350,7 @@ suite("Sessions - SessionsList", () => {
           const session = createTestSession(name, { isArchived }).session;
           const { triggers } = renderList([session], (instantiationService) => {
             if (showArchivedByDefault !== undefined) {
-              (
+              void (
                 instantiationService.get(
                   IConfigurationService,
                 ) as TestConfigurationService
@@ -25456,7 +25456,7 @@ suite("Sessions - SessionsList", () => {
         SessionsGrouping.Workspace,
         undefined,
         (harness) => {
-          (
+          void (
             harness.instantiationService.get(
               IConfigurationService,
             ) as TestConfigurationService
@@ -37903,7 +37903,7 @@ suite("Sessions - SessionsList", () => {
             disposables,
             [quickChat],
             (instantiationService) => {
-              (
+              void (
                 instantiationService.get(
                   IConfigurationService,
                 ) as TestConfigurationService
@@ -37980,7 +37980,7 @@ suite("Sessions - SessionsList", () => {
         disposables,
         [quickChat],
         (instantiationService) => {
-          (
+          void (
             instantiationService.get(
               IConfigurationService,
             ) as TestConfigurationService

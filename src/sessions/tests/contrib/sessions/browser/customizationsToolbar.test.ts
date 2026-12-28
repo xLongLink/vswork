@@ -878,7 +878,7 @@ suite("Customizations toolbar", () => {
     activeHarness.set("claude", undefined);
     const hiddenByHarness = state();
     activeHarness.set("vscode", undefined);
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
       false,
     );
@@ -1344,7 +1344,7 @@ suite("Customizations toolbar", () => {
 
     let window = createWindow();
     const all = window.offered();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING,
       SessionsSidebarCustomizationsCategories.Reduced,
     );

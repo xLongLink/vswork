@@ -2475,7 +2475,7 @@ suite("MultiDiffEditorWidget", () => {
         [MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING]: false,
       });
       const setSynced = (synced: boolean) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING,
           synced,
         );
@@ -2695,7 +2695,7 @@ class DelayedDiffProviderFactoryService implements IDiffProviderFactoryService {
   constructor(private readonly _withoutInnerChanges = false) {}
 
   computeDiffs(): void {
-    this._canComputeDiffs.complete();
+    void this._canComputeDiffs.complete();
   }
 
   createDiffProvider(): IDocumentDiffProvider {

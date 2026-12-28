@@ -1011,7 +1011,7 @@ suite("Structural diff", () => {
       store.add(
         languageFeatures.structuralDiffProvider.register("*", {
           provideStructuralDiff: (_original, _modified, _context, token) => {
-            started.complete(token);
+            void started.complete(token);
             return pending.p;
           },
         }),

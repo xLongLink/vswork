@@ -611,7 +611,7 @@ suite("CommentReply", () => {
     button.click();
     await reply.submitComment();
     const whileRunning = getState();
-    submission.complete();
+    void submission.complete();
     await timeout(0);
     const afterwards = getState();
     model.setValue("Next comment");
@@ -659,14 +659,14 @@ suite("CommentReply", () => {
     const submitted = reply.submitComment();
     await timeout(0);
     const whileSubmitting = [...actions];
-    submission.complete();
+    void submission.complete();
     await submitted;
     const afterSubmitting = [...actions];
 
     submission = new DeferredPromise<void>();
     model.setValue("A reply that fails");
     const failed = reply.submitComment();
-    submission.error(new Error("Failed"));
+    void submission.error(new Error("Failed"));
     await assert.rejects(failed);
 
     assert.deepStrictEqual(

@@ -56,15 +56,15 @@ suite("BrowserViewModel", () => {
 
   test("blocks sharing reported parser-differential authorities with the agent", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       [],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       [],
     );

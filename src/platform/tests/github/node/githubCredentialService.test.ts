@@ -246,7 +246,7 @@ suite("GitHubCredentialService", () => {
       await firstArrived.p;
       tokenProvider.setToken("two");
       const credential = await pending;
-      releaseFirst.complete();
+      void releaseFirst.complete();
 
       assert.deepStrictEqual(
         {

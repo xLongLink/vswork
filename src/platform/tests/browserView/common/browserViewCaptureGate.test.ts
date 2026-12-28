@@ -32,12 +32,12 @@ suite("BrowserViewCaptureGate", () => {
     ]);
     await timeout(0);
     steps.push("visible area done");
-    visibleArea.complete("visible area");
+    void visibleArea.complete("visible area");
     await timeout(0);
     gate.applyChange(() => steps.push("show"));
     gate.applyChange(() => steps.push("move"));
     steps.push("full page done");
-    fullPage.complete("full page");
+    void fullPage.complete("full page");
     const results = await screenshots;
     gate.applyChange(() => steps.push("move again"));
 
@@ -75,14 +75,14 @@ suite("BrowserViewCaptureGate", () => {
     });
     await timeout(0);
     gate.applyChange(() => steps.push("hide"), false); // a menu opens over the page
-    attempts[0].complete("cut short");
+    void attempts[0].complete("cut short");
     await timeout(0);
     gate.applyChange(() => steps.push("show")); // the menu closes
     gate.applyChange(() => steps.push("hide again"), false); // a dialog opens over the page
     gate.applyChange(() => steps.push("show again")); // the dialog closes
-    attempts[1].complete("cut short again");
+    void attempts[1].complete("cut short again");
     await timeout(0);
-    attempts[2].complete("full page");
+    void attempts[2].complete("full page");
 
     assert.deepStrictEqual(
       { result: await screenshot, steps },
@@ -110,7 +110,7 @@ suite("BrowserViewCaptureGate", () => {
     await timeout(0);
     gate.applyChange(() => steps.push("show"));
     gate.dispose();
-    fullPage.complete("full page");
+    void fullPage.complete("full page");
 
     assert.deepStrictEqual(
       { result: await screenshot, steps },

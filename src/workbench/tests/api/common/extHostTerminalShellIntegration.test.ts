@@ -133,7 +133,7 @@ suite("InternalTerminalShellIntegration", () => {
             data,
           });
         }
-        readIteratorsFlushedDeferred.complete();
+        void readIteratorsFlushedDeferred.complete();
       }),
     );
     store.add(

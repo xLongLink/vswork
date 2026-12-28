@@ -539,7 +539,7 @@ suite("SessionsListFilters", () => {
       } else if (change === "dispose") {
         disposables.dispose();
       }
-      allowed.complete(true);
+      void allowed.complete(true);
       await opening;
       disposables.dispose();
       return opened;

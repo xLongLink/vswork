@@ -2227,7 +2227,7 @@ suite("RunSubagentTool", () => {
         onInvokeAgent: async (request) => {
           if (request.subAgentName === "B" || request.subAgentName === "C") {
             if (++runningCount === 2) {
-              bothRunning.complete();
+              void bothRunning.complete();
             }
             await bothRunning.p;
             outcomes.push(await callFromSubagent(tool, request, "D"));

@@ -288,7 +288,7 @@ suite("TerminalProfileService", () => {
     } else {
       remoteAgentService.setEnvironment(OperatingSystem.Macintosh);
     }
-    configurationService.setUserConfiguration("terminal", {
+    void configurationService.setUserConfiguration("terminal", {
       integrated: defaultTerminalConfig,
     });
   });

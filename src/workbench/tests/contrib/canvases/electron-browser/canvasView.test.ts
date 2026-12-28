@@ -304,7 +304,7 @@ suite("CanvasView", () => {
         };
       };
       const resolve = async (name: string) => {
-        resolutions.get(`/${name}`)!.complete(createModel(name));
+        void resolutions.get(`/${name}`)!.complete(createModel(name));
         await timeout(0);
       };
       const parent = $(".canvas-view-held-frame");
@@ -495,7 +495,7 @@ suite("CanvasView", () => {
     view.setInput(createInput("slow", "https://slow.test"));
     await timeout(0);
     const toLoading = state();
-    pending.complete(createModel("slow"));
+    void pending.complete(createModel("slow"));
     await timeout(0);
 
     assert.deepStrictEqual(

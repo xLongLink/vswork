@@ -193,11 +193,11 @@ function pullByteStream(socket: import("net").Socket): ITunnelByteStream {
   socket.on("data", (chunk) => {
     chunks.push(chunk);
     socket.pause();
-    waiter?.complete();
+    void waiter?.complete();
   });
   socket.on("end", () => {
     ended = true;
-    waiter?.complete();
+    void waiter?.complete();
   });
   return {
     async read() {
@@ -734,7 +734,7 @@ suite("TunnelProxy", () => {
           ...stream,
           dispose: () => {
             stream.dispose();
-            upstreamClosed.complete();
+            void upstreamClosed.complete();
           },
         });
       }, new NullLogService()),
@@ -894,7 +894,7 @@ suite("TunnelProxy", () => {
           ...stream,
           dispose: () => {
             stream.dispose();
-            upstreamClosed.complete();
+            void upstreamClosed.complete();
           },
         });
       }, new NullLogService()),
@@ -934,7 +934,7 @@ suite("TunnelProxy", () => {
       const logService = new (class extends NullLogService {
         override trace(message: string): void {
           if (message.startsWith("[TunnelProxy] CONNECT") && ++connects === 3) {
-            queued.complete();
+            void queued.complete();
           }
         }
       })();
@@ -970,7 +970,7 @@ suite("TunnelProxy", () => {
     const connected = new DeferredPromise<ITunnelStream>();
     const proxy = ds.add(
       new TunnelProxy(() => {
-        connecting.complete();
+        void connecting.complete();
         return connected.p;
       }, new NullLogService()),
     );
@@ -994,7 +994,7 @@ suite("TunnelProxy", () => {
     const destroyed = new Promise<boolean>((resolve) => {
       tunnel.once("close", () => resolve(true));
     });
-    connected.complete({ stream: tunnel, leftover: VSBuffer.alloc(0) });
+    void connected.complete({ stream: tunnel, leftover: VSBuffer.alloc(0) });
     const result = (await raceTimeout(destroyed, 1000)) ?? false;
 
     assert.strictEqual(result, true);

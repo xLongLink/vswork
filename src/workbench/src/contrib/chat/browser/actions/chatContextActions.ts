@@ -1083,21 +1083,21 @@ export class AttachContextAction extends Action2 {
             return; // Don't complete, keep picker open
           }
           // Default behavior: go back to main picker
-          defer.complete(false);
+          void defer.complete(false);
         }
         if (selected === configureItem) {
-          defer.complete(true);
+          void defer.complete(true);
           commandService.executeCommand(configureItem.commandId);
         }
         if (!e.inBackground) {
-          defer.complete(true);
+          void defer.complete(true);
         }
       }),
     );
 
     store.add(
       qp.onDidHide(() => {
-        defer.complete(true);
+        void defer.complete(true);
         pickerConfig.dispose?.();
       }),
     );

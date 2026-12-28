@@ -850,11 +850,11 @@ export abstract class AbstractPaneCompositePart
 
     try {
       const result = this.openComposite(id, focus) as PaneComposite | undefined;
-      blockOpening?.complete(result);
+      void blockOpening?.complete(result);
 
       return result;
     } catch (error) {
-      blockOpening?.error(error);
+      void blockOpening?.error(error);
       throw error;
     }
   }

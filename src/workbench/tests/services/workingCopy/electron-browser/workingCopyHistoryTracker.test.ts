@@ -167,7 +167,7 @@ suite("WorkingCopyHistoryTracker", () => {
           addedCounter++;
 
           if (addedCounter === 2) {
-            saveResult.complete();
+            void saveResult.complete();
           }
         }
       }),
@@ -180,7 +180,7 @@ suite("WorkingCopyHistoryTracker", () => {
   });
 
   test("history entry skipped when setting disabled (globally)", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "workbench.localHistory.enabled",
       false,
       testFile1Path,
@@ -190,7 +190,7 @@ suite("WorkingCopyHistoryTracker", () => {
   });
 
   test("history entry skipped when setting disabled (exclude)", () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "workbench.localHistory.exclude",
       { "**/foo.txt": true },
     );
@@ -203,7 +203,7 @@ suite("WorkingCopyHistoryTracker", () => {
   });
 
   test("history entry skipped when too large", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "workbench.localHistory.maxFileSize",
       0,
       testFile1Path,
@@ -237,7 +237,7 @@ suite("WorkingCopyHistoryTracker", () => {
         }
 
         if (isEqual(e.entry.workingCopy.resource, workingCopy2.resource)) {
-          saveResult.complete();
+          void saveResult.complete();
         }
       }),
     );

@@ -576,7 +576,7 @@ suite("MainThreadMcp - re-validation", () => {
         ): Promise<ReadonlyArray<AuthenticationSession>> {
           getSessionsOptions.push(options);
           if (getSessionsOptions.length > 1) {
-            revalidated.complete();
+            void revalidated.complete();
           }
           return [session];
         }

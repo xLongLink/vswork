@@ -145,7 +145,7 @@ suite("Chat editing editor actions", () => {
           );
           await timeout(0);
           const beforeCompletion = [...opened];
-          gate.complete();
+          void gate.complete();
           await pending;
           assert.deepStrictEqual(
             { beforeCompletion, opened },
@@ -233,7 +233,7 @@ suite("Chat editing editor actions", () => {
       );
       await timeout(0);
       const beforeCompletion = [...opened];
-      gate.complete();
+      void gate.complete();
       await pending;
       assert.deepStrictEqual(
         { beforeCompletion, opened },

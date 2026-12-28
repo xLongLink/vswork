@@ -544,7 +544,7 @@ suite("Sessions - Session Activity Bar", () => {
         });
       },
       setEnabled: (enabled: boolean) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           SESSION_ACTIVITY_BAR_SETTING,
           enabled,
         );

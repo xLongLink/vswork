@@ -185,7 +185,7 @@ export class MainThreadChatTask implements IChatTask {
   }
 
   complete(v: string | void) {
-    this.deferred.complete(v);
+    void this.deferred.complete(v);
   }
 
   add(progress: IChatWarningMessage | IChatContentReference): void {

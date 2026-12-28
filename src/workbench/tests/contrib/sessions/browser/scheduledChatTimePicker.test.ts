@@ -70,7 +70,7 @@ suite("Scheduled chat time picker", () => {
       onDidHide: onDidHide.event,
       show: () => {
         container.appendChild(picker.widget as HTMLElement);
-        shown.complete();
+        void shown.complete();
       },
       hide: () => {
         focusedAtHide = document.activeElement;

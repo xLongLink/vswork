@@ -229,40 +229,52 @@ suite("PromptsService", () => {
     instaService.stub(IWorkspaceContextService, workspaceContextService);
 
     testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
       true,
     );
-    testConfigService.setUserConfiguration(PromptsConfig.USE_AGENT_MD, true);
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.USE_AGENT_MD,
+      true,
+    );
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_NESTED_AGENT_MD,
       false,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.INCLUDE_REFERENCED_INSTRUCTIONS,
       true,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
       true,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
       false,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.INSTRUCTIONS_LOCATION_KEY,
       { [INSTRUCTIONS_DEFAULT_SOURCE_FOLDER]: true },
     );
-    testConfigService.setUserConfiguration(PromptsConfig.PROMPT_LOCATIONS_KEY, {
-      [PROMPT_DEFAULT_SOURCE_FOLDER]: true,
-    });
-    testConfigService.setUserConfiguration(PromptsConfig.MODE_LOCATION_KEY, {
-      [LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true,
-    });
-    testConfigService.setUserConfiguration(PromptsConfig.AGENTS_LOCATION_KEY, {
-      [AGENTS_SOURCE_FOLDER]: true,
-    });
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.PROMPT_LOCATIONS_KEY,
+      {
+        [PROMPT_DEFAULT_SOURCE_FOLDER]: true,
+      },
+    );
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.MODE_LOCATION_KEY,
+      {
+        [LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true,
+      },
+    );
+    void testConfigService.setUserConfiguration(
+      PromptsConfig.AGENTS_LOCATION_KEY,
+      {
+        [AGENTS_SOURCE_FOLDER]: true,
+      },
+    );
 
     instaService.stub(IConfigurationService, testConfigService);
     instaService.stub(IWorkbenchEnvironmentService, {});
@@ -419,7 +431,7 @@ suite("PromptsService", () => {
     workspaceContextService.setWorkspace(
       testWorkspace(explicitRoot, siblingRoot),
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
       true,
     );
@@ -543,7 +555,7 @@ suite("PromptsService", () => {
       const readFileStub = sinon
         .stub(fileService, "readFile")
         .callsFake(async (_resource, _options, token) => {
-          readStarted.complete();
+          void readStarted.complete();
           await new Promise<void>((resolve) => {
             const listener = token!.onCancellationRequested(() => {
               listener.dispose();
@@ -1307,7 +1319,7 @@ suite("PromptsService", () => {
       const workspaceUri = URI.file("/workspace");
       const agentUri = URI.joinPath(pluginUri, "agents", "reviewer.md");
       workspaceContextService.setWorkspace(testWorkspace(workspaceUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
@@ -1475,11 +1487,11 @@ suite("PromptsService", () => {
           ): Promise<IFileContent> => {
             if (resource.toString() === firstAgent.toString()) {
               const result = await readFile(resource, options, token);
-              firstReadCompleted.complete();
+              void firstReadCompleted.complete();
               return result;
             }
             if (resource.toString() === secondAgent.toString()) {
-              secondReadStarted.complete();
+              void secondReadStarted.complete();
               await releaseSecondRead.p;
             }
             return readFile(resource, options, token);
@@ -1495,7 +1507,7 @@ suite("PromptsService", () => {
       await Promise.all([firstReadCompleted.p, secondReadStarted.p]);
       cancellationTokenSource.cancel();
       await assert.rejects(canceledDiscovery, CancellationError);
-      releaseSecondRead.complete();
+      void releaseSecondRead.complete();
       await timeout(0);
       readFileStub.restore();
 
@@ -1574,7 +1586,7 @@ suite("PromptsService", () => {
       const activationStub = sinon
         .stub(instaService.get(IExtensionService), "activateByEvent")
         .callsFake(async () => {
-          scanStarted.complete();
+          void scanStarted.complete();
           await releaseScan.p;
         });
       disposables.add(toDisposable(() => activationStub.restore()));
@@ -1592,7 +1604,7 @@ suite("PromptsService", () => {
         .stub(service, "getCustomAgents")
         .callsFake((token) => {
           const result = getAgents(token);
-          incomingStarted.complete();
+          void incomingStarted.complete();
           return result;
         });
       disposables.add(toDisposable(() => getAgentsStub.restore()));
@@ -1601,7 +1613,7 @@ suite("PromptsService", () => {
       );
       outgoing.dispose();
       await incomingStarted.p;
-      releaseScan.complete();
+      void releaseScan.complete();
       await incoming.waitForPendingUpdates();
       const incomingNames = incoming.custom.map((mode) => mode.name.get());
 
@@ -1660,7 +1672,7 @@ suite("PromptsService", () => {
         "activateByEvent",
       );
       activationStub.onFirstCall().callsFake(async () => {
-        scanStarted.complete();
+        void scanStarted.complete();
         await releaseScan.p;
       });
       activationStub.resolves();
@@ -1680,7 +1692,7 @@ suite("PromptsService", () => {
         PromptsType.agent,
         CancellationToken.None,
       );
-      releaseScan.complete();
+      void releaseScan.complete();
       const old = await oldScan;
       const afterOldScan = await service.listPromptFiles(
         PromptsType.agent,
@@ -1755,7 +1767,7 @@ suite("PromptsService", () => {
       const activationStub = sinon
         .stub(instaService.get(IExtensionService), "activateByEvent")
         .callsFake(async () => {
-          scanStarted.complete();
+          void scanStarted.complete();
           await releaseScan.p;
         });
       disposables.add(toDisposable(() => activationStub.restore()));
@@ -1768,7 +1780,7 @@ suite("PromptsService", () => {
       );
       cancelled.cancel();
       const firstRejected = assert.rejects(first, CancellationError);
-      releaseScan.complete();
+      void releaseScan.complete();
       await firstRejected;
       assert.deepStrictEqual(
         (await second).map((file) => file.uri.toString()),
@@ -2978,7 +2990,7 @@ suite("PromptsService", () => {
 
       const userPromptsFolder = "/home/user/user-data-prompts";
       const userPromptsFolderUri = URI.file(userPromptsFolder);
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.PROMPT_LOCATIONS_KEY,
         {
           [PROMPT_DEFAULT_SOURCE_FOLDER]: true,
@@ -3217,7 +3229,7 @@ suite("PromptsService", () => {
 
       const userPromptsFolder = "/home/user/user-data-prompts";
       const userPromptsFolderUri = URI.file(userPromptsFolder);
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.INSTRUCTIONS_LOCATION_KEY,
         {
           [INSTRUCTIONS_DEFAULT_SOURCE_FOLDER]: true,
@@ -3343,11 +3355,11 @@ suite("PromptsService", () => {
     });
 
     test("should list skill files from workspace", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -3400,11 +3412,11 @@ suite("PromptsService", () => {
     });
 
     test("should list skill files from user home", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -3464,7 +3476,7 @@ suite("PromptsService", () => {
     });
 
     test("should not list skills when not in skill folder structure", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -3510,11 +3522,11 @@ suite("PromptsService", () => {
     });
 
     test("should handle mixed workspace and user home skills", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -3571,12 +3583,12 @@ suite("PromptsService", () => {
     });
 
     test("should respect disabled default paths via config", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
       // Disable .github/skills, only .claude/skills should be searched
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {
           ".github/skills": false,
@@ -3634,12 +3646,12 @@ suite("PromptsService", () => {
     });
 
     test("should expand tilde paths in custom locations", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
       // Add a tilde path as custom location
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {
           ".github/skills": false,
@@ -3687,11 +3699,11 @@ suite("PromptsService", () => {
 
   suite("getSourceFolders - skills", () => {
     test("includes user-level skill source folders", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -3723,11 +3735,11 @@ suite("PromptsService", () => {
     });
 
     test("excludes defaults explicitly disabled via configuration", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {
           ".github/skills": false,
@@ -4038,7 +4050,7 @@ suite("PromptsService", () => {
         enabledApiProposals: ["chatParticipantPrivate"],
       } as unknown as IExtensionDescription;
       // Block standalone files so the provider is the only cancellation source.
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -4329,11 +4341,11 @@ suite("PromptsService", () => {
     });
 
     test("Contributed file sessionTypes metadata is preserved in core prompt models", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -4562,11 +4574,11 @@ suite("PromptsService", () => {
       disposables.add(
         instaService.createInstance(ChatPromptFilesExtensionPointHandler),
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -4964,7 +4976,7 @@ suite("PromptsService", () => {
       );
 
       // With parent search enabled, should find parent files
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
         true,
       );
@@ -5056,11 +5068,11 @@ suite("PromptsService", () => {
         },
       ]);
 
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
         true,
       );
@@ -5175,11 +5187,11 @@ suite("PromptsService", () => {
   });
 
   test("Provider sessionTypes metadata is preserved in core prompt models", async () => {
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.USE_AGENT_SKILLS,
       true,
     );
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       PromptsConfig.SKILLS_LOCATION_KEY,
       {},
     );
@@ -5441,7 +5453,7 @@ suite("PromptsService", () => {
     });
 
     test("should return undefined when USE_AGENT_SKILLS is disabled", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         false,
       );
@@ -5451,11 +5463,11 @@ suite("PromptsService", () => {
     });
 
     test("should find skills in workspace and user home", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -5625,11 +5637,11 @@ suite("PromptsService", () => {
     });
 
     test("should handle parsing errors gracefully", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -5684,7 +5696,7 @@ suite("PromptsService", () => {
     });
 
     test("should return empty array when no skills found", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
@@ -5706,11 +5718,11 @@ suite("PromptsService", () => {
     });
 
     test("should truncate long names and descriptions", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -5757,11 +5769,11 @@ suite("PromptsService", () => {
     });
 
     test("should remove XML tags from name and description", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -5804,11 +5816,11 @@ suite("PromptsService", () => {
     });
 
     test("should handle both truncation and XML removal", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -5872,11 +5884,11 @@ suite("PromptsService", () => {
     });
 
     test("should skip duplicate skill names and keep first by priority", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -5950,11 +5962,11 @@ suite("PromptsService", () => {
     });
 
     test("should prioritize skills by source: workspace > user > extension", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6007,11 +6019,11 @@ suite("PromptsService", () => {
     });
 
     test("should include skills where name does not match folder name using folder name as fallback", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6070,11 +6082,11 @@ suite("PromptsService", () => {
     });
 
     test("should include skills with missing name attribute using folder name as fallback", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6125,11 +6137,11 @@ suite("PromptsService", () => {
     });
 
     test("should include extension-provided skills in findAgentSkills", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6209,11 +6221,11 @@ suite("PromptsService", () => {
     });
 
     test("should include contributed skill files in findAgentSkills", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6297,11 +6309,11 @@ suite("PromptsService", () => {
     });
 
     test("should use folder name for contributed skill with missing name", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6348,11 +6360,11 @@ suite("PromptsService", () => {
     });
 
     test("should accept contributed skill with missing description", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6399,11 +6411,11 @@ suite("PromptsService", () => {
     });
 
     test("should override contributed skill name with folder name on mismatch", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6460,7 +6472,7 @@ suite("PromptsService", () => {
     });
 
     test("CancellationError from parseNew is skipped without logging", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         false,
       );
@@ -6500,7 +6512,7 @@ suite("PromptsService", () => {
     });
 
     test("preserves Unicode characters in prompt slash command names", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         false,
       );
@@ -6550,7 +6562,7 @@ suite("PromptsService", () => {
     });
 
     test("sanitizes path separators and whitespace without changing the prompt URI", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         false,
       );
@@ -6618,11 +6630,11 @@ suite("PromptsService", () => {
     });
 
     test("should include skills from workspace as slash commands", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6690,11 +6702,11 @@ suite("PromptsService", () => {
     });
 
     test("should deduplicate skills with the same name from symlinked locations", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6746,11 +6758,11 @@ suite("PromptsService", () => {
     });
 
     test("should include skills from user storage as slash commands", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6818,11 +6830,11 @@ suite("PromptsService", () => {
     });
 
     test("should include skills from extension providers as slash commands", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6912,11 +6924,11 @@ suite("PromptsService", () => {
     });
 
     test("should include skills from extension contributions as slash commands", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -6998,11 +7010,11 @@ suite("PromptsService", () => {
     });
 
     test("should combine prompt files and skills as slash commands", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7053,11 +7065,11 @@ suite("PromptsService", () => {
     });
 
     test("should fire change event when provider registers/unregisters", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7148,11 +7160,11 @@ suite("PromptsService", () => {
     });
 
     test("should use filename as fallback for skills with missing name", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7208,11 +7220,11 @@ suite("PromptsService", () => {
     });
 
     test("should use folder name as slash command name when frontmatter name differs", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7263,11 +7275,11 @@ suite("PromptsService", () => {
     });
 
     test("should not duplicate slash commands with same name from different types", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7329,11 +7341,11 @@ suite("PromptsService", () => {
     });
 
     test("should respect skill disable configuration (USE_AGENT_SKILLS)", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         false,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7395,11 +7407,11 @@ suite("PromptsService", () => {
     });
 
     test("should return correct userInvocable value for skills with user-invocable: false", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7455,11 +7467,11 @@ suite("PromptsService", () => {
     });
 
     test("should return correct userInvocable value for skills with user-invocable: true", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7514,11 +7526,11 @@ suite("PromptsService", () => {
     });
 
     test("should default to true for skills without user-invocable attribute", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7623,11 +7635,11 @@ suite("PromptsService", () => {
     });
 
     test("should correctly filter mixed user-invocable values", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7721,11 +7733,11 @@ suite("PromptsService", () => {
     });
 
     test("should handle skills with missing header gracefully", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7774,11 +7786,11 @@ suite("PromptsService", () => {
     });
 
     test("plugin skills include plugin name prefix in slash command name", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7843,11 +7855,11 @@ suite("PromptsService", () => {
     });
 
     test("plugin skill frontmatter name is qualified with plugin prefix", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -7925,11 +7937,11 @@ suite("PromptsService", () => {
     });
 
     test("plugin skill slash command prefix uses plugin label when install path is a pinned SHA", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.SKILLS_LOCATION_KEY,
         {},
       );
@@ -8022,7 +8034,7 @@ suite("PromptsService", () => {
         1,
       );
 
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -8040,7 +8052,7 @@ suite("PromptsService", () => {
     test("plugin-only lockdown filters workspace agents without affecting prompts", async () => {
       const rootFolderUri = URI.file("/lockdown-agents");
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -8072,11 +8084,11 @@ suite("PromptsService", () => {
     });
 
     test("skill lockdown filters standalone skills before discovery and preserves plugin skills", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_AGENT_SKILLS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -8138,7 +8150,7 @@ suite("PromptsService", () => {
     });
 
     test("plugin-only lockdown filters standalone instructions and preserves plugin instructions", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -8214,7 +8226,7 @@ suite("PromptsService", () => {
     });
 
     test("plugin-only lockdown filters workspace agent instruction files", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -8242,11 +8254,11 @@ suite("PromptsService", () => {
     });
 
     test("plugin-only lockdown removes standalone agents with embedded hooks", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -8272,11 +8284,11 @@ suite("PromptsService", () => {
     });
 
     test("managed-only hooks preserve frontmatter hooks from force-enabled plugin agents", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
         true,
       );
@@ -8416,13 +8428,16 @@ suite("PromptsService", () => {
       workspaceContextService.setWorkspace(
         testWorkspace(folder1Uri, folder2Uri),
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {
-        [HOOKS_SOURCE_FOLDER]: true,
-      });
+      void testConfigService.setUserConfiguration(
+        PromptsConfig.HOOKS_LOCATION_KEY,
+        {
+          [HOOKS_SOURCE_FOLDER]: true,
+        },
+      );
 
       await mockFiles(fileService, [
         {
@@ -8480,11 +8495,11 @@ suite("PromptsService", () => {
     });
 
     test("includes hooks from agent plugins", async function () {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.HOOKS_LOCATION_KEY,
         {},
       );
@@ -8518,14 +8533,17 @@ suite("PromptsService", () => {
     test("managed-only hooks block standalone and unmanaged plugin hooks", async function () {
       const rootFolderUri = URI.file("/managed-hooks-only");
       workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {
-        [HOOKS_SOURCE_FOLDER]: true,
-      });
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
+        PromptsConfig.HOOKS_LOCATION_KEY,
+        {
+          [HOOKS_SOURCE_FOLDER]: true,
+        },
+      );
+      void testConfigService.setUserConfiguration(
         COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
         true,
       );
@@ -8569,11 +8587,11 @@ suite("PromptsService", () => {
     });
 
     test("recomputes hooks when agent plugin hooks change", async function () {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.HOOKS_LOCATION_KEY,
         {},
       );
@@ -8621,11 +8639,11 @@ suite("PromptsService", () => {
     });
 
     test("refreshes hook inventory when a hooks-only plugin finishes loading", async () => {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.HOOKS_LOCATION_KEY,
         {},
       );
@@ -8692,13 +8710,16 @@ suite("PromptsService", () => {
       workspaceContextService.setWorkspace(
         testWorkspace(URI.file("/test-workspace")),
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {
-        [HOOKS_SOURCE_FOLDER]: true,
-      });
+      void testConfigService.setUserConfiguration(
+        PromptsConfig.HOOKS_LOCATION_KEY,
+        {
+          [HOOKS_SOURCE_FOLDER]: true,
+        },
+      );
 
       await mockFiles(fileService, [
         {
@@ -8740,11 +8761,11 @@ suite("PromptsService", () => {
     });
 
     test("suppresses plugin hooks when workspace is untrusted", async function () {
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.HOOKS_LOCATION_KEY,
         {},
       );
@@ -8775,17 +8796,20 @@ suite("PromptsService", () => {
       // disabledAllHooks before reaching the Claude check, so hasDisabledClaudeHooks was false.
       const workspaceUri = URI.file("/test-workspace");
       workspaceContextService.setWorkspace(testWorkspace(workspaceUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CLAUDE_HOOKS,
         false,
       );
-      testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {
-        [HOOKS_SOURCE_FOLDER]: true,
-      });
+      void testConfigService.setUserConfiguration(
+        PromptsConfig.HOOKS_LOCATION_KEY,
+        {
+          [HOOKS_SOURCE_FOLDER]: true,
+        },
+      );
 
       await mockFiles(fileService, [
         {
@@ -8813,13 +8837,16 @@ suite("PromptsService", () => {
       // so that diagnostic views can display them.
       const workspaceUri = URI.file("/test-workspace");
       workspaceContextService.setWorkspace(testWorkspace(workspaceUri));
-      testConfigService.setUserConfiguration(
+      void testConfigService.setUserConfiguration(
         PromptsConfig.USE_CHAT_HOOKS,
         true,
       );
-      testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {
-        [HOOKS_SOURCE_FOLDER]: true,
-      });
+      void testConfigService.setUserConfiguration(
+        PromptsConfig.HOOKS_LOCATION_KEY,
+        {
+          [HOOKS_SOURCE_FOLDER]: true,
+        },
+      );
 
       const pluginHookUri = URI.file("/plugins/test-plugin/hooks.json");
       const { plugin } = createTestPlugin("/plugins/test-plugin", [

@@ -123,19 +123,19 @@ export class AiSettingsSearchService
     if (result.kind === AiSettingsSearchResultKind.EMBEDDED) {
       const promise = this._embeddingsResultsPromises.get(result.query);
       if (promise) {
-        promise.complete(result.settings);
+        void promise.complete(result.settings);
       } else {
         const parkedPromise = new DeferredPromise<string[]>();
-        parkedPromise.complete(result.settings);
+        void parkedPromise.complete(result.settings);
         this._embeddingsResultsPromises.set(result.query, parkedPromise);
       }
     } else if (result.kind === AiSettingsSearchResultKind.LLM_RANKED) {
       const promise = this._llmRankedResultsPromises.get(result.query);
       if (promise) {
-        promise.complete(result.settings);
+        void promise.complete(result.settings);
       } else {
         const parkedPromise = new DeferredPromise<string[]>();
-        parkedPromise.complete(result.settings);
+        void parkedPromise.complete(result.settings);
         this._llmRankedResultsPromises.set(result.query, parkedPromise);
       }
     }

@@ -1445,7 +1445,7 @@ export class ChatSpeechToTextService
     this._emitTranscript(e.text, e.committed, e.status === "final");
     if (e.status === "final") {
       this._maiReceivedFinal = true;
-      this._maiFinalTranscript?.complete();
+      void this._maiFinalTranscript?.complete();
     }
   }
 
@@ -1460,7 +1460,7 @@ export class ChatSpeechToTextService
     this._startGeneration++;
     this._sessionErrorCode = this._sessionErrorCode || "disconnect";
     this._logSessionTelemetry("error");
-    this._maiFinalTranscript?.complete();
+    void this._maiFinalTranscript?.complete();
     this._cancelBackend();
     this._teardown();
     this._setState(ChatSpeechToTextState.Idle);
@@ -2448,7 +2448,7 @@ export class ChatSpeechToTextService
     this._localSessionDisposables.clear();
     // Release the cloud transcription session and its listeners.
     this._maiSessionDisposables.clear();
-    this._maiFinalTranscript?.complete();
+    void this._maiFinalTranscript?.complete();
     this._maiFinalTranscript = undefined;
     this._maiTurnId = "";
     this._maiReceivedFinal = false;

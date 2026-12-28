@@ -354,7 +354,7 @@ suite("LanguageModels", function () {
         onDidChange: Event.None,
         provideLanguageModelChatInfo: async () => {
           if (++resolutions === 1) {
-            started.complete();
+            void started.complete();
             await firstResolution.p;
           }
           return [];
@@ -375,7 +375,7 @@ suite("LanguageModels", function () {
     const waiting = [1, 2, 3].map(() =>
       languageModels.selectLanguageModels({ vendor: "slow-vendor" }),
     );
-    firstResolution.complete();
+    void firstResolution.complete();
     await Promise.all([running, ...waiting]);
 
     assert.strictEqual(resolutions, 2);
@@ -422,7 +422,7 @@ suite("LanguageModels", function () {
               stream.emitOne({ type: "text", value: Date.now().toString() });
               await timeout(10);
             }
-            defer.complete(undefined);
+            void defer.complete(undefined);
           })();
 
           return {
@@ -1909,7 +1909,7 @@ suite("LanguageModels - Model Change Events", function () {
         languageModelsService.registerLanguageModelProvider("test-vendor", {
           onDidChange: Event.None,
           provideLanguageModelChatInfo: () => {
-            started.complete();
+            void started.complete();
             return discovery.p;
           },
           sendChatRequest: async () => {
@@ -1996,7 +1996,7 @@ suite("LanguageModels - Model Change Events", function () {
         onDidChange: Event.None,
         provideLanguageModelChatInfo: () => {
           oldProviderCalls++;
-          started.complete();
+          void started.complete();
           return discovery.p;
         },
         sendChatRequest: async () => {
@@ -2838,7 +2838,7 @@ suite("LanguageModels - Per-Model Configuration", function () {
           const defer = new DeferredPromise();
           const stream = new AsyncIterableSource<IChatResponsePart>();
           stream.resolve();
-          defer.complete(undefined);
+          void defer.complete(undefined);
           return { stream: stream.asyncIterable, result: defer.p };
         },
         provideTokenCount: async () => {
@@ -4339,7 +4339,7 @@ suite("LanguageModels - provider usage telemetry", function () {
           const defer = new DeferredPromise<void>();
           const stream = new AsyncIterableSource<IChatResponsePart>();
           stream.resolve();
-          defer.complete();
+          void defer.complete();
           return { stream: stream.asyncIterable, result: defer.p };
         },
         provideTokenCount: async () => {

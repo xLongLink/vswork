@@ -73,7 +73,7 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
       [ChatConfiguration.HarnessSwitchFeedbackSurveyEnabled]:
         options.surveyEnabled ?? true,
     });
-    configurationService.setUserConfiguration("telemetry", {
+    void configurationService.setUserConfiguration("telemetry", {
       feedback: { enabled: options.feedbackEnabled ?? true },
     });
 

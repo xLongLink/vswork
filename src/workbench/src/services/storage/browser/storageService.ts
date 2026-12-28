@@ -170,7 +170,7 @@ export class BrowserStorageService extends AbstractStorageService {
 
     this.updateIsNew(this.applicationStorage);
 
-    this.applicationStoragePromise.complete({
+    void this.applicationStoragePromise.complete({
       indexedDb: applicationStorageIndexedDB,
       storage: this.applicationStorage,
     });

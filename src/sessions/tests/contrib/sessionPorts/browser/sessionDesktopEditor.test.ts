@@ -134,7 +134,10 @@ function setDesktopEnabled(
   configuration: TestConfigurationService,
   enabled: boolean,
 ): void {
-  configuration.setUserConfiguration(SESSION_DESKTOP_ENABLED_SETTING, enabled);
+  void configuration.setUserConfiguration(
+    SESSION_DESKTOP_ENABLED_SETTING,
+    enabled,
+  );
   configuration.onDidChangeConfigurationEmitter.fire(
     upcastPartial<IConfigurationChangeEvent>({
       affectsConfiguration: (key: string) =>

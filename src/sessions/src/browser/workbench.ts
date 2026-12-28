@@ -4856,7 +4856,7 @@ export abstract class Workbench
 
   setRestored(): void {
     this.restored = true;
-    this.restoredPromise.complete();
+    void this.restoredPromise.complete();
   }
 
   //#endregion

@@ -124,9 +124,9 @@ export class DialogsModel extends Disposable implements IDialogsModel {
       close: (result) => {
         this.dialogs.splice(0, 1);
         if (result instanceof Error) {
-          promise.error(result);
+          void promise.error(result);
         } else {
-          promise.complete(result);
+          void promise.complete(result);
         }
         this._onDidShowDialog.fire();
       },

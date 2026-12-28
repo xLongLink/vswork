@@ -258,11 +258,11 @@ suite("UnattendedRestartScheduler", () => {
     };
 
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "update.restartWhenIdle",
       options.enabled ?? true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "update.enableWindowsBackgroundUpdates",
       true,
     );
@@ -270,7 +270,7 @@ suite("UnattendedRestartScheduler", () => {
     const windowBlockers = [...(options.windowBlockers ?? [])];
     let windowAnswers = new DeferredPromise<void>();
     if (!options.holdWindowAnswers) {
-      windowAnswers.complete();
+      void windowAnswers.complete();
     }
     const logService = store.add(new RecordingLogService());
     store.add(

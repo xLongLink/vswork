@@ -175,7 +175,7 @@ suite("Native ContextMenuService", () => {
         const action = store.add(
           new Action("test", "Test", undefined, true, async () => {
             calls.push("run");
-            didRun.complete();
+            void didRun.complete();
           }),
         );
         const actions = [

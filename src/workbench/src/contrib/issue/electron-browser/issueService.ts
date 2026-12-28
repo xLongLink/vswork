@@ -344,7 +344,7 @@ export class NativeIssueService implements IWorkbenchIssueService {
     } catch (e) {
       // Ignore — extensions will be empty
     } finally {
-      extensionsLoaded?.complete();
+      void extensionsLoaded?.complete();
     }
 
     // Experiments

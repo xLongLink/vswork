@@ -381,10 +381,13 @@ suite("ExtensionEnablementService Test", () => {
     );
     instantiationService.stub(IProductService, TestProductService);
     const testConfigurationService = new TestConfigurationService();
-    testConfigurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
-      "*": true,
-      unallowed: false,
-    });
+    void testConfigurationService.setUserConfiguration(
+      AllowedExtensionsConfigKey,
+      {
+        "*": true,
+        unallowed: false,
+      },
+    );
     instantiationService.stub(IConfigurationService, testConfigurationService);
     instantiationService.stub(
       IWorkspaceContextService,
@@ -2118,7 +2121,7 @@ suite("ExtensionEnablementService Test", () => {
       { browser: "browser.js" },
       { location: URI.file(`pub.a`) },
     );
-    (<TestConfigurationService>(
+    void (<TestConfigurationService>(
       instantiationService.get(IConfigurationService)
     )).setUserConfiguration("extensions", { webWorker: false });
     testObject = disposableStore.add(
@@ -2141,7 +2144,7 @@ suite("ExtensionEnablementService Test", () => {
       { browser: "browser.js" },
       { location: URI.file(`pub.a`) },
     );
-    (<TestConfigurationService>(
+    void (<TestConfigurationService>(
       instantiationService.get(IConfigurationService)
     )).setUserConfiguration("extensions", { webWorker: true });
     testObject = disposableStore.add(
@@ -2168,7 +2171,7 @@ suite("ExtensionEnablementService Test", () => {
       { browser: "browser.js" },
       { location: URI.file(`pub.a`).with({ scheme: "vscode-remote" }) },
     );
-    (<TestConfigurationService>(
+    void (<TestConfigurationService>(
       instantiationService.get(IConfigurationService)
     )).setUserConfiguration("extensions", { webWorker: false });
     testObject = disposableStore.add(
@@ -2195,7 +2198,7 @@ suite("ExtensionEnablementService Test", () => {
       { browser: "browser.js" },
       { location: URI.file(`pub.a`).with({ scheme: "vscode-remote" }) },
     );
-    (<TestConfigurationService>(
+    void (<TestConfigurationService>(
       instantiationService.get(IConfigurationService)
     )).setUserConfiguration("extensions", { webWorker: true });
     testObject = disposableStore.add(
@@ -2222,7 +2225,7 @@ suite("ExtensionEnablementService Test", () => {
       { browser: "browser.js" },
       { location: URI.file(`pub.a`).with({ scheme: "vscode-remote" }) },
     );
-    (<TestConfigurationService>(
+    void (<TestConfigurationService>(
       instantiationService.get(IConfigurationService)
     )).setUserConfiguration("extensions", { webWorker: false });
     testObject = disposableStore.add(

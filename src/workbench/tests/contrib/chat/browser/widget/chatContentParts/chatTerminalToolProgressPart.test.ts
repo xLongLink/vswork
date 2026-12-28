@@ -499,11 +499,11 @@ async function createTerminalFullOutputHarness(
     readonly terminal: URI | undefined;
     readonly invocation: IChatToolInvocationSerialized;
   } {
-    testConfigurationService.setUserConfiguration(
+    void testConfigurationService.setUserConfiguration(
       ChatConfiguration.TerminalToolsInThinking,
       options.mode === "thinking",
     );
-    testConfigurationService.setUserConfiguration(
+    void testConfigurationService.setUserConfiguration(
       ChatConfiguration.SimpleTerminalCollapsible,
       options.mode === "simple",
     );
@@ -852,7 +852,7 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
   for (const disposed of [false, true]) {
     test(`restored offscreen failure output preserves its header and accessible text (disposed=${disposed})`, async () => {
       const harness = await createTerminalFullOutputHarness(store);
-      harness.configurationService.setUserConfiguration(
+      void harness.configurationService.setUserConfiguration(
         ChatConfiguration.AutoExpandToolFailures,
         true,
       );
@@ -1011,7 +1011,7 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
 
   test("collapsing deferred output cancels restoration and preserves the choice on recycling", async () => {
     const harness = await createTerminalFullOutputHarness(store);
-    harness.configurationService.setUserConfiguration(
+    void harness.configurationService.setUserConfiguration(
       ChatConfiguration.AutoExpandToolFailures,
       true,
     );
@@ -1049,7 +1049,7 @@ suite("ChatTerminalToolProgressPart output rendering", () => {
 
   test("offscreen plain failure output is deferred without hiding its error state", async () => {
     const harness = await createTerminalFullOutputHarness(store);
-    harness.configurationService.setUserConfiguration(
+    void harness.configurationService.setUserConfiguration(
       ChatConfiguration.AutoExpandToolFailures,
       true,
     );
@@ -1304,7 +1304,7 @@ suite("ChatTerminalToolProgressPart completion", () => {
       store,
       running.source,
     );
-    harness.configurationService.setUserConfiguration(
+    void harness.configurationService.setUserConfiguration(
       ChatConfiguration.AutoExpandToolFailures,
       true,
     );

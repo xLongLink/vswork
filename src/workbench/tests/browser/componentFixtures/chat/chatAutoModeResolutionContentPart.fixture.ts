@@ -142,7 +142,7 @@ function renderModelLogos(context: ComponentFixtureContext): void {
       reg.define(IMenuService, TestMenuService);
     },
   });
-  (
+  void (
     instantiationService.get(IConfigurationService) as TestConfigurationService
   ).setUserConfiguration(ChatConfiguration.ModelLogos, true);
 

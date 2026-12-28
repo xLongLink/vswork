@@ -54,7 +54,7 @@ suite("FilteredEditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "right", focusRecentEditorAfterClose: true },
     });
     inst.stub(IConfigurationService, config);

@@ -346,7 +346,7 @@ suite("ExtHostGitHub", () => {
       store.add(
         token.onCancellationRequested(() => {
           observed.push(true);
-          result.complete({ kind: "canceled" });
+          void result.complete({ kind: "canceled" });
         }),
       );
       return result.p;

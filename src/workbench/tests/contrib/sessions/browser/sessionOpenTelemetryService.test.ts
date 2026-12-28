@@ -161,7 +161,7 @@ suite("SessionOpenTelemetryService", () => {
       assert.rejects(second),
     ]);
     firstToken.cancel();
-    releaseFirst.complete();
+    void releaseFirst.complete();
     await failures;
 
     assert.deepStrictEqual(
@@ -248,7 +248,7 @@ suite("SessionOpenTelemetryService", () => {
           },
         },
       ]);
-      release.complete();
+      void release.complete();
       await request;
     });
   });

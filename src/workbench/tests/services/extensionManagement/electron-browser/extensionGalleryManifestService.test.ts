@@ -400,7 +400,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   // --- Provider routing ---
 
   test("manifest service publishes authorization from the resolved account", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -420,7 +420,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub provider — enterprise account → Available", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -436,7 +436,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub provider — no account → RequiresSignIn", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -452,7 +452,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub provider — non-enterprise account without SKU → AccessDenied", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -476,7 +476,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub provider — a Microsoft default account is not an enterprise GitHub account → AccessDenied", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -503,7 +503,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   test("GitHub provider — a denied account that is later granted entitlement becomes Available", async () => {
     // A denial is a verdict about the account as it is now, not a durable one: nothing may
     // outlive the condition that produced it and keep the user locked out after it changes.
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -531,7 +531,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub provider — account with matching SKU → Available", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -565,7 +565,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — no session → RequiresSignIn", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -581,7 +581,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — eligible (work/school) session → Available", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -598,7 +598,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — personal (MSA) account → AccessDenied without touching the index", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -629,7 +629,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — MSA pass-through tenant → AccessDenied without touching the index", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -659,7 +659,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — no ID token, access token carries tenant → eligible (fallback)", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -685,7 +685,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — undecodable token → AccessDenied without touching the index", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -709,7 +709,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — token without a tenant claim → AccessDenied without touching the index", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -738,7 +738,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — service index returns 500 with JSON body → AccessDenied (not parsed as manifest)", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -818,7 +818,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — manifest fetch fails → AccessDenied", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -846,7 +846,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft provider — no session → RequiresSignIn without probing the service index", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -875,7 +875,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     // Pins the invariant that makes "not signed in" a stable, actionable state: with no session
     // the index is never probed, so a failing marketplace cannot mask the sign-in affordance.
     // Covers the post-startup re-validation triggered when authentication connects.
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -916,7 +916,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     // version — is a durable rejection, so retrying cannot help. `main` reports any failed
     // fetch of a configured marketplace as AccessDenied ("contact your administrator"); keep
     // that for this case rather than the transient "check your network connection".
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -936,7 +936,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — single signed-in account, no stored preference → adopted and persisted", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -960,7 +960,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — multiple signed-in accounts, no stored preference → RequiresSignIn (never guesses)", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -989,7 +989,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — multiple accounts, stored preference selects that account (not sessions[0])", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1026,7 +1026,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — stored preference no longer signed in, several remain → RequiresSignIn (no silent switch)", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1057,7 +1057,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub provider — eligible account, manifest fetch fails → AccessDenied", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -1080,7 +1080,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       for (const statusCode of [401, 403]) {
         test(`${authProvider ?? "default"} provider - ${accessToken ? "bearer" : "anonymous"} manifest ${statusCode}`, async () => {
           if (authProvider) {
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ExtensionGalleryAuthProviderConfigKey,
               authProvider,
             );
@@ -1138,7 +1138,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("authProvider is matched case-sensitively — a differently-cased value uses the GitHub path", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "Microsoft",
     );
@@ -1157,7 +1157,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — product.json accessScopes are the scopes requested", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1202,7 +1202,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — no accessScopes configured → no session is requested and access is not granted", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1245,7 +1245,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — getSessions throws → RequiresSignIn (not silent Unavailable)", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1273,7 +1273,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub — getDefaultAccount throws → RequiresSignIn (not silent Unavailable)", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -1300,7 +1300,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   // --- Already-available marketplace ---
 
   test("Microsoft — switching to a different eligible account publishes that account catalog", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1350,7 +1350,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — a transient auth failure does not downgrade an available marketplace", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1418,7 +1418,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — authorization projection failure does not require sign in", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1448,7 +1448,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("GitHub provider — sign-out during an in-flight manifest fetch does not restore access", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -1489,7 +1489,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
 
   for (const statusCode of [200, 400, 401, 403]) {
     test(`Microsoft — sign-out supersedes an in-flight manifest response (${statusCode})`, async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ExtensionGalleryAuthProviderConfigKey,
         "microsoft",
       );
@@ -1576,7 +1576,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("no configuredServiceUrl — uses default gallery manifest", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryServiceUrlConfigKey,
       "",
     );
@@ -1601,7 +1601,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("changing authProvider mid-session prompts for restart", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1613,7 +1613,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
 
     // The provider is chosen once at startup, so a later change cannot take effect in this
     // window. It must not be silently ignored.
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -1660,7 +1660,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("telemetry — GitHub eligible access reports custom marketplace and auth check", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -1676,7 +1676,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("telemetry — GitHub ineligible access reports auth check but not custom marketplace", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -1693,7 +1693,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("telemetry — Microsoft eligible access reports custom marketplace and auth check", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1712,7 +1712,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("telemetry — Microsoft ineligible access reports auth check but not custom marketplace", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -1737,7 +1737,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("telemetry — RequiresSignIn does not report any access verdict", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "github",
     );
@@ -1972,7 +1972,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     ],
   ]) {
     test(`Microsoft - gated index resolves advertised scopes ${resourceScopes.join(", ")} without inferring the resource`, async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ExtensionGalleryAuthProviderConfigKey,
         "microsoft",
       );
@@ -2015,7 +2015,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("Microsoft — an index without protected resource metadata uses anonymous requests", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -2025,7 +2025,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — gated index advertising no protected resource → RequiresSignIn without a token", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -2102,7 +2102,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   ] as const) {
     for (const gated of [false, true]) {
       test(`Microsoft - ${gated ? "gated" : "open"} index with ${scenario} never uses identity credentials`, async () => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ExtensionGalleryAuthProviderConfigKey,
           "microsoft",
         );
@@ -2128,7 +2128,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
 
   for (const statusCode of [400, 401, 500]) {
     test(`Microsoft - missing scope warnings do not change HTTP status handling (${statusCode})`, async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ExtensionGalleryAuthProviderConfigKey,
         "microsoft",
       );
@@ -2150,7 +2150,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("Microsoft - a 403 remains denied without exposing identity credentials", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -2201,7 +2201,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     "network",
   ] as const) {
     test(`Microsoft - ${failure} metadata stays retryable without diagnosing missing scopes`, async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ExtensionGalleryAuthProviderConfigKey,
         "microsoft",
       );
@@ -2252,7 +2252,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("Microsoft - reloading after corrected metadata publishes only the resource token", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -2319,7 +2319,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     "unavailable metadata",
   ] as const) {
     test(`Microsoft - reloading with ${recovery} does not retain a previous missing-scope diagnosis`, async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ExtensionGalleryAuthProviderConfigKey,
         "microsoft",
       );
@@ -2386,7 +2386,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   for (const lookup of ["empty", "throwing", "unsupported"] as const) {
     for (const gated of [false, true]) {
       test(`Microsoft - ${gated ? "gated" : "open"} index with ${lookup} resource-session lookup never uses identity credentials`, async () => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ExtensionGalleryAuthProviderConfigKey,
           "microsoft",
         );
@@ -2425,7 +2425,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("Microsoft — a rejected bearer is not retried or retained", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -2470,7 +2470,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — a rejected resource-scoped bearer is not published", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -2502,7 +2502,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     ["api://11111111-2222-4333-8444-555555555555/.default"],
   ]) {
     test(`Microsoft - interactive sign-in consents to advertised scopes ${resourceScopes.join(", ")}`, async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ExtensionGalleryAuthProviderConfigKey,
         "microsoft",
       );
@@ -2615,7 +2615,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   }
 
   test("Microsoft — sign-out retracts the published marketplace token", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );
@@ -2655,7 +2655,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
   });
 
   test("Microsoft — the token is withheld from every origin but the marketplace", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ExtensionGalleryAuthProviderConfigKey,
       "microsoft",
     );

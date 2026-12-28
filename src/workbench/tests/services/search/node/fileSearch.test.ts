@@ -38,7 +38,7 @@ suite("FileWalker", () => {
           "-e",
           "setInterval(() => {}, 1000)",
         ]);
-        spawned.complete(cmd);
+        void spawned.complete(cmd);
         return {
           cmd,
           rgDiskPath: process.execPath,
@@ -98,7 +98,7 @@ suite("FileWalker", () => {
         "-e",
         "setInterval(() => {}, 1000)",
       ]);
-      spawned.complete(cmd);
+      void spawned.complete(cmd);
       return {
         cmd,
         rgDiskPath: process.execPath,
@@ -117,7 +117,7 @@ suite("FileWalker", () => {
     );
 
     walker.cancel();
-    allowSpawn.complete();
+    void allowSpawn.complete();
     const spawnedProcess = await spawned.p;
 
     try {
@@ -156,7 +156,7 @@ suite("FileWalker", () => {
     );
 
     walker.cancel();
-    allowSpawn.complete();
+    void allowSpawn.complete();
 
     await completed.p;
   });

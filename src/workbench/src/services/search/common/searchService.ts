@@ -133,7 +133,7 @@ export class SearchService extends Disposable implements ISearchService {
     list.set(scheme, provider);
 
     if (deferredMap.has(scheme)) {
-      deferredMap.get(scheme)!.complete(provider);
+      void deferredMap.get(scheme)!.complete(provider);
       deferredMap.delete(scheme);
     }
 

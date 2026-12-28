@@ -256,26 +256,26 @@ async function extractFileTransferData(
         try {
           const handle = await file.getAsFileSystemHandle();
           if (!handle) {
-            result.complete(undefined);
+            void result.complete(undefined);
             return;
           }
 
           if (WebFileSystemAccess.isFileSystemFileHandle(handle)) {
-            result.complete({
+            void result.complete({
               resource: await fileSystemProvider.registerFileHandle(handle),
               isDirectory: false,
             });
           } else if (WebFileSystemAccess.isFileSystemDirectoryHandle(handle)) {
-            result.complete({
+            void result.complete({
               resource:
                 await fileSystemProvider.registerDirectoryHandle(handle),
               isDirectory: true,
             });
           } else {
-            result.complete(undefined);
+            void result.complete(undefined);
           }
         } catch (error) {
-          result.complete(undefined);
+          void result.complete(undefined);
         }
       })();
     }
@@ -318,11 +318,11 @@ export async function extractFileListData(
         const name = file.name;
         const loadResult = event.target?.result ?? undefined;
         if (typeof name !== "string" || typeof loadResult === "undefined") {
-          result.complete(undefined);
+          void result.complete(undefined);
           return;
         }
 
-        result.complete({
+        void result.complete({
           resource: URI.from({ scheme: Schemas.untitled, path: name }),
           contents:
             typeof loadResult === "string"

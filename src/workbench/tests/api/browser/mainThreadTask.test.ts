@@ -321,7 +321,7 @@ suite("MainThreadTask custom execution startup", () => {
     const h = createService(
       createTask(() => {
         const index = calls++;
-        entered[index].complete();
+        void entered[index].complete();
         return gates[index].p;
       }),
       false,
@@ -512,7 +512,7 @@ suite("MainThreadTask terminate", () => {
               return resolveTask.p;
             }
             override run(_task: unknown, options?: ITaskRunOptions) {
-              runOptions.complete(options!);
+              void runOptions.complete(options!);
               return new Promise<never>(() => {});
             }
             override async getActiveTasks() {

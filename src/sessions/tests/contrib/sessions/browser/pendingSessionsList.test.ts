@@ -1142,7 +1142,7 @@ suite("Sessions - pending list items", () => {
     const session = sessions[0];
     const harness = createListHarness(disposables, sessions);
     const configuration = new TestConfigurationService();
-    configuration.setUserConfiguration("workbench.hover.delay", 0);
+    void configuration.setUserConfiguration("workbench.hover.delay", 0);
     harness.instantiationService.stub(IConfigurationService, configuration);
     harness.instantiationService.stub(
       IAccessibilityService,

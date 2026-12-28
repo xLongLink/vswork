@@ -710,7 +710,7 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
 
   private _resetKeybindingHoldMode(): void {
     if (this._keybindingHoldMode) {
-      this._keybindingHoldMode?.complete();
+      void this._keybindingHoldMode?.complete();
       this._keybindingHoldMode = null;
     }
   }

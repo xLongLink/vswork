@@ -278,12 +278,12 @@ suite("Sessions - Panel Part", () => {
       .titleHeight;
 
     const defaultHeight = titleHeight?.();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "window.density.editorTabHeight",
       "compact",
     );
     const compactHeight = titleHeight?.();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "workbench.panel.showLabels",
       false,
     );

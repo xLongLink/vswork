@@ -10576,7 +10576,7 @@ export class ChatListItemRenderer
         carousel.draftAnswers = undefined;
         carousel.draftCurrentIndex = undefined;
         carousel.submittedByUser = byUser === true;
-        carousel.completion.complete({ answers: answersRecord });
+        void carousel.completion.complete({ answers: answersRecord });
       }
 
       // Notify the extension about the carousel answers to resolve the deferred promise
@@ -10613,7 +10613,7 @@ export class ChatListItemRenderer
         if (carousel instanceof ChatQuestionCarouselData) {
           carousel.draftAnswers = undefined;
           carousel.draftCurrentIndex = undefined;
-          carousel.completion.complete({ answers: undefined });
+          void carousel.completion.complete({ answers: undefined });
         }
         this.chatService.notifyQuestionCarouselAnswer(
           context.element.requestId,
@@ -10852,7 +10852,7 @@ export class ChatListItemRenderer
       review.isUsed = true;
       if (review instanceof ChatPlanReviewData) {
         review.submittedByUser = true;
-        review.completion.complete(result);
+        void review.completion.complete(result);
       }
       widget?.input.clearPlanReview(undefined, reviewKey);
       this.refreshProgressAfterInteraction(context, templateData);
@@ -10866,7 +10866,7 @@ export class ChatListItemRenderer
     if (responseIsComplete && !review.isUsed) {
       review.isUsed = true;
       if (review instanceof ChatPlanReviewData) {
-        review.completion.complete(undefined);
+        void review.completion.complete(undefined);
       }
     }
     // Always clear the docked widget once the response is complete —

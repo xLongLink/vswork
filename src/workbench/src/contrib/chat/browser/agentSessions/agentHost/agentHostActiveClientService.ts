@@ -298,7 +298,7 @@ class AgentCustomizationScope extends Disposable {
         }
       } finally {
         if (completedInitialResolution && !this._initialResolution.isSettled) {
-          this._initialResolution.complete();
+          void this._initialResolution.complete();
         }
       }
     };
@@ -386,7 +386,7 @@ class AgentCustomizationScope extends Disposable {
     this._isDisposed = true;
     this._updateSeq++;
     if (!this._initialResolution.isSettled) {
-      this._initialResolution.complete();
+      void this._initialResolution.complete();
     }
     super.dispose();
     this._onDispose();

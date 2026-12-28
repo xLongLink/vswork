@@ -135,7 +135,10 @@ suite("notebookCellDiagnostics", () => {
     const config = instantiationService.get<IConfigurationService>(
       IConfigurationService,
     ) as TestConfigurationService;
-    config.setUserConfiguration(NotebookSetting.cellFailureDiagnostics, true);
+    void config.setUserConfiguration(
+      NotebookSetting.cellFailureDiagnostics,
+      true,
+    );
   });
 
   test("diagnostic is added for cell execution failure", async function () {

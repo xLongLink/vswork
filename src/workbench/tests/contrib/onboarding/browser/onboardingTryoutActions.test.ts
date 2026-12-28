@@ -441,7 +441,7 @@ suite("Onboarding tryout presentations", () => {
       };
       const sample = createSamplePresentation(payload, (resource) => {
         if (resource.path.endsWith(`/${part}`)) {
-          referenceStarted.complete();
+          void referenceStarted.complete();
           return finishReference.p;
         }
         return undefined;
@@ -475,7 +475,7 @@ suite("Onboarding tryout presentations", () => {
       await referenceStarted.p;
       cancellation.cancel();
       const result = await pending;
-      finishReference.complete();
+      void finishReference.complete();
       const prepared = await prepare.firstCall.returnValue;
 
       assert.deepStrictEqual(

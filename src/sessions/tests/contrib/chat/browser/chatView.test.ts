@@ -3895,7 +3895,7 @@ suite("Sessions - Chat View", () => {
         {
           provideChatSessionContent: () => {
             providerCalls++;
-            providerStarted.complete();
+            void providerStarted.complete();
             return pendingContent.p;
           },
         },

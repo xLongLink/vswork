@@ -74,8 +74,11 @@ suite("QueryBuilder", () => {
     instantiationService = new TestInstantiationService();
 
     mockConfigService = new TestConfigurationService();
-    mockConfigService.setUserConfiguration("search", DEFAULT_USER_CONFIG);
-    mockConfigService.setUserConfiguration("editor", DEFAULT_EDITOR_CONFIG);
+    void mockConfigService.setUserConfiguration("search", DEFAULT_USER_CONFIG);
+    void mockConfigService.setUserConfiguration(
+      "editor",
+      DEFAULT_EDITOR_CONFIG,
+    );
     instantiationService.stub(IConfigurationService, mockConfigService);
 
     mockContextService = new TestContextService();
@@ -223,7 +226,7 @@ suite("QueryBuilder", () => {
   });
 
   test("simple exclude setting", () => {
-    mockConfigService.setUserConfiguration("search", {
+    void mockConfigService.setUserConfiguration("search", {
       ...DEFAULT_USER_CONFIG,
       exclude: {
         "bar/**": true,
@@ -260,7 +263,7 @@ suite("QueryBuilder", () => {
   });
 
   test("keeps exclude exceptions from settings and escapes a leading ! in other exclude patterns", () => {
-    mockConfigService.setUserConfiguration("search", {
+    void mockConfigService.setUserConfiguration("search", {
       ...DEFAULT_USER_CONFIG,
       exclude: {
         node_modules: true,
@@ -379,7 +382,7 @@ suite("QueryBuilder", () => {
   });
 
   test("exclude setting and searchPath", () => {
-    mockConfigService.setUserConfiguration("search", {
+    void mockConfigService.setUserConfiguration("search", {
       ...DEFAULT_USER_CONFIG,
       exclude: {
         "foo/**/*.js": true,
@@ -436,7 +439,7 @@ suite("QueryBuilder", () => {
     );
     mockWorkspace.configuration = uri.file(fixPath("/config"));
 
-    mockConfigService.setUserConfiguration(
+    void mockConfigService.setUserConfiguration(
       "search",
       {
         ...DEFAULT_USER_CONFIG,
@@ -445,7 +448,7 @@ suite("QueryBuilder", () => {
       ROOT_1_URI,
     );
 
-    mockConfigService.setUserConfiguration(
+    void mockConfigService.setUserConfiguration(
       "search",
       {
         ...DEFAULT_USER_CONFIG,

@@ -213,7 +213,7 @@ suite("ExtHostLanguageModels provider errors", () => {
       $registerLanguageModelProvider: () => {},
       $unregisterProvider: () => {},
       $reportResponseDone: async (_requestId, error) => {
-        done.complete(error);
+        void done.complete(error);
       },
     };
     const host = store.add(

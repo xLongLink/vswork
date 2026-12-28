@@ -4404,7 +4404,7 @@ export class ChatInputPart
     return toDisposable(() => {
       this.logService.trace("ChatWidget#doneGenerating");
       if (this._generating && !--this._generating.rc) {
-        this._generating.defer.complete();
+        void this._generating.defer.complete();
         this._generating = undefined;
       }
     });

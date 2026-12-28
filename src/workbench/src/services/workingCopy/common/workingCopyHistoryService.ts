@@ -812,7 +812,7 @@ export abstract class WorkingCopyHistoryService
       historyHome = this.environmentService.localHistoryHome;
     }
 
-    this.localHistoryHome.complete(historyHome);
+    void this.localHistoryHome.complete(historyHome);
   }
 
   async moveEntries(source: URI, target: URI): Promise<URI[]> {
