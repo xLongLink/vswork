@@ -26,7 +26,7 @@ interface Uint8ArrayWithEncoding extends Uint8Array {
   toHex?(): string;
 }
 
-interface Uint8ArrayConstructorWithEncoding {
+interface Uint8ArrayConstructorWithEncoding extends Uint8ArrayConstructor {
   fromBase64?(
     string: string,
     options?: {
@@ -424,13 +424,14 @@ export function writeUInt8(
   destination[offset] = value;
 }
 
-export interface VSBufferReadable extends streams.Readable<VSBuffer> {}
+export type VSBufferReadable = streams.Readable<VSBuffer>;
 
-export interface VSBufferReadableStream extends streams.ReadableStream<VSBuffer> {}
+export type VSBufferReadableStream = streams.ReadableStream<VSBuffer>;
 
-export interface VSBufferWriteableStream extends streams.WriteableStream<VSBuffer> {}
+export type VSBufferWriteableStream = streams.WriteableStream<VSBuffer>;
 
-export interface VSBufferReadableBufferedStream extends streams.ReadableBufferedStream<VSBuffer> {}
+export type VSBufferReadableBufferedStream =
+  streams.ReadableBufferedStream<VSBuffer>;
 
 export function readableToBuffer(readable: VSBufferReadable): VSBuffer {
   return streams.consumeReadable<VSBuffer>(readable, (chunks) =>
@@ -518,11 +519,9 @@ export function prefixedBufferStream(
 
 /** Decodes base64 to a uint8 array. URL-encoded and unpadded base64 is allowed. */
 export function decodeBase64(encoded: string) {
-  const fromBase64 = (
-    Uint8Array as unknown as Uint8ArrayConstructorWithEncoding
-  ).fromBase64;
+  const bytes: Uint8ArrayConstructorWithEncoding = Uint8Array;
   if (
-    typeof fromBase64 === "function" &&
+    typeof bytes.fromBase64 === "function" &&
     encoded.length >= 64 &&
     !/[\t\n\f\r ]/.test(encoded)
   ) {
@@ -530,7 +529,7 @@ export function decodeBase64(encoded: string) {
       const alphabet =
         encoded.includes("-") || encoded.includes("_") ? "base64url" : "base64";
       return VSBuffer.wrap(
-        fromBase64.call(Uint8Array, encoded, {
+        bytes.fromBase64(encoded, {
           alphabet,
           lastChunkHandling: "loose",
         }),
@@ -606,9 +605,9 @@ export function encodeBase64(
   padded = true,
   urlSafe = false,
 ) {
-  const toBase64 = (buffer as Uint8ArrayWithEncoding).toBase64;
-  if (typeof toBase64 === "function") {
-    return toBase64.call(buffer, {
+  const bytes: Uint8ArrayWithEncoding = buffer;
+  if (typeof bytes.toBase64 === "function") {
+    return bytes.toBase64({
       alphabet: urlSafe ? "base64url" : "base64",
       omitPadding: !padded,
     });
@@ -654,9 +653,9 @@ export function encodeBase64(
 
 const hexChars = "0123456789abcdef";
 export function encodeHex({ buffer }: VSBuffer): string {
-  const toHex = (buffer as Uint8ArrayWithEncoding).toHex;
-  if (typeof toHex === "function") {
-    return toHex.call(buffer);
+  const bytes: Uint8ArrayWithEncoding = buffer;
+  if (typeof bytes.toHex === "function") {
+    return bytes.toHex();
   }
 
   let result = "";
@@ -669,10 +668,9 @@ export function encodeHex({ buffer }: VSBuffer): string {
 }
 
 export function decodeHex(hex: string): VSBuffer {
-  const fromHex = (Uint8Array as unknown as Uint8ArrayConstructorWithEncoding)
-    .fromHex;
-  if (typeof fromHex === "function") {
-    return VSBuffer.wrap(fromHex.call(Uint8Array, hex));
+  const bytes: Uint8ArrayConstructorWithEncoding = Uint8Array;
+  if (typeof bytes.fromHex === "function") {
+    return VSBuffer.wrap(bytes.fromHex(hex));
   }
 
   if (hex.length % 2 !== 0) {
