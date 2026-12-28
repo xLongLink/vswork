@@ -208,7 +208,7 @@ export abstract class Random {
     result += this._hex[this._data[i++]];
     result += this._hex[this._data[i++]];
     result += this._hex[this._data[i++]];
-    result += this._hex[this._data[i++]];
+    result += this._hex[this._data[i]];
     return result;
   }
 }
@@ -232,7 +232,7 @@ export interface IGenerator<T> {
 }
 
 class MersenneTwister extends Random {
-  private readonly mt = new Array(624);
+  private readonly mt = new Array<number>(624);
   private index = 0;
 
   constructor(seed: number) {

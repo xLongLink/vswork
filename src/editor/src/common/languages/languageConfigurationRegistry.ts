@@ -123,9 +123,7 @@ export class LanguageConfigurationService
           languageConfigKeys.has(k),
         );
         const localConfigChanged = e.change.overrides
-          .filter(([overrideLangName, keys]) =>
-            keys.some((k) => languageConfigKeys.has(k)),
-          )
+          .filter(([, keys]) => keys.some((k) => languageConfigKeys.has(k)))
           .map(([overrideLangName]) => overrideLangName);
 
         if (globalConfigChanged) {
@@ -373,6 +371,7 @@ class LanguageConfigurationContribution {
   ) {}
 
   public static cmp(
+    this: void,
     a: LanguageConfigurationContribution,
     b: LanguageConfigurationContribution,
   ) {

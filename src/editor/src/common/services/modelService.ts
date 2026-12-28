@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../dictionary.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { StringSHA1 } from "@vswork/core/common/hash.js";
 import {
@@ -150,7 +151,7 @@ export class ModelService extends Disposable implements IModelService {
     private readonly _instantiationService: IInstantiationService,
   ) {
     super();
-    this._modelCreationOptionsByLanguageAndResource = Object.create(null);
+    this._modelCreationOptionsByLanguageAndResource = createDictionary();
     this._models = {};
     this._disposedModels = new Map<string, DisposedModelInfo>();
     this._disposedModelsHeapSize = 0;
@@ -299,8 +300,8 @@ export class ModelService extends Disposable implements IModelService {
       typeof languageIdOrSelection === "string"
         ? languageIdOrSelection
         : languageIdOrSelection.languageId;
-    let creationOptions =
-      this._modelCreationOptionsByLanguageAndResource[language + resource];
+    const key = language + String(resource);
+    let creationOptions = this._modelCreationOptionsByLanguageAndResource[key];
     if (!creationOptions) {
       const editor = this._configurationService.getValue<IRawEditorConfig>(
         "editor",
@@ -311,8 +312,7 @@ export class ModelService extends Disposable implements IModelService {
         { editor, eol },
         isForSimpleWidget,
       );
-      this._modelCreationOptionsByLanguageAndResource[language + resource] =
-        creationOptions;
+      this._modelCreationOptionsByLanguageAndResource[key] = creationOptions;
     }
     return creationOptions;
   }
@@ -320,7 +320,7 @@ export class ModelService extends Disposable implements IModelService {
   private _updateModelOptions(e: IConfigurationChangeEvent | undefined): void {
     const oldOptionsByLanguageAndResource =
       this._modelCreationOptionsByLanguageAndResource;
-    this._modelCreationOptionsByLanguageAndResource = Object.create(null);
+    this._modelCreationOptionsByLanguageAndResource = createDictionary();
 
     // Update options on all models
     const keys = Object.keys(this._models);
@@ -344,7 +344,8 @@ export class ModelService extends Disposable implements IModelService {
         continue; // perf: skip if this model is not affected by configuration change
       }
 
-      const oldOptions = oldOptionsByLanguageAndResource[language + uri];
+      const oldOptions =
+        oldOptionsByLanguageAndResource[language + String(uri)];
       const newOptions = this.getCreationOptions(
         language,
         uri,
@@ -865,7 +866,7 @@ export class ModelService extends Disposable implements IModelService {
 
     // clean up cache
     delete this._modelCreationOptionsByLanguageAndResource[
-      model.getLanguageId() + model.uri
+      model.getLanguageId() + model.uri.toString()
     ];
 
     this._onModelRemoved.fire(model);

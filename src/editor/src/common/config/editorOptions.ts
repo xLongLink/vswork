@@ -1246,7 +1246,7 @@ function applyUpdate<T>(value: T | undefined, update: T): ApplyUpdateResult<T> {
   }
   let didChange = false;
   for (const key in update) {
-    if (update.hasOwnProperty(key)) {
+    if (Object.hasOwn(update, key)) {
       const result = applyUpdate(value[key], update[key]);
       if (result.didChange) {
         value[key] = result.newValue;
@@ -4690,7 +4690,9 @@ class EditorMinimap extends BaseEditorOption<
       try {
         new RegExp(inputRegex, "d");
         markSectionHeaderRegex = inputRegex;
-      } catch {}
+      } catch {
+        // Keep the default for invalid patterns.
+      }
     }
 
     return {
@@ -5710,7 +5712,7 @@ export interface IUnicodeHighlightOptions {
   /**
    * Unicode characters that are common in allowed locales are not being highlighted.
    */
-  allowedLocales?: Record<string | "_os" | "_vscode", true>;
+  allowedLocales?: Record<string, true>;
 }
 
 /**
@@ -5944,7 +5946,7 @@ export interface IInlineSuggestOptions {
   /**
    * Font family for inline suggestions.
    */
-  fontFamily?: string | "default";
+  fontFamily?: string;
 
   edits?: {
     allowCodeShifting?: "always" | "horizontal" | "never";
@@ -10081,9 +10083,8 @@ type FindEditorOptionsKeyById<T extends EditorOption> = {
     ? K
     : never;
 }[keyof EditorOptionsType];
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ComputedEditorOptionValue<T extends IEditorOption<any, any>> =
-  T extends IEditorOption<any, infer R> ? R : never;
+type ComputedEditorOptionValue<T> =
+  T extends IEditorOption<EditorOption, infer R> ? R : never;
 export type FindComputedEditorOptionValueById<T extends EditorOption> =
   NonNullable<
     ComputedEditorOptionValue<EditorOptionsType[FindEditorOptionsKeyById<T>]>

@@ -80,21 +80,21 @@ export const phpOnEnterRules = [
     },
   },
   {
-    beforeText: /^(\t|(  ))* \*( ([^*]|\*(?!\/))*)?$/,
+    beforeText: /^(\t|( {2}))* \*( ([^*]|\*(?!\/))*)?$/,
     action: {
       indentAction: IndentAction.None,
       appendText: "* ",
     },
   },
   {
-    beforeText: /^(\t|(  ))* \*\/\s*$/,
+    beforeText: /^(\t|( {2}))* \*\/\s*$/,
     action: {
       indentAction: IndentAction.None,
       removeText: 1,
     },
   },
   {
-    beforeText: /^(\t|(  ))* \*[^/]*\*\/\s*$/,
+    beforeText: /^(\t|( {2}))* \*[^/]*\*\/\s*$/,
     action: {
       indentAction: IndentAction.None,
       removeText: 1,

@@ -6,8 +6,8 @@
 import * as nls from "@vswork/core/nls.js";
 import { RawContextKey } from "@vswork/platform/contextkey/common/contextkey.js";
 
-export namespace EditorContextKeys {
-  export const editorSimpleInput = new RawContextKey<boolean>(
+export class EditorContextKeys {
+  static readonly editorSimpleInput = new RawContextKey<boolean>(
     "editorSimpleInput",
     false,
     true,
@@ -16,7 +16,7 @@ export namespace EditorContextKeys {
    * A context key that is set when the editor's text has focus (cursor is blinking).
    * Is false when focus is in simple editor widgets (repl input, scm commit input).
    */
-  export const editorTextFocus = new RawContextKey<boolean>(
+  static readonly editorTextFocus = new RawContextKey<boolean>(
     "editorTextFocus",
     false,
     nls.localize(
@@ -27,7 +27,7 @@ export namespace EditorContextKeys {
   /**
    * A context key that is set when the editor's text or an editor's widget has focus.
    */
-  export const focus = new RawContextKey<boolean>(
+  static readonly focus = new RawContextKey<boolean>(
     "editorFocus",
     false,
     nls.localize(
@@ -39,7 +39,7 @@ export namespace EditorContextKeys {
   /**
    * A context key that is set when any editor input has focus (regular editor, repl input...).
    */
-  export const textInputFocus = new RawContextKey<boolean>(
+  static readonly textInputFocus = new RawContextKey<boolean>(
     "textInputFocus",
     false,
     nls.localize(
@@ -48,17 +48,17 @@ export namespace EditorContextKeys {
     ),
   );
 
-  export const readOnly = new RawContextKey<boolean>(
+  static readonly readOnly = new RawContextKey<boolean>(
     "editorReadonly",
     false,
     nls.localize("editorReadonly", "Whether the editor is read-only"),
   );
-  export const inDiffEditor = new RawContextKey<boolean>(
+  static readonly inDiffEditor = new RawContextKey<boolean>(
     "inDiffEditor",
     false,
     nls.localize("inDiffEditor", "Whether the context is a diff editor"),
   );
-  export const isEmbeddedDiffEditor = new RawContextKey<boolean>(
+  static readonly isEmbeddedDiffEditor = new RawContextKey<boolean>(
     "isEmbeddedDiffEditor",
     false,
     nls.localize(
@@ -66,7 +66,7 @@ export namespace EditorContextKeys {
       "Whether the context is an embedded diff editor",
     ),
   );
-  export const inMultiDiffEditor = new RawContextKey<boolean>(
+  static readonly inMultiDiffEditor = new RawContextKey<boolean>(
     "inMultiDiffEditor",
     false,
     nls.localize(
@@ -74,7 +74,7 @@ export namespace EditorContextKeys {
       "Whether the context is a multi diff editor",
     ),
   );
-  export const multiDiffEditorAllCollapsed = new RawContextKey<boolean>(
+  static readonly multiDiffEditorAllCollapsed = new RawContextKey<boolean>(
     "multiDiffEditorAllCollapsed",
     undefined,
     nls.localize(
@@ -82,7 +82,7 @@ export namespace EditorContextKeys {
       "Whether all files in multi diff editor are collapsed",
     ),
   );
-  export const multiDiffEditorItemAllUnchangedRegionsShown =
+  static readonly multiDiffEditorItemAllUnchangedRegionsShown =
     new RawContextKey<boolean>(
       "multiDiffEditorItemAllUnchangedRegionsShown",
       false,
@@ -91,7 +91,7 @@ export namespace EditorContextKeys {
         "Whether all unchanged regions of a multi diff editor file are revealed",
       ),
     );
-  export const multiDiffEditorRenderSideBySide = new RawContextKey<boolean>(
+  static readonly multiDiffEditorRenderSideBySide = new RawContextKey<boolean>(
     "multiDiffEditorRenderSideBySide",
     true,
     nls.localize(
@@ -99,12 +99,12 @@ export namespace EditorContextKeys {
       "Whether the multi diff editor renders diffs side by side instead of inline",
     ),
   );
-  export const hasChanges = new RawContextKey<boolean>(
+  static readonly hasChanges = new RawContextKey<boolean>(
     "diffEditorHasChanges",
     false,
     nls.localize("diffEditorHasChanges", "Whether the diff editor has changes"),
   );
-  export const comparingMovedCode = new RawContextKey<boolean>(
+  static readonly comparingMovedCode = new RawContextKey<boolean>(
     "comparingMovedCode",
     false,
     nls.localize(
@@ -112,7 +112,7 @@ export namespace EditorContextKeys {
       "Whether a moved code block is selected for comparison",
     ),
   );
-  export const accessibleDiffViewerVisible = new RawContextKey<boolean>(
+  static readonly accessibleDiffViewerVisible = new RawContextKey<boolean>(
     "accessibleDiffViewerVisible",
     false,
     nls.localize(
@@ -120,7 +120,7 @@ export namespace EditorContextKeys {
       "Whether the accessible diff viewer is visible",
     ),
   );
-  export const diffEditorRenderSideBySideInlineBreakpointReached =
+  static readonly diffEditorRenderSideBySideInlineBreakpointReached =
     new RawContextKey<boolean>(
       "diffEditorRenderSideBySideInlineBreakpointReached",
       false,
@@ -129,12 +129,12 @@ export namespace EditorContextKeys {
         "Whether the diff editor render side by side inline breakpoint is reached",
       ),
     );
-  export const diffEditorInlineMode = new RawContextKey<boolean>(
+  static readonly diffEditorInlineMode = new RawContextKey<boolean>(
     "diffEditorInlineMode",
     false,
     nls.localize("diffEditorInlineMode", "Whether inline mode is active"),
   );
-  export const diffEditorTemporaryInlineMode = new RawContextKey<boolean>(
+  static readonly diffEditorTemporaryInlineMode = new RawContextKey<boolean>(
     "diffEditorTemporaryInlineMode",
     false,
     nls.localize(
@@ -142,16 +142,17 @@ export namespace EditorContextKeys {
       "Whether inline mode is temporarily active after manually resizing the diff editor",
     ),
   );
-  export const diffEditorAutomaticRenderSideBySide = new RawContextKey<boolean>(
-    "diffEditorAutomaticRenderSideBySide",
-    true,
-    nls.localize(
+  static readonly diffEditorAutomaticRenderSideBySide =
+    new RawContextKey<boolean>(
       "diffEditorAutomaticRenderSideBySide",
-      "Whether automatic diff editor layout would render side by side",
-    ),
-  );
+      true,
+      nls.localize(
+        "diffEditorAutomaticRenderSideBySide",
+        "Whether automatic diff editor layout would render side by side",
+      ),
+    );
 
-  export const diffEditorOriginalWritable = new RawContextKey<boolean>(
+  static readonly diffEditorOriginalWritable = new RawContextKey<boolean>(
     "diffEditorOriginalWritable",
     false,
     nls.localize(
@@ -159,7 +160,7 @@ export namespace EditorContextKeys {
       "Whether modified is writable in the diff editor",
     ),
   );
-  export const diffEditorModifiedWritable = new RawContextKey<boolean>(
+  static readonly diffEditorModifiedWritable = new RawContextKey<boolean>(
     "diffEditorModifiedWritable",
     false,
     nls.localize(
@@ -167,18 +168,18 @@ export namespace EditorContextKeys {
       "Whether modified is writable in the diff editor",
     ),
   );
-  export const diffEditorOriginalUri = new RawContextKey<string>(
+  static readonly diffEditorOriginalUri = new RawContextKey<string>(
     "diffEditorOriginalUri",
     "",
     nls.localize("diffEditorOriginalUri", "The uri of the original document"),
   );
-  export const diffEditorModifiedUri = new RawContextKey<string>(
+  static readonly diffEditorModifiedUri = new RawContextKey<string>(
     "diffEditorModifiedUri",
     "",
     nls.localize("diffEditorModifiedUri", "The uri of the modified document"),
   );
 
-  export const columnSelection = new RawContextKey<boolean>(
+  static readonly columnSelection = new RawContextKey<boolean>(
     "editorColumnSelection",
     false,
     nls.localize(
@@ -186,14 +187,15 @@ export namespace EditorContextKeys {
       "Whether `editor.columnSelection` is enabled",
     ),
   );
-  export const writable = readOnly.toNegated();
-  export const hasNonEmptySelection = new RawContextKey<boolean>(
+  static readonly writable = EditorContextKeys.readOnly.toNegated();
+  static readonly hasNonEmptySelection = new RawContextKey<boolean>(
     "editorHasSelection",
     false,
     nls.localize("editorHasSelection", "Whether the editor has text selected"),
   );
-  export const hasOnlyEmptySelection = hasNonEmptySelection.toNegated();
-  export const hasMultipleSelections = new RawContextKey<boolean>(
+  static readonly hasOnlyEmptySelection =
+    EditorContextKeys.hasNonEmptySelection.toNegated();
+  static readonly hasMultipleSelections = new RawContextKey<boolean>(
     "editorHasMultipleSelections",
     false,
     nls.localize(
@@ -201,8 +203,9 @@ export namespace EditorContextKeys {
       "Whether the editor has multiple selections",
     ),
   );
-  export const hasSingleSelection = hasMultipleSelections.toNegated();
-  export const tabMovesFocus = new RawContextKey<boolean>(
+  static readonly hasSingleSelection =
+    EditorContextKeys.hasMultipleSelections.toNegated();
+  static readonly tabMovesFocus = new RawContextKey<boolean>(
     "editorTabMovesFocus",
     false,
     nls.localize(
@@ -210,38 +213,39 @@ export namespace EditorContextKeys {
       "Whether `Tab` will move focus out of the editor",
     ),
   );
-  export const tabDoesNotMoveFocus = tabMovesFocus.toNegated();
-  export const isInEmbeddedEditor = new RawContextKey<boolean>(
+  static readonly tabDoesNotMoveFocus =
+    EditorContextKeys.tabMovesFocus.toNegated();
+  static readonly isInEmbeddedEditor = new RawContextKey<boolean>(
     "isInEmbeddedEditor",
     false,
     true,
   );
-  export const canUndo = new RawContextKey<boolean>("canUndo", false, true);
-  export const canRedo = new RawContextKey<boolean>("canRedo", false, true);
+  static readonly canUndo = new RawContextKey<boolean>("canUndo", false, true);
+  static readonly canRedo = new RawContextKey<boolean>("canRedo", false, true);
 
-  export const hoverVisible = new RawContextKey<boolean>(
+  static readonly hoverVisible = new RawContextKey<boolean>(
     "editorHoverVisible",
     false,
     nls.localize("editorHoverVisible", "Whether the editor hover is visible"),
   );
-  export const hoverFocused = new RawContextKey<boolean>(
+  static readonly hoverFocused = new RawContextKey<boolean>(
     "editorHoverFocused",
     false,
     nls.localize("editorHoverFocused", "Whether the editor hover is focused"),
   );
 
-  export const stickyScrollFocused = new RawContextKey<boolean>(
+  static readonly stickyScrollFocused = new RawContextKey<boolean>(
     "stickyScrollFocused",
     false,
     nls.localize("stickyScrollFocused", "Whether the sticky scroll is focused"),
   );
-  export const stickyScrollVisible = new RawContextKey<boolean>(
+  static readonly stickyScrollVisible = new RawContextKey<boolean>(
     "stickyScrollVisible",
     false,
     nls.localize("stickyScrollVisible", "Whether the sticky scroll is visible"),
   );
 
-  export const standaloneColorPickerVisible = new RawContextKey<boolean>(
+  static readonly standaloneColorPickerVisible = new RawContextKey<boolean>(
     "standaloneColorPickerVisible",
     false,
     nls.localize(
@@ -249,7 +253,7 @@ export namespace EditorContextKeys {
       "Whether the standalone color picker is visible",
     ),
   );
-  export const standaloneColorPickerFocused = new RawContextKey<boolean>(
+  static readonly standaloneColorPickerFocused = new RawContextKey<boolean>(
     "standaloneColorPickerFocused",
     false,
     nls.localize(
@@ -258,7 +262,7 @@ export namespace EditorContextKeys {
     ),
   );
 
-  export const isComposing = new RawContextKey<boolean>(
+  static readonly isComposing = new RawContextKey<boolean>(
     "isComposing",
     false,
     nls.localize(
@@ -271,7 +275,7 @@ export namespace EditorContextKeys {
    * A context key that is set when an editor is part of a larger editor, like notebooks or
    * (future) a diff editor
    */
-  export const inCompositeEditor = new RawContextKey<boolean>(
+  static readonly inCompositeEditor = new RawContextKey<boolean>(
     "inCompositeEditor",
     undefined,
     nls.localize(
@@ -279,15 +283,16 @@ export namespace EditorContextKeys {
       "Whether the editor is part of a larger editor (e.g. notebooks)",
     ),
   );
-  export const notInCompositeEditor = inCompositeEditor.toNegated();
+  static readonly notInCompositeEditor =
+    EditorContextKeys.inCompositeEditor.toNegated();
 
   // -- mode context keys
-  export const languageId = new RawContextKey<string>(
+  static readonly languageId = new RawContextKey<string>(
     "editorLangId",
     "",
     nls.localize("editorLangId", "The language identifier of the editor"),
   );
-  export const hasCompletionItemProvider = new RawContextKey<boolean>(
+  static readonly hasCompletionItemProvider = new RawContextKey<boolean>(
     "editorHasCompletionItemProvider",
     false,
     nls.localize(
@@ -295,7 +300,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a completion item provider",
     ),
   );
-  export const hasCodeActionsProvider = new RawContextKey<boolean>(
+  static readonly hasCodeActionsProvider = new RawContextKey<boolean>(
     "editorHasCodeActionsProvider",
     false,
     nls.localize(
@@ -303,7 +308,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a code actions provider",
     ),
   );
-  export const hasCodeLensProvider = new RawContextKey<boolean>(
+  static readonly hasCodeLensProvider = new RawContextKey<boolean>(
     "editorHasCodeLensProvider",
     false,
     nls.localize(
@@ -311,7 +316,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a code lens provider",
     ),
   );
-  export const hasDefinitionProvider = new RawContextKey<boolean>(
+  static readonly hasDefinitionProvider = new RawContextKey<boolean>(
     "editorHasDefinitionProvider",
     false,
     nls.localize(
@@ -319,7 +324,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a definition provider",
     ),
   );
-  export const hasDeclarationProvider = new RawContextKey<boolean>(
+  static readonly hasDeclarationProvider = new RawContextKey<boolean>(
     "editorHasDeclarationProvider",
     false,
     nls.localize(
@@ -327,7 +332,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a declaration provider",
     ),
   );
-  export const hasImplementationProvider = new RawContextKey<boolean>(
+  static readonly hasImplementationProvider = new RawContextKey<boolean>(
     "editorHasImplementationProvider",
     false,
     nls.localize(
@@ -335,7 +340,7 @@ export namespace EditorContextKeys {
       "Whether the editor has an implementation provider",
     ),
   );
-  export const hasTypeDefinitionProvider = new RawContextKey<boolean>(
+  static readonly hasTypeDefinitionProvider = new RawContextKey<boolean>(
     "editorHasTypeDefinitionProvider",
     false,
     nls.localize(
@@ -343,7 +348,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a type definition provider",
     ),
   );
-  export const hasHoverProvider = new RawContextKey<boolean>(
+  static readonly hasHoverProvider = new RawContextKey<boolean>(
     "editorHasHoverProvider",
     false,
     nls.localize(
@@ -351,7 +356,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a hover provider",
     ),
   );
-  export const hasDocumentHighlightProvider = new RawContextKey<boolean>(
+  static readonly hasDocumentHighlightProvider = new RawContextKey<boolean>(
     "editorHasDocumentHighlightProvider",
     false,
     nls.localize(
@@ -359,7 +364,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a document highlight provider",
     ),
   );
-  export const hasDocumentSymbolProvider = new RawContextKey<boolean>(
+  static readonly hasDocumentSymbolProvider = new RawContextKey<boolean>(
     "editorHasDocumentSymbolProvider",
     false,
     nls.localize(
@@ -367,7 +372,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a document symbol provider",
     ),
   );
-  export const hasReferenceProvider = new RawContextKey<boolean>(
+  static readonly hasReferenceProvider = new RawContextKey<boolean>(
     "editorHasReferenceProvider",
     false,
     nls.localize(
@@ -375,7 +380,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a reference provider",
     ),
   );
-  export const hasRenameProvider = new RawContextKey<boolean>(
+  static readonly hasRenameProvider = new RawContextKey<boolean>(
     "editorHasRenameProvider",
     false,
     nls.localize(
@@ -383,7 +388,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a rename provider",
     ),
   );
-  export const hasSignatureHelpProvider = new RawContextKey<boolean>(
+  static readonly hasSignatureHelpProvider = new RawContextKey<boolean>(
     "editorHasSignatureHelpProvider",
     false,
     nls.localize(
@@ -391,7 +396,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a signature help provider",
     ),
   );
-  export const hasInlayHintsProvider = new RawContextKey<boolean>(
+  static readonly hasInlayHintsProvider = new RawContextKey<boolean>(
     "editorHasInlayHintsProvider",
     false,
     nls.localize(
@@ -401,7 +406,7 @@ export namespace EditorContextKeys {
   );
 
   // -- mode context keys: formatting
-  export const hasDocumentFormattingProvider = new RawContextKey<boolean>(
+  static readonly hasDocumentFormattingProvider = new RawContextKey<boolean>(
     "editorHasDocumentFormattingProvider",
     false,
     nls.localize(
@@ -409,7 +414,7 @@ export namespace EditorContextKeys {
       "Whether the editor has a document formatting provider",
     ),
   );
-  export const hasDocumentSelectionFormattingProvider =
+  static readonly hasDocumentSelectionFormattingProvider =
     new RawContextKey<boolean>(
       "editorHasDocumentSelectionFormattingProvider",
       false,
@@ -418,7 +423,7 @@ export namespace EditorContextKeys {
         "Whether the editor has a document selection formatting provider",
       ),
     );
-  export const hasMultipleDocumentFormattingProvider =
+  static readonly hasMultipleDocumentFormattingProvider =
     new RawContextKey<boolean>(
       "editorHasMultipleDocumentFormattingProvider",
       false,
@@ -427,7 +432,7 @@ export namespace EditorContextKeys {
         "Whether the editor has multiple document formatting providers",
       ),
     );
-  export const hasMultipleDocumentSelectionFormattingProvider =
+  static readonly hasMultipleDocumentSelectionFormattingProvider =
     new RawContextKey<boolean>(
       "editorHasMultipleDocumentSelectionFormattingProvider",
       false,
@@ -437,7 +442,7 @@ export namespace EditorContextKeys {
       ),
     );
 
-  export const selectionHasDiagnostics = new RawContextKey<boolean>(
+  static readonly selectionHasDiagnostics = new RawContextKey<boolean>(
     "editorSelectionHasDiagnostics",
     false,
     nls.localize(

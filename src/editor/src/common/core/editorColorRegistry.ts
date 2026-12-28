@@ -736,7 +736,7 @@ registerThemingParticipant((theme, collector) => {
       : background;
   if (imeBackground) {
     collector.addRule(
-      `.monaco-editor .inputarea.ime-input { background-color: ${imeBackground}; }`,
+      `.monaco-editor .inputarea.ime-input { background-color: ${String(imeBackground)}; }`,
     );
   }
 });

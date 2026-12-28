@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../dictionary.js";
 import { pushMany } from "@vswork/core/common/arrays.js";
 import {
   VSBuffer,
@@ -519,7 +520,7 @@ export class TextModel
 
     this._instanceId = strings.singleLetterHash(MODEL_ID);
     this._lastDecorationId = 0;
-    this._decorations = Object.create(null);
+    this._decorations = createDictionary();
     this._decorationsTree = new DecorationsTrees();
 
     this._commandManager = new EditStack(this, this._undoRedoService);
@@ -719,7 +720,7 @@ export class TextModel
     this._increaseVersionId();
 
     // Destroy all my decorations
-    this._decorations = Object.create(null);
+    this._decorations = createDictionary();
     this._decorationsTree = new DecorationsTrees();
 
     // Destroy my edit history and settings
@@ -3709,7 +3710,7 @@ export class ModelDecorationInjectedTextOptions
   readonly inlineClassName: string | null;
   readonly inlineClassNameAffectsLetterSpacing: boolean;
   readonly widthInEm: number | undefined;
-  readonly attachedData: unknown | null;
+  readonly attachedData: unknown;
   readonly cursorStops: model.InjectedTextCursorStops | null;
 
   private constructor(options: model.InjectedTextOptions) {

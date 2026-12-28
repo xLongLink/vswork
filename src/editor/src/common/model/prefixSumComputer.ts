@@ -165,7 +165,7 @@ export class PrefixSumComputer {
     let low = 0;
     let high = this.values.length - 1;
     let mid = 0;
-    let midStop = 0;
+    let midStop: number;
     let midStart = 0;
 
     while (low <= high) {

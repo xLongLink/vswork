@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../dictionary.js";
+
 const enum Constants {
   MINIMUM_HEIGHT = 4,
 }
@@ -20,7 +22,7 @@ export class ColorZone {
     this.colorId = colorId | 0;
   }
 
-  public static compare(a: ColorZone, b: ColorZone): number {
+  public static compare(this: void, a: ColorZone, b: ColorZone): number {
     if (a.colorId === b.colorId) {
       if (a.from === b.from) {
         return a.to - b.to;
@@ -60,7 +62,11 @@ export class OverviewRulerZone {
     this._colorZone = null;
   }
 
-  public static compare(a: OverviewRulerZone, b: OverviewRulerZone): number {
+  public static compare(
+    this: void,
+    a: OverviewRulerZone,
+    b: OverviewRulerZone,
+  ): number {
     if (a.color === b.color) {
       if (a.startLineNumber === b.startLineNumber) {
         if (a.heightInLines === b.heightInLines) {
@@ -107,7 +113,7 @@ export class OverviewZoneManager {
     this._pixelRatio = 1;
 
     this._lastAssignedId = 0;
-    this._color2Id = Object.create(null);
+    this._color2Id = createDictionary();
     this._id2Color = [];
   }
 

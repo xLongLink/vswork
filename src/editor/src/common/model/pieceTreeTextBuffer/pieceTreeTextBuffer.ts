@@ -791,6 +791,7 @@ export class PieceTreeTextBuffer extends Disposable implements ITextBuffer {
   }
 
   private static _sortOpsAscending(
+    this: void,
     a: IValidatedEditOperation,
     b: IValidatedEditOperation,
   ): number {
@@ -802,6 +803,7 @@ export class PieceTreeTextBuffer extends Disposable implements ITextBuffer {
   }
 
   private static _sortOpsDescending(
+    this: void,
     a: IValidatedEditOperation,
     b: IValidatedEditOperation,
   ): number {

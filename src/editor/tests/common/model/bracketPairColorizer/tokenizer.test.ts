@@ -153,8 +153,8 @@ function toArr(
   tokens: Token[],
   model: TextModel,
   keyProvider: DenseKeyProvider<string>,
-): any[] {
-  const result = new Array<any>();
+) {
+  const result = new Array<ReturnType<typeof tokenToObj>>();
   let offset = lengthZero;
   for (const token of tokens) {
     result.push(tokenToObj(token, offset, model, keyProvider));
@@ -167,8 +167,8 @@ function tokenToObj(
   token: Token,
   offset: Length,
   model: TextModel,
-  keyProvider: DenseKeyProvider<any>,
-): any {
+  keyProvider: DenseKeyProvider<string>,
+) {
   return {
     text: model.getValueInRange(
       lengthsToRange(offset, lengthAdd(offset, token.length)),

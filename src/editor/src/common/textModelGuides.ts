@@ -56,8 +56,8 @@ export interface BracketGuideOptions {
 
 export class IndentGuide {
   constructor(
-    public readonly visibleColumn: number | -1,
-    public readonly column: number | -1,
+    public readonly visibleColumn: number,
+    public readonly column: number,
     public readonly className: string,
     /**
      * If set, this indent guide is a horizontal guide (no vertical part).
@@ -67,8 +67,8 @@ export class IndentGuide {
     /**
      * If set (!= -1), only show this guide for wrapped lines that don't contain this model column, but are after it.
      */
-    public readonly forWrappedLinesAfterColumn: number | -1,
-    public readonly forWrappedLinesBeforeOrAtColumn: number | -1,
+    public readonly forWrappedLinesAfterColumn: number,
+    public readonly forWrappedLinesBeforeOrAtColumn: number,
   ) {
     if ((visibleColumn !== -1) === (column !== -1)) {
       throw new Error();

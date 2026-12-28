@@ -352,7 +352,7 @@ suite("Edit", () => {
       // Invariant 3: empty.rebase(e) = empty
       const emptyRebasedOnE1 = StringEdit.empty.tryRebase(e1);
       assert.ok(emptyRebasedOnE1 !== undefined);
-      assert.ok(emptyRebasedOnE1.isEmpty);
+      assert.ok(emptyRebasedOnE1.isEmpty());
 
       // Invariant 4: e.rebase(empty) = e
       const e1RebasedOnEmpty = e1.tryRebase(StringEdit.empty);

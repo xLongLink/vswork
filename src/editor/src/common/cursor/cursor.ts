@@ -1278,7 +1278,7 @@ export class CommandExecutor {
     const rawOperations = commandsData.operations;
 
     const loserCursorsMap = this._getLoserCursorMap(rawOperations);
-    if (loserCursorsMap.hasOwnProperty("0")) {
+    if (Object.hasOwn(loserCursorsMap, "0")) {
       // These commands are very messed up
       console.warn("Ignoring commands");
       return null;
@@ -1288,7 +1288,8 @@ export class CommandExecutor {
     const filteredOperations: IIdentifiedSingleEditOperation[] = [];
     for (let i = 0, len = rawOperations.length; i < len; i++) {
       if (
-        !loserCursorsMap.hasOwnProperty(
+        !Object.hasOwn(
+          loserCursorsMap,
           rawOperations[i].identifier!.major.toString(),
         )
       ) {
@@ -1370,7 +1371,7 @@ export class CommandExecutor {
     // Extract losing cursors
     const losingCursors: number[] = [];
     for (const losingCursorIndex in loserCursorsMap) {
-      if (loserCursorsMap.hasOwnProperty(losingCursorIndex)) {
+      if (Object.hasOwn(loserCursorsMap, losingCursorIndex)) {
         losingCursors.push(parseInt(losingCursorIndex, 10));
       }
     }

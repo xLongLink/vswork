@@ -77,9 +77,15 @@ suite("Token font CSS", () => {
   });
 
   test("does not interpolate nonnumeric font sizes from configuration", () => {
-    const fontMap: IFontTokenOptions[] = JSON.parse(
-      '[{}, {"fontFamily": "monospace", "fontSizeMultiplier": "1);color:red"}, {"fontFamily": "serif", "fontSizeMultiplier": "1.2"}, {"fontFamily": "sans-serif", "fontSizeMultiplier": true}]',
-    );
+    const fontMap: IFontTokenOptions[] = [
+      {},
+      { fontFamily: "monospace" },
+      { fontFamily: "serif" },
+      { fontFamily: "sans-serif" },
+    ];
+    for (const [i, value] of ["1);color:red", "1.2", true].entries()) {
+      Object.defineProperty(fontMap[i + 1], "fontSizeMultiplier", { value });
+    }
     const rules = generateTokensCSSForFontMap(fontMap).split("\n");
     assert.deepStrictEqual(
       rules.map((rule) => rule.slice(rule.indexOf("{"))),

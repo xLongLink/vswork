@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../dictionary.js";
 import { CharCode } from "@vswork/core/common/charCode.js";
 import * as strings from "@vswork/core/common/strings.js";
 import { CursorColumns } from "../core/cursorColumns.js";
@@ -27,7 +28,7 @@ export interface IShiftCommandOpts {
   autoIndent: EditorAutoIndentStrategy;
 }
 
-const repeatCache: { [str: string]: string[] } = Object.create(null);
+const repeatCache: { [str: string]: string[] } = createDictionary();
 function cachedStringRepeat(str: string, count: number): string {
   if (count <= 0) {
     return "";
@@ -164,7 +165,7 @@ export class ShiftCommand implements ICommand {
 
       // keep track of previous line's "miss-alignment"
       let previousLineExtraSpaces = 0;
-      let extraSpaces = 0;
+      let extraSpaces: number;
       for (
         let lineNumber = startLine;
         lineNumber <= endLine;

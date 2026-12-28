@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../dictionary.js";
 import { ArrayQueue } from "@vswork/core/common/arrays.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Color } from "@vswork/core/common/color.js";
@@ -1013,7 +1014,7 @@ export class ViewModel extends Disposable implements IViewModel {
 
     const stableViewport = this._captureStableViewport();
 
-    let lineMappingChanged = false;
+    let lineMappingChanged: boolean;
     try {
       const eventsCollector = this._eventDispatcher.beginEmitViewEvents();
       lineMappingChanged = this._lines.setHiddenAreas(mergedRanges);
@@ -1137,7 +1138,7 @@ export class ViewModel extends Disposable implements IViewModel {
       startLineNumber < endLineNumber ||
       (startLineNumber === endLineNumber && startColumn < endColumn)
     ) {
-      result[resultLen++] = new Range(
+      result[resultLen] = new Range(
         startLineNumber,
         startColumn,
         endLineNumber,
@@ -2166,7 +2167,7 @@ class ViewportStart implements IDisposable {
 
 class OverviewRulerDecorations {
   private readonly _asMap: { [color: string]: OverviewRulerDecorationsGroup } =
-    Object.create(null);
+    createDictionary();
   readonly asArray: OverviewRulerDecorationsGroup[] = [];
 
   public accept(

@@ -966,7 +966,6 @@ export class TextReplacement implements IEquatable<TextReplacement> {
     existingText = existingText.substring(l);
     const r = commonSuffixLength(newText, existingText);
     newText = newText.substring(0, newText.length - r);
-    existingText = existingText.substring(0, existingText.length - r);
 
     return newText === "";
   }

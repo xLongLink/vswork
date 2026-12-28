@@ -79,7 +79,6 @@ export function encodeSemanticTokensDto(
     dest[offset++] = EncodedSemanticTokensType.Full;
     dest[offset++] = semanticTokens.data.length;
     dest.set(semanticTokens.data, offset);
-    offset += semanticTokens.data.length;
   } else {
     dest[offset++] = EncodedSemanticTokensType.Delta;
     dest[offset++] = semanticTokens.deltas.length;
@@ -133,7 +132,6 @@ export function decodeSemanticTokensDto(_buff: VSBuffer): ISemanticTokensDto {
   if (type === EncodedSemanticTokensType.Full) {
     const length = src[offset++];
     const data = src.subarray(offset, offset + length);
-    offset += length;
     return {
       id: id,
       type: "full",

@@ -21,14 +21,11 @@ suite("TextResourceConfigurationService - Update", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   let instantiationService: TestInstantiationService;
-  let configurationValue: IConfigurationValue<any> = {};
-  let updateArgs: any[];
+  let configurationValue: IConfigurationValue<unknown> = {};
+  let updateArgs: unknown[];
   const configurationService = new (class extends TestConfigurationService {
-    override inspect() {
-      return configurationValue;
-    }
-    override updateValue() {
-      updateArgs = [...arguments];
+    override updateValue(...args: unknown[]) {
+      updateArgs = args;
       return Promise.resolve();
     }
   })();
@@ -47,7 +44,12 @@ suite("TextResourceConfigurationService - Update", () => {
         return language;
       },
     });
-    instantiationService.stub(IConfigurationService, configurationService);
+    instantiationService.stub(
+      IConfigurationService,
+      configurationService,
+      "inspect",
+      () => configurationValue,
+    );
     testObject = disposables.add(
       instantiationService.createInstance(TextResourceConfigurationService),
     );

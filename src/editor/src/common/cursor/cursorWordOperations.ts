@@ -1336,7 +1336,7 @@ export class WordPartOperations extends WordOperations {
       WordOperations.deleteWordLeft(ctx, WordNavigationType.WordEnd),
       WordOperations._deleteWordPartLeft(ctx.model, ctx.selection),
     ]);
-    candidates.sort(Range.compareRangesUsingEnds);
+    candidates.sort((a, b) => Range.compareRangesUsingEnds(a, b));
     return candidates[2];
   }
 

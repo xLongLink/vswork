@@ -647,9 +647,9 @@ function searchForEditing(
   //  b) all nodes that have their maximum 'high' value below the start of the given interval.
   let node = T.root;
   let delta = 0;
-  let nodeMaxEnd = 0;
-  let nodeStart = 0;
-  let nodeEnd = 0;
+  let nodeMaxEnd: number;
+  let nodeStart: number;
+  let nodeEnd: number;
   const result: IntervalNode[] = [];
   let resultLen = 0;
   while (node !== SENTINEL) {
@@ -724,8 +724,8 @@ function noOverlapReplace(
   //  b) all nodes that have their maximum 'high' value below the start of the given interval.
   let node = T.root;
   let delta = 0;
-  let nodeMaxEnd = 0;
-  let nodeStart = 0;
+  let nodeMaxEnd: number;
+  let nodeStart: number;
   const editDelta = textLength - (end - start);
   while (node !== SENTINEL) {
     if (getNodeIsVisited(node)) {
@@ -878,8 +878,8 @@ function search(
 ): IntervalNode[] {
   let node = T.root;
   let delta = 0;
-  let nodeStart = 0;
-  let nodeEnd = 0;
+  let nodeStart: number;
+  let nodeEnd: number;
   const result: IntervalNode[] = [];
   let resultLen = 0;
   while (node !== SENTINEL) {
@@ -958,9 +958,9 @@ function intervalSearch(
 
   let node = T.root;
   let delta = 0;
-  let nodeMaxEnd = 0;
-  let nodeStart = 0;
-  let nodeEnd = 0;
+  let nodeMaxEnd: number;
+  let nodeStart: number;
+  let nodeEnd: number;
   const result: IntervalNode[] = [];
   let resultLen = 0;
   while (node !== SENTINEL) {

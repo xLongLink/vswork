@@ -14,9 +14,11 @@ import { ProviderId, VersionedExtensionId } from "./languages.js";
 
 const privateSymbol = Symbol("TextModelEditSource");
 
-export class TextModelEditSource {
+export class TextModelEditSource<
+  T extends { source: string } = ITextModelEditSourceMetadata,
+> {
   constructor(
-    public readonly metadata: ITextModelEditSourceMetadata,
+    public readonly metadata: T,
     _privateCtorGuard: typeof privateSymbol,
   ) {}
 
@@ -24,7 +26,7 @@ export class TextModelEditSource {
     return `${this.metadata.source}`;
   }
 
-  public getType(): string {
+  public getType(this: TextModelEditSource): string {
     const metadata = this.metadata;
     switch (metadata.source) {
       case "cursor":
@@ -66,25 +68,15 @@ export class TextModelEditSource {
     return keys.join("-");
   }
 
-  public get props(): Record<
-    ITextModelEditSourceMetadataKeys,
-    string | undefined
-  > {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return this.metadata as any;
+  public get props(): T & Partial<MetadataProperties> {
+    return this.metadata;
   }
 }
 
-type TextModelEditSourceT<T> = TextModelEditSource & {
-  metadataT: T;
-};
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function createEditSource<T extends Record<string, any>>(
+function createEditSource<T extends { source: string }>(
   metadata: T,
-): TextModelEditSourceT<T> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return new TextModelEditSource(metadata as any, privateSymbol) as any;
+): TextModelEditSource<T> {
+  return new TextModelEditSource(metadata, privateSymbol);
 }
 
 export function isAiEdit(source: TextModelEditSource): boolean {
@@ -305,13 +297,19 @@ type Values<T> = T[keyof T];
 export type ITextModelEditSourceMetadata = Values<{
   [TKey in keyof typeof EditSources]: ReturnType<
     (typeof EditSources)[TKey]
-  >["metadataT"];
+  >["metadata"];
 }>;
 type ITextModelEditSourceMetadataKeys = Values<{
   [TKey in keyof typeof EditSources]: keyof ReturnType<
     (typeof EditSources)[TKey]
-  >["metadataT"];
+  >["metadata"];
 }>;
+
+type MetadataProperties = {
+  [K in ITextModelEditSourceMetadataKeys]: K extends "source"
+    ? string
+    : Extract<ITextModelEditSourceMetadata, Partial<Record<K, unknown>>>[K];
+};
 
 function avoidPathRedaction(str: string | undefined): string | undefined {
   if (str === undefined) {
@@ -386,17 +384,15 @@ export interface EditSuggestionId {
   readonly _brand: "EditIdentity";
 }
 
-export namespace EditSuggestionId {
+export const EditSuggestionId = {
   /**
    * Use AiEditTelemetryServiceImpl to create a new id!
    */
-  export function newId(
-    genPrefixedUuid?: (ns: string) => string,
-  ): EditSuggestionId {
+  newId(genPrefixedUuid?: (ns: string) => string): EditSuggestionId {
     const id = genPrefixedUuid ? genPrefixedUuid("sgt") : prefixedUuid("sgt");
     return toEditIdentity(id);
-  }
-}
+  },
+};
 
 function toEditIdentity(id: string): EditSuggestionId {
   return id as unknown as EditSuggestionId;

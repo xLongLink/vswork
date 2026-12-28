@@ -340,7 +340,7 @@ class TextChangeCompressor {
         prev = curr;
       }
     }
-    result[resultLen++] = prev;
+    result[resultLen] = prev;
 
     return result;
   }

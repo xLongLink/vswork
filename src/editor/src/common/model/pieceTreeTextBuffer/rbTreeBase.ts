@@ -31,21 +31,7 @@ export class TreeNode {
       return leftest(this.right);
     }
 
-    let node: TreeNode = this;
-
-    while (node.parent !== SENTINEL) {
-      if (node.parent.left === node) {
-        break;
-      }
-
-      node = node.parent;
-    }
-
-    if (node.parent === SENTINEL) {
-      return SENTINEL;
-    } else {
-      return node.parent;
-    }
+    return findAncestor(this, "left");
   }
 
   public prev(): TreeNode {
@@ -53,21 +39,7 @@ export class TreeNode {
       return righttest(this.left);
     }
 
-    let node: TreeNode = this;
-
-    while (node.parent !== SENTINEL) {
-      if (node.parent.right === node) {
-        break;
-      }
-
-      node = node.parent;
-    }
-
-    if (node.parent === SENTINEL) {
-      return SENTINEL;
-    } else {
-      return node.parent;
-    }
+    return findAncestor(this, "right");
   }
 
   public detach(): void {
@@ -75,6 +47,13 @@ export class TreeNode {
     this.left = null!;
     this.right = null!;
   }
+}
+
+function findAncestor(node: TreeNode, side: "left" | "right"): TreeNode {
+  while (node.parent !== SENTINEL && node.parent[side] !== node) {
+    node = node.parent;
+  }
+  return node.parent;
 }
 
 export const enum NodeColor {
@@ -398,8 +377,6 @@ export function updateTreeMetadata(
 }
 
 export function recomputeTreeMetadata(tree: PieceTreeBase, x: TreeNode) {
-  let delta = 0;
-  let lf_delta = 0;
   if (x === tree.root) {
     return;
   }
@@ -417,8 +394,8 @@ export function recomputeTreeMetadata(tree: PieceTreeBase, x: TreeNode) {
   // x is the node whose right subtree is changed.
   x = x.parent;
 
-  delta = calculateSize(x.left) - x.size_left;
-  lf_delta = calculateLF(x.left) - x.lf_left;
+  const delta = calculateSize(x.left) - x.size_left;
+  const lf_delta = calculateLF(x.left) - x.lf_left;
   x.size_left += delta;
   x.lf_left += lf_delta;
 

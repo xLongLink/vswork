@@ -11,17 +11,21 @@ import { OffsetRange } from "../ranges/offsetRange.js";
 import { StringText } from "../text/abstractText.js";
 import { BaseEdit, BaseReplacement } from "./edit.js";
 
+type AnyStringReplacement = BaseStringReplacement<AnyStringReplacement>;
+type StringEditOf<T extends BaseStringReplacement<T>> = BaseStringEdit<
+  T,
+  StringEditOf<T>
+>;
+
 export abstract class BaseStringEdit<
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  T extends BaseStringReplacement<T> = BaseStringReplacement<any>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  TEdit extends BaseStringEdit<T, TEdit> = BaseStringEdit<any, any>,
+  T extends BaseStringReplacement<T> = AnyStringReplacement,
+  TEdit extends BaseStringEdit<T, TEdit> = StringEditOf<T>,
 > extends BaseEdit<T, TEdit> {
   get TReplacement(): T {
     throw new Error("TReplacement is not defined for BaseStringEdit");
   }
 
-  public static composeOrUndefined<T extends BaseStringEdit>(
+  public static composeOrUndefined<T extends { compose(other: T): T }>(
     edits: readonly T[],
   ): T | undefined {
     if (edits.length === 0) {
@@ -29,8 +33,7 @@ export abstract class BaseStringEdit<
     }
     let result = edits[0];
     for (let i = 1; i < edits.length; i++) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      result = result.compose(edits[i]) as any;
+      result = result.compose(edits[i]);
     }
     return result;
   }
@@ -234,7 +237,7 @@ export abstract class BaseStringEdit<
 }
 
 export abstract class BaseStringReplacement<
-  T extends BaseStringReplacement<T> = BaseStringReplacement<any>,
+  T extends BaseStringReplacement<T> = AnyStringReplacement,
 > extends BaseReplacement<T> {
   constructor(
     range: OffsetRange,
@@ -248,7 +251,7 @@ export abstract class BaseStringReplacement<
   }
 
   override toString(): string {
-    return `${this.replaceRange} -> ${JSON.stringify(this.newText)}`;
+    return `${String(this.replaceRange)} -> ${JSON.stringify(this.newText)}`;
   }
 
   replace(str: string): string {
@@ -476,6 +479,7 @@ export class StringReplacement extends BaseStringReplacement<StringReplacement> 
   }
 
   public static fromJson(
+    this: void,
     data: ISerializedStringReplacement,
   ): StringReplacement {
     return new StringReplacement(

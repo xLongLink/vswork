@@ -455,7 +455,7 @@ export function generateTokensCSSForColorMap(
   const rules: string[] = [];
   for (let i = 1, len = colorMap.length; i < len; i++) {
     const color = colorMap[i];
-    rules[i] = `.mtk${i} { color: ${color}; }`;
+    rules[i] = `.mtk${i} { color: ${String(color)}; }`;
   }
   rules.push(".mtki { font-style: italic; }");
   rules.push(".mtkb { font-weight: bold; }");

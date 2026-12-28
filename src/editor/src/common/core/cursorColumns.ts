@@ -153,6 +153,7 @@ export class CursorColumns {
    * @see {@link CursorColumns}
    */
   public static nextRenderTabStop(
+    this: void,
     visibleColumn: number,
     tabSize: number,
   ): number {
@@ -164,6 +165,7 @@ export class CursorColumns {
    * @see {@link CursorColumns}
    */
   public static nextIndentTabStop(
+    this: void,
     visibleColumn: number,
     indentSize: number,
   ): number {
@@ -174,7 +176,11 @@ export class CursorColumns {
    * ATTENTION: This works with 0-based columns (as opposed to the regular 1-based columns)
    * @see {@link CursorColumns}
    */
-  public static prevRenderTabStop(column: number, tabSize: number): number {
+  public static prevRenderTabStop(
+    this: void,
+    column: number,
+    tabSize: number,
+  ): number {
     return Math.max(0, column - 1 - ((column - 1) % tabSize));
   }
 
@@ -182,7 +188,11 @@ export class CursorColumns {
    * ATTENTION: This works with 0-based columns (as opposed to the regular 1-based columns)
    * @see {@link CursorColumns}
    */
-  public static prevIndentTabStop(column: number, indentSize: number): number {
+  public static prevIndentTabStop(
+    this: void,
+    column: number,
+    indentSize: number,
+  ): number {
     return CursorColumns.prevRenderTabStop(column, indentSize);
   }
 }

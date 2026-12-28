@@ -152,7 +152,7 @@ registerThemingParticipant((theme, collector) => {
   const colorProvider = new ColorProvider();
 
   collector.addRule(
-    `.monaco-editor .${colorProvider.unexpectedClosingBracketClassName} { color: ${theme.getColor(editorBracketHighlightingUnexpectedBracketForeground)}; }`,
+    `.monaco-editor .${colorProvider.unexpectedClosingBracketClassName} { color: ${String(theme.getColor(editorBracketHighlightingUnexpectedBracketForeground))}; }`,
   );
 
   const colorValues = colors
@@ -163,7 +163,7 @@ registerThemingParticipant((theme, collector) => {
   for (let level = 0; level < 30; level++) {
     const color = colorValues[level % colorValues.length];
     collector.addRule(
-      `.monaco-editor .${colorProvider.getInlineClassNameOfLevel(level)} { color: ${color}; }`,
+      `.monaco-editor .${colorProvider.getInlineClassNameOfLevel(level)} { color: ${String(color)}; }`,
     );
   }
 });

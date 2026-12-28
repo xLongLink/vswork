@@ -33,7 +33,7 @@ export interface IModelLanguageChangedEvent {
 /**
  * An event describing that the language configuration associated with a model has changed.
  */
-export interface IModelLanguageConfigurationChangedEvent {}
+export type IModelLanguageConfigurationChangedEvent = object;
 
 /**
  * An event describing a change in the text of a model.

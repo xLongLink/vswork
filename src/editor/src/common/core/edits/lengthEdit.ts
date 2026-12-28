@@ -78,7 +78,7 @@ export class LengthEdit extends BaseEdit<LengthReplacement, LengthEdit> {
   }
 
   public applyArray<T>(arr: readonly T[], fillItem: T): T[] {
-    const newArr = new Array(this.getNewDataLength(arr.length));
+    const newArr = new Array<T>(this.getNewDataLength(arr.length));
 
     let srcPos = 0;
     let dstPos = 0;

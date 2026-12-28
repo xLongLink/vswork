@@ -36,7 +36,7 @@ export interface DecorationProvider {
 }
 
 export class LineHeightChangingDecoration {
-  public static toKey(obj: LineHeightChangingDecoration): string {
+  public static toKey(this: void, obj: LineHeightChangingDecoration): string {
     return `${obj.ownerId};${obj.decorationId};${obj.lineNumber}`;
   }
 
@@ -49,7 +49,7 @@ export class LineHeightChangingDecoration {
 }
 
 export class LineFontChangingDecoration {
-  public static toKey(obj: LineFontChangingDecoration): string {
+  public static toKey(this: void, obj: LineFontChangingDecoration): string {
     return `${obj.ownerId};${obj.decorationId};${obj.lineNumber}`;
   }
 

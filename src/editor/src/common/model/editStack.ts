@@ -474,7 +474,7 @@ export class MultiModelEditStackElement implements IWorkspaceUndoRedoElement {
     const result: string[] = [];
     for (const editStackElement of this._editStackElementsArr) {
       result.push(
-        `${basename(editStackElement.resource)}: ${editStackElement}`,
+        `${basename(editStackElement.resource)}: ${String(editStackElement)}`,
       );
     }
     return `{${result.join(", ")}}`;

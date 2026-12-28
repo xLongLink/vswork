@@ -30,6 +30,12 @@ export interface LanguageFilter {
 export type LanguageSelector =
   string | LanguageFilter | ReadonlyArray<string | LanguageFilter>;
 
+function isSelectorArray(
+  selector: LanguageSelector | undefined,
+): selector is readonly (string | LanguageFilter)[] {
+  return Array.isArray(selector);
+}
+
 export function score(
   selector: LanguageSelector | undefined,
   candidateUri: URI,
@@ -38,7 +44,7 @@ export function score(
   candidateNotebookUri: URI | undefined,
   candidateNotebookType: string | undefined,
 ): number {
-  if (Array.isArray(selector)) {
+  if (isSelectorArray(selector)) {
     // array -> take max individual value
     let ret = 0;
     for (const filter of selector) {
@@ -76,7 +82,7 @@ export function score(
   } else if (selector) {
     // filter -> select accordingly, use defaults for scheme
     const { language, pattern, scheme, hasAccessToAllModels, notebookType } =
-      selector as LanguageFilter; // TODO: microsoft/TypeScript#42768
+      selector;
 
     if (!candidateIsSynchronized && !hasAccessToAllModels) {
       return 0;
@@ -152,10 +158,10 @@ export function score(
 export function targetsNotebooks(selector: LanguageSelector): boolean {
   if (typeof selector === "string") {
     return false;
-  } else if (Array.isArray(selector)) {
+  } else if (isSelectorArray(selector)) {
     return selector.some(targetsNotebooks);
   } else {
-    return !!(<LanguageFilter>selector).notebookType;
+    return !!selector.notebookType;
   }
 }
 
@@ -165,12 +171,12 @@ export function selectLanguageIds(
 ): void {
   if (typeof selector === "string") {
     into.add(selector);
-  } else if (Array.isArray(selector)) {
+  } else if (isSelectorArray(selector)) {
     for (const item of selector) {
       selectLanguageIds(item, into);
     }
   } else {
-    const language = (<LanguageFilter>selector).language;
+    const language = selector.language;
     if (language) {
       into.add(language);
     }

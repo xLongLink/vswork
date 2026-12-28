@@ -50,7 +50,6 @@ export function fixBracketsInLine(
       }
       if (node.closingBracket) {
         processNode(node.closingBracket, offset);
-        offset = lengthAdd(offset, node.closingBracket.length);
       } else {
         const singleLangBracketTokens =
           bracketTokens.getSingleLanguageBracketTokens(

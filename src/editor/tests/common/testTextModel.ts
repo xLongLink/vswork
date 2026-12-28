@@ -161,7 +161,7 @@ export function instantiateTextModel(
 
 export function createModelServices(
   disposables: DisposableStore,
-  services: ServiceIdCtorPair<any>[] = [],
+  services: ServiceIdCtorPair<unknown>[] = [],
 ): TestInstantiationService {
   return createServices(
     disposables,

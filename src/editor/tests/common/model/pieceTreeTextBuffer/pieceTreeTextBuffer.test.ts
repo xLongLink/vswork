@@ -931,6 +931,7 @@ suite("get text in range", () => {
     str = str.substring(0, 0) + "ZYX\n" + str.substring(0);
     pieceTable.delete(0, 4);
     str = str.substring(0, 0) + str.substring(0 + 4);
+    assert.strictEqual(pieceTable.getLinesRawContent(), str);
 
     pieceTable.getValueInRange(new Range(1, 1, 1, 1));
     assertTreeInvariants(pieceTable);

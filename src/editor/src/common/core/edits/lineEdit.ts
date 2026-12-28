@@ -460,7 +460,7 @@ export class LineReplacement {
   }
 
   public toString(): string {
-    return `${this.lineRange}->${JSON.stringify(this.newLines)}`;
+    return `${String(this.lineRange)}->${JSON.stringify(this.newLines)}`;
   }
 
   public serialize(): SerializedLineReplacement {
@@ -519,8 +519,8 @@ export type SerializedLineReplacement = [
   newLines: readonly string[],
 ];
 
-export namespace SerializedLineReplacement {
-  export function is(thing: unknown): thing is SerializedLineReplacement {
+export const SerializedLineReplacement = {
+  is(thing: unknown): thing is SerializedLineReplacement {
     return (
       Array.isArray(thing) &&
       thing.length === 3 &&
@@ -529,5 +529,5 @@ export namespace SerializedLineReplacement {
       Array.isArray(thing[2]) &&
       thing[2].every((e: unknown) => typeof e === "string")
     );
-  }
-}
+  },
+};

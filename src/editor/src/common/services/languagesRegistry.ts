@@ -32,7 +32,6 @@ import {
 } from "@vswork/platform/configuration/common/configurationRegistry.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 
-const hasOwnProperty = Object.prototype.hasOwnProperty;
 const NULL_LANGUAGE_ID = "vs.editor.nullLanguage";
 
 interface IResolvedLanguage {
@@ -177,7 +176,7 @@ export class LanguagesRegistry extends Disposable {
     const langId = lang.id;
 
     let resolvedLanguage: IResolvedLanguage;
-    if (hasOwnProperty.call(this._languages, langId)) {
+    if (Object.hasOwn(this._languages, langId)) {
       resolvedLanguage = this._languages[langId];
     } else {
       this.languageIdCodec.register(langId);
@@ -321,7 +320,7 @@ export class LanguagesRegistry extends Disposable {
     if (!languageId) {
       return false;
     }
-    return hasOwnProperty.call(this._languages, languageId);
+    return Object.hasOwn(this._languages, languageId);
   }
 
   public getRegisteredLanguageIds(): string[] {
@@ -331,7 +330,7 @@ export class LanguagesRegistry extends Disposable {
   public getSortedRegisteredLanguageNames(): ILanguageNameIdPair[] {
     const result: ILanguageNameIdPair[] = [];
     for (const languageName in this._nameMap) {
-      if (hasOwnProperty.call(this._nameMap, languageName)) {
+      if (Object.hasOwn(this._nameMap, languageName)) {
         result.push({
           languageName: languageName,
           languageId: this._nameMap[languageName],
@@ -343,14 +342,14 @@ export class LanguagesRegistry extends Disposable {
   }
 
   public getLanguageName(languageId: string): string | null {
-    if (!hasOwnProperty.call(this._languages, languageId)) {
+    if (!Object.hasOwn(this._languages, languageId)) {
       return null;
     }
     return this._languages[languageId].name;
   }
 
   public getMimeType(languageId: string): string | null {
-    if (!hasOwnProperty.call(this._languages, languageId)) {
+    if (!Object.hasOwn(this._languages, languageId)) {
       return null;
     }
     const language = this._languages[languageId];
@@ -358,21 +357,21 @@ export class LanguagesRegistry extends Disposable {
   }
 
   public getExtensions(languageId: string): ReadonlyArray<string> {
-    if (!hasOwnProperty.call(this._languages, languageId)) {
+    if (!Object.hasOwn(this._languages, languageId)) {
       return [];
     }
     return this._languages[languageId].extensions;
   }
 
   public getFilenames(languageId: string): ReadonlyArray<string> {
-    if (!hasOwnProperty.call(this._languages, languageId)) {
+    if (!Object.hasOwn(this._languages, languageId)) {
       return [];
     }
     return this._languages[languageId].filenames;
   }
 
   public getIcon(languageId: string): ILanguageIcon | null {
-    if (!hasOwnProperty.call(this._languages, languageId)) {
+    if (!Object.hasOwn(this._languages, languageId)) {
       return null;
     }
     const language = this._languages[languageId];
@@ -380,7 +379,7 @@ export class LanguagesRegistry extends Disposable {
   }
 
   public getConfigurationFiles(languageId: string): ReadonlyArray<URI> {
-    if (!hasOwnProperty.call(this._languages, languageId)) {
+    if (!Object.hasOwn(this._languages, languageId)) {
       return [];
     }
     return this._languages[languageId].configurationFiles || [];
@@ -388,7 +387,7 @@ export class LanguagesRegistry extends Disposable {
 
   public getLanguageIdByLanguageName(languageName: string): string | null {
     const languageNameLower = languageName.toLowerCase();
-    if (!hasOwnProperty.call(this._lowercaseNameMap, languageNameLower)) {
+    if (!Object.hasOwn(this._lowercaseNameMap, languageNameLower)) {
       return null;
     }
     return this._lowercaseNameMap[languageNameLower];
@@ -400,7 +399,7 @@ export class LanguagesRegistry extends Disposable {
     if (!mimeType) {
       return null;
     }
-    if (hasOwnProperty.call(this._mimeTypesMap, mimeType)) {
+    if (Object.hasOwn(this._mimeTypesMap, mimeType)) {
       return this._mimeTypesMap[mimeType];
     }
     return null;
