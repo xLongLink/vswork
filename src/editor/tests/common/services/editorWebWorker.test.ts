@@ -233,7 +233,9 @@ suite("EditorWebWorker", () => {
 
     test("diffs the model state after the backend has loaded", async () => {
       let finishLoading!: () => void;
-      const loaded = new Promise<void>((resolve) => (finishLoading = resolve));
+      const loaded = new Promise<void>((resolve) => {
+        finishLoading = resolve;
+      });
       class SlowBackendWorker extends WorkerWithModels {
         protected override async _resolveLinesDiffComputer() {
           await loaded;

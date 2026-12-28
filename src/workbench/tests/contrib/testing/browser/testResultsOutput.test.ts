@@ -54,9 +54,9 @@ suite("Testing output terminal", () => {
   teardown(async () => {
     sinon.restore();
     // Drain queued layout work before the fixture disposal hook runs.
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
   });
 
   const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -303,9 +303,9 @@ suite("Testing output terminal", () => {
 
   test("removes the marker filter when the output view is disposed", async () => {
     await peek.update(new TaskSubject(result, 0));
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     peek.dispose();
     await writeP(raw, "\x1b]633;SetMark;Id=after-disposal;Hidden\x07");
     assert.ok(

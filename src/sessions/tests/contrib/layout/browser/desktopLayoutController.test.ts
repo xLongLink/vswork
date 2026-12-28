@@ -1885,9 +1885,9 @@ suite("DesktopLayoutController", () => {
     await settle();
 
     let releaseRestore!: () => void;
-    const restoreGate = new Promise<void>(
-      (resolve) => (releaseRestore = resolve),
-    );
+    const restoreGate = new Promise<void>((resolve) => {
+      releaseRestore = resolve;
+    });
     controller.runWithRestore(() => restoreGate);
     harness.openedViewContainers = [];
     harness.activeSessionObs.set(sessionB, undefined);

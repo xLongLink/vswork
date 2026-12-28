@@ -23,7 +23,9 @@ async function waitForCommand(command, timeoutMs) {
     if (commands.includes(command)) {
       return;
     }
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 250);
+    });
   }
 
   throw new Error(`Timed out waiting for command '${command}'`);

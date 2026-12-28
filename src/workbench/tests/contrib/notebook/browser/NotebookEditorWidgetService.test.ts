@@ -242,7 +242,9 @@ suite("NotebookEditorWidgetService", () => {
       inputType1,
     ).value;
 
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     onWillMoveEditor.fire({
       editor: inputType1,

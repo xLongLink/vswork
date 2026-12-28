@@ -28,7 +28,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 import { SerializableObjectWithBuffers } from "../../../src/services/extensions/common/proxyIdentifier.js";
 
 function timeout(n: number) {
-  return new Promise((resolve) => setTimeout(resolve, n));
+  return new Promise((resolve) => {
+    setTimeout(resolve, n);
+  });
 }
 
 suite("ExtHostDocumentSaveParticipant", () => {

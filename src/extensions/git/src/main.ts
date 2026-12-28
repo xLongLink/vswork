@@ -236,9 +236,9 @@ async function isGitRepository(folder: WorkspaceFolder): Promise<boolean> {
   const dotGit = path.join(folder.uri.fsPath, ".git");
 
   try {
-    const dotGitStat = await new Promise<fs.Stats>((c, e) =>
-      fs.stat(dotGit, (err, stat) => (err ? e(err) : c(stat))),
-    );
+    const dotGitStat = await new Promise<fs.Stats>((c, e) => {
+      fs.stat(dotGit, (err, stat) => (err ? e(err) : c(stat)));
+    });
     return dotGitStat.isDirectory();
   } catch (err) {
     return false;

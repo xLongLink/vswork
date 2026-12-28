@@ -726,7 +726,9 @@ export class TreeSitterTokenizationImpl extends Disposable {
           ],
         },
       });
-      await new Promise<void>((resolve) => setTimeout0(resolve));
+      await new Promise<void>((resolve) => {
+        setTimeout0(resolve);
+      });
     }
     this._onDidCompleteBackgroundTokenization.fire();
   }

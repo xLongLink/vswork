@@ -459,7 +459,9 @@ suite("SessionChangesEditorInput", () => {
       partId: Parts.EDITOR_PART,
       visible: true,
     });
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -526,7 +528,9 @@ suite("SessionChangesEditorInput", () => {
       partId: Parts.EDITOR_PART,
       visible: true,
     });
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(input.viewModelRequests, 0);
   });

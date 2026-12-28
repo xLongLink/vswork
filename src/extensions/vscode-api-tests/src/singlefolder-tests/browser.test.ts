@@ -210,9 +210,9 @@ import { assertNoRpc, closeAllEditors } from "../utils";
         }
       });
       const send = async (id: number, method: string, params?: object) => {
-        const response = new Promise<any>((resolve) =>
-          responses.set(id, resolve),
-        );
+        const response = new Promise<any>((resolve) => {
+          responses.set(id, resolve);
+        });
         await session.sendMessage({ id, method, params });
         return response;
       };
@@ -301,9 +301,9 @@ import { assertNoRpc, closeAllEditors } from "../utils";
             const chunk = Buffer.alloc(64 * 1024, 0x5a);
             for (let sent = 0; sent < largeBytes; sent += chunk.byteLength) {
               if (!response.write(chunk)) {
-                await new Promise<void>((resolve) =>
-                  response.once("drain", resolve),
-                );
+                await new Promise<void>((resolve) => {
+                  response.once("drain", resolve);
+                });
               }
             }
             response.end();
@@ -371,7 +371,9 @@ import { assertNoRpc, closeAllEditors } from "../utils";
                 `Timed out waiting for the page, last title: ${tab.title}`,
               );
             }
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await new Promise((resolve) => {
+              setTimeout(resolve, 100);
+            });
           }
           // Remote tabs append their URL to the title.
           assert.deepStrictEqual(
@@ -389,10 +391,12 @@ import { assertNoRpc, closeAllEditors } from "../utils";
           );
           upgraded.forEach((socket) => socket.destroy());
           server.closeAllConnections();
-          await new Promise<void>((resolve) => server.close(() => resolve()));
-          await new Promise<void>((resolve) =>
-            udpServer.close(() => resolve()),
-          );
+          await new Promise<void>((resolve) => {
+            server.close(() => resolve());
+          });
+          await new Promise<void>((resolve) => {
+            udpServer.close(() => resolve());
+          });
         }
       },
     );
@@ -479,7 +483,9 @@ import { assertNoRpc, closeAllEditors } from "../utils";
             ) {
               return tab.title;
             }
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await new Promise((resolve) => {
+              setTimeout(resolve, 100);
+            });
           }
           throw new Error(
             `Timed out waiting for trust-harness title to update (target=${target}, last title=${tab.title})`,

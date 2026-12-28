@@ -428,7 +428,9 @@ export class Storage extends Disposable implements IStorage {
       return; // return early if nothing to do
     }
 
-    return new Promise((resolve) => this.whenFlushedCallbacks.push(resolve));
+    return new Promise((resolve) => {
+      this.whenFlushedCallbacks.push(resolve);
+    });
   }
 
   isInMemory(): boolean {

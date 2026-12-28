@@ -1629,7 +1629,9 @@ suite("OutputMonitor", () => {
         );
         // Dispose immediately, before the deferred _startMonitoring callback fires.
         monitor.dispose();
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 0);
+        });
         // ensureNoDisposablesAreLeakedInTestSuite will catch any leaked disposable.
       });
     });

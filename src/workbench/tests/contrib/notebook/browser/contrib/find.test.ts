@@ -93,15 +93,15 @@ suite("Notebook Find", () => {
           new FindModel(editor, state, accessor.get(IConfigurationService)),
         );
 
-        const found = new Promise<boolean>((resolve) =>
+        const found = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         state.change({ isRevealed: true }, true);
         state.change({ searchString: "1" }, true);
         await found;
@@ -116,15 +116,15 @@ suite("Notebook Find", () => {
 
         assert.strictEqual(editor.textModel.length, 3);
 
-        const found2 = new Promise<boolean>((resolve) =>
+        const found2 = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         editor.textModel.applyEdits(
           [
             {
@@ -178,15 +178,15 @@ suite("Notebook Find", () => {
         const model = disposables.add(
           new FindModel(editor, state, accessor.get(IConfigurationService)),
         );
-        const found = new Promise<boolean>((resolve) =>
+        const found = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         state.change({ isRevealed: true }, true);
         state.change({ searchString: "1" }, true);
         await found;
@@ -200,15 +200,15 @@ suite("Notebook Find", () => {
         model.find({ previous: false });
         assert.strictEqual(model.currentMatch, 3);
 
-        const found2 = new Promise<boolean>((resolve) =>
+        const found2 = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         editor.textModel.applyEdits(
           [
             {
@@ -258,15 +258,15 @@ suite("Notebook Find", () => {
         const model = disposables.add(
           new FindModel(editor, state, accessor.get(IConfigurationService)),
         );
-        const found = new Promise<boolean>((resolve) =>
+        const found = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         state.change({ isRevealed: true }, true);
         state.change({ searchString: "1" }, true);
         await found;
@@ -276,15 +276,15 @@ suite("Notebook Find", () => {
         model.find({ previous: true });
         assert.strictEqual(model.currentMatch, 4);
 
-        const found2 = new Promise<boolean>((resolve) =>
+        const found2 = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         editor.textModel.applyEdits(
           [
             {
@@ -329,15 +329,15 @@ suite("Notebook Find", () => {
         const model = disposables.add(
           new FindModel(editor, state, accessor.get(IConfigurationService)),
         );
-        const found = new Promise<boolean>((resolve) =>
+        const found = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         state.change({ isRevealed: true }, true);
         state.change({ searchString: "1" }, true);
         await found;
@@ -348,15 +348,15 @@ suite("Notebook Find", () => {
         model.find({ previous: false });
         model.find({ previous: false });
         assert.strictEqual(model.currentMatch, 3);
-        const found2 = new Promise<boolean>((resolve) =>
+        const found2 = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         (viewModel.viewCells[1].textBuffer as ITextBuffer).applyEdits(
           [
             new ValidAnnotatedEditOperation(
@@ -394,15 +394,15 @@ suite("Notebook Find", () => {
         const model = disposables.add(
           new FindModel(editor, state, accessor.get(IConfigurationService)),
         );
-        const found = new Promise<boolean>((resolve) =>
+        const found = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         state.change({ isRevealed: true }, true);
         state.change({ searchString: "1" }, true);
         await found;
@@ -417,15 +417,15 @@ suite("Notebook Find", () => {
 
         assert.strictEqual(editor.textModel.length, 3);
 
-        const found2 = new Promise<boolean>((resolve) =>
+        const found2 = new Promise<boolean>((resolve) => {
           disposables.add(
             state.onFindReplaceStateChange((e) => {
               if (e.matchesCount) {
                 resolve(true);
               }
             }),
-          ),
-        );
+          );
+        });
         state.change({ searchString: "3" }, true);
         await found2;
         assert.strictEqual(model.currentMatch, -1);

@@ -1361,9 +1361,9 @@ suite("ChatQuestionCarouselPart", () => {
 
   suite("Layout", () => {
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     const settleLayout = async () => {
       await nextFrame();
       await nextFrame();
@@ -3126,11 +3126,11 @@ suite("ChatQuestionCarouselPart", () => {
       createWidget(carousel, undefined, mainWindow.document.body, undefined, {
         shouldAutoSelectFirstOption: false,
       });
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.requestAnimationFrame(() => resolve()),
-        ),
-      );
+        );
+      });
 
       const list = widget.domNode.querySelector(".chat-question-list");
       const options = [
@@ -3360,11 +3360,11 @@ suite("ChatQuestionCarouselPart", () => {
      */
     test("auto focus lands on the listbox that owns aria-activedescendant", async () => {
       const list = createSelectWidget(3);
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         mainWindow.requestAnimationFrame(() =>
           mainWindow.requestAnimationFrame(() => resolve()),
-        ),
-      );
+        );
+      });
 
       const items = [
         ...widget.domNode.querySelectorAll(".chat-question-list-item"),

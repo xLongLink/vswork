@@ -269,7 +269,9 @@ suite("RequestQueue", () => {
       );
     const wakeDelay = scheduler.nextDueTime! - scheduler.now();
     scheduler.advanceBy(1);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     const dispatchedBeforeDeadline = dispatched;
     scheduler.advanceBy(100);
     assert.deepStrictEqual(
@@ -597,7 +599,9 @@ suite("RequestQueue", () => {
           (error) =>
             error instanceof RequestError ? error.kind : "unexpected",
         );
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       const dispatchedBeforeTimer = freshDispatched;
       scheduler.advanceBy(100);
       await rejected;

@@ -1233,7 +1233,9 @@ async function renderOrganization(
   widget.layout(height, width);
   if (options.searchQuery) {
     widget.setSearchQuery(options.searchQuery);
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400);
+    });
   }
 }
 

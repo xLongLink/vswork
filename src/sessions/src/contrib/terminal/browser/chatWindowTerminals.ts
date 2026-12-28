@@ -1077,15 +1077,15 @@ export class ChatWindowTerminals
     const store = new DisposableStore();
     try {
       await raceTimeout(
-        new Promise<void>((resolve) =>
+        new Promise<void>((resolve) => {
           store.add(
             group.onDidModelChange((e) => {
               if (e.kind === GroupModelChangeKind.EDITOR_OPEN && shows()) {
                 resolve();
               }
             }),
-          ),
-        ),
+          );
+        }),
         2000,
       );
     } finally {

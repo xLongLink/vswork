@@ -1110,11 +1110,11 @@ suite("ModelCard", () => {
   async function createAnimatedCard(options: Partial<IModelCardOptions> = {}) {
     const result = createCard({}, options);
     result.card.element.classList.remove("monaco-reduce-motion");
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       mainWindow.requestAnimationFrame(() =>
         mainWindow.requestAnimationFrame(() => resolve()),
-      ),
-    );
+      );
+    });
     return result;
   }
 

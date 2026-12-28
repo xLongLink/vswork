@@ -2504,9 +2504,9 @@ suite("Sessions - Workbench", () => {
       },
     };
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     (
       Reflect.get(Workbench.prototype, "_registerSessionActivityBarColumn") as (
         this: typeof host,
@@ -4817,9 +4817,9 @@ suite("Sessions - Workbench", () => {
       const oldPartOptions = partOptions;
       partOptions = { ...partOptions, showTabs };
       optionsEmitter.fire({ oldPartOptions, newPartOptions: partOptions });
-      await new Promise<void>((resolve) =>
-        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve)),
-      );
+      await new Promise<void>((resolve) => {
+        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve));
+      });
       states.push({
         showTabs,
         multipleTabsClass: root.classList.contains(
@@ -8341,9 +8341,9 @@ suite("Sessions - Workbench", () => {
       },
     });
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve)),
-      );
+      new Promise<void>((resolve) => {
+        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve));
+      });
     await nextFrame();
     sessionsPartView.element
       .getAnimations()

@@ -107,7 +107,9 @@ async function cleanup(options: ICleanupOptions): Promise<void> {
         `Code OSS processes still use the run directory: ${runDir}`,
       );
     }
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 250);
+    });
   }
   writeStdout(JSON.stringify({ runDir, stopped, removed: !keep }) + "\n");
 }

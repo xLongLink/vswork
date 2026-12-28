@@ -1753,9 +1753,9 @@ export async function waitForFixtureCondition(
   }
   let stableFrames = 0;
   for (let frame = 0; frame < 120; frame++) {
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
     stableFrames = condition() ? stableFrames + 1 : 0;
     if (stableFrames === 3) {
       return;

@@ -633,7 +633,9 @@ export class TerminalService extends Disposable implements ITerminalService {
       await Promise.all(
         instances.map(
           (e) =>
-            new Promise<void>((r) => Event.once(e.onProcessReplayComplete)(r)),
+            new Promise<void>((r) => {
+              Event.once(e.onProcessReplayComplete)(r);
+            }),
         ),
       );
       mark("code/terminal/didReplay");

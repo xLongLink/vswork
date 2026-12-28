@@ -329,9 +329,9 @@ suite("Sessions - Editor tabs trailing layout", () => {
       container: new Dimension(width, 33),
       available: new Dimension(width, 500),
     });
-    await new Promise<void>((resolve) =>
-      store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve())),
-    );
+    await new Promise<void>((resolve) => {
+      store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+    });
   }
 
   function trailingBounds(strip: HTMLElement) {
@@ -565,17 +565,17 @@ suite("Sessions - Editor tabs trailing layout", () => {
         contextual ? editorActions : { primary: [], secondary: [] },
       );
       actionsChanged.fire();
-      await new Promise<void>((resolve) =>
-        store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve())),
-      );
+      await new Promise<void>((resolve) => {
+        store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+      });
       toolbarActions.set(
         MenuId.EditorTitleLayout,
         trailing ? layoutActions : { primary: [], secondary: [] },
       );
       layoutActionsChanged.fire();
-      await new Promise<void>((resolve) =>
-        store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve())),
-      );
+      await new Promise<void>((resolve) => {
+        store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+      });
       addTabAvailable = add;
       addTabChanged.fire({
         menu: addTabMenu,
@@ -583,9 +583,9 @@ suite("Sessions - Editor tabs trailing layout", () => {
         isEnablementChange: false,
         isToggleChange: false,
       });
-      await new Promise<void>((resolve) =>
-        store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve())),
-      );
+      await new Promise<void>((resolve) => {
+        store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+      });
       const strip = title.querySelector<HTMLElement>(
         ".tabs-and-actions-container",
       )!;

@@ -19,13 +19,15 @@ function getPick<T extends vscode.QuickPickItem>(
   quickpick: vscode.QuickPick<T>,
 ): Promise<T | undefined> {
   return Promise.race<T | undefined>([
-    new Promise<T>((c) =>
+    new Promise<T>((c) => {
       quickpick.onDidAccept(
         () =>
           quickpick.selectedItems.length > 0 && c(quickpick.selectedItems[0]),
-      ),
-    ),
-    new Promise<undefined>((c) => quickpick.onDidHide(() => c(undefined))),
+      );
+    }),
+    new Promise<undefined>((c) => {
+      quickpick.onDidHide(() => c(undefined));
+    }),
   ]);
 }
 
@@ -188,12 +190,12 @@ export async function publishRepository(
         quickpick.busy = false;
 
         const result = await Promise.race([
-          new Promise<readonly vscode.QuickPickItem[]>((c) =>
-            quickpick.onDidAccept(() => c(quickpick.selectedItems)),
-          ),
-          new Promise<undefined>((c) =>
-            quickpick.onDidHide(() => c(undefined)),
-          ),
+          new Promise<readonly vscode.QuickPickItem[]>((c) => {
+            quickpick.onDidAccept(() => c(quickpick.selectedItems));
+          }),
+          new Promise<undefined>((c) => {
+            quickpick.onDidHide(() => c(undefined));
+          }),
         ]);
 
         if (!result || result.length === 0) {

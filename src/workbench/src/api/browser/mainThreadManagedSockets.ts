@@ -73,7 +73,8 @@ export class MainThreadManagedSockets
         ): Promise<ISocket> {
           return new Promise<ISocket>((resolve, reject) => {
             if (connectTo.id !== socketFactoryId) {
-              return reject(new Error("Invalid connectTo"));
+              reject(new Error("Invalid connectTo"));
+              return;
             }
 
             const factoryId = connectTo.id;

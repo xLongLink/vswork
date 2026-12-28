@@ -1899,9 +1899,9 @@ export async function renderNewChatWidget(
   view.layout(width, height, 0, 0);
   const targetWindow = dom.getWindow(container);
   const nextFrame = () =>
-    new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
   await nextFrame();
   await nextFrame();
   if (disposableStore.isDisposed) {
@@ -2997,9 +2997,9 @@ export async function renderNewChatWidget(
           bubbles: true,
         }),
       );
-      await new Promise<void>((resolve) =>
-        targetWindow.setTimeout(resolve, 200),
-      );
+      await new Promise<void>((resolve) => {
+        targetWindow.setTimeout(resolve, 200);
+      });
       pet.dispatchEvent(
         new targetWindow.PointerEvent("pointermove", {
           clientX: targetX,
@@ -3009,9 +3009,9 @@ export async function renderNewChatWidget(
           bubbles: true,
         }),
       );
-      await new Promise<void>((resolve) =>
-        targetWindow.setTimeout(resolve, 100),
-      );
+      await new Promise<void>((resolve) => {
+        targetWindow.setTimeout(resolve, 100);
+      });
       pet.dispatchEvent(
         new targetWindow.PointerEvent("pointerup", {
           clientX: targetX,

@@ -153,11 +153,11 @@ function dispatchKeyDown(
 }
 
 function settleLayout(): Promise<void> {
-  return new Promise((resolve) =>
+  return new Promise((resolve) => {
     mainWindow.requestAnimationFrame(() =>
       mainWindow.requestAnimationFrame(() => resolve()),
-    ),
-  );
+    );
+  });
 }
 
 function getVisibleRowText(

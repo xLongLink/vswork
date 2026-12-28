@@ -496,7 +496,9 @@ export class TreeSitterTree extends Disposable {
       passes++;
 
       // So long as this isn't the initial parse, even if the model changes and edits are applied, the tree parsing will continue correctly after the await.
-      await new Promise<void>((resolve) => setTimeout0(resolve));
+      await new Promise<void>((resolve) => {
+        setTimeout0(resolve);
+      });
     } while (
       !this._store.isDisposed &&
       !newTree &&

@@ -347,9 +347,9 @@ export function createAnimationFrameQueueDetector(
       if (pending && !pending.nativeRan) {
         // Frames run in request order, so once this one runs, so has the probe's.
         await Promise.race([
-          new Promise<void>((resolve) =>
-            host.requestNativeAnimationFrame(resolve),
-          ),
+          new Promise<void>((resolve) => {
+            host.requestNativeAnimationFrame(resolve);
+          }),
           host.timeout(finalizeFrameTimeout),
         ]);
       }
@@ -369,9 +369,9 @@ export const animationFrameQueueDetector = createAnimationFrameQueueDetector({
     originalTimeGlobals.requestAnimationFrame.call(mainWindow, callback),
   hasFakeTimers: () => getReplacedTimeGlobals().length > 0,
   timeout: (ms) =>
-    new Promise((resolve) =>
-      originalTimeGlobals.setTimeout.call(globalThis, resolve, ms),
-    ),
+    new Promise((resolve) => {
+      originalTimeGlobals.setTimeout.call(globalThis, resolve, ms);
+    }),
 });
 
 export const defaultIsolationDetectors: readonly IIsolationDetector[] = [

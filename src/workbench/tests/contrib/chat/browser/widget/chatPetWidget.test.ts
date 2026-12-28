@@ -462,9 +462,9 @@ suite("ChatPetWidget", () => {
    * the image's source changes, before yielding, since the event comes in a later task.
    */
   function whenSpriteLoaded(image: HTMLImageElement): Promise<void> {
-    return new Promise((resolve) =>
-      image.addEventListener("load", () => resolve(), { once: true }),
-    );
+    return new Promise((resolve) => {
+      image.addEventListener("load", () => resolve(), { once: true });
+    });
   }
 
   function getPetFallKeyframes(button: HTMLElement) {
@@ -1030,11 +1030,11 @@ suite("ChatPetWidget", () => {
     const game = widget.jumpGame!;
     game.pause();
     const callsBeforePause = advance.callCount;
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       mainWindow.requestAnimationFrame(() =>
         mainWindow.requestAnimationFrame(() => resolve()),
-      ),
-    );
+      );
+    });
     const content = game.getAccessibleContent();
     const before = {
       moving: root.querySelectorAll(".chat-pet-jump-platform.moving").length,
@@ -2642,9 +2642,9 @@ suite("ChatPetWidget", () => {
           bubbles: true,
         }),
       );
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       mutations += observer.takeRecords().length;
     };
     await move(bounds.left - 100);
@@ -2666,9 +2666,9 @@ suite("ChatPetWidget", () => {
     await waitForPetAnimation(() =>
       button.querySelector(".chat-pet-eyes")!.classList.contains("tracking"),
     );
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.deepStrictEqual(
       {
         unchanged,
@@ -2925,9 +2925,9 @@ suite("ChatPetWidget", () => {
     await button
       .querySelector<HTMLImageElement>(".chat-pet-sprite img[src]")!
       .decode();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const initial = button.getBoundingClientRect();
     const startLeft = Number.parseFloat(button.style.left);
     sinon
@@ -2956,9 +2956,9 @@ suite("ChatPetWidget", () => {
       }),
     );
     move(10);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const enter = new mainWindow.KeyboardEvent("keydown", {
       key: "Enter",
       code: "Enter",
@@ -2974,9 +2974,9 @@ suite("ChatPetWidget", () => {
     move(40);
     const beforeFrame = button.getBoundingClientRect().left;
     buttonReads.resetHistory();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const afterFrame = {
       movementReads: movementReads.callCount,
       buttonReads: buttonReads.callCount,
@@ -3115,9 +3115,9 @@ suite("ChatPetWidget", () => {
           button.classList.contains("throwing") && frame < 180;
           frame++
         ) {
-          await new Promise<void>((resolve) =>
-            mainWindow.requestAnimationFrame(() => resolve()),
-          );
+          await new Promise<void>((resolve) => {
+            mainWindow.requestAnimationFrame(() => resolve());
+          });
           bottoms.push(button.getBoundingClientRect().bottom);
         }
         assert.ok(
@@ -3426,9 +3426,9 @@ suite("ChatPetWidget", () => {
       button.classList.contains("throwing") && frame < 180;
       frame++
     ) {
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       respawned ||= button.classList.contains("hidden");
     }
 
@@ -3449,9 +3449,9 @@ suite("ChatPetWidget", () => {
   });
 
   test("continues falling under gravity at the throw time limit instead of teleporting to a platform", async () => {
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const clock = sinon.useFakeTimers();
     const { root, firstParent, button, layout, setReducedMotion } =
       createHostTransitionHarness(true);
@@ -3520,9 +3520,9 @@ suite("ChatPetWidget", () => {
   });
 
   test("falls and respawns when its host moves during a drop", async () => {
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const clock = sinon.useFakeTimers();
     const { root, firstParent, button, layout } =
       createHostTransitionHarness(false);
@@ -3677,9 +3677,9 @@ suite("ChatPetWidget", () => {
     await button
       .querySelector<HTMLImageElement>(".chat-pet-sprite img[src]")!
       .decode();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const initial = button.getBoundingClientRect();
     const beforeDrag = occupations.at(-1);
     sinon
@@ -4502,9 +4502,9 @@ suite("ChatPetWidget", () => {
         animationName: "chat-pet-enter",
       }),
     );
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     firstParent.remove();
     const dormant = mainWindow.document.createElement("div");
     widget.setHost(createPetHost(dormant, dormant, dormant));
@@ -4549,9 +4549,9 @@ suite("ChatPetWidget", () => {
       setReducedMotion,
     } = createHostTransitionHarness(true);
     widget.setHost(secondHost);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const source = button.getBoundingClientRect();
     const { top: targetTop } = firstParent.getBoundingClientRect();
     const context = effect.getContext("2d");
@@ -4645,9 +4645,9 @@ suite("ChatPetWidget", () => {
       setReducedMotion,
     } = createHostTransitionHarness(true);
     widget.setHost(secondHost);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     setReducedMotion(false);
     const respawnImageLoaded = whenSpriteLoaded(effectImage);
     widget.setHost(firstHost);
@@ -4666,9 +4666,9 @@ suite("ChatPetWidget", () => {
     const sourceWrites = sinon.spy(effectImage, "src", ["set"]);
     setReducedMotion(true);
     widget.setHost(secondHost);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     setReducedMotion(false);
     widget.setHost(firstHost);
     await waitForPetAnimation(() => !effect.classList.contains("hidden"));
@@ -4710,9 +4710,9 @@ suite("ChatPetWidget", () => {
       setReducedMotion,
     } = createHostTransitionHarness(true);
     widget.setHost(secondHost);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     setReducedMotion(false);
     widget.setHost(firstHost);
     await waitForPetAnimation(
@@ -4754,9 +4754,9 @@ suite("ChatPetWidget", () => {
       secondParent,
       layout,
     } = createHostTransitionHarness();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const source = button.getBoundingClientRect();
     const provisionalParent = mainWindow.document.createElement("div");
     provisionalParent.style.cssText =
@@ -7719,9 +7719,9 @@ suite("ChatPetWidget", () => {
   });
 
   test("squishes once per pointer contact and keeps the result until the next interaction", async () => {
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const clock = sinon.useFakeTimers();
     const parent = mainWindow.document.createElement("div");
     parent.style.cssText = "position:relative;width:400px;height:240px";
@@ -8036,9 +8036,9 @@ suite("ChatPetWidget", () => {
       service.toggle();
       button.classList.remove("entering");
       await waitForPetAnimation(() => button.dataset.state === "idle");
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       sinon
         .stub(button, "setPointerCapture")
         .throws(

@@ -594,9 +594,9 @@ class DeferredManagedSettingsChannel extends Disposable implements IChannel {
   private resolveInitialSnapshotPromise!: (
     managedSettings: ManagedSettingsData,
   ) => void;
-  readonly initialSnapshot = new Promise<ManagedSettingsData>(
-    (resolve) => (this.resolveInitialSnapshotPromise = resolve),
-  );
+  readonly initialSnapshot = new Promise<ManagedSettingsData>((resolve) => {
+    this.resolveInitialSnapshotPromise = resolve;
+  });
   updatePolicyDefinitionsResult: ManagedSettingsData = {};
 
   call<T>(command: string): Promise<T> {
@@ -627,7 +627,9 @@ class DeferredManagedSettingsChannel extends Disposable implements IChannel {
 class RetryManagedSettingsChannel implements IChannel {
   private rejectInitialSnapshotPromise!: (error: Error) => void;
   private readonly initialSnapshot = new Promise<ManagedSettingsData>(
-    (_resolve, reject) => (this.rejectInitialSnapshotPromise = reject),
+    (_resolve, reject) => {
+      this.rejectInitialSnapshotPromise = reject;
+    },
   );
   getManagedSettingsCallCount = 0;
 

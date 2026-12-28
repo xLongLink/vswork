@@ -188,7 +188,9 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
     transport.clearSentMessages();
 
     // Wait a bit to allow the handler to process and send the next request
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     // Get the second request and verify cursor is included
     const sentMessages2 = transport.getSentMessages();
@@ -333,7 +335,9 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
         task: {},
       },
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     const responses = transport
       .getSentMessages()

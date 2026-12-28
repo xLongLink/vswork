@@ -318,7 +318,9 @@ suite("StoredFileWorkingCopy (with custom save)", function () {
     let resolve: () => void;
     (
       workingCopy.model as TestStoredFileWorkingCopyModelWithCustomSave
-    ).saveOperation = new Promise((r) => (resolve = r));
+    ).saveOperation = new Promise((r) => {
+      resolve = r;
+    });
 
     workingCopy.model?.updateContents("first");
     const firstSave = workingCopy.save();

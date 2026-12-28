@@ -272,9 +272,9 @@ class GitHubLinkPresentationHydrator extends Disposable {
               number: target.number,
             },
           };
-    const promise = new Promise<void>((resolve, reject) =>
-      this._pending.push({ client, resource, resolve, reject }),
-    );
+    const promise = new Promise<void>((resolve, reject) => {
+      this._pending.push({ client, resource, resolve, reject });
+    });
     if (!this._scheduled) {
       this._scheduled = true;
       queueMicrotask(() => void this._flush());

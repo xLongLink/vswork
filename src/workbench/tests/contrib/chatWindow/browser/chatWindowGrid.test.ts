@@ -2638,16 +2638,16 @@ suite("Chat window grid", () => {
       ),
     );
     grid.layout(1200, 800);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const layout = sinon.spy(grid.partGrid!, "layout");
     gap.set(0, undefined);
     const atOnce = layout.callCount;
     for (let frame = 0; frame < 2; frame++) {
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     }
 
     assert.deepStrictEqual(

@@ -457,9 +457,9 @@ suite("ChatWorkingLogoAtlas", () => {
         logo.domNode.classList.contains("chat-working-logo-atlas"),
       );
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     await waitForAtlas();
     const animation = logo.domNode
       .querySelector(".chat-working-logo-atlas-sheet")!
@@ -471,9 +471,9 @@ suite("ChatWorkingLogoAtlas", () => {
     await nextFrame();
     await nextFrame();
     const advanced = animation.currentTime !== firstTime;
-    const canceled = new Promise<void>((resolve) =>
-      animation.addEventListener("cancel", () => resolve(), { once: true }),
-    );
+    const canceled = new Promise<void>((resolve) => {
+      animation.addEventListener("cancel", () => resolve(), { once: true });
+    });
     host.style.display = "none";
     await canceled;
     host.style.display = "";

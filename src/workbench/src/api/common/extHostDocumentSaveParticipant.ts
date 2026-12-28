@@ -179,7 +179,7 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
         this._thresholds.timeout,
       );
 
-      return Promise.all(promises)
+      Promise.all(promises)
         .then((edits) => {
           this._logService.debug(
             `onWillSaveTextDocument-listener from extension '${extension.identifier.value}' finished after ${Date.now() - t1}ms`,

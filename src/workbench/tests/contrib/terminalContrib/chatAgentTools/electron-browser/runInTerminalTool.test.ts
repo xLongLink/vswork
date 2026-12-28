@@ -4276,7 +4276,9 @@ suite("RunInTerminalTool", () => {
       "npm test",
       toolSpecificData,
     );
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     commandFinishedEmitter.fire({ exitCode: 0 });
 

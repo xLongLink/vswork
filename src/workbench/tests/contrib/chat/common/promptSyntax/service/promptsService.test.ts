@@ -1287,7 +1287,9 @@ suite("PromptsService", () => {
 
     test("exposes onDidChangeAgentInstructions", async () => {
       const disposable = service.onDidChangeAgentInstructions(() => {});
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       disposable.dispose();
     });
   });
@@ -7107,7 +7109,9 @@ suite("PromptsService", () => {
         PromptsType.skill,
         provider,
       );
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
 
       const commandsWithProvider = await service.getPromptSlashCommands(
         CancellationToken.None,
@@ -7119,7 +7123,9 @@ suite("PromptsService", () => {
 
       // Dispose provider should trigger change
       registered.dispose();
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
 
       const commandsAfterDispose = await service.getPromptSlashCommands(
         CancellationToken.None,

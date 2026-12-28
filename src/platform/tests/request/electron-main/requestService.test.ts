@@ -127,9 +127,9 @@ suite("Request Service - Electron redirects", () => {
         });
       });
       servers.push(server);
-      await new Promise<void>((resolve, reject) =>
-        server.once("error", reject).listen(0, "127.0.0.1", resolve),
-      );
+      await new Promise<void>((resolve, reject) => {
+        server.once("error", reject).listen(0, "127.0.0.1", resolve);
+      });
       const address = server.address();
       assert.ok(address && typeof address !== "string");
       return `http://127.0.0.1:${address.port}`;

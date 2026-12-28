@@ -1460,9 +1460,9 @@ export abstract class ExtHostDebugServiceBase
         }
         return undefined;
       }),
-      new Promise<undefined>((resolve) =>
-        setTimeout(() => resolve(undefined), 1000),
-      ),
+      new Promise<undefined>((resolve) => {
+        setTimeout(() => resolve(undefined), 1000);
+      }),
     ]).catch((err) => {
       // ignore errors
       return undefined;

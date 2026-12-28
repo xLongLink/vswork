@@ -274,7 +274,9 @@ suite("Workbench - TextModelResolverService", () => {
 
   test("even loading documents should be refcounted", async () => {
     let resolveModel!: Function;
-    const waitForIt = new Promise((resolve) => (resolveModel = resolve));
+    const waitForIt = new Promise((resolve) => {
+      resolveModel = resolve;
+    });
 
     disposables.add(
       accessor.textModelResolverService.registerTextModelContentProvider(
@@ -322,9 +324,9 @@ suite("Workbench - TextModelResolverService", () => {
       "the text model should still not be disposed",
     );
 
-    const p1 = new Promise<void>((resolve) =>
-      disposables.add(textModel.onWillDispose(resolve)),
-    );
+    const p1 = new Promise<void>((resolve) => {
+      disposables.add(textModel.onWillDispose(resolve));
+    });
     modelRef2.dispose();
 
     await p1;
@@ -357,9 +359,9 @@ suite("Workbench - TextModelResolverService", () => {
       "the inMemory text model should not be disposed before releasing the reference",
     );
 
-    const p = new Promise<void>((resolve) =>
-      disposables.add(textModel.onWillDispose(resolve)),
-    );
+    const p = new Promise<void>((resolve) => {
+      disposables.add(textModel.onWillDispose(resolve));
+    });
     ref.dispose();
 
     await p;
@@ -752,9 +754,9 @@ suite("Workbench - TextModelResolverService", () => {
     assert.ok(textModel);
     assert(!textModel.isDisposed());
 
-    const p = new Promise<void>((resolve) =>
-      disposables.add(textModel.onWillDispose(resolve)),
-    );
+    const p = new Promise<void>((resolve) => {
+      disposables.add(textModel.onWillDispose(resolve));
+    });
     ref.dispose();
 
     await p;
@@ -791,9 +793,9 @@ suite("Workbench - TextModelResolverService", () => {
       "should not dispose while ref2 is still alive",
     );
 
-    const p = new Promise<void>((resolve) =>
-      disposables.add(textModel.onWillDispose(resolve)),
-    );
+    const p = new Promise<void>((resolve) => {
+      disposables.add(textModel.onWillDispose(resolve));
+    });
     ref2.dispose();
 
     await p;
@@ -832,9 +834,9 @@ suite("Workbench - TextModelResolverService", () => {
     assert.strictEqual(textModel.getValue(), "Hello Reuse");
     assert.strictEqual(model1, model2, "should reuse the same model instance");
 
-    const p = new Promise<void>((resolve) =>
-      disposables.add(textModel.onWillDispose(resolve)),
-    );
+    const p = new Promise<void>((resolve) => {
+      disposables.add(textModel.onWillDispose(resolve));
+    });
     ref2.dispose();
 
     await p;

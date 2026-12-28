@@ -760,7 +760,9 @@ async function allocatePorts(count: number): Promise<number[]> {
     await Promise.all(
       servers.map(
         (server) =>
-          new Promise<void>((resolve) => server.close(() => resolve())),
+          new Promise<void>((resolve) => {
+            server.close(() => resolve());
+          }),
       ),
     );
   }

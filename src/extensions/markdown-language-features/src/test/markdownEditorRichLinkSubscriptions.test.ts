@@ -244,5 +244,7 @@ class TestWatcher implements vscode.LinkPresentationWatcher {
 }
 
 function settle(): Promise<void> {
-  return new Promise((resolve) => setImmediate(resolve));
+  return new Promise((resolve) => {
+    setImmediate(resolve);
+  });
 }

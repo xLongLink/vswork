@@ -1175,11 +1175,11 @@ class ProcAutomaticPortForwarding extends Disposable {
 
   private async initialize() {
     if (!this.remoteExplorerService.tunnelModel.environmentTunnelsSet) {
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         this.remoteExplorerService.tunnelModel.onEnvironmentTunnelsSet(() =>
           resolve(),
-        ),
-      );
+        );
+      });
     }
 
     this._register(
@@ -1248,11 +1248,11 @@ class ProcAutomaticPortForwarding extends Disposable {
     let startingCandidates =
       this.remoteExplorerService.tunnelModel.candidatesOrUndefined;
     if (!startingCandidates) {
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         this.remoteExplorerService.tunnelModel.onCandidatesChanged(() =>
           resolve(),
-        ),
-      );
+        );
+      });
       startingCandidates = this.remoteExplorerService.tunnelModel.candidates;
     }
 

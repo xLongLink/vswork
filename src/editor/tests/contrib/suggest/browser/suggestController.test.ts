@@ -330,7 +330,9 @@ suite("SuggestController", function () {
           },
           async resolveCompletionItem(item) {
             resolveCallCount += 1;
-            await new Promise((_resolve) => (resolve = _resolve));
+            await new Promise((_resolve) => {
+              resolve = _resolve;
+            });
             item.additionalTextEdits = [
               {
                 text: "I came late",
@@ -404,7 +406,9 @@ suite("SuggestController", function () {
           },
           async resolveCompletionItem(item) {
             resolveCallCount += 1;
-            await new Promise((_resolve) => (resolve = _resolve));
+            await new Promise((_resolve) => {
+              resolve = _resolve;
+            });
             item.additionalTextEdits = [
               {
                 text: "I came late",
@@ -467,7 +471,9 @@ suite("SuggestController", function () {
           },
           async resolveCompletionItem(item) {
             resolveCallCount += 1;
-            await new Promise((_resolve) => (resolve = _resolve));
+            await new Promise((_resolve) => {
+              resolve = _resolve;
+            });
             item.additionalTextEdits = [
               {
                 text: "I came late",
@@ -542,7 +548,9 @@ suite("SuggestController", function () {
             };
           },
           async resolveCompletionItem(item) {
-            await new Promise((_resolve) => resolve.push(_resolve));
+            await new Promise((_resolve) => {
+              resolve.push(_resolve);
+            });
             item.additionalTextEdits = [
               {
                 text: "additionalTextEdits",

@@ -841,7 +841,9 @@ suite("git smoke test", function () {
       repository.detach();
       fs.writeFileSync(path.join(repositoryPath, "untracked.txt"), "new\n");
       // Longer than file changes take to run git status
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 2000);
+      });
       const whileDetached = repository.workingTreeChanges
         .map((r) => path.basename(r.resourceUri.fsPath))
         .sort();
@@ -861,7 +863,9 @@ suite("git smoke test", function () {
       ) {
         await Promise.race([
           eventToPromise(repository.onDidRunGitStatus),
-          new Promise((resolve) => setTimeout(resolve, 1000)),
+          new Promise((resolve) => {
+            setTimeout(resolve, 1000);
+          }),
         ]);
       }
 

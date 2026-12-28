@@ -14471,16 +14471,16 @@ suite("Sessions - SessionsList", () => {
             undefined,
           );
         }
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
-        await new Promise<void>((resolve) =>
+          );
+        });
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
         const advances =
           scenario === "sidebar" ||
           scenario === "transcript" ||
@@ -14660,11 +14660,11 @@ suite("Sessions - SessionsList", () => {
             "off",
           );
         }
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
 
         assert.deepStrictEqual(
           {
@@ -14830,11 +14830,11 @@ suite("Sessions - SessionsList", () => {
           chatSessionResource: source.session.mainChat.get().resource,
           isNewSession: false,
         });
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
 
         assert.deepStrictEqual(
           {
@@ -15014,11 +15014,11 @@ suite("Sessions - SessionsList", () => {
         if (scenario === "screenReaderChanged") {
           screenReader = true;
         }
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
         assert.deepStrictEqual(
           { opened, tours, notifications: notifications.length },
           { opened: 0, tours: 0, notifications: 0 },
@@ -15111,11 +15111,11 @@ suite("Sessions - SessionsList", () => {
             chatSessionResource: source.session.mainChat.get().resource,
             isNewSession: false,
           });
-          await new Promise<void>((resolve) =>
+          await new Promise<void>((resolve) => {
             disposables.add(
               scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-            ),
-          );
+            );
+          });
           await timeout(0);
         };
         await send();
@@ -15218,11 +15218,11 @@ suite("Sessions - SessionsList", () => {
           chatSessionResource: source.session.mainChat.get().resource,
           isNewSession: false,
         });
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
         await timeout(0);
       };
       const storage = harness.instantiationService.get(IStorageService);
@@ -15337,11 +15337,11 @@ suite("Sessions - SessionsList", () => {
             chatSessionResource: source.session.mainChat.get().resource,
             isNewSession: false,
           });
-          await new Promise<void>((resolve) =>
+          await new Promise<void>((resolve) => {
             disposables.add(
               scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-            ),
-          );
+            );
+          });
           await timeout(0);
         };
         const storage = harness.instantiationService.get(IStorageService);
@@ -15697,11 +15697,11 @@ suite("Sessions - SessionsList", () => {
             chatSessionResource: source.session.mainChat.get().resource,
             isNewSession: false,
           });
-          await new Promise<void>((resolve) =>
+          await new Promise<void>((resolve) => {
             disposables.add(
               scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-            ),
-          );
+            );
+          });
         };
         focusTarget.focus();
         await send();
@@ -15716,16 +15716,16 @@ suite("Sessions - SessionsList", () => {
           ).find((button) => button.textContent === "Return to Session")!;
           returnButton.focus();
           list.setItemCollapsed({ section: SessionInboxSection.Working }, true);
-          await new Promise<void>((resolve) =>
+          await new Promise<void>((resolve) => {
             disposables.add(
               scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-            ),
-          );
-          await new Promise<void>((resolve) =>
+            );
+          });
+          await new Promise<void>((resolve) => {
             disposables.add(
               scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-            ),
-          );
+            );
+          });
           list.setItemCollapsed(
             { section: SessionInboxSection.Working },
             false,
@@ -15888,11 +15888,11 @@ suite("Sessions - SessionsList", () => {
           chatSessionResource: source.session.mainChat.get().resource,
           isNewSession: false,
         });
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
 
         assert.deepStrictEqual(
           opened,
@@ -17016,11 +17016,11 @@ suite("Sessions - SessionsList", () => {
       list.setVisible(true);
       list.layout(800, 320);
       const nextFrame = () =>
-        new Promise<void>((resolve) =>
+        new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
       await nextFrame();
       let updates = 0;
       const update = list.update.bind(list);
@@ -17198,11 +17198,11 @@ suite("Sessions - SessionsList", () => {
         ]),
         undefined,
       );
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         disposables.add(
           scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
       const readyForYou = list
         .getTreeSnapshot()
         .flatMap((node) =>
@@ -18352,11 +18352,11 @@ suite("Sessions - SessionsList", () => {
         } else {
           active.status.set(SessionStatus.InProgress, undefined);
         }
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
         const selected = list.element.querySelector<HTMLElement>(
           ".monaco-list-row.selected",
         );
@@ -18430,18 +18430,18 @@ suite("Sessions - SessionsList", () => {
       list.layout(600, 320);
       list.reveal(quick.session.resource);
       quick.status.set(SessionStatus.Completed, undefined);
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         disposables.add(
           scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
       const afterQuick = list.getSelectedItems();
       long.status.set(SessionStatus.Completed, undefined);
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         disposables.add(
           scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
 
       assert.deepStrictEqual(
         { afterQuick, afterLong: list.getSelectedItems(), opened },
@@ -19620,9 +19620,9 @@ suite("Sessions - SessionsList", () => {
       list.layout(700, 400);
       // Updates that the list schedules as it starts would render every row again in the same frame
       for (let frame = 0; frame < 2; frame++) {
-        await new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
       }
       const inExternalSection = () => {
         const row = container.querySelector<HTMLElement>(".session-item");
@@ -19634,9 +19634,9 @@ suite("Sessions - SessionsList", () => {
       };
       const before = inExternalSection();
       session.isExternal.set(false, undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       assert.deepStrictEqual(
         { before, after: inExternalSection() },
@@ -19653,9 +19653,9 @@ suite("Sessions - SessionsList", () => {
       );
       const before = sectionLabels(container);
       session.isExternal.set(true, undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const external = sectionLabels(container);
       list.filters.setExcluded({ kind: "harness", id: "copilot" }, true);
       const filtered = sectionLabels(container);
@@ -30767,9 +30767,9 @@ suite("Sessions - SessionsList", () => {
       const initial = snapshot();
 
       firstUpdatedAt.set(new Date("2024-01-04"), undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       assert.deepStrictEqual(
         {
@@ -30814,9 +30814,9 @@ suite("Sessions - SessionsList", () => {
       const initial = chatRowTitles(container);
 
       chats.set([main, second, first], undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       assert.deepStrictEqual(
         { initial, reordered: chatRowTitles(container) },
@@ -30877,9 +30877,9 @@ suite("Sessions - SessionsList", () => {
       list.setItemCollapsed({ section: "archived" }, false);
       const archivedShown = chatRowTitles(container);
       archivedUpdatedAt.set(new Date("2024-01-03"), undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       assert.deepStrictEqual(
         {
@@ -31429,9 +31429,9 @@ suite("Sessions - SessionsList", () => {
       setSessionChatsExpanded(container, true);
 
       list.layout(2000, 400);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       const peerRowHeights = [
         ...container.querySelectorAll<HTMLElement>(
@@ -32885,9 +32885,9 @@ suite("Sessions - SessionsList", () => {
       const before = chatRowTitles(container);
 
       chats.set([main, peer], undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const twistie = container.querySelector<HTMLElement>(
         ".session-chat-twistie.collapsible",
       );
@@ -32941,9 +32941,9 @@ suite("Sessions - SessionsList", () => {
         list.revealItem({ session: session.resource, chat: target.resource }),
         true,
       );
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const hasAppendedChat = list.revealItem({
         session: session.resource,
         chat: appended.resource,
@@ -32989,9 +32989,9 @@ suite("Sessions - SessionsList", () => {
       const before = chatRowTitles(container);
 
       isArchived.set(true, undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const hidden = chatRowTitles(container);
       list.setExcludeArchived(false);
       list.setItemCollapsed({ section: "archived" }, false);
@@ -33006,9 +33006,9 @@ suite("Sessions - SessionsList", () => {
           ?.getAttribute("aria-label"),
       };
       isArchived.set(false, undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       assert.deepStrictEqual(
         { before, hidden, shown, restored: renderedTreeRows(container) },
@@ -35364,16 +35364,16 @@ suite("Sessions - SessionsList", () => {
       const parentBeforeFrame = container.querySelector(
         ".monaco-list-row.selected .session-title",
       )?.textContent;
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const selectedChat = container.querySelector(
         ".monaco-list-row.selected .session-chat-title",
       )?.textContent;
       activeChat.set(side, undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const selectedSideChat = container.querySelector(
         ".monaco-list-row.selected .session-chat-title",
       )?.textContent;
@@ -35381,9 +35381,9 @@ suite("Sessions - SessionsList", () => {
         ".monaco-list-row.selected .session-title",
       )?.textContent;
       activeChat.set(main, undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const mainSelection = container.querySelector(
         ".monaco-list-row.selected .session-title",
       )?.textContent;
@@ -35487,9 +35487,9 @@ suite("Sessions - SessionsList", () => {
       disposables.add(toDisposable(() => revealSpy.restore()));
 
       activeChat.set(peer, undefined);
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       assert.strictEqual(revealSpy.callCount, 0);
     });

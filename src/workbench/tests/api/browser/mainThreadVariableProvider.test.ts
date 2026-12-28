@@ -110,7 +110,9 @@ suite("MainThreadNotebookKernelVariableProvider", function () {
     variables.push(createVariable(1));
     const result = createVariable(2);
     variables.push(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 5);
+      });
       return result;
     });
     variables.push(createVariable(3));
@@ -134,7 +136,9 @@ suite("MainThreadNotebookKernelVariableProvider", function () {
     variables.push(createVariable(1));
     const result = createVariable(2);
     variables.push(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
       return result;
     });
     variables.push(createVariable(3));

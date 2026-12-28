@@ -170,9 +170,9 @@ suite("Menubar", () => {
           },
         ]);
         menubar.update();
-        await new Promise<void>((resolve) =>
-          getWindow(titlebar).requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          getWindow(titlebar).requestAnimationFrame(() => resolve());
+        });
 
         const button = getButtonElementByAriaLabel(menubarContainer, "View");
         assert.ok(button);
@@ -258,9 +258,9 @@ suite("Menubar", () => {
         },
       ]);
       menubar.update();
-      await new Promise<void>((resolve) =>
-        getWindow(host).requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        getWindow(host).requestAnimationFrame(() => resolve());
+      });
       const fileButton = getButtonElementByAriaLabel(host, "File");
       const viewButton = getButtonElementByAriaLabel(host, "View");
       assert.ok(fileButton && viewButton);
@@ -347,9 +347,9 @@ suite("Menubar", () => {
     }
 
     function nextAnimationFrame(): Promise<void> {
-      return new Promise((resolve) =>
-        getWindow(compactContainer).requestAnimationFrame(() => resolve()),
-      );
+      return new Promise((resolve) => {
+        getWindow(compactContainer).requestAnimationFrame(() => resolve());
+      });
     }
 
     function dispatchKeyUp(target: HTMLElement): void {

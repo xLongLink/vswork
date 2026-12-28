@@ -23,7 +23,9 @@ test("readiness requires a successful CDP version response, not just an HTTP lis
         : "<html>not CDP</html>",
     );
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
   try {
     const port = (server.address() as AddressInfo).port;
     assert.deepStrictEqual(await waitForCdp(process.pid, port, 200), {
@@ -33,15 +35,17 @@ test("readiness requires a successful CDP version response, not just an HTTP lis
     const result = await waitForCdp(process.pid, port, 2000);
     assert.equal(result.status, "ready");
   } finally {
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
   }
 });
 
 test("an unresponsive endpoint respects the deadline", async () => {
   const server = http.createServer(() => {});
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
   try {
     assert.deepStrictEqual(
       await waitForCdp(
@@ -53,9 +57,9 @@ test("an unresponsive endpoint respects the deadline", async () => {
     );
   } finally {
     server.closeAllConnections();
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
   }
 });
 
@@ -75,7 +79,9 @@ test("oversized responses are disconnected before the server finishes sending", 
     response.on("close", () => disconnected++);
     response.write("x".repeat(65 * 1024));
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
   try {
     assert.deepStrictEqual(
       await waitForCdp(
@@ -88,8 +94,8 @@ test("oversized responses are disconnected before the server finishes sending", 
     assert.ok(disconnected > 0);
   } finally {
     server.closeAllConnections();
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
   }
 });

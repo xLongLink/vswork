@@ -290,7 +290,9 @@ const createServerInstance = (ipcAddress: string) =>
 async function destroyAttachServer() {
   const instance = await server;
   if (instance) {
-    await new Promise(r => instance.close(r));
+    await new Promise(r => {
+      instance.close(r);
+    });
   }
 }
 

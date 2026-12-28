@@ -1204,7 +1204,9 @@ export async function renderPicker(
     [...container.querySelectorAll<HTMLElement>(".monaco-list-row.action")]
       .find((row) => row.textContent?.includes("Other Models"))
       ?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
   }
 
   if (options.search) {
@@ -1213,12 +1215,16 @@ export async function renderPicker(
         '.tabbed-action-list-tabbar-action[data-id="search"]',
       )
       ?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
   }
 
   if (options.searchQuery !== undefined) {
     picker.openWithFilter({ initialFilterValue: options.searchQuery });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
   }
 
   if (options.initialTabLabel) {
@@ -1228,7 +1234,9 @@ export async function renderPicker(
       ),
     ].find((candidate) => candidate.ariaLabel === options.initialTabLabel);
     tab?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
   }
 
   if (options.openTabOverflow) {
@@ -1250,7 +1258,9 @@ export async function renderPicker(
         `On-device model details not found: ${options.openLocalModelDetails}`,
       );
     }
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
   }
 
   const detailsFor =
@@ -1280,7 +1290,9 @@ export async function renderPicker(
       throw new Error(`Model details action not found: ${detailsFor}`);
     }
     details.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
   }
   if (options.pricingExpanded) {
     const toggle = container.querySelector<HTMLElement>(

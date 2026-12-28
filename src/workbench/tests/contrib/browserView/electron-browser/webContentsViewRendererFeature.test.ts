@@ -55,20 +55,20 @@ suite("WebContentsViewRendererFeature", () => {
     await Promise.resolve().then(() => {
       radius = 0;
     });
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     themeChanged.fire(new TestColorTheme());
     radius = 4;
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     sizesChanged.fire();
     feature.dispose();
     radius = 8;
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.deepStrictEqual(layouts, [0, 4]);
   });
 });

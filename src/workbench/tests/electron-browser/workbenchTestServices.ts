@@ -674,7 +674,9 @@ export class TestNativeWorkingCopyBackupService
   }
 
   joinBackupResource(): Promise<void> {
-    return new Promise((resolve) => this.backupResourceJoiners.push(resolve));
+    return new Promise((resolve) => {
+      this.backupResourceJoiners.push(resolve);
+    });
   }
 
   override async backup(
@@ -702,7 +704,9 @@ export class TestNativeWorkingCopyBackupService
   }
 
   joinDiscardBackup(): Promise<void> {
-    return new Promise((resolve) => this.discardBackupJoiners.push(resolve));
+    return new Promise((resolve) => {
+      this.discardBackupJoiners.push(resolve);
+    });
   }
 
   override async discardBackup(

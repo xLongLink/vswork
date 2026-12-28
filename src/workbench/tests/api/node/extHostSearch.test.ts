@@ -803,7 +803,9 @@ suite("ExtHostSearch", () => {
           disposables.add(token.onCancellationRequested(() => cancels++));
 
           // Provice results async so it has a chance to invoke every provider
-          await new Promise((r) => process.nextTick(r));
+          await new Promise((r) => {
+            process.nextTick(r);
+          });
           return ["file1.ts", "file2.ts", "file3.ts"].map((relativePath) =>
             joinPath(options.folder, relativePath),
           );
@@ -1522,7 +1524,9 @@ suite("ExtHostSearch", () => {
           token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           disposables.add(token.onCancellationRequested(() => cancels++));
-          await new Promise((r) => process.nextTick(r));
+          await new Promise((r) => {
+            process.nextTick(r);
+          });
           ["file1.ts", "file2.ts", "file3.ts"].forEach((f) =>
             progress.report(makeTextResult(options.folder, f)),
           );

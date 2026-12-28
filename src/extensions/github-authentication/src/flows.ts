@@ -410,9 +410,9 @@ class LocalServerFlow implements IFlow {
           );
           const { code } = await Promise.race([
             server.waitForOAuthResponse(),
-            new Promise<any>((_, reject) =>
-              setTimeout(() => reject(TIMED_OUT_ERROR), 300_000),
-            ), // 5min timeout
+            new Promise<any>((_, reject) => {
+              setTimeout(() => reject(TIMED_OUT_ERROR), 300_000);
+            }), // 5min timeout
             promiseFromEvent<any, any>(
               token.onCancellationRequested,
               (_, __, reject) => {
@@ -553,9 +553,9 @@ class DeviceCodeFlow implements IFlow {
         // Try for 2 minutes
         const attempts = 120 / json.interval;
         for (let i = 0; i < attempts; i++) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, json.interval * 1000),
-          );
+          await new Promise((resolve) => {
+            setTimeout(resolve, json.interval * 1000);
+          });
           if (token.isCancellationRequested) {
             throw new Error(USER_CANCELLATION_ERROR);
           }

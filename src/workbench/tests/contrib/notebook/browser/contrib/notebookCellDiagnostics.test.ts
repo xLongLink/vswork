@@ -165,9 +165,9 @@ suite("notebookCellDiagnostics", () => {
           editor.textModel.uri,
           cell.handle,
         );
-        await new Promise<void>((resolve) =>
-          Event.once(markerService.onMarkersUpdated)(resolve),
-        );
+        await new Promise<void>((resolve) => {
+          Event.once(markerService.onMarkersUpdated)(resolve);
+        });
 
         assert.strictEqual(
           cell?.executionErrorDiagnostic.get()?.message,
@@ -228,13 +228,13 @@ suite("notebookCellDiagnostics", () => {
           cell2.handle,
         );
 
-        await new Promise<void>((resolve) =>
-          Event.once(markerService.onMarkersUpdated)(resolve),
-        );
+        await new Promise<void>((resolve) => {
+          Event.once(markerService.onMarkersUpdated)(resolve);
+        });
 
-        const clearMarkers = new Promise<void>((resolve) =>
-          Event.once(markerService.onMarkersUpdated)(resolve),
-        );
+        const clearMarkers = new Promise<void>((resolve) => {
+          Event.once(markerService.onMarkersUpdated)(resolve);
+        });
         // on NotebookCellExecution value will make it look like its currently running
         testExecutionService.fireExecutionChanged(
           editor.textModel.uri,

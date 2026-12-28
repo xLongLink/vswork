@@ -207,9 +207,9 @@ suite("Release notes highlights video telemetry", () => {
       store.add(toDisposable(dispose));
       const render = async () => {
         window.dispatchEvent(new window.Event("resize"));
-        await new Promise<void>((resolve) =>
-          window.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          window.requestAnimationFrame(() => resolve());
+        });
       };
       const visible = () =>
         messages

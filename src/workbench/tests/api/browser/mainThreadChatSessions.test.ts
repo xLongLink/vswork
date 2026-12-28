@@ -638,7 +638,9 @@ suite("ObservableChatSession", function () {
     session.handleProgressChunk("req1", [progress2]);
 
     // Wait a bit for autorun to trigger
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.ok(progressCallback.calledTwice);
     assert.deepStrictEqual(progressCallback.firstCall.args[0], [progress1]);
@@ -1089,7 +1091,9 @@ suite("MainThreadChatSessions", function () {
     mainThread.$registerChatSessionContentProvider(handle, sessionScheme);
 
     // Wait for initial options fetch triggered on registration
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     let storedGroups =
       chatSessionsService.getOptionGroupsForSessionType(sessionScheme);
@@ -1098,7 +1102,9 @@ suite("MainThreadChatSessions", function () {
 
     // Simulate extension signaling that provider options have changed
     mainThread.$onDidChangeChatSessionProviderOptions(handle);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     storedGroups =
       chatSessionsService.getOptionGroupsForSessionType(sessionScheme);
@@ -1118,9 +1124,13 @@ suite("MainThreadChatSessions", function () {
     provideOptionsStub.onSecondCall().rejects(unexpectedError);
 
     mainThread.$registerChatSessionContentProvider(1, "test-session-type");
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     mainThread.$onDidChangeChatSessionProviderOptions(1);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(errorSpy.args, [
       ["Error fetching chat session options", unexpectedError],

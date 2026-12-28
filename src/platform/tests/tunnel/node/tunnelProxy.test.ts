@@ -210,9 +210,9 @@ function pullByteStream(socket: import("net").Socket): ITunnelByteStream {
       return chunk ? VSBuffer.wrap(chunk) : undefined;
     },
     write: (data) =>
-      new Promise<void>((resolve, reject) =>
-        socket.write(data.buffer, (err) => (err ? reject(err) : resolve())),
-      ),
+      new Promise<void>((resolve, reject) => {
+        socket.write(data.buffer, (err) => (err ? reject(err) : resolve()));
+      }),
     end: async () => {
       socket.end();
     },
@@ -336,9 +336,9 @@ suite("TunnelProxy", () => {
       res.end(`ECHO ${req.method} ${req.url}`);
     });
     targetServer.listen(0, "127.0.0.1");
-    await new Promise<void>((resolve) =>
-      targetServer.once("listening", resolve),
-    );
+    await new Promise<void>((resolve) => {
+      targetServer.once("listening", resolve);
+    });
     targetPort = (targetServer.address() as AddressInfo).port;
   });
 
@@ -459,9 +459,9 @@ suite("TunnelProxy", () => {
       res.end(JSON.stringify(req.headers));
     });
     headerServer.listen(0, "127.0.0.1");
-    await new Promise<void>((resolve) =>
-      headerServer.once("listening", resolve),
-    );
+    await new Promise<void>((resolve) => {
+      headerServer.once("listening", resolve);
+    });
     const headerPort = (headerServer.address() as AddressInfo).port;
 
     try {
@@ -584,9 +584,9 @@ suite("TunnelProxy", () => {
 
     // Simulating an upstream endpoint change must drop the now-stale
     // pooled socket so it isn't reset later by the dead endpoint.
-    const closed = new Promise<void>((resolve) =>
-      remoteSockets[0].once("close", () => resolve()),
-    );
+    const closed = new Promise<void>((resolve) => {
+      remoteSockets[0].once("close", () => resolve());
+    });
     p.drainConnectionPool();
     await closed;
     assert.strictEqual(remoteSockets[0].destroyed, true);
@@ -715,7 +715,9 @@ suite("TunnelProxy", () => {
     const server = http.createServer((req, res) => res.end(`OK ${req.url}`));
     server.on("connection", (socket) => serverSockets.push(socket));
     server.listen(0, "127.0.0.1");
-    await new Promise<void>((resolve) => server.once("listening", resolve));
+    await new Promise<void>((resolve) => {
+      server.once("listening", resolve);
+    });
     const port = (server.address() as AddressInfo).port;
     let connects = 0;
     const upstreamClosed = new DeferredPromise<void>();
@@ -780,7 +782,9 @@ suite("TunnelProxy", () => {
     const net = await import("net");
     const server = http.createServer((req, res) => res.end(`OK ${req.url}`));
     server.listen(0, "::1");
-    await new Promise<void>((resolve) => server.once("listening", resolve));
+    await new Promise<void>((resolve) => {
+      server.once("listening", resolve);
+    });
     const port = (server.address() as AddressInfo).port;
     const hosts: string[] = [];
     const ipv6Proxy = ds.add(
@@ -824,7 +828,9 @@ suite("TunnelProxy", () => {
       socket.on("error", () => {});
     });
     server.listen(0, "127.0.0.1");
-    await new Promise<void>((resolve) => server.once("listening", resolve));
+    await new Promise<void>((resolve) => {
+      server.once("listening", resolve);
+    });
     const port = (server.address() as AddressInfo).port;
     const pullProxy = ds.add(
       new TunnelProxy(async () => {
@@ -871,7 +877,9 @@ suite("TunnelProxy", () => {
       socket.on("error", () => {});
     });
     server.listen(0, "127.0.0.1");
-    await new Promise<void>((resolve) => server.once("listening", resolve));
+    await new Promise<void>((resolve) => {
+      server.once("listening", resolve);
+    });
     const port = (server.address() as AddressInfo).port;
     const upstreamClosed = new DeferredPromise<void>();
     const pullProxy = ds.add(
@@ -969,9 +977,9 @@ suite("TunnelProxy", () => {
     const info = await proxy.start();
     const socket = await proxyConnectSocket(info, "127.0.0.1:443", true);
     socket.on("error", () => {});
-    const clientClosed = new Promise((resolve) =>
-      socket.once("close", resolve),
-    );
+    const clientClosed = new Promise((resolve) => {
+      socket.once("close", resolve);
+    });
     await connecting.p;
     // Disposing the proxy closes its clients while the tunnel is still connecting. Once the client sees that,
     // the proxy's side has already emitted its 'close'.
@@ -983,9 +991,9 @@ suite("TunnelProxy", () => {
       read() {},
       write: (_chunk, _encoding, callback) => callback(),
     });
-    const destroyed = new Promise<boolean>((resolve) =>
-      tunnel.once("close", () => resolve(true)),
-    );
+    const destroyed = new Promise<boolean>((resolve) => {
+      tunnel.once("close", () => resolve(true));
+    });
     connected.complete({ stream: tunnel, leftover: VSBuffer.alloc(0) });
     const result = (await raceTimeout(destroyed, 1000)) ?? false;
 
@@ -1080,9 +1088,9 @@ suite("TunnelProxy", () => {
     );
     assert.strictEqual(statusCode, 200);
 
-    const closed = new Promise<void>((resolve) =>
-      socket.once("close", () => resolve()),
-    );
+    const closed = new Promise<void>((resolve) => {
+      socket.once("close", () => resolve());
+    });
 
     p.dispose();
 
@@ -1176,9 +1184,9 @@ suite("TunnelProxy", () => {
     // the socket is registered in _connectSockets.
     await connectCalledPromise;
 
-    const closed = new Promise<void>((resolve) =>
-      clientSocket.once("close", () => resolve()),
-    );
+    const closed = new Promise<void>((resolve) => {
+      clientSocket.once("close", () => resolve());
+    });
     p.dispose();
     await closed;
   });
@@ -1228,9 +1236,9 @@ suite("TunnelProxy", () => {
       req.end();
     });
 
-    const closed = new Promise<void>((resolve) =>
-      responseSocket.once("close", () => resolve()),
-    );
+    const closed = new Promise<void>((resolve) => {
+      responseSocket.once("close", () => resolve());
+    });
 
     p.dispose();
     agent.destroy();

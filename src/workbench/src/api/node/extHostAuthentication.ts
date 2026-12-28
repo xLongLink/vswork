@@ -311,7 +311,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
       }
 
       // Wait for the specified interval
-      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+      await new Promise((resolve) => {
+        setTimeout(resolve, pollInterval);
+      });
 
       if (token.isCancellationRequested) {
         throw new CancellationError();
@@ -374,7 +376,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
             errorData.error === AuthorizationDeviceCodeErrorType.SlowDown
           ) {
             // Server is asking us to slow down
-            await new Promise((resolve) => setTimeout(resolve, pollInterval));
+            await new Promise((resolve) => {
+              setTimeout(resolve, pollInterval);
+            });
             continue;
           } else if (
             errorData.error === AuthorizationDeviceCodeErrorType.ExpiredToken

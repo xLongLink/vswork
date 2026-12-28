@@ -1533,9 +1533,9 @@ async function renderScrollToBottomAction(
 
   const targetWindow = dom.getWindow(context.container);
   const nextFrame = () =>
-    new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
   await nextFrame();
   await nextFrame();
 
@@ -2252,12 +2252,12 @@ async function renderPersistentProgressScenario(
     }
     button.click();
   }
-  await new Promise<void>((resolve) =>
-    targetWindow.requestAnimationFrame(() => resolve()),
-  );
-  await new Promise<void>((resolve) =>
-    targetWindow.requestAnimationFrame(() => resolve()),
-  );
+  await new Promise<void>((resolve) => {
+    targetWindow.requestAnimationFrame(() => resolve());
+  });
+  await new Promise<void>((resolve) => {
+    targetWindow.requestAnimationFrame(() => resolve());
+  });
 
   const response = context.container.querySelector<HTMLElement>(
     ".interactive-response.chat-most-recent-response",
@@ -4576,12 +4576,12 @@ function defineCompletedProgressScenarios(): ReturnType<
         }
         const targetWindow = dom.getWindow(context.container);
         const settle = async () => {
-          await new Promise<void>((resolve) =>
-            targetWindow.requestAnimationFrame(() => resolve()),
-          );
-          await new Promise<void>((resolve) =>
-            targetWindow.requestAnimationFrame(() => resolve()),
-          );
+          await new Promise<void>((resolve) => {
+            targetWindow.requestAnimationFrame(() => resolve());
+          });
+          await new Promise<void>((resolve) => {
+            targetWindow.requestAnimationFrame(() => resolve());
+          });
         };
         await settle();
         if (state === "live") {
@@ -5125,9 +5125,9 @@ async function renderResizeObserverLoopHarness(
   );
 
   const nextFrame = () =>
-    new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
   const runBurst = async () => {
     runButton.disabled = true;
     status.textContent = "Adding queued turns...";
@@ -5284,9 +5284,9 @@ async function renderDisabledPetResizeObserverProbe(
   context.disposableStore.add(triggerObserver.observe(trigger));
 
   const nextFrame = () =>
-    new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
   await nextFrame();
   await nextFrame();
   trigger.style.width = "11px";

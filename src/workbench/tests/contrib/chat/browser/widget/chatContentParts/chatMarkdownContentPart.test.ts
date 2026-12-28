@@ -1731,13 +1731,13 @@ suite("ChatMarkdownContentPart", () => {
     }
     /** Resolves after the table scrollbars measured at the next animation frame have been updated. */
     const afterNextAnimationFrame = () =>
-      new Promise<void>((resolve) =>
+      new Promise<void>((resolve) => {
         scheduleAtNextAnimationFrame(
           mainWindow,
           resolve,
           -20000 /* after dom.modify */,
-        ),
-      );
+        );
+      });
 
     const tableCount = 4;
     const markdown = Array.from(
@@ -1965,9 +1965,9 @@ suite("ChatMarkdownContentPart", () => {
       true,
     );
 
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
 
     assert.deepStrictEqual(
       {
@@ -2043,9 +2043,9 @@ suite("ChatMarkdownContentPart", () => {
           kind: "markdownContent",
           content: new MarkdownString(content),
         });
-        await new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
         updates.push({
           updated,
           documentPreserved: iframe.contentDocument === originalDocument,
@@ -2104,9 +2104,9 @@ suite("ChatMarkdownContentPart", () => {
             content: new MarkdownString(markdown),
           }),
         );
-        await new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
       }
 
       assert.deepStrictEqual(
@@ -2155,9 +2155,9 @@ suite("ChatMarkdownContentPart", () => {
             content: new MarkdownString(content),
           }),
         );
-        await new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        });
         outputCounts.push(renderedCodeBlockOutputs.length);
       }
       assert.deepStrictEqual(
@@ -2200,9 +2200,9 @@ suite("ChatMarkdownContentPart", () => {
     // WebKit never runs animation frame callbacks in a sandboxed document without allow-scripts, so wait on
     // the host window's frame, which also renders these same-origin preview iframes.
     function nextHostFrame(): Promise<void> {
-      return new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      return new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     }
 
     class TestPreviewWebview extends mock<IWebviewElement & IOverlayWebview>() {

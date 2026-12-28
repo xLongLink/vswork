@@ -61,9 +61,9 @@ suite("ExtHostDecorations", function () {
       {
         provideFileDecoration() {
           calledB = true;
-          return new Promise((resolve) =>
-            resolve({ badge: "H", tooltip: "Hello" }),
-          );
+          return new Promise((resolve) => {
+            resolve({ badge: "H", tooltip: "Hello" });
+          });
         },
       },
       nullExtensionDescription,

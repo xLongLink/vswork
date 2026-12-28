@@ -259,7 +259,9 @@ suite("RetryChatAction", () => {
       ): Promise<IConfirmationResult> {
         dialogShown = true;
         // Simulate async delay that would happen in real dialog
-        await new Promise((resolve) => setTimeout(resolve, 10));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 10);
+        });
         return { confirmed: true, checkboxChecked: false };
       }
     })();

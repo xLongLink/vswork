@@ -75,7 +75,9 @@ export function disposeAll(disposables: vscode.Disposable[]) {
 }
 
 export function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 function withLogLevel(
@@ -203,7 +205,9 @@ export async function poll<T>(
       lastError = Array.isArray(e.stack) ? e.stack.join(EOL) : e.stack;
     }
 
-    await new Promise((resolve) => setTimeout(resolve, retryInterval));
+    await new Promise((resolve) => {
+      setTimeout(resolve, retryInterval);
+    });
     trial++;
   }
 }

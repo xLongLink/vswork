@@ -523,11 +523,11 @@ async function renderAgentsDiffEditor(
   }
 
   const targetWindow = getWindow(container);
-  await new Promise<void>((resolve) =>
+  await new Promise<void>((resolve) => {
     targetWindow.requestAnimationFrame(() =>
       targetWindow.requestAnimationFrame(() => resolve()),
-    ),
-  );
+    );
+  });
 
   const editor = widget.tryGetCodeEditor(MODIFIED_FIRST_RESOURCE)?.editor;
   if (editor) {
@@ -547,9 +547,9 @@ async function renderAgentsDiffEditor(
       clientY: lineNumber.getBoundingClientRect().top + 1,
     }),
   );
-  await new Promise<void>((resolve) =>
-    targetWindow.requestAnimationFrame(() => resolve()),
-  );
+  await new Promise<void>((resolve) => {
+    targetWindow.requestAnimationFrame(() => resolve());
+  });
 }
 
 function renderDockedDetailPanel(editorPart: HTMLElement): void {

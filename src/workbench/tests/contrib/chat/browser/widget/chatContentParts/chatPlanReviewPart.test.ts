@@ -136,7 +136,9 @@ function getFeedbackSection(widget: ChatPlanReviewPart): HTMLElement {
 }
 
 function tick(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
 }
 
 suite("ChatPlanReviewPart", () => {
@@ -1876,7 +1878,9 @@ suite("ChatPlanReviewPart", () => {
       approveButton!.click();
 
       // Wait for the async dialog to resolve
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
 
       assert.deepStrictEqual(lastSubmitResult, {
         action: "Autopilot",
@@ -1900,7 +1904,9 @@ suite("ChatPlanReviewPart", () => {
       );
       approveButton!.click();
 
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
 
       assert.strictEqual(
         lastSubmitResult,

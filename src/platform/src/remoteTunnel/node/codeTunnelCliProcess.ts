@@ -104,7 +104,9 @@ export class CodeTunnelCli {
     let tunnelProcess: ChildProcess | undefined;
     let didStop = false;
     let resolveExit: (() => void) | undefined;
-    const exited = new Promise<void>((resolve) => (resolveExit = resolve));
+    const exited = new Promise<void>((resolve) => {
+      resolveExit = resolve;
+    });
     const stop = (): Promise<void> => {
       if (tunnelProcess && !didStop) {
         didStop = true;

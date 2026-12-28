@@ -54,7 +54,9 @@ class Deferred {
   readonly promise: Promise<void>;
   resolve!: () => void;
   constructor() {
-    this.promise = new Promise((c) => (this.resolve = c));
+    this.promise = new Promise((c) => {
+      this.resolve = c;
+    });
   }
 }
 

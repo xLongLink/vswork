@@ -455,11 +455,11 @@ function writeFile(
     () => {
       const ensuredOptions = ensureWriteOptions(options);
 
-      return new Promise((resolve, reject) =>
+      return new Promise((resolve, reject) => {
         doWriteFileAndFlush(path, data, ensuredOptions, (error) =>
           error ? reject(error) : resolve(),
-        ),
-      );
+        );
+      });
     },
     extUriBiasedIgnorePathCase,
   );

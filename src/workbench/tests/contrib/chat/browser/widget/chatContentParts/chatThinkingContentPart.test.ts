@@ -2001,9 +2001,9 @@ suite("ChatThinkingContentPart", () => {
         "chat-thinking-fixed-mode-animated",
       );
       button.click();
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
       const verticalScrollbar = part.domNode.querySelector(
         ".scrollbar.vertical",
@@ -2066,12 +2066,12 @@ suite("ChatThinkingContentPart", () => {
         value: 400,
       });
       const initialExpandedHeight = scrollable.style.maxHeight;
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       const expandedHeight = scrollable.style.maxHeight;
 
       button.click();

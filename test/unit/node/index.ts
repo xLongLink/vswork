@@ -240,9 +240,9 @@ function main() {
         file,
         runner,
       );
-      const m = await new Promise<unknown[]>((resolve, reject) =>
-        loader([file], resolve, reject),
-      );
+      const m = await new Promise<unknown[]>((resolve, reject) => {
+        loader([file], resolve, reject);
+      });
       runner.suite.emit(
         Mocha.Suite.constants.EVENT_FILE_REQUIRE,
         m,

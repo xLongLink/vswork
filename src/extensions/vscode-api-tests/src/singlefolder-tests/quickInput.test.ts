@@ -280,11 +280,12 @@ suite("vscode API - quick input", function () {
       let disposable: Disposable | undefined;
       try {
         await Promise.race([
-          new Promise(
-            (resolve) =>
-              (disposable = quickPick.onDidHide(() => resolve(true))),
-          ),
-          new Promise((_, reject) => setTimeout(() => reject(), 4000)),
+          new Promise((resolve) => {
+            disposable = quickPick.onDidHide(() => resolve(true));
+          }),
+          new Promise((_, reject) => {
+            setTimeout(() => reject(), 4000);
+          }),
         ]);
       } finally {
         disposable?.dispose();
@@ -503,5 +504,7 @@ function createQuickPick(
 }
 
 async function timeout<T>(run: () => Promise<T> | T, ms: number): Promise<T> {
-  return new Promise<T>((resolve) => setTimeout(() => resolve(run()), ms));
+  return new Promise<T>((resolve) => {
+    setTimeout(() => resolve(run()), ms);
+  });
 }

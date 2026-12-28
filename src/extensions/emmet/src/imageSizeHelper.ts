@@ -46,9 +46,11 @@ function getImageSizeFromFile(
       // NB should use sync version of `sizeOf()` for buffers
       try {
         const data = Buffer.from(file.slice(isDataUrl[0].length), "base64");
-        return resolve(sizeForFileName("", imageSize(data)));
+        resolve(sizeForFileName("", imageSize(data)));
+        return;
       } catch (err) {
-        return reject(err);
+        reject(err);
+        return;
       }
     }
 
@@ -73,7 +75,8 @@ function getImageSizeFromURL(
     const getTransport = url.protocol === "https:" ? https.get : http.get;
 
     if (!url.pathname) {
-      return reject("Given url doesnt have pathname property");
+      reject("Given url doesnt have pathname property");
+      return;
     }
     const urlPath: string = url.pathname;
 

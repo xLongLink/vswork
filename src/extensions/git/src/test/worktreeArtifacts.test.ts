@@ -74,7 +74,9 @@ suite("git.artifactProvider.worktrees", () => {
       await fs.promises.writeFile(probe, String(attempt));
       await Promise.race([
         didChangeProbe,
-        new Promise((resolve) => setTimeout(resolve, 100)),
+        new Promise((resolve) => {
+          setTimeout(resolve, 100);
+        }),
       ]);
     }
 

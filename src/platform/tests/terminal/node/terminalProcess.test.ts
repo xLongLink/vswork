@@ -99,9 +99,9 @@ suite("TerminalProcess startup disposal", () => {
     terminal: TerminalProcess,
     immediate = true,
   ): Promise<void> {
-    const exited = new Promise<void>((resolve) =>
-      store.add(Event.once(terminal.onProcessExit)(() => resolve())),
-    );
+    const exited = new Promise<void>((resolve) => {
+      store.add(Event.once(terminal.onProcessExit)(() => resolve()));
+    });
     terminal.shutdown(immediate);
     await exited;
   }

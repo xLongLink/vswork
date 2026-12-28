@@ -231,9 +231,9 @@ async function render(
     verbose: true,
   });
   const targetWindow = dom.getWindow(context.container);
-  await new Promise<void>((resolve) =>
-    targetWindow.requestAnimationFrame(() => resolve()),
-  );
+  await new Promise<void>((resolve) => {
+    targetWindow.requestAnimationFrame(() => resolve());
+  });
   const headers = [
     ...context.container.querySelectorAll<HTMLElement>(
       ".chat-system-notification-disclosure-header",

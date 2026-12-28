@@ -1250,9 +1250,9 @@ suite("SpotlightOverlay", () => {
       hole.style.height,
     ];
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve)),
-      );
+      new Promise<void>((resolve) => {
+        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve));
+      });
     const keepsFocus = (focused: HTMLElement) => {
       focused.focus();
       const event = new MouseEvent("mousedown", {
@@ -1462,9 +1462,9 @@ suite("SpotlightOverlay", () => {
     const before = [hole, callout, pointer].map((element) => element.offsetTop);
 
     target.style.top = "280px";
-    await new Promise<void>((resolve) =>
-      disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve)),
-    );
+    await new Promise<void>((resolve) => {
+      disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve));
+    });
     await Promise.all(
       hole.getAnimations().map((animation) => animation.finished),
     );
@@ -1473,9 +1473,9 @@ suite("SpotlightOverlay", () => {
     );
     overlay.hide();
     target.style.top = "260px";
-    await new Promise<void>((resolve) =>
-      disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve)),
-    );
+    await new Promise<void>((resolve) => {
+      disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve));
+    });
 
     assert.deepStrictEqual(
       { shifts, hiddenHoleTop: hole.style.top },
@@ -1501,9 +1501,9 @@ suite("SpotlightOverlay", () => {
       } else {
         target.style.display = "none";
       }
-      await new Promise<void>((resolve) =>
-        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve)),
-      );
+      await new Promise<void>((resolve) => {
+        disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve));
+      });
       overlay.layout();
 
       assert.deepStrictEqual(

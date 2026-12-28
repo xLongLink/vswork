@@ -586,7 +586,9 @@ suite("Markdown editor bridge", () => {
             stringEdits: [{ offset: 8, length: 0, newText: " edited" }],
           },
         ]);
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 50);
+        });
         assert.strictEqual(document.getText(), "# Staged");
 
         // Making the document writable pushes updated configuration to the webview.
@@ -841,7 +843,9 @@ async function until(
         `Timed out waiting for the Markdown editor to sync: ${JSON.stringify(state?.())}`,
       );
     }
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
   }
 }
 

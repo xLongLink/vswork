@@ -191,11 +191,11 @@ suite("CanvasView", () => {
     const page = createView("page");
     store.add(editor.view);
     // A shown view lays out on the next animation frame. Let it pass first, or a late one takes the canvas back from the page.
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       store.add(
         scheduleAtNextAnimationFrame(getWindow(editor.parent), () => resolve()),
-      ),
-    );
+      );
+    });
 
     editor.view.setInput(input);
     await timeout(0);
@@ -327,11 +327,11 @@ suite("CanvasView", () => {
       view.setVisible(true);
       // A shown view lays out on the next animation frame, which faked timers leave real. Let it pass first,
       // or a late one supersedes a reveal and postpones releasing the held frame.
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         store.add(
           scheduleAtNextAnimationFrame(getWindow(parent), () => resolve()),
-        ),
-      );
+        );
+      });
       const frames = ["plan", "preview", "slow"];
       const state = () => {
         const frame = parent.querySelector<HTMLElement>(

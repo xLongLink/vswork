@@ -2796,14 +2796,14 @@ suite("Workspace Trust", () => {
       const testObject = await initializeTestObject();
 
       let releaseParticipant!: () => void;
-      const participantCanComplete = new Promise<void>(
-        (resolve) => (releaseParticipant = resolve),
-      );
+      const participantCanComplete = new Promise<void>((resolve) => {
+        releaseParticipant = resolve;
+      });
 
       let participantStartedResolve!: () => void;
-      const participantStarted = new Promise<void>(
-        (resolve) => (participantStartedResolve = resolve),
-      );
+      const participantStarted = new Promise<void>((resolve) => {
+        participantStartedResolve = resolve;
+      });
 
       let participantStartedFlag = false;
       let participantCompleted = false;

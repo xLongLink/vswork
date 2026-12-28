@@ -93,7 +93,9 @@ suite("lm", function () {
     defer.complete();
 
     await pp;
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => {
+      setTimeout(r, 1000);
+    });
 
     assert.strictEqual(streamDone, true);
     assert.strictEqual(responseText, "Hello");

@@ -163,12 +163,12 @@ suite("Notification telemetry UI", () => {
       dimensions,
       menus,
       render: async () => {
-        await new Promise<void>((resolve) =>
-          targetWindow.requestAnimationFrame(() => resolve()),
-        );
-        await new Promise<void>((resolve) =>
-          targetWindow.requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          targetWindow.requestAnimationFrame(() => resolve());
+        });
+        await new Promise<void>((resolve) => {
+          targetWindow.requestAnimationFrame(() => resolve());
+        });
       },
     };
   }

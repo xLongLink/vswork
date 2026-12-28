@@ -81,7 +81,8 @@ export async function startServerAndWaitForLiveTools(
       r.state === McpConnectionState.Kind.Error ||
       r.state === McpConnectionState.Kind.Stopped
     ) {
-      return resolve(false);
+      resolve(false);
+      return;
     }
 
     if (token) {

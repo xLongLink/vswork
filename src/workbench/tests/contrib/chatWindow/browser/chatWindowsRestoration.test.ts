@@ -186,7 +186,10 @@ suite("ChatWindowsRestoration", () => {
     };
   }
 
-  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const flush = () =>
+    new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
   test("stores the chats of a window with several, and its active chat, and restores those that can be, with old entries of one chat or session", async () => {
     const { storageService, windows, read, opened } = createRestoration({

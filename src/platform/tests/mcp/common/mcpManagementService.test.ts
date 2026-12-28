@@ -2189,15 +2189,15 @@ suite("McpResourceManagementService", () => {
     });
 
     let updateCount = 0;
-    const updatePromise = new Promise<void>((resolve) =>
+    const updatePromise = new Promise<void>((resolve) => {
       disposables.add(
         service.onDidUpdateMcpServers((e) => {
           assert.strictEqual(e.length, 1);
           updateCount++;
           resolve();
         }),
-      ),
-    );
+      );
+    });
 
     const updatedSandbox: IMcpSandboxConfiguration = {
       network: { allowedDomains: ["changed.example.com"] },

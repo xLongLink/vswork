@@ -298,7 +298,9 @@ suite("MainThreadWorkspace", () => {
       ),
     );
     mtw.$getWorkspaceFolderLocations();
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.ok(pushed.length > 0);
   });
@@ -413,7 +415,9 @@ suite("MainThreadWorkspace", () => {
         }),
       ),
     );
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
     mode = WorkbenchMode.Editor;
     modeChanged.fire(mode);
 
@@ -499,7 +503,10 @@ suite("MainThreadWorkspace", () => {
       return { changes, requests, pushed, mtw };
     }
 
-    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const tick = () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
 
     test("no locations are resolved until an extension host consumer asks", async () => {
       const { changes, requests, mtw } = await setup2(undefined, false);

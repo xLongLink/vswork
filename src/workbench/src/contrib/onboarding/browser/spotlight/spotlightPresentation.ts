@@ -568,9 +568,9 @@ export class SpotlightPresentation
         timeout(TARGET_ANIMATION_SETTLE_TIMEOUT),
       ]);
     }
-    await new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
   }
 
   private _getActiveFiniteAnimations(target: HTMLElement): Animation[] {
@@ -672,7 +672,9 @@ export class SpotlightPresentation
     let ended = false;
     let actionStarted = false;
     let resolveStep: (end: StepEnd) => void;
-    const result = new Promise<StepEnd>((resolve) => (resolveStep = resolve));
+    const result = new Promise<StepEnd>((resolve) => {
+      resolveStep = resolve;
+    });
     const done = (end: StepEnd) => {
       if (ended) {
         return;

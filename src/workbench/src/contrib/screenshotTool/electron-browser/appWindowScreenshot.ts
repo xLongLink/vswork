@@ -347,11 +347,11 @@ export class AppWindowScreenshotService
     // behind other windows may not render, hence the timeout.
     const targetWindow = getWindow(destination.element);
     await raceTimeout(
-      new Promise<void>((resolve) =>
+      new Promise<void>((resolve) => {
         scheduleAtNextAnimationFrame(targetWindow, () =>
           scheduleAtNextAnimationFrame(targetWindow, resolve),
-        ),
-      ),
+        );
+      }),
       FEEDBACK_LAYOUT_TIMEOUT,
     );
     const rect = destination.element.getBoundingClientRect();

@@ -193,9 +193,9 @@ class TestChatListWidget extends ChatListWidget {
 }
 
 function nextFrame(): Promise<void> {
-  return new Promise<void>((resolve) =>
-    mainWindow.requestAnimationFrame(() => resolve()),
-  );
+  return new Promise<void>((resolve) => {
+    mainWindow.requestAnimationFrame(() => resolve());
+  });
 }
 
 // Rows measure themselves asynchronously and the list re-layouts across animation frames. Waiting

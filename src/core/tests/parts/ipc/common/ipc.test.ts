@@ -155,11 +155,11 @@ class TestService implements ITestService {
       return Promise.reject(canceled());
     }
 
-    return new Promise((_, e) =>
+    return new Promise((_, e) => {
       this.disposables.add(
         cancellationToken.onCancellationRequested(() => e(canceled())),
-      ),
-    );
+      );
+    });
   }
 
   buffersLength(buffers: VSBuffer[]): Promise<number> {

@@ -252,7 +252,9 @@ suite("GitHub request lifecycle", () => {
         kind: "timeout",
         requestDispatched: true,
       });
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       scheduler.advanceBy(150);
       scheduler.advanceWallClockBy(100);
       await rejected;

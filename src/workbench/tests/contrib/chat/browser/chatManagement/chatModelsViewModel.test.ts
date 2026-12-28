@@ -436,9 +436,9 @@ suite("ChatModelsViewModel", () => {
 
   test("shows already resolved models while a provider is still resolving", async () => {
     let resolveModels!: () => void;
-    const modelsResolved = new Promise<void>(
-      (resolve) => (resolveModels = resolve),
-    );
+    const modelsResolved = new Promise<void>((resolve) => {
+      resolveModels = resolve;
+    });
     languageModelsService.selectLanguageModels = async () => {
       await modelsResolved;
       return [];
@@ -480,9 +480,9 @@ suite("ChatModelsViewModel", () => {
     );
     await reopenedViewModel.refresh();
     let resolveModels!: () => void;
-    const modelsResolved = new Promise<void>(
-      (resolve) => (resolveModels = resolve),
-    );
+    const modelsResolved = new Promise<void>((resolve) => {
+      resolveModels = resolve;
+    });
     languageModelsService.selectLanguageModels = async () => {
       await modelsResolved;
       return [];

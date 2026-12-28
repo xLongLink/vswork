@@ -743,9 +743,9 @@ class FollowupActionWidget extends Disposable {
       subject.result instanceof LiveTestResult &&
       !subject.result.completedAt
     ) {
-      await new Promise((r) =>
-        Event.once((subject.result as LiveTestResult).onComplete)(r),
-      );
+      await new Promise((r) => {
+        Event.once((subject.result as LiveTestResult).onComplete)(r);
+      });
     }
 
     const followups = await this.testService.provideTestFollowups(

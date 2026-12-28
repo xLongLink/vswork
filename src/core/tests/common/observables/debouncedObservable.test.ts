@@ -28,7 +28,9 @@ suite("debouncedObservable", () => {
       const values: number[] = [];
       store.add(autorun((reader) => values.push(debounced.read(reader))));
 
-      await new Promise<void>((resolve) => setTimeout(resolve, 150));
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 150);
+      });
 
       assert.deepStrictEqual(values, [2]);
     }));

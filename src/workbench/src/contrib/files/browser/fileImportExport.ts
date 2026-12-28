@@ -350,9 +350,9 @@ export class BrowserFileUpload {
     // Handle file upload
     const resource = joinPath(parentResource, entry.name);
     if (entry.isFile) {
-      const file = await new Promise<File>((resolve, reject) =>
-        entry.file(resolve, reject),
-      );
+      const file = await new Promise<File>((resolve, reject) => {
+        entry.file(resolve, reject);
+      });
 
       if (token.isCancellationRequested) {
         return undefined;
@@ -388,7 +388,9 @@ export class BrowserFileUpload {
       do {
         const childEntriesChunk = await new Promise<
           IWebkitDataTransferItemEntry[]
-        >((resolve, reject) => dirReader.readEntries(resolve, reject));
+        >((resolve, reject) => {
+          dirReader.readEntries(resolve, reject);
+        });
         if (childEntriesChunk.length > 0) {
           childEntries.push(...childEntriesChunk);
         } else {

@@ -31,9 +31,9 @@ async function waitForListToSettle(
   let previousLayout: string | undefined;
   let stableFrames = 0;
   for (let frame = 0; frame < 120; frame++) {
-    await new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
     const layout = JSON.stringify([
       listWidget.contentHeight,
       listWidget.scrollHeight,

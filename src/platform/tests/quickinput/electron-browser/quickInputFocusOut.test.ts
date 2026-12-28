@@ -80,13 +80,13 @@ async function setWebContentsFocus(focused: boolean): Promise<void> {
   const changed =
     mainWindow.document.hasFocus() === focused
       ? undefined
-      : new Promise<void>((resolve) =>
+      : new Promise<void>((resolve) => {
           mainWindow.addEventListener(
             focused ? dom.EventType.FOCUS : dom.EventType.BLUR,
             () => resolve(),
             { once: true },
-          ),
-        );
+          );
+        });
   await ipcRenderer.invoke("vscode:test-set-web-contents-focus", focused);
   await changed;
 }

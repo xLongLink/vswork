@@ -115,7 +115,9 @@ async function runChild(): Promise<void> {
   process.once("disconnect", () => process.exit(1));
   const vscodetest = await import("@vscode/test-electron");
   const send = (message: ChildMessage) =>
-    new Promise<void>((resolve) => process.send!(message, () => resolve()));
+    new Promise<void>((resolve) => {
+      process.send!(message, () => resolve());
+    });
   process.once(
     "message",
     async ({ version, cachePath }: { version: string; cachePath: string }) => {

@@ -91,7 +91,9 @@ suite("UrlFinder", () => {
     );
 
     // Wait for debounce timeout
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_WAIT_MS));
+    await new Promise((resolve) => {
+      setTimeout(resolve, DEBOUNCE_WAIT_MS);
+    });
 
     // Both URLs should be processed after debounce
     assert.strictEqual(
@@ -132,7 +134,9 @@ suite("UrlFinder", () => {
     mockInstance.fireData(largeData);
 
     // Wait for debounce timeout
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_WAIT_MS));
+    await new Promise((resolve) => {
+      setTimeout(resolve, DEBOUNCE_WAIT_MS);
+    });
 
     // URL should not be processed because total data exceeded threshold
     assert.strictEqual(
@@ -163,7 +167,9 @@ suite("UrlFinder", () => {
     mockInstance.fireData("Server running at http://localhost:3000/");
 
     // Wait for debounce timeout
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_WAIT_MS));
+    await new Promise((resolve) => {
+      setTimeout(resolve, DEBOUNCE_WAIT_MS);
+    });
 
     assert.strictEqual(matchedUrls.length, 1);
     assert.strictEqual(matchedUrls[0].host, "localhost");
@@ -191,7 +197,9 @@ suite("UrlFinder", () => {
     mockInstance.fireData("https://127.0.0.1:5001/api");
 
     // Wait for debounce timeout
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_WAIT_MS));
+    await new Promise((resolve) => {
+      setTimeout(resolve, DEBOUNCE_WAIT_MS);
+    });
 
     assert.strictEqual(matchedUrls.length, 1);
     assert.strictEqual(matchedUrls[0].host, "127.0.0.1");
@@ -219,7 +227,9 @@ suite("UrlFinder", () => {
     mockInstance.fireData("http://0.0.0.0:4000");
 
     // Wait for debounce timeout
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_WAIT_MS));
+    await new Promise((resolve) => {
+      setTimeout(resolve, DEBOUNCE_WAIT_MS);
+    });
 
     assert.strictEqual(matchedUrls.length, 1);
     assert.strictEqual(matchedUrls[0].host, "0.0.0.0");

@@ -26,7 +26,9 @@ export async function assertLinkHelper(
   detector.xterm.reset();
 
   // Write the text and wait for the parser to finish
-  await new Promise<void>((r) => detector.xterm.write(text, r));
+  await new Promise<void>((r) => {
+    detector.xterm.write(text, r);
+  });
   const buffer = detector.xterm.buffer.active;
   const endLine = buffer.baseY + buffer.cursorY;
   let startLine = endLine;

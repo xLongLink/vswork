@@ -520,7 +520,9 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     // The same account gains entitlement, with no sign-out in between.
     defaultAccount = createDefaultAccount({ enterprise: true });
     onDidChangeDefaultAccount.fire(defaultAccount);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       service.extensionGalleryManifestStatus,
@@ -898,7 +900,9 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       label: "Microsoft",
       event: { added: [], removed: [], changed: [] },
     });
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       service.extensionGalleryManifestStatus,
@@ -1337,7 +1341,9 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       label: "Microsoft",
       event: { added: [], removed: [], changed: [] },
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     const second = await service.getExtensionGalleryManifest();
     assert.strictEqual(second?.resources[0].id, "tenantB");
@@ -1393,7 +1399,9 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       label: "Microsoft",
       event: { added: [], removed: [], changed: [] },
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -1455,15 +1463,21 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
     const service = createService();
     const inflight = service.getExtensionGalleryManifest();
 
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     defaultAccount = null;
     onDidChangeDefaultAccount.fire(null);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     releaseIndex(mockResponse(200, createGalleryManifest()));
     await inflight;
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       service.extensionGalleryManifestStatus,
@@ -1482,13 +1496,13 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       microsoftSessions = [createMicrosoftSession("signin-token")];
       stubResourceScopedAuthentication();
       let releaseRequest!: () => void;
-      const requestBlocked = new Promise<void>(
-        (resolve) => (releaseRequest = resolve),
-      );
+      const requestBlocked = new Promise<void>((resolve) => {
+        releaseRequest = resolve;
+      });
       let markRequestStarted!: () => void;
-      const requestStarted = new Promise<void>(
-        (resolve) => (markRequestStarted = resolve),
-      );
+      const requestStarted = new Promise<void>((resolve) => {
+        markRequestStarted = resolve;
+      });
       const indexRequests: IRequestOptions[] = [];
       const marketplace = gatedMarketplace(
         "resource-token",
@@ -2626,7 +2640,9 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       label: "Microsoft",
       event: { added: [], removed: [], changed: [] },
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       service.extensionGalleryManifestStatus,

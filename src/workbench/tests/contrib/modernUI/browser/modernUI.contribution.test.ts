@@ -4396,11 +4396,11 @@ suite("ModernUIContribution", () => {
         { label: "Help", actions: [] },
       ]);
       menuBar.update();
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         disposables.add(
           scheduleAtNextAnimationFrame(getWindow(root), () => resolve()),
-        ),
-      );
+        );
+      });
       menuBar.toggleFocus();
       menubar.querySelector<HTMLElement>(".menubar-menu-button")!.dispatchEvent(
         new KeyboardEvent("keyup", {

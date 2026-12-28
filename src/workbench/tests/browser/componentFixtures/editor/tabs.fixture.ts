@@ -986,13 +986,13 @@ function renderDensityLayout(
     renderFixture(ctx);
     let previousLayout: string | undefined;
     for (let attempt = 0; attempt < 10; attempt++) {
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         ctx.disposableStore.add(
           scheduleAtNextAnimationFrame(getWindow(ctx.container), () =>
             resolve(),
           ),
-        ),
-      );
+        );
+      });
       const strips = Array.from(
         ctx.container.querySelectorAll<HTMLElement>(
           ".tabs-and-actions-container",

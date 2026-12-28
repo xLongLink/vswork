@@ -129,9 +129,9 @@ async function renderAgentMergeFlow(
 
   const targetWindow = dom.getWindow(context.container);
   const nextFrame = () =>
-    new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
   await nextFrame();
   await nextFrame();
 

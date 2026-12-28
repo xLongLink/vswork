@@ -37,12 +37,12 @@ export async function waitForCdp(
       };
     }
 
-    await new Promise((resolve) =>
+    await new Promise((resolve) => {
       setTimeout(
         resolve,
         Math.min(100, Math.max(0, timeoutMs - (performance.now() - start))),
-      ),
-    );
+      );
+    });
   }
   return { status: "timeout" };
 }

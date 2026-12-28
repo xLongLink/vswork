@@ -794,6 +794,8 @@ function raceTimeout<T>(
         throw err;
       },
     ),
-    new Promise<T | undefined>((resolve) => (promiseResolve = resolve)),
+    new Promise<T | undefined>((resolve) => {
+      promiseResolve = resolve;
+    }),
   ]);
 }

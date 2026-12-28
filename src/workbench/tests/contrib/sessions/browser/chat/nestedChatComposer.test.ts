@@ -275,7 +275,9 @@ suite("Sessions - New Nested Session composer", () => {
       async pickFolder(label: string) {
         pick = label;
         trigger().click();
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0);
+        });
       },
       async pickIsolation(label: string) {
         pick = label;
@@ -284,7 +286,9 @@ suite("Sessions - New Nested Session composer", () => {
             ".sessions-chat-isolation-picker .action-label",
           )!
           .click();
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0);
+        });
       },
       isolationIcon() {
         const icon = repositoryContainer.querySelector<HTMLElement>(
@@ -337,7 +341,9 @@ suite("Sessions - New Nested Session composer", () => {
     const wl = createControls(constObservable(support(undefined)));
     const singleFolder = createControls(constObservable(support(repo, false)));
     const oldHostOrCloud = createControls(constObservable(undefined));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     await ws.pickFolder("nothing");
     await wl.pickFolder("nothing");
     await singleFolder.pickFolder("nothing");
@@ -449,7 +455,9 @@ suite("Sessions - New Nested Session composer", () => {
         }),
       },
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     const trigger = () => {
       const workspace = h.controls.getWorkspace();
       return {
@@ -574,7 +582,9 @@ suite("Sessions - New Nested Session composer", () => {
       git,
       { folderExists: async () => false },
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     await missing.pickFolder("nothing");
     const describe = async (h: ReturnType<typeof createControls>) => ({
       folder: h.state().folder,
@@ -618,7 +628,9 @@ suite("Sessions - New Nested Session composer", () => {
 
   test("folder, isolation, and branch pickers share the composer hover delegate", async () => {
     const harness = createControls(constObservable(support(repo)));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       harness.hoverPresentation(),
@@ -633,7 +645,9 @@ suite("Sessions - New Nested Session composer", () => {
   test("a send waits for the check of the session folder", async () => {
     const answers: ((exists: boolean | undefined) => void)[] = [];
     const folderExists = () =>
-      new Promise<boolean | undefined>((resolve) => answers.push(resolve));
+      new Promise<boolean | undefined>((resolve) => {
+        answers.push(resolve);
+      });
     const missing = createControls(constObservable(support(repo)), git, {
       folderExists,
     });
@@ -747,14 +761,18 @@ suite("Sessions - New Nested Session composer", () => {
 
   test("the isolation dropdown offers Branch and New Worktree, and only a worktree shows the branch picker", async () => {
     const h = createControls(constObservable(support(repo)));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     const initial = {
       ...h.repositoryState(),
       icon: h.isolationIcon(),
       workspace: h.controls.getWorkspace(),
     };
     await h.pickIsolation("New Worktree");
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     const worktree = {
       ...h.repositoryState(),
       icon: h.isolationIcon(),
@@ -816,7 +834,9 @@ suite("Sessions - New Nested Session composer", () => {
       defaultBranch: undefined,
     });
     await h.pickFolder("Open Folder...");
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     const workspace = h.controls.getWorkspace();
     assert.deepStrictEqual(
       {
@@ -835,7 +855,9 @@ suite("Sessions - New Nested Session composer", () => {
       supportsWorktree: false,
       defaultBranch: undefined,
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     assert.strictEqual(h.state().worktreeOffered, false);
   });
 
@@ -874,7 +896,9 @@ suite("Sessions - New Nested Session composer", () => {
     const unsupported = { resolves, workspace: controls.getWorkspace() };
     value.set(support(repo), undefined);
     value.set({ ...support(repo), browseActions: [] }, undefined);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     assert.deepStrictEqual(
       { unsupported, resolves },
       { unsupported: { resolves: 0, workspace: undefined }, resolves: 1 },
@@ -914,7 +938,10 @@ suite("Sessions - New Nested Session composer", () => {
         openLocalFolder: async () => undefined,
       }),
     );
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const settle = () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
     const h = {
       controls,
       pick: (folder: URI) =>
@@ -969,9 +996,9 @@ suite("Sessions - New Nested Session composer", () => {
       instantiationService.createInstance(NestedChatWorkspaceControls, {
         support: constObservable(support(repo)),
         resolveFolder: () =>
-          new Promise<INestedChatFolderInfo>((resolve) =>
-            answers.push(() => resolve(git)),
-          ),
+          new Promise<INestedChatFolderInfo>((resolve) => {
+            answers.push(() => resolve(git));
+          }),
         getBranches: async () => [],
         getFolderSources: () => ({
           recentFolders: [],
@@ -983,7 +1010,10 @@ suite("Sessions - New Nested Session composer", () => {
         openLocalFolder: async () => undefined,
       }),
     );
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const settle = () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
     const answerAll = () => answers.splice(0).forEach((answer) => answer());
     Reflect.get(controls, "_select").call(controls, {
       kind: "folder",
@@ -1021,7 +1051,10 @@ suite("Sessions - New Nested Session composer", () => {
   test("keeps repository controls and their selection stable while refreshing the same folder for another harness", async () => {
     const answers: ((info: INestedChatFolderInfo) => void)[] = [];
     const h = createControls(constObservable(support(repo)), git, {
-      resolveFolder: () => new Promise((resolve) => answers.push(resolve)),
+      resolveFolder: () =>
+        new Promise((resolve) => {
+          answers.push(resolve);
+        }),
     });
     answers.shift()!(git);
     await h.controls.resolveWorkspace();
@@ -1096,7 +1129,9 @@ suite("Sessions - New Nested Session composer", () => {
         resolveFolder = () => refreshed.p;
         h.controls.refresh();
         await superseded.complete(git);
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0);
+        });
         const sentBeforeLatest = sentSettled;
         if (fails) {
           await refreshed.error(failure);
@@ -1154,7 +1189,9 @@ suite("Sessions - New Nested Session composer", () => {
     folderExists = () => refreshed.p;
     h.controls.refresh();
     await superseded.complete(true);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     const sentBeforeLatest = sentSettled;
     await refreshed.complete(false);
     assert.deepStrictEqual(

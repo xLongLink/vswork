@@ -2528,7 +2528,9 @@ async function webviewPreloads(ctx: PreloadContext) {
         const controller = new AbortController();
         this.outputs.set(outputId, {
           abort: controller,
-          queue: new Promise((r) => r(action(controller.signal))),
+          queue: new Promise((r) => {
+            r(action(controller.signal));
+          }),
         });
       } else {
         record.queue = record.queue.then(async (r) => {

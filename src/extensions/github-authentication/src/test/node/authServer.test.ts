@@ -71,9 +71,9 @@ suite("LoopbackAuthServer", () => {
         assert.strictEqual(result.code, "valid-code");
         assert.strictEqual(result.state, server.state);
       }),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Timeout")), 5000),
-      ),
+      new Promise((_, reject) => {
+        setTimeout(() => reject(new Error("Timeout")), 5000);
+      }),
     ]);
   });
 });
@@ -113,9 +113,9 @@ suite("LoopbackAuthServer (portable mode)", () => {
         assert.strictEqual(result.code, "valid-code");
         assert.strictEqual(result.state, server.state);
       }),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Timeout")), 5000),
-      ),
+      new Promise((_, reject) => {
+        setTimeout(() => reject(new Error("Timeout")), 5000);
+      }),
     ]);
   });
 });

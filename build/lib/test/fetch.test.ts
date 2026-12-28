@@ -14,14 +14,18 @@ async function withServer<T>(
   callback: (url: string) => Promise<T>,
 ): Promise<T> {
   const server = http.createServer(handler);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
   try {
     return await callback(
       `http://127.0.0.1:${(server.address() as AddressInfo).port}/file`,
     );
   } finally {
     server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
+    await new Promise((resolve) => {
+      server.close(resolve);
+    });
   }
 }
 

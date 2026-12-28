@@ -818,9 +818,9 @@ export class Win32UpdateService
 
       // Remove all listeners to prevent the exit handler from changing state
       updateProcess.removeAllListeners();
-      const exitPromise = new Promise<boolean>((resolve) =>
-        updateProcess.once("exit", () => resolve(true)),
-      );
+      const exitPromise = new Promise<boolean>((resolve) => {
+        updateProcess.once("exit", () => resolve(true));
+      });
 
       // Write the cancel file to signal Inno Setup to exit gracefully
       if (cancelFilePath) {

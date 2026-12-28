@@ -162,9 +162,9 @@ suite("RendererDebugBridge", () => {
       for (const socket of accepted) {
         socket.dispose();
       }
-      await new Promise<void>((resolve) =>
-        bridge.server.close(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        bridge.server.close(() => resolve());
+      });
     }
   });
 });

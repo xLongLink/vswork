@@ -398,7 +398,9 @@ suite("WorkspaceTrustRequestHandler", () => {
         })(),
       ),
     );
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
     // The startup prompt warns when the product has no AI-generated workspace trust contents
     const consoleWarn = stub(console, "warn");
     let warnings: unknown[][] = [];

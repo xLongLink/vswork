@@ -1245,7 +1245,8 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
   ready(): Promise<ICodeWindow> {
     return new Promise<ICodeWindow>((resolve) => {
       if (this.isReady) {
-        return resolve(this);
+        resolve(this);
+        return;
       }
 
       // otherwise keep and call later when we are ready

@@ -455,7 +455,7 @@ suite("ParameterHintsModel", () => {
       );
       assert.strictEqual(-1, didRequestCancellationOf);
 
-      return new Promise<void>((resolve, reject) =>
+      return new Promise<void>((resolve, reject) => {
         disposables.add(
           hintsModel.onChangedHints((newParamterHints) => {
             try {
@@ -466,8 +466,8 @@ suite("ParameterHintsModel", () => {
               reject(e);
             }
           }),
-        ),
-      );
+        );
+      });
     }));
 
   test("Provider should be retriggered by retrigger character", () =>
@@ -776,7 +776,9 @@ suite("ParameterHintsModel", () => {
                       }),
                     50,
                   );
-                  await new Promise((resolve) => setTimeout(resolve, 1000));
+                  await new Promise((resolve) => {
+                    setTimeout(resolve, 1000);
+                  });
                 } else if (invokeCount === 3) {
                   // Make sure that in a retrigger during a pending resolve, we still have the old active signature.
                   assert.strictEqual(context.activeSignatureHelp, emptySigHelp);

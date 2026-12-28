@@ -115,7 +115,9 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
       delayMs = 50,
     ): Promise<void> {
       for (let i = 0; i < attempts && !(await predicate()); i++) {
-        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        await new Promise((resolve) => {
+          setTimeout(resolve, delayMs);
+        });
       }
     }
 
@@ -128,7 +130,9 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
         if (tool) {
           break;
         }
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => {
+          setTimeout(r, 200);
+        });
       }
       assert.ok(tool, "open_browser_page tool should be registered");
       assert.ok(tool.inputSchema, "Tool should have an input schema");
@@ -247,9 +251,9 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
         response.end(html);
       });
       try {
-        await new Promise<void>((resolve) =>
-          server.listen(0, "127.0.0.1", resolve),
-        );
+        await new Promise<void>((resolve) => {
+          server.listen(0, "127.0.0.1", resolve);
+        });
         const address = server.address();
         assert.ok(address && typeof address !== "string");
         const output = await invokeTool("open_browser_page", {
@@ -446,9 +450,9 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
           }
         });
         try {
-          await new Promise<void>((resolve) =>
-            server.listen(0, "127.0.0.1", resolve),
-          );
+          await new Promise<void>((resolve) => {
+            server.listen(0, "127.0.0.1", resolve);
+          });
           const address = server.address();
           assert.ok(address && typeof address !== "string");
           const output = await invokeTool("open_browser_page", {
