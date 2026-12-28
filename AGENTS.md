@@ -4,6 +4,8 @@ VSWork extends Code - OSS into a unified workspace for code, documents,
 spreadsheets, presentations, design, and media, with native support
 for multiple AI agents.
 
+**`main` is locked.** Never commit, merge, or push directly to `main`, even locally. Use a feature branch and a pull request.
+
 ## Repository layout
 
 - DO keep product code and assets in `src/`.
