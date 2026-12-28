@@ -5,7 +5,7 @@
 
 import * as performance from "@vswork/core/common/performance.js";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriDto } from "@vswork/core/common/uri.js";
 import { IUserDataProfile } from "../../userDataProfile/common/userDataProfile.js";
 
 export interface IRemoteAgentEnvironment {
@@ -38,3 +38,20 @@ export interface RemoteAgentConnectionContext {
   remoteAuthority: string;
   clientId: string;
 }
+
+export interface IGetEnvironmentDataArguments {
+  remoteAuthority: string;
+  profile?: string;
+}
+
+export interface IGetExtensionHostExitInfoArguments {
+  remoteAuthority: string;
+  reconnectionToken: string;
+}
+
+export interface IExtensionHostExitInfo {
+  code: number;
+  signal: string;
+}
+
+export type IRemoteAgentEnvironmentDTO = UriDto<IRemoteAgentEnvironment>;

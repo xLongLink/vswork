@@ -41,12 +41,12 @@ import {
     toExtensionDescription
 } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
 import { ExtensionType, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { dedupExtensions } from '@vswork/platform/extensions/common/extensionsUtil.js';
 import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import { IRemoteExtensionsScannerService } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
 import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
-import { dedupExtensions } from '@vswork/workbench/services/extensions/common/extensionsUtil.js';
 
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
 

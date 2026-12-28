@@ -16,12 +16,12 @@ import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { IDiagnosticInfo, IDiagnosticInfoOptions } from '@vswork/platform/diagnostics/common/diagnostics.js';
 import { collectWorkspaceStats, getMachineInfo } from '@vswork/platform/diagnostics/node/diagnosticsService.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
-import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import {
     IGetEnvironmentDataArguments,
     IGetExtensionHostExitInfoArguments,
     IRemoteAgentEnvironmentDTO
-} from '@vswork/workbench/services/remote/common/remoteAgentEnvironmentChannel.js';
+} from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 
 import { IExtensionHostStatusService } from './extensionHostStatusService.js';
 import { ServerConnectionToken, ServerConnectionTokenType } from './serverConnectionToken.js';

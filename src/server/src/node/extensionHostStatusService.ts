@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { IExtensionHostExitInfo } from '@vswork/workbench/services/remote/common/remoteAgentService.js';
+import { IExtensionHostExitInfo } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 
 export const IExtensionHostStatusService = createDecorator<IExtensionHostStatusService>('extensionHostStatusService');
 
