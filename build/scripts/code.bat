@@ -27,9 +27,6 @@ set NAMESHORT=%NAMESHORT: "=%
 set NAMESHORT=%NAMESHORT:"=%.exe
 set CODE=".build\electron\%NAMESHORT%"
 
-:: Manage built-in extensions
-if "%~1"=="--builtin" goto builtin
-
 :: Configuration
 set NODE_ENV=development
 set VSCODE_DEV=1
@@ -46,12 +43,6 @@ for %%A in (%*) do (
 
 :: Launch Code
 %CODE% . %DISABLE_TEST_EXTENSION% %*
-goto end
-
-:builtin
-%CODE% build/builtin
-
-:end
 
 popd
 

@@ -187,6 +187,7 @@ runs:
       env:
         MISSING: ${{ steps.plan.outputs.missing }}
       run: |
+        mkdir -p .build
         for dir in $MISSING; do
           archive=".build/$dir.tar"
           flags=(--exclude='*/build/Release/obj.target/*.o' --exclude='*/build/Release/.deps')
