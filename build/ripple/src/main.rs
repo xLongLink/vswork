@@ -22,7 +22,7 @@ use std::time::Instant;
 use anyhow::{Context, Result, bail};
 
 use crate::config::{Config, Role};
-use crate::engine::{Engine, changed_nodes};
+use crate::engine::Engine;
 use crate::graph::{Graph, Snapshot};
 
 const USAGE: &str = "usage: ripple <command> --config FILE [--repo PATH] [options]\n\
@@ -251,45 +251,7 @@ fn affected(mut engine: Engine<'_>, base: &str, head: &str) -> Result<()> {
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
-	// Explains the selection: the declarations that each changed module changed. Other files are
-	// opaque, and select the code that loads or reads them.
-	for c in &changes {
-		let facts = |snap: &Snapshot| {
-			snap.find(&c.path)
-				.and_then(|i| snap.entries[i as usize].facts.clone())
-		};
-		match (facts(&bs), facts(&hs)) {
-			(Some(bf), Some(hf)) => {
-				let before: HashMap<&str, u64> =
-					bf.decls.iter().map(|d| (d.key.as_str(), d.hash)).collect();
-				let after: HashSet<&str> = hf.decls.iter().map(|d| d.key.as_str()).collect();
-				let changed: Vec<String> = hf
-					.decls
-					.iter()
-					.filter(|d| before.get(d.key.as_str()) != Some(&d.hash))
-					.map(|d| d.key.clone())
-					.chain(
-						bf.decls
-							.iter()
-							.filter(|d| !after.contains(d.key.as_str()))
-							.map(|d| format!("{} (removed)", d.key)),
-					)
-					.collect();
-				eprintln!(
-					"{}: {} of {} declarations changed{}{}",
-					c.path,
-					changed.len(),
-					bf.decls.len().max(hf.decls.len()),
-					if changed.is_empty() { "" } else { ": " },
-					changed.join(", ")
-				);
-			}
-			(None, Some(_)) => eprintln!("{}: added", c.path),
-			(Some(_), None) => eprintln!("{}: removed", c.path),
-			(None, None) => {}
-		}
-	}
-	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
+	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, true)?;
 	let mut files: Vec<&Arc<str>> = if sel.run_all.is_some() {
 		hs.entries
 			.iter()
@@ -346,7 +308,7 @@ fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
-	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
+	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, false)?;
 
 	let all = |role: Role| -> Vec<&str> {
 		hs.entries
@@ -497,7 +459,7 @@ fn blame(mut engine: Engine<'_>, test: &str, since: &str, until: &str) -> Result
 		let changes = engine.snapshots.changes(parent, sha)?;
 		let head = engine.apply(&base, &changes)?;
 		let hg = Graph::build(&head, config)?;
-		let sel = engine.select(&base, &bg, &head, &hg, &changes)?;
+		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
 		let run_all = sel
 			.run_all
 			.as_ref()
@@ -538,7 +500,7 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
-	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
+	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, false)?;
 	if let Some(reason) = &sel.run_all {
 		println!("every unit test runs: {reason}");
 		return Ok(());
@@ -624,7 +586,7 @@ fn replay(
 		let changes = engine.snapshots.changes(parent, sha)?;
 		let head = engine.apply(&base, &changes)?;
 		let hg = Graph::build(&head, config)?;
-		let sel = engine.select(&base, &bg, &head, &hg, &changes)?;
+		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
 		step_ms += t.elapsed().as_millis();
 		let touches_modules = changes.iter().any(|c| config.role(&c.path).is_module());
 		module_commits += touches_modules as usize;
@@ -654,11 +616,9 @@ fn replay(
 		}
 		rows.push(row);
 		if hubs && sel.run_all.is_none() && row[3] > 0.05 {
-			let paths: Vec<&str> = changes.iter().map(|c| c.path.as_str()).collect();
-			let (seeds, _) = changed_nodes(&base, &bg, &head, &hg, &paths)?;
 			let unit_tests = all_tests.len() as f64;
 			let mut widest: Option<(String, f64)> = None;
-			for seed in seeds {
+			for &seed in &sel.head_seeds[..sel.head_file_seeds] {
 				let f = hg.summary.node_file[seed as usize];
 				if f == u32::MAX {
 					continue;

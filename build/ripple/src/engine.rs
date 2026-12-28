@@ -254,15 +254,15 @@ impl<'c> Engine<'c> {
 		head: &Snapshot,
 		hg: &Graph,
 		changes: &[Change],
+		explain: bool,
 	) -> Result<Selection> {
 		select(
 			self.config,
 			&mut |oid| self.snapshots.text(oid),
-			base,
-			bg,
-			head,
-			hg,
+			(base, bg),
+			(head, hg),
 			changes,
+			explain,
 		)
 	}
 
@@ -343,12 +343,13 @@ impl<'c> Engine<'c> {
 
 /// Seeds for the impact query: nodes whose content changed, in the head graph (changed and added
 /// declarations) and in the base graph (changed and removed declarations).
-pub fn changed_nodes(
+fn changed_nodes(
 	base: &Snapshot,
 	bg: &Graph,
 	head: &Snapshot,
 	hg: &Graph,
 	paths: &[&str],
+	explain: bool,
 ) -> Result<(Vec<u32>, Vec<u32>)> {
 	let mut head_seeds = Vec::new();
 	let mut base_seeds = Vec::new();
@@ -358,42 +359,46 @@ pub fn changed_nodes(
 		base_seeds.extend(bg.readers(path, data).0);
 		let bi = base.find(path);
 		let hi = head.find(path);
-		let bf = bi.and_then(|i| base.entries[i as usize].facts.clone());
-		let hf = hi.and_then(|i| head.entries[i as usize].facts.clone());
+		let bf = bi.and_then(|i| base.entries[i as usize].facts.as_deref());
+		let hf = hi.and_then(|i| head.entries[i as usize].facts.as_deref());
 		match (bf, hf) {
 			(Some(bf), Some(hf)) => {
 				let (bi, hi) = (bi.unwrap() as usize, hi.unwrap() as usize);
-				let bmap: HashMap<&str, u64> =
-					bf.decls.iter().map(|d| (d.key.as_str(), d.hash)).collect();
-				let hmap: HashMap<&str, u64> =
-					hf.decls.iter().map(|d| (d.key.as_str(), d.hash)).collect();
-				for (i, d) in hf.decls.iter().enumerate() {
-					if bmap.get(d.key.as_str()) != Some(&d.hash) {
-						head_seeds.push(hg.summary.base[hi] + i as u32);
-					}
+				let changes = hg.changes(hi, hf, bg, bi, bf, explain)?;
+				if explain {
+					let names = changes.names;
+					eprintln!(
+						"{path}: {} of {} declarations changed{}{}",
+						names.len(),
+						bf.decls.len().max(hf.decls.len()),
+						if names.is_empty() { "" } else { ": " },
+						names.join(", ")
+					);
 				}
-				for (i, d) in bf.decls.iter().enumerate() {
-					if hmap.get(d.key.as_str()) != Some(&d.hash) {
-						base_seeds.push(bg.summary.base[bi] + i as u32);
-					}
+				if changes.loads_changed && std::env::var_os("RIPPLE_DEBUG").is_some() {
+					eprintln!("{path}: loads modules or packages with effects differently");
 				}
-				// Module evaluation order: statements that kept their content but moved relative to
-				// each other.
-				let (moved_base, moved_head) = reordered(&bf.order, &hf.order);
-				base_seeds.extend(moved_base.into_iter().map(|d| bg.summary.base[bi] + d));
-				head_seeds.extend(moved_head.into_iter().map(|d| hg.summary.base[hi] + d));
-				// What loading the module runs: other modules or packages with effects outside
-				// themselves, or the same ones in another order, change what loading it does.
-				let (before, after) = (bg.effect_sequence(bi)?, hg.effect_sequence(hi)?);
-				if before != after {
-					if std::env::var_os("RIPPLE_DEBUG").is_some() {
-						eprintln!("{path}: loads modules or packages with effects differently");
-					}
-					base_seeds.push(bg.summary.base[bi]);
-					head_seeds.push(hg.summary.base[hi]);
-				}
+				base_seeds.extend(
+					changes
+						.base_seeds
+						.into_iter()
+						.map(|d| bg.summary.base[bi] + d),
+				);
+				head_seeds.extend(
+					changes
+						.head_seeds
+						.into_iter()
+						.map(|d| hg.summary.base[hi] + d),
+				);
 			}
 			_ => {
+				if explain {
+					if hf.is_some() {
+						eprintln!("{path}: added");
+					} else if bf.is_some() {
+						eprintln!("{path}: removed");
+					}
+				}
 				if let Some(hi) = hi {
 					head_seeds.extend(hg.file_nodes(hi as usize));
 				}
@@ -406,37 +411,6 @@ pub fn changed_nodes(
 	Ok((head_seeds, base_seeds))
 }
 
-/// The elements present in both sequences (by identity) whose relative order changed, as the
-/// second item of each element, for the base and the head sequence.
-fn reordered(base: &[(u64, u32)], head: &[(u64, u32)]) -> (Vec<u32>, Vec<u32>) {
-	let count = |s: &[(u64, u32)]| {
-		let mut c: HashMap<u64, usize> = HashMap::new();
-		for (id, _) in s {
-			*c.entry(*id).or_default() += 1;
-		}
-		c
-	};
-	let (in_base, in_head) = (count(base), count(head));
-	let common = |s: &[(u64, u32)]| -> Vec<(u64, u32)> {
-		s.iter()
-			.copied()
-			.filter(|(id, _)| {
-				in_base.get(id).copied().unwrap_or(0) > 0
-					&& in_head.get(id).copied().unwrap_or(0) > 0
-			})
-			.collect()
-	};
-	let (b, h) = (common(base), common(head));
-	let mut moved = (Vec::new(), Vec::new());
-	for (x, y) in b.iter().zip(&h) {
-		if x.0 != y.0 {
-			moved.0.push(x.1);
-			moved.1.push(y.1);
-		}
-	}
-	moved
-}
-
 /// Test files selected for a change, at three levels of precision.
 pub struct Selection {
 	/// Every file importing a changed file, including type-only imports.
@@ -446,6 +420,7 @@ pub struct Selection {
 	/// Every file with a declaration that depends on a changed declaration.
 	pub decl: HashSet<Arc<str>>,
 	pub changed_decls: usize,
+	pub head_file_seeds: usize,
 	/// Why every test must run, if a change reaches outside the module graph.
 	pub run_all: Option<String>,
 	/// Why every integration test must run, if a change reaches outside the module graph where
@@ -486,14 +461,14 @@ fn dependent_tests(
 fn select(
 	config: &Config,
 	read: &mut ReadBlob,
-	base: &Snapshot,
-	bg: &Graph,
-	head: &Snapshot,
-	hg: &Graph,
+	(base, bg): (&Snapshot, &Graph),
+	(head, hg): (&Snapshot, &Graph),
 	changes: &[Change],
+	explain: bool,
 ) -> Result<Selection> {
 	let paths: Vec<&str> = changes.iter().map(|c| c.path.as_str()).collect();
-	let (mut head_seeds, mut base_seeds) = changed_nodes(base, bg, head, hg, &paths)?;
+	let (mut head_seeds, mut base_seeds) = changed_nodes(base, bg, head, hg, &paths, explain)?;
+	let head_file_seeds = head_seeds.len();
 	let mut run_all = paths.iter().find_map(|p| {
 		config
 			.run_everything(p)
@@ -548,6 +523,7 @@ fn select(
 		run_all = harness_reached(config, base, bg, &base_seeds, read)?;
 	}
 	let mut sel = Selection {
+		head_file_seeds,
 		file_all: HashSet::new(),
 		file_runtime: HashSet::new(),
 		decl: HashSet::new(),
@@ -643,7 +619,7 @@ mod tests {
 			})
 			.collect();
 		let mut read = |content: &str| Ok(content.to_owned());
-		select(config, &mut read, &bs, &bg, &hs, &hg, &changes).unwrap()
+		select(config, &mut read, (&bs, &bg), (&hs, &hg), &changes, false).unwrap()
 	}
 
 	/// The test files selected for the change from `base` to `head`.
