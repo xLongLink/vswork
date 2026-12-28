@@ -192,7 +192,7 @@ class ConditionalBreakpointAction extends EditorAction {
     });
   }
 
-  async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(accessor: ServicesAccessor, editor: ICodeEditor): void {
     const debugService = accessor.get(IDebugService);
 
     const position = editor.getPosition();
@@ -235,7 +235,7 @@ class LogPointAction extends EditorAction {
     });
   }
 
-  async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(accessor: ServicesAccessor, editor: ICodeEditor): void {
     const debugService = accessor.get(IDebugService);
 
     const position = editor.getPosition();
@@ -285,7 +285,7 @@ class TriggerByBreakpointAction extends EditorAction {
     });
   }
 
-  async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(accessor: ServicesAccessor, editor: ICodeEditor): void {
     const debugService = accessor.get(IDebugService);
 
     const position = editor.getPosition();
@@ -330,7 +330,7 @@ class EditBreakpointAction extends EditorAction {
     });
   }
 
-  async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(accessor: ServicesAccessor, editor: ICodeEditor): void {
     const debugService = accessor.get(IDebugService);
 
     const position = editor.getPosition();
@@ -614,7 +614,7 @@ export class SelectionToWatchExpressionsAction extends EditorAction {
       return;
     }
 
-    let expression: string | undefined = undefined;
+    let expression: string | undefined;
 
     const model = editor.getModel();
     const selection = editor.getSelection();
@@ -827,7 +827,7 @@ class GoToBreakpointAction extends EditorAction {
     super(opts);
   }
 
-  async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<any> {
+  async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
     const debugService = accessor.get(IDebugService);
     const editorService = accessor.get(IEditorService);
     const uriIdentityService = accessor.get(IUriIdentityService);
@@ -876,7 +876,7 @@ class GoToBreakpointAction extends EditorAction {
       }
 
       if (moveBreakpoint) {
-        return openBreakpointSource(
+        await openBreakpointSource(
           moveBreakpoint,
           false,
           true,
@@ -928,7 +928,7 @@ class CloseExceptionWidgetAction extends EditorAction {
     });
   }
 
-  async run(_accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(_accessor: ServicesAccessor, editor: ICodeEditor): void {
     const contribution = editor.getContribution<IDebugEditorContribution>(
       EDITOR_CONTRIBUTION_ID,
     );

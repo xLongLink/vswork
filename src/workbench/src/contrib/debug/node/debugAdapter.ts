@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import * as cp from "child_process";
 import * as net from "net";
 import * as stream from "stream";
@@ -162,7 +163,9 @@ export abstract class StreamDebugAdapter extends AbstractDebugAdapter {
                 <DebugProtocol.ProtocolMessage>JSON.parse(message),
               );
             } catch (e) {
-              this._onError.fire(new Error((e.message || e) + "\n" + message));
+              this._onError.fire(
+                new Error(getErrorMessage(e) + "\n" + message),
+              );
             }
           }
           continue; // there may be more complete messages to process
@@ -216,7 +219,10 @@ export abstract class NetworkDebugAdapter extends StreamDebugAdapter {
 
       this.socket.on("error", (error) => {
         // On ipv6 posix this can be an AggregateError which lacks a message. Use the first.
-        if (error instanceof AggregateError) {
+        if (
+          error instanceof AggregateError &&
+          error.errors[0] instanceof Error
+        ) {
           error = error.errors[0];
         }
 
@@ -383,7 +389,11 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
       }
 
       this.serverProcess.on("error", (err) => {
-        this._onError.fire(err);
+        this._onError.fire(
+          err instanceof Error
+            ? err
+            : new Error(getErrorMessage(err), { cause: err }),
+        );
       });
       this.serverProcess.on("exit", (code, _signal) => {
         this._onExit.fire(code);
@@ -405,7 +415,11 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
       // finally connect to the DA
       this.connect(this.serverProcess.stdout!, this.serverProcess.stdin!);
     } catch (err) {
-      this._onError.fire(err);
+      this._onError.fire(
+        err instanceof Error
+          ? err
+          : new Error(getErrorMessage(err), { cause: err }),
+      );
     }
   }
 
@@ -429,14 +443,14 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
   }
 
   private static extract(
-    platformContribution: IPlatformSpecificAdapterContribution,
+    platformContribution: Partial<IDebuggerContribution>,
     extensionFolderPath: string,
-  ): IDebuggerContribution | undefined {
+  ): Partial<IDebuggerContribution> | undefined {
     if (!platformContribution) {
       return undefined;
     }
 
-    const result: IDebuggerContribution = Object.create(null);
+    const result: Partial<IDebuggerContribution> = {};
     if (platformContribution.runtime) {
       if (platformContribution.runtime.indexOf("./") === 0) {
         // TODO
@@ -465,7 +479,7 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
       result.args = platformContribution.args;
     }
 
-    const contribution = platformContribution as IDebuggerContribution;
+    const contribution = platformContribution;
 
     if (contribution.win) {
       result.win = ExecutableDebugAdapter.extract(
@@ -504,7 +518,7 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
     extensionDescriptions: IExtensionDescription[],
     debugType: string,
   ): IDebugAdapterExecutable | undefined {
-    let result: IDebuggerContribution = Object.create(null);
+    let result: Partial<IDebuggerContribution> = {};
     debugType = debugType.toLowerCase();
 
     // merge all contributions into one
@@ -536,7 +550,7 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
     let platformInfo: IPlatformSpecificAdapterContribution | undefined;
     if (
       platform.isWindows &&
-      !process.env.hasOwnProperty("PROCESSOR_ARCHITEW6432")
+      !Object.hasOwn(process.env, "PROCESSOR_ARCHITEW6432")
     ) {
       platformInfo = result.winx86 || result.win || result.windows;
     } else if (platform.isWindows) {

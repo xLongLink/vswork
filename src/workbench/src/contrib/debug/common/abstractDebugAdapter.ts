@@ -88,13 +88,11 @@ export abstract class AbstractDebugAdapter implements IDebugAdapter {
 
   sendRequest(
     command: string,
-    args: any,
+    args: unknown,
     clb: (result: DebugProtocol.Response) => void,
     timeout?: number,
   ): number {
-    const request: any = {
-      command: command,
-    };
+    const request: DebugProtocol.Request = { seq: 0, type: "request", command };
     if (args && Object.keys(args).length > 0) {
       request.arguments = args;
     }

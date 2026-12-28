@@ -410,7 +410,9 @@ export class AdapterManager extends Disposable implements IAdapterManager {
   ): Promise<IAdapterDescriptor | undefined> {
     const config = session.configuration;
     const providers = this.adapterDescriptorFactories.filter(
-      (p) => p.type === config.type && p.createDebugAdapterDescriptor,
+      (p) =>
+        p.type === config.type &&
+        typeof p.createDebugAdapterDescriptor === "function",
     );
     if (providers.length === 1) {
       return providers[0].createDebugAdapterDescriptor(session);

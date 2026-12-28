@@ -27,7 +27,7 @@ export class DebugLifecycle implements IWorkbenchContribution {
     private readonly configurationService: IConfigurationService,
     @IDialogService private readonly dialogService: IDialogService,
   ) {
-    this.disposable = lifecycleService.onBeforeShutdown(async (e) =>
+    this.disposable = lifecycleService.onBeforeShutdown((e) =>
       e.veto(this.shouldVetoShutdown(e.reason), "veto.debug"),
     );
   }

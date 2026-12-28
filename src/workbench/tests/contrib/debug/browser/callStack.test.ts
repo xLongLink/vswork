@@ -77,7 +77,7 @@ export function createTestSession(
     model,
     options,
     {
-      getViewModel(): any {
+      getViewModel() {
         return {
           updateViews(): void {
             // noop

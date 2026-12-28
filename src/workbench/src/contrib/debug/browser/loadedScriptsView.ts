@@ -436,26 +436,27 @@ class SessionTreeItem extends BaseTreeItem {
       }
     }
 
-    let leaf: BaseTreeItem = this;
-    path.split(/[/\\]/).forEach((segment, i) => {
-      if (i === 0 && folder) {
-        const f = folder;
-        leaf = leaf.createIfNeeded(
-          folder.name,
-          (parent) => new RootFolderTreeItem(parent, f),
-        );
-      } else if (i === 0 && url) {
-        leaf = leaf.createIfNeeded(
-          url,
-          (parent) => new BaseTreeItem(parent, url),
-        );
-      } else {
-        leaf = leaf.createIfNeeded(
-          segment,
-          (parent) => new BaseTreeItem(parent, segment),
-        );
-      }
-    });
+    const leaf = path
+      .split(/[/\\]/)
+      .reduce<BaseTreeItem>((parentItem, segment, i) => {
+        if (i === 0 && folder) {
+          const f = folder;
+          return parentItem.createIfNeeded(
+            folder.name,
+            (parent) => new RootFolderTreeItem(parent, f),
+          );
+        } else if (i === 0 && url) {
+          return parentItem.createIfNeeded(
+            url,
+            (parent) => new BaseTreeItem(parent, url),
+          );
+        } else {
+          return parentItem.createIfNeeded(
+            segment,
+            (parent) => new BaseTreeItem(parent, segment),
+          );
+        }
+      }, this);
 
     leaf.setSource(this._session, source);
     if (source.raw.path) {
@@ -686,7 +687,7 @@ export class LoadedScriptsView extends ViewPane {
       sessionListeners.set(session.getId(), store);
 
       store.add(
-        session.onDidChangeName(async () => {
+        session.onDidChangeName(() => {
           const sessionRoot = root.find(session);
           if (sessionRoot) {
             sessionRoot.updateLabel(session.getLabel());

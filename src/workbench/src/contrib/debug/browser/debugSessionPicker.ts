@@ -17,7 +17,7 @@ import { IPickerDebugItem } from "../common/loadedScriptsPicker.js";
 import { IViewsService } from "../../../services/views/common/viewsService.js";
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
 
-export async function showDebugSessionMenu(
+export function showDebugSessionMenu(
   accessor: ServicesAccessor,
   selectAndStartID: string,
 ) {
@@ -52,7 +52,7 @@ export async function showDebugSessionMenu(
   quickPick.activeItems = pickItems.activeItems;
 
   localDisposableStore.add(
-    quickPick.onDidChangeValue(async () => {
+    quickPick.onDidChangeValue(() => {
       quickPick.items = _getPicksAndActiveItem(
         quickPick.value,
         selectAndStartID,

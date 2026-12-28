@@ -12,7 +12,11 @@ import {
   IConfigPresentation,
   State,
 } from "./debug.js";
-import { URI as uri } from "@vswork/core/common/uri.js";
+import {
+  URI as uri,
+  UriComponents,
+  isUriComponents,
+} from "@vswork/core/common/uri.js";
 import { isAbsolute } from "@vswork/core/common/path.js";
 import { deepClone } from "@vswork/core/common/objects.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -33,12 +37,12 @@ export function formatPII(
   excludePII: boolean,
   args: { [key: string]: string } | undefined,
 ): string {
-  return value.replace(_formatPIIRegexp, function (match, group) {
+  return value.replace(_formatPIIRegexp, function (match, group: string) {
     if (excludePII && group.length > 0 && group[0] !== "_") {
       return match;
     }
 
-    return args && args.hasOwnProperty(group) ? args[group] : match;
+    return args && Object.hasOwn(args, group) ? args[group] : match;
   });
 }
 
@@ -119,7 +123,7 @@ export function getExactExpressionStartAndEnd(
   // Some example supported expressions: myVar.prop, a.b.c.d, myVar?.prop, myVar->prop, MyClass::StaticProp, *myVar, ...foo
   // Match any character except a set of characters which often break interesting sub-expressions
   const expression: RegExp = /([^()[\]{}<>\s+\-/%~#^;=|,`!]|->)+/g;
-  let result: RegExpExecArray | null = null;
+  let result: RegExpExecArray | null;
 
   // First find the full expression under the cursor
   while ((result = expression.exec(lineContent))) {
@@ -146,7 +150,7 @@ export function getExactExpressionStartAndEnd(
   // For example in expression 'a.b.c.d', if the focus was under 'b', 'a.b' would be evaluated.
   if (matchingExpression) {
     const subExpression: RegExp = /(\w|\p{L})+/gu;
-    let subExpressionResult: RegExpExecArray | null = null;
+    let subExpressionResult: RegExpExecArray | null;
     while ((subExpressionResult = subExpression.exec(matchingExpression))) {
       const subEnd =
         subExpressionResult.index +
@@ -245,7 +249,7 @@ export function isUriString(s: string | undefined): boolean {
   return !!(s && s.match(_schemePattern));
 }
 
-function stringToUri(source: PathContainer): string | undefined {
+function stringToUri(source: PathContainer): PathContainer["path"] {
   if (typeof source.path === "string") {
     if (
       typeof source.sourceReference === "number" &&
@@ -254,11 +258,11 @@ function stringToUri(source: PathContainer): string | undefined {
       // if there is a source reference, don't touch path
     } else {
       if (isUriString(source.path)) {
-        return <string>(<unknown>uri.parse(source.path));
+        return uri.parse(source.path);
       } else {
         // assume path
         if (isAbsolute(source.path)) {
-          return <string>(<unknown>uri.file(source.path));
+          return uri.file(source.path);
         } else {
           // leave relative path as is
         }
@@ -271,13 +275,7 @@ function stringToUri(source: PathContainer): string | undefined {
 function uriToString(source: PathContainer): string | undefined {
   if (typeof source.path === "object") {
     const u = uri.revive(source.path);
-    if (u) {
-      if (u.scheme === Schemas.file) {
-        return u.fsPath;
-      } else {
-        return u.toString();
-      }
-    }
+    return u.scheme === Schemas.file ? u.fsPath : u.toString();
   }
   return source.path;
 }
@@ -285,7 +283,7 @@ function uriToString(source: PathContainer): string | undefined {
 // path hooks helpers
 
 interface PathContainer {
-  path?: string;
+  path?: string | UriComponents;
   sourceReference?: number;
 }
 
@@ -321,6 +319,16 @@ export function convertToVSCPaths(
     }
   });
   return msg;
+}
+
+function isPathContainer(value: unknown): value is PathContainer {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    "path" in value &&
+    (typeof value.path === "string" || isUriComponents(value.path)) &&
+    (!("sourceReference" in value) || typeof value.sourceReference === "number")
+  );
 }
 
 function convertPaths(
@@ -379,11 +387,21 @@ function convertPaths(
             (<DebugProtocol.GotoTargetsArguments>request.arguments).source,
           );
           break;
-        case "launchVSCode":
-          request.arguments.args.forEach((arg: PathContainer | undefined) =>
-            fixSourcePath(false, arg),
-          );
+        case "launchVSCode": {
+          const args: unknown = request.arguments;
+          if (
+            args &&
+            typeof args === "object" &&
+            "args" in args &&
+            Array.isArray(args.args)
+          ) {
+            const paths: unknown[] = args.args;
+            for (const arg of paths) {
+              if (isPathContainer(arg)) fixSourcePath(false, arg);
+            }
+          }
           break;
+        }
         default:
           break;
       }
@@ -432,9 +450,11 @@ function convertPaths(
               );
             }
             break;
-          case "locations":
-            fixSourcePath(false, response.body?.source);
+          case "locations": {
+            const locations: DebugProtocol.LocationsResponse = response;
+            fixSourcePath(false, locations.body?.source);
             break;
+          }
           default:
             break;
         }

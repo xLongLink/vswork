@@ -34,7 +34,7 @@ import { BareFontInfo } from "@vswork/editor/common/config/fontInfo.js";
 import { createBareFontInfoFromRawSettings } from "@vswork/editor/common/config/fontInfoFromSettings.js";
 import { IRange, Range } from "@vswork/editor/common/core/range.js";
 import { StringBuilder } from "@vswork/editor/common/core/stringBuilder.js";
-import { ITextModel } from "@vswork/editor/common/model.js";
+
 import { ITextModelService } from "@vswork/editor/common/services/resolverService.js";
 import { localize } from "@vswork/core/nls.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -283,38 +283,40 @@ export class DisassemblyView extends EditorPane {
         "debug",
       ).disassemblyView.showSourceCode;
     const lineHeight = this.fontInfo.lineHeight;
-    const thisOM = this;
-    const delegate =
-      new (class implements ITableVirtualDelegate<IDisassembledInstructionEntry> {
-        headerRowHeight: number = 0; // No header
-        getHeight(row: IDisassembledInstructionEntry): number {
-          if (
-            thisOM.isSourceCodeRender &&
-            row.showSourceLocation &&
-            row.instruction.location?.path &&
-            row.instruction.line
-          ) {
-            // instruction line + source lines
-            if (row.instruction.endLine) {
-              return (
-                lineHeight *
-                Math.max(2, row.instruction.endLine - row.instruction.line + 2)
-              );
-            } else {
-              // source is only a single line.
-              return lineHeight * 2;
-            }
+    const delegate: ITableVirtualDelegate<IDisassembledInstructionEntry> = {
+      headerRowHeight: 0,
+      getHeight: (row) => {
+        if (
+          this.isSourceCodeRender &&
+          row.showSourceLocation &&
+          row.instruction.location?.path &&
+          row.instruction.line
+        ) {
+          // instruction line + source lines
+          if (row.instruction.endLine) {
+            return (
+              lineHeight *
+              Math.max(2, row.instruction.endLine - row.instruction.line + 2)
+            );
+          } else {
+            // source is only a single line.
+            return lineHeight * 2;
           }
-
-          // just instruction line
-          return lineHeight;
         }
-      })();
+
+        // just instruction line
+        return lineHeight;
+      },
+    };
 
     const instructionRenderer = this._register(
       this._instantiationService.createInstance(InstructionRenderer, this),
     );
 
+    const renderers = [
+      this._instantiationService.createInstance(BreakpointRenderer, this),
+      instructionRenderer,
+    ];
     this._disassembledInstructions = this._register(
       this._instantiationService.createInstance(
         WorkbenchTable,
@@ -347,10 +349,7 @@ export class DisassemblyView extends EditorPane {
             },
           },
         ],
-        [
-          this._instantiationService.createInstance(BreakpointRenderer, this),
-          instructionRenderer,
-        ],
+        renderers,
         {
           identityProvider: {
             getId: (e: IDisassembledInstructionEntry) => e.instruction.address,
@@ -1121,14 +1120,13 @@ class InstructionRenderer
       const sourceURI = this.getUriFromSource(instruction);
 
       if (sourceURI) {
-        let textModel: ITextModel | undefined = undefined;
         const sourceSB = new StringBuilder(10000);
         const ref = await this.textModelService.createModelReference(sourceURI);
         if (templateData.currentElement.element !== element) {
           ref.dispose(); // avoid a leak when element went stale during async, #192831
           return;
         }
-        textModel = ref.object.textEditorModel;
+        const textModel = ref.object.textEditorModel;
         templateData.cellDisposable.push(ref);
 
         // templateData could have moved on during async.  Double check if it is still the same source.
@@ -1392,7 +1390,7 @@ CommandsRegistry.registerCommand({
     description: COPY_ADDRESS_LABEL,
   },
   id: COPY_ADDRESS_ID,
-  handler: async (
+  handler: (
     accessor: ServicesAccessor,
     entry?: IDisassembledInstructionEntry,
   ) => {

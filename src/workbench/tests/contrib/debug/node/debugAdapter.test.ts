@@ -125,7 +125,7 @@ suite("Debug - Debug Adapter", () => {
           windowsVerbatimArguments: true,
         },
       );
-      const capturedArgs: string[] | undefined = existsSync(outputPath)
+      const capturedArgs: unknown = existsSync(outputPath)
         ? JSON.parse(await readFile(outputPath, "utf8"))
         : undefined;
 
@@ -133,7 +133,9 @@ suite("Debug - Debug Adapter", () => {
         {
           status: result.status,
           error: result.error?.message,
-          capturedArgs: capturedArgs?.slice(0, roundTripArgs.length),
+          capturedArgs:
+            Array.isArray(capturedArgs) &&
+            capturedArgs.slice(0, roundTripArgs.length),
           sideEffectCreated: existsSync(sideEffectPath),
         },
         {

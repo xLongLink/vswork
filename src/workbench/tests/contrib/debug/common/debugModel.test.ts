@@ -12,7 +12,6 @@ import {
 } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
-  mockObject,
   upcastDeepPartial,
   upcastPartial,
 } from "@vswork/core/tests/common/mock.js";
@@ -47,7 +46,8 @@ suite("DebugModel", () => {
         logMessage: "log message",
       });
       const strigified = JSON.stringify(fbp);
-      const parsed = JSON.parse(strigified);
+      const parsed: unknown = JSON.parse(strigified);
+      assert.ok(parsed && typeof parsed === "object" && "id" in parsed);
       assert.equal(parsed.id, fbp.getId());
     });
   });
@@ -167,7 +167,28 @@ suite("DebugModel", () => {
         "id",
       );
       const strigified = JSON.stringify(ebp);
-      const parsed = JSON.parse(strigified);
+      const parsed: unknown = JSON.parse(strigified);
+      function isExceptionBreakpoint(
+        value: unknown,
+      ): value is ReturnType<ExceptionBreakpoint["toJSON"]> {
+        return (
+          !!value &&
+          typeof value === "object" &&
+          "filter" in value &&
+          typeof value.filter === "string" &&
+          "label" in value &&
+          typeof value.label === "string" &&
+          "supportsCondition" in value &&
+          typeof value.supportsCondition === "boolean" &&
+          "description" in value &&
+          typeof value.description === "string" &&
+          "conditionDescription" in value &&
+          typeof value.conditionDescription === "string" &&
+          "id" in value &&
+          typeof value.id === "string"
+        );
+      }
+      assert.ok(isExceptionBreakpoint(parsed));
       const newEbp = new ExceptionBreakpoint(parsed);
       assert.ok(ebp.matches(newEbp));
     });
@@ -224,17 +245,16 @@ suite("DebugModel", () => {
       return runWithFakedTimers({}, async () => {
         const topFrameDeferred = new DeferredPromise<void>();
         const wholeStackDeferred = new DeferredPromise<void>();
-        const fakeThread = mockObject<Thread>()({
+        const fakeThread = upcastPartial<Thread>({
           session: upcastDeepPartial<IDebugSession>({
             capabilities: { supportsDelayedStackTraceLoading: true },
           }),
           getCallStack: () => [],
           getStaleCallStack: () => [],
+          fetchCallStack: (levels: number) =>
+            levels === 1 ? topFrameDeferred.p : wholeStackDeferred.p,
+          getId: () => "1",
         });
-        fakeThread.fetchCallStack.callsFake((levels: number) => {
-          return levels === 1 ? topFrameDeferred.p : wholeStackDeferred.p;
-        });
-        fakeThread.getId.returns(1);
 
         const disposable = new DisposableStore();
         const storage = disposable.add(new TestStorageService());
@@ -250,7 +270,7 @@ suite("DebugModel", () => {
         let whole1Resolved = false;
         let top2Resolved = false;
         let whole2Resolved = false;
-        const result1 = model.refreshTopOfCallstack(fakeThread as any);
+        const result1 = model.refreshTopOfCallstack(fakeThread);
         result1.topCallStack
           .then(() => (top1Resolved = true))
           .catch(onUnexpectedError);
@@ -258,7 +278,7 @@ suite("DebugModel", () => {
           .then(() => (whole1Resolved = true))
           .catch(onUnexpectedError);
 
-        const result2 = model.refreshTopOfCallstack(fakeThread as any);
+        const result2 = model.refreshTopOfCallstack(fakeThread);
         result2.topCallStack
           .then(() => (top2Resolved = true))
           .catch(onUnexpectedError);

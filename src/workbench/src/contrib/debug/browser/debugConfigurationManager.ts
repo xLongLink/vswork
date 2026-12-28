@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { sequence } from "@vswork/core/common/async.js";
 import {
@@ -294,13 +297,15 @@ export class ConfigurationManager implements IConfigurationManager {
       .filter(
         (p) =>
           p.type === type &&
-          p.resolveDebugConfigurationWithSubstitutedVariables,
+          typeof p.resolveDebugConfigurationWithSubstitutedVariables ===
+            "function",
       )
       .concat(
         this.configProviders.filter(
           (p) =>
             p.type === "*" &&
-            p.resolveDebugConfigurationWithSubstitutedVariables,
+            typeof p.resolveDebugConfigurationWithSubstitutedVariables ===
+              "function",
         ),
       );
 
@@ -326,7 +331,7 @@ export class ConfigurationManager implements IConfigurationManager {
     folderUri: uri | undefined,
     type: string,
     token: CancellationToken,
-  ): Promise<any[]> {
+  ): Promise<IConfig[]> {
     await this.adapterManager.activateDebuggers("onDebugInitialConfigurations");
     const results = await Promise.all(
       this.configProviders
@@ -334,7 +339,7 @@ export class ConfigurationManager implements IConfigurationManager {
           (p) =>
             p.type === type &&
             p.triggerKind === DebugConfigurationProviderTriggerKind.Initial &&
-            p.provideDebugConfigurations,
+            typeof p.provideDebugConfigurations === "function",
         )
         .map((p) => p.provideDebugConfigurations!(folderUri, token)),
     );
@@ -408,7 +413,7 @@ export class ConfigurationManager implements IConfigurationManager {
             (p) =>
               p.type === type &&
               p.triggerKind === DebugConfigurationProviderTriggerKind.Dynamic &&
-              p.provideDebugConfigurations,
+              typeof p.provideDebugConfigurations === "function",
           );
         },
         type,
@@ -468,7 +473,9 @@ export class ConfigurationManager implements IConfigurationManager {
               token.token,
             );
           } catch (err) {
-            this.logService.error(err);
+            this.logService.error(
+              err instanceof Error ? err : getErrorMessage(err),
+            );
             disposables.dispose();
             return;
           }
@@ -500,7 +507,7 @@ export class ConfigurationManager implements IConfigurationManager {
       (p) =>
         p.type === type &&
         p.triggerKind === DebugConfigurationProviderTriggerKind.Dynamic &&
-        p.provideDebugConfigurations,
+        typeof p.provideDebugConfigurations === "function",
     );
     this.getLaunches().forEach((launch) => {
       if (provider) {
@@ -576,12 +583,10 @@ export class ConfigurationManager implements IConfigurationManager {
   }
 
   getRecentDynamicConfigurations(): { name: string; type: string }[] {
-    return JSON.parse(
-      this.storageService.get(
-        DEBUG_RECENT_DYNAMIC_CONFIGURATIONS,
-        StorageScope.WORKSPACE,
-        "[]",
-      ),
+    return this.storageService.getObject<{ name: string; type: string }[]>(
+      DEBUG_RECENT_DYNAMIC_CONFIGURATIONS,
+      StorageScope.WORKSPACE,
+      [],
     );
   }
 
@@ -1084,7 +1089,7 @@ class Launch extends AbstractLaunch implements ILaunch {
   ): Promise<{ editor: IEditorPane | null; created: boolean }> {
     const resource = this.uri;
     let created = false;
-    let content = "";
+    let content: string;
     try {
       const fileContent = await this.fileService.readFile(resource);
       content = fileContent.value.toString();
@@ -1109,8 +1114,9 @@ class Launch extends AbstractLaunch implements ILaunch {
           nls.localize(
             "DebugConfig.failed",
             "Unable to create 'launch.json' file inside the '.vscode' folder ({0}).",
-            error.message,
+            getErrorMessage(error),
           ),
+          { cause: error },
         );
       }
     }
@@ -1269,8 +1275,6 @@ class UserLaunch extends AbstractLaunch implements ILaunch {
 
   async openConfigFile({
     preserveFocus,
-    type,
-    useInitialContent,
   }: {
     preserveFocus: boolean;
     type?: string;

@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { getWindowId } from "@vswork/core/browser/dom.js";
 import { List } from "@vswork/core/browser/ui/list/listWidget.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -268,15 +271,19 @@ interface CallStackContext {
   frameId: string;
 }
 
-function isThreadContext(obj: any): obj is CallStackContext {
+function isThreadContext(
+  obj: unknown,
+): obj is Pick<CallStackContext, "sessionId" | "threadId"> {
   return (
-    obj && typeof obj.sessionId === "string" && typeof obj.threadId === "string"
+    isSessionContext(obj) &&
+    "threadId" in obj &&
+    typeof obj.threadId === "string"
   );
 }
 
 async function getThreadAndRun(
   accessor: ServicesAccessor,
-  sessionAndThreadId: CallStackContext | unknown,
+  sessionAndThreadId: unknown,
   run: (thread: IThread) => Promise<void>,
 ): Promise<void> {
   const debugService = accessor.get(IDebugService);
@@ -316,18 +323,15 @@ async function getThreadAndRun(
   }
 }
 
-function isStackFrameContext(obj: any): obj is CallStackContext {
+function isStackFrameContext(obj: unknown): obj is CallStackContext {
   return (
-    obj &&
-    typeof obj.sessionId === "string" &&
-    typeof obj.threadId === "string" &&
-    typeof obj.frameId === "string"
+    isThreadContext(obj) && "frameId" in obj && typeof obj.frameId === "string"
   );
 }
 
 function getFrame(
   debugService: IDebugService,
-  context: CallStackContext | unknown,
+  context: unknown,
 ): IStackFrame | undefined {
   if (isStackFrameContext(context)) {
     const session = debugService.getModel().getSession(context.sessionId);
@@ -348,8 +352,15 @@ function getFrame(
   return undefined;
 }
 
-function isSessionContext(obj: any): obj is CallStackContext {
-  return obj && typeof obj.sessionId === "string";
+function isSessionContext(
+  obj: unknown,
+): obj is Pick<CallStackContext, "sessionId"> {
+  return (
+    typeof obj === "object" &&
+    obj !== null &&
+    "sessionId" in obj &&
+    typeof obj.sessionId === "string"
+  );
 }
 
 async function changeDebugConsoleFocus(
@@ -508,11 +519,7 @@ function findNextVisibleFrame(
 // Same for stackFrame commands and session commands.
 CommandsRegistry.registerCommand({
   id: COPY_STACK_TRACE_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     const textResourcePropertiesService = accessor.get(
       ITextResourcePropertiesService,
     );
@@ -533,11 +540,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: REVERSE_CONTINUE_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     await getThreadAndRun(accessor, context, (thread) =>
       thread.reverseContinue(),
     );
@@ -546,11 +549,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: STEP_BACK_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     const contextKeyService = accessor.get(IContextKeyService);
     if (CONTEXT_DISASSEMBLY_VIEW_FOCUS.getValue(contextKeyService)) {
       await getThreadAndRun(accessor, context, (thread: IThread) =>
@@ -566,11 +565,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: TERMINATE_THREAD_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     await getThreadAndRun(accessor, context, (thread) => thread.terminate());
   },
 });
@@ -619,7 +614,11 @@ CommandsRegistry.registerCommand({
 
           return await stackFrame.thread.session
             .goto(stackFrame.thread.threadId, id)
-            .catch((e) => notificationService.warn(e));
+            .catch((e) =>
+              notificationService.warn(
+                e instanceof Error ? e : getErrorMessage(e),
+              ),
+            );
         }
       }
     }
@@ -635,11 +634,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: CALLSTACK_TOP_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    _context: CallStackContext | unknown,
-  ) => {
+  handler: (accessor: ServicesAccessor, _: string, _context: unknown) => {
     const debugService = accessor.get(IDebugService);
     goToTopOfCallStack(debugService);
   },
@@ -647,11 +642,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: CALLSTACK_BOTTOM_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    _context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, _context: unknown) => {
     const debugService = accessor.get(IDebugService);
     await goToBottomOfCallStack(debugService);
   },
@@ -659,11 +650,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: CALLSTACK_UP_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    _context: CallStackContext | unknown,
-  ) => {
+  handler: (accessor: ServicesAccessor, _: string, _context: unknown) => {
     const debugService = accessor.get(IDebugService);
     navigateCallStack(debugService, false)?.catch(onUnexpectedError);
   },
@@ -671,11 +658,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: CALLSTACK_DOWN_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    _context: CallStackContext | unknown,
-  ) => {
+  handler: (accessor: ServicesAccessor, _: string, _context: unknown) => {
     const debugService = accessor.get(IDebugService);
     navigateCallStack(debugService, true)?.catch(onUnexpectedError);
   },
@@ -701,11 +684,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: CONTEXT_IN_DEBUG_REPL,
   primary: KeyMod.CtrlCmd | KeyCode.PageDown,
   mac: { primary: KeyMod.Shift | KeyMod.CtrlCmd | KeyCode.BracketRight },
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    _context: CallStackContext | unknown,
-  ) => {
+  handler: (accessor: ServicesAccessor, _: string, _context: unknown) => {
     changeDebugConsoleFocus(accessor, true)?.catch(onUnexpectedError);
   },
 });
@@ -716,11 +695,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: CONTEXT_IN_DEBUG_REPL,
   primary: KeyMod.CtrlCmd | KeyCode.PageUp,
   mac: { primary: KeyMod.Shift | KeyMod.CtrlCmd | KeyCode.BracketLeft },
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    _context: CallStackContext | unknown,
-  ) => {
+  handler: (accessor: ServicesAccessor, _: string, _context: unknown) => {
     changeDebugConsoleFocus(accessor, false)?.catch(onUnexpectedError);
   },
 });
@@ -730,11 +705,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib,
   primary: KeyMod.Shift | KeyMod.CtrlCmd | KeyCode.F5,
   when: CONTEXT_IN_DEBUG_MODE,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     const debugService = accessor.get(IDebugService);
     const configurationService = accessor.get(IConfigurationService);
     let session: IDebugSession | undefined;
@@ -773,11 +744,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib,
   primary: KeyCode.F10,
   when: CONTEXT_DEBUG_STATE.isEqualTo("stopped"),
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     const contextKeyService = accessor.get(IContextKeyService);
     if (CONTEXT_DISASSEMBLY_VIEW_FOCUS.getValue(contextKeyService)) {
       await getThreadAndRun(accessor, context, (thread: IThread) =>
@@ -801,11 +768,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   primary: STEP_INTO_KEYBINDING,
   // Use a more flexible when clause to not allow full screen command to take over when F11 pressed a lot of times
   when: CONTEXT_DEBUG_STATE.notEqualsTo("inactive"),
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     const contextKeyService = accessor.get(IContextKeyService);
     if (CONTEXT_DISASSEMBLY_VIEW_FOCUS.getValue(contextKeyService)) {
       await getThreadAndRun(accessor, context, (thread: IThread) =>
@@ -827,11 +790,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     CONTEXT_DEBUG_STATE.isEqualTo("stopped"),
     CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES,
   ),
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     const contextKeyService = accessor.get(IContextKeyService);
     if (CONTEXT_DISASSEMBLY_VIEW_FOCUS.getValue(contextKeyService)) {
       await getThreadAndRun(accessor, context, (thread: IThread) =>
@@ -850,11 +809,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib + 2, // take priority over focus next part while we are debugging
   primary: KeyCode.F6,
   when: CONTEXT_DEBUG_STATE.isEqualTo("running"),
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     await getThreadAndRun(accessor, context, (thread) => thread.pause());
   },
 });
@@ -868,11 +823,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     CONTEXT_DEBUG_STATE.isEqualTo("stopped"),
   ),
   weight: KeybindingWeight.WorkbenchContrib,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    _context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, _context: unknown) => {
     const quickInputService = accessor.get(IQuickInputService);
     const debugService = accessor.get(IDebugService);
     const session = debugService.getViewModel().focusedSession;
@@ -954,7 +905,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 async function stopHandler(
   accessor: ServicesAccessor,
   _: unknown,
-  context: CallStackContext | unknown,
+  context: unknown,
   disconnect: boolean,
   suspend?: boolean,
 ): Promise<void> {
@@ -1015,11 +966,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
 CommandsRegistry.registerCommand({
   id: RESTART_FRAME_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     const debugService = accessor.get(IDebugService);
     const notificationService = accessor.get(INotificationService);
     const frame = getFrame(debugService, context);
@@ -1027,7 +974,7 @@ CommandsRegistry.registerCommand({
       try {
         await frame.restart();
       } catch (e) {
-        notificationService.error(e);
+        notificationService.error(e instanceof Error ? e : getErrorMessage(e));
       }
     }
   },
@@ -1038,11 +985,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib + 10, // Use a stronger weight to get priority over start debugging F5 shortcut
   primary: KeyCode.F5,
   when: CONTEXT_DEBUG_STATE.isEqualTo("stopped"),
-  handler: async (
-    accessor: ServicesAccessor,
-    _: string,
-    context: CallStackContext | unknown,
-  ) => {
+  handler: async (accessor: ServicesAccessor, _: string, context: unknown) => {
     await getThreadAndRun(accessor, context, (thread) => thread.continue());
   },
 });
@@ -1085,7 +1028,7 @@ CommandsRegistry.registerCommand({
   id: SELECT_AND_START_ID,
   handler: async (
     accessor: ServicesAccessor,
-    debugType: string | unknown,
+    debugType: unknown,
     debugStartOptions?: { noDebug?: boolean },
   ) => {
     const quickInputService = accessor.get(IQuickInputService);
@@ -1123,7 +1066,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: SELECT_DEBUG_CONSOLE_ID,
-  handler: async (accessor: ServicesAccessor) => {
+  handler: (accessor: ServicesAccessor) => {
     const quickInputService = accessor.get(IQuickInputService);
     quickInputService.quickAccess.show(DEBUG_CONSOLE_QUICK_ACCESS_PREFIX);
   },
@@ -1131,10 +1074,8 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: SELECT_DEBUG_SESSION_ID,
-  handler: async (accessor: ServicesAccessor) => {
-    showDebugSessionMenu(accessor, SELECT_AND_START_ID)?.catch(
-      onUnexpectedError,
-    );
+  handler: (accessor: ServicesAccessor) => {
+    showDebugSessionMenu(accessor, SELECT_AND_START_ID);
   },
 });
 
@@ -1245,7 +1186,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: CONTEXT_WATCH_EXPRESSIONS_FOCUSED,
   primary: KeyCode.F2,
   mac: { primary: KeyCode.Enter },
-  handler: (accessor: ServicesAccessor, expression: Expression | unknown) => {
+  handler: (accessor: ServicesAccessor, expression: unknown) => {
     const debugService = accessor.get(IDebugService);
     if (!(expression instanceof Expression)) {
       const listService = accessor.get(IListService);
@@ -1266,10 +1207,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
 CommandsRegistry.registerCommand({
   id: SET_EXPRESSION_COMMAND_ID,
-  handler: async (
-    accessor: ServicesAccessor,
-    expression: Expression | unknown,
-  ) => {
+  handler: (accessor: ServicesAccessor, expression: unknown) => {
     const debugService = accessor.get(IDebugService);
     if (expression instanceof Expression || expression instanceof Variable) {
       debugService.getViewModel().setSelectedExpression(expression, true);
@@ -1306,7 +1244,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   ),
   primary: KeyCode.Delete,
   mac: { primary: KeyMod.CtrlCmd | KeyCode.Backspace },
-  handler: (accessor: ServicesAccessor, expression: Expression | unknown) => {
+  handler: (accessor: ServicesAccessor, expression: unknown) => {
     const debugService = accessor.get(IDebugService);
 
     if (expression instanceof Expression) {
@@ -1404,7 +1342,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
     if (list instanceof List) {
       const focused = list.getFocusedElements();
-      const element = focused.length ? focused[0] : undefined;
+      const element: unknown = focused.length ? focused[0] : undefined;
       if (element instanceof Breakpoint) {
         debugService
           .removeBreakpoints(element.getId())
@@ -1705,7 +1643,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
+    override async run(accessor: ServicesAccessor): Promise<unknown> {
       const env = accessor.get(IEnvironmentService);
       if (!env.isExtensionDevelopment && !env.extensionTestsLocationURI) {
         throw new Error(

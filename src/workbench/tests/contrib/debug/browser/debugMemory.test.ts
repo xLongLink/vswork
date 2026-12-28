@@ -10,7 +10,7 @@ import {
   VSBuffer,
 } from "@vswork/core/common/buffer.js";
 import { Emitter } from "@vswork/core/common/event.js";
-import { mockObject, MockObject } from "@vswork/core/tests/common/mock.js";
+
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { MemoryRangeType } from "../../../../src/contrib/debug/common/debug.js";
 import { MemoryRegion } from "../../../../src/contrib/debug/common/debugModel.js";
@@ -31,7 +31,7 @@ suite("Debug - Memory", () => {
     let memory: VSBuffer;
     let unreadable: number;
     let invalidateMemoryEmitter: Emitter<DebugProtocol.MemoryEvent>;
-    let session: MockObject<MockSession, "onDidInvalidateMemory">;
+
     let region: MemoryRegion;
 
     setup(() => {
@@ -43,54 +43,46 @@ suite("Debug - Memory", () => {
       invalidateMemoryEmitter = new Emitter();
       unreadable = 0;
 
-      session = mockObject<MockSession>()({
-        onDidInvalidateMemory: invalidateMemoryEmitter.event,
-      });
-
-      session.readMemory.callsFake(
-        (ref: string, fromOffset: number, count: number) => {
-          const res: DebugProtocol.ReadMemoryResponse = {
-            ...dapResponseCommon,
-            body: {
-              address: "0",
-              data: encodeBase64(
-                memory.slice(
-                  fromOffset,
-                  fromOffset + Math.max(0, count - unreadable),
-                ),
+      const session = new (class extends MockSession {
+        override get onDidInvalidateMemory() {
+          return invalidateMemoryEmitter.event;
+        }
+      })();
+      session.readMemory = (ref: string, fromOffset: number, count: number) => {
+        const res: DebugProtocol.ReadMemoryResponse = {
+          ...dapResponseCommon,
+          body: {
+            address: "0",
+            data: encodeBase64(
+              memory.slice(
+                fromOffset,
+                fromOffset + Math.max(0, count - unreadable),
               ),
-              unreadableBytes: unreadable,
-            },
-          };
+            ),
+            unreadableBytes: unreadable,
+          },
+        };
 
-          unreadable = 0;
+        unreadable = 0;
 
-          return Promise.resolve(res);
-        },
-      );
+        return Promise.resolve(res);
+      };
+      session.writeMemory = (ref: string, fromOffset: number, data: string) => {
+        const decoded = decodeBase64(data);
+        for (let i = 0; i < decoded.byteLength; i++) {
+          memory.buffer[fromOffset + i] = decoded.buffer[i];
+        }
 
-      session.writeMemory.callsFake(
-        (
-          ref: string,
-          fromOffset: number,
-          data: string,
-        ): DebugProtocol.WriteMemoryResponse => {
-          const decoded = decodeBase64(data);
-          for (let i = 0; i < decoded.byteLength; i++) {
-            memory.buffer[fromOffset + i] = decoded.buffer[i];
-          }
+        return Promise.resolve({
+          ...dapResponseCommon,
+          body: {
+            bytesWritten: decoded.byteLength,
+            offset: fromOffset,
+          },
+        });
+      };
 
-          return {
-            ...dapResponseCommon,
-            body: {
-              bytesWritten: decoded.byteLength,
-              offset: fromOffset,
-            },
-          };
-        },
-      );
-
-      region = new MemoryRegion("ref", session as any);
+      region = new MemoryRegion("ref", session);
     });
 
     teardown(() => {

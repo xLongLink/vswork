@@ -111,10 +111,14 @@ export class StatusBarColorProvider implements IWorkbenchContribution {
     @IConfigurationService
     private readonly configurationService: IConfigurationService,
   ) {
-    this.debugService.onDidChangeState(this.update, this, this.disposables);
+    this.debugService.onDidChangeState(
+      () => this.update(),
+      undefined,
+      this.disposables,
+    );
     this.contextService.onDidChangeWorkbenchState(
-      this.update,
-      this,
+      () => this.update(),
+      undefined,
       this.disposables,
     );
     this.configurationService.onDidChangeConfiguration(

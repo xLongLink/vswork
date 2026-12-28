@@ -830,6 +830,7 @@ export interface IExpressionContainer extends ITreeElement, IExpressionValue {
 }
 
 export interface IExpression extends IExpressionContainer {
+  toString(): string;
   name: string;
 }
 
@@ -2377,12 +2378,17 @@ export interface IDebugVisualizationTreeItem {
   canEdit?: boolean;
 }
 
-export namespace IDebugVisualizationTreeItem {
+export declare namespace IDebugVisualizationTreeItem {
   export type Serialized = IDebugVisualizationTreeItem;
-  export const deserialize = (v: Serialized): IDebugVisualizationTreeItem => v;
-  export const serialize = (item: IDebugVisualizationTreeItem): Serialized =>
-    item;
 }
+export const IDebugVisualizationTreeItem = {
+  deserialize: (
+    v: IDebugVisualizationTreeItem.Serialized,
+  ): IDebugVisualizationTreeItem => v,
+  serialize: (
+    item: IDebugVisualizationTreeItem,
+  ): IDebugVisualizationTreeItem.Serialized => item,
+};
 
 export interface IDebugVisualization {
   id: number;
@@ -2392,7 +2398,7 @@ export interface IDebugVisualization {
   visualization: MainThreadDebugVisualization | undefined;
 }
 
-export namespace IDebugVisualization {
+export declare namespace IDebugVisualization {
   export interface Serialized {
     id: number;
     name: string;
@@ -2400,8 +2406,9 @@ export namespace IDebugVisualization {
     iconClass?: string;
     visualization?: MainThreadDebugVisualization;
   }
-
-  export const deserialize = (v: Serialized): IDebugVisualization => ({
+}
+export const IDebugVisualization = {
+  deserialize: (v: IDebugVisualization.Serialized): IDebugVisualization => ({
     id: v.id,
     name: v.name,
     iconPath: v.iconPath && {
@@ -2410,8 +2417,8 @@ export namespace IDebugVisualization {
     },
     iconClass: v.iconClass,
     visualization: v.visualization,
-  });
-
-  export const serialize = (visualizer: IDebugVisualization): Serialized =>
-    visualizer;
-}
+  }),
+  serialize: (
+    visualizer: IDebugVisualization,
+  ): IDebugVisualization.Serialized => visualizer,
+};

@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { AriaRole } from "@vswork/core/browser/ui/aria/aria.js";
@@ -404,6 +407,14 @@ export class CallStackView extends ViewPane {
     const treeContainer = renderViewTree(container);
 
     this.dataSource = new CallStackDataSource(this.debugService);
+    const renderers = [
+      this.instantiationService.createInstance(SessionsRenderer),
+      this.instantiationService.createInstance(ThreadsRenderer),
+      this.instantiationService.createInstance(StackFramesRenderer),
+      this.instantiationService.createInstance(ErrorsRenderer),
+      new LoadMoreRenderer(),
+      new ShowMoreRenderer(),
+    ];
     this.tree = this.instantiationService.createInstance(
       WorkbenchCompressibleAsyncDataTree<
         IDebugModel,
@@ -414,14 +425,7 @@ export class CallStackView extends ViewPane {
       treeContainer,
       new CallStackDelegate(),
       new CallStackCompressionDelegate(this.debugService),
-      [
-        this.instantiationService.createInstance(SessionsRenderer),
-        this.instantiationService.createInstance(ThreadsRenderer),
-        this.instantiationService.createInstance(StackFramesRenderer),
-        this.instantiationService.createInstance(ErrorsRenderer),
-        new LoadMoreRenderer(),
-        new ShowMoreRenderer(),
-      ],
+      renderers,
       this.dataSource,
       {
         accessibilityProvider: new CallStackAccessibilityProvider(),
@@ -652,6 +656,7 @@ export class CallStackView extends ViewPane {
           this.tree.reveal(element);
         }
       } catch {
+        // The selection may no longer be in the tree.
       } finally {
         this.ignoreSelectionChangedEvent = false;
       }
@@ -670,10 +675,14 @@ export class CallStackView extends ViewPane {
       // Ignore errors from this expansions because we are not aware if we rendered the threads and sessions or we hide them to declutter the view
       try {
         await expandTo(thread.session, this.tree);
-      } catch {}
+      } catch {
+        // The node may be hidden.
+      }
       try {
         await this.tree.expand(thread);
-      } catch {}
+      } catch {
+        // The node may be hidden.
+      }
 
       const toReveal = stackFrame || session;
       if (toReveal) {
@@ -1222,7 +1231,9 @@ class StackFramesRenderer implements ICompressibleTreeRenderer<
             try {
               await stackFrame.restart();
             } catch (e) {
-              this.notificationService.error(e);
+              this.notificationService.error(
+                e instanceof Error ? e : getErrorMessage(e),
+              );
             }
           },
         ),

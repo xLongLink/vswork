@@ -8,11 +8,14 @@ import { Server } from "@vswork/core/parts/ipc/node/ipc.cp.js";
 import { TelemetryAppenderChannel } from "@vswork/platform/telemetry/common/telemetryIpc.js";
 import { OneDataSystemAppender } from "@vswork/platform/telemetry/node/1dsAppender.js";
 
+const metadata: unknown = JSON.parse(process.argv[3]);
+if (!metadata || typeof metadata !== "object" || Array.isArray(metadata))
+  throw new TypeError("Invalid telemetry metadata");
 const appender = new OneDataSystemAppender(
   undefined,
   false,
   process.argv[2],
-  JSON.parse(process.argv[3]),
+  { ...metadata },
   process.argv[4],
 );
 process.once(

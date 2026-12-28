@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync } from "@vswork/core/common/errors.js";
+import { getErrorMessage, handleAsync } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import * as objects from "@vswork/core/common/objects.js";
@@ -138,7 +138,7 @@ export class RawDebugSession implements IDisposable {
     @IDialogService private readonly dialogSerivce: IDialogService,
   ) {
     this.debugAdapter = debugAdapter;
-    this._capabilities = Object.create(null);
+    this._capabilities = {};
 
     this.toDispose.add(
       this.debugAdapter.onError((err) => {
@@ -349,7 +349,7 @@ export class RawDebugSession implements IDisposable {
   async initialize(
     args: DebugProtocol.InitializeRequestArguments,
   ): Promise<DebugProtocol.InitializeResponse | undefined> {
-    const response = await this.send(
+    const response = await this.send<DebugProtocol.InitializeResponse>(
       "initialize",
       args,
       undefined,
@@ -366,7 +366,7 @@ export class RawDebugSession implements IDisposable {
   /**
    * Terminate the debuggee and shutdown the adapter
    */
-  disconnect(args: DebugProtocol.DisconnectArguments): Promise<any> {
+  disconnect(args: DebugProtocol.DisconnectArguments): Promise<void> {
     const terminateDebuggee = this.capabilities.supportTerminateDebuggee
       ? args.terminateDebuggee
       : undefined;
@@ -388,13 +388,11 @@ export class RawDebugSession implements IDisposable {
   async launchOrAttach(
     config: IConfig,
   ): Promise<DebugProtocol.Response | undefined> {
-    const response = await this.send(
-      config.request,
-      config,
-      undefined,
-      undefined,
-      false,
-    );
+    const response = await this.send<
+      Omit<DebugProtocol.Response, "body"> & {
+        body?: DebugProtocol.Capabilities;
+      }
+    >(config.request, config, undefined, undefined, false);
     if (response) {
       this.mergeCapabilities(response.body);
     }
@@ -413,7 +411,9 @@ export class RawDebugSession implements IDisposable {
         this.terminated = true;
         return this.send("terminate", { restart }, undefined);
       }
-      return this.disconnect({ terminateDebuggee: true, restart });
+      return this.disconnect({ terminateDebuggee: true, restart }).then(
+        () => undefined,
+      );
     }
     return Promise.reject(new Error("terminated not supported"));
   }
@@ -801,7 +801,7 @@ export class RawDebugSession implements IDisposable {
 
   custom(
     request: string,
-    args: any,
+    args: unknown,
   ): Promise<DebugProtocol.Response | undefined> {
     return this.send(request, args);
   }
@@ -913,7 +913,7 @@ export class RawDebugSession implements IDisposable {
         safeSendResponse(response);
       } catch (err) {
         response.success = false;
-        response.message = err.message;
+        response.message = getErrorMessage(err);
         safeSendResponse(response);
       }
     } else if (request.command === "runInTerminal") {
@@ -930,7 +930,7 @@ export class RawDebugSession implements IDisposable {
         safeSendResponse(resp);
       } catch (err) {
         response.success = false;
-        response.message = err.message;
+        response.message = getErrorMessage(err);
         safeSendResponse(response);
       }
     } else if (request.command === "startDebugging") {
@@ -942,7 +942,10 @@ export class RawDebugSession implements IDisposable {
           ...{
             request: args.request,
             type: this.dbgr.type,
-            name: args.configuration.name || this.name,
+            name:
+              (typeof args.configuration.name === "string" &&
+                args.configuration.name) ||
+              this.name,
           },
         };
         const success = await this.dbgr.startDebugging(config, this.sessionId);
@@ -955,7 +958,7 @@ export class RawDebugSession implements IDisposable {
         }
       } catch (err) {
         response.success = false;
-        response.message = err.message;
+        response.message = getErrorMessage(err);
         safeSendResponse(response);
       }
     } else {
@@ -1001,12 +1004,19 @@ export class RawDebugSession implements IDisposable {
 
   private send<R extends DebugProtocol.Response>(
     command: string,
-    args: any,
+    args: unknown,
+    token?: CancellationToken,
+    timeout?: number,
+    showErrors?: boolean,
+  ): Promise<R | undefined>;
+  private async send(
+    command: string,
+    args: unknown,
     token?: CancellationToken,
     timeout?: number,
     showErrors = true,
-  ): Promise<R | undefined> {
-    return new Promise<DebugProtocol.Response | undefined>(
+  ): Promise<DebugProtocol.Response | undefined> {
+    const response = await new Promise<DebugProtocol.Response | undefined>(
       (completeDispatch, errorDispatch) => {
         if (!this.debugAdapter) {
           if (this.inShutdown) {
@@ -1033,11 +1043,7 @@ export class RawDebugSession implements IDisposable {
           (response: DebugProtocol.Response) => {
             cancelationListener?.dispose();
 
-            if (response.success) {
-              completeDispatch(response);
-            } else {
-              errorDispatch(response);
-            }
+            completeDispatch(response);
           },
           timeout,
         );
@@ -1051,13 +1057,15 @@ export class RawDebugSession implements IDisposable {
           });
         }
       },
-    ).then(undefined, (err) =>
-      Promise.reject(this.handleErrorResponse(err, showErrors)),
     );
+    if (response && !response.success) {
+      throw this.handleErrorResponse(response, showErrors);
+    }
+    return response;
   }
 
   private handleErrorResponse(
-    errorResponse: DebugProtocol.Response,
+    errorResponse: Partial<DebugProtocol.ErrorResponse>,
     showErrors: boolean,
   ): Error {
     if (

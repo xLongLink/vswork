@@ -5,7 +5,7 @@
 
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import severity from "@vswork/core/common/severity.js";
-import { isObject, isString } from "@vswork/core/common/types.js";
+import { isObject } from "@vswork/core/common/types.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import * as nls from "@vswork/core/nls.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -114,7 +114,7 @@ export class RawObjectReplElement implements IExpression, INestingReplElement {
   constructor(
     private id: string,
     public name: string,
-    public valueObj: any,
+    public valueObj: unknown,
     public sourceData?: IReplElementSource,
     public annotation?: string,
   ) {}
@@ -132,10 +132,10 @@ export class RawObjectReplElement implements IExpression, INestingReplElement {
       return "null";
     } else if (Array.isArray(this.valueObj)) {
       return `Array[${this.valueObj.length}]`;
+    } else if (typeof this.valueObj === "string") {
+      return `"${this.valueObj}"`;
     } else if (isObject(this.valueObj)) {
       return "Object";
-    } else if (isString(this.valueObj)) {
-      return `"${this.valueObj}"`;
     }
 
     return String(this.valueObj) || "";
@@ -163,14 +163,15 @@ export class RawObjectReplElement implements IExpression, INestingReplElement {
             new RawObjectReplElement(`${this.id}:${index}`, String(index), v),
         );
     } else if (isObject(this.valueObj)) {
-      result = Object.getOwnPropertyNames(this.valueObj)
+      const value = this.valueObj;
+      result = Object.getOwnPropertyNames(value)
         .slice(0, RawObjectReplElement.MAX_CHILDREN)
         .map(
           (key, index) =>
             new RawObjectReplElement(
               `${this.id}:${index}`,
               key,
-              this.valueObj[key],
+              Reflect.get(value, key),
             ),
         );
     }

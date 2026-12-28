@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
   IKeyboardEvent,
@@ -304,65 +307,64 @@ export class BreakpointsView extends ViewPane {
     this.element.classList.add("debug-pane");
     container.classList.add("debug-breakpoints");
 
+    const renderers = [
+      this.instantiationService.createInstance(BreakpointsFolderRenderer),
+      this.instantiationService.createInstance(
+        BreakpointsRenderer,
+        this.menu,
+        this.breakpointHasMultipleModes,
+        this.breakpointSupportsCondition,
+        this.breakpointItemType,
+      ),
+      new ExceptionBreakpointsRenderer(
+        this.menu,
+        this.breakpointHasMultipleModes,
+        this.breakpointSupportsCondition,
+        this.breakpointItemType,
+        this.debugService,
+        this.hoverService,
+      ),
+      new ExceptionBreakpointInputRenderer(
+        this,
+        this.debugService,
+        this.contextViewService,
+      ),
+      this.instantiationService.createInstance(
+        FunctionBreakpointsRenderer,
+        this.menu,
+        this.breakpointSupportsCondition,
+        this.breakpointItemType,
+      ),
+      new FunctionBreakpointInputRenderer(
+        this,
+        this.debugService,
+        this.contextViewService,
+        this.hoverService,
+        this.labelService,
+      ),
+      this.instantiationService.createInstance(
+        DataBreakpointsRenderer,
+        this.menu,
+        this.breakpointHasMultipleModes,
+        this.breakpointSupportsCondition,
+        this.breakpointItemType,
+        this.breakpointIsDataBytes,
+      ),
+      new DataBreakpointInputRenderer(
+        this,
+        this.debugService,
+        this.contextViewService,
+        this.hoverService,
+        this.labelService,
+      ),
+      this.instantiationService.createInstance(InstructionBreakpointsRenderer),
+    ];
     this.tree = this.instantiationService.createInstance(
       WorkbenchCompressibleObjectTree<BreakpointTreeElement, void>,
       "BreakpointsView",
       container,
       new BreakpointsDelegate(this),
-      [
-        this.instantiationService.createInstance(BreakpointsFolderRenderer),
-        this.instantiationService.createInstance(
-          BreakpointsRenderer,
-          this.menu,
-          this.breakpointHasMultipleModes,
-          this.breakpointSupportsCondition,
-          this.breakpointItemType,
-        ),
-        new ExceptionBreakpointsRenderer(
-          this.menu,
-          this.breakpointHasMultipleModes,
-          this.breakpointSupportsCondition,
-          this.breakpointItemType,
-          this.debugService,
-          this.hoverService,
-        ),
-        new ExceptionBreakpointInputRenderer(
-          this,
-          this.debugService,
-          this.contextViewService,
-        ),
-        this.instantiationService.createInstance(
-          FunctionBreakpointsRenderer,
-          this.menu,
-          this.breakpointSupportsCondition,
-          this.breakpointItemType,
-        ),
-        new FunctionBreakpointInputRenderer(
-          this,
-          this.debugService,
-          this.contextViewService,
-          this.hoverService,
-          this.labelService,
-        ),
-        this.instantiationService.createInstance(
-          DataBreakpointsRenderer,
-          this.menu,
-          this.breakpointHasMultipleModes,
-          this.breakpointSupportsCondition,
-          this.breakpointItemType,
-          this.breakpointIsDataBytes,
-        ),
-        new DataBreakpointInputRenderer(
-          this,
-          this.debugService,
-          this.contextViewService,
-          this.hoverService,
-          this.labelService,
-        ),
-        this.instantiationService.createInstance(
-          InstructionBreakpointsRenderer,
-        ),
-      ],
+      renderers,
       {
         compressionEnabled: this.getPresentation() === "tree",
         hideTwistiesOfChildlessElements: true,
@@ -416,7 +418,7 @@ export class BreakpointsView extends ViewPane {
 
     CONTEXT_BREAKPOINTS_FOCUSED.bindTo(this.tree.contextKeyService);
 
-    this._register(this.tree.onContextMenu(this.onTreeContextMenu, this));
+    this._register(this.tree.onContextMenu((e) => this.onTreeContextMenu(e)));
 
     this._register(
       this.tree.onMouseMiddleClick(async ({ element }) => {
@@ -956,7 +958,7 @@ interface IBaseBreakpointTemplateData {
   breakpoint: HTMLElement;
   name: HTMLElement;
   checkbox: Checkbox;
-  context: BreakpointItem;
+  context?: BreakpointItem;
   actionBar: ActionBar;
   templateDisposables: DisposableStore;
   elementDisposables: DisposableStore;
@@ -992,7 +994,7 @@ interface IFunctionBreakpointInputTemplateData {
   inputBox: InputBox;
   checkbox: Checkbox;
   icon: HTMLElement;
-  breakpoint: IFunctionBreakpoint;
+  breakpoint?: IFunctionBreakpoint;
   templateDisposables: DisposableStore;
   elementDisposables: DisposableStore;
   type: "hitCount" | "condition" | "name";
@@ -1003,7 +1005,7 @@ interface IDataBreakpointInputTemplateData {
   inputBox: InputBox;
   checkbox: Checkbox;
   icon: HTMLElement;
-  breakpoint: IDataBreakpoint;
+  breakpoint?: IDataBreakpoint;
   elementDisposables: DisposableStore;
   templateDisposables: DisposableStore;
   type: "hitCount" | "condition" | "name";
@@ -1023,7 +1025,7 @@ interface IBreakpointsFolderTemplateData {
   checkbox: TriStateCheckbox;
   name: HTMLElement;
   actionBar: ActionBar;
-  context: BreakpointsFolderItem;
+  context?: BreakpointsFolderItem;
   templateDisposables: DisposableStore;
   elementDisposables: DisposableStore;
 }
@@ -1048,26 +1050,25 @@ class BreakpointsFolderRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IBreakpointsFolderTemplateData {
-    const data: IBreakpointsFolderTemplateData = Object.create(null);
-    data.elementDisposables = new DisposableStore();
-    data.templateDisposables = new DisposableStore();
-    data.templateDisposables.add(data.elementDisposables);
+    const elementDisposables = new DisposableStore();
+    const templateDisposables = new DisposableStore();
+    templateDisposables.add(elementDisposables);
 
-    data.container = container;
     container.classList.add("breakpoint", "breakpoint-folder");
 
-    data.templateDisposables.add(
+    templateDisposables.add(
       toDisposable(() => {
         container.classList.remove("breakpoint", "breakpoint-folder");
       }),
     );
 
-    data.checkbox = new TriStateCheckbox("", false, defaultCheckboxStyles);
-    data.checkbox.domNode.tabIndex = -1;
-    data.templateDisposables.add(data.checkbox);
-    data.templateDisposables.add(
-      data.checkbox.onChange(() => {
-        const checked = data.checkbox.checked;
+    const checkbox = new TriStateCheckbox("", false, defaultCheckboxStyles);
+    checkbox.domNode.tabIndex = -1;
+    templateDisposables.add(checkbox);
+    templateDisposables.add(
+      checkbox.onChange(() => {
+        if (!data.context) return;
+        const checked = checkbox.checked;
         const enabled = checked === "mixed" ? true : checked;
         for (const bp of data.context.breakpoints) {
           this.debugService
@@ -1077,13 +1078,21 @@ class BreakpointsFolderRenderer implements ICompressibleTreeRenderer<
       }),
     );
 
-    dom.append(data.container, data.checkbox.domNode);
-    data.name = dom.append(data.container, $("span.name"));
-    dom.append(data.container, $("span.file-path"));
+    dom.append(container, checkbox.domNode);
+    const name = dom.append(container, $("span.name"));
+    dom.append(container, $("span.file-path"));
 
-    data.actionBar = new ActionBar(data.container);
-    data.templateDisposables.add(data.actionBar);
+    const actionBar = new ActionBar(container);
+    templateDisposables.add(actionBar);
 
+    const data: IBreakpointsFolderTemplateData = {
+      elementDisposables,
+      templateDisposables,
+      container,
+      checkbox,
+      name,
+      actionBar,
+    };
     return data;
   }
 
@@ -1234,45 +1243,56 @@ class BreakpointsRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IBreakpointTemplateData {
-    const data: IBreakpointTemplateData = Object.create(null);
-    data.elementDisposables = new DisposableStore();
-    data.templateDisposables = new DisposableStore();
-    data.templateDisposables.add(data.elementDisposables);
+    const elementDisposables = new DisposableStore();
+    const templateDisposables = new DisposableStore();
+    templateDisposables.add(elementDisposables);
 
-    data.breakpoint = container;
+    const breakpoint = container;
     container.classList.add("breakpoint");
 
-    data.templateDisposables.add(
+    templateDisposables.add(
       toDisposable(() => {
         container.classList.remove("breakpoint");
       }),
     );
 
-    data.icon = $(".icon");
-    data.checkbox = createCheckbox(data.templateDisposables);
+    const icon = $(".icon");
+    const checkbox = createCheckbox(templateDisposables);
 
-    data.templateDisposables.add(
-      data.checkbox.onChange(() => {
+    templateDisposables.add(
+      checkbox.onChange(() => {
+        if (!data.context) return;
         this.debugService
           .enableOrDisableBreakpoints(!data.context.enabled, data.context)
           ?.catch(onUnexpectedError);
       }),
     );
 
-    dom.append(data.breakpoint, data.icon);
-    dom.append(data.breakpoint, data.checkbox.domNode);
+    dom.append(breakpoint, icon);
+    dom.append(breakpoint, checkbox.domNode);
 
-    data.name = dom.append(data.breakpoint, $("span.name"));
+    const name = dom.append(breakpoint, $("span.name"));
 
-    data.filePath = dom.append(data.breakpoint, $("span.file-path"));
-    data.actionBar = new ActionBar(data.breakpoint);
-    data.templateDisposables.add(data.actionBar);
-    const badgeContainer = dom.append(data.breakpoint, $(".badge-container"));
-    data.badge = dom.append(
+    const filePath = dom.append(breakpoint, $("span.file-path"));
+    const actionBar = new ActionBar(breakpoint);
+    templateDisposables.add(actionBar);
+    const badgeContainer = dom.append(breakpoint, $(".badge-container"));
+    const badge = dom.append(
       badgeContainer,
       $("span.line-number.monaco-count-badge"),
     );
 
+    const data: IBreakpointTemplateData = {
+      elementDisposables,
+      templateDisposables,
+      breakpoint,
+      icon,
+      checkbox,
+      name,
+      filePath,
+      actionBar,
+      badge,
+    };
     return data;
   }
 
@@ -1456,35 +1476,45 @@ class ExceptionBreakpointsRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IExceptionBreakpointTemplateData {
-    const data: IExceptionBreakpointTemplateData = Object.create(null);
-    data.elementDisposables = new DisposableStore();
-    data.templateDisposables = new DisposableStore();
-    data.templateDisposables.add(data.elementDisposables);
-    data.breakpoint = dom.append(container, $(".breakpoint"));
+    const elementDisposables = new DisposableStore();
+    const templateDisposables = new DisposableStore();
+    templateDisposables.add(elementDisposables);
+    const breakpoint = dom.append(container, $(".breakpoint"));
 
-    data.checkbox = createCheckbox(data.templateDisposables);
-    data.templateDisposables.add(
-      data.checkbox.onChange(() => {
+    const checkbox = createCheckbox(templateDisposables);
+    templateDisposables.add(
+      checkbox.onChange(() => {
+        if (!data.context) return;
         this.debugService
           .enableOrDisableBreakpoints(!data.context.enabled, data.context)
           ?.catch(onUnexpectedError);
       }),
     );
 
-    dom.append(data.breakpoint, data.checkbox.domNode);
+    dom.append(breakpoint, checkbox.domNode);
 
-    data.name = dom.append(data.breakpoint, $("span.name"));
-    data.condition = dom.append(data.breakpoint, $("span.condition"));
-    data.breakpoint.classList.add("exception");
+    const name = dom.append(breakpoint, $("span.name"));
+    const condition = dom.append(breakpoint, $("span.condition"));
+    breakpoint.classList.add("exception");
 
-    data.actionBar = new ActionBar(data.breakpoint);
-    data.templateDisposables.add(data.actionBar);
-    const badgeContainer = dom.append(data.breakpoint, $(".badge-container"));
-    data.badge = dom.append(
+    const actionBar = new ActionBar(breakpoint);
+    templateDisposables.add(actionBar);
+    const badgeContainer = dom.append(breakpoint, $(".badge-container"));
+    const badge = dom.append(
       badgeContainer,
       $("span.line-number.monaco-count-badge"),
     );
 
+    const data: IExceptionBreakpointTemplateData = {
+      elementDisposables,
+      templateDisposables,
+      breakpoint,
+      checkbox,
+      name,
+      condition,
+      actionBar,
+      badge,
+    };
     return data;
   }
 
@@ -1616,36 +1646,47 @@ class FunctionBreakpointsRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IFunctionBreakpointTemplateData {
-    const data: IFunctionBreakpointTemplateData = Object.create(null);
-    data.elementDisposables = new DisposableStore();
-    data.templateDisposables = new DisposableStore();
-    data.templateDisposables.add(data.elementDisposables);
-    data.breakpoint = dom.append(container, $(".breakpoint"));
+    const elementDisposables = new DisposableStore();
+    const templateDisposables = new DisposableStore();
+    templateDisposables.add(elementDisposables);
+    const breakpoint = dom.append(container, $(".breakpoint"));
 
-    data.icon = $(".icon");
-    data.checkbox = createCheckbox(data.templateDisposables);
-    data.templateDisposables.add(
-      data.checkbox.onChange(() => {
+    const icon = $(".icon");
+    const checkbox = createCheckbox(templateDisposables);
+    templateDisposables.add(
+      checkbox.onChange(() => {
+        if (!data.context) return;
         this.debugService
           .enableOrDisableBreakpoints(!data.context.enabled, data.context)
           ?.catch(onUnexpectedError);
       }),
     );
 
-    dom.append(data.breakpoint, data.icon);
-    dom.append(data.breakpoint, data.checkbox.domNode);
+    dom.append(breakpoint, icon);
+    dom.append(breakpoint, checkbox.domNode);
 
-    data.name = dom.append(data.breakpoint, $("span.name"));
-    data.condition = dom.append(data.breakpoint, $("span.condition"));
+    const name = dom.append(breakpoint, $("span.name"));
+    const condition = dom.append(breakpoint, $("span.condition"));
 
-    data.actionBar = new ActionBar(data.breakpoint);
-    data.templateDisposables.add(data.actionBar);
-    const badgeContainer = dom.append(data.breakpoint, $(".badge-container"));
-    data.badge = dom.append(
+    const actionBar = new ActionBar(breakpoint);
+    templateDisposables.add(actionBar);
+    const badgeContainer = dom.append(breakpoint, $(".badge-container"));
+    const badge = dom.append(
       badgeContainer,
       $("span.line-number.monaco-count-badge"),
     );
 
+    const data: IFunctionBreakpointTemplateData = {
+      elementDisposables,
+      templateDisposables,
+      breakpoint,
+      icon,
+      checkbox,
+      name,
+      condition,
+      actionBar,
+      badge,
+    };
     return data;
   }
 
@@ -1801,37 +1842,49 @@ class DataBreakpointsRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IDataBreakpointTemplateData {
-    const data: IDataBreakpointTemplateData = Object.create(null);
-    data.breakpoint = dom.append(container, $(".breakpoint"));
-    data.elementDisposables = new DisposableStore();
-    data.templateDisposables = new DisposableStore();
-    data.templateDisposables.add(data.elementDisposables);
+    const breakpoint = dom.append(container, $(".breakpoint"));
+    const elementDisposables = new DisposableStore();
+    const templateDisposables = new DisposableStore();
+    templateDisposables.add(elementDisposables);
 
-    data.icon = $(".icon");
-    data.checkbox = createCheckbox(data.templateDisposables);
-    data.templateDisposables.add(
-      data.checkbox.onChange(() => {
+    const icon = $(".icon");
+    const checkbox = createCheckbox(templateDisposables);
+    templateDisposables.add(
+      checkbox.onChange(() => {
+        if (!data.context) return;
         this.debugService
           .enableOrDisableBreakpoints(!data.context.enabled, data.context)
           ?.catch(onUnexpectedError);
       }),
     );
 
-    dom.append(data.breakpoint, data.icon);
-    dom.append(data.breakpoint, data.checkbox.domNode);
+    dom.append(breakpoint, icon);
+    dom.append(breakpoint, checkbox.domNode);
 
-    data.name = dom.append(data.breakpoint, $("span.name"));
-    data.accessType = dom.append(data.breakpoint, $("span.access-type"));
-    data.condition = dom.append(data.breakpoint, $("span.condition"));
+    const name = dom.append(breakpoint, $("span.name"));
+    const accessType = dom.append(breakpoint, $("span.access-type"));
+    const condition = dom.append(breakpoint, $("span.condition"));
 
-    data.actionBar = new ActionBar(data.breakpoint);
-    data.templateDisposables.add(data.actionBar);
-    const badgeContainer = dom.append(data.breakpoint, $(".badge-container"));
-    data.badge = dom.append(
+    const actionBar = new ActionBar(breakpoint);
+    templateDisposables.add(actionBar);
+    const badgeContainer = dom.append(breakpoint, $(".badge-container"));
+    const badge = dom.append(
       badgeContainer,
       $("span.line-number.monaco-count-badge"),
     );
 
+    const data: IDataBreakpointTemplateData = {
+      breakpoint,
+      elementDisposables,
+      templateDisposables,
+      icon,
+      checkbox,
+      name,
+      accessType,
+      condition,
+      actionBar,
+      badge,
+    };
     return data;
   }
 
@@ -1997,36 +2050,47 @@ class InstructionBreakpointsRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IInstructionBreakpointTemplateData {
-    const data: IInstructionBreakpointTemplateData = Object.create(null);
-    data.elementDisposables = new DisposableStore();
-    data.templateDisposables = new DisposableStore();
-    data.templateDisposables.add(data.elementDisposables);
-    data.breakpoint = dom.append(container, $(".breakpoint"));
+    const elementDisposables = new DisposableStore();
+    const templateDisposables = new DisposableStore();
+    templateDisposables.add(elementDisposables);
+    const breakpoint = dom.append(container, $(".breakpoint"));
 
-    data.icon = $(".icon");
-    data.checkbox = createCheckbox(data.templateDisposables);
-    data.templateDisposables.add(
-      data.checkbox.onChange(() => {
+    const icon = $(".icon");
+    const checkbox = createCheckbox(templateDisposables);
+    templateDisposables.add(
+      checkbox.onChange(() => {
+        if (!data.context) return;
         this.debugService
           .enableOrDisableBreakpoints(!data.context.enabled, data.context)
           ?.catch(onUnexpectedError);
       }),
     );
 
-    dom.append(data.breakpoint, data.icon);
-    dom.append(data.breakpoint, data.checkbox.domNode);
+    dom.append(breakpoint, icon);
+    dom.append(breakpoint, checkbox.domNode);
 
-    data.name = dom.append(data.breakpoint, $("span.name"));
+    const name = dom.append(breakpoint, $("span.name"));
 
-    data.address = dom.append(data.breakpoint, $("span.file-path"));
-    data.actionBar = new ActionBar(data.breakpoint);
-    data.templateDisposables.add(data.actionBar);
-    const badgeContainer = dom.append(data.breakpoint, $(".badge-container"));
-    data.badge = dom.append(
+    const address = dom.append(breakpoint, $("span.file-path"));
+    const actionBar = new ActionBar(breakpoint);
+    templateDisposables.add(actionBar);
+    const badgeContainer = dom.append(breakpoint, $(".badge-container"));
+    const badge = dom.append(
       badgeContainer,
       $("span.line-number.monaco-count-badge"),
     );
 
+    const data: IInstructionBreakpointTemplateData = {
+      elementDisposables,
+      templateDisposables,
+      breakpoint,
+      icon,
+      checkbox,
+      name,
+      address,
+      actionBar,
+      badge,
+    };
     return data;
   }
 
@@ -2145,15 +2209,14 @@ class FunctionBreakpointInputRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IFunctionBreakpointInputTemplateData {
-    const template: IFunctionBreakpointInputTemplateData = Object.create(null);
     const toDispose = new DisposableStore();
 
     const breakpoint = dom.append(container, $(".breakpoint"));
-    template.icon = $(".icon");
-    template.checkbox = createCheckbox(toDispose);
+    const icon = $(".icon");
+    const checkbox = createCheckbox(toDispose);
 
-    dom.append(breakpoint, template.icon);
-    dom.append(breakpoint, template.checkbox.domNode);
+    dom.append(breakpoint, icon);
+    dom.append(breakpoint, checkbox.domNode);
     this.view.breakpointInputFocused.set(true);
     const inputBoxContainer = dom.append(breakpoint, $(".inputBoxContainer"));
 
@@ -2163,7 +2226,16 @@ class FunctionBreakpointInputRenderer implements ICompressibleTreeRenderer<
 
     toDispose.add(inputBox);
 
+    const template: IFunctionBreakpointInputTemplateData = {
+      inputBox,
+      icon,
+      checkbox,
+      templateDisposables: toDispose,
+      elementDisposables: toDispose.add(new DisposableStore()),
+      type: "name",
+    };
     const wrapUp = (success: boolean) => {
+      if (!template.breakpoint) return;
       template.updating = true;
       try {
         this.view.breakpointInputFocused.set(false);
@@ -2228,10 +2300,6 @@ class FunctionBreakpointInputRenderer implements ICompressibleTreeRenderer<
       }),
     );
 
-    template.inputBox = inputBox;
-    template.elementDisposables = new DisposableStore();
-    template.templateDisposables = toDispose;
-    template.templateDisposables.add(template.elementDisposables);
     return template;
   }
 
@@ -2350,15 +2418,14 @@ class DataBreakpointInputRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IDataBreakpointInputTemplateData {
-    const template: IDataBreakpointInputTemplateData = Object.create(null);
     const toDispose = new DisposableStore();
 
     const breakpoint = dom.append(container, $(".breakpoint"));
-    template.icon = $(".icon");
-    template.checkbox = createCheckbox(toDispose);
+    const icon = $(".icon");
+    const checkbox = createCheckbox(toDispose);
 
-    dom.append(breakpoint, template.icon);
-    dom.append(breakpoint, template.checkbox.domNode);
+    dom.append(breakpoint, icon);
+    dom.append(breakpoint, checkbox.domNode);
     this.view.breakpointInputFocused.set(true);
     const inputBoxContainer = dom.append(breakpoint, $(".inputBoxContainer"));
 
@@ -2367,7 +2434,16 @@ class DataBreakpointInputRenderer implements ICompressibleTreeRenderer<
     });
     toDispose.add(inputBox);
 
+    const template: IDataBreakpointInputTemplateData = {
+      inputBox,
+      icon,
+      checkbox,
+      templateDisposables: toDispose,
+      elementDisposables: toDispose.add(new DisposableStore()),
+      type: "condition",
+    };
     const wrapUp = (success: boolean) => {
+      if (!template.breakpoint) return;
       template.updating = true;
       try {
         this.view.breakpointInputFocused.set(false);
@@ -2419,10 +2495,6 @@ class DataBreakpointInputRenderer implements ICompressibleTreeRenderer<
       }),
     );
 
-    template.inputBox = inputBox;
-    template.elementDisposables = new DisposableStore();
-    template.templateDisposables = toDispose;
-    template.templateDisposables.add(template.elementDisposables);
     return template;
   }
 
@@ -2682,7 +2754,9 @@ class BreakpointsAccessibilityProvider implements IListAccessibilityProvider<Bre
     return element.enabled;
   }
 
-  getAriaLabel(element: BreakpointTreeElement): string | null {
+  getAriaLabel(
+    element: BreakpointTreeElement & { toString(): string },
+  ): string | null {
     if (element instanceof BreakpointsFolderItem) {
       return localize(
         "breakpointFolder",
@@ -3043,7 +3117,7 @@ abstract class MemoryBreakpointAction extends Action2 {
           "dataBreakpointError",
           "Failed to set data breakpoint at {0}: {1}",
           range.address,
-          e.message,
+          getErrorMessage(e),
         ),
       );
     }
@@ -3601,14 +3675,14 @@ registerAction2(
             localize("editCondition", "Edit Condition..."),
             undefined,
             true,
-            async () => view.renderInputBox({ breakpoint, type: "condition" }),
+            () => view.renderInputBox({ breakpoint, type: "condition" }),
           ),
           new Action(
             "breakpoint.editCondition",
             localize("editHitCount", "Edit Hit Count..."),
             undefined,
             true,
-            async () => view.renderInputBox({ breakpoint, type: "hitCount" }),
+            () => view.renderInputBox({ breakpoint, type: "hitCount" }),
           ),
         ];
         const domNode = breakpointIdToActionBarDomeNode.get(breakpoint.getId());

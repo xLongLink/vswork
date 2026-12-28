@@ -287,7 +287,7 @@ export class StartDebugActionViewItem extends BaseActionViewItem {
     this.updateOptions();
   }
 
-  override setActionContext(context: any): void {
+  override setActionContext(context: unknown): void {
     this.context = context;
   }
 
