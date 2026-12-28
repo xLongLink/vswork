@@ -3,7 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseSourceMap } from "./fixture.ts";
 import assert from "assert";
+import { Script } from "node:vm";
 import { suite, test } from "node:test";
 import {
   convertPrivateFields,
@@ -14,6 +16,10 @@ import {
   SourceMapGenerator,
   type RawSourceMap,
 } from "source-map";
+
+function runTransformed(code: string): unknown {
+  return new Script(`(function () {\n${code}\n})()`).runInNewContext();
+}
 
 suite("convertPrivateFields", () => {
   test("no # characters — quick bail-out", () => {
@@ -228,7 +234,7 @@ suite("convertPrivateFields", () => {
       "class Derived extends Base { #name; constructor(n) { super(); this.#name = n; } getName() { return this.#name; } }",
     ].join("\n");
     const result = convertPrivateFields(code, "test.js");
-    assert.doesNotThrow(() => new Function(result.code));
+    assert.doesNotThrow(() => new Script(result.code));
   });
 
   test("transformed code executes correctly", () => {
@@ -243,7 +249,7 @@ suite("convertPrivateFields", () => {
       "return c.value;",
     ].join("\n");
     const result = convertPrivateFields(code, "test.js");
-    assert.strictEqual(new Function(result.code)(), 3);
+    assert.strictEqual(runTransformed(result.code), 3);
   });
 
   test("transformed code executes correctly with inheritance", () => {
@@ -264,7 +270,7 @@ suite("convertPrivateFields", () => {
       'return d.speak() + ":" + d.show();',
     ].join("\n");
     const result = convertPrivateFields(code, "test.js");
-    assert.strictEqual(new Function(result.code)(), "woof:sit,shake");
+    assert.strictEqual(runTransformed(result.code), "woof:sit,shake");
   });
 
   suite("name generation", () => {
@@ -324,15 +330,13 @@ suite("convertPrivateFields", () => {
     assert.ok(!result.code.includes("#run"), "should replace #run");
     // The replacement must NOT fuse with `async` into a single token
     assert.doesNotThrow(
-      () => new Function(result.code),
+      () => new Script(result.code),
       "transformed code must be valid JS",
     );
     // Verify it actually executes (the async method should still work)
-    const exec = new Function(`
-			${result.code}
-			return new Foo().call();
-		`);
-    const val = await exec();
+    const val = await runTransformed(
+      `${result.code}\nreturn new Foo().call();`,
+    );
     assert.strictEqual(val, 1);
   });
 
@@ -349,7 +353,7 @@ suite("convertPrivateFields", () => {
     const result = convertPrivateFields(code, "test.js");
     assert.ok(!result.code.includes("#doWork"), "should replace #doWork");
     assert.doesNotThrow(
-      () => new Function(result.code),
+      () => new Script(result.code),
       "transformed code must be valid JS",
     );
   });
@@ -359,14 +363,10 @@ suite("convertPrivateFields", () => {
       "class Foo{static async#init(){return await Promise.resolve(1)}static go(){return Foo.#init()}}";
     const result = convertPrivateFields(code, "test.js");
     assert.doesNotThrow(
-      () => new Function(result.code),
+      () => new Script(result.code),
       "static async private method must produce valid JS, got:\n" + result.code,
     );
-    const exec = new Function(`
-			${result.code}
-			return Foo.go();
-		`);
-    const value = await exec();
+    const value = await runTransformed(`${result.code}\nreturn Foo.go();`);
     assert.strictEqual(value, 1);
   });
 
@@ -413,7 +413,7 @@ suite("convertPrivateFields", () => {
     // ($b) instead of Outer's ($a). Since the Outer instance has no $b
     // property, `class extends undefined` throws TypeError.
     assert.strictEqual(
-      new Function(result.code)(),
+      runTransformed(result.code),
       true,
       "inner class should extend Base via outer private field, code:\n" +
         result.code,
@@ -454,7 +454,7 @@ suite("convertPrivateFields", () => {
     // Original: getPublic() → "public", getPrivate() → "private"
     // With the bug: both return "private" because $a overwrites $a
     assert.strictEqual(
-      new Function(result.code)(),
+      runTransformed(result.code),
       "public,private",
       "public and private properties must remain distinct, code:\n" +
         result.code,
@@ -474,7 +474,7 @@ suite("convertPrivateFields", () => {
     ].join("\n");
     const result = convertPrivateFields(code, "test.js");
     assert.strictEqual(
-      new Function(result.code)(),
+      runTransformed(result.code),
       "public,private",
       "string-literal public property must not collide, code:\n" + result.code,
     );
@@ -493,7 +493,7 @@ suite("convertPrivateFields", () => {
     ].join("\n");
     const result = convertPrivateFields(code, "test.js");
     assert.strictEqual(
-      new Function(result.code)(),
+      runTransformed(result.code),
       "public,private",
       "computed string-literal public property must not collide, code:\n" +
         result.code,
@@ -570,7 +570,7 @@ suite("adjustSourceMap", () => {
         });
       }
     }
-    return JSON.parse(gen.toString());
+    return parseSourceMap(gen.toString());
   }
 
   test("no edits - returns mappings unchanged", () => {
@@ -620,7 +620,7 @@ suite("adjustSourceMap", () => {
       original: { line: 1, column: 23 },
       source: "test.js",
     });
-    const map = JSON.parse(gen.toString());
+    const map = parseSourceMap(gen.toString());
 
     const result = adjustSourceMap(map, code, [
       { start: 4, end: 13, newText: "$a" },
@@ -712,7 +712,7 @@ suite("adjustSourceMap", () => {
       original: { line: 1, column: 33 },
       source: "test.js",
     }); // ';'
-    const map = JSON.parse(gen.toString());
+    const map = parseSourceMap(gen.toString());
 
     const edits = [
       { start: 5, end: 9, newText: "$a" }, // #aaa(4) -> $a(2), delta -2

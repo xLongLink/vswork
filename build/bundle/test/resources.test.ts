@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "./fixture.ts";
+import { parseSourceMap, stageSources } from "./fixture.ts";
 import assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
@@ -37,9 +37,9 @@ globalThis.answer = calculateAnswer(41);
 `;
 
 suite("production resources", () => {
-  test("keeps Agents window and chat assets out of editor packages", async () => {
+  test("keeps Agents window and chat assets out of editor packages", () => {
     for (const target of targets) {
-      const files = await getResourcePaths(sources, target);
+      const files = getResourcePaths(sources, target);
       assert.deepStrictEqual(
         files.filter((file) =>
           /^vs\/(sessions|workbench\/contrib\/(chat|agentsVoice))\//.test(file),
@@ -50,15 +50,13 @@ suite("production resources", () => {
     }
   });
 
-  test("covers every currently copied JavaScript resource for each target", async () => {
-    const inventory = await Promise.all(
-      targets.map(async (target) => ({
-        target,
-        javascript: (await getResourcePaths(sources, target)).filter((file) =>
-          /\.(?:cjs|mjs|js)$/.test(file),
-        ),
-      })),
-    );
+  test("covers every currently copied JavaScript resource for each target", () => {
+    const inventory = targets.map((target) => ({
+      target,
+      javascript: getResourcePaths(sources, target).filter((file) =>
+        /\.(?:cjs|mjs|js)$/.test(file),
+      ),
+    }));
     assert.deepStrictEqual(inventory, [
       { target: "desktop", javascript: [serviceWorkerPath] },
       { target: "server", javascript: [] },
@@ -298,12 +296,8 @@ export const url = import.meta.url;
     );
     await copyResources(srcDir, outDir, "web", true);
     const url = pathToFileURL(path.join(outDir, serviceWorkerPath)).href;
-    const result: {
-      answer: number;
-      reexported: number;
-      moduleThis: boolean;
-      url: string;
-    } = await import(url);
+    const result: unknown = await import(url);
+    assert.ok(result && typeof result === "object");
     assert.deepStrictEqual(
       { ...result },
       { answer: 42, reexported: 41, moduleThis: true, url },
@@ -322,7 +316,7 @@ export const url = import.meta.url;
       path.join(outDir, serviceWorkerPath),
       "utf8",
     );
-    const map: RawSourceMap = JSON.parse(
+    const map = parseSourceMap(
       await fs.promises.readFile(
         path.join(outDir, `${serviceWorkerPath}.map`),
         "utf8",
@@ -368,7 +362,7 @@ export const url = import.meta.url;
         sourcemap: "external",
       });
       const inputMap: RawSourceMap = {
-        ...(await transformed.sourcemap!.json()),
+        ...parseSourceMap(await transformed.sourcemap!.text()),
         sourceRoot: "../original/",
       };
       const reference =
@@ -392,7 +386,7 @@ export const url = import.meta.url;
         path.join(outDir, serviceWorkerPath),
         "utf8",
       );
-      const map: RawSourceMap = JSON.parse(
+      const map = parseSourceMap(
         await fs.promises.readFile(
           path.join(outDir, `${serviceWorkerPath}.map`),
           "utf8",
@@ -603,15 +597,17 @@ async function exerciseServiceWorker(source: string, platform: string) {
       name: string,
       listener: (event: WorkerTestEvent) => void | Promise<void>,
     ) => listeners.set(name, listener),
-    skipWaiting: async () => {
+    skipWaiting: () => {
       lifecycle.push("skipWaiting");
+      return Promise.resolve();
     },
     clients: {
-      claim: async () => {
+      claim: () => {
         lifecycle.push("claim");
+        return Promise.resolve();
       },
-      get: async () => undefined,
-      matchAll: async () => [],
+      get: () => Promise.resolve(undefined),
+      matchAll: () => Promise.resolve([]),
     },
   };
   vm.runInNewContext(source, {
@@ -622,9 +618,9 @@ async function exerciseServiceWorker(source: string, platform: string) {
     ReadableStream,
     TransformStream,
     performance: { mark: (name: string) => marks.push(name) },
-    fetch: async (request: Request) => {
+    fetch: (request: Request) => {
       fallbackUrls.push(request.url);
-      return new Response("fallback", { status: 202 });
+      return Promise.resolve(new Response("fallback", { status: 202 }));
     },
   });
   const dispatch = async (name: string, event: WorkerTestEvent) => {

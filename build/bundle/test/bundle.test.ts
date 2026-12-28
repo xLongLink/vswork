@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "./fixture.ts";
+import { parseSourceMap, stageSources } from "./fixture.ts";
 import assert from "assert";
 import { suite, test } from "node:test";
 import * as path from "path";
@@ -16,6 +16,14 @@ import {
 import { compileLocalizedScripts, compileWorkbench } from "../standalone.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
+
+async function importBundle(code: string) {
+  const module: unknown = await import(
+    `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
+  );
+  assert.ok(module && typeof module === "object");
+  return module as Record<string, unknown>;
+}
 
 async function bundle(
   source: string,
@@ -133,9 +141,7 @@ suite("production bundle helpers", () => {
             minify,
             platform,
           );
-          const module = await import(
-            `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-          );
+          const module = await importBundle(code);
           assert.deepStrictEqual(
             { exports: Object.keys(module), value: module.value },
             {
@@ -168,9 +174,7 @@ suite("production bundle helpers", () => {
 						};
 					`;
           const { code } = await bundle(source, minify, platform);
-          const module = await import(
-            `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-          );
+          const module = await importBundle(code);
           assert.deepStrictEqual(
             { exports: Object.keys(module), result: module.result },
             {
@@ -200,9 +204,7 @@ suite("production bundle helpers", () => {
 						await collect();
 					`;
           const { code } = await bundle(source, minify, platform);
-          const module = await import(
-            `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-          );
+          const module = await importBundle(code);
           assert.deepStrictEqual(
             { exports: Object.keys(module), result: module.result },
             {
@@ -220,13 +222,16 @@ suite("production bundle helpers", () => {
 						export default extendStatics + _SuppressedError;
 					`;
           const { code } = await bundle(source, minify, platform);
-          const module = await import(
-            `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-          );
+          const module = await importBundle(code);
+          assert.ok(typeof module.__assign === "function");
+          const merged: unknown = Reflect.apply(module.__assign, module, [
+            { a: 1 },
+            { b: 2 },
+          ]);
           assert.deepStrictEqual(
             {
               exports: Object.keys(module),
-              merged: module.__assign({ a: 1 }, { b: 2 }),
+              merged,
               value: module.default,
             },
             {
@@ -261,9 +266,7 @@ suite("production bundle helpers", () => {
 						export const result = __assign({ a: 1 }, { b: 2 });
 					`;
           const { code, output } = await bundle(source, minify, platform);
-          const module = await import(
-            `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-          );
+          const module = await importBundle(code);
           assert.deepStrictEqual(
             {
               exports: Object.keys(module),
@@ -304,9 +307,7 @@ suite("production bundle helpers", () => {
             },
           });
           const { code } = await bundle(outputText, minify, platform, "js");
-          const module = await import(
-            `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-          );
+          const module = await importBundle(code);
           assert.deepStrictEqual(
             { exports: Object.keys(module), result: module.result },
             {
@@ -324,7 +325,7 @@ suite("production bundle helpers", () => {
             minify,
             platform,
           );
-          const map = new SourceMapConsumer(JSON.parse(readSourceMap()));
+          const map = new SourceMapConsumer(parseSourceMap(readSourceMap()));
           const original = positionOf(source, '"TSLIB_SOURCE_MAP"');
           assert.deepStrictEqual(
             {

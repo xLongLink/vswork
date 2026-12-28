@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseSourceMap } from "./fixture.ts";
 import assert from "assert";
 import { suite, test } from "node:test";
 import * as path from "path";
@@ -92,7 +93,7 @@ async function bundleWithNLS(
 
     // Adjust source map for NLS edits
     if (nlsProcessed.edits.length > 0) {
-      const mapJson = JSON.parse(mapContent);
+      const mapJson = parseSourceMap(mapContent);
       const adjusted = adjustSourceMap(mapJson, preNLSCode, nlsProcessed.edits);
       mapContent = JSON.stringify(adjusted);
     }
@@ -101,7 +102,7 @@ async function bundleWithNLS(
   assert.ok(jsContent, "Expected JS output");
   assert.ok(mapContent, "Expected source map output");
 
-  const mapJson = JSON.parse(mapContent);
+  const mapJson = parseSourceMap(mapContent);
   const map = new SourceMapConsumer(mapJson);
   const cleanup = () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });

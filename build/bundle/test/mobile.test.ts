@@ -341,13 +341,19 @@ suite("isolated mobile package", () => {
   test("curated extensions contain only GitHub authentication and static language/theme contributions", async () => {
     const root = path.resolve(import.meta.dirname, "../../..");
     const manifests = await Promise.all(
-      policy.extensions.map(async (name) =>
-        JSON.parse(
-          await fs.readFile(
-            path.join(root, "src/extensions", name, "package.json"),
-            "utf8",
-          ),
-        ),
+      policy.extensions.map(
+        async (name) =>
+          JSON.parse(
+            await fs.readFile(
+              path.join(root, "src/extensions", name, "package.json"),
+              "utf8",
+            ),
+          ) as {
+            name: string;
+            publisher: string;
+            main?: string;
+            browser?: string;
+          },
       ),
     );
     assert.deepStrictEqual(
@@ -469,7 +475,7 @@ suite("isolated mobile package", () => {
         '{"name":"grammar","publisher":"vscode","version":"1.0.0","license":"MIT","engines":{"vscode":"^1.0.0"}}',
       );
       await packageMobileExtensions(root, ["auth", "grammar"]);
-      const manifest = JSON.parse(
+      const manifest: unknown = JSON.parse(
         await fs.readFile(
           path.join(mobileRoot, "extensions/auth/package.json"),
           "utf8",
@@ -757,7 +763,7 @@ suite("isolated mobile package", () => {
         assets: manifest.assets,
         stored: JSON.parse(
           await fs.readFile(path.join(mobileRoot, mobileManifestName), "utf8"),
-        ),
+        ) as unknown,
       },
       {
         schemaVersion: 2,
@@ -839,7 +845,7 @@ suite("isolated mobile package", () => {
     ]) {
       await write(file, "");
     }
-    assert.deepStrictEqual(await getResourcePaths(root, "mobile"), [
+    assert.deepStrictEqual(getResourcePaths(root, "mobile"), [
       "vs/platform/accessibilitySignal/browser/media/error.mp3",
       "vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html",
     ]);

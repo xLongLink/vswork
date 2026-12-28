@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "./fixture.ts";
+import { parseSourceMap, stageSources } from "./fixture.ts";
 import assert from "assert";
 import * as crypto from "crypto";
 import * as fs from "fs";
@@ -13,7 +13,7 @@ import { suite, test, type TestContext } from "node:test";
 import { Writable } from "stream";
 import { pipeline } from "stream/promises";
 import * as vm from "vm";
-import { SourceMapConsumer, type RawSourceMap } from "source-map";
+import { SourceMapConsumer } from "source-map";
 import { type BuildFile, readFiles, writeFiles } from "../../lib/buildFiles.ts";
 import { filter } from "../../lib/fileTransforms.ts";
 import {
@@ -108,7 +108,7 @@ test("localized workers map placeholders back to the original TypeScript from ne
   });
   const js = files.find((file) => file.path.endsWith(".js"))!.text;
   const map = new SourceMapConsumer(
-    JSON.parse(files.find((file) => file.path.endsWith(".map"))!.text),
+    parseSourceMap(files.find((file) => file.path.endsWith(".map"))!.text),
   );
   const before = js
     .slice(0, js.indexOf("%%NLS:nested/worker#key%%"))
@@ -174,7 +174,7 @@ suite("standalone preloads", () => {
                 await fs.promises.readFile(`${localPath}.map`, "utf8"),
               );
             }
-            const map: RawSourceMap = JSON.parse(mapText);
+            const map = parseSourceMap(mapText);
             const consumer = new SourceMapConsumer(map);
             const sourcePath = path
               .relative(path.dirname(outPath), entryPath)
@@ -255,7 +255,7 @@ suite("standalone preloads", () => {
           /^\/\/# sourceMappingURL=data:application\/json;base64,(?<map>.+)$/m,
         )?.groups?.map;
         assert.ok(encodedMap);
-        const map: RawSourceMap = JSON.parse(
+        const map = parseSourceMap(
           Buffer.from(encodedMap, "base64").toString("utf8"),
         );
         return {
