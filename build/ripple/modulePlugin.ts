@@ -102,6 +102,8 @@ const kind = {
 	enum: 119,
 	enumBody: 120,
 	enumMember: 121,
+	namespace: 167,
+	moduleBlock: 169,
 	decorator: 185
 };
 
@@ -128,7 +130,8 @@ function enumLiteral(node: ESTree.Node): boolean {
 }
 
 function analyze(source: Context['sourceCode'], program: ESTree.Program, { aliases, pure, loaders, globals }: Policy, restored?: Map<number, string>) {
-	const refs = moduleReferences(source);
+	const namespaceBindings = new Set<number>();
+	const refs = moduleReferences(source, namespaceBindings);
 	if (!refs || source.hasBOM) {
 		return;
 	}
@@ -223,7 +226,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	const specs: [string, boolean][] = [];
 	const origins = new Map<string, Origin>();
 	const localTypes: [name: string, bases: string[], exported: boolean][] = [];
-	const classes: [index: number, interfaces: string[], parent: ESTree.IdentifierReference | null][] = [];
+	const classes: [index: number, interfaces: string[], parent: ESTree.Expression | null][] = [];
+	const namespaceImports = new Map<string, number>();
 	const locals = new Set<string>();
 	const reexports: Syntax['types'] = [];
 	const resolved = new Map<number, number>();
@@ -256,7 +260,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	const declarations = new Map<string, number[]>();
 	const overloads = new Map<string, number>();
 	function symbol(id: ESTree.BindingIdentifier, binding: number | null, variable?: ESTree.VariableDeclaration['kind']) {
-		const key = overloads.get(id.name) ?? id.start;
+		const scoped = namespaceBindings.has(id.start);
+		const key = scoped ? id.start : (overloads.get(id.name) ?? id.start);
 		const uses = refs!.get(key);
 		const positions = declarations.get(id.name);
 		if (variable && positions && !uses) {
@@ -266,7 +271,9 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		if (!uses) {
 			return false;
 		}
-		locals.add(id.name);
+		if (!scoped) {
+			locals.add(id.name);
+		}
 		const parent = id.parent;
 		s.variables.push([
 			key,
@@ -276,12 +283,12 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				(parent.type === 'VariableDeclarator' && (parent.init?.type === 'ArrowFunctionExpression' || parent.init?.type === 'FunctionExpression'))
 		]);
 		const starts = [offsets[id.start]];
-		if (variable) {
+		if (variable && !scoped) {
 			declarations.set(id.name, starts);
 		}
 		s.scope.symbols.push([
 			key,
-			id.name,
+			scoped ? null : id.name,
 			binding,
 			starts,
 			uses.map(({ identifier }) => {
@@ -417,6 +424,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				return true;
 			case 'FunctionDeclaration':
 				return functionBody(stmt);
+			case 'ClassDeclaration':
+				return classBody(stmt);
 			case 'TSInterfaceDeclaration':
 			case 'TSTypeAliasDeclaration':
 				return annotation(stmt);
@@ -513,6 +522,105 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				return false;
 		}
 	}
+	function classBody(node: ESTree.Class, members?: Member[]): boolean {
+		if (node.declare || !annotation(node.typeParameters) || !annotation(node.superTypeArguments)) {
+			return false;
+		}
+		emit(node, kind.class);
+		if (!decorators(node.decorators, true)) {
+			return false;
+		}
+		if (node.id) {
+			emit(node.id, kind.binding);
+		}
+		const parent = node.superClass;
+		if (parent) {
+			s.operations.push([offsets[node.start], offsets[node.end], context, { kind: 'Extends', base: root(parent) }]);
+			if (!expression(parent)) {
+				return false;
+			}
+		}
+		const interfaces: string[] = [];
+		for (const item of node.implements ?? []) {
+			if (!annotation(item) || (members && item.expression.type !== 'Identifier')) {
+				return false;
+			}
+			if (item.expression.type === 'Identifier') {
+				interfaces.push(item.expression.name);
+			}
+		}
+		if (members) {
+			if (parent || interfaces.length) {
+				classes.push([s.scope.statements.length, interfaces, parent]);
+			}
+			if (node.id && node.parent.type !== 'ExportDefaultDeclaration') {
+				const base = parent && inner(parent);
+				localTypes.push([node.id.name, base?.type === 'Identifier' ? [...interfaces, base.name] : interfaces, false]);
+			}
+		}
+		emit(node.body, kind.classBody);
+		for (const item of node.body.body) {
+			if (item.type === 'StaticBlock') {
+				emit(item, kind.staticBlock);
+				s.operations.push([offsets[item.start], offsets[item.end], context, { kind: 'StaticBlock' }]);
+				if (!item.body.every(execute)) {
+					return false;
+				}
+				continue;
+			}
+			if (
+				item.type === 'TSIndexSignature' ||
+				item.type === 'TSAbstractMethodDefinition' ||
+				item.type === 'TSAbstractPropertyDefinition' ||
+				(item.type === 'MethodDefinition' && !item.value.body) ||
+				(item.type === 'PropertyDefinition' && item.declare)
+			) {
+				if (!annotation(item)) {
+					return false;
+				}
+				continue;
+			}
+			if (item.type !== 'MethodDefinition' && item.type !== 'PropertyDefinition') {
+				return false;
+			}
+			emit(item, item.type === 'MethodDefinition' ? kind.method : kind.field);
+			if (!decorators(item.decorators)) {
+				return false;
+			}
+			if (item.computed) {
+				if (!expression(item.key)) {
+					return false;
+				}
+			} else if (item.key.type === 'Identifier') {
+				emit(item.key, kind.name);
+			} else {
+				return false;
+			}
+			if (item.type === 'MethodDefinition') {
+				if (!functionBody(item.value)) {
+					return false;
+				}
+				if (item.kind !== 'constructor' && !item.computed && item.key.type === 'Identifier') {
+					members?.push([offsets[item.start], offsets[item.end], item.key.name, item.static ? 'Static' : 'Instance']);
+				}
+			} else if (item.type === 'PropertyDefinition') {
+				if (!annotation(item.typeAnnotation)) {
+					return false;
+				}
+				const outer = context;
+				if (!item.static) {
+					context = s.contexts.push([outer, 'Field']);
+				} else if (!item.computed && item.key.type === 'Identifier') {
+					members?.push([offsets[item.start], offsets[item.end], item.key.name, 'StaticField']);
+				}
+				if (item.value && !expression(item.value)) {
+					return false;
+				}
+				context = outer;
+			}
+		}
+		return true;
+	}
 	function decorators(items: ESTree.Decorator[] | undefined, onClass = false) {
 		if (!items?.length) {
 			return true;
@@ -584,6 +692,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		while (
 			node.type === 'TSAsExpression' ||
 			node.type === 'TSSatisfiesExpression' ||
+			node.type === 'TSInstantiationExpression' ||
 			node.type === 'TSNonNullExpression' ||
 			node.type === 'TSTypeAssertion'
 		) {
@@ -671,6 +780,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		const start = offsets[node.start];
 		const end = offsets[node.end];
 		switch (node.type) {
+			case 'ClassExpression':
+				return classBody(node);
 			case 'JSXElement': {
 				const { openingElement: open, closingElement: close } = node;
 				emit(node, kind.jsxElement);
@@ -830,6 +941,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 						callee.type !== 'Super' &&
 						callee.type !== 'ArrowFunctionExpression' &&
 						callee.type !== 'FunctionExpression' &&
+						callee.type !== 'ClassExpression' &&
+						callee.type !== 'NewExpression' &&
 						callee.type !== 'CallExpression') ||
 					!annotation(node.typeArguments)
 				) {
@@ -839,11 +952,12 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				const target = root(callee);
 				let wrapped: Member[] | undefined;
 				if (node.type === 'NewExpression') {
-					if (source.getLastToken(node)?.value !== ')') {
-						return false;
-					}
+					const last = source.getLastToken(node);
 					emit(node, kind.new);
 					s.operations.push([start, end, context, { kind: 'New', callee: target, arguments: args }]);
+					if (!args.length && (last?.value !== ')' || last.start < callee.end || source.getTokenBefore(last)?.value !== '(')) {
+						return expression(callee);
+					}
 				} else {
 					if (callee.type !== 'ArrowFunctionExpression' && callee.type !== 'FunctionExpression' && grouped(callee)) {
 						return false;
@@ -892,17 +1006,18 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				parentheses++;
 				return expression(callee) && node.arguments.every(a => expression(a, wrapped));
 			}
+			case 'TSInstantiationExpression':
+				return annotation(node.typeArguments) && expression(node.expression);
 			case 'TSTypeAssertion':
-				if (grouped(node.expression) || !typeSyntax(node.typeAnnotation)) {
+				if (!typeSyntax(node.typeAnnotation)) {
 					return false;
 				}
-				s.excluded.push([start, offsets[node.expression.start]]);
+				s.excluded.push([start, offsets[(grouped(node.expression) ?? node.expression).start]]);
 				return expression(node.expression);
 			case 'TSAsExpression':
 			case 'TSSatisfiesExpression':
-			case 'TSNonNullExpression':
+			case 'TSNonNullExpression': {
 				if (
-					grouped(node.expression) ||
 					(node.type !== 'TSNonNullExpression' && !typeSyntax(node.typeAnnotation)) ||
 					!expression(node.expression, node.type === 'TSNonNullExpression' ? undefined : members)
 				) {
@@ -915,8 +1030,11 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 						}
 					}
 				}
-				s.excluded.push([offsets[node.expression.end], offsets[node.end]]);
+				const group = grouped(node.expression);
+				const valueEnd = group ? pairs.get(group.start)! + 1 : node.expression.end;
+				s.excluded.push([offsets[valueEnd], end]);
 				return true;
+			}
 			case 'Identifier': {
 				emit(node, kind.reference);
 				const symbol = resolved.get(node.start);
@@ -1051,6 +1169,9 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					} else {
 						imported = item.type === 'ImportNamespaceSpecifier' ? 'Namespace' : 'Default';
 					}
+					if (imported === 'Namespace') {
+						namespaceImports.set(item.local.name, spec);
+					}
 					origins.set(
 						item.local.name,
 						imported === 'Namespace' ? 'External' : { Import: { spec, name: imported === 'Default' ? 'default' : imported.Named } }
@@ -1144,83 +1265,48 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				emit(statement, kind.exported);
 			}
 			const members: Member[] = [];
-			if (node.type === 'FunctionDeclaration') {
-				if (!functionBody(node)) {
+			if ((node.type === 'FunctionDeclaration' && !functionBody(node)) || (node.type === 'ClassDeclaration' && !classBody(node, members))) {
+				return;
+			}
+			owner = { Decl: [[node.id.name], exported, members] };
+		} else if (node.type === 'TSModuleDeclaration' && node.kind === 'namespace' && !node.declare && node.id.type === 'Identifier' && node.body) {
+			if (!symbol(node.id, null)) {
+				return;
+			}
+			if (exported) {
+				emit(statement, kind.exported);
+			}
+			emit(node, kind.namespace);
+			emit(node.id, kind.binding);
+			emit(node.body, kind.moduleBlock);
+			const members: Member[] = [];
+			for (const item of node.body.body) {
+				const exposed = item.type === 'ExportNamedDeclaration';
+				const decl = exposed ? item.declaration : item;
+				if (!decl) {
 					return;
 				}
-			} else if (node.type === 'ClassDeclaration') {
-				if (node.declare || !annotation(node.typeParameters) || !annotation(node.superTypeArguments)) {
-					return;
+				if (exposed) {
+					emit(item, kind.exported);
 				}
-				emit(node, kind.class);
-				if (!decorators(node.decorators, true)) {
-					return;
-				}
-				emit(node.id, kind.binding);
-				const parent = node.superClass;
-				if (parent) {
-					if (parent.type !== 'Identifier') {
+				const names: string[] = [];
+				if (decl.type === 'VariableDeclaration') {
+					if (!variables(decl, names)) {
 						return;
 					}
-					s.operations.push([offsets[node.start], end, 0, { kind: 'Extends', base: root(parent) }]);
-					expression(parent);
-				}
-				const interfaces: string[] = [];
-				for (const item of node.implements ?? []) {
-					if (item.expression.type !== 'Identifier' || !annotation(item)) {
+				} else {
+					if (decl.type === 'FunctionDeclaration' || decl.type === 'ClassDeclaration') {
+						if (!decl.id || !symbol(decl.id, null)) {
+							return;
+						}
+						names.push(decl.id.name);
+					}
+					if (!execute(decl)) {
 						return;
 					}
-					interfaces.push(item.expression.name);
 				}
-				if (parent || interfaces.length) {
-					classes.push([s.scope.statements.length, interfaces, parent]);
-				}
-				localTypes.push([node.id.name, parent ? [...interfaces, parent.name] : interfaces, false]);
-				emit(node.body, kind.classBody);
-				for (const item of node.body.body) {
-					if (item.type === 'StaticBlock') {
-						emit(item, kind.staticBlock);
-						s.operations.push([offsets[item.start], offsets[item.end], 0, { kind: 'StaticBlock' }]);
-						if (!item.body.every(execute)) {
-							return;
-						}
-						continue;
-					}
-					if (item.type === 'TSIndexSignature' || (item.type === 'PropertyDefinition' && item.declare)) {
-						if (!annotation(item)) {
-							return;
-						}
-						continue;
-					}
-					if ((item.type !== 'MethodDefinition' && item.type !== 'PropertyDefinition') || item.computed || item.key.type !== 'Identifier') {
-						return;
-					}
-					emit(item, item.type === 'MethodDefinition' ? kind.method : kind.field);
-					if (!decorators(item.decorators)) {
-						return;
-					}
-					emit(item.key, kind.name);
-					if (item.type === 'MethodDefinition') {
-						if (!functionBody(item.value)) {
-							return;
-						}
-						if (item.kind !== 'constructor') {
-							members.push([offsets[item.start], offsets[item.end], item.key.name, item.static ? 'Static' : 'Instance']);
-						}
-					} else if (item.type === 'PropertyDefinition') {
-						if (!annotation(item.typeAnnotation)) {
-							return;
-						}
-						if (item.static) {
-							members.push([offsets[item.start], offsets[item.end], item.key.name, 'StaticField']);
-						} else {
-							context = s.contexts.push([0, 'Field']);
-						}
-						if (item.value && !expression(item.value)) {
-							return;
-						}
-						context = 0;
-					}
+				if (exposed && names.length === 1) {
+					members.push([offsets[item.start], offsets[item.end], names[0], 'Namespace']);
 				}
 			}
 			owner = { Decl: [[node.id.name], exported, members] };
@@ -1272,10 +1358,12 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			owner = { Decl: [names, exported, members] };
 		} else if (node.type === 'ExportDefaultDeclaration') {
 			emit(node, kind.default);
-			if (!expression(node.declaration)) {
+			const members: Member[] = [];
+			const decl = node.declaration;
+			if (decl.type === 'ClassDeclaration' ? (decl.id && !symbol(decl.id, null)) || !classBody(decl, members) : !expression(decl)) {
 				return;
 			}
-			owner = { Decl: [['default'], true, []] };
+			owner = { Decl: [['default'], true, members] };
 		} else if (execute(node)) {
 			owner = 'Init';
 		} else {
@@ -1297,8 +1385,19 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		s.types.push([name, bases.map(base => origin(base, exported))]);
 	}
 	for (const [index, interfaces, parent] of classes) {
-		const id = parent ? resolved.get(parent.start) : undefined;
-		s.classes.push([index, interfaces.map(name => origin(name)), parent && [origin(parent.name), id === undefined ? null : [id, null]]]);
+		let base = parent && inner(parent);
+		let member: string | null = null;
+		if (base?.type === 'MemberExpression' && !base.computed && base.property.type === 'Identifier') {
+			member = base.property.name;
+			base = inner(base.object);
+		}
+		const id = base?.type === 'Identifier' ? resolved.get(base.start) : undefined;
+		let target: Origin = 'External';
+		if (base?.type === 'Identifier') {
+			const spec = namespaceImports.get(base.name);
+			target = member && spec !== undefined ? { Import: { spec, name: member } } : origin(base.name);
+		}
+		s.classes.push([index, interfaces.map(name => origin(name)), parent && [target, id === undefined ? null : [id, member]]]);
 	}
 	s.types = s.types.concat(reexports);
 	s.excluded.sort(([a], [b]) => a - b);
