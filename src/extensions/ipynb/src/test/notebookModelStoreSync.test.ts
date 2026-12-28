@@ -547,7 +547,7 @@ suite(`Notebook Model Store Sync`, () => {
       },
       token.token,
     );
-    saved.finally(() => (saveCompleted = true));
+    const completion = saved.then(() => (saveCompleted = true));
     await new Promise((resolve) => {
       setTimeout(resolve, 10);
     });
@@ -556,12 +556,8 @@ suite(`Notebook Model Store Sync`, () => {
     assert.strictEqual(saveCompleted, false);
 
     resolveApplyEditPromise!(true);
-    await new Promise((resolve) => {
-      setTimeout(resolve, 1);
-    });
-
-    // Should have completed saving.
-    saved.finally(() => (saveCompleted = true));
+    await completion;
+    assert.strictEqual(saveCompleted, true);
   });
 
   interface IWaitUntil {

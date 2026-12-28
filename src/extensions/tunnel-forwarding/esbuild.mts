@@ -8,7 +8,7 @@ import { run } from '../esbuild-extension-common.mts';
 const srcDir = path.join(import.meta.dirname, 'src');
 const outDir = path.join(import.meta.dirname, 'dist');
 
-run(
+await run(
   {
     platform: 'node',
     entryPoints: {

@@ -203,7 +203,9 @@ class TestWorkspace implements IFolderLocationModel<TestRepository> {
       { added: [added], removed: [removed] },
     );
     if (switches) {
-      this.workspaceFolderRepositories.switchFolderLocations(switches);
+      this.workspaceFolderRepositories
+        .switchFolderLocations(switches)
+        .catch(() => console.error("git: switchFolderLocations failed"));
       return;
     }
 
@@ -236,7 +238,9 @@ class TestWorkspace implements IFolderLocationModel<TestRepository> {
   updateLocations(
     switchingFolders: readonly WorkspaceFolder[] = this.folders,
   ): void {
-    this.workspaceFolderRepositories.updateLeftLocations(switchingFolders);
+    this.workspaceFolderRepositories
+      .updateLeftLocations(switchingFolders)
+      .catch(() => console.error("git: updateLeftLocations failed"));
   }
 
   /** The known locations whose repository a switch opens. */

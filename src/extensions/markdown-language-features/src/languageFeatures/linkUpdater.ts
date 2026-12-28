@@ -50,15 +50,17 @@ class UpdateLinksOnFileRenameHandler extends Disposable {
         );
 
         if (this.#pendingRenames.size) {
-          this.#delayer.trigger(() => {
-            vscode.window.withProgress(
-              {
-                location: vscode.ProgressLocation.Window,
-                title: vscode.l10n.t("Checking for Markdown links to update"),
-              },
-              () => this.#flushRenames(),
-            );
-          });
+          this.#delayer
+            .trigger(() => {
+              vscode.window.withProgress(
+                {
+                  location: vscode.ProgressLocation.Window,
+                  title: vscode.l10n.t("Checking for Markdown links to update"),
+                },
+                () => this.#flushRenames(),
+              );
+            })
+            .catch(console.error);
         }
       }),
     );

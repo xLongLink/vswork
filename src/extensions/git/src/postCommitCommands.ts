@@ -127,28 +127,34 @@ export class CommitCommandsCenter {
     const root = Uri.file(repository.root);
 
     // Migrate post commit command storage
-    this.migratePostCommitCommandStorage().then(() => {
-      const onRememberPostCommitCommandChange = async () => {
-        const config = workspace.getConfiguration("git", root);
-        if (!config.get<boolean>("rememberPostCommitCommand")) {
-          await this.globalState.update(this.getGlobalStateKey(), undefined);
-        }
-      };
-      this.disposables.push(
-        workspace.onDidChangeConfiguration((e) => {
-          if (e.affectsConfiguration("git.rememberPostCommitCommand", root)) {
-            onRememberPostCommitCommandChange();
+    this.migratePostCommitCommandStorage()
+      .then(() => {
+        const onRememberPostCommitCommandChange = async () => {
+          const config = workspace.getConfiguration("git", root);
+          if (!config.get<boolean>("rememberPostCommitCommand")) {
+            await this.globalState.update(this.getGlobalStateKey(), undefined);
           }
-        }),
-      );
-      onRememberPostCommitCommandChange();
+        };
+        this.disposables.push(
+          workspace.onDidChangeConfiguration((e) => {
+            if (e.affectsConfiguration("git.rememberPostCommitCommand", root)) {
+              onRememberPostCommitCommandChange().catch(() =>
+                console.error("git: onRememberPostCommitCommandChange failed"),
+              );
+            }
+          }),
+        );
+        onRememberPostCommitCommandChange().catch(() =>
+          console.error("git: onRememberPostCommitCommandChange failed"),
+        );
 
-      this.disposables.push(
-        postCommitCommandsProviderRegistry.onDidChangePostCommitCommandsProviders(
-          () => this._onDidChange.fire(),
-        ),
-      );
-    });
+        this.disposables.push(
+          postCommitCommandsProviderRegistry.onDidChangePostCommitCommandsProviders(
+            () => this._onDidChange.fire(),
+          ),
+        );
+      })
+      .catch(() => console.error("git: postCommitCommands.ts failed"));
   }
 
   getPrimaryCommand(): Command {

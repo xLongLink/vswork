@@ -1263,7 +1263,7 @@ export class MarkdownEditorProvider
       this.#webviewPanels.delete(webviewPanel);
       this.#configurationUpdaters.delete(webviewPanel);
       this.#focusedWebviewPanels.delete(webviewPanel);
-      this.#updateEditorFocusContext();
+      this.#updateEditorFocusContext().catch(console.error);
       editorWebview.dispose();
       sync.dispose();
       onDocumentChange.dispose();

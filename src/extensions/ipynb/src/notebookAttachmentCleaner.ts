@@ -79,28 +79,30 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
           }
         }
 
-        this._delayer.trigger(() => {
-          e.cellChanges.forEach((change) => {
-            if (!change.document) {
-              return;
-            }
+        this._delayer
+          .trigger(() => {
+            e.cellChanges.forEach((change) => {
+              if (!change.document) {
+                return;
+              }
 
-            if (change.cell.kind !== vscode.NotebookCellKind.Markup) {
-              return;
-            }
+              if (change.cell.kind !== vscode.NotebookCellKind.Markup) {
+                return;
+              }
 
-            const metadataEdit = this.cleanNotebookAttachments({
-              notebook: e.notebook,
-              cell: change.cell,
-              document: change.document,
+              const metadataEdit = this.cleanNotebookAttachments({
+                notebook: e.notebook,
+                cell: change.cell,
+                document: change.document,
+              });
+              if (metadataEdit) {
+                const workspaceEdit = new vscode.WorkspaceEdit();
+                workspaceEdit.set(e.notebook.uri, [metadataEdit]);
+                vscode.workspace.applyEdit(workspaceEdit);
+              }
             });
-            if (metadataEdit) {
-              const workspaceEdit = new vscode.WorkspaceEdit();
-              workspaceEdit.set(e.notebook.uri, [metadataEdit]);
-              vscode.workspace.applyEdit(workspaceEdit);
-            }
-          });
-        });
+          })
+          .catch(console.error);
       }),
     );
 

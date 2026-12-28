@@ -111,15 +111,17 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
             jsTsFileThatIsBeingMoved,
           });
 
-          this._delayer.trigger(() => {
-            vscode.window.withProgress(
-              {
-                location: vscode.ProgressLocation.Window,
-                title: vscode.l10n.t("Checking for update of JS/TS imports"),
-              },
-              () => this.flushRenames(),
-            );
-          });
+          this._delayer
+            .trigger(() => {
+              vscode.window.withProgress(
+                {
+                  location: vscode.ProgressLocation.Window,
+                  title: vscode.l10n.t("Checking for update of JS/TS imports"),
+                },
+                () => this.flushRenames(),
+              );
+            })
+            .catch(console.error);
         }
       }),
     );
@@ -299,10 +301,9 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
     newFilePath: string,
   ): Promise<boolean> {
     const response = await this.client.interruptGetErr(() => {
-      this.fileConfigurationManager.setGlobalConfigurationFromDocument(
-        document,
-        nulToken,
-      );
+      this.fileConfigurationManager
+        .setGlobalConfigurationFromDocument(document, nulToken)
+        .catch(console.error);
       const args: Proto.GetEditsForFileRenameRequestArgs = {
         oldFilePath,
         newFilePath,

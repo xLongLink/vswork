@@ -491,7 +491,9 @@ export class Model
     );
 
     this.setState("uninitialized");
-    this.doInitialScan().finally(() => this.setState("initialized"));
+    this.doInitialScan()
+      .finally(() => this.setState("initialized"))
+      .catch(() => console.error("git: model.ts failed"));
     this._repositoryCache = new RepositoryCache(globalState, logger);
   }
 
@@ -536,10 +538,14 @@ export class Model
       parentRepositoryConfig === "prompt"
     ) {
       // Parent repositories notification
-      this.showParentRepositoryNotification();
+      this.showParentRepositoryNotification().catch(() =>
+        console.error("git: showParentRepositoryNotification failed"),
+      );
     } else if (this.unsafeRepositories.length !== 0) {
       // Unsafe repositories notification
-      this.showUnsafeRepositoryNotification();
+      this.showUnsafeRepositoryNotification().catch(() =>
+        console.error("git: showUnsafeRepositoryNotification failed"),
+      );
     }
 
     /* __GDPR__
@@ -732,7 +738,9 @@ export class Model
   @debounce(500)
   private eventuallyScanPossibleGitRepositories(): void {
     for (const path of this.possibleGitRepositoryPaths) {
-      this.openRepository(path);
+      this.openRepository(path).catch(() =>
+        console.error("git: openRepository failed"),
+      );
     }
 
     this.possibleGitRepositoryPaths.clear();
@@ -1088,7 +1096,9 @@ export class Model
               this.state === "initialized" &&
               parentRepositoryConfig === "prompt"
             ) {
-              this.showParentRepositoryNotification();
+              this.showParentRepositoryNotification().catch(() =>
+                console.error("git: showParentRepositoryNotification failed"),
+              );
             }
 
             this._parentRepositoriesManager.addRepository(repositoryRoot);
@@ -1109,7 +1119,9 @@ export class Model
           this._state === "initialized" &&
           !this._unsafeRepositoriesManager.hasRepository(repositoryRoot)
         ) {
-          this.showUnsafeRepositoryNotification();
+          this.showUnsafeRepositoryNotification().catch(() =>
+            console.error("git: showUnsafeRepositoryNotification failed"),
+          );
         }
 
         this._unsafeRepositoriesManager.addRepository(
@@ -1205,7 +1217,8 @@ export class Model
         .queue(() => repository.status())
         .then(() => {
           this._repositoryCache.update(repository.remotes, [], repository.root);
-        });
+        })
+        .catch(() => console.error("git: openRepository failed"));
 
       return repository;
     } catch (err) {

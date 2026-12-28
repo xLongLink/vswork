@@ -56,7 +56,7 @@ export class TypeScriptVersionManager extends Disposable {
 
     if (this.isInPromptWorkspaceTsdkState(configuration)) {
       setImmediate(() => {
-        this.promptUseWorkspaceTsdk();
+        this.promptUseWorkspaceTsdk().catch(console.error);
       });
     }
   }
@@ -76,7 +76,7 @@ export class TypeScriptVersionManager extends Disposable {
       !this.isInPromptWorkspaceTsdkState(lastConfiguration) &&
       this.isInPromptWorkspaceTsdkState(nextConfiguration)
     ) {
-      this.promptUseWorkspaceTsdk();
+      this.promptUseWorkspaceTsdk().catch(console.error);
     }
   }
 

@@ -13,7 +13,6 @@ async function assertUnchangedTokens(
   resultsPath: string,
   treeSitterResultsPath: string,
   fixture: string,
-  done: any,
 ) {
   const testFixurePath = join(fixturesPath, fixture);
   const tokenizers = [
@@ -24,57 +23,50 @@ async function assertUnchangedTokens(
     },
   ];
 
-  try {
-    await Promise.all(
-      tokenizers.map(async (tokenizer) => {
-        const data = await commands.executeCommand(
-          tokenizer.command,
-          Uri.file(testFixurePath),
-        );
+  await Promise.all(
+    tokenizers.map(async (tokenizer) => {
+      const data = await commands.executeCommand(
+        tokenizer.command,
+        Uri.file(testFixurePath),
+      );
 
-        if (!fs.existsSync(tokenizer.resultsPath)) {
-          fs.mkdirSync(tokenizer.resultsPath);
-        }
-        const resultPath = join(
-          tokenizer.resultsPath,
-          fixture.replace(".", "_") + ".json",
-        );
-        if (fs.existsSync(resultPath)) {
-          const previousData = JSON.parse(
-            fs.readFileSync(resultPath).toString(),
-          );
-          try {
-            assert.deepStrictEqual(data, previousData);
-          } catch (e) {
-            fs.writeFileSync(resultPath, JSON.stringify(data, null, "\t"), {
-              flag: "w",
-            });
-            if (
-              Array.isArray(data) &&
-              Array.isArray(previousData) &&
-              data.length === previousData.length
-            ) {
-              for (let i = 0; i < data.length; i++) {
-                const d = data[i];
-                const p = previousData[i];
-                if (d.c !== p.c || hasThemeChange(d.r, p.r)) {
-                  throw e;
-                }
+      if (!fs.existsSync(tokenizer.resultsPath)) {
+        fs.mkdirSync(tokenizer.resultsPath);
+      }
+      const resultPath = join(
+        tokenizer.resultsPath,
+        fixture.replace(".", "_") + ".json",
+      );
+      if (fs.existsSync(resultPath)) {
+        const previousData = JSON.parse(fs.readFileSync(resultPath).toString());
+        try {
+          assert.deepStrictEqual(data, previousData);
+        } catch (e) {
+          fs.writeFileSync(resultPath, JSON.stringify(data, null, "\t"), {
+            flag: "w",
+          });
+          if (
+            Array.isArray(data) &&
+            Array.isArray(previousData) &&
+            data.length === previousData.length
+          ) {
+            for (let i = 0; i < data.length; i++) {
+              const d = data[i];
+              const p = previousData[i];
+              if (d.c !== p.c || hasThemeChange(d.r, p.r)) {
+                throw e;
               }
-              // different but no tokenization ot color change: no failure
-            } else {
-              throw e;
             }
+            // different but no tokenization ot color change: no failure
+          } else {
+            throw e;
           }
-        } else {
-          fs.writeFileSync(resultPath, JSON.stringify(data, null, "\t"));
         }
-      }),
-    );
-    done();
-  } catch (e) {
-    done(e);
-  }
+      } else {
+        fs.writeFileSync(resultPath, JSON.stringify(data, null, "\t"));
+      }
+    }),
+  );
 }
 
 function hasThemeChange(d: any, p: any): boolean {
@@ -154,16 +146,14 @@ suite("colorization", () => {
   });
 
   for (const fixture of fs.readdirSync(fixturesPath)) {
-    test(`colorize: ${fixture}`, function (done) {
-      commands.executeCommand("workbench.action.closeAllEditors").then(() => {
-        assertUnchangedTokens(
-          fixturesPath,
-          resultsPath,
-          treeSitterResultsPath,
-          fixture,
-          done,
-        );
-      });
+    test(`colorize: ${fixture}`, async function () {
+      await commands.executeCommand("workbench.action.closeAllEditors");
+      await assertUnchangedTokens(
+        fixturesPath,
+        resultsPath,
+        treeSitterResultsPath,
+        fixture,
+      );
     });
   }
 

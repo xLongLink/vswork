@@ -277,7 +277,7 @@ export function registerCommands(
   disposables.add(
     vscode.commands.registerCommand("github.publish", async () => {
       try {
-        publishRepository(gitAPI, githubService);
+        await publishRepository(gitAPI, githubService);
       } catch (err) {
         vscode.window.showErrorMessage(err.message);
       }

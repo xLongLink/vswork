@@ -15,6 +15,6 @@ export class OpenTsServerLogCommand implements Command {
   ) {}
 
   public execute() {
-    this.lazyClientHost.value.serviceClient.openTsServerLogFile();
+    return this.lazyClientHost.value.serviceClient.openTsServerLogFile();
   }
 }

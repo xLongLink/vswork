@@ -154,7 +154,7 @@ class HighlighterDocument {
       "mdSyntaxHighlight",
       makeSnapshot(this.#tokens),
     );
-    this.#request(initialText);
+    this.#request(initialText).catch(console.error);
   }
 
   update(edit: StringEdit, tx: ITransaction): void {
@@ -167,12 +167,12 @@ class HighlighterDocument {
       tx,
       LengthEdit.replace(OffsetRange.ofLength(previousLength), newText.length),
     );
-    this.#request(newText);
+    this.#request(newText).catch(console.error);
   }
 
   /** Re-highlights the current text, e.g. after a theme change. */
   refresh(): void {
-    this.#request(this.#text);
+    this.#request(this.#text).catch(console.error);
   }
 
   dispose(): void {

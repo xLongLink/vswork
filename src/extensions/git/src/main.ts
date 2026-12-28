@@ -218,7 +218,9 @@ async function createModel(
   );
   disposables.push(gitEditorDocumentLinkProvider);
 
-  checkGitVersion(info);
+  checkGitVersion(info).catch(() =>
+    console.error("git: checkGitVersion failed"),
+  );
   commands.executeCommand(
     "setContext",
     "gitVersion2.35",
@@ -323,16 +325,18 @@ export async function _activate(
     );
     const result = new GitExtensionImpl();
 
-    eventToPromise(onEnabled).then(async () => {
-      const { model, cloneManager } = await createModel(
-        context,
-        logger,
-        telemetryReporter,
-        disposables,
-      );
-      result.model = model;
-      result.cloneManager = cloneManager;
-    });
+    eventToPromise(onEnabled)
+      .then(async () => {
+        const { model, cloneManager } = await createModel(
+          context,
+          logger,
+          telemetryReporter,
+          disposables,
+        );
+        result.model = model;
+        result.cloneManager = cloneManager;
+      })
+      .catch(() => console.error("git: main.ts failed"));
     return result;
   }
 
@@ -361,7 +365,9 @@ export async function _activate(
     telemetryReporter.sendTelemetryEvent("git.missing");
 
     commands.executeCommand("setContext", "git.missing", true);
-    warnAboutMissingGit();
+    warnAboutMissingGit().catch(() =>
+      console.error("git: warnAboutMissingGit failed"),
+    );
 
     return new GitExtensionImpl();
   } finally {

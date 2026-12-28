@@ -16,6 +16,6 @@ export class SelectTypeScriptVersionCommand implements Command {
   ) {}
 
   public execute() {
-    this.lazyClientHost.value.serviceClient.showVersionPicker();
+    return this.lazyClientHost.value.serviceClient.showVersionPicker();
   }
 }

@@ -72,20 +72,24 @@ export class BetterTokenStorage<T> {
                 },
               ),
           );
-          Promise.allSettled(promises).then((results) => {
-            const tokens = new Map<string, T>();
-            results.forEach((p) => {
-              if (p.status === "fulfilled" && p.value.value) {
-                const secret = this.parseSecret(p.value.value);
-                tokens.set(p.value.key, secret);
-              } else if (p.status === "rejected") {
-                Logger.error(p.reason);
-              } else {
-                Logger.error("Key was not found in SecretStorage.");
-              }
-            });
-            resolve(tokens);
-          });
+          Promise.allSettled(promises)
+            .then((results) => {
+              const tokens = new Map<string, T>();
+              results.forEach((p) => {
+                if (p.status === "fulfilled" && p.value.value) {
+                  const secret = this.parseSecret(p.value.value);
+                  tokens.set(p.value.key, secret);
+                } else if (p.status === "rejected") {
+                  Logger.error(p.reason);
+                } else {
+                  Logger.error("Key was not found in SecretStorage.");
+                }
+              });
+              resolve(tokens);
+            })
+            .catch(() =>
+              console.error("microsoft-authentication: initialize failed"),
+            );
         },
         (err) => {
           Logger.error(err);
@@ -127,14 +131,16 @@ export class BetterTokenStorage<T> {
         promises.push(this.updateKeyList(tokens));
       }
 
-      Promise.allSettled(promises).then((results) => {
-        results.forEach((r) => {
-          if (r.status === "rejected") {
-            Logger.error(r.reason);
-          }
-        });
-        resolve(tokens);
-      });
+      Promise.allSettled(promises)
+        .then((results) => {
+          results.forEach((r) => {
+            if (r.status === "rejected") {
+              Logger.error(r.reason);
+            }
+          });
+          resolve(tokens);
+        })
+        .catch(() => console.error("microsoft-authentication: store failed"));
     });
     this._operationInProgress = false;
   }
@@ -151,14 +157,16 @@ export class BetterTokenStorage<T> {
       Promise.allSettled([
         this._secretStorage.delete(key),
         this.updateKeyList(tokens),
-      ]).then((results) => {
-        results.forEach((r) => {
-          if (r.status === "rejected") {
-            Logger.error(r.reason);
-          }
-        });
-        resolve(tokens);
-      });
+      ])
+        .then((results) => {
+          results.forEach((r) => {
+            if (r.status === "rejected") {
+              Logger.error(r.reason);
+            }
+          });
+          resolve(tokens);
+        })
+        .catch(() => console.error("microsoft-authentication: delete failed"));
     });
     this._operationInProgress = false;
   }

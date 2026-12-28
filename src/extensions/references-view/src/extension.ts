@@ -18,7 +18,7 @@ export function activate(context: vscode.ExtensionContext): SymbolTree {
   types.register(tree, context);
 
   function setInput(input: SymbolTreeInput<unknown>) {
-    tree.setInput(input);
+    tree.setInput(input).catch(console.error);
   }
 
   function getInput(): SymbolTreeInput<unknown> | undefined {

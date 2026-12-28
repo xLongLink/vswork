@@ -192,7 +192,7 @@ export default class PHPValidationProvider {
       if (this.config.trigger === RunTrigger.onType) {
         this.documentListener = vscode.workspace.onDidChangeTextDocument(
           (e) => {
-            this.triggerValidate(e.document);
+            this.triggerValidate(e.document).catch(console.error);
           },
         );
       } else {
@@ -227,7 +227,7 @@ export default class PHPValidationProvider {
         );
         this.delayers![key] = delayer;
       }
-      delayer.trigger(() => this.doValidate(textDocument));
+      delayer.trigger(() => this.doValidate(textDocument)).catch(console.error);
     }
   }
 
@@ -239,7 +239,7 @@ export default class PHPValidationProvider {
           vscode.l10n.t(
             "Cannot validate since a PHP installation could not be found. Use the setting 'php.validate.executablePath' to configure the PHP executable.",
           ),
-        );
+        ).catch(console.error);
         this.pauseValidation = true;
         resolve();
         return;
@@ -285,7 +285,7 @@ export default class PHPValidationProvider {
             resolve();
             return;
           }
-          this.showError(error, executable);
+          this.showError(error, executable).catch(console.error);
           this.pauseValidation = true;
           resolve();
         });
@@ -309,7 +309,7 @@ export default class PHPValidationProvider {
           resolve();
         }
       } catch (error) {
-        this.showError(error, executable);
+        this.showError(error, executable).catch(console.error);
       }
     });
   }

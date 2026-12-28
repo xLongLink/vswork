@@ -32,7 +32,7 @@ export class Navigation {
 
   update(delegate: SymbolItemNavigation<unknown> | undefined) {
     this._delegate = delegate;
-    this._ctxCanNavigate.set(Boolean(this._delegate));
+    this._ctxCanNavigate.set(Boolean(this._delegate)).catch(console.error);
   }
 
   private _anchor(): undefined | unknown {

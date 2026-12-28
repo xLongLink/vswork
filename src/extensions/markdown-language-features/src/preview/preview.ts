@@ -267,11 +267,11 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
               break;
 
             case "didClick":
-              this.#onDidClickPreview(e.line);
+              this.#onDidClickPreview(e.line).catch(console.error);
               break;
 
             case "openLink":
-              this.#onDidClickPreviewLink(e.href);
+              this.#onDidClickPreviewLink(e.href).catch(console.error);
               break;
 
             case "showPreviewSecuritySelector":
@@ -344,7 +344,7 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
     // Schedule update if none is pending
     if (!this.#throttleTimer) {
       if (this.#firstUpdate) {
-        this.#updatePreview(true);
+        this.#updatePreview(true).catch(console.error);
       } else {
         this.#throttleTimer = setTimeout(
           () => this.#updatePreview(this.#forceNextUpdate),

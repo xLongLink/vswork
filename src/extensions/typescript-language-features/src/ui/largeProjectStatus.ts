@@ -123,7 +123,7 @@ function onConfigureExcludesSelected(
           : ProjectType.JavaScript,
         root,
         client.configuration,
-      );
+      ).catch(console.error);
     }
   }
 }

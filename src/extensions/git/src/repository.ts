@@ -1455,7 +1455,7 @@ export class Repository implements Disposable {
 
     if (this.didDetach) {
       this.didDetach = false;
-      this.status();
+      this.status().catch(() => console.error("git: status failed"));
     }
   }
 
@@ -4457,7 +4457,9 @@ export class Repository implements Disposable {
           .showWarningMessage(`${gitWarn} ${addKnown}`, yes, no, neverAgain)
           .then((result) => {
             if (result === yes) {
-              this.ignore([Uri.file(folderPath)]);
+              this.ignore([Uri.file(folderPath)]).catch(() =>
+                console.error("git: ignore failed"),
+              );
             } else {
               if (result === neverAgain) {
                 config.update("ignoreLimitWarning", true, false);
@@ -4895,7 +4897,9 @@ export class Repository implements Disposable {
 
   @debounce(1000)
   private eventuallyUpdateWhenIdleAndWait(): void {
-    this.updateWhenIdleAndWait();
+    this.updateWhenIdleAndWait().catch(() =>
+      console.error("git: updateWhenIdleAndWait failed"),
+    );
   }
 
   @throttle

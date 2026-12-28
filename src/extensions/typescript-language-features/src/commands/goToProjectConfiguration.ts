@@ -24,7 +24,7 @@ export class TypeScriptGoToProjectConfigCommand implements Command {
         ProjectType.TypeScript,
         this.lazyClientHost.value.serviceClient,
         editor.document.uri,
-      );
+      ).catch(console.error);
     }
   }
 }
@@ -44,7 +44,7 @@ export class JavaScriptGoToProjectConfigCommand implements Command {
         ProjectType.JavaScript,
         this.lazyClientHost.value.serviceClient,
         editor.document.uri,
-      );
+      ).catch(console.error);
     }
   }
 }

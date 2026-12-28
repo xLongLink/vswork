@@ -347,7 +347,7 @@ export default class CommandHandler implements vscode.Disposable {
     const mergeConflictConfig =
       vscode.workspace.getConfiguration("merge-conflict");
     if (mergeConflictConfig.get<boolean>("autoNavigateNextConflict.enabled")) {
-      this.navigateNext(editor);
+      await this.navigateNext(editor);
     }
   }
 

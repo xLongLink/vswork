@@ -1940,7 +1940,7 @@ export class CommandCenter {
     arg?: Resource | Uri,
     ...resourceStates: SourceControlResourceState[]
   ): Promise<void> {
-    this.openFile(arg, ...resourceStates);
+    await this.openFile(arg, ...resourceStates);
   }
 
   @command("git.openHEADFile")
@@ -2397,7 +2397,7 @@ export class CommandCenter {
     changes: DiffEditorSelectionHunkToolbarContext | undefined,
   ): Promise<void> {
     if (changes) {
-      this.diffStageHunkOrSelection(changes);
+      await this.diffStageHunkOrSelection(changes);
     } else {
       await this.stageHunkAtCursor();
     }
@@ -2407,7 +2407,7 @@ export class CommandCenter {
   async diffStageSelection(
     changes: DiffEditorSelectionHunkToolbarContext | undefined,
   ): Promise<void> {
-    this.diffStageHunkOrSelection(changes);
+    await this.diffStageHunkOrSelection(changes);
   }
 
   async diffStageHunkOrSelection(
@@ -5832,7 +5832,7 @@ export class CommandCenter {
     if (!HEAD) {
       return;
     } else if (!HEAD.upstream) {
-      this._push(repository, { pushType: PushType.Push });
+      await this._push(repository, { pushType: PushType.Push });
       return;
     }
 
@@ -7685,7 +7685,9 @@ export class CommandCenter {
         // We explicitly do not await this promise, because we do not
         // want the command execution to be stuck waiting for the user
         // to take action on the notification.
-        this.showErrorNotification(type, message, options, choices);
+        this.showErrorNotification(type, message, options, choices).catch(() =>
+          console.error("git: showErrorNotification failed"),
+        );
       });
     };
 

@@ -99,7 +99,9 @@ export default class TypeScriptServiceClientHost extends Disposable {
 
     this.client.onDiagnosticsReceived(
       ({ kind, resource, diagnostics, spans }) => {
-        this.diagnosticsReceived(kind, resource, diagnostics, spans);
+        this.diagnosticsReceived(kind, resource, diagnostics, spans).catch(
+          console.error,
+        );
       },
       null,
       this._disposables,
@@ -147,27 +149,52 @@ export default class TypeScriptServiceClientHost extends Disposable {
       this.languagePerId.set(description.id, manager);
     }
 
-    import("./languageFeatures/updatePathsOnRename.js").then((module) =>
-      this._register(
-        module.register(this.client, this.fileConfigurationManager, (uri) =>
-          this.handles(uri),
+    import("./languageFeatures/updatePathsOnRename.js")
+      .then((module) =>
+        this._register(
+          module.register(this.client, this.fileConfigurationManager, (uri) =>
+            this.handles(uri),
+          ),
         ),
-      ),
-    );
+      )
+      .catch(console.error);
 
-    import("./languageFeatures/workspaceSymbols.js").then((module) =>
-      this._register(module.register(this.client, allModeIds)),
-    );
+    import("./languageFeatures/workspaceSymbols.js")
+      .then((module) =>
+        this._register(module.register(this.client, allModeIds)),
+      )
+      .catch(console.error);
 
     this.client.ensureServiceStarted();
-    this.client.onReady(() => {
-      const languages = new Set<string>();
-      for (const plugin of services.pluginManager.plugins) {
-        if (plugin.configNamespace && plugin.languages.length) {
+    this.client
+      .onReady(() => {
+        const languages = new Set<string>();
+        for (const plugin of services.pluginManager.plugins) {
+          if (plugin.configNamespace && plugin.languages.length) {
+            this.registerExtensionLanguageProvider(
+              {
+                id: plugin.configNamespace,
+                languageIds: Array.from(plugin.languages),
+                diagnosticSource: "ts-plugin",
+                diagnosticLanguage: DiagnosticLanguage.TypeScript,
+                diagnosticOwner: "typescript",
+                isExternal: true,
+                standardFileExtensions: [],
+              },
+              onCompletionAccepted,
+            );
+          } else {
+            for (const language of plugin.languages) {
+              languages.add(language);
+            }
+          }
+        }
+
+        if (languages.size) {
           this.registerExtensionLanguageProvider(
             {
-              id: plugin.configNamespace,
-              languageIds: Array.from(plugin.languages),
+              id: "typescript-plugins",
+              languageIds: Array.from(languages.values()),
               diagnosticSource: "ts-plugin",
               diagnosticLanguage: DiagnosticLanguage.TypeScript,
               diagnosticOwner: "typescript",
@@ -176,28 +203,9 @@ export default class TypeScriptServiceClientHost extends Disposable {
             },
             onCompletionAccepted,
           );
-        } else {
-          for (const language of plugin.languages) {
-            languages.add(language);
-          }
         }
-      }
-
-      if (languages.size) {
-        this.registerExtensionLanguageProvider(
-          {
-            id: "typescript-plugins",
-            languageIds: Array.from(languages.values()),
-            diagnosticSource: "ts-plugin",
-            diagnosticLanguage: DiagnosticLanguage.TypeScript,
-            diagnosticOwner: "typescript",
-            isExternal: true,
-            standardFileExtensions: [],
-          },
-          onCompletionAccepted,
-        );
-      }
-    });
+      })
+      .catch(console.error);
 
     this.client.onTsServerStarted(() => {
       this.triggerAllDiagnostics();
@@ -328,8 +336,8 @@ export default class TypeScriptServiceClientHost extends Disposable {
       return;
     }
 
-    this.findLanguage(this.client.toResource(body.configFile)).then(
-      (language) => {
+    this.findLanguage(this.client.toResource(body.configFile))
+      .then((language) => {
         language?.configFileDiagnosticsReceived(
           this.client.toResource(body.configFile),
           body.diagnostics.map((tsDiag) => {
@@ -346,8 +354,8 @@ export default class TypeScriptServiceClientHost extends Disposable {
             return diagnostic;
           }),
         );
-      },
-    );
+      })
+      .catch(console.error);
   }
 
   private createMarkerDatas(

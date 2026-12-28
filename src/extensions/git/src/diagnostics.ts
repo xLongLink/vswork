@@ -36,22 +36,24 @@ export class GitCommitInputBoxDiagnosticsManager {
   constructor(private readonly model: Model) {
     this.diagnostics = languages.createDiagnosticCollection();
 
-    this.migrateInputValidationSettings().then(() => {
-      mapEvent(
+    this.migrateInputValidationSettings()
+      .then(() => {
+        mapEvent(
+          filterEvent(
+            workspace.onDidChangeTextDocument,
+            (e) => e.document.uri.scheme === "vscode-scm",
+          ),
+          (e) => e.document,
+        )(this.onDidChangeTextDocument, this, this.disposables);
         filterEvent(
-          workspace.onDidChangeTextDocument,
-          (e) => e.document.uri.scheme === "vscode-scm",
-        ),
-        (e) => e.document,
-      )(this.onDidChangeTextDocument, this, this.disposables);
-      filterEvent(
-        workspace.onDidChangeConfiguration,
-        (e) =>
-          e.affectsConfiguration("git.inputValidation") ||
-          e.affectsConfiguration("git.inputValidationLength") ||
-          e.affectsConfiguration("git.inputValidationSubjectLength"),
-      )(this.onDidChangeConfiguration, this, this.disposables);
-    });
+          workspace.onDidChangeConfiguration,
+          (e) =>
+            e.affectsConfiguration("git.inputValidation") ||
+            e.affectsConfiguration("git.inputValidationLength") ||
+            e.affectsConfiguration("git.inputValidationSubjectLength"),
+        )(this.onDidChangeConfiguration, this, this.disposables);
+      })
+      .catch(() => console.error("git: diagnostics.ts failed"));
   }
 
   public getDiagnostics(uri: Uri): ReadonlyArray<Diagnostic> {

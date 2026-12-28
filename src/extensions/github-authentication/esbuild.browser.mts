@@ -25,7 +25,7 @@ const platformModulesPlugin: Bun.BunPlugin = {
   },
 };
 
-run(
+await run(
   {
     platform: "browser",
     entryPoints: {

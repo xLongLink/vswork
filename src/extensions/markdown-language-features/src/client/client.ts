@@ -42,7 +42,7 @@ export class MdLanguageClient implements IDisposable {
   }
 
   dispose(): void {
-    this.#client.stop();
+    this.#client.stop().catch(console.error);
     this.#workspace.dispose();
   }
 
@@ -224,11 +224,13 @@ export async function startClient(
     const uri = vscode.Uri.parse(params.uri);
 
     const sendWatcherChange = (kind: "create" | "change" | "delete") => {
-      client.sendRequest(proto.fs_watcher_onChange, {
-        id,
-        uri: params.uri,
-        kind,
-      });
+      client
+        .sendRequest(proto.fs_watcher_onChange, {
+          id,
+          uri: params.uri,
+          kind,
+        })
+        .catch(console.error);
     };
 
     watchers.create(id, uri, params.watchParentDirs, {

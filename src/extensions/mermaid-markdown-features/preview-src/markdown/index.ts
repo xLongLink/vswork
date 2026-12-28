@@ -120,4 +120,4 @@ async function init() {
 }
 
 window.addEventListener("vscode.markdown.updateContent", init);
-init();
+init().catch(console.error);

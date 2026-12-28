@@ -63,13 +63,17 @@ export function activate(context: vscode.ExtensionContext): Api {
       version,
       context.globalState,
     );
-    suggestNativePreview(context, experimentationService, pluginManager);
+    suggestNativePreview(context, experimentationService, pluginManager).catch(
+      console.error,
+    );
   }
 
   // Register features that work in both TSGO and non-TSGO modes
-  import("./languageFeatures/tsconfig.js").then((module) => {
-    context.subscriptions.push(module.register());
-  });
+  import("./languageFeatures/tsconfig.js")
+    .then((module) => {
+      context.subscriptions.push(module.register());
+    })
+    .catch(console.error);
 
   // Conditionally register features based on whether TSGO is enabled
   context.subscriptions.push(
@@ -129,11 +133,15 @@ export function activate(context: vscode.ExtensionContext): Api {
           activeJsTsEditorTracker,
         );
 
-        import("./task/taskProvider.js").then((module) => {
-          disposables.add(
-            module.register(new Lazy(() => lazyClientHost.value.serviceClient)),
-          );
-        });
+        import("./task/taskProvider.js")
+          .then((module) => {
+            disposables.add(
+              module.register(
+                new Lazy(() => lazyClientHost.value.serviceClient),
+              ),
+            );
+          })
+          .catch(console.error);
 
         disposables.add(
           lazilyActivateClient(

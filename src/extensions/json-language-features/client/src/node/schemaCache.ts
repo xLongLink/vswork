@@ -102,7 +102,7 @@ export class JSONSchemaCache {
       if (cacheEntry.etag === etag) {
         return this.loadSchemaFile(schemaUri, cacheEntry, etagValid);
       } else {
-        this.deleteSchemaFile(schemaUri, cacheEntry);
+        await this.deleteSchemaFile(schemaUri, cacheEntry);
       }
     }
     return undefined;

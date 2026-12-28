@@ -312,16 +312,17 @@ async function startClientWithParticipants(
 
   const customDataSource = getCustomDataSource(runtime, toDispose);
 
-  client.sendNotification(
-    CustomDataChangedNotification.type,
-    customDataSource.uris,
-  );
+  client
+    .sendNotification(CustomDataChangedNotification.type, customDataSource.uris)
+    .catch(console.error);
   customDataSource.onDidChange(
     () => {
-      client.sendNotification(
-        CustomDataChangedNotification.type,
-        customDataSource.uris,
-      );
+      client
+        .sendNotification(
+          CustomDataChangedNotification.type,
+          customDataSource.uris,
+        )
+        .catch(console.error);
     },
     undefined,
     toDispose,
@@ -369,43 +370,46 @@ async function startClientWithParticipants(
     ),
   );
 
-  client.sendRequest(SemanticTokenLegendRequest.type).then((legend) => {
-    if (legend) {
-      const provider: DocumentSemanticTokensProvider &
-        DocumentRangeSemanticTokensProvider = {
-        provideDocumentSemanticTokens(doc) {
-          const params: SemanticTokenParams = {
-            textDocument:
-              client.code2ProtocolConverter.asTextDocumentIdentifier(doc),
-          };
-          return client
-            .sendRequest(SemanticTokenRequest.type, params)
-            .then((data) => {
-              return data && new SemanticTokens(new Uint32Array(data));
-            });
-        },
-        provideDocumentRangeSemanticTokens(doc, range) {
-          const params: SemanticTokenParams = {
-            textDocument:
-              client.code2ProtocolConverter.asTextDocumentIdentifier(doc),
-            ranges: [client.code2ProtocolConverter.asRange(range)],
-          };
-          return client
-            .sendRequest(SemanticTokenRequest.type, params)
-            .then((data) => {
-              return data && new SemanticTokens(new Uint32Array(data));
-            });
-        },
-      };
-      toDispose.push(
-        languages.registerDocumentSemanticTokensProvider(
-          documentSelector,
-          provider,
-          new SemanticTokensLegend(legend.types, legend.modifiers),
-        ),
-      );
-    }
-  });
+  client
+    .sendRequest(SemanticTokenLegendRequest.type)
+    .then((legend) => {
+      if (legend) {
+        const provider: DocumentSemanticTokensProvider &
+          DocumentRangeSemanticTokensProvider = {
+          provideDocumentSemanticTokens(doc) {
+            const params: SemanticTokenParams = {
+              textDocument:
+                client.code2ProtocolConverter.asTextDocumentIdentifier(doc),
+            };
+            return client
+              .sendRequest(SemanticTokenRequest.type, params)
+              .then((data) => {
+                return data && new SemanticTokens(new Uint32Array(data));
+              });
+          },
+          provideDocumentRangeSemanticTokens(doc, range) {
+            const params: SemanticTokenParams = {
+              textDocument:
+                client.code2ProtocolConverter.asTextDocumentIdentifier(doc),
+              ranges: [client.code2ProtocolConverter.asRange(range)],
+            };
+            return client
+              .sendRequest(SemanticTokenRequest.type, params)
+              .then((data) => {
+                return data && new SemanticTokens(new Uint32Array(data));
+              });
+          },
+        };
+        toDispose.push(
+          languages.registerDocumentSemanticTokensProvider(
+            documentSelector,
+            provider,
+            new SemanticTokensLegend(legend.types, legend.modifiers),
+          ),
+        );
+      }
+    })
+    .catch(console.error);
 
   function updateFormatterRegistration() {
     const formatEnabled = workspace

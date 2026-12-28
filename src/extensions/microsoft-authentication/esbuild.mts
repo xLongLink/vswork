@@ -67,7 +67,7 @@ async function copyNativeMsalFiles(outDir: string): Promise<void> {
   }
 }
 
-run(
+await run(
   {
     platform: "node",
     entryPoints: {

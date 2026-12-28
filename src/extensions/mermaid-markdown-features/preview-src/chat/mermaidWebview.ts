@@ -534,7 +534,11 @@ export async function initializeMermaidWebview(
     if (!(diagramNode instanceof HTMLElement)) {
       return;
     }
-    rerenderMermaidDiagram(diagramNode, state.mermaidSource, themeTracker);
+    rerenderMermaidDiagram(
+      diagramNode,
+      state.mermaidSource,
+      themeTracker,
+    ).catch(console.error);
   });
   themeTracker.observeDomChanges();
 

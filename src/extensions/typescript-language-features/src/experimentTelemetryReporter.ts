@@ -45,6 +45,6 @@ export class ExperimentationTelemetryReporter implements IExperimentationTelemet
   }
 
   dispose() {
-    this._reporter.dispose();
+    this._reporter.dispose().catch(console.error);
   }
 }

@@ -499,10 +499,14 @@ export class GitHubServer implements IGitHubServer {
 				"isManaged": { "classification": "SystemMetaData", "purpose": "FeatureInsight" }
 			}
 		*/
-    this._telemetryReporter.sendTelemetryEvent("session", {
-      isEdu: edu,
-      isManaged: isManaged ? "true" : "false",
-    });
+    this._telemetryReporter
+      .sendTelemetryEvent("session", {
+        isEdu: edu,
+        isManaged: isManaged ? "true" : "false",
+      })
+      .catch(() =>
+        console.error("github-authentication: sendTelemetryEvent failed"),
+      );
   }
 
   private async checkEnterpriseVersion(token: string): Promise<void> {
@@ -538,9 +542,13 @@ export class GitHubServer implements IGitHubServer {
 					"version": { "classification": "SystemMetaData", "purpose": "FeatureInsight" }
 				}
 			*/
-      this._telemetryReporter.sendTelemetryEvent("ghe-session", {
-        version,
-      });
+      this._telemetryReporter
+        .sendTelemetryEvent("ghe-session", {
+          version,
+        })
+        .catch(() =>
+          console.error("github-authentication: sendTelemetryEvent failed"),
+        );
     } catch {
       // No-op
     }

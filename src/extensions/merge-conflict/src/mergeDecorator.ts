@@ -61,7 +61,7 @@ export default class MergeDecorator implements vscode.Disposable {
     // Re-apply the decoration
     vscode.window.visibleTextEditors.forEach((e) => {
       this.removeDecorations(e);
-      this.applyDecorations(e);
+      this.applyDecorations(e).catch(console.error);
     });
   }
 
@@ -195,7 +195,7 @@ export default class MergeDecorator implements vscode.Disposable {
     for (const editor of vscode.window.visibleTextEditors) {
       if (editor.document === eventDocument) {
         // Attempt to apply
-        this.applyDecorations(editor);
+        this.applyDecorations(editor).catch(console.error);
       }
     }
   }

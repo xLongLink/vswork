@@ -224,10 +224,9 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
 
     try {
       const pasteOperation = this._client.interruptGetErr(() => {
-        this.fileConfigurationManager.ensureConfigurationForDocument(
-          document,
-          token,
-        );
+        this.fileConfigurationManager
+          .ensureConfigurationForDocument(document, token)
+          .catch(console.error);
 
         return this._client.execute(
           "getPasteEdits",

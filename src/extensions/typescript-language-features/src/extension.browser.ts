@@ -122,9 +122,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
 
   // context.subscriptions.push(task.register(lazyClientHost.map(x => x.serviceClient)));
 
-  import("./languageFeatures/tsconfig.js").then((module) => {
-    context.subscriptions.push(module.register());
-  });
+  import("./languageFeatures/tsconfig.js")
+    .then((module) => {
+      context.subscriptions.push(module.register());
+    })
+    .catch(console.error);
 
   context.subscriptions.push(
     lazilyActivateClient(
@@ -196,7 +198,7 @@ class RemoteWorkspaceContentsPreloader extends Disposable {
       fsWatcher.onDidChange((uri) => {
         if (uri.toString() === workspaceUri.toString()) {
           this._preload = undefined;
-          this.triggerPreload();
+          this.triggerPreload().catch(console.error);
         }
       }),
     );

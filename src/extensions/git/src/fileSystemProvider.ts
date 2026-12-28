@@ -119,7 +119,9 @@ export class GitFileSystemProvider implements FileSystemProvider {
 
   @debounce(1100)
   private eventuallyFireChangeEvents(): void {
-    this.fireChangeEvents();
+    this.fireChangeEvents().catch(() =>
+      console.error("git: fireChangeEvents failed"),
+    );
   }
 
   @throttle

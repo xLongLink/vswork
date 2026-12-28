@@ -90,7 +90,7 @@ suite("lm", function () {
     assert.strictEqual(streamDone, false);
 
     p.report(new vscode.LanguageModelTextPart("Hello"));
-    defer.complete();
+    void defer.complete();
 
     await pp;
     await new Promise((r) => {
@@ -171,7 +171,7 @@ suite("lm", function () {
       }
     })();
 
-    defer.error(new Error("STREAM FAIL"));
+    void defer.error(new Error("STREAM FAIL"));
 
     try {
       await result;

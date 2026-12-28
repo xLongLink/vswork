@@ -134,7 +134,7 @@ export class TerminalShellExecutionManager {
       return;
     }
 
-    repository.status();
+    repository.status().catch(() => console.error("git: status failed"));
   }
 
   dispose(): void {

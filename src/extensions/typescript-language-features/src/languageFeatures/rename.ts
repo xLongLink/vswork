@@ -166,7 +166,7 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
     };
 
     return this.client.interruptGetErr(async () => {
-      this.fileConfigurationManager.ensureConfigurationForDocument(
+      await this.fileConfigurationManager.ensureConfigurationForDocument(
         document,
         token,
       );

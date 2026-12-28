@@ -684,10 +684,9 @@ class TypeScriptRefactorProvider implements vscode.CodeActionProvider<TsCodeActi
         return undefined;
       }
 
-      this.formattingOptionsManager.ensureConfigurationForDocument(
-        document,
-        token,
-      );
+      this.formattingOptionsManager
+        .ensureConfigurationForDocument(document, token)
+        .catch(console.error);
 
       const args: Proto.GetApplicableRefactorsRequestArgs = {
         ...typeConverters.Range.toFileRangeRequestArgs(file, rangeOrSelection),

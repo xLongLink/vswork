@@ -106,7 +106,9 @@ export class ExperimentationTelemetry implements IExperimentationTelemetry {
     for (const [key, value] of props) {
       event[key] = value;
     }
-    this.sendTelemetryEvent(eventName, event);
+    this.sendTelemetryEvent(eventName, event).catch(() =>
+      console.error("github-authentication: sendTelemetryEvent failed"),
+    );
   }
 
   dispose(): Promise<any> {

@@ -19,4 +19,7 @@ async function setupMain() {
   await import("./jsonServerMain.js");
   l10nLog.forEach(console.log);
 }
-setupMain();
+setupMain().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

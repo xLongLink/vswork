@@ -242,7 +242,7 @@ export const figGenericTestSuites: ISuiteSpec[] = [
                 if (tokens.length) {
                   return tokens.map((token) => ({ name: token }));
                 }
-                executeCommand({ command: "echo", args: ["a\tb\nc\td"] });
+                await executeCommand({ command: "echo", args: ["a\tb\nc\td"] });
               },
             },
           ],

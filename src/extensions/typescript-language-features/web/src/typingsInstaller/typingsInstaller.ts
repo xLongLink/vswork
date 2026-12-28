@@ -108,7 +108,9 @@ export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
     }
 
     this.requestedRegistry = true;
-    this.server.then((s) => (this.typesRegistryCache = s.typesRegistry));
+    this.server
+      .then((s) => (this.typesRegistryCache = s.typesRegistry))
+      .catch(console.error);
     return false;
   }
 
@@ -127,7 +129,7 @@ export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
       typeAcquisition,
       unresolvedImports,
     );
-    this.server.then((s) => s.install(req));
+    this.server.then((s) => s.install(req)).catch(console.error);
   }
 
   attach(projectService: ts.server.ProjectService): void {
@@ -231,7 +233,7 @@ class WebTypingsInstallerServer
       } catch (e) {
         onRequestCompleted(false);
       }
-    })();
+    })().catch(console.error);
   }
 
   /**

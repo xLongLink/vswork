@@ -242,11 +242,11 @@ export function startServer(
     );
 
     const dataPaths: string[] = initializationOptions?.dataPaths || [];
-    fetchHTMLDataProviders(dataPaths, customDataRequestService).then(
-      (dataProviders) => {
+    fetchHTMLDataProviders(dataPaths, customDataRequestService)
+      .then((dataProviders) => {
         languageModes.updateDataProviders(dataProviders);
-      },
-    );
+      })
+      .catch(console.error);
 
     documents.onDidClose((e) => {
       languageModes.onDocumentRemoved(e.document);
@@ -350,7 +350,9 @@ export function startServer(
 
   connection.onInitialized(() => {
     if (workspaceFoldersSupport) {
-      connection.client.register(DidChangeWorkspaceFoldersNotification.type);
+      connection.client
+        .register(DidChangeWorkspaceFoldersNotification.type)
+        .catch((error) => connection.console.error(String(error)));
 
       connection.onNotification(
         DidChangeWorkspaceFoldersNotification.type,
@@ -959,11 +961,11 @@ export function startServer(
   });
 
   connection.onNotification(CustomDataChangedNotification.type, (dataPaths) => {
-    fetchHTMLDataProviders(dataPaths, customDataRequestService).then(
-      (dataProviders) => {
+    fetchHTMLDataProviders(dataPaths, customDataRequestService)
+      .then((dataProviders) => {
         languageModes.updateDataProviders(dataProviders);
-      },
-    );
+      })
+      .catch(console.error);
   });
 
   connection.onRequest(

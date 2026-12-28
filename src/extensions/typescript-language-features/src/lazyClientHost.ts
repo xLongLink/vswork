@@ -69,14 +69,16 @@ export function lazilyActivateClient(
     if (!hasActivated && isSupportedDocument(supportedLanguage, textDocument)) {
       hasActivated = true;
 
-      onActivate().then(() => {
-        // Force activation
-        void lazyClientHost.value;
+      onActivate()
+        .then(() => {
+          // Force activation
+          void lazyClientHost.value;
 
-        disposables.push(
-          new ManagedFileContextManager(activeJsTsEditorTracker),
-        );
-      });
+          disposables.push(
+            new ManagedFileContextManager(activeJsTsEditorTracker),
+          );
+        })
+        .catch(console.error);
 
       return true;
     }

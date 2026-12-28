@@ -721,7 +721,7 @@ export const activate = ((ctx) => {
             return;
           }
 
-          renderJavascript(outputInfo, element, signal!, jsHooks);
+          await renderJavascript(outputInfo, element, signal!, jsHooks);
           break;
         }
         case "image/gif":

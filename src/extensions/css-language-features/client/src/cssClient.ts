@@ -169,15 +169,16 @@ export async function startClient(
 
   await client.start();
 
-  client.sendNotification(
-    CustomDataChangedNotification.type,
-    customDataSource.uris,
-  );
+  client
+    .sendNotification(CustomDataChangedNotification.type, customDataSource.uris)
+    .catch(console.error);
   customDataSource.onDidChange(() => {
-    client.sendNotification(
-      CustomDataChangedNotification.type,
-      customDataSource.uris,
-    );
+    client
+      .sendNotification(
+        CustomDataChangedNotification.type,
+        customDataSource.uris,
+      )
+      .catch(console.error);
   });
 
   // manually register / deregister format provider based on the `css/less/scss.format.enable` setting avoiding issues with late registration. See #71652.
