@@ -8,38 +8,12 @@ import { through } from './streams.ts';
 import pickle from 'chromium-pickle-js';
 import Filesystem from 'asar/lib/filesystem.js';
 import { BuildFile } from './buildFiles.ts';
-import minimatch from 'minimatch';
+import { createPackageMatcher } from './packageGlobs.ts';
 
-export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs: string[], duplicateGlobs: string[], destFilename: string): NodeJS.ReadWriteStream {
-
-	const shouldUnpackFile = (file: BuildFile): boolean => {
-		for (let i = 0; i < unpackGlobs.length; i++) {
-			if (minimatch(file.relative, unpackGlobs[i], { dot: true })) {
-				return true;
-			}
-		}
-		return false;
-	};
-
-	const shouldSkipFile = (file: BuildFile): boolean => {
-		for (const skipGlob of skipGlobs) {
-			if (minimatch(file.relative, skipGlob)) {
-				return true;
-			}
-		}
-		return false;
-	};
-
-	// Files that should be duplicated between
-	// node_modules.asar and node_modules
-	const shouldDuplicateFile = (file: BuildFile): boolean => {
-		for (const duplicateGlob of duplicateGlobs) {
-			if (minimatch(file.relative, duplicateGlob)) {
-				return true;
-			}
-		}
-		return false;
-	};
+export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs: string[], duplicateGlobs: string[], destFilename: string) {
+	const shouldUnpackFile = createPackageMatcher(unpackGlobs, { dot: true });
+	const shouldSkipFile = createPackageMatcher(skipGlobs);
+	const shouldDuplicateFile = createPackageMatcher(duplicateGlobs);
 
 	const filesystem = new Filesystem(folderPath);
 	const out: Buffer[] = [];
@@ -85,25 +59,22 @@ export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs:
 	};
 
 	return through(function (file) {
-		if (shouldSkipFile(file)) {
+		const relativePath = file.relative;
+		const matchPath = path.sep === '\\' ? relativePath.replaceAll('\\', '/') : relativePath;
+		const skip = shouldSkipFile(matchPath);
+		if (skip || shouldDuplicateFile(matchPath)) {
 			this.push(new BuildFile({
 				base: '.',
 				path: file.path,
 				mode: file.mode, mtime: file.mtime,
 				contents: file.contents
 			}));
+		}
+		if (skip) {
 			return;
 		}
-		if (shouldDuplicateFile(file)) {
-			this.push(new BuildFile({
-				base: '.',
-				path: file.path,
-				mode: file.mode, mtime: file.mtime,
-				contents: file.contents
-			}));
-		}
-		const shouldUnpack = shouldUnpackFile(file);
-		insertFile(file.relative, { size: file.contents.length, mode: file.mode }, shouldUnpack);
+		const shouldUnpack = shouldUnpackFile(matchPath);
+		insertFile(relativePath, { size: file.contents.length, mode: file.mode }, shouldUnpack);
 
 		if (shouldUnpack) {
 			// The file goes outside of xx.asar, in a folder xx.asar.unpacked

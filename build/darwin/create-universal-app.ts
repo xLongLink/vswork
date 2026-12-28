@@ -5,7 +5,7 @@
 
 import path from 'path';
 import fs from 'fs';
-import minimatch from 'minimatch';
+import { createPackageMatcher } from '../lib/packageGlobs.ts';
 import { makeUniversalApp } from 'vscode-universal-bundler';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
@@ -111,14 +111,7 @@ async function main(buildDir?: string) {
 		// that are actually unique to one arch.
 		singleArchFiles,
 		x64ArchFiles,
-		filesToSkipComparison: (file: string) => {
-			for (const expected of filesToSkip) {
-				if (minimatch(file, expected)) {
-					return true;
-				}
-			}
-			return false;
-		}
+		filesToSkipComparison: createPackageMatcher(filesToSkip)
 	});
 
 	const productJson = JSON.parse(fs.readFileSync(productJsonPath, 'utf8'));

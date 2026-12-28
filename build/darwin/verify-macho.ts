@@ -6,7 +6,7 @@
 import assert from 'assert';
 import path from 'path';
 import { stat, readdir, realpath } from 'fs/promises';
-import minimatch from 'minimatch';
+import { createPackageMatcher } from '../lib/packageGlobs.ts';
 
 const MACHO_PREFIX = 'Mach-O ';
 const MACHO_64_MAGIC_LE = 0xfeedfacf;
@@ -21,25 +21,17 @@ const MACHO_X86_64_CPU_TYPE = new Set([
 ]);
 
 // Files to skip during architecture validation
-const FILES_TO_SKIP = [
+const isFileSkipped = createPackageMatcher([
 	// MSAL runtime files are only present in ARM64 builds
 	'**/extensions/microsoft-authentication/dist/libmsalruntime.dylib',
 	'**/extensions/microsoft-authentication/dist/msal-node-runtime.node',
-	// Copilot SDK: universal app has both x64 and arm64 platform packages
-	// Copilot prebuilds: single-arch binaries in per-platform directories
 	// ripgrep-universal: single-arch binaries in per-platform directories
 	'**/node_modules/@vscode/ripgrep-universal/bin/darwin-*/**',
 	'**/node_modules.asar.unpacked/@vscode/ripgrep-universal/bin/darwin-*/**',
 	// OS proxy resolver: universal app has separate x64 and arm64 packages
 	'**/node_modules/@vscode/os-proxy-resolver-darwin-*/**',
 	'**/node_modules.asar.unpacked/@vscode/os-proxy-resolver-darwin-*/**',
-	// Copilot SDK tgrep prebuilds: single-arch binaries in per-platform directories
-];
-
-
-function isFileSkipped(file: string): boolean {
-	return FILES_TO_SKIP.some(pattern => minimatch(file, pattern));
-}
+]);
 
 async function validArchitecture(file: string, arch: string): Promise<boolean> {
 	const entrySize = 20;
