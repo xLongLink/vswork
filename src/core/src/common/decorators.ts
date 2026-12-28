@@ -3,156 +3,119 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-function createDecorator(
-  mapFn: (fn: Function, key: string) => Function,
-): MethodDecorator {
+type Method<A extends unknown[]> = (this: object, ...args: A) => unknown;
+
+function isMethod(value: unknown): value is Method<unknown[]> {
+  return typeof value === "function";
+}
+
+function createDecorator<A extends unknown[]>(
+  wrap: (method: Method<A>, key: string) => Method<A>,
+) {
   return (
-    _target: Object,
-    key: string | symbol,
-    descriptor: TypedPropertyDescriptor<any>,
+    _target: object,
+    key: string,
+    descriptor: { value?: unknown; get?: Method<A> },
   ) => {
-    let fnKey: "value" | "get" | null = null;
-    let fn: Function | null = null;
-
-    if (typeof descriptor.value === "function") {
-      fnKey = "value";
-      fn = descriptor.value;
-    } else if (typeof descriptor.get === "function") {
-      fnKey = "get";
-      fn = descriptor.get;
-    }
-
-    if (!fn || typeof key === "symbol") {
+    if (isMethod(descriptor.value)) {
+      descriptor.value = wrap(descriptor.value, key);
+    } else if (descriptor.get) {
+      descriptor.get = wrap(descriptor.get, key);
+    } else {
       throw new Error("not supported");
     }
-
-    descriptor[fnKey!] = mapFn(fn, key);
   };
 }
 
-export function memoize(
-  _target: Object,
-  key: string,
-  descriptor: PropertyDescriptor,
-) {
-  let fnKey: "value" | "get" | null = null;
-  let fn: Function | null = null;
-
-  if (typeof descriptor.value === "function") {
-    fnKey = "value";
-    fn = descriptor.value;
-
-    if (fn!.length !== 0) {
-      console.warn(
-        "Memoize should only be used in functions with zero parameters",
-      );
-    }
-  } else if (typeof descriptor.get === "function") {
-    fnKey = "get";
-    fn = descriptor.get;
+export const memoize = createDecorator<unknown[]>((fn, key) => {
+  if (fn.length !== 0) {
+    console.warn(
+      "Memoize should only be used in functions with zero parameters",
+    );
   }
-
-  if (!fn) {
-    throw new Error("not supported");
-  }
-
   const memoizeKey = `$memoize$${key}`;
-  descriptor[fnKey!] = function (this: any, ...args: unknown[]) {
-    if (!this.hasOwnProperty(memoizeKey)) {
-      Object.defineProperty(this, memoizeKey, {
-        configurable: false,
-        enumerable: false,
-        writable: false,
-        value: fn.apply(this, args),
-      });
+  return function (...args) {
+    if (!Object.hasOwn(this, memoizeKey)) {
+      Object.defineProperty(this, memoizeKey, { value: fn.apply(this, args) });
     }
-    return this[memoizeKey];
+    const cached: unknown = Reflect.get(this, memoizeKey);
+    return cached;
+  };
+});
+
+export interface IDebounceReducer<T, A extends unknown[] = [T]> {
+  (previousValue: T, ...args: A): T;
+}
+
+type Reduction<T, A extends unknown[]> =
+  | [reducer?: (previous: T | undefined, ...args: A) => T]
+  | [reducer: IDebounceReducer<T, A> | undefined, initial: () => T];
+
+function accumulator<T, A extends unknown[]>(options: Reduction<T, A>) {
+  const results = new WeakMap<object, T | undefined>();
+  return {
+    add(target: object, args: A) {
+      const previous = results.get(target);
+      if (options.length === 2) {
+        const value = previous || options[1]();
+        results.set(target, options[0] ? options[0](value, ...args) : value);
+      } else if (options[0]) {
+        results.set(target, options[0](previous || undefined, ...args));
+      }
+    },
+    run(target: object, fn: Method<A>) {
+      Reflect.apply(fn, target, [results.get(target)]);
+      results.set(target, options[1]?.());
+    },
   };
 }
 
-export interface IDebounceReducer<T> {
-  (previousValue: T, ...args: any[]): T;
-}
-
-export function debounce<T>(
+export function debounce<T, A extends unknown[] = [T]>(
   delay: number,
-  reducer?: IDebounceReducer<T>,
-  initialValueProvider?: () => T,
+  ...options: Reduction<T, A>
 ) {
-  return createDecorator((fn, key) => {
-    const timerKey = `$debounce$${key}`;
-    const resultKey = `$debounce$result$${key}`;
-
-    return function (this: any, ...args: any[]) {
-      if (!this[resultKey]) {
-        this[resultKey] = initialValueProvider
-          ? initialValueProvider()
-          : undefined;
-      }
-
-      clearTimeout(this[timerKey]);
-
-      if (reducer) {
-        this[resultKey] = reducer(this[resultKey], ...args);
-        args = [this[resultKey]];
-      }
-
-      this[timerKey] = setTimeout(() => {
-        fn.apply(this, args);
-        this[resultKey] = initialValueProvider
-          ? initialValueProvider()
-          : undefined;
-      }, delay);
+  return createDecorator<A>((fn) => {
+    const timers = new WeakMap<object, ReturnType<typeof setTimeout>>();
+    const results = accumulator(options);
+    return function (...args) {
+      clearTimeout(timers.get(this));
+      results.add(this, args);
+      timers.set(
+        this,
+        setTimeout(() => {
+          if (options[0]) {
+            results.run(this, fn);
+          } else {
+            fn.apply(this, args);
+          }
+        }, delay),
+      );
     };
   });
 }
 
-export function throttle<T>(
+export function throttle<T, A extends unknown[] = [T]>(
   delay: number,
-  reducer?: IDebounceReducer<T>,
-  initialValueProvider?: () => T,
+  ...options: Reduction<T, A>
 ) {
-  return createDecorator((fn, key) => {
-    const timerKey = `$throttle$timer$${key}`;
-    const resultKey = `$throttle$result$${key}`;
-    const lastRunKey = `$throttle$lastRun$${key}`;
-    const pendingKey = `$throttle$pending$${key}`;
-
-    return function (this: any, ...args: any[]) {
-      if (!this[resultKey]) {
-        this[resultKey] = initialValueProvider
-          ? initialValueProvider()
-          : undefined;
-      }
-      if (this[lastRunKey] === null || this[lastRunKey] === undefined) {
-        this[lastRunKey] = -Number.MAX_VALUE;
-      }
-
-      if (reducer) {
-        this[resultKey] = reducer(this[resultKey], ...args);
-      }
-
-      if (this[pendingKey]) {
-        return;
-      }
-
-      const nextTime = this[lastRunKey] + delay;
+  return createDecorator<A>((fn) => {
+    const lastRun = new WeakMap<object, number>();
+    const pending = new WeakSet<object>();
+    const results = accumulator(options);
+    return function (...args) {
+      results.add(this, args);
+      if (pending.has(this)) return;
+      const run = () => {
+        pending.delete(this);
+        lastRun.set(this, Date.now());
+        results.run(this, fn);
+      };
+      const nextTime = (lastRun.get(this) ?? -Number.MAX_VALUE) + delay;
       if (nextTime <= Date.now()) {
-        this[lastRunKey] = Date.now();
-        fn.apply(this, [this[resultKey]]);
-        this[resultKey] = initialValueProvider
-          ? initialValueProvider()
-          : undefined;
+        run();
       } else {
-        this[pendingKey] = true;
-        this[timerKey] = setTimeout(() => {
-          this[pendingKey] = false;
-          this[lastRunKey] = Date.now();
-          fn.apply(this, [this[resultKey]]);
-          this[resultKey] = initialValueProvider
-            ? initialValueProvider()
-            : undefined;
-        }, nextTime - Date.now());
+        pending.add(this);
+        setTimeout(run, nextTime - Date.now());
       }
     };
   });

@@ -127,12 +127,8 @@ suite("Decorators", () => {
     const foo = new Foo();
     assert.strictEqual(foo.answer, 42);
 
-    try {
-      (foo as any).$memoize$answer = 1337;
-      assert(false);
-    } catch {
-      assert.strictEqual(foo.answer, 42);
-    }
+    assert.strictEqual(Reflect.set(foo, "$memoize$answer", 1337), false);
+    assert.strictEqual(foo.answer, 42);
   });
 
   test("throttle", () => {
@@ -140,11 +136,7 @@ suite("Decorators", () => {
     const clock = sinon.useFakeTimers();
     store.add(toDisposable(() => clock.restore()));
     class ThrottleTest {
-      private _handle: Function;
-
-      constructor(fn: Function) {
-        this._handle = fn;
-      }
+      constructor(private readonly _handle: (value: number) => void) {}
 
       @throttle(100, (a: number, b: number) => a + b, () => 0)
       report(p: number): void {
