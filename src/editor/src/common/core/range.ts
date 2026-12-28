@@ -594,6 +594,7 @@ export class Range {
    * It will first compare ranges on the startPosition and then on the endPosition
    */
   public static compareRangesUsingStarts(
+    this: void,
     a: IRange | null | undefined,
     b: IRange | null | undefined,
   ): number {

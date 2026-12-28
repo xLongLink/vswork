@@ -104,7 +104,7 @@ export const {
     onDidRegisterWindow: onDidRegisterWindow.event,
     onWillUnregisterWindow: onWillUnregisterWindow.event,
     onDidUnregisterWindow: onDidUnregisterWindow.event,
-    registerWindow(window: CodeWindow): IDisposable {
+    registerWindow: (window: CodeWindow): IDisposable => {
       if (windows.has(window.vscodeWindowId)) {
         return Disposable.None;
       }
@@ -144,20 +144,13 @@ export const {
 
       return disposables;
     },
-    getWindows(): Iterable<IRegisteredCodeWindow> {
-      return windows.values();
-    },
-    getWindowsCount(): number {
-      return windows.size;
-    },
-    getWindowId(targetWindow: Window): number {
-      return (targetWindow as CodeWindow).vscodeWindowId;
-    },
-    hasWindow(windowId: number): boolean {
-      return windows.has(windowId);
-    },
+    getWindows: (): Iterable<IRegisteredCodeWindow> => windows.values(),
+    getWindowsCount: () => windows.size,
+    getWindowId: (targetWindow: Window) =>
+      (targetWindow as CodeWindow).vscodeWindowId,
+    hasWindow: (windowId: number) => windows.has(windowId),
     getWindowById,
-    getWindow(e: Node | UIEvent | undefined | null): CodeWindow {
+    getWindow: (e: Node | UIEvent | undefined | null): CodeWindow => {
       const candidateNode = e as Node | undefined | null;
       if (candidateNode?.ownerDocument?.defaultView) {
         return candidateNode.ownerDocument.defaultView.window as CodeWindow;
@@ -170,10 +163,8 @@ export const {
 
       return mainWindow;
     },
-    getDocument(e: Node | UIEvent | undefined | null): Document {
-      const candidateNode = e as Node | undefined | null;
-      return getWindow(candidateNode).document;
-    },
+    getDocument: (e: Node | UIEvent | undefined | null): Document =>
+      getWindow(e).document,
   };
 })();
 

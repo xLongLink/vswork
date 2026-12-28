@@ -129,7 +129,7 @@ export class Position {
   /**
    * A function that compares positions, useful for sorting
    */
-  public static compare(a: IPosition, b: IPosition): number {
+  public static compare(this: void, a: IPosition, b: IPosition): number {
     const aLineNumber = a.lineNumber | 0;
     const bLineNumber = b.lineNumber | 0;
 

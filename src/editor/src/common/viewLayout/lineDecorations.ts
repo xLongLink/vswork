@@ -136,7 +136,11 @@ export class LineDecoration {
     return ORDER[a] - ORDER[b];
   }
 
-  public static compare(a: LineDecoration, b: LineDecoration): number {
+  public static compare(
+    this: void,
+    a: LineDecoration,
+    b: LineDecoration,
+  ): number {
     if (a.startColumn !== b.startColumn) {
       return a.startColumn - b.startColumn;
     }

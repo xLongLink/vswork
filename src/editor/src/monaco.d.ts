@@ -601,7 +601,7 @@ declare namespace monaco {
 		/**
 		 * A function that compares positions, useful for sorting
 		 */
-		static compare(a: IPosition, b: IPosition): number;
+		static compare(this: void, a: IPosition, b: IPosition): number;
 		/**
 		 * Clone this position.
 		 */
@@ -801,7 +801,7 @@ declare namespace monaco {
 		 * A function that compares ranges, useful for sorting ranges
 		 * It will first compare ranges on the startPosition and then on the endPosition
 		 */
-		static compareRangesUsingStarts(a: IRange | null | undefined, b: IRange | null | undefined): number;
+		static compareRangesUsingStarts(this: void, a: IRange | null | undefined, b: IRange | null | undefined): number;
 		/**
 		 * A function that compares ranges, useful for sorting ranges
 		 * It will first compare ranges on the endPosition and then on the startPosition

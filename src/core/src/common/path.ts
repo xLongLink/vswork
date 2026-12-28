@@ -194,17 +194,17 @@ export interface ParsedPath {
 }
 
 export interface IPath {
-  normalize(path: string): string;
-  isAbsolute(path: string): boolean;
-  join(...paths: string[]): string;
-  resolve(...pathSegments: string[]): string;
-  relative(from: string, to: string): string;
-  dirname(path: string): string;
-  basename(path: string, suffix?: string): string;
-  extname(path: string): string;
-  format(pathObject: ParsedPath): string;
-  parse(path: string): ParsedPath;
-  toNamespacedPath(path: string): string;
+  normalize(this: void, path: string): string;
+  isAbsolute(this: void, path: string): boolean;
+  join(this: void, ...paths: string[]): string;
+  resolve(this: void, ...pathSegments: string[]): string;
+  relative(this: void, from: string, to: string): string;
+  dirname(this: void, path: string): string;
+  basename(this: void, path: string, suffix?: string): string;
+  extname(this: void, path: string): string;
+  format(this: void, pathObject: ParsedPath): string;
+  parse(this: void, path: string): ParsedPath;
+  toNamespacedPath(this: void, path: string): string;
   sep: "\\" | "/";
   delimiter: string;
   win32: IPath | null;
