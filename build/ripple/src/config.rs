@@ -85,6 +85,7 @@ pub struct CallPolicy {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
+	pub module_policy: String,
 	/// Path aliases as (prefix, replacement), longest prefix first.
 	aliases: Vec<(String, String)>,
 	/// npm packages that build or run every test.
@@ -112,13 +113,9 @@ impl Config {
 				include_str!("../planOutput.ts"),
 				"\n",
 				include_str!("../runner.ts"),
-				"\nawait serve(dispatch, { preparePlan, affectedReport }, runnerParser, scanModules);"
+				"\nawait serve(dispatch, { preparePlan, affectedReport }, runnerParser);"
 			),
-			&[
-				("RIPPLE_PARSER", include_str!("../runnerPlugin.ts")),
-				("RIPPLE_MODULES", include_str!("../modulePlugin.ts")),
-				("RIPPLE_FACTS", include_str!("../facts.ts")),
-			],
+			&[("RIPPLE_PARSER", include_str!("../runnerPlugin.ts"))],
 		)
 	}
 

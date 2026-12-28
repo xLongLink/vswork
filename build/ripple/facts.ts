@@ -993,7 +993,7 @@ export function extract(s: Syntax, data: Buffer) {
 	return { decls: result, order, imports, global, trace, targets, exports: [...exports], star, segments, included, ...heritage(s, scope) };
 }
 
-if (import.meta.main) {
+export async function serveFacts(scanModules: typeof import('./runner.ts').scanModules) {
 	const { rawJSON } = JSON as JSON & { rawJSON(value: string): unknown };
 	// Length-prefixed JSON metadata followed by the lexer and syntax-tree bytes.
 	let buffer = Buffer.alloc(65536);
@@ -1010,10 +1010,16 @@ if (import.meta.main) {
 			continue;
 		}
 		const start = 8 + buffer.readUInt32LE(4);
-		const input: Syntax | string[] | null = JSON.parse(buffer.toString('utf8', 8, start));
+		const input: (Syntax & { modules?: never }) | string[] | null | { modules: Parameters<typeof scanModules>[0]; policy: string } = JSON.parse(
+			buffer.toString('utf8', 8, start)
+		);
 		const payload = buffer.subarray(start, length);
+		length = 0;
+		if (input && !Array.isArray(input) && input.modules) {
+			console.log(scanModules(input.modules, input.policy));
+			continue;
+		}
 		const result = input === null ? hash(payload) : Array.isArray(input) ? input.map(nameId) : extract(input, payload);
 		console.log(JSON.stringify(result, (_, v) => (typeof v === 'bigint' ? rawJSON(v.toString()) : v)));
-		length = 0;
 	}
 }

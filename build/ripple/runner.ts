@@ -16,6 +16,7 @@ type Source = { file: string; source: string };
 // missing const initializers can still have a complete declaration graph.
 const fatalMessages = new Set([
 	'Unexpected token',
+	'Unterminated regular expression',
 	'Empty parenthesized expression',
 	'Expected a semicolon or an implicit semicolon after a statement, but found none'
 ]);
@@ -43,12 +44,18 @@ function diagnostics(output: Buffer) {
 function recover(source: string, errors: Diagnostic[]) {
 	// The parsers disagree on recovery after malformed rest elements.
 	const expected = !source.includes('...');
-	if (errors.some(({ message }) => fatalMessages.has(message) || (expected && /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message)))) {
-		return `{"Fatal":${Bun.hash.xxHash3(Buffer.from(source))}}`;
+	const bytes = Buffer.from(source);
+	for (const { message, labels } of errors) {
+		// A dangling string after a complete statement can be recovered.
+		const offset = labels?.[0]?.span.offset;
+		const initializer =
+			message === 'Unterminated string' && offset !== undefined && /^\s*(?:export\s+)?const\s+[\w$]+\s*=\s*$/.test(bytes.toString('utf8', 0, offset));
+		if (initializer || fatalMessages.has(message) || (expected && /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message))) {
+			return `{"Fatal":${Bun.hash.xxHash3(bytes)}}`;
+		}
 	}
 	// Keep offsets intact. The plugin verifies each edit against its AST and
 	// restores the original spelling before hashing and binding.
-	const bytes = Buffer.from(source);
 	const positions = new Map<number, string>();
 	for (const { message, labels } of errors) {
 		if (!labels?.length || (message !== 'Missing initializer in const declaration' && !/^Identifier `[^`]+` has already been declared$/.test(message))) {
@@ -112,6 +119,7 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 						process.platform === 'win32' ? '--config=NUL' : '--config=/dev/null',
 						'lint',
 						'--no-script',
+						'--threads=1',
 						'--no-inline-config',
 						'--disable-nested-config',
 						'--no-ignore',

@@ -12,7 +12,7 @@ use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::analyze::{FileFacts, ParsedModule, analyze};
+use crate::analyze::{FileFacts, analyze, parse_modules};
 use crate::config::Config;
 use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
 use crate::git::{Change, Snapshots};
@@ -37,7 +37,7 @@ fn declaration_source<'a>(path: &str, bytes: &'a [u8]) -> Option<&'a str> {
 		.and_then(|s| s.split_once("*/"))
 		.map_or(text, |(_, s)| s);
 	if !body.contains('(')
-		|| (body.len() <= 2048 && !["`", "namespace "].iter().any(|word| body.contains(word)))
+		|| (body.len() <= 8192 && !body.contains("namespace "))
 		|| ((body.contains("interface ") || body.contains("type "))
 			&& !["class ", "function ", "const ", "let ", "var "]
 				.iter()
@@ -96,10 +96,9 @@ fn analyze_modules(
 				AnalysisJob::Modules(group) => {
 					let inputs: Vec<_> = group
 						.iter()
-						.map(|(i, text)| (text, modules[*i].path.ends_with(".tsx")))
+						.map(|(i, text)| (text.as_str(), modules[*i].path.ends_with(".tsx")))
 						.collect();
-					let parsed: Vec<Option<ParsedModule>> =
-						config.session()?.request(json!({"modules": inputs}))?;
+					let parsed = parse_modules(config, &inputs)?;
 					anyhow::ensure!(parsed.len() == group.len(), "incomplete module analysis");
 					for ((i, text), module) in group.into_iter().zip(parsed) {
 						let path = &modules[i].path;

@@ -267,12 +267,10 @@ type Reports = typeof import('./planOutput.ts');
 export async function serve(
 	dispatch: (args: string[]) => unknown,
 	{ preparePlan, affectedReport }: Reports,
-	parser: typeof import('./runner.ts').runnerParser,
-	modules: typeof import('./runner.ts').scanModules
+	parser: typeof import('./runner.ts').runnerParser
 ) {
 	let classify: ReturnType<typeof classifier>['classify'] | undefined;
 	let scan: ReturnType<typeof parser> | undefined;
-	let policy: string;
 	// The caller waits for a reply before sending the next batch.
 	let chunks: Uint8Array[] = [];
 	for await (const chunk of Bun.stdin.stream()) {
@@ -280,12 +278,9 @@ export async function serve(
 		if (chunk.at(-1) !== 10) {
 			continue;
 		}
-		const input:
-			| string
-			| string[]
-			| (import('./planOutput.ts').ReportInput & { runners?: never; modules?: never })
-			| (import('./runner.ts').RunnerInput & { modules?: never })
-			| { modules: Parameters<typeof modules>[0] } = JSON.parse(Buffer.concat(chunks).toString());
+		const input: string | string[] | (import('./planOutput.ts').ReportInput & { runners?: never }) | import('./runner.ts').RunnerInput = JSON.parse(
+			Buffer.concat(chunks).toString()
+		);
 		chunks = [];
 		if (Array.isArray(input)) {
 			if (classify) {
@@ -298,10 +293,6 @@ export async function serve(
 				}
 			}
 		} else if (typeof input === 'object') {
-			if (input.modules) {
-				console.log(modules(input.modules, policy!));
-				continue;
-			}
 			if (input.runners) {
 				console.log(JSON.stringify(scan!(input)));
 				continue;
@@ -334,10 +325,15 @@ export async function serve(
 					objects: ['Object', 'Math', 'JSON', 'Array', 'Number', 'String', 'Date', ...config.pure.objects],
 					mutators: ['assign', 'defineProperty', 'defineProperties', 'setPrototypeOf', 'freeze', 'seal', 'preventExtensions']
 				};
-				policy = JSON.stringify({ aliases: prefixes, loaders: config.moduleLoaders, globals: Object.keys(config.injectedGlobals), pure });
 				console.log(
 					JSON.stringify({
 						Ok: {
+							modulePolicy: JSON.stringify({
+								aliases: prefixes,
+								loaders: config.moduleLoaders,
+								globals: Object.keys(config.injectedGlobals),
+								pure
+							}),
 							aliases,
 							injectedGlobals,
 							...config.packages,
