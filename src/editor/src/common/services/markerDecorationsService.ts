@@ -77,10 +77,16 @@ export class MarkerDecorationsService
   ) {
     super();
     modelService.getModels().forEach((model) => this._onModelAdded(model));
-    this._register(modelService.onModelAdded(this._onModelAdded, this));
-    this._register(modelService.onModelRemoved(this._onModelRemoved, this));
     this._register(
-      this._markerService.onMarkerChanged(this._handleMarkerChange, this),
+      modelService.onModelAdded((event) => this._onModelAdded(event)),
+    );
+    this._register(
+      modelService.onModelRemoved((event) => this._onModelRemoved(event)),
+    );
+    this._register(
+      this._markerService.onMarkerChanged((event) =>
+        this._handleMarkerChange(event),
+      ),
     );
   }
 

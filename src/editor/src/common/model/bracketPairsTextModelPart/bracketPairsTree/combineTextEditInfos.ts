@@ -149,7 +149,7 @@ class LengthMapping {
   }
 
   toString(): string {
-    return `${this.modified ? "M" : "U"}:${lengthToObj(this.lengthBefore)} -> ${lengthToObj(this.lengthAfter)}`;
+    return `${this.modified ? "M" : "U"}:${String(lengthToObj(this.lengthBefore))} -> ${String(lengthToObj(this.lengthAfter))}`;
   }
 }
 

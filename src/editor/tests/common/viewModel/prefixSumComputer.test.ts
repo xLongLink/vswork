@@ -970,7 +970,7 @@ suite("Editor ViewModel - PrefixSumComputer", () => {
   });
 
   test("many elements", () => {
-    forBoth(new Array(100).fill(1), (psc) => {
+    forBoth(new Array<number>(100).fill(1), (psc) => {
       assert.strictEqual(psc.getTotalSum(), 100);
       assert.strictEqual(psc.getPrefixSum(50), 50);
 
@@ -984,7 +984,7 @@ suite("Editor ViewModel - PrefixSumComputer", () => {
   });
 
   test("many elements all zeroes", () => {
-    forBoth(new Array(100).fill(0), (psc) => {
+    forBoth(new Array<number>(100).fill(0), (psc) => {
       assert.strictEqual(psc.getTotalSum(), 0);
       for (let i = 0; i <= 100; i++) {
         assert.strictEqual(psc.getPrefixSum(i), 0);

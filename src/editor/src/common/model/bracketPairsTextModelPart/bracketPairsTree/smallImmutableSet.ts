@@ -10,8 +10,7 @@ const emptyArr: number[] = [];
  * It uses bits to encode element membership efficiently.
  */
 export class SmallImmutableSet<T> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private static cache = new Array<SmallImmutableSet<any>>(129);
+  private static cache = new Array<SmallImmutableSet<never>>(129);
 
   private static create<T>(
     items: number,
@@ -30,8 +29,7 @@ export class SmallImmutableSet<T> {
     return new SmallImmutableSet(items, additionalItems);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private static empty = SmallImmutableSet.create<any>(0, emptyArr);
+  private static empty = SmallImmutableSet.create<never>(0, emptyArr);
   public static getEmpty<T>(): SmallImmutableSet<T> {
     return this.empty;
   }
@@ -176,10 +174,10 @@ export class DenseKeyProvider<T> {
     return [...this.items].find(([_key, v]) => v === value)?.[0];
   }
 
-  reverseLookupSet(set: SmallImmutableSet<T>): T[] {
+  reverseLookupSet(set: SmallImmutableSet<number>): T[] {
     const result: T[] = [];
-    for (const [key] of this.items) {
-      if (set.has(key, this)) {
+    for (const [key, id] of this.items) {
+      if (set.has(id, identityKeyProvider)) {
         result.push(key);
       }
     }

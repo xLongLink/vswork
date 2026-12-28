@@ -67,7 +67,7 @@ suite("TextModelSearch", () => {
     assert.deepStrictEqual(
       match,
       expectedMatches[0],
-      `findNextMatch ${startPos}`,
+      `findNextMatch ${String(startPos)}`,
     );
     for (const expectedMatch of expectedMatches) {
       startPos = expectedMatch.range.getStartPosition();
@@ -77,7 +77,11 @@ suite("TextModelSearch", () => {
         startPos,
         false,
       );
-      assert.deepStrictEqual(match, expectedMatch, `findNextMatch ${startPos}`);
+      assert.deepStrictEqual(
+        match,
+        expectedMatch,
+        `findNextMatch ${String(startPos)}`,
+      );
     }
 
     // test `findPrevMatch`
@@ -94,7 +98,7 @@ suite("TextModelSearch", () => {
     assert.deepStrictEqual(
       match,
       expectedMatches[expectedMatches.length - 1],
-      `findPrevMatch ${startPos}`,
+      `findPrevMatch ${String(startPos)}`,
     );
     for (const expectedMatch of expectedMatches) {
       startPos = expectedMatch.range.getEndPosition();
@@ -104,7 +108,11 @@ suite("TextModelSearch", () => {
         startPos,
         false,
       );
-      assert.deepStrictEqual(match, expectedMatch, `findPrevMatch ${startPos}`);
+      assert.deepStrictEqual(
+        match,
+        expectedMatch,
+        `findPrevMatch ${String(startPos)}`,
+      );
     }
   }
 
@@ -757,6 +765,7 @@ suite("TextModelSearch", () => {
       new Position(1, 1),
       true,
     );
+    assertFindMatch(actual, new Range(8, 1, 9, 1), ["h\n"]);
     actual = TextModelSearch.findMatches(
       model,
       searchParams,
@@ -773,6 +782,7 @@ suite("TextModelSearch", () => {
       new Position(1, 1),
       true,
     );
+    assertFindMatch(actual, new Range(7, 1, 9, 1), ["g\nh\n"]);
     actual = TextModelSearch.findMatches(
       model,
       searchParams,
@@ -789,6 +799,7 @@ suite("TextModelSearch", () => {
       new Position(1, 1),
       true,
     );
+    assertFindMatch(actual, new Range(8, 2, 9, 2), ["\ni"]);
     actual = TextModelSearch.findMatches(
       model,
       searchParams,

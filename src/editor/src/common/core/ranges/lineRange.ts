@@ -419,7 +419,7 @@ export class LineRangeSet {
       i1 < this._normalizedRanges.length ||
       i2 < other._normalizedRanges.length
     ) {
-      let next: LineRange | null = null;
+      let next: LineRange | null;
       if (
         i1 < this._normalizedRanges.length &&
         i2 < other._normalizedRanges.length

@@ -115,7 +115,7 @@ export function trimTrailingWhitespace(
 
     const lastNonWhitespaceIndex = strings.lastNonWhitespaceIndex(lineContent);
 
-    let fromColumn = 0;
+    let fromColumn: number;
     if (lastNonWhitespaceIndex === -1) {
       // Entire line is whitespace
       fromColumn = 1;

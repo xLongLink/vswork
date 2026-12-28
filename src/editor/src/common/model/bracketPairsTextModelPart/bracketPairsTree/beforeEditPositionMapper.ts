@@ -42,7 +42,7 @@ export class TextEditInfo {
   ) {}
 
   toString(): string {
-    return `[${lengthToObj(this.startOffset)}...${lengthToObj(this.endOffset)}) -> ${lengthToObj(this.newLength)}`;
+    return `[${String(lengthToObj(this.startOffset))}...${String(lengthToObj(this.endOffset))}) -> ${String(lengthToObj(this.newLength))}`;
   }
 }
 

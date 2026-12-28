@@ -248,6 +248,7 @@ export class LanguageFeatureRegistry<T> {
   }
 
   private static _compareByScoreAndTime(
+    this: void,
     a: Entry<unknown>,
     b: Entry<unknown>,
   ): number {

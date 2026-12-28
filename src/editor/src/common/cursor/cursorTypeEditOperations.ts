@@ -823,7 +823,7 @@ export class SurroundSelectionOperation {
   ): boolean {
     if (
       !shouldSurroundChar(config, ch) ||
-      !config.surroundingPairs.hasOwnProperty(ch)
+      !Object.hasOwn(config.surroundingPairs, ch)
     ) {
       return false;
     }
@@ -929,7 +929,7 @@ export class InterceptorElectricCharOperation {
     selection: Selection,
     ch: string,
   ): EditOperationResult | null {
-    if (!config.electricChars.hasOwnProperty(ch) || !selection.isEmpty()) {
+    if (!Object.hasOwn(config.electricChars, ch) || !selection.isEmpty()) {
       return null;
     }
     const position = selection.getPosition();

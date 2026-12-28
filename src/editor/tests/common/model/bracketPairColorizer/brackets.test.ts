@@ -192,7 +192,7 @@ suite("Bracket Pair Colorizer - Brackets", () => {
   });
 });
 
-function tokenToObject(token: Token | undefined, text: string): any {
+function tokenToObject(token: Token | undefined, text: string) {
   if (token === undefined) {
     return undefined;
   }

@@ -48,7 +48,7 @@ export class SearchParams {
       multiline = this.searchString.indexOf("\n") >= 0;
     }
 
-    let regex: RegExp | null = null;
+    let regex: RegExp | null;
     try {
       regex = strings.createRegExp(this.searchString, this.isRegex, {
         matchCase: this.matchCase,
@@ -318,7 +318,7 @@ export class TextModelSearch {
       const text = model
         .getLineContent(searchRange.startLineNumber)
         .substring(searchRange.startColumn - 1, searchRange.endColumn - 1);
-      resultLen = this._findMatchesInLine(
+      this._findMatchesInLine(
         searchData,
         text,
         searchRange.startLineNumber,
@@ -369,7 +369,7 @@ export class TextModelSearch {
       const text = model
         .getLineContent(searchRange.endLineNumber)
         .substring(0, searchRange.endColumn - 1);
-      resultLen = this._findMatchesInLine(
+      this._findMatchesInLine(
         searchData,
         text,
         searchRange.endLineNumber,

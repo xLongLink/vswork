@@ -461,7 +461,7 @@ export class PieceTreeBase {
           x,
           lineNumber - x.lf_left - 2,
         );
-        return (leftLen += accumualtedValInCurrentIndex + column - 1);
+        return leftLen + accumualtedValInCurrentIndex + column - 1;
       } else {
         lineNumber -= x.lf_left + x.piece.lineFeedCnt;
         leftLen += x.size_left + x.piece.length;
@@ -528,19 +528,9 @@ export class PieceTreeBase {
     const endPosition = this.nodeAt2(range.endLineNumber, range.endColumn);
 
     const value = this.getValueInRange2(startPosition, endPosition);
-    if (eol) {
-      if (eol !== this._EOL || !this._EOLNormalized) {
-        return value.replace(/\r\n|\r|\n/g, eol);
-      }
-
-      if (eol === this.getEOL() && this._EOLNormalized) {
-        if (eol === "\r\n") {
-        }
-        return value;
-      }
-      return value.replace(/\r\n|\r|\n/g, eol);
-    }
-    return value;
+    return eol && (eol !== this._EOL || !this._EOLNormalized)
+      ? value.replace(/\r\n|\r|\n/g, eol)
+      : value;
   }
 
   public getValueInRange2(
@@ -998,7 +988,7 @@ export class PieceTreeBase {
           startColumn,
           searchRange.endColumn - 1,
         );
-        resultLen = this._findMatchesInLine(
+        this._findMatchesInLine(
           searchData,
           searcher,
           text,
@@ -1046,7 +1036,7 @@ export class PieceTreeBase {
         startColumn,
         searchRange.endColumn - 1,
       );
-      resultLen = this._findMatchesInLine(
+      this._findMatchesInLine(
         searchData,
         searcher,
         text,
@@ -1064,7 +1054,7 @@ export class PieceTreeBase {
       startLineNumber === searchRange.startLineNumber
         ? searchRange.startColumn
         : 1;
-    resultLen = this.findMatchesInNode(
+    this.findMatchesInNode(
       endPosition.node,
       searcher,
       startLineNumber,
@@ -1443,7 +1433,7 @@ export class PieceTreeBase {
     let high = piece.end.line;
 
     let mid: number = 0;
-    let midStop: number = 0;
+    let midStop: number;
     let midStart: number = 0;
 
     while (low <= high) {
@@ -2245,9 +2235,6 @@ export class PieceTreeBase {
     if (this.shouldCheckCRLF() && this.endWithCR(value)) {
       const nextNode = node.next();
       if (this.startWithLF(nextNode)) {
-        // move `\n` forward
-        value += "\n";
-
         if (nextNode.piece.length === 1) {
           rbDelete(this, nextNode);
         } else {

@@ -44,7 +44,7 @@ suite("Editor Model - Injected Text Events", () => {
     thisModel.registerViewModel(spyViewModel);
 
     // Initial decoration
-    let decorations = thisModel.deltaDecorations(
+    const decorations = thisModel.deltaDecorations(
       [],
       [
         {
@@ -66,7 +66,7 @@ suite("Editor Model - Injected Text Events", () => {
     ]);
 
     // Decoration change
-    decorations = thisModel.deltaDecorations(decorations, [
+    thisModel.deltaDecorations(decorations, [
       {
         options: {
           after: { content: "injected1" },

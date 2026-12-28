@@ -125,7 +125,7 @@ export class NodeReader {
   }
 }
 
-function getNextChildIdx(node: AstNode, curIdx: number = -1): number | -1 {
+function getNextChildIdx(node: AstNode, curIdx: number = -1): number {
   while (true) {
     curIdx++;
     if (curIdx >= node.childrenLength) {

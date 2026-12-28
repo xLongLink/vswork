@@ -676,7 +676,7 @@ function transformAndRemoveOverflowing(
       const tokenContainsRTL = lineContainsRTL
         ? strings.containsRTL(lineContent.substring(startOffset, len))
         : false;
-      result[resultLen++] = new LinePart(len, type, 0, tokenContainsRTL);
+      result[resultLen] = new LinePart(len, type, 0, tokenContainsRTL);
       break;
     }
     const tokenContainsRTL = lineContainsRTL
@@ -1144,7 +1144,7 @@ function _applyRenderWhitespace(
         );
       }
     } else {
-      result[resultLen++] = new LinePart(
+      result[resultLen] = new LinePart(
         len,
         "mtkw",
         LinePartMetadata.IS_WHITESPACE,
@@ -1152,7 +1152,7 @@ function _applyRenderWhitespace(
       );
     }
   } else {
-    result[resultLen++] = new LinePart(len, tokenType, 0, tokenContainsRTL);
+    result[resultLen] = new LinePart(len, tokenType, 0, tokenContainsRTL);
   }
 
   return result;

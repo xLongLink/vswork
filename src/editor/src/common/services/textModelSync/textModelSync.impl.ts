@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../../dictionary.js";
 import { IntervalTimer } from "@vswork/core/common/async.js";
 import {
   Disposable,
@@ -59,9 +60,9 @@ export class WorkerTextModelSyncClient extends Disposable {
   private readonly _proxy: IWorkerTextModelSyncChannelServer;
   private readonly _modelService: IModelService;
   private _syncedModels: { [modelUrl: string]: IDisposable } =
-    Object.create(null);
+    createDictionary();
   private _syncedModelsLastUsedTime: { [modelUrl: string]: number } =
-    Object.create(null);
+    createDictionary();
 
   constructor(
     proxy: IWorkerTextModelSyncChannelServer,
@@ -86,8 +87,8 @@ export class WorkerTextModelSyncClient extends Disposable {
     for (const modelUrl in this._syncedModels) {
       dispose(this._syncedModels[modelUrl]);
     }
-    this._syncedModels = Object.create(null);
-    this._syncedModelsLastUsedTime = Object.create(null);
+    this._syncedModels = createDictionary();
+    this._syncedModelsLastUsedTime = createDictionary();
     super.dispose();
   }
 
@@ -174,7 +175,7 @@ export class WorkerTextModelSyncServer implements IWorkerTextModelSyncChannelSer
   private readonly _models: { [uri: string]: MirrorModel };
 
   constructor() {
-    this._models = Object.create(null);
+    this._models = createDictionary();
   }
 
   public bindToServer(workerServer: IWebWorkerServer): void {

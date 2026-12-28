@@ -8,15 +8,15 @@ import { BugIndicatingError } from "@vswork/core/common/errors.js";
 import { OffsetRange } from "../ranges/offsetRange.js";
 
 export abstract class BaseEdit<
-  T extends BaseReplacement<T> = BaseReplacement<any>,
-  TEdit extends BaseEdit<T, TEdit> = BaseEdit<T, any>,
+  T extends BaseReplacement<T> = AnyReplacement,
+  TEdit extends BaseEdit<T, TEdit> = EditOf<T>,
 > {
   constructor(public readonly replacements: readonly T[]) {
     let lastEndEx = -1;
     for (const replacement of replacements) {
       if (!(replacement.replaceRange.start >= lastEndEx)) {
         throw new BugIndicatingError(
-          `Edits must be disjoint and sorted. Found ${replacement} after ${lastEndEx}`,
+          `Edits must be disjoint and sorted. Found ${String(replacement)} after ${lastEndEx}`,
         );
       }
       lastEndEx = replacement.replaceRange.endExclusive;
@@ -418,6 +418,7 @@ export abstract class BaseReplacement<TSelf extends BaseReplacement<TSelf>> {
   }
 }
 
+type EditOf<T extends BaseReplacement<T>> = BaseEdit<T, EditOf<T>>;
 export type AnyEdit = BaseEdit<AnyReplacement, AnyEdit>;
 export type AnyReplacement = BaseReplacement<AnyReplacement>;
 

@@ -405,7 +405,7 @@ export const enum CompletionItemKind {
 /**
  * @internal
  */
-export namespace CompletionItemKinds {
+export const CompletionItemKinds = (() => {
   const byKind = new Map<CompletionItemKind, ThemeIcon>();
   byKind.set(CompletionItemKind.Method, Codicon.symbolMethod);
   byKind.set(CompletionItemKind.Function, Codicon.symbolFunction);
@@ -440,7 +440,7 @@ export namespace CompletionItemKinds {
   /**
    * @internal
    */
-  export function toIcon(kind: CompletionItemKind): ThemeIcon {
+  function toIcon(kind: CompletionItemKind): ThemeIcon {
     let codicon = byKind.get(kind);
     if (!codicon) {
       console.info("No codicon found for CompletionItemKind " + kind);
@@ -452,7 +452,7 @@ export namespace CompletionItemKinds {
   /**
    * @internal
    */
-  export function toLabel(kind: CompletionItemKind): string {
+  function toLabel(kind: CompletionItemKind): string {
     switch (kind) {
       case CompletionItemKind.Method:
         return localize("suggestWidget.kind.method", "Method");
@@ -553,18 +553,18 @@ export namespace CompletionItemKinds {
   /**
    * @internal
    */
-  export function fromString(value: string): CompletionItemKind;
+  function fromString(value: string): CompletionItemKind;
   /**
    * @internal
    */
-  export function fromString(
+  function fromString(
     value: string,
     strict: true,
   ): CompletionItemKind | undefined;
   /**
    * @internal
    */
-  export function fromString(
+  function fromString(
     value: string,
     strict?: boolean,
   ): CompletionItemKind | undefined {
@@ -574,7 +574,8 @@ export namespace CompletionItemKinds {
     }
     return res;
   }
-}
+  return { toIcon, toLabel, fromString };
+})();
 
 export interface CompletionItemLabel {
   label: string;
@@ -1843,7 +1844,7 @@ export const enum SymbolTag {
 /**
  * @internal
  */
-export namespace SymbolKinds {
+export const SymbolKinds = (() => {
   const byKind = new Map<SymbolKind, ThemeIcon>();
   byKind.set(SymbolKind.File, Codicon.symbolFile);
   byKind.set(SymbolKind.Module, Codicon.symbolModule);
@@ -1874,7 +1875,7 @@ export namespace SymbolKinds {
   /**
    * @internal
    */
-  export function toIcon(kind: SymbolKind): ThemeIcon {
+  function toIcon(kind: SymbolKind): ThemeIcon {
     let icon = byKind.get(kind);
     if (!icon) {
       console.info("No codicon found for SymbolKind " + kind);
@@ -1916,7 +1917,7 @@ export namespace SymbolKinds {
   /**
    * @internal
    */
-  export function toCompletionKind(kind: SymbolKind): CompletionItemKind {
+  function toCompletionKind(kind: SymbolKind): CompletionItemKind {
     let completionKind = byCompletionKind.get(kind);
     if (completionKind === undefined) {
       console.info("No completion kind found for SymbolKind " + kind);
@@ -1924,7 +1925,8 @@ export namespace SymbolKinds {
     }
     return completionKind;
   }
-}
+  return { toIcon, toCompletionKind };
+})();
 
 export interface DocumentSymbol {
   name: string;
@@ -2033,21 +2035,21 @@ export interface TextEdit {
 }
 
 /** @internal */
-export namespace TextEdit {
-  export function asEditOperation(edit: TextEdit): ISingleEditOperation {
+export const TextEdit = {
+  asEditOperation(edit: TextEdit): ISingleEditOperation {
     const range = Range.lift(edit.range);
     return range.isEmpty()
       ? EditOperation.insert(range.getStartPosition(), edit.text) // moves marker
       : EditOperation.replace(range, edit.text);
-  }
-  export function isTextEdit(thing: unknown): thing is TextEdit {
+  },
+  isTextEdit(thing: unknown): thing is TextEdit {
     const possibleTextEdit = thing as TextEdit;
     return (
       typeof possibleTextEdit.text === "string" &&
       Range.isIRange(possibleTextEdit.range)
     );
-  }
-}
+  },
+};
 
 /**
  * Interface used to format a model
@@ -2277,7 +2279,7 @@ export interface SelectionRangeProvider {
   ): ProviderResult<SelectionRange[][]>;
 }
 
-export interface FoldingContext {}
+export type FoldingContext = object;
 /**
  * A provider of folding ranges for editor models.
  */
@@ -2468,11 +2470,11 @@ export interface Command {
 /**
  * @internal
  */
-export namespace Command {
+export const Command = {
   /**
    * @internal
    */
-  export function is(obj: unknown): obj is Command {
+  is(obj: unknown): obj is Command {
     if (!obj || typeof obj !== "object") {
       return false;
     }
@@ -2480,8 +2482,8 @@ export namespace Command {
       typeof (<Command>obj).id === "string" &&
       typeof (<Command>obj).title === "string"
     );
-  }
-}
+  },
+};
 
 /**
  * @internal

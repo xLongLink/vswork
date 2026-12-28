@@ -601,8 +601,8 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
       this.modelLineProjections[lineIndex].getViewLineCount();
 
     let lineMappingChanged = false;
-    let changeFrom = 0;
-    let changeTo = -1;
+    let changeFrom: number;
+    let changeTo: number;
     let insertFrom = 0;
     let insertTo = -1;
     let deleteFrom = 0;
@@ -1059,7 +1059,6 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
           modelEnd.lineNumber,
         ),
       );
-      reqStart = null;
     }
 
     const viewLineCount = viewEndLineNumber - viewStartLineNumber + 1;
@@ -1550,7 +1549,6 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
           onlyMinimapDecorations,
         ),
       );
-      reqStart = null;
     }
 
     result.sort((a, b) => {

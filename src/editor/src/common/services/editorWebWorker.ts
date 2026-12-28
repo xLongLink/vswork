@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../dictionary.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { stringDiff } from "@vswork/core/common/diff/diff.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { isHighSurrogate } from "@vswork/core/common/strings.js";
@@ -96,7 +98,7 @@ export interface IMirrorModel extends IMirrorTextModel {
   getValue(): string;
 }
 
-export interface IWorkerContext<H = {}> {
+export interface IWorkerContext<H = NonNullable<unknown>> {
   /**
    * A proxy to the main thread host object.
    */
@@ -140,7 +142,7 @@ export class EditorWorker
   private _loadedPackageDiffComputer: IPackageDiffComputer | undefined;
   private _packageDiffComputerFailed = false;
 
-  constructor(private readonly _foreignModule: unknown | null = null) {}
+  constructor(private readonly _foreignModule: unknown = null) {}
 
   dispose(): void {}
 
@@ -168,37 +170,41 @@ export class EditorWorker
     this._workerTextModelSyncServer.$acceptRemovedModel(uri);
   }
 
-  public async $computeUnicodeHighlights(
+  public $computeUnicodeHighlights(
     url: string,
     options: UnicodeHighlighterOptions,
     range?: IRange,
   ): Promise<IUnicodeHighlightsResult> {
-    const model = this._getModel(url);
-    if (!model) {
-      return {
-        ranges: [],
-        hasMore: false,
-        ambiguousCharacterCount: 0,
-        invisibleCharacterCount: 0,
-        nonBasicAsciiCharacterCount: 0,
-      };
-    }
-    return UnicodeTextModelHighlighter.computeUnicodeHighlights(
-      model,
-      options,
-      range,
-    );
+    return asPromise(() => {
+      const model = this._getModel(url);
+      if (!model) {
+        return {
+          ranges: [],
+          hasMore: false,
+          ambiguousCharacterCount: 0,
+          invisibleCharacterCount: 0,
+          nonBasicAsciiCharacterCount: 0,
+        };
+      }
+      return UnicodeTextModelHighlighter.computeUnicodeHighlights(
+        model,
+        options,
+        range,
+      );
+    });
   }
 
-  public async $findSectionHeaders(
+  public $findSectionHeaders(
     url: string,
     options: FindSectionHeaderOptions,
   ): Promise<SectionHeader[]> {
-    const model = this._getModel(url);
-    if (!model) {
-      return [];
-    }
-    return findSectionHeaders(model, options);
+    return asPromise(() => {
+      const model = this._getModel(url);
+      if (!model) {
+        return [];
+      }
+      return findSectionHeaders(model, options);
+    });
   }
 
   // ---- BEGIN diff --------------------------------------------------------------------------
@@ -444,175 +450,177 @@ export class EditorWorker
 
   private static readonly _diffLimit = 100000;
 
-  public async $computeMoreMinimalEdits(
+  public $computeMoreMinimalEdits(
     modelUrl: string,
     edits: TextEdit[],
     pretty: boolean,
     options?: IDiffAlgorithmOptions,
   ): Promise<TextEdit[]> {
-    const resolved = options?.usePackage
-      ? this._getLoadedPackageDiffComputer()
-      : noPackageDiffComputer;
-    const model = this._getModel(modelUrl);
-    if (!model) {
-      return edits;
-    }
+    return asPromise(() => {
+      const resolved = options?.usePackage
+        ? this._getLoadedPackageDiffComputer()
+        : noPackageDiffComputer;
+      const model = this._getModel(modelUrl);
+      if (!model) {
+        return edits;
+      }
 
-    const timing =
-      options?.measureId !== undefined ? new DiffTimingRecorder() : undefined;
-    let packageFailed = resolved.failed;
-    let timedOut = false;
-    const computeChanges = (
-      original: string,
-      modified: string,
-    ): readonly IStringDiffChange[] => {
-      if (resolved.computer && !packageFailed) {
-        try {
-          const result = computePackageStringDiff(
-            resolved.computer.computer,
-            original,
-            modified,
-            1000,
-          );
-          timedOut ||= result.hitTimeout;
-          return result.changes;
-        } catch (e) {
-          onUnexpectedError(e);
-          packageFailed = true;
+      const timing =
+        options?.measureId !== undefined ? new DiffTimingRecorder() : undefined;
+      let packageFailed = resolved.failed;
+      let timedOut = false;
+      const computeChanges = (
+        original: string,
+        modified: string,
+      ): readonly IStringDiffChange[] => {
+        if (resolved.computer && !packageFailed) {
+          try {
+            const result = computePackageStringDiff(
+              resolved.computer.computer,
+              original,
+              modified,
+              1000,
+            );
+            timedOut ||= result.hitTimeout;
+            return result.changes;
+          } catch (e) {
+            onUnexpectedError(e);
+            packageFailed = true;
+          }
         }
-      }
-      return stringDiff(original, modified, pretty);
-    };
+        return stringDiff(original, modified, pretty);
+      };
 
-    const result: TextEdit[] = [];
-    let lastEol: EndOfLineSequence | undefined = undefined;
+      const result: TextEdit[] = [];
+      let lastEol: EndOfLineSequence | undefined = undefined;
 
-    edits = edits.slice(0).sort((a, b) => {
-      if (a.range && b.range) {
-        return Range.compareRangesUsingStarts(a.range, b.range);
-      }
-      // eol only changes should go to the end
-      const aRng = a.range ? 0 : 1;
-      const bRng = b.range ? 0 : 1;
-      return aRng - bRng;
-    });
-
-    // merge adjacent edits
-    let writeIndex = 0;
-    for (let readIndex = 1; readIndex < edits.length; readIndex++) {
-      if (
-        Range.getEndPosition(edits[writeIndex].range).equals(
-          Range.getStartPosition(edits[readIndex].range),
-        )
-      ) {
-        edits[writeIndex].range = Range.fromPositions(
-          Range.getStartPosition(edits[writeIndex].range),
-          Range.getEndPosition(edits[readIndex].range),
-        );
-        edits[writeIndex].text += edits[readIndex].text;
-      } else {
-        writeIndex++;
-        edits[writeIndex] = edits[readIndex];
-      }
-    }
-    edits.length = writeIndex + 1;
-
-    for (const { range, text: initialText, eol } of edits) {
-      let text = initialText;
-      if (typeof eol === "number") {
-        lastEol = eol;
-      }
-
-      if (Range.isEmpty(range) && !text) {
-        // empty change
-        continue;
-      }
-
-      const original = model.getValueInRange(range);
-      text = text.replace(/\r\n|\n|\r/g, model.eol);
-
-      if (original === text) {
-        // noop
-        continue;
-      }
-
-      // make sure diff won't take too long
-      if (Math.max(text.length, original.length) > EditorWorker._diffLimit) {
-        result.push({ range, text });
-        continue;
-      }
-
-      // compute diff between original and edit.text
-      const changes = computeChanges(original, text);
-      timing?.addStringDiff(original, text, changes);
-      const editOffset = model.offsetAt(Range.lift(range).getStartPosition());
-      const newEdits: TextEdit[] = [];
-      let useOriginalEdit = false;
-
-      for (const change of changes) {
-        const originalEnd = change.originalStart + change.originalLength;
-        const start = model.positionAt(editOffset + change.originalStart);
-        const end = model.positionAt(editOffset + originalEnd);
-        const startLineContent = model.getLineContent(start.lineNumber);
-        const endLineContent = model.getLineContent(end.lineNumber);
-        const startFollowsHighSurrogate =
-          start.column > 1 &&
-          isHighSurrogate(startLineContent.charCodeAt(start.column - 2));
-        const endFollowsHighSurrogate =
-          end.column > 1 &&
-          end.column <= endLineContent.length &&
-          isHighSurrogate(endLineContent.charCodeAt(end.column - 2));
-        if (startFollowsHighSurrogate || endFollowsHighSurrogate) {
-          useOriginalEdit = true;
-          break;
+      edits = edits.slice(0).sort((a, b) => {
+        if (a.range && b.range) {
+          return Range.compareRangesUsingStarts(a.range, b.range);
         }
-
-        const newEdit: TextEdit = {
-          text: text.slice(
-            change.modifiedStart,
-            change.modifiedStart + change.modifiedLength,
-          ),
-          range: {
-            startLineNumber: start.lineNumber,
-            startColumn: start.column,
-            endLineNumber: end.lineNumber,
-            endColumn: end.column,
-          },
-        };
-
-        if (model.getValueInRange(newEdit.range) !== newEdit.text) {
-          newEdits.push(newEdit);
-        }
-      }
-
-      if (useOriginalEdit) {
-        result.push({ range, text });
-      } else {
-        result.push(...newEdits);
-      }
-    }
-
-    if (typeof lastEol === "number") {
-      result.push({
-        eol: lastEol,
-        text: "",
-        range: {
-          startLineNumber: 0,
-          startColumn: 0,
-          endLineNumber: 0,
-          endColumn: 0,
-        },
+        // eol only changes should go to the end
+        const aRng = a.range ? 0 : 1;
+        const bRng = b.range ? 0 : 1;
+        return aRng - bRng;
       });
-    }
 
-    if (timing && options?.measureId !== undefined) {
-      this._diffTimings.set(
-        options.measureId,
-        timing.finish("minimalEdits", resolved, packageFailed, timedOut),
-      );
-    }
+      // merge adjacent edits
+      let writeIndex = 0;
+      for (let readIndex = 1; readIndex < edits.length; readIndex++) {
+        if (
+          Range.getEndPosition(edits[writeIndex].range).equals(
+            Range.getStartPosition(edits[readIndex].range),
+          )
+        ) {
+          edits[writeIndex].range = Range.fromPositions(
+            Range.getStartPosition(edits[writeIndex].range),
+            Range.getEndPosition(edits[readIndex].range),
+          );
+          edits[writeIndex].text += edits[readIndex].text;
+        } else {
+          writeIndex++;
+          edits[writeIndex] = edits[readIndex];
+        }
+      }
+      edits.length = writeIndex + 1;
 
-    return result;
+      for (const { range, text: initialText, eol } of edits) {
+        let text = initialText;
+        if (typeof eol === "number") {
+          lastEol = eol;
+        }
+
+        if (Range.isEmpty(range) && !text) {
+          // empty change
+          continue;
+        }
+
+        const original = model.getValueInRange(range);
+        text = text.replace(/\r\n|\n|\r/g, model.eol);
+
+        if (original === text) {
+          // noop
+          continue;
+        }
+
+        // make sure diff won't take too long
+        if (Math.max(text.length, original.length) > EditorWorker._diffLimit) {
+          result.push({ range, text });
+          continue;
+        }
+
+        // compute diff between original and edit.text
+        const changes = computeChanges(original, text);
+        timing?.addStringDiff(original, text, changes);
+        const editOffset = model.offsetAt(Range.lift(range).getStartPosition());
+        const newEdits: TextEdit[] = [];
+        let useOriginalEdit = false;
+
+        for (const change of changes) {
+          const originalEnd = change.originalStart + change.originalLength;
+          const start = model.positionAt(editOffset + change.originalStart);
+          const end = model.positionAt(editOffset + originalEnd);
+          const startLineContent = model.getLineContent(start.lineNumber);
+          const endLineContent = model.getLineContent(end.lineNumber);
+          const startFollowsHighSurrogate =
+            start.column > 1 &&
+            isHighSurrogate(startLineContent.charCodeAt(start.column - 2));
+          const endFollowsHighSurrogate =
+            end.column > 1 &&
+            end.column <= endLineContent.length &&
+            isHighSurrogate(endLineContent.charCodeAt(end.column - 2));
+          if (startFollowsHighSurrogate || endFollowsHighSurrogate) {
+            useOriginalEdit = true;
+            break;
+          }
+
+          const newEdit: TextEdit = {
+            text: text.slice(
+              change.modifiedStart,
+              change.modifiedStart + change.modifiedLength,
+            ),
+            range: {
+              startLineNumber: start.lineNumber,
+              startColumn: start.column,
+              endLineNumber: end.lineNumber,
+              endColumn: end.column,
+            },
+          };
+
+          if (model.getValueInRange(newEdit.range) !== newEdit.text) {
+            newEdits.push(newEdit);
+          }
+        }
+
+        if (useOriginalEdit) {
+          result.push({ range, text });
+        } else {
+          result.push(...newEdits);
+        }
+      }
+
+      if (typeof lastEol === "number") {
+        result.push({
+          eol: lastEol,
+          text: "",
+          range: {
+            startLineNumber: 0,
+            startColumn: 0,
+            endLineNumber: 0,
+            endColumn: 0,
+          },
+        });
+      }
+
+      if (timing && options?.measureId !== undefined) {
+        this._diffTimings.set(
+          options.measureId,
+          timing.finish("minimalEdits", resolved, packageFailed, timedOut),
+        );
+      }
+
+      return result;
+    });
   }
 
   public $computeHumanReadableDiff(
@@ -737,168 +745,174 @@ export class EditorWorker
 
   // ---- END minimal edits ---------------------------------------------------------------
 
-  public async $computeLinks(modelUrl: string): Promise<ILink[] | null> {
-    const model = this._getModel(modelUrl);
-    if (!model) {
-      return null;
-    }
+  public $computeLinks(modelUrl: string): Promise<ILink[] | null> {
+    return asPromise(() => {
+      const model = this._getModel(modelUrl);
+      if (!model) {
+        return null;
+      }
 
-    return computeLinks(model);
+      return computeLinks(model);
+    });
   }
 
   // --- BEGIN default document colors -----------------------------------------------------------
 
-  public async $computeDefaultDocumentColors(
+  public $computeDefaultDocumentColors(
     modelUrl: string,
   ): Promise<IColorInformation[] | null> {
-    const model = this._getModel(modelUrl);
-    if (!model) {
-      return null;
-    }
-    return computeDefaultDocumentColors(model);
+    return asPromise(() => {
+      const model = this._getModel(modelUrl);
+      if (!model) {
+        return null;
+      }
+      return computeDefaultDocumentColors(model);
+    });
   }
 
   // ---- BEGIN suggest --------------------------------------------------------------------------
 
   private static readonly _suggestionsLimit = 10000;
 
-  public async $textualSuggest(
+  public $textualSuggest(
     modelUrls: string[],
     leadingWord: string | undefined,
     wordDef: string,
     wordDefFlags: string,
   ): Promise<{ words: string[]; duration: number } | null> {
-    const sw = new StopWatch();
-    const wordDefRegExp = new RegExp(wordDef, wordDefFlags);
-    const seen = new Set<string>();
+    return asPromise(() => {
+      const sw = new StopWatch();
+      const wordDefRegExp = new RegExp(wordDef, wordDefFlags);
+      const seen = new Set<string>();
 
-    outer: for (const url of modelUrls) {
-      const model = this._getModel(url);
-      if (!model) {
-        continue;
-      }
-
-      for (const word of model.words(wordDefRegExp)) {
-        if (word === leadingWord || !isNaN(Number(word))) {
+      outer: for (const url of modelUrls) {
+        const model = this._getModel(url);
+        if (!model) {
           continue;
         }
-        seen.add(word);
-        if (seen.size > EditorWorker._suggestionsLimit) {
-          break outer;
+
+        for (const word of model.words(wordDefRegExp)) {
+          if (word === leadingWord || !isNaN(Number(word))) {
+            continue;
+          }
+          seen.add(word);
+          if (seen.size > EditorWorker._suggestionsLimit) {
+            break outer;
+          }
         }
       }
-    }
 
-    return { words: Array.from(seen), duration: sw.elapsed() };
+      return { words: Array.from(seen), duration: sw.elapsed() };
+    });
   }
 
   // ---- END suggest --------------------------------------------------------------------------
 
   //#region -- word ranges --
 
-  public async $computeWordRanges(
+  public $computeWordRanges(
     modelUrl: string,
     range: IRange,
     wordDef: string,
     wordDefFlags: string,
   ): Promise<{ [word: string]: IRange[] }> {
-    const model = this._getModel(modelUrl);
-    if (!model) {
-      return Object.create(null);
-    }
-    const wordDefRegExp = new RegExp(wordDef, wordDefFlags);
-    const result: { [word: string]: IRange[] } = Object.create(null);
-    for (let line = range.startLineNumber; line < range.endLineNumber; line++) {
-      const words = model.getLineWords(line, wordDefRegExp);
-      for (const word of words) {
-        if (!isNaN(Number(word.word))) {
-          continue;
-        }
-        let array = result[word.word];
-        if (!array) {
-          array = [];
-          result[word.word] = array;
-        }
-        array.push({
-          startLineNumber: line,
-          startColumn: word.startColumn,
-          endLineNumber: line,
-          endColumn: word.endColumn,
-        });
+    return asPromise(() => {
+      const result = createDictionary<IRange[]>();
+      const model = this._getModel(modelUrl);
+      if (!model) {
+        return result;
       }
-    }
-    return result;
+      const wordDefRegExp = new RegExp(wordDef, wordDefFlags);
+      for (
+        let line = range.startLineNumber;
+        line < range.endLineNumber;
+        line++
+      ) {
+        const words = model.getLineWords(line, wordDefRegExp);
+        for (const word of words) {
+          if (!isNaN(Number(word.word))) {
+            continue;
+          }
+          let array = result[word.word];
+          if (!array) {
+            array = [];
+            result[word.word] = array;
+          }
+          array.push({
+            startLineNumber: line,
+            startColumn: word.startColumn,
+            endLineNumber: line,
+            endColumn: word.endColumn,
+          });
+        }
+      }
+      return result;
+    });
   }
 
   //#endregion
 
-  public async $navigateValueSet(
+  public $navigateValueSet(
     modelUrl: string,
     range: IRange,
     up: boolean,
     wordDef: string,
     wordDefFlags: string,
   ): Promise<IInplaceReplaceSupportResult | null> {
-    const model = this._getModel(modelUrl);
-    if (!model) {
-      return null;
-    }
+    return asPromise(() => {
+      const model = this._getModel(modelUrl);
+      if (!model) {
+        return null;
+      }
 
-    const wordDefRegExp = new RegExp(wordDef, wordDefFlags);
+      const wordDefRegExp = new RegExp(wordDef, wordDefFlags);
 
-    if (range.startColumn === range.endColumn) {
-      range = {
-        startLineNumber: range.startLineNumber,
-        startColumn: range.startColumn,
-        endLineNumber: range.endLineNumber,
-        endColumn: range.endColumn + 1,
-      };
-    }
+      if (range.startColumn === range.endColumn) {
+        range = {
+          startLineNumber: range.startLineNumber,
+          startColumn: range.startColumn,
+          endLineNumber: range.endLineNumber,
+          endColumn: range.endColumn + 1,
+        };
+      }
 
-    const selectionText = model.getValueInRange(range);
+      const selectionText = model.getValueInRange(range);
 
-    const wordRange = model.getWordAtPosition(
-      { lineNumber: range.startLineNumber, column: range.startColumn },
-      wordDefRegExp,
-    );
-    if (!wordRange) {
-      return null;
-    }
-    const word = model.getValueInRange(wordRange);
-    const result = BasicInplaceReplace.INSTANCE.navigateValueSet(
-      range,
-      selectionText,
-      wordRange,
-      word,
-      up,
-    );
-    return result;
+      const wordRange = model.getWordAtPosition(
+        { lineNumber: range.startLineNumber, column: range.startColumn },
+        wordDefRegExp,
+      );
+      if (!wordRange) {
+        return null;
+      }
+      const word = model.getValueInRange(wordRange);
+      const result = BasicInplaceReplace.INSTANCE.navigateValueSet(
+        range,
+        selectionText,
+        wordRange,
+        word,
+        up,
+      );
+      return result;
+    });
   }
 
   // ---- BEGIN foreign module support --------------------------------------------------------------------------
 
   // foreign method request
   public $fmr(method: string, args: unknown[]): Promise<unknown> {
-    if (
-      !this._foreignModule ||
-      typeof (this._foreignModule as Record<string, unknown>)[method] !==
-        "function"
-    ) {
-      return Promise.reject(
-        new Error("Missing requestHandler or method: " + method),
-      );
-    }
-
-    try {
-      return Promise.resolve(
-        (this._foreignModule as Record<string, Function>)[method].apply(
-          this._foreignModule,
-          args,
-        ),
-      );
-    } catch (e) {
-      return Promise.reject(e);
-    }
+    return asPromise(() => {
+      const target = this._foreignModule;
+      const handler: unknown =
+        target && (typeof target === "object" || typeof target === "function")
+          ? Reflect.get(target, method)
+          : undefined;
+      if (typeof handler !== "function") {
+        throw new Error("Missing requestHandler or method: " + method);
+      }
+      const result: unknown = Reflect.apply(handler, target, args);
+      return result;
+    });
   }
 
   // ---- END foreign module support --------------------------------------------------------------------------

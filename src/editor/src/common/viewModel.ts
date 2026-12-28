@@ -569,6 +569,7 @@ export class OverviewRulerDecorationsGroup {
   }
 
   public static equals(
+    this: void,
     a: OverviewRulerDecorationsGroup,
     b: OverviewRulerDecorationsGroup,
   ): boolean {

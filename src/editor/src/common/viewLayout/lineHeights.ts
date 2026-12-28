@@ -477,7 +477,7 @@ export class LineHeightsManager {
           this._orderedCustomLines[i].maximumSpecialHeight,
         );
       }
-      let prefixSumOnDeletedInterval = 0;
+      let prefixSumOnDeletedInterval: number;
       if (startIndexOfDeletion > 0) {
         const previousSpecialLine =
           this._orderedCustomLines[startIndexOfDeletion - 1];

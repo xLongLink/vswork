@@ -246,7 +246,7 @@ function assertIsBracket(
   assert.deepStrictEqual(
     actual,
     expected,
-    "matches brackets at " + testPosition,
+    "matches brackets at " + String(testPosition),
   );
 }
 
@@ -387,7 +387,7 @@ suite("TextModelWithTokens - bracket matching", () => {
     for (let i = 1, len = model.getLineCount(); i <= len; i++) {
       const line = model.getLineContent(i);
       for (let j = 1, lenJ = line.length + 1; j <= lenJ; j++) {
-        if (!isABracket[i].hasOwnProperty(j)) {
+        if (!Object.hasOwn(isABracket[i], j)) {
           assertIsNotBracket(model, i, j);
         }
       }

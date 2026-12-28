@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createDictionary } from "../dictionary.js";
 import {
   IModelDecoration,
   InjectedTextOptions,
@@ -84,7 +85,7 @@ export class InlineModelDecorationsComputer implements IInlineDecorationsCompute
     private readonly model: ITextModel,
     private readonly coordinatesConverter: ICoordinatesConverter,
   ) {
-    this._decorationsCache = Object.create(null);
+    this._decorationsCache = createDictionary();
   }
 
   public getInlineDecorations(modelLineNumber: number): InlineDecoration[][] {
@@ -236,7 +237,7 @@ export class InlineModelDecorationsComputer implements IInlineDecorationsCompute
   }
 
   public reset(): void {
-    this._decorationsCache = Object.create(null);
+    this._decorationsCache = createDictionary();
   }
 
   public onModelDecorationsChanged(): void {

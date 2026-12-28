@@ -199,7 +199,7 @@ export class TypeOperations {
 
       if (
         !shouldSurroundChar(config, ch) ||
-        !config.surroundingPairs.hasOwnProperty(ch)
+        !Object.hasOwn(config.surroundingPairs, ch)
       ) {
         return null;
       }

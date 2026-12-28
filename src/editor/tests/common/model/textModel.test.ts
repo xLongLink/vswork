@@ -1740,9 +1740,14 @@ suite("TextModel.createSnapshot", () => {
 
   test("issue #119632: invalid range", () => {
     const model = createTextModel("hello world!");
-    const actual = model._validateRangeRelaxedNoAllocations(
-      new Range(<any>undefined, 0, <any>undefined, 1),
-    );
+    const range: unknown = Reflect.construct(Range, [
+      undefined,
+      0,
+      undefined,
+      1,
+    ]);
+    assert.ok(range instanceof Range);
+    const actual = model._validateRangeRelaxedNoAllocations(range);
     assert.deepStrictEqual(actual, new Range(1, 1, 1, 1));
     model.dispose();
   });

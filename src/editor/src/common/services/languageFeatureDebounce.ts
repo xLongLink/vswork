@@ -42,17 +42,15 @@ export interface IFeatureDebounceInformation {
   default(): number;
 }
 
-namespace IdentityHash {
-  const _hashes = new WeakMap<object, number>();
-  let pool = 0;
-  export function of(obj: object): number {
-    let value = _hashes.get(obj);
-    if (value === undefined) {
-      value = ++pool;
-      _hashes.set(obj, value);
-    }
-    return value;
+const _hashes = new WeakMap<object, number>();
+let pool = 0;
+function identityHash(obj: object): number {
+  let value = _hashes.get(obj);
+  if (value === undefined) {
+    value = ++pool;
+    _hashes.set(obj, value);
   }
+  return value;
 }
 
 class NullDebounceInformation implements IFeatureDebounceInformation {
@@ -86,7 +84,7 @@ class FeatureDebounceInformation implements IFeatureDebounceInformation {
       model.id +
       this._registry
         .all(model)
-        .reduce((hashVal, obj) => doHash(IdentityHash.of(obj), hashVal), 0)
+        .reduce((hashVal, obj) => doHash(identityHash(obj), hashVal), 0)
     );
   }
 
@@ -147,7 +145,7 @@ export class LanguageFeatureDebounceService implements ILanguageFeatureDebounceS
     const min = config?.min ?? 50;
     const max = config?.max ?? min ** 2;
     const extra = config?.key ?? undefined;
-    const key = `${IdentityHash.of(feature)},${min}${extra ? "," + extra : ""}`;
+    const key = `${identityHash(feature)},${min}${extra ? "," + extra : ""}`;
     let info = this._data.get(key);
     if (!info) {
       if (this._isDev) {

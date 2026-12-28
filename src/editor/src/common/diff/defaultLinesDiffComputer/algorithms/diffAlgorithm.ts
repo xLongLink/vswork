@@ -114,7 +114,7 @@ export class SequenceDiff {
   }
 
   public toString(): string {
-    return `${this.seq1Range} <-> ${this.seq2Range}`;
+    return `${String(this.seq1Range)} <-> ${String(this.seq2Range)}`;
   }
 
   public join(other: SequenceDiff): SequenceDiff {

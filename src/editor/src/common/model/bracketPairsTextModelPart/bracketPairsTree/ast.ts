@@ -376,14 +376,14 @@ export abstract class ListAstNode extends BaseAstNode {
       return false;
     }
 
-    let lastChild: ListAstNode = this;
+    let lastChild = this.getChild(this.childrenLength - 1)!;
     while (lastChild.kind === AstNodeKind.List) {
       const lastLength = lastChild.childrenLength;
       if (lastLength === 0) {
         // Empty lists should never be contained in other lists.
         throw new BugIndicatingError();
       }
-      lastChild = lastChild.getChild(lastLength - 1) as ListAstNode;
+      lastChild = lastChild.getChild(lastLength - 1)!;
     }
 
     return lastChild.canBeReused(openBracketIds);

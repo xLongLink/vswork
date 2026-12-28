@@ -33,7 +33,7 @@ function assertLink(text: string, extractedLink: string): void {
   let startColumn = 0;
   let endColumn = 0;
   let chr: string;
-  let i = 0;
+  let i: number;
 
   for (i = 0; i < extractedLink.length; i++) {
     chr = extractedLink.charAt(i);

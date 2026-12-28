@@ -19,7 +19,6 @@ import {
 } from "../languages.js";
 import { UnicodeHighlighterOptions } from "./unicodeTextModelHighlighter.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import type { EditorWorker } from "./editorWebWorker.js";
 import {
   SectionHeader,
   FindSectionHeaderOptions,
@@ -56,7 +55,7 @@ export interface IEditorWorkerService {
   ): Promise<IUnicodeHighlightsResult>;
 
   /**
-   * Implementation in {@link EditorWorker.$computeDiff}.
+   * Implementation in `EditorWorker.$computeDiff`.
    * If `verify` is set, the worker also checks that the diff reproduces the modified text, see {@link IDocumentDiff.validity}.
    * This is linear in the document size, so it should only be requested for a sample of diffs.
    */

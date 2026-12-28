@@ -14,7 +14,7 @@ import {
   TreeViewsDnDService,
 } from "./treeViewsDnd.js";
 
-export interface ITreeViewsDnDService extends ITreeViewsDnDServiceCommon<VSDataTransfer> {}
+export type ITreeViewsDnDService = ITreeViewsDnDServiceCommon<VSDataTransfer>;
 export const ITreeViewsDnDService = createDecorator<ITreeViewsDnDService>(
   "treeViewsDndService",
 );
