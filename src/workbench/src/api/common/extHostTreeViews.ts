@@ -388,9 +388,9 @@ export class ExtHostTreeViews
   }
 
   $releaseDragOperation(operationUuid: string): void {
-    this._treeDragAndDropService
-      .removeDragOperationTransfer(operationUuid)
-      ?.catch(onUnexpectedError);
+    void this._treeDragAndDropService.removeDragOperationTransfer(
+      operationUuid,
+    );
   }
 
   async $hasResolve(treeViewId: string): Promise<boolean> {
