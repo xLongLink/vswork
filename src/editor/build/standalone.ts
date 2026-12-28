@@ -6,6 +6,7 @@
 import fs from "fs";
 import path from "path";
 import * as tss from "./treeshaking.ts";
+import { isObject, isStringArray, parseObject } from "./json.ts";
 import { scanDependencies } from "../../../build/lib/scanDependencies.ts";
 
 export function extractEditor(
@@ -15,30 +16,25 @@ export function extractEditor(
     additionalFilesToCopyOut?: string[];
   },
 ): void {
-  const tsConfig = JSON.parse(
-    fs
-      .readFileSync(path.join(options.sourcesRoot, "tsconfig.monaco.json"))
-      .toString(),
-  );
-  let compilerOptions: { [key: string]: any };
+  const readConfig = (name: string) =>
+    parseObject(fs.readFileSync(path.join(options.sourcesRoot, name), "utf8"));
+  const tsConfig = readConfig("tsconfig.monaco.json");
+  let compilerOptions = tsConfig.compilerOptions;
   if (tsConfig.extends) {
-    const extendedConfig = JSON.parse(
-      fs
-        .readFileSync(path.join(options.sourcesRoot, tsConfig.extends))
-        .toString(),
-    );
-    compilerOptions = Object.assign(
-      {},
-      extendedConfig.compilerOptions,
-      tsConfig.compilerOptions,
-    );
+    if (typeof tsConfig.extends !== "string")
+      throw new TypeError("Expected a base tsconfig path");
+    const base = readConfig(tsConfig.extends);
+    compilerOptions = {
+      ...(isObject(base.compilerOptions) ? base.compilerOptions : {}),
+      ...(isObject(compilerOptions) ? compilerOptions : {}),
+    };
     delete tsConfig.extends;
-  } else {
-    compilerOptions = tsConfig.compilerOptions;
   }
+  if (!isObject(compilerOptions))
+    throw new TypeError("Expected tsconfig compiler options");
   tsConfig.compilerOptions = compilerOptions;
-  tsConfig.compilerOptions.sourceMap = true;
-  tsConfig.compilerOptions.outDir = options.tsOutDir;
+  compilerOptions.sourceMap = true;
+  compilerOptions.outDir = options.tsOutDir;
 
   compilerOptions.noEmit = false;
   compilerOptions.noUnusedLocals = false;
@@ -52,7 +48,9 @@ export function extractEditor(
   );
 
   // Take the extra included .d.ts files from `tsconfig.monaco.json`
-  options.typings = (tsConfig.include as string[]).filter((includedFile) =>
+  if (!isStringArray(tsConfig.include))
+    throw new TypeError("Expected tsconfig include paths");
+  options.typings = tsConfig.include.filter((includedFile) =>
     /\.d\.ts$/.test(includedFile),
   );
 
@@ -75,7 +73,7 @@ export function extractEditor(
   };
   const result = tss.shake(options);
   for (const fileName in result) {
-    if (result.hasOwnProperty(fileName)) {
+    if (Object.hasOwn(result, fileName)) {
       let fileContents = result[fileName];
       // Replace .ts? with .js? in new URL() patterns
       fileContents = fileContents.replace(
@@ -98,7 +96,7 @@ export function extractEditor(
     );
   };
   for (const fileName in result) {
-    if (result.hasOwnProperty(fileName)) {
+    if (Object.hasOwn(result, fileName)) {
       const { imports } = scanDependencies(fileName, result[fileName]);
       for (let i = imports.length - 1; i >= 0; i--) {
         let importedFilePath = imports[i];
@@ -124,7 +122,7 @@ export function extractEditor(
     }
   }
 
-  delete tsConfig.compilerOptions.moduleResolution;
+  delete compilerOptions.moduleResolution;
   writeOutputFile("tsconfig.json", JSON.stringify(tsConfig, null, "\t"));
 
   options.additionalFilesToCopyOut?.forEach((file) => {

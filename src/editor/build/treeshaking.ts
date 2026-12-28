@@ -51,7 +51,7 @@ export interface ITreeShakingOptions {
   /**
    * TypeScript compiler options.
    */
-  compilerOptions?: any;
+  compilerOptions?: Record<string, unknown>;
   /**
    * The shake level to perform.
    */
