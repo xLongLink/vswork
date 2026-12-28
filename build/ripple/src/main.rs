@@ -108,7 +108,7 @@ fn report_tests(
 				e.path.as_ref(),
 				e.class.role,
 				e.facts.as_ref().map_or(0, |f| f.tests),
-				sel.decl.contains(&e.path),
+				sel.decl.contains(e.path.as_ref()),
 			)
 		})
 		.collect();

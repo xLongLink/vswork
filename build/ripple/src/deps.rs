@@ -40,7 +40,7 @@ pub struct PackageFiles {
 	pub lock_after: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DepImpact {
 	pub run_all: Option<String>,
