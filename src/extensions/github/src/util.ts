@@ -31,34 +31,21 @@ export class DisposableStore {
   }
 }
 
-function decorate(
-  decorator: (fn: Function, key: string) => Function,
-): Function {
-  return (_target: any, key: string, descriptor: PropertyDescriptor): void => {
-    if (typeof descriptor.value === "function") {
-      descriptor.value = decorator(descriptor.value, key);
-    } else if (typeof descriptor.get === "function") {
-      descriptor.get = decorator(descriptor.get, key) as () => any;
-    } else {
-      throw new Error("not supported");
-    }
+export function sequentialize<A extends unknown[], R>(
+  _target: object,
+  _key: string,
+  descriptor: TypedPropertyDescriptor<(...args: A) => Promise<R>>,
+): void {
+  const fn = descriptor.value;
+  if (!fn) throw new Error("Expected a method");
+  const current = new WeakMap<object, Promise<R>>();
+  descriptor.value = function (this: object, ...args: A) {
+    const run = () => fn.apply(this, args);
+    const result = (current.get(this) ?? Promise.resolve()).then(run, run);
+    current.set(this, result);
+    return result;
   };
 }
-
-function _sequentialize(fn: Function, key: string): Function {
-  const currentKey = `__$sequence$${key}`;
-
-  return function (this: any, ...args: any[]) {
-    const currentPromise =
-      (this[currentKey] as Promise<unknown> | undefined) ??
-      Promise.resolve(null);
-    const run = async () => await fn.apply(this, args);
-    this[currentKey] = currentPromise.then(run, run);
-    return this[currentKey];
-  };
-}
-
-export const sequentialize = decorate(_sequentialize);
 
 export function groupBy<T>(
   data: ReadonlyArray<T>,

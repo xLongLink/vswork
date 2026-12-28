@@ -31,7 +31,9 @@ import { GitHubService } from "./auth.js";
 export function activate(context: ExtensionContext): void {
   const disposables: Disposable[] = [];
   context.subscriptions.push(
-    new Disposable(() => Disposable.from(...disposables).dispose()),
+    new Disposable(() => {
+      Disposable.from(...disposables).dispose();
+    }),
   );
 
   const logger = window.createOutputChannel("GitHub", { log: true });
@@ -68,7 +70,7 @@ function initializeGitBaseExtension(githubService: GitHubService): Disposable {
           new GithubRemoteSourceProvider(githubService),
         ),
       );
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Could not initialize GitHub extension");
       console.warn(err);
     }

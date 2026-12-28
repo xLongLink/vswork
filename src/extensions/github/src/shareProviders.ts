@@ -36,7 +36,7 @@ export class VscodeDevShareProvider
   }
 
   dispose() {
-    this.disposables.forEach((d) => d.dispose());
+    for (const disposable of this.disposables) disposable.dispose();
   }
 
   private initializeGitHubRepoContext() {

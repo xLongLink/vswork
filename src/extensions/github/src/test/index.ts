@@ -26,7 +26,7 @@ if (
       mochaFile: path.join(
         process.env.BUILD_ARTIFACTSTAGINGDIRECTORY ||
           process.env.GITHUB_WORKSPACE ||
-          __dirname,
+          import.meta.dirname,
         `test-results/${process.platform}-${process.arch}-${suite.toLowerCase().replace(/[^\w]/g, "-")}-results.xml`,
       ),
     },
@@ -35,4 +35,5 @@ if (
 
 testRunner.configure(options);
 
-export default testRunner;
+export const run: typeof testRunner.run = (_root, callback) =>
+  testRunner.run(import.meta.dirname, callback);

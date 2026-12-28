@@ -291,9 +291,9 @@ export class GitHubBranchProtectionProvider implements BranchProtectionProvider 
       this.telemetryReporter.sendTelemetryEvent("branchProtection", undefined, {
         rulesetCount: this.branchProtection.length,
       });
-    } catch (err) {
+    } catch (err: unknown) {
       this.logger.warn(
-        `[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Failed to update repository branch protection: ${err.message}`,
+        `[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Failed to update repository branch protection: ${err instanceof Error ? err.message : String(err)}`,
       );
 
       if (err instanceof AuthenticationError) {

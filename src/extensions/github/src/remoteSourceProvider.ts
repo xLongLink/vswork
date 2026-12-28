@@ -149,7 +149,7 @@ export class GithubRemoteSourceProvider implements RemoteSourceProvider {
     );
   }
 
-  async getRemoteSourceActions(url: string): Promise<RemoteSourceAction[]> {
+  getRemoteSourceActions(url: string): RemoteSourceAction[] {
     const repository = getRepositoryFromUrl(url);
     if (!repository) {
       return [];

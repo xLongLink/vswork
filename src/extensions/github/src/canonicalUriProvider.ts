@@ -26,7 +26,7 @@ export class GitHubCanonicalUriProvider implements CanonicalUriProvider {
   }
 
   dispose() {
-    this.disposables.forEach((disposable) => disposable.dispose());
+    for (const disposable of this.disposables) disposable.dispose();
   }
 
   provideCanonicalUri(

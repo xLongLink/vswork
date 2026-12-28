@@ -474,6 +474,6 @@ export class GithubPushErrorHandler implements PushErrorHandler {
   }
 
   dispose() {
-    this.disposables.forEach((d) => d.dispose());
+    for (const disposable of this.disposables) disposable.dispose();
   }
 }

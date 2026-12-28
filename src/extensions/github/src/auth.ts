@@ -16,9 +16,31 @@ import { DisposableStore } from "./util.js";
 
 export class AuthenticationError extends Error {}
 
-const github: typeof import("@vscode/internal-github") = createRequire(
-  import.meta.url,
-)("@vscode/internal-github");
+function loadGitHub() {
+  const api: unknown = createRequire(import.meta.url)(
+    "@vscode/internal-github",
+  );
+  if (!isGitHubModule(api)) throw new Error("Invalid internal GitHub module");
+  return api;
+}
+
+function isGitHubModule(
+  api: unknown,
+): api is Pick<
+  typeof import("@vscode/internal-github"),
+  "getClient" | "GitHubError"
+> {
+  return (
+    typeof api === "object" &&
+    api !== null &&
+    "getClient" in api &&
+    typeof api.getClient === "function" &&
+    "GitHubError" in api &&
+    typeof api.GitHubError === "function"
+  );
+}
+
+const github = loadGitHub();
 const scopes = ["repo", "workflow", "user:email", "read:user"];
 
 export async function getSession(): Promise<AuthenticationSession> {

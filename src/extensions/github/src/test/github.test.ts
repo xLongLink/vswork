@@ -145,8 +145,9 @@ suite("github smoke test", function () {
           workingTreeChanges: [],
           indexChanges: [],
         },
-        status: async () => {
+        status: () => {
           statusCalls.push(rootUri);
+          return Promise.resolve();
         },
       } as unknown as Repository;
       return {

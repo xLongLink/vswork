@@ -95,7 +95,7 @@ export async function publishRepository(
   let repo: string | undefined;
   let isPrivate: boolean;
 
-  const onDidChangeValue = async () => {
+  const onDidChangeValue = () => {
     const sanitizedRepo = sanitizeRepositoryName(quickpick.value);
 
     if (!sanitizedRepo) {
@@ -120,9 +120,7 @@ export async function publishRepository(
     }
   };
 
-  onDidChangeValue().catch(() =>
-    console.error("github: onDidChangeValue failed"),
-  );
+  onDidChangeValue();
 
   while (true) {
     const listener = quickpick.onDidChangeValue(onDidChangeValue);
@@ -232,7 +230,7 @@ export async function publishRepository(
         increment: 25,
       });
 
-      let createdGithubRepository: GitHubRepository | undefined = undefined;
+      let createdGithubRepository: GitHubRepository | undefined;
 
       if (isInCodespaces()) {
         createdGithubRepository =

@@ -40,9 +40,11 @@ export async function copyVscodeDevLink(
     if (permalink) {
       return vscode.env.clipboard.writeText(permalink);
     }
-  } catch (err) {
+  } catch (err: unknown) {
     if (!(err instanceof vscode.CancellationError)) {
-      vscode.window.showErrorMessage(err.message);
+      vscode.window.showErrorMessage(
+        err instanceof Error ? err.message : String(err),
+      );
     }
   }
 }
@@ -62,9 +64,11 @@ async function openVscodeDevLink(
       true,
     );
     return headlink ? vscode.Uri.parse(headlink) : undefined;
-  } catch (err) {
+  } catch (err: unknown) {
     if (!(err instanceof vscode.CancellationError)) {
-      vscode.window.showErrorMessage(err.message);
+      vscode.window.showErrorMessage(
+        err instanceof Error ? err.message : String(err),
+      );
     }
     return undefined;
   }
@@ -177,11 +181,15 @@ async function createPullRequest(
           await repository.push(gitRemote.name, head.name, true);
         },
       );
-    } catch (err) {
+    } catch (err: unknown) {
       vscode.window.showErrorMessage(
         vscode.l10n.t(
           "Failed to publish branch: {0}",
-          err instanceof Error ? err.message : String(err),
+          err instanceof Error
+            ? err instanceof Error
+              ? err.message
+              : String(err)
+            : String(err),
         ),
       );
       return;
@@ -278,8 +286,10 @@ export function registerCommands(
     vscode.commands.registerCommand("github.publish", async () => {
       try {
         await publishRepository(gitAPI, githubService);
-      } catch (err) {
-        vscode.window.showErrorMessage(err.message);
+      } catch (err: unknown) {
+        vscode.window.showErrorMessage(
+          err instanceof Error ? err.message : String(err),
+        );
       }
     }),
   );
@@ -314,7 +324,7 @@ export function registerCommands(
   disposables.add(
     vscode.commands.registerCommand(
       "github.openOnGitHub",
-      async (url: string, historyItemId: string) => {
+      (url: string, historyItemId: string) => {
         const link = getCommitLink(url, historyItemId);
         vscode.env.openExternal(vscode.Uri.parse(link));
       },

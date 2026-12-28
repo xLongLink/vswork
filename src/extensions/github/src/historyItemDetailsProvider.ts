@@ -219,7 +219,7 @@ export class GitHubSourceControlHistoryItemDetailsProvider implements SourceCont
       );
 
       return results;
-    } catch (err) {
+    } catch (err: unknown) {
       // A GitHub authentication session could be missing if the user has not yet
       // signed in with their GitHub account or they have signed out. Disable the
       // avatar resolution until the user signes in with their GitHub account.
@@ -231,29 +231,27 @@ export class GitHubSourceControlHistoryItemDetailsProvider implements SourceCont
     }
   }
 
-  async provideHoverCommands(
-    repository: Repository,
-  ): Promise<Command[] | undefined> {
+  provideHoverCommands(repository: Repository): Promise<Command[] | undefined> {
     // origin -> upstream -> first
     const url = getRepositoryDefaultRemoteUrl(repository, [
       "origin",
       "upstream",
     ]);
     if (!url) {
-      return undefined;
+      return Promise.resolve(undefined);
     }
 
-    return [
+    return Promise.resolve([
       {
         title: l10n.t("{0} Open on GitHub", "$(github)"),
         tooltip: l10n.t("Open on GitHub"),
         command: "github.openOnGitHub",
         arguments: [url],
       },
-    ];
+    ]);
   }
 
-  async provideMessageLinks(
+  provideMessageLinks(
     repository: Repository,
     message: string,
   ): Promise<string | undefined> {
@@ -263,31 +261,33 @@ export class GitHubSourceControlHistoryItemDetailsProvider implements SourceCont
       "origin",
     ]);
     if (!descriptor) {
-      return undefined;
+      return Promise.resolve(undefined);
     }
 
-    return message.replace(
-      ISSUE_EXPRESSION,
-      (
-        match,
-        _group1,
-        owner: string | undefined,
-        repo: string | undefined,
-        _group2,
-        number: string | undefined,
-      ) => {
-        if (!number || Number.isNaN(parseInt(number))) {
-          return match;
-        }
+    return Promise.resolve(
+      message.replace(
+        ISSUE_EXPRESSION,
+        (
+          match,
+          _group1,
+          owner: string | undefined,
+          repo: string | undefined,
+          _group2,
+          number: string | undefined,
+        ) => {
+          if (!number || Number.isNaN(parseInt(number))) {
+            return match;
+          }
 
-        const label =
-          owner && repo ? `${owner}/${repo}#${number}` : `#${number}`;
+          const label =
+            owner && repo ? `${owner}/${repo}#${number}` : `#${number}`;
 
-        owner = owner ?? descriptor.owner;
-        repo = repo ?? descriptor.repo;
+          owner = owner ?? descriptor.owner;
+          repo = repo ?? descriptor.repo;
 
-        return `[${label}](https://github.com/${owner}/${repo}/issues/${number})`;
-      },
+          return `[${label}](https://github.com/${owner}/${repo}/issues/${number})`;
+        },
+      ),
     );
   }
 
@@ -348,9 +348,9 @@ export class GitHubSourceControlHistoryItemDetailsProvider implements SourceCont
       this._logger.trace(
         `[GitHubSourceControlHistoryItemDetailsProvider][_loadAssignableUsers] Successfully queried assignable user(s) for ${descriptor.owner}/${descriptor.repo}: ${users.length} user(s).`,
       );
-    } catch (err) {
+    } catch (err: unknown) {
       this._logger.warn(
-        `[GitHubSourceControlHistoryItemDetailsProvider][_loadAssignableUsers] Failed to load assignable user(s) for ${descriptor.owner}/${descriptor.repo}: ${err}`,
+        `[GitHubSourceControlHistoryItemDetailsProvider][_loadAssignableUsers] Failed to load assignable user(s) for ${descriptor.owner}/${descriptor.repo}: ${String(err)}`,
       );
       throw err;
     }
@@ -396,9 +396,9 @@ export class GitHubSourceControlHistoryItemDetailsProvider implements SourceCont
         `[GitHubSourceControlHistoryItemDetailsProvider][_getCommitAuthor] Successfully queried commit author for ${descriptor.owner}/${descriptor.repo}/${commit}: ${user.login}.`,
       );
       return user;
-    } catch (err) {
+    } catch (err: unknown) {
       this._logger.warn(
-        `[GitHubSourceControlHistoryItemDetailsProvider][_getCommitAuthor] Failed to get commit author for ${descriptor.owner}/${descriptor.repo}/${commit}: ${err}`,
+        `[GitHubSourceControlHistoryItemDetailsProvider][_getCommitAuthor] Failed to get commit author for ${descriptor.owner}/${descriptor.repo}/${commit}: ${String(err)}`,
       );
       throw err;
     }
