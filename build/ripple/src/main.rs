@@ -228,15 +228,6 @@ fn affected(mut engine: Engine<'_>, base: &str, head: &str) -> Result<()> {
 	Ok(())
 }
 
-/// Plans which unit and integration test files a change needs and prints the plan as JSON.
-/// Selection is off only when a change reaches outside the module graph (`Selection::run_all`,
-/// and for the integration tests also `Selection::run_all_integration`), so callers then run every
-/// test of the kind; otherwise the plan selects the files the change can affect, however many.
-/// With `out_dir`, also writes the plan to `<out_dir>/plan.json` and, when selection is on and
-/// selects any file, the selected files to `<out_dir>/unit.txt` and `<out_dir>/integration.txt`,
-/// one per line. Each test runner runs the listed files it would run by default. On GitHub Actions
-/// it writes the output `select` (whether to run only the listed unit test files; the integration
-/// tests can only be selected when it is true) and a job summary.
 fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -> Result<()> {
 	let config = engine.config;
 	let bs = engine.snapshot(base)?;
@@ -245,135 +236,33 @@ fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -
 	let changes = engine.snapshots.changes(base, head)?;
 	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, false)?;
 
-	let all = |role: Role| -> Vec<&str> {
-		hs.entries
-			.iter()
-			.filter(|e| e.class.role == role)
-			.map(|e| &*e.path)
-			.collect()
-	};
-	let selected = |role: Role| -> Vec<&str> {
-		let mut files: Vec<&str> = sel
-			.decl
-			.iter()
-			.map(|p| &**p)
-			.filter(|p| hs.role(p) == role)
-			.collect();
-		files.sort_unstable();
-		files
-	};
-	let (all_unit, unit) = (all(Role::UnitTest), selected(Role::UnitTest));
-	let (all_integration, integration) =
-		(all(Role::IntegrationTest), selected(Role::IntegrationTest));
-	let share = {
-		let total = weight(&hs, all_unit.iter());
-		if total > 0.0 {
-			weight(&hs, unit.iter()) / total
-		} else {
-			0.0
-		}
-	};
-	let reason = match &sel.run_all {
-		Some(r) => format!("running every unit test: {r}"),
-		None => format!(
-			"running the {} unit test files the change can affect ({:.1}% of the unit test work)",
-			unit.len(),
-			share * 100.0
-		),
-	};
-	let select_only = sel.run_all.is_none();
-	let integration_reason = match sel.run_all.as_ref().or(sel.run_all_integration.as_ref()) {
-		Some(r) => format!("running every integration test: {r}"),
-		None => format!(
-			"running the {} integration test files the change can affect",
-			integration.len()
-		),
-	};
-	let select_integration = select_only && sel.run_all_integration.is_none();
-
-	let json = serde_json::json!({
-		"select": select_only,
-		"reason": reason,
-		"share": (share * 10000.0).round() / 10000.0,
-		"changedFiles": changes.len(),
-		"changedDeclarations": sel.changed_decls,
-		"unit": unit,
-		"integration": {
-			"select": select_integration,
-			"reason": integration_reason,
-			"files": integration,
-		},
-	})
-	.to_string();
+	let tests: Vec<_> = hs
+		.entries
+		.iter()
+		.filter(|e| e.class.role.is_test())
+		.map(|e| {
+			(
+				e.path.as_ref(),
+				e.class.role,
+				e.facts.as_ref().map_or(0, |f| f.tests),
+				sel.decl.contains(&e.path),
+			)
+		})
+		.collect();
+	let mut worker = config.session()?;
+	let (json, reason, integration_reason): (String, String, String) =
+		worker.request(serde_json::json!({
+			"tests": tests,
+			"changedDeclarations": sel.changed_decls,
+			"changedFiles": changes.len(),
+			"runAll": sel.run_all,
+			"runAllIntegration": sel.run_all_integration,
+			"outDir": out_dir,
+		}))?;
 	println!("{json}");
-	eprintln!("{reason}");
-	eprintln!("{integration_reason}");
-
-	if let Some(dir) = out_dir {
-		let dir = Path::new(dir);
-		std::fs::create_dir_all(dir)?;
-		std::fs::write(dir.join("plan.json"), &json)?;
-		write_list(&dir.join("unit.txt"), select_only, &unit)?;
-		write_list(
-			&dir.join("integration.txt"),
-			select_integration,
-			&integration,
-		)?;
-	}
-	if let Some(path) = std::env::var_os("GITHUB_OUTPUT") {
-		let mut out = std::fs::OpenOptions::new().append(true).open(path)?;
-		writeln!(out, "select={select_only}")?;
-	}
-	if let Some(path) = std::env::var_os("GITHUB_STEP_SUMMARY") {
-		let mut out = std::fs::OpenOptions::new().append(true).open(path)?;
-		writeln!(
-			out,
-			"### Unit test plan\n\n{} changed files, {} changed declarations: {reason}.\n",
-			changes.len(),
-			sel.changed_decls
-		)?;
-		write_selected_files(&mut out, select_only, &unit, all_unit.len(), "unit")?;
-		writeln!(out, "### Integration test plan\n\n{integration_reason}.\n")?;
-		write_selected_files(
-			&mut out,
-			select_integration,
-			&integration,
-			all_integration.len(),
-			"integration",
-		)?;
-	}
-	Ok(())
-}
-
-/// Writes the selected test files to `path`, one per line, when selection is on and selects any
-/// file, and otherwise removes the list that an earlier plan left there.
-fn write_list(path: &Path, select: bool, files: &[&str]) -> Result<()> {
-	if select && !files.is_empty() {
-		std::fs::write(path, files.join("\n") + "\n")?;
-	} else if path.exists() {
-		std::fs::remove_file(path)?;
-	}
-	Ok(())
-}
-
-/// Lists the selected test files of a kind in a collapsed section of a job summary.
-fn write_selected_files(
-	out: &mut impl Write,
-	select: bool,
-	files: &[&str],
-	total: usize,
-	kind: &str,
-) -> Result<()> {
-	if select && !files.is_empty() {
-		writeln!(
-			out,
-			"<details><summary>Selected {} of {total} {kind} test files</summary>\n",
-			files.len()
-		)?;
-		for f in files {
-			writeln!(out, "- `{f}`")?;
-		}
-		writeln!(out, "\n</details>\n")?;
+	eprintln!("{reason}\n{integration_reason}");
+	if let Some(errno) = worker.reply::<Option<i32>>()? {
+		return Err(std::io::Error::from_raw_os_error(errno).into());
 	}
 	Ok(())
 }

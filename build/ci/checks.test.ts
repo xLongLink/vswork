@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,6 +12,7 @@ import { dispatch } from '../ripple/cli.ts';
 import { blobs, changes, firstParentCommits, repoRoot, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
+import { preparePlan, type PlanInput } from '../ripple/planOutput.ts';
 import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
@@ -177,6 +178,56 @@ test('Ripple CLI uses the first revision supplied and defaults the comparison to
 	const result = dispatch(['plan', '--base', 'main', '--config', 'config.json', '--base', 'later', '--out-dir', 'test lists']);
 	assert.deepEqual(result.operation, { Ok: { Plan: ['main', 'HEAD', 'test lists'] } });
 	assert.deepEqual(dispatch(['why', '--config', 'config.json']).operation, { Err: '--test is required' });
+});
+
+test('Ripple replaces stale lists, preserves weighted selection and appends only selected suites to the summary', t => {
+	const outDir = mkdtempSync(join(tmpdir(), 'ripple plan-'));
+	t.after(() => rmSync(outDir, { recursive: true, force: true }));
+	const unit = join(outDir, 'unit.txt');
+	const integration = join(outDir, 'integration.txt');
+	const output = join(outDir, 'output');
+	const summary = join(outDir, 'summary');
+	writeFileSync(output, 'existing=true\n');
+	writeFileSync(summary, 'Earlier step\n');
+	const input: PlanInput = {
+		outDir,
+		changedFiles: 1,
+		changedDeclarations: 2,
+		runAll: null,
+		runAllIntegration: null,
+		tests: [
+			['a.test.ts', 'UnitTest', 0, true],
+			['b.test.ts', 'UnitTest', 15, false],
+			['c.integration.ts', 'IntegrationTest', 10, true]
+		]
+	};
+	preparePlan(input).write({});
+	assert.equal(readFileSync(integration, 'utf8'), 'c.integration.ts\n');
+	const plan = preparePlan({ ...input, runAllIntegration: 'runner changed' });
+	plan.write({ GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary });
+	assert.equal(readFileSync(join(outDir, 'plan.json'), 'utf8'), plan.json);
+	assert.equal(JSON.parse(plan.json).share, 0.0625);
+	assert.match(plan.reason, /6\.2%/);
+	assert.equal(readFileSync(unit, 'utf8'), 'a.test.ts\n');
+	assert.equal(existsSync(integration), false);
+	assert.equal(readFileSync(output, 'utf8'), 'existing=true\nselect=true\n');
+	const report = readFileSync(summary, 'utf8');
+	assert.match(report, /^Earlier step\n[\s\S]*Selected 1 of 2 unit test files[\s\S]*`a.test.ts`/);
+	assert.doesNotMatch(report, /c\.integration\.ts/);
+	preparePlan({ ...input, runAll: 'toolchain' }).write({ GITHUB_OUTPUT: output });
+	assert.equal(existsSync(unit), false);
+	assert.match(readFileSync(output, 'utf8'), /select=false\n$/);
+});
+
+test('Ripple fails on a missing Actions output after writing the plan and before appending the summary', t => {
+	const outDir = mkdtempSync(join(tmpdir(), 'ripple output-'));
+	t.after(() => rmSync(outDir, { recursive: true, force: true }));
+	const summary = join(outDir, 'summary');
+	writeFileSync(summary, 'unchanged');
+	const plan = preparePlan({ outDir, changedFiles: 0, changedDeclarations: 0, runAll: null, runAllIntegration: null, tests: [] });
+	assert.throws(() => plan.write({ GITHUB_OUTPUT: join(outDir, 'missing'), GITHUB_STEP_SUMMARY: summary }), { code: 'ENOENT' });
+	assert.match(readFileSync(join(outDir, 'plan.json'), 'utf8'), /"share":0\.0,/);
+	assert.equal(readFileSync(summary, 'utf8'), 'unchanged');
 });
 
 test('Ripple rejects duplicate schema fields but uses the last valid value of a repeated trigger', () => {
