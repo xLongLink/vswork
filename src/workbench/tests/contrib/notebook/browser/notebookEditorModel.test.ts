@@ -448,7 +448,7 @@ suite("NotebookFileWorkingCopyModel", function () {
       resolveSerializer = resolve;
     });
     const notebookService = mockNotebookService(notebook, serializerPromise);
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       NotebookSetting.remoteSaving,
       true,
     );

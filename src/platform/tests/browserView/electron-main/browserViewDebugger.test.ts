@@ -218,7 +218,7 @@ suite("BrowserViewDebugger", () => {
       const evaluated = new DeferredPromise<void>();
       const result = new DeferredPromise<unknown>();
       electronDebugger.evaluate = () => {
-        evaluated.complete();
+        void evaluated.complete();
         return result.p;
       };
       let completed = false;
@@ -239,7 +239,7 @@ suite("BrowserViewDebugger", () => {
         },
         () => {},
       );
-      result.complete({ result: { value: true } });
+      void result.complete({ result: { value: true } });
       await result.p;
       await Promise.resolve();
       const whileFirstDialog = completed;

@@ -31,7 +31,10 @@ suite("AllowedExtensionsService", () => {
   const configurationService = new TestConfigurationService();
 
   setup(() => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, "*");
+    void configurationService.setUserConfiguration(
+      AllowedExtensionsConfigKey,
+      "*",
+    );
   });
 
   test("should allow all extensions if no allowed extensions are configured", () => {
@@ -48,7 +51,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should not allow specific extension if not in allowed list", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": false,
     });
     const testObject = disposables.add(
@@ -64,7 +67,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow specific extension if in allowed list", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": true,
     });
     const testObject = disposables.add(
@@ -80,7 +83,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should not allow pre-release extension if only stable is allowed", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": "stable",
     });
     const testObject = disposables.add(
@@ -97,7 +100,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow pre-release extension if pre-release is allowed", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": true,
     });
     const testObject = disposables.add(
@@ -114,7 +117,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow specific version of an extension when configured to that version", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.2.3"],
     });
     const testObject = disposables.add(
@@ -131,7 +134,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow any version of an extension when a specific version is configured", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.2.3"],
     });
     const testObject = disposables.add(
@@ -147,7 +150,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow any version of an extension when stable is configured", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": "stable",
     });
     const testObject = disposables.add(
@@ -163,7 +166,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow a version of an extension when stable is configured", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": "stable",
     });
     const testObject = disposables.add(
@@ -180,7 +183,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow a pre-release version of an extension when stable is configured", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": "stable",
     });
     const testObject = disposables.add(
@@ -198,7 +201,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow specific version of an extension when configured to multiple versions", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.2.3", "2.0.1", "3.1.2"],
     });
     const testObject = disposables.add(
@@ -215,7 +218,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow platform specific version of an extension when configured to platform specific version", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.2.3@darwin-x64"],
     });
     const testObject = disposables.add(
@@ -233,7 +236,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow universal platform specific version of an extension when configured to platform specific version", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.2.3@darwin-x64"],
     });
     const testObject = disposables.add(
@@ -251,7 +254,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow specific version of an extension when configured to platform specific version", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.2.3@darwin-x64"],
     });
     const testObject = disposables.add(
@@ -268,7 +271,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow platform specific version of an extension when configured to multiple versions", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.0.0", "1.2.3@darwin-x64", "1.2.3@darwin-arm64"],
     });
     const testObject = disposables.add(
@@ -286,7 +289,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should not allow platform specific version of an extension when configured to different platform specific version", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.2.3@darwin-x64"],
     });
     const testObject = disposables.add(
@@ -304,7 +307,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should specific version of an extension when configured to different versions", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "test.extension": ["1.0.0", "1.2.3@darwin-x64", "1.2.3@darwin-arm64"],
     });
     const testObject = disposables.add(
@@ -321,7 +324,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow extension if publisher is in allowed list", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       test: true,
     });
     const testObject = disposables.add(
@@ -337,7 +340,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow extension if publisher is not in allowed list and has publisher mapping", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       hello: true,
     });
     const testObject = disposables.add(
@@ -356,7 +359,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow extension if publisher is not in allowed list and has different publisher mapping", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       hello: true,
     });
     const testObject = disposables.add(
@@ -375,7 +378,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should not allow extension if publisher is not in allowed list", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       test: false,
     });
     const testObject = disposables.add(
@@ -391,7 +394,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should not allow prerelease extension if publisher is allowed only to stable", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       test: "stable",
     });
     const testObject = disposables.add(
@@ -408,7 +411,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow extension if publisher is set to random value", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       test: "hello",
     });
     const testObject = disposables.add(
@@ -425,7 +428,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow extension if only wildcard is in allowed list", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "*": true,
     });
     const testObject = disposables.add(
@@ -441,7 +444,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow extension if wildcard is in allowed list", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "*": true,
       hello: false,
     });
@@ -458,7 +461,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should not allow extension if wildcard is not in allowed list", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "*": false,
       hello: true,
     });
@@ -475,7 +478,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow a gallery extension", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       pub: true,
     });
     const testObject = disposables.add(
@@ -488,7 +491,7 @@ suite("AllowedExtensionsService", () => {
   });
 
   test("should allow a local extension", () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       pub: true,
     });
     const testObject = disposables.add(
@@ -502,9 +505,12 @@ suite("AllowedExtensionsService", () => {
 
   for (const inheritedName of ["constructor", "__proto__"]) {
     test(`should not allow an extension from publisher '${inheritedName}' that is not in the allowed list`, () => {
-      configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
-        "ms-vscode": true,
-      });
+      void configurationService.setUserConfiguration(
+        AllowedExtensionsConfigKey,
+        {
+          "ms-vscode": true,
+        },
+      );
       const testObject = disposables.add(
         new AllowedExtensionsService(aProductService(), configurationService),
       );
@@ -538,9 +544,12 @@ suite("AllowedExtensionsService", () => {
     });
 
     test(`should not allow an extension named '${inheritedName}' that is not in the allowed list`, () => {
-      configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
-        "ms-vscode": true,
-      });
+      void configurationService.setUserConfiguration(
+        AllowedExtensionsConfigKey,
+        {
+          "ms-vscode": true,
+        },
+      );
       const testObject = disposables.add(
         new AllowedExtensionsService(aProductService(), configurationService),
       );
@@ -554,7 +563,7 @@ suite("AllowedExtensionsService", () => {
     });
 
     test(`should honor an allowed list entry for publisher '${inheritedName}'`, () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         AllowedExtensionsConfigKey,
         JSON.parse(`{ "${inheritedName}": true }`),
       );
@@ -578,7 +587,7 @@ suite("AllowedExtensionsService", () => {
     });
 
     test(`should honor a blocked list entry for publisher '${inheritedName}'`, () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         AllowedExtensionsConfigKey,
         JSON.parse(`{ "${inheritedName}": false, "*": true }`),
       );
@@ -603,7 +612,7 @@ suite("AllowedExtensionsService", () => {
   }
 
   test("should trigger change event when allowed list change", async () => {
-    configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
+    void configurationService.setUserConfiguration(AllowedExtensionsConfigKey, {
       "*": false,
     });
     const testObject = disposables.add(

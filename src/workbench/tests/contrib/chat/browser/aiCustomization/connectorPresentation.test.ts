@@ -366,7 +366,7 @@ suite("Connector presentation", () => {
     change.fire();
     const pendingAfterChange = snapshot();
     connectors = [connector("not_connected")];
-    result.complete();
+    void result.complete();
     await result.p;
     await timeout(0);
 
@@ -578,7 +578,7 @@ suite("Connector presentation", () => {
       )
       ?.click();
     detail.dispose();
-    result.complete();
+    void result.complete();
     await result.p;
 
     assert.deepStrictEqual(
@@ -626,7 +626,7 @@ suite("Connector presentation", () => {
       name: "calendar",
       displayName: "Calendar",
     });
-    result.complete([
+    void result.complete([
       { ...connector("connected"), displayName: "Updated Mail" },
     ]);
     await result.p;

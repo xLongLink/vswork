@@ -202,7 +202,7 @@ export abstract class AbstractGotoSymbolQuickAccessProvider extends AbstractEdit
         if (this._languageFeaturesService.documentSymbolProvider.has(model)) {
           symbolProviderListener.dispose();
 
-          symbolProviderRegistryPromise.complete(true);
+          void symbolProviderRegistryPromise.complete(true);
         }
       }),
     );

@@ -29,7 +29,7 @@ export class MeteredConnectionMainService extends AbstractMeteredConnectionServi
 
   public override setIsBrowserConnectionMetered(value: boolean): void {
     super.setIsBrowserConnectionMetered(value);
-    this.connectionStateInitialized.complete();
+    void this.connectionStateInitialized.complete();
   }
 
   protected override onChangeBrowserConnection() {

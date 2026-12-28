@@ -940,7 +940,7 @@ suite("FileBackedInstalledPluginsStore", () => {
                 const content = await super.readFile(resource);
                 if (blocked && phase === "read") {
                   blocked = false;
-                  started.complete();
+                  void started.complete();
                   await release.p;
                 }
                 return content;
@@ -953,7 +953,7 @@ suite("FileBackedInstalledPluginsStore", () => {
               ): Promise<unknown> {
                 if (blocked && phase === "migration write" && options) {
                   blocked = false;
-                  started.complete();
+                  void started.complete();
                   await release.p;
                 }
                 return super.writeFile(resource, content, options);
@@ -998,7 +998,7 @@ suite("FileBackedInstalledPluginsStore", () => {
               pluginsStore.set(expected, undefined);
               await timeout(200);
             } finally {
-              release.complete();
+              void release.complete();
             }
             await timeout(200);
 

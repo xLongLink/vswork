@@ -255,7 +255,7 @@ suite("Documents with Annotated Edits", () => {
     const started = new DeferredPromise<void>();
     const release = new DeferredPromise<void>();
     const context = setup("aaa\nzzz", async (original, modified) => {
-      started.complete();
+      void started.complete();
       await release.p;
       return computeStringDiffWithMetadata(
         original,
@@ -282,7 +282,7 @@ suite("Documents with Annotated Edits", () => {
         StringEdit.insert(8, "later"),
         EditSources.cursor({ kind: "type" }),
       );
-      release.complete();
+      void release.complete();
       await drained;
       await context.combined.waitForQueue();
 
@@ -297,7 +297,7 @@ suite("Documents with Annotated Edits", () => {
         },
       );
     } finally {
-      release.complete();
+      void release.complete();
       context.disposables.dispose();
     }
   });

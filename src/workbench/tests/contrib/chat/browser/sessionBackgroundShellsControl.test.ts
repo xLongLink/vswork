@@ -841,14 +841,14 @@ suite("SessionBackgroundShellsControl", () => {
       attempts: attempts.length,
       disabled: stop.classList.contains("disabled"),
     };
-    attempts[0].error(new Error("runtime unavailable"));
+    void attempts[0].error(new Error("runtime unavailable"));
     await timeout(0);
     const afterFailure = {
       disabled: stop.classList.contains("disabled"),
       errors: [...errors],
     };
     stop.click();
-    attempts[1]?.complete(true);
+    void attempts[1]?.complete(true);
     await timeout(0);
 
     assert.deepStrictEqual(

@@ -50,7 +50,7 @@ suite("ChatQuestionCarouselData", () => {
     );
 
     const answers = { q1: "answer1", q2: "a" };
-    carousel.completion.complete({ answers });
+    void carousel.completion.complete({ answers });
 
     const result = await carousel.completion.p;
     assert.strictEqual(
@@ -68,7 +68,7 @@ suite("ChatQuestionCarouselData", () => {
       "test-resolve-id",
     );
 
-    carousel.completion.complete({ answers: undefined });
+    void carousel.completion.complete({ answers: undefined });
 
     const result = await carousel.completion.p;
     assert.strictEqual(
@@ -155,7 +155,7 @@ suite("ChatQuestionCarouselData", () => {
     );
 
     // Complete carousel2 first
-    carousel2.completion.complete({ answers: { q1: "answer2" } });
+    void carousel2.completion.complete({ answers: { q1: "answer2" } });
 
     assert.strictEqual(
       carousel1.completion.isSettled,
@@ -169,7 +169,7 @@ suite("ChatQuestionCarouselData", () => {
     );
 
     // Now complete carousel1
-    carousel1.completion.complete({ answers: { q1: "answer1" } });
+    void carousel1.completion.complete({ answers: { q1: "answer1" } });
 
     const result1 = await carousel1.completion.p;
     const result2 = await carousel2.completion.p;
@@ -195,10 +195,10 @@ suite("ChatQuestionCarouselData", () => {
         );
 
         // Simulate carousel1 being superseded - we complete it with undefined (skipped)
-        carousel1.completion.complete({ answers: undefined });
+        void carousel1.completion.complete({ answers: undefined });
 
         // Now complete carousel2 normally
-        carousel2.completion.complete({ answers: { q1: "answer2" } });
+        void carousel2.completion.complete({ answers: { q1: "answer2" } });
 
         const timeoutPromise1 = timeout(100);
         const timeoutPromise2 = timeout(100);
@@ -248,12 +248,12 @@ suite("ChatQuestionCarouselData", () => {
       );
 
       // Complete once
-      carousel.completion.complete({ answers: { q1: "first" } });
+      void carousel.completion.complete({ answers: { q1: "first" } });
       assert.strictEqual(carousel.completion.isSettled, true);
 
       // Completing again should not throw
       assert.doesNotThrow(() => {
-        carousel.completion.complete({ answers: { q1: "second" } });
+        void carousel.completion.complete({ answers: { q1: "second" } });
       });
     });
   });

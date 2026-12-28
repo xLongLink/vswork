@@ -104,7 +104,7 @@ suite("SessionInputBannerWidget", () => {
       await timeout(1);
       assert.strictEqual(widget.domNode.classList.contains("working"), true);
 
-      ready.complete(true);
+      void ready.complete(true);
       await timeout(0);
       assert.deepStrictEqual(
         {
@@ -121,7 +121,7 @@ suite("SessionInputBannerWidget", () => {
         },
       );
 
-      actionFinished.complete();
+      void actionFinished.complete();
       await timeout(0);
       assert.strictEqual(primaryButton.getAttribute("aria-disabled"), "false");
     }));
@@ -227,7 +227,7 @@ suite("SessionInputBannerWidget", () => {
       // The banner is replaced (e.g. its comments disappeared) while readiness
       // is still pending; the continuation must not act on stale state.
       widget.dispose();
-      ready.complete(true);
+      void ready.complete(true);
       await timeout(0);
 
       assert.strictEqual(primaryRuns, 0);
@@ -287,7 +287,7 @@ suite("SessionInputBannerWidget", () => {
           actions: [],
         },
       ]);
-      ready.complete(true);
+      void ready.complete(true);
       await timeout(0);
 
       assert.deepStrictEqual(
@@ -337,7 +337,7 @@ suite("SessionInputBannerWidget", () => {
         ?.click();
       await timeout(0);
       widget.setBanners([banner("3 Checks Failing")]);
-      ready.complete(true);
+      void ready.complete(true);
       await timeout(0);
 
       assert.strictEqual(runText, "3 Checks Failing");

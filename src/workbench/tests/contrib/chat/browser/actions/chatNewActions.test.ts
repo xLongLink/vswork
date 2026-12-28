@@ -128,7 +128,7 @@ suite("Chat new actions", () => {
       .then(() => steps.push("New Chat completes"));
     await timeout(0);
     steps.push("host shows its new chat");
-    shows.complete(true);
+    void shows.complete(true);
     await run;
 
     assert.deepStrictEqual(steps, [

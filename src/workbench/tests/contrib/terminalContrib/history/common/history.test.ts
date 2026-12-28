@@ -115,7 +115,7 @@ suite("Terminal history", () => {
       strictEqual(Array.from(history.entries).length, 5);
       history.add("6", 6);
       strictEqual(Array.from(history.entries).length, 5);
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "terminal",
         getConfig(2).terminal,
       );
@@ -125,7 +125,7 @@ suite("Terminal history", () => {
       strictEqual(Array.from(history.entries).length, 2);
       history.add("7", 7);
       strictEqual(Array.from(history.entries).length, 2);
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "terminal",
         getConfig(3).terminal,
       );

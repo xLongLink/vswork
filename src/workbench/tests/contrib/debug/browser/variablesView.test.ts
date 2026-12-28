@@ -147,7 +147,10 @@ suite("Debug - Variable Debug View", () => {
   });
 
   test("variable expressions with display type", () => {
-    configurationService.setUserConfiguration("debug.showVariableTypes", true);
+    void configurationService.setUserConfiguration(
+      "debug.showVariableTypes",
+      true,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     variablesRenderer = instantiationService.createInstance(
       VariablesRenderer,
@@ -157,7 +160,10 @@ suite("Debug - Variable Debug View", () => {
   });
 
   test("variable expressions", () => {
-    configurationService.setUserConfiguration("debug.showVariableTypes", false);
+    void configurationService.setUserConfiguration(
+      "debug.showVariableTypes",
+      false,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     variablesRenderer = instantiationService.createInstance(
       VariablesRenderer,

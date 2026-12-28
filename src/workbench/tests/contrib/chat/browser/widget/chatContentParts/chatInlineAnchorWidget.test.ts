@@ -236,7 +236,7 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
             override async open(
               ...args: Parameters<IOpenerService["open"]>
             ): Promise<boolean> {
-              opened.complete(args);
+              void opened.complete(args);
               return true;
             }
           })(),
@@ -289,7 +289,7 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
       disposables,
       {
         openResource: async (resource) => {
-          opened.complete(resource);
+          void opened.complete(resource);
           return true;
         },
       },
@@ -323,7 +323,7 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
           calls.push("before");
           await open();
           calls.push("after");
-          tracked.complete();
+          void tracked.complete();
         },
       },
     );
@@ -349,9 +349,9 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
         trackOpen: async (open) => {
           try {
             await open();
-            failure.complete(undefined);
+            void failure.complete(undefined);
           } catch (e) {
-            failure.complete(e);
+            void failure.complete(e);
           }
         },
       },

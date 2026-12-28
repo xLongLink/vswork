@@ -75,7 +75,7 @@ export function animatePromptTyping(
     }
     stopped = true;
     store.dispose();
-    result.complete({ outcome, didWrite });
+    void result.complete({ outcome, didWrite });
   };
   store.add(
     target.onDidChange(() => {

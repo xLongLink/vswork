@@ -48,15 +48,15 @@ suite("NavigateBrowserTool", () => {
 
   test("blocks reported parser-differential authorities before navigating a browser page", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       [],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       [],
     );
@@ -103,15 +103,15 @@ suite("NavigateBrowserTool", () => {
 
   test("normalizes reported parser-differential URLs before filtering and navigating", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["evil.example"],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       [],
     );
@@ -187,11 +187,11 @@ suite("NavigateBrowserTool", () => {
 
   test("blocks an external forwarded destination before invoking Playwright", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["localhost"],
     );
@@ -359,11 +359,11 @@ suite("NavigateBrowserTool", () => {
 
   test("allows a loopback forwarded destination as tunnel transport", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["localhost"],
     );

@@ -904,9 +904,9 @@ export class McpHTTPHandle extends Disposable {
             this._launch.uri.toString(true),
           ).toString();
           this._validateDestinationAndGetIsSameOrigin(endpoint);
-          postEndpoint.complete(endpoint);
+          void postEndpoint.complete(endpoint);
         } catch (error) {
-          postEndpoint.error(error);
+          void postEndpoint.error(error);
         }
       }
     });

@@ -793,7 +793,7 @@ function renderInlineChatZoneWidget(
   const configService = instantiationService.get(
     IConfigurationService,
   ) as TestConfigurationService;
-  configService.setUserConfiguration("chat", {
+  void configService.setUserConfiguration("chat", {
     editor: {
       fontSize: 14,
       fontFamily: "default",
@@ -802,7 +802,7 @@ function renderInlineChatZoneWidget(
       wordWrap: "on",
     },
   });
-  configService.setUserConfiguration("editor", {
+  void configService.setUserConfiguration("editor", {
     fontFamily: "monospace",
     fontLigatures: false,
     accessibilitySupport: "off",

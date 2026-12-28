@@ -28,7 +28,7 @@ suite("SandboxOutputAnalyzer", () => {
     const instantiationService: TestInstantiationService =
       workbenchInstantiationService(undefined, store);
     configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       true,
     );
@@ -63,7 +63,7 @@ suite("SandboxOutputAnalyzer", () => {
   });
 
   test("does not recommend allow-network requests when per-command network access is disabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
       false,
     );

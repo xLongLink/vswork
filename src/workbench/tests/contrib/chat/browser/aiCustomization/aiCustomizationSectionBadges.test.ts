@@ -141,7 +141,7 @@ suite("aiCustomizationSectionBadges", () => {
     );
     const readWhileDisabled = [...readBadges];
 
-    configurationService.setUserConfiguration(enablementSetting, true);
+    void configurationService.setUserConfiguration(enablementSetting, true);
     configurationService.onDidChangeConfigurationEmitter.fire(
       upcastPartial<IConfigurationChangeEvent>({
         affectsConfiguration: (key) => key === enablementSetting,

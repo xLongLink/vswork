@@ -225,7 +225,9 @@ suite("ExtHostTimeline", function () {
         converter,
       ),
     );
-    deferredResult.complete({ items: [new TimelineItem("stale item", 1)] });
+    void deferredResult.complete({
+      items: [new TimelineItem("stale item", 1)],
+    });
 
     assert.strictEqual(await resultPromise, undefined);
     assert.strictEqual(

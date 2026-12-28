@@ -37,7 +37,7 @@ suite("CommandLineBackgroundDetachRewriter", () => {
 
   setup(() => {
     configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.DetachBackgroundProcesses,
       true,
     );
@@ -71,7 +71,7 @@ suite("CommandLineBackgroundDetachRewriter", () => {
   });
 
   test("should return undefined when setting is disabled", () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.DetachBackgroundProcesses,
       false,
     );

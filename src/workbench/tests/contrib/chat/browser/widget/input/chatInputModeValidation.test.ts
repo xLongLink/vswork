@@ -612,7 +612,7 @@ suite("ChatInputPart mode validation", () => {
             });
           case "defaultAccount.managedSettings":
             settingsRequests++;
-            started.complete();
+            void started.complete();
             return delayedResponse.p;
           default:
             throw new Error(`Unexpected request: ${options.callSite}`);

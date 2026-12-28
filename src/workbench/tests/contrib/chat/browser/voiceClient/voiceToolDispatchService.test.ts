@@ -342,7 +342,7 @@ suite("VoiceToolDispatchService - session actions", () => {
     let released = 0;
     const chat = new (class extends mock<IChatService>() {
       override async acquireOrLoadSession() {
-        started.complete();
+        void started.complete();
         return acquired.p;
       }
     })();
@@ -475,7 +475,7 @@ suite("VoiceToolDispatchService - session actions", () => {
         }
         override async sendRequest(resource: URI): Promise<ChatSendResult> {
           calls.push(`send:${resource}`);
-          started.complete();
+          void started.complete();
           return outcome === "queued"
             ? { kind: "queued", deferred: sent.p }
             : sent.p;

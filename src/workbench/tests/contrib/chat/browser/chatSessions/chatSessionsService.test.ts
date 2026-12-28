@@ -1059,7 +1059,7 @@ suite("ChatSessionsService - deletion lifecycle", () => {
         provideChatSessionContent: async () => {
           counters.provided++;
           if (counters.provided === 1) {
-            providerStarted.complete();
+            void providerStarted.complete();
             return firstResult.p;
           }
           return createSession();
@@ -1076,7 +1076,7 @@ suite("ChatSessionsService - deletion lifecycle", () => {
     await assert.rejects(pendingSession);
 
     const abandonedSession = createSession();
-    firstResult.complete(abandonedSession);
+    void firstResult.complete(abandonedSession);
     await firstResult.p;
     const sessionAfterRemoval = await service.getOrCreateChatSession(
       resource,
@@ -1316,7 +1316,7 @@ suite("ChatSessionsService - session resolution", () => {
       service.registerChatSessionContentProvider(type, {
         provideChatSessionContent: async () => {
           provideCalls++;
-          providerStarted.complete();
+          void providerStarted.complete();
           await completeProvider.p;
           return session;
         },
@@ -1411,7 +1411,7 @@ suite("ChatSessionsService - session resolution", () => {
       service.registerChatSessionContentProvider(type, {
         provideChatSessionContent: () => {
           calls.push("first");
-          firstStarted.complete();
+          void firstStarted.complete();
           return firstContent.p;
         },
       }),
@@ -1426,7 +1426,7 @@ suite("ChatSessionsService - session resolution", () => {
       service.registerChatSessionContentProvider(type, {
         provideChatSessionContent: () => {
           calls.push("second");
-          secondStarted.complete();
+          void secondStarted.complete();
           return secondContent.p;
         },
       }),
@@ -1522,7 +1522,7 @@ suite("ChatSessionsService - session resolution", () => {
       service.registerChatSessionContentProvider(type, {
         provideChatSessionContent: () => {
           calls.push("retired");
-          started.complete();
+          void started.complete();
           return content.p;
         },
       }),
@@ -1895,7 +1895,7 @@ suite("ChatSessionsService - session resolution", () => {
         refresh: async () => {},
         getNewChatSessionInputState: async () => {
           if (++optionCalls === 1) {
-            started.complete();
+            void started.complete();
             return stalled.p;
           }
           return [
@@ -2059,7 +2059,7 @@ suite("ChatSessionsService - session resolution", () => {
       const registration = store.add(
         service.registerChatSessionContentProvider(type, {
           provideChatSessionContent: () => {
-            started.complete();
+            void started.complete();
             return delayed.p;
           },
         }),
@@ -2130,7 +2130,7 @@ suite("ChatSessionsService - session resolution", () => {
     const registration = store.add(
       service.registerChatSessionContentProvider(type, {
         provideChatSessionContent: () => {
-          started.complete();
+          void started.complete();
           return delayed.p;
         },
       }),
@@ -2222,7 +2222,7 @@ suite("ChatSessionsService - session resolution", () => {
       service.registerChatSessionContentProvider(type, {
         provideChatSessionContent: async (sessionResource) => {
           provideCalls++;
-          providerStarted.complete();
+          void providerStarted.complete();
           await completeProvider.p;
           return {
             sessionResource,
@@ -2280,7 +2280,7 @@ suite("ChatSessionsService - session resolution", () => {
         provideChatSessionContent: async (_sessionResource, token) => {
           provideCalls++;
           if (provideCalls === 1) {
-            providerStarted.complete();
+            void providerStarted.complete();
             const cancellationListener = token.onCancellationRequested(() =>
               cancellationObserved.complete(),
             );
@@ -2341,7 +2341,7 @@ suite("ChatSessionsService - session resolution", () => {
     store.add(
       service.registerChatSessionContentProvider(type, {
         provideChatSessionContent: async (sessionResource) => {
-          providerStarted.complete();
+          void providerStarted.complete();
           await completeProvider.p;
           return {
             sessionResource,

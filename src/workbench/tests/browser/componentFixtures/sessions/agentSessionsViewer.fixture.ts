@@ -218,7 +218,9 @@ function createAgentSessionInstantiationService(ctx: ComponentFixtureContext) {
   const configService = instantiationService.get(
     IConfigurationService,
   ) as TestConfigurationService;
-  configService.setUserConfiguration("editor", { fontFamily: "monospace" });
+  void configService.setUserConfiguration("editor", {
+    fontFamily: "monospace",
+  });
   const markdownRendererService = instantiationService.get(
     IMarkdownRendererService,
   );

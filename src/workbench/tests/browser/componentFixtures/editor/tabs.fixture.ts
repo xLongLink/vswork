@@ -551,17 +551,17 @@ export function renderEditorTabsFixture(
   const partOptions = createPartOptions(options.partOptions);
 
   const configurationService = new TestConfigurationService();
-  configurationService.setUserConfiguration("breadcrumbs", {
+  void configurationService.setUserConfiguration("breadcrumbs", {
     enabled: Boolean(options.breadcrumbs),
     filePath: options.breadcrumbs?.filePath ?? "on",
     symbolPath: "off",
     icons: options.breadcrumbs?.icons ?? true,
   });
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     LayoutSettings.MODERN_UI,
     options.modernUI,
   );
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE,
     options.editorTabStyle ?? ModernUIEditorTabStyle.Connected,
   );

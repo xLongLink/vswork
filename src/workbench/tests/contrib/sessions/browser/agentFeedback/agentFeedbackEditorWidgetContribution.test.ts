@@ -537,7 +537,7 @@ suite("AgentFeedbackEditorWidgetContribution", () => {
           },
         ];
         const setEditorComments = (enabled: boolean) => {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
             enabled,
           );

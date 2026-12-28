@@ -65,11 +65,11 @@ suite("GitHub request lifecycle", () => {
               : JSON.parse(String(options?.body)).variables.path;
           paths.push(path);
           if (path === "busy") {
-            started.complete();
+            void started.complete();
             return release.p;
           }
           if (path === "target") {
-            targetStarted.complete();
+            void targetStarted.complete();
           }
           return new Response('{"data":{}}');
         },
@@ -135,7 +135,7 @@ suite("GitHub request lifecycle", () => {
       controller.cancel();
       await rejected;
       transport.promote(controller.token, "interactive");
-      release.complete(new Response('{"data":{}}'));
+      void release.complete(new Response('{"data":{}}'));
       await Promise.all([busy, peer, visible]);
       assert.deepStrictEqual(
         { paths, timers: scheduler.pendingCount },
@@ -162,7 +162,7 @@ suite("GitHub request lifecycle", () => {
       const visible = read("visible", "visible");
       const pending = read("target", "background", target.token);
       transport.promote(target.token, "interactive");
-      release.complete(new Response('{"data":{}}'));
+      void release.complete(new Response('{"data":{}}'));
       await targetStarted.p;
       transport.promote(target.token, "interactive");
       await Promise.all([busy, visible, pending]);

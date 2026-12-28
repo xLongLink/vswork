@@ -1610,7 +1610,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     const page = await testObject.queryGallery(CancellationToken.None);
     assert.strictEqual(page.firstPage[0].identifier.id, local.identifier.id);
 
-    compatibility.complete(true);
+    void compatibility.complete(true);
     await timeout(0);
     assert.strictEqual(testObject.local[0].gallery?.version, gallery.version);
   });

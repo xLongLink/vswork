@@ -2768,7 +2768,7 @@ suite("NewChatWidget", () => {
       const cancellation = disposables.add(new CancellationTokenSource());
       const restoring = fixture.restore(draft, cancellation.token);
       cancellation.cancel();
-      pending.complete();
+      void pending.complete();
       await restoring;
       assert.deepStrictEqual(
         {
@@ -7551,9 +7551,9 @@ suite("NewChatWidget", () => {
       sessionId: "shared-session",
     };
     const enterpriseRefresh = refreshGitHubProfileName.call(harness);
-    enterpriseProfile.complete("Enterprise Name");
+    void enterpriseProfile.complete("Enterprise Name");
     await enterpriseRefresh;
-    githubProfile.complete("Public Name");
+    void githubProfile.complete("Public Name");
     await publicRefresh;
 
     assert.deepStrictEqual(
@@ -7922,7 +7922,7 @@ suite("NewChatWidget", () => {
 
     const creating = harness._createNewSession(folder);
     sessionTypesChanged.fire();
-    firstCreation.complete({ session: undefined, trustDeclined: false });
+    void firstCreation.complete({ session: undefined, trustDeclined: false });
     await creating;
 
     assert.strictEqual(createCount, 2);
@@ -9521,7 +9521,7 @@ suite("NewChatWidget", () => {
         settle.push(() => {
           draftFolders = folders;
           composer._pendingWorkspaceCreation = undefined;
-          creation.complete();
+          void creation.complete();
         });
         await creation.p;
       },
@@ -9637,7 +9637,7 @@ suite("NewChatWidget", () => {
         1,
       );
       await timeout(0);
-      inProgress.complete();
+      void inProgress.complete();
       return (await sending)?.sessionId;
     };
     const results = {
@@ -9813,9 +9813,9 @@ suite("NewChatWidget", () => {
         session.set(shown, undefined);
       }
       composer._workspaceFoldersReconciliation = undefined;
-      replacing.complete();
+      void replacing.complete();
       // The creation makes its draft, or fails and returns the draft shown, which it did not create
-      creating.complete(
+      void creating.complete(
         meanwhile === "hostedFallback"
           ? { session: shown, trustDeclined: false }
           : { session: draft("created"), trustDeclined: false, created: true },
@@ -9927,7 +9927,7 @@ suite("NewChatWidget", () => {
         }
         session.set(beta, undefined);
       }
-      firstValidation.complete(false);
+      void firstValidation.complete(false);
       // Not sent, the prompt and its attachments are kept: nothing is prepared or consumed
       assert.deepStrictEqual(
         { result: await sending, validated, sent, consumed },
@@ -10433,7 +10433,7 @@ suite("NewChatWidget", () => {
         case "newerEditWhileCreated":
           holdCreation = false;
           changes.push(changeFolders("/gamma"));
-          creations[0].complete();
+          void creations[0].complete();
           // The newer edit replaces the draft while the one it replaces is not checked yet
           await Promise.all(changes);
           resolve(current(), true);
@@ -10714,7 +10714,7 @@ suite("NewChatWidget", () => {
     const first = harness._createNewSession(URI.file("/first"));
     const second = harness._createNewSession(URI.file("/second"));
     const firstCancelledWhenSecondStarted = tokens[0].isCancellationRequested;
-    firstCreation.complete({
+    void firstCreation.complete({
       session: upcastPartial<ISession>({ sessionId: "first" }),
       trustDeclined: false,
     });
@@ -13940,11 +13940,11 @@ suite("NewChatWidget", () => {
             /** The creation installs `b`, as a draft creation completes. */
             install: async () => {
               harness._session.set(b, undefined);
-              create.complete({ session: b, trustDeclined: false });
+              void create.complete({ session: b, trustDeclined: false });
               await timeout(0);
             },
             complete: async (result: IOpenNewSessionResult) => {
-              create.complete(result);
+              void create.complete(result);
               await timeout(0);
             },
           };
@@ -15518,7 +15518,7 @@ suite("NewChatWidget", () => {
           first._newSessionCreation.clear();
           first._pendingPreferredUpgrade.clear();
           first._store.isDisposed = true;
-          trustRequests[0].complete(granted);
+          void trustRequests[0].complete(granted);
           await picking;
           const kept = agents.slot.newSession.get()?.workspace.get()?.folders[0]
             ?.root.path;
@@ -15529,7 +15529,7 @@ suite("NewChatWidget", () => {
           Object.assign(remounted._draftHost, { input });
           remounted._seedWorkspaceDraft();
           await timeout(0);
-          trustRequests[1]?.complete(granted);
+          void trustRequests[1]?.complete(granted);
           await timeout(0);
           // Agents change later: a declined trust is not asked again.
           agents.register(new ModelProvider("q", ["t"]));
@@ -16084,7 +16084,7 @@ suite("NewChatWidget", () => {
         const sending = composer._send("again");
         await timeout(0);
         const whileCreating = [...asked];
-        creating.complete();
+        void creating.complete();
         creating = undefined;
         await sending;
         const fresh = agents.slot.newSession.get()?.sessionId;
@@ -16101,7 +16101,7 @@ suite("NewChatWidget", () => {
           providerId: "p",
           sessionTypeId: "t",
         });
-        chat.error(new Error("no agent"));
+        void chat.error(new Error("no agent"));
         await failing;
         await timeout(0);
         reseeding.dispose();

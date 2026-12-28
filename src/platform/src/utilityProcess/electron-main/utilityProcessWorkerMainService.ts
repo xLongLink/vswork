@@ -94,7 +94,7 @@ export class UtilityProcessWorkerMainService
         );
       }
 
-      onDidTerminate.complete({ reason });
+      void onDidTerminate.complete({ reason });
 
       // Only remove from map if this worker is still the one tracked.
       if (this.workers.get(workerId) === worker) {

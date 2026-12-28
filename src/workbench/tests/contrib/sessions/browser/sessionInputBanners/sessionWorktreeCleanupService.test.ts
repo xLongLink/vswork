@@ -2976,7 +2976,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           onExists: async () => {
-            started.complete();
+            void started.complete();
             return existence.p;
           },
         },
@@ -3127,7 +3127,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           onExists: async () => {
-            started.complete();
+            void started.complete();
             return removed ? false : existence.p;
           },
           onCleanup: async () => ({ state: removed ? "unknown" : "pending" }),
@@ -3173,7 +3173,7 @@ suite("SessionWorktreeCleanupService", () => {
     const result = new DeferredPromise<number>();
     const service = disposables.add(
       createService([session], true, () => {
-        started.complete();
+        void started.complete();
         return result.p;
       }),
     );
@@ -3267,7 +3267,7 @@ suite("SessionWorktreeCleanupService", () => {
       14,
       (worktrees) => {
         if (!published.isSettled) {
-          published.complete(
+          void published.complete(
             worktrees.map((worktree) => worktree.cleanupStatus?.state),
           );
         }
@@ -3416,7 +3416,7 @@ suite("SessionWorktreeCleanupService", () => {
     const fourteenDays = service.getWorktrees(14);
     const sevenDays = service.getWorktrees(7);
     await timeout(0);
-    diskUsage.complete(ByteSize.GB);
+    void diskUsage.complete(ByteSize.GB);
 
     assert.deepStrictEqual(
       {
@@ -3473,9 +3473,9 @@ suite("SessionWorktreeCleanupService", () => {
     );
 
     const measurement = service.getWorktrees(14);
-    firstDiskUsage.complete(ByteSize.GB);
+    void firstDiskUsage.complete(ByteSize.GB);
     await Promise.resolve();
-    secondDiskUsage.complete(ByteSize.GB);
+    void secondDiskUsage.complete(ByteSize.GB);
     await measurement;
 
     assert.deepStrictEqual(
@@ -4761,7 +4761,7 @@ suite("SessionWorktreeCleanupService", () => {
     progressService.cancel();
 
     await assert.rejects(measurement, (error) => isCancellationError(error));
-    diskUsage.complete(ByteSize.GB);
+    void diskUsage.complete(ByteSize.GB);
   });
 
   test("cancels the underlying scan and skips queued sessions when the last caller cancels", async () => {
@@ -4853,7 +4853,7 @@ suite("SessionWorktreeCleanupService", () => {
     await assert.rejects(foregroundMeasurement, (error) =>
       isCancellationError(error),
     );
-    diskUsage.complete(ByteSize.GB);
+    void diskUsage.complete(ByteSize.GB);
     await backgroundMeasurement;
 
     assert.deepStrictEqual(
@@ -4895,7 +4895,7 @@ suite("SessionWorktreeCleanupService", () => {
         )
       ) {
         if (!fastPublished.isSettled) {
-          fastPublished.complete();
+          void fastPublished.complete();
         }
       }
     });
@@ -5001,7 +5001,7 @@ suite("SessionWorktreeCleanupService", () => {
         [createSession("eligible", oldDate())],
         true,
         (_session, token) => {
-          measurementStarted.complete();
+          void measurementStarted.complete();
           return raceCancellationError(
             stalledMeasurement.p,
             token ?? CancellationToken.None,
@@ -5032,7 +5032,7 @@ suite("SessionWorktreeCleanupService", () => {
       createService(sessions, true, (session) => {
         scanCount++;
         if (session === original) {
-          firstMeasurementStarted.complete();
+          void firstMeasurementStarted.complete();
           return firstMeasurement.p;
         }
         return ByteSize.GB;
@@ -5042,7 +5042,7 @@ suite("SessionWorktreeCleanupService", () => {
     const measurement = service.getWorktrees(14);
     await firstMeasurementStarted.p;
     sessions.splice(0, 1, replacement);
-    firstMeasurement.complete(ByteSize.GB);
+    void firstMeasurement.complete(ByteSize.GB);
     const worktrees = await measurement;
 
     assert.deepStrictEqual(

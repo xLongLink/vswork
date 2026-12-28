@@ -1619,7 +1619,7 @@ suite("SessionsListModelService", () => {
     sessions = [automation, createSession("regular")];
     disposables.add(configurationService.onDidChangeConfigurationEmitter);
     const setMode = (mode: AutomationSessionsListMode) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING,
         mode,
       );
@@ -1774,7 +1774,7 @@ suite("SessionsListModelService", () => {
       createSession(id, SessionStatus.Completed, { isAutomation: true }),
     );
     disposables.add(configurationService.onDidChangeConfigurationEmitter);
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING,
       AutomationSessionsListMode.Always,
     );
@@ -1842,7 +1842,7 @@ suite("SessionsListModelService", () => {
     sessions = [hidden, shown, policy, replied, regular];
     disposables.add(configurationService.onDidChangeConfigurationEmitter);
     const setMode = (mode: AutomationSessionsListMode) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING,
         mode,
       );
@@ -2075,7 +2075,7 @@ suite("SessionsListModelService", () => {
     sessions = [byDefault, explicit, listed];
     disposables.add(configurationService.onDidChangeConfigurationEmitter);
     const setCanvasesEnabled = (enabled: boolean) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         CanvasesEnabledSettingId,
         enabled,
       );

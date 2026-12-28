@@ -1180,7 +1180,7 @@ suite("Chat setup dialog cancellation", () => {
         value: {
           setup: (options: { cancellationToken?: CancellationToken }) => {
             setupToken = options.cancellationToken;
-            setupStarted.complete();
+            void setupStarted.complete();
             return new Promise<undefined>((resolve) => {
               const listener = setupToken!.onCancellationRequested(() => {
                 listener.dispose();

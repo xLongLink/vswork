@@ -9057,7 +9057,7 @@ suite("Automation session draft synchronization", () => {
     synchronizer.update(target);
     await Promise.resolve();
     synchronizer.update(target);
-    validation.complete(true);
+    void validation.complete(true);
     await synchronizer.waitForSync();
 
     assert.deepStrictEqual(created, [
@@ -9099,7 +9099,7 @@ suite("Automation session draft synchronization", () => {
       sessionTypeId: "type",
     });
     const beforeFirstSettled = [...validated];
-    firstValidation.complete(true);
+    void firstValidation.complete(true);
     await synchronizer.waitForSync();
 
     assert.deepStrictEqual(
@@ -9220,7 +9220,7 @@ suite("Automation session draft synchronization", () => {
       providerId: "provider",
       sessionTypeId: "type",
     });
-    firstWorkspaceValidation.complete(true);
+    void firstWorkspaceValidation.complete(true);
     await synchronizer.waitForSync();
 
     assert.deepStrictEqual(created, [

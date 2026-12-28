@@ -747,7 +747,7 @@ suite("Saved session draft lifecycle", () => {
         service.registerComposer(
           composer,
           async (draft) => {
-            started.complete();
+            void started.complete();
             await resume.p;
             composer.updateInput(draft.input);
           },
@@ -1185,7 +1185,7 @@ suite("Saved session draft lifecycle", () => {
     const restored = new DeferredPromise<void>();
     view.setCurrentDraftId = () => {
       if (!composer.isRestoring) {
-        restored.complete();
+        void restored.complete();
       }
     };
     disposables.add(
@@ -1542,7 +1542,7 @@ suite("Saved session draft lifecycle", () => {
                     resolve();
                   }),
                 );
-                started.complete();
+                void started.complete();
               });
               return;
             }
@@ -1629,7 +1629,7 @@ suite("Saved session draft lifecycle", () => {
                   resolve();
                 }),
               );
-              started.complete();
+              void started.complete();
             });
             return;
           }
@@ -1873,7 +1873,7 @@ suite("Saved session draft lifecycle", () => {
         service.registerComposer(
           composer,
           async () => {
-            started.complete();
+            void started.complete();
             await resume.p;
             if (outcome === "failed") {
               throw new Error("Restore failed");
@@ -1887,7 +1887,7 @@ suite("Saved session draft lifecycle", () => {
       if (outcome === "disposed") {
         registration.dispose();
       }
-      resume.complete();
+      void resume.complete();
       if (outcome === "failed") {
         await assert.rejects(opening, /Restore failed/);
       } else {
@@ -1990,7 +1990,7 @@ suite("Saved session draft lifecycle", () => {
         async (draft, token) => {
           restored.push(draft.id);
           if (draft.id === first.id) {
-            started.complete();
+            void started.complete();
             await resume.p;
           }
           if (!token?.isCancellationRequested) {
@@ -2004,7 +2004,7 @@ suite("Saved session draft lifecycle", () => {
     await started.p;
     const openingSkipped = service.open(skipped.id);
     const openingSecond = service.open(second.id);
-    resume.complete();
+    void resume.complete();
     await Promise.all([openingFirst, openingSkipped, openingSecond]);
     assert.deepStrictEqual(
       {
@@ -2326,7 +2326,7 @@ suite("Saved session draft lifecycle", () => {
       service.registerComposer(
         composer,
         async (draft, token) => {
-          started.complete();
+          void started.complete();
           await resume.p;
           if (!token?.isCancellationRequested) {
             composer.updateInput(draft.input);
@@ -2341,7 +2341,7 @@ suite("Saved session draft lifecycle", () => {
     await started.p;
     cancellation.cancel();
     registration.dispose();
-    resume.complete();
+    void resume.complete();
     await opening;
     assert.deepStrictEqual(
       {

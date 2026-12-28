@@ -307,10 +307,10 @@ suite("ChatEditorInput", () => {
         acquireOrLoadSession: async (_resource, _location, token) => {
           tokens.push(token);
           if (tokens.length === 1) {
-            started.complete();
+            void started.complete();
             return delayed.p;
           }
-          nextStarted.complete();
+          void nextStarted.complete();
           return nextDelayed.p;
         },
       });
@@ -594,7 +594,7 @@ suite("ChatEditorInput", () => {
         const pending = input.resolve();
         const before = [...selected];
         rules = policyValue;
-        ready.complete();
+        void ready.complete();
         if (required) {
           await assert.rejects(
             pending,
@@ -665,7 +665,7 @@ suite("ChatEditorInput", () => {
             {
               ...settledPolicyGate,
               whenInitialized: () => {
-                entered.complete();
+                void entered.complete();
                 return ready.p;
               },
             },
@@ -681,7 +681,7 @@ suite("ChatEditorInput", () => {
         } else {
           input.dispose();
         }
-        ready.complete();
+        void ready.complete();
         const resolved = await pending;
         resolved?.dispose();
         assert.deepStrictEqual(
@@ -1823,7 +1823,7 @@ suite("ChatEditor chat open diagnostics", () => {
       {},
       CancellationToken.None,
     );
-    resolving.complete();
+    void resolving.complete();
     await cancelled;
 
     assert.deepStrictEqual(

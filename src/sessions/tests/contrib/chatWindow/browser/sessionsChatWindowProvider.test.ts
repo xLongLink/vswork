@@ -1781,7 +1781,7 @@ suite("Sessions chat window provider", () => {
             canonicalChatOf: (chat) => provider.canonicalChatOf(chat),
             didFinishRestore: (claimed) => {
               provider.didFinishRestore(claimed);
-              finished.complete();
+              void finished.complete();
             },
           }),
         ),
@@ -2373,7 +2373,7 @@ suite("Sessions chat window provider", () => {
       mainStore.dispose();
 
       // A chat window beside the chat, and beside its main part, whatever the state of the main window, whose classes it mirrors
-      configuration.setUserConfiguration(
+      void configuration.setUserConfiguration(
         "window.density.layout",
         compact ? "compact" : "default",
       );
@@ -2515,7 +2515,10 @@ suite("Sessions chat window provider", () => {
     const store = disposables.add(new DisposableStore());
     const { provider, configuration } = createProvider(store, []);
     const withStrip = provider.look.outerInsets?.get();
-    configuration.setUserConfiguration(SESSION_ACTIVITY_BAR_SETTING, false);
+    void configuration.setUserConfiguration(
+      SESSION_ACTIVITY_BAR_SETTING,
+      false,
+    );
 
     assert.deepStrictEqual(
       {
@@ -3164,7 +3167,7 @@ suite("Sessions chat window provider", () => {
       canonicalChatOf: (chat) => provider.canonicalChatOf(chat),
       didFinishRestore: (claimed) => {
         provider.didFinishRestore(claimed);
-        finished.complete();
+        void finished.complete();
       },
     });
     store.add(
@@ -3446,7 +3449,7 @@ suite("Sessions chat window provider", () => {
               canonicalChatOf: (chat) => provider.canonicalChatOf(chat),
               didFinishRestore: (claimed) => {
                 provider.didFinishRestore(claimed);
-                finished.complete();
+                void finished.complete();
               },
             }),
           ),
@@ -3581,7 +3584,7 @@ suite("Sessions chat window provider", () => {
           .find((chat) => chat.input === editor)
           ?.chat.get().path;
         if (path === "/second") {
-          reached.complete();
+          void reached.complete();
           await opening.p;
         }
         opened.push(String(path));
@@ -3597,7 +3600,7 @@ suite("Sessions chat window provider", () => {
     await services.chatHostOpenerService
       .getOpenerOf(URI.parse("test:/main"))!
       .openBeside(URI.parse("test:/third"), URI.parse("test:/second"));
-    opening.complete();
+    void opening.complete();
     await second;
 
     assert.deepStrictEqual(

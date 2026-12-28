@@ -250,7 +250,7 @@ suite("JsonRpcProtocol", () => {
     const handlingPromise = protocol.handleMessage([request, notification]);
     assert.deepStrictEqual(sequence, ["request:start"]);
 
-    gate.complete();
+    void gate.complete();
     const replies = await handlingPromise;
 
     assert.deepStrictEqual(sequence, [

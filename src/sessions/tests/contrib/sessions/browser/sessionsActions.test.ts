@@ -648,9 +648,9 @@ suite("Sessions - Actions", () => {
     );
 
     assignmentsChanged.fire();
-    requests[1].complete(true);
+    void requests[1].complete(true);
     await timeout(0);
-    requests[0].complete(false);
+    void requests[0].complete(false);
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -1255,7 +1255,7 @@ suite("Sessions - Actions", () => {
         result: undefined,
       },
     );
-    pendingRead.complete();
+    void pendingRead.complete();
   });
 
   test("the main session context menu opens its main chat to the side", async () => {

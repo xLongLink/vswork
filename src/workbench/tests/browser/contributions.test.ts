@@ -88,13 +88,13 @@ suite("Contributions", () => {
   class TestContributionA {
     constructor() {
       aCreated = true;
-      aCreatedPromise.complete();
+      void aCreatedPromise.complete();
     }
   }
   class TestContributionB {
     constructor() {
       bCreated = true;
-      bCreatedPromise.complete();
+      void bCreatedPromise.complete();
     }
   }
   class TestContributionError {

@@ -1696,7 +1696,7 @@ suite("Workbench editor utils", () => {
     const opened = group.openEditor(slowEditor, { pinned: true });
     group.relayout();
     const whileOpening = spansInset();
-    slowEditor.opening.complete();
+    void slowEditor.opening.complete();
     await opened;
 
     assert.deepStrictEqual(

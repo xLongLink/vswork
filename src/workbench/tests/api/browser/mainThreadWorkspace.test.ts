@@ -50,7 +50,7 @@ suite("MainThreadWorkspace", () => {
     configService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configService.setUserConfiguration("search", {});
+    void configService.setUserConfiguration("search", {});
     instantiationService.stub(IWorkspaceFolderLocationService, {
       onDidChangeLocation: Event.None,
       onDidChangeLocations: Event.None,
@@ -96,10 +96,10 @@ suite("MainThreadWorkspace", () => {
   });
 
   test("exclude defaults", () => {
-    configService.setUserConfiguration("search", {
+    void configService.setUserConfiguration("search", {
       exclude: { searchExclude: true },
     });
-    configService.setUserConfiguration("files", {
+    void configService.setUserConfiguration("files", {
       exclude: { filesExclude: true },
     });
 
@@ -138,10 +138,10 @@ suite("MainThreadWorkspace", () => {
   });
 
   test("disregard excludes", () => {
-    configService.setUserConfiguration("search", {
+    void configService.setUserConfiguration("search", {
       exclude: { searchExclude: true },
     });
-    configService.setUserConfiguration("files", {
+    void configService.setUserConfiguration("files", {
       exclude: { filesExclude: true },
     });
 
@@ -176,10 +176,10 @@ suite("MainThreadWorkspace", () => {
   });
 
   test("do not disregard anything if disregardExcludeSettings is true", () => {
-    configService.setUserConfiguration("search", {
+    void configService.setUserConfiguration("search", {
       exclude: { searchExclude: true },
     });
-    configService.setUserConfiguration("files", {
+    void configService.setUserConfiguration("files", {
       exclude: { filesExclude: true },
     });
 
@@ -524,9 +524,9 @@ suite("MainThreadWorkspace", () => {
       changes.fire({} as IFolderLocationChangeEvent);
       assert.strictEqual(requests.length, 2);
 
-      requests[1].complete([location(URI.file("/work/b"))]);
+      void requests[1].complete([location(URI.file("/work/b"))]);
       await tick();
-      requests[0].complete([location(URI.file("/work/a"))]);
+      void requests[0].complete([location(URI.file("/work/a"))]);
       await tick();
 
       assert.deepStrictEqual(
@@ -538,7 +538,7 @@ suite("MainThreadWorkspace", () => {
     test("nothing is pushed after dispose", async () => {
       const { requests, pushed, mtw } = await setup2();
       mtw.dispose();
-      requests[0].complete([location(URI.file("/work/a"))]);
+      void requests[0].complete([location(URI.file("/work/a"))]);
       await tick();
 
       assert.deepStrictEqual(pushed, []);
@@ -560,7 +560,7 @@ suite("MainThreadWorkspace", () => {
         false,
       );
       mtw.dispose();
-      complete.complete(testWorkspace(folder));
+      void complete.complete(testWorkspace(folder));
       await tick();
       mtw.$getWorkspaceFolderLocations();
 
@@ -593,9 +593,9 @@ suite("MainThreadWorkspace", () => {
       removed.fire({ added: [], removed: [], changed: [] });
       assert.strictEqual(requests.length, 2);
 
-      requests[1].complete([location(URI.file("/work/new"))]);
+      void requests[1].complete([location(URI.file("/work/new"))]);
       await tick();
-      requests[0].complete([location(URI.file("/work/old"))]);
+      void requests[0].complete([location(URI.file("/work/old"))]);
       await tick();
 
       assert.deepStrictEqual(
@@ -606,7 +606,7 @@ suite("MainThreadWorkspace", () => {
 
     test("the pushed model comes from the location service", async () => {
       const { requests, pushed } = await setup2();
-      requests[0].complete([
+      void requests[0].complete([
         { uri: folder, label: "repo", icon: Codicon.folder },
         location(URI.file("/work/wt")),
       ]);
@@ -624,11 +624,14 @@ suite("MainThreadWorkspace", () => {
 
     test("a service locations change resolves and pushes again", async () => {
       const { requests, pushed, changes } = await setup2();
-      requests[0].complete([location(folder)]);
+      void requests[0].complete([location(folder)]);
       await tick();
       changes.fire({} as IFolderLocationChangeEvent);
       assert.strictEqual(requests.length, 2);
-      requests[1].complete([location(folder), location(URI.file("/work/wt"))]);
+      void requests[1].complete([
+        location(folder),
+        location(URI.file("/work/wt")),
+      ]);
       await tick();
       assert.deepStrictEqual(
         pushed.map((p) => p[0].locations.length),

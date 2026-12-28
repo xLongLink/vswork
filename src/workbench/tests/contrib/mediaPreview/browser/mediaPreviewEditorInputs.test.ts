@@ -425,7 +425,7 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
             webview.html = value;
           }
           override async postMessage(value: unknown) {
-            webview.message.complete(value);
+            void webview.message.complete(value);
             return true;
           }
           override dispose() {}
@@ -806,7 +806,7 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
             override async postMessage(message: { type: string }) {
               messages.push(message);
               if (message.type === "layout-video") {
-                layoutRequested.complete();
+                void layoutRequested.complete();
               }
               return true;
             }
@@ -967,7 +967,7 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
             override async postMessage(message: { type: string }) {
               messages.push(message);
               if (message.type === "fullscreen") {
-                opened.complete();
+                void opened.complete();
               }
               return true;
             }

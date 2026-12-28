@@ -485,7 +485,7 @@ suite("ExtensionRecommendationsService Test", () => {
       new TestNotificationService2(),
     );
 
-    testConfigurationService.setUserConfiguration(ConfigurationKey, {
+    void testConfigurationService.setUserConfiguration(ConfigurationKey, {
       ignoreRecommendations: false,
     });
     instantiationService.stub(IModelService, <IModelService>{
@@ -677,7 +677,7 @@ suite("ExtensionRecommendationsService Test", () => {
 
   test("ExtensionRecommendationsService: No Prompt for valid workspace recommendations if ignoreRecommendations is set", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      testConfigurationService.setUserConfiguration(ConfigurationKey, {
+      void testConfigurationService.setUserConfiguration(ConfigurationKey, {
         ignoreRecommendations: true,
       });
       return testNoPromptForValidRecommendations(
@@ -687,7 +687,7 @@ suite("ExtensionRecommendationsService Test", () => {
 
   test("ExtensionRecommendationsService: No Prompt for valid workspace recommendations if showRecommendationsOnlyOnDemand is set", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      testConfigurationService.setUserConfiguration(ConfigurationKey, {
+      void testConfigurationService.setUserConfiguration(ConfigurationKey, {
         showRecommendationsOnlyOnDemand: true,
       });
       return setUpFolderWorkspace(

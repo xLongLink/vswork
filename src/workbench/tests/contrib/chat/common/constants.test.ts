@@ -2290,7 +2290,7 @@ suite("ChatConfiguration defaults", () => {
       );
       // Local chats on again: no longer hidden, or the setting turned back on
       hidden?.dispose();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.EditorLocalAgentEnabled,
         true,
       );

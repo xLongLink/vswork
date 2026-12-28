@@ -519,7 +519,7 @@ suite("DictationSession", () => {
     );
     assert.deepStrictEqual(starts, ["chat"]);
 
-    cancelBarrier.complete();
+    void cancelBarrier.complete();
     await replacement;
     await stopDictation();
 

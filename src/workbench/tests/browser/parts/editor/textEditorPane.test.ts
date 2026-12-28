@@ -74,7 +74,7 @@ suite("TextEditorPane", () => {
     disposables.add(
       pane.onDidChangeSelection((e) => {
         if (e.reason === EditorPaneSelectionChangeReason.EDIT) {
-          onDidFireSelectionEventOfEditType.complete(e);
+          void onDidFireSelectionEventOfEditType.complete(e);
         }
       }),
     );

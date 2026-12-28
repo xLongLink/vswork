@@ -102,7 +102,9 @@ suite("MainThreadDocumentsAndEditors", () => {
       new Emitter<IFileSystemProviderCapabilitiesChangeEvent>(),
     );
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration("editor", { detectIndentation: false });
+    void configService.setUserConfiguration("editor", {
+      detectIndentation: false,
+    });
     const dialogService = new TestDialogService();
     const notificationService = new TestNotificationService();
     const undoRedoService = new UndoRedoService(

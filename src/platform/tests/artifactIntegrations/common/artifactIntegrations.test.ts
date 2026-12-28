@@ -965,7 +965,7 @@ suite("Artifact Integrations", () => {
             (binding) => binding.session === "finished-session",
           ),
       );
-      gate.complete();
+      void gate.complete();
       await waitForState(
         f.service.ledger.state,
         (state) =>

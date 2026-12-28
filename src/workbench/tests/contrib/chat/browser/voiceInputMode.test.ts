@@ -91,15 +91,15 @@ suite("VoiceInputModeService", () => {
   ) {
     const storageService = store.add(new TestStorageService());
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "agents.voice.enabled",
       options.voiceEnabled ?? false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "agents.voice.showButton",
       options.voiceButtonShown ?? true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "dictation.showButton",
       options.dictationButtonShown ?? true,
     );

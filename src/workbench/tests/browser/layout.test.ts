@@ -3365,7 +3365,7 @@ suite("Workbench layout chat part", () => {
           });
         }
         isRegistered = true;
-        registered.complete();
+        void registered.complete();
         await timeout(0);
 
         return { sideBarVisible: layout.isVisible(Parts.SIDEBAR_PART), opened };
@@ -3430,7 +3430,7 @@ suite("Workbench layout chat part", () => {
         layout.applyPartsLayoutState(layout.getPartsLayoutState());
         const beforeRegistration = [...opened];
         viewContainers.add("extensionViewContainer");
-        registered.complete(true);
+        void registered.complete(true);
         await timeout(0);
 
         return { beforeRegistration, opened };
@@ -3523,7 +3523,7 @@ suite("Workbench layout chat part", () => {
           statusBarButton.focus();
         }
         viewContainers.add("extensionViewContainer");
-        registered.complete(true);
+        void registered.complete(true);
         await timeout(0);
 
         const activeElement = mainWindow.document.activeElement;
@@ -3669,7 +3669,7 @@ suite("Workbench layout chat part", () => {
       });
       const register = async () => {
         viewContainers.add("extensionViewContainer");
-        registered.complete(true);
+        void registered.complete(true);
         await timeout(0);
       };
       const sideBarState = (viewContainerId: string): IPartsLayoutState => {

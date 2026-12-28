@@ -1259,7 +1259,7 @@ suite("PluginInstallService", () => {
         ]),
         recordInstalledPlugins: true,
         onUpdatePluginSource: async () => {
-          started.complete();
+          void started.complete();
           await release.p;
           return false;
         },
@@ -1269,7 +1269,7 @@ suite("PluginInstallService", () => {
       await started.p;
       const secondUpdate = service.updatePlugin(second, true);
       const updatesBeforeRelease = state.updatePluginSourceCalls.length;
-      release.complete();
+      void release.complete();
       await Promise.all([firstUpdate, secondUpdate]);
 
       assert.deepStrictEqual(

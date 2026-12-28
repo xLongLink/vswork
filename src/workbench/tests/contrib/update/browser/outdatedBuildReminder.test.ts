@@ -436,7 +436,7 @@ suite("OutdatedBuildReminderContribution", () => {
     // The other window must claim with a later timestamp than the delayed window's check started at.
     await timeout(5);
     await other.focus(true);
-    readDelay.complete();
+    void readDelay.complete();
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -504,7 +504,7 @@ suite("OutdatedBuildReminderContribution", () => {
     for (const reminder of [banner, notification, pending]) {
       await reminder.setEnabled(false);
     }
-    readDelay.complete();
+    void readDelay.complete();
     await timeout(0);
 
     assert.deepStrictEqual(

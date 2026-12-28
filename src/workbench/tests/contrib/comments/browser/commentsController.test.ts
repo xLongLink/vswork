@@ -471,7 +471,7 @@ suite("CommentController", () => {
       () => display.p,
       async (recompute, events) => {
         await recompute();
-        display.complete();
+        void display.complete();
         await timeout(0);
 
         assert.deepStrictEqual(events, [
@@ -499,7 +499,7 @@ suite("CommentController", () => {
         add(thread);
         await timeout(0);
         await recompute();
-        gate.complete();
+        void gate.complete();
         await timeout(0);
 
         assert.deepStrictEqual(events, [
@@ -524,7 +524,7 @@ suite("CommentController", () => {
         await timeout(0);
         change(thread);
         await timeout(0);
-        gate.complete();
+        void gate.complete();
         await timeout(0);
 
         assert.deepStrictEqual(events, ["display:thread-1", "update:thread-1"]);
@@ -701,7 +701,7 @@ suite("CommentController", () => {
               .includes("inline-comment") ?? false,
         });
         const setEnabled = async (enabled: boolean) => {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
             enabled,
           );

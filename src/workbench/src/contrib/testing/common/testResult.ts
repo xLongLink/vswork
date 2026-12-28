@@ -250,7 +250,7 @@ export class TaskRawOutput implements ITaskRawOutput {
 
   /** Signals the output has ended. */
   public end() {
-    this.endDeferred.complete();
+    void this.endDeferred.complete();
   }
 }
 

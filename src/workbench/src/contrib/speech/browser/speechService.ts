@@ -546,7 +546,7 @@ export class SpeechService extends Disposable implements ISpeechService {
     disposables.add(
       token.onCancellationRequested(() => {
         disposables.dispose();
-        result.complete(KeywordRecognitionStatus.Canceled);
+        void result.complete(KeywordRecognitionStatus.Canceled);
       }),
     );
 
@@ -563,14 +563,14 @@ export class SpeechService extends Disposable implements ISpeechService {
             if (
               currentRecognizeKeywordSession === activeRecognizeKeywordSession
             ) {
-              result.complete(status);
+              void result.complete(status);
             }
           },
           (error) => {
             if (
               currentRecognizeKeywordSession === activeRecognizeKeywordSession
             ) {
-              result.error(error);
+              void result.error(error);
             }
           },
         ));

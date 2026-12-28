@@ -295,7 +295,10 @@ suite("NotebookCellList", () => {
   });
 
   test("updateElementHeight with no scrolling", async function () {
-    config.setUserConfiguration(NotebookSetting.scrollToRevealCell, "none");
+    void config.setUserConfiguration(
+      NotebookSetting.scrollToRevealCell,
+      "none",
+    );
     await withTestNotebook(
       [
         ["# header a", "markdown", CellKind.Markup, [], {}],
@@ -349,7 +352,10 @@ suite("NotebookCellList", () => {
   });
 
   test("updateElementHeight with no scroll setting and cell editor focused", async function () {
-    config.setUserConfiguration(NotebookSetting.scrollToRevealCell, "none");
+    void config.setUserConfiguration(
+      NotebookSetting.scrollToRevealCell,
+      "none",
+    );
     await withTestNotebook(
       [
         ["# header a", "markdown", CellKind.Markup, [], {}],

@@ -125,7 +125,7 @@ suite("Debug - Disassembly View", () => {
     const focused = new DeferredPromise<void>();
     const observer = new mainWindow.MutationObserver(() => {
       observer.disconnect();
-      focused.complete();
+      void focused.complete();
     });
     store.add(toDisposable(() => observer.disconnect()));
     observer.observe(container, {

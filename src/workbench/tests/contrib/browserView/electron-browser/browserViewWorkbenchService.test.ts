@@ -1313,7 +1313,7 @@ suite("BrowserViewWorkbenchService", () => {
       { type: "agent", sessionId: "chat" },
     );
     ownerNetwork = null;
-    published.complete();
+    void published.complete();
     (await created).dispose();
     publishing.value = undefined;
     const unknownOwner = await service
@@ -1569,7 +1569,7 @@ suite("BrowserViewWorkbenchService", () => {
     const closedModel = closed.resolve();
     await timeout(0);
     closed.dispose();
-    started.complete(proxy(1));
+    void started.complete(proxy(1));
     await keptModel;
     await assert.rejects(closedModel);
 
@@ -1732,7 +1732,7 @@ suite("BrowserViewWorkbenchService", () => {
     await timeout(0);
     input.dispose();
     publishing.value = undefined;
-    published.complete();
+    void published.complete();
     await assert.rejects(model);
 
     assert.deepStrictEqual(

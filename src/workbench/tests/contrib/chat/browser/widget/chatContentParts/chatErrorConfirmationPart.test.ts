@@ -67,7 +67,7 @@ suite("ChatErrorConfirmationContentPart", () => {
         ): Promise<void> {
           resendCallCount++;
           resendCall = { requestId: request.id, options, preserveRequestId };
-          resend.complete();
+          void resend.complete();
         }
       })();
       const instantiationService = workbenchInstantiationService(

@@ -1159,7 +1159,7 @@ suite("DefaultAccountProvider", () => {
         }
         if (options.callSite === "defaultAccount.managedSettings") {
           if (delaySettings) {
-            started.complete();
+            void started.complete();
             return response.p;
           }
           return jsonResponse({
@@ -1198,7 +1198,7 @@ suite("DefaultAccountProvider", () => {
         model: provider.policyData?.managedSettings?.model,
         gateState: gateService.gateInfo.state,
       };
-      response.complete(
+      void response.complete(
         jsonResponse({
           forceRemoteSettingsRefresh: true,
           model: "updated-model",
@@ -1240,7 +1240,7 @@ suite("DefaultAccountProvider", () => {
     const client = createPolicyClient(
       new TestRequestService(async () => {
         if (delaySettings) {
-          started.complete();
+          void started.complete();
           return response.p;
         }
         return jsonResponse({ forceRemoteSettingsRefresh: true });
@@ -1255,7 +1255,7 @@ suite("DefaultAccountProvider", () => {
     });
     await started.p;
     const duringRefresh = client.managedSettingsFreshness.state;
-    response.error(new Error("managed settings request timed out"));
+    void response.error(new Error("managed settings request timed out"));
     const failed = await refresh;
     const afterFailure = client.managedSettingsFreshness;
 
@@ -1267,7 +1267,7 @@ suite("DefaultAccountProvider", () => {
     });
     await started.p;
     const duringRetry = client.managedSettingsFreshness.state;
-    response.complete(jsonResponse({ forceRemoteSettingsRefresh: true }));
+    void response.complete(jsonResponse({ forceRemoteSettingsRefresh: true }));
     await retry;
 
     assert.deepStrictEqual(
@@ -1301,7 +1301,7 @@ suite("DefaultAccountProvider", () => {
     const client = createPolicyClient(
       new TestRequestService(async () => {
         if (delaySettings) {
-          started.complete();
+          void started.complete();
           return response.p;
         }
         return jsonResponse({});
@@ -1317,7 +1317,7 @@ suite("DefaultAccountProvider", () => {
     );
     await started.p;
     const duringRefresh = client.managedSettingsFreshness.state;
-    response.complete(jsonResponse({}));
+    void response.complete(jsonResponse({}));
     await refresh;
 
     assert.deepStrictEqual(
@@ -1997,7 +1997,7 @@ suite("DefaultAccountProvider", () => {
           blockRefresh &&
           options.callSite === "defaultAccount.entitlements"
         ) {
-          refreshStarted.complete();
+          void refreshStarted.complete();
           return releaseRefresh.p;
         }
         return jsonResponse({ chat_enabled: true });
@@ -2038,7 +2038,7 @@ suite("DefaultAccountProvider", () => {
       event: { added: [], removed: [replacementSession], changed: [] },
     });
     const afterRemoval = provider.defaultAccount?.sessionId;
-    releaseRefresh.complete(jsonResponse({ chat_enabled: false }));
+    void releaseRefresh.complete(jsonResponse({ chat_enabled: false }));
     await replacementRefresh;
 
     assert.deepStrictEqual(

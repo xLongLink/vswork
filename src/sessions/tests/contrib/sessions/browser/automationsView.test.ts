@@ -720,12 +720,12 @@ class FakeDialogService extends mock<IDialogService>() {
 
   override async error(message: string, detail?: string): Promise<void> {
     this.errors.push({ message, detail: detail ?? "" });
-    this.errorCalled.complete();
+    void this.errorCalled.complete();
   }
 
   override async info(message: string): Promise<void> {
     this.infos.push(message);
-    this.infoCalled.complete();
+    void this.infoCalled.complete();
   }
 }
 
@@ -997,7 +997,7 @@ class FakeSessionsManagementService
     for (const session of sessions) {
       await this.markRead(session);
     }
-    this.markAllReadCompleted.complete();
+    void this.markAllReadCompleted.complete();
   }
 
   setRead(isRead: boolean): void {
@@ -4599,7 +4599,7 @@ suite("AutomationsCardsWidget", () => {
       configurationService,
       sessionsManagementService,
     } = setup();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
       ExternalSessionApplicationBadgeMode.Title,
     );
@@ -11328,7 +11328,7 @@ suite("AutomationsCardsWidget", () => {
       },
     );
 
-    sessionsService.openGate.complete();
+    void sessionsService.openGate.complete();
     await sessionsService.openGate.p;
     await Promise.resolve();
 
@@ -11363,7 +11363,7 @@ suite("AutomationsCardsWidget", () => {
     assert.ok(row);
 
     row.click();
-    sessionsService.openGate.complete();
+    void sessionsService.openGate.complete();
     await dialogService.errorCalled.p;
 
     assert.deepStrictEqual(

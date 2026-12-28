@@ -745,7 +745,7 @@ suite("WorkingCopyHistoryService", () => {
       CancellationToken.None,
     );
 
-    service._configurationService.setUserConfiguration(
+    void service._configurationService.setUserConfiguration(
       "workbench.localHistory.maxFileEntries",
       2,
     );
@@ -758,7 +758,7 @@ suite("WorkingCopyHistoryService", () => {
     assertEntryEqual(entries[0], entry3);
     assertEntryEqual(entries[1], entry4);
 
-    service._configurationService.setUserConfiguration(
+    void service._configurationService.setUserConfiguration(
       "workbench.localHistory.maxFileEntries",
       4,
     );
@@ -769,7 +769,7 @@ suite("WorkingCopyHistoryService", () => {
     );
     assert.strictEqual(entries.length, 4);
 
-    service._configurationService.setUserConfiguration(
+    void service._configurationService.setUserConfiguration(
       "workbench.localHistory.maxFileEntries",
       5,
     );
@@ -917,7 +917,7 @@ suite("WorkingCopyHistoryService", () => {
       CancellationToken.None,
     );
 
-    service._configurationService.setUserConfiguration(
+    void service._configurationService.setUserConfiguration(
       "workbench.localHistory.maxFileEntries",
       2,
     );
@@ -947,7 +947,7 @@ suite("WorkingCopyHistoryService", () => {
     assertEntryEqual(entries[0], entry3);
     assertEntryEqual(entries[1], entry4);
 
-    service._configurationService.setUserConfiguration(
+    void service._configurationService.setUserConfiguration(
       "workbench.localHistory.maxFileEntries",
       3,
     );
@@ -989,7 +989,7 @@ suite("WorkingCopyHistoryService", () => {
 
     const workingCopy1 = disposables.add(new TestWorkingCopy(testFile1Path));
 
-    service._configurationService.setUserConfiguration(
+    void service._configurationService.setUserConfiguration(
       "workbench.localHistory.mergeWindow",
       1,
     );
@@ -1019,7 +1019,7 @@ suite("WorkingCopyHistoryService", () => {
     assert.strictEqual(entries.length, 1);
     assertEntryEqual(entries[0], entry3);
 
-    service._configurationService.setUserConfiguration(
+    void service._configurationService.setUserConfiguration(
       "workbench.localHistory.mergeWindow",
       undefined,
     );

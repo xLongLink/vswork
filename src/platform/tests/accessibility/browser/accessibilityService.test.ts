@@ -92,7 +92,7 @@ suite("AccessibilityService", () => {
         service.isScreenReaderOptimized(),
       ];
 
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "editor.accessibilitySupport",
         "on",
       );
@@ -164,7 +164,7 @@ suite("AccessibilityService", () => {
       );
 
       // Simulate config change
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "workbench.reduceTransparency",
         "on",
       );

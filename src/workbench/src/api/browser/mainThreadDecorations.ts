@@ -51,7 +51,7 @@ class DecorationRequestsQueue {
     const sub = token.onCancellationRequested(() => {
       this._requests.delete(id);
       this._resolver.delete(id);
-      defer.error(new CancellationError());
+      void defer.error(new CancellationError());
     });
     return defer.p.finally(() => sub.dispose());
   }
@@ -73,7 +73,7 @@ class DecorationRequestsQueue {
         )
         .then((data) => {
           for (const [id, defer] of resolver) {
-            defer.complete(data[id]);
+            void defer.complete(data[id]);
           }
         });
 

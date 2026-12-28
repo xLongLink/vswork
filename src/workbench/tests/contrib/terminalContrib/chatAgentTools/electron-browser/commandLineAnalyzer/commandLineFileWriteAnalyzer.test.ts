@@ -94,7 +94,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
       expectedDisclaimers: number = 0,
       workspaceFolders: URI[] = [cwd],
     ) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
         blockDetectedFileWrites,
       );
@@ -253,7 +253,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
         expectedAutoApprove: boolean,
         expectedDisclaimers: number = 1,
       ) {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
           blockDetectedFileWrites,
         );
@@ -456,7 +456,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
         expectedAutoApprove: boolean,
         expectedDisclaimers: number = 0,
       ) {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
           blockDetectedFileWrites,
         );
@@ -520,7 +520,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
       expectedDisclaimers: number = 0,
       workspaceFolders: URI[] = [cwd],
     ) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
         blockDetectedFileWrites,
       );
@@ -804,7 +804,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
         expectedAutoApprove: boolean,
         expectedDisclaimers: number = 1,
       ) {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
           blockDetectedFileWrites,
         );
@@ -964,7 +964,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
       blockDetectedFileWrites: "never" | "outsideWorkspace" | "all",
       expectedContains: string,
     ) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
         blockDetectedFileWrites,
       );
@@ -1027,7 +1027,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
       expectedAutoApprove: boolean,
       expectedDisclaimers: number = 0,
     ) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
         "outsideWorkspace",
       );
@@ -1078,7 +1078,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
       filePath: string,
       expectedAutoApprove: boolean,
     ) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
         "outsideWorkspace",
       );
@@ -1126,7 +1126,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
       expectedAutoApprove: boolean,
       expectedDisclaimers: number = 0,
     ) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
         blockDetectedFileWrites,
       );
@@ -1186,7 +1186,7 @@ suite("CommandLineFileWriteAnalyzer", () => {
       expectedAutoApprove: boolean,
       expectedDisclaimers: number = 0,
     ) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
         "outsideWorkspace",
       );

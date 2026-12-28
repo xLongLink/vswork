@@ -46,7 +46,7 @@ suite("CommandLineSandboxAnalyzer", () => {
   });
 
   function setConfig(key: string, value: unknown) {
-    configurationService.setUserConfiguration(key, value);
+    void configurationService.setUserConfiguration(key, value);
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
       affectedKeys: new Set([key]),

@@ -235,19 +235,19 @@ export function createSessionsWorkbenchFixture(
     disposableStore,
     instantiationService,
   );
-  services.configurationService.setUserConfiguration("window", {
+  void services.configurationService.setUserConfiguration("window", {
     titleBarStyle: "custom",
     controlsStyle: "hidden",
   });
-  services.configurationService.setUserConfiguration(
+  void services.configurationService.setUserConfiguration(
     "accounts.showAvatar",
     false,
   );
-  services.configurationService.setUserConfiguration(
+  void services.configurationService.setUserConfiguration(
     NEW_SESSION_BUTTON_STYLE_SETTING,
     "default",
   );
-  services.configurationService.setUserConfiguration(
+  void services.configurationService.setUserConfiguration(
     SESSIONS_CHAT_TABS_SETTING,
     options.chatTabsMode ?? SessionsChatTabsMode.Multiple,
   );

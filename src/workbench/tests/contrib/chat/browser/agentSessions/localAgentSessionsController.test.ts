@@ -711,7 +711,7 @@ suite("LocalAgentsSessionsController", () => {
       let reads = 0;
       mockChatService.getHistorySessionItems = async () => {
         if (++reads === 1) {
-          started.complete();
+          void started.complete();
           return history.p;
         }
         return [{ ...item, title: "Latest title" }];
@@ -721,7 +721,7 @@ suite("LocalAgentsSessionsController", () => {
       await started.p;
       const second = controller.refresh(CancellationToken.None);
       const third = controller.refresh(CancellationToken.None);
-      history.complete([item]);
+      void history.complete([item]);
       await Promise.all([first, second, third]);
 
       assert.deepStrictEqual(
@@ -750,10 +750,10 @@ suite("LocalAgentsSessionsController", () => {
           let reads = 0;
           mockChatService.getHistorySessionItems = () => {
             if (++reads === 1) {
-              started.complete();
+              void started.complete();
               return history.p;
             }
-            queuedStarted.complete();
+            void queuedStarted.complete();
             return queuedHistory.p;
           };
 
@@ -764,7 +764,7 @@ suite("LocalAgentsSessionsController", () => {
           const first = controller.refresh(firstToken.token);
           const latest = controller.refresh(latestToken.token);
           if (timing === "while reading history") {
-            history.complete([]);
+            void history.complete([]);
             await queuedStarted.p;
           }
           latestToken.cancel();
@@ -772,9 +772,9 @@ suite("LocalAgentsSessionsController", () => {
             firstToken.cancel();
           }
           if (timing === "before starting") {
-            history.complete([]);
+            void history.complete([]);
           }
-          queuedHistory.complete([item]);
+          void queuedHistory.complete([item]);
           await Promise.all([active, first, latest, refreshed.p]);
 
           assert.deepStrictEqual(
@@ -800,7 +800,7 @@ suite("LocalAgentsSessionsController", () => {
       let reads = 0;
       mockChatService.getHistorySessionItems = async () => {
         if (++reads === 1) {
-          started.complete();
+          void started.complete();
           return history.p;
         }
         return [item];
@@ -812,7 +812,7 @@ suite("LocalAgentsSessionsController", () => {
       const cancelled = controller.refresh(cts.token);
       cts.cancel();
       const latest = controller.refresh(CancellationToken.None);
-      history.complete([]);
+      void history.complete([]);
       await Promise.all([active, cancelled, latest]);
 
       assert.deepStrictEqual(
@@ -841,7 +841,7 @@ suite("LocalAgentsSessionsController", () => {
       let reads = 0;
       mockChatService.getHistorySessionItems = async () => {
         if (++reads === 1) {
-          started.complete();
+          void started.complete();
           return history.p;
         }
         return [];
@@ -852,7 +852,7 @@ suite("LocalAgentsSessionsController", () => {
         controller.onDidChangeChatSessionItems((delta) => {
           removed.push(...(delta.removed ?? []));
           if (removed.length > 0) {
-            removal.complete();
+            void removal.complete();
           }
         }),
       );
@@ -866,7 +866,7 @@ suite("LocalAgentsSessionsController", () => {
       const cancelled = controller.refresh(cts.token);
       cts.cancel();
       await cancelled;
-      history.complete([]);
+      void history.complete([]);
       await Promise.all([active, removal.p]);
 
       assert.deepStrictEqual(
@@ -970,7 +970,7 @@ suite("LocalAgentsSessionsController", () => {
         const history = new DeferredPromise<IChatDetail[]>();
         const started = new DeferredPromise<void>();
         mockChatService.getHistorySessionItems = () => {
-          started.complete();
+          void started.complete();
           return history.p;
         };
         const cts = disposables.add(new CancellationTokenSource());
@@ -982,7 +982,7 @@ suite("LocalAgentsSessionsController", () => {
         cts.cancel();
         await timeout(0);
         const stoppedWaitingWhileReading = finishedWaiting;
-        history.complete([]);
+        void history.complete([]);
         await refresh;
         await timeout(0);
 
@@ -1004,7 +1004,7 @@ suite("LocalAgentsSessionsController", () => {
       let reads = 0;
       mockChatService.getHistorySessionItems = () => {
         if (++reads === 1) {
-          started.complete();
+          void started.complete();
         }
         return history.p;
       };
@@ -1013,7 +1013,7 @@ suite("LocalAgentsSessionsController", () => {
       await started.p;
       const second = controller.refresh(CancellationToken.None);
       controller.dispose();
-      history.complete([createHistoryItem("disposed-controller")]);
+      void history.complete([createHistoryItem("disposed-controller")]);
       await Promise.all([first, second]);
 
       assert.deepStrictEqual(
@@ -1035,7 +1035,7 @@ suite("LocalAgentsSessionsController", () => {
         let reads = 0;
         mockChatService.getHistorySessionItems = async () => {
           if (++reads === 1) {
-            started.complete();
+            void started.complete();
             return history.p;
           }
           return [added];
@@ -1055,7 +1055,7 @@ suite("LocalAgentsSessionsController", () => {
           "cleared",
         );
         const immediate = controller.items.map((item) => item.resource);
-        history.complete([deleted]);
+        void history.complete([deleted]);
         await refresh;
         await timeout(0);
 
@@ -1086,7 +1086,7 @@ suite("LocalAgentsSessionsController", () => {
         let reads = 0;
         mockChatService.getHistorySessionItems = async () => {
           if (++reads === 1) {
-            started.complete();
+            void started.complete();
             return history.p;
           }
           return [item];
@@ -1103,7 +1103,7 @@ suite("LocalAgentsSessionsController", () => {
           [item.sessionResource],
           "disposed",
         );
-        history.complete([]);
+        void history.complete([]);
         await refresh;
         await timeout(0);
 
@@ -1137,7 +1137,7 @@ suite("LocalAgentsSessionsController", () => {
                   modifiedURI: URI.file("/test/file.ts"),
                   getDiffInfo: async () => {
                     if (holdDetail) {
-                      started.complete();
+                      void started.complete();
                       await detail.p;
                     }
                     return nullDocumentDiff;
@@ -1160,7 +1160,7 @@ suite("LocalAgentsSessionsController", () => {
           }
           mockChatService.fireDidDisposeSession([item.sessionResource], reason);
           await timeout(0);
-          detail.complete();
+          void detail.complete();
           await timeout(0);
 
           assert.deepStrictEqual(
@@ -1184,7 +1184,7 @@ suite("LocalAgentsSessionsController", () => {
         let reads = 0;
         mockChatService.getHistorySessionItems = async () => {
           if (++reads === 1) {
-            started.complete();
+            void started.complete();
             return history.p;
           }
           return [];
@@ -1196,7 +1196,7 @@ suite("LocalAgentsSessionsController", () => {
           [item.sessionResource],
           "cleared",
         );
-        history.complete([]);
+        void history.complete([]);
         await timeout(0);
         model.setCustomTitle("Must not reappear");
         await timeout(0);

@@ -1441,7 +1441,7 @@ suite("PinnedCanvasService", () => {
     harness.setLive(canvas, canvas.resource);
     membership.set([canvas], undefined);
     const repinned = harness.service.pin(pinned);
-    answer.error(new CanvasExtensionConsentDeniedError(consent, true));
+    void answer.error(new CanvasExtensionConsentDeniedError(consent, true));
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -1465,7 +1465,7 @@ suite("PinnedCanvasService", () => {
     harness.setLive({ ...canvas, source: undefined }, canvas.resource);
     await timeout(0);
     const opens = harness.openedCanvases.length;
-    answer.complete();
+    void answer.complete();
 
     assert.deepStrictEqual(
       { opens, state: entry.state.get() },
@@ -1497,7 +1497,7 @@ suite("PinnedCanvasService", () => {
     });
     harness.setChatCanvases(chat.resource, [reopened]);
     harness.setLive(reopened, reopened.resource);
-    answer.error(new CanvasExtensionConsentDeniedError(consent, true));
+    void answer.error(new CanvasExtensionConsentDeniedError(consent, true));
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -1529,7 +1529,7 @@ suite("PinnedCanvasService", () => {
       reconnecting: entry.reconnecting.get(),
     };
     // The chat may answer before it publishes the canvas.
-    opened.complete();
+    void opened.complete();
     await timeout(0);
     harness.setChatCanvases(chat.resource, [
       createCanvas("other"),
@@ -1673,7 +1673,7 @@ suite("PinnedCanvasService", () => {
     // A reconnecting provider hides its sessions; the request it was handling fails.
     const [session] = sessions.splice(0);
     harness.sessionsChanged.fire({ added: [], removed: [], changed: [] });
-    answers[0].error(new Error("Connection closed."));
+    void answers[0].error(new Error("Connection closed."));
     await timeout(0);
     const whileGone = {
       state: entry.state.get(),
@@ -1686,7 +1686,7 @@ suite("PinnedCanvasService", () => {
       removed: [],
       changed: [],
     });
-    answers[1].complete();
+    void answers[1].complete();
     await timeout(0);
     const reopened = createCanvas("plan", {
       resource: URI.parse("ahp-canvas:/chat/plan-reopened"),
@@ -1768,7 +1768,7 @@ suite("PinnedCanvasService", () => {
       removed: [],
       changed: [],
     });
-    answers[0].error(new Error("Connection closed."));
+    void answers[0].error(new Error("Connection closed."));
     await timeout(0);
     const whileLoading = {
       state: entry.state.get(),
@@ -1776,7 +1776,7 @@ suite("PinnedCanvasService", () => {
       notifications: [...harness.notifications],
     };
     harness.setChatCanvases(chat.resource, []);
-    answers[1].complete();
+    void answers[1].complete();
     await timeout(0);
     const reopened = createCanvas("plan", {
       resource: URI.parse("ahp-canvas:/chat/plan-reopened"),

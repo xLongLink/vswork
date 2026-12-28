@@ -1334,7 +1334,7 @@ suite("Changes View Actions", () => {
     );
 
     picker.show();
-    candidates.complete({
+    void candidates.complete({
       refs: [
         "refs/remotes/origin/main",
         "refs/remotes/origin/feature",
@@ -1468,7 +1468,7 @@ suite("Changes View Actions", () => {
       },
       undefined,
     );
-    candidates.complete({
+    void candidates.complete({
       refs: ["refs/remotes/origin/main", "refs/remotes/origin/feature"],
       defaultRef: "refs/remotes/origin/main",
     });
@@ -1564,7 +1564,7 @@ suite("Changes View Actions", () => {
     picker.show();
     // The Branch changeset's state, which no one else loads, arrives while the list is open.
     selectionObs.set(selection, undefined);
-    candidates.complete({
+    void candidates.complete({
       refs: ["refs/remotes/origin/main", "refs/remotes/origin/feature"],
       defaultRef: "refs/remotes/origin/main",
     });
@@ -1602,7 +1602,7 @@ suite("Changes View Actions", () => {
     picker.show();
     const cancelledWhileOpen = token?.isCancellationRequested;
     picker.hide();
-    candidates.complete({
+    void candidates.complete({
       refs: ["refs/remotes/origin/main"],
       defaultRef: "refs/remotes/origin/main",
     });

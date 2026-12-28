@@ -232,7 +232,7 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
                 this._pendingCancelCTS.deleteAndDispose(requestId);
                 const err = new CancellationError();
                 stream.reject(err);
-                defer.error(err);
+                void defer.error(err);
                 return {
                   result: defer.p,
                   stream: stream.asyncIterable,
@@ -310,10 +310,10 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
           LanguageModelError.tryDeserialize(err) ??
           transformErrorFromSerialization(err);
         data.stream.reject(error);
-        data.defer.error(error);
+        void data.defer.error(error);
       } else {
         data.stream.resolve();
-        data.defer.complete(undefined);
+        void data.defer.complete(undefined);
       }
     }
   }

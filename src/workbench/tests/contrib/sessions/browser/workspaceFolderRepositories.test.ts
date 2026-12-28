@@ -489,7 +489,7 @@ suite("WorkspaceFolderRepositories", () => {
     onDidChangeWorkspaceFolders.fire({ added: [], removed: [], changed: [] });
     await settled();
     const whileBIsRead = published();
-    readOfB.complete();
+    void readOfB.complete();
     await settled();
 
     assert.deepStrictEqual(

@@ -2470,7 +2470,7 @@ suite("CustomizationMarketplaceInstallService", () => {
     });
     changes.fire();
     await timeout(0);
-    second.complete([
+    void second.complete([
       {
         installationId: "sdk-skill",
         resource: candidate,
@@ -2481,7 +2481,7 @@ suite("CustomizationMarketplaceInstallService", () => {
       },
     ]);
     await timeout(0);
-    first.complete([
+    void first.complete([
       {
         installationId: "sdk-skill",
         resource: candidate,
@@ -3303,7 +3303,7 @@ suite("CustomizationMarketplaceInstallService", () => {
       const first = fixture.service.install(candidate);
       const second = fixture.service.install(candidate);
       const during = fixture.service.getInstallState(candidate);
-      retry.complete();
+      void retry.complete();
       await Promise.all([first, second]);
 
       assert.deepStrictEqual(
@@ -3473,7 +3473,7 @@ suite("CustomizationMarketplaceInstallService", () => {
       await timeout(0);
       const during = fixture.service.getInstallState(candidate);
       const joined = fixture.service.uninstall(candidate);
-      disconnect.complete();
+      void disconnect.complete();
       await Promise.all([pending, joined]);
 
       assert.deepStrictEqual(

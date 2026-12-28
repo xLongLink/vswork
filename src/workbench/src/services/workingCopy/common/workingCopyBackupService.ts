@@ -278,7 +278,7 @@ export abstract class WorkingCopyBackupService
       return await transition();
     } finally {
       this.backupPathTransition = undefined;
-      pending.complete();
+      void pending.complete();
     }
   }
 

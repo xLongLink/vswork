@@ -1300,7 +1300,7 @@ suite("ChatSystemNotificationContentPart", () => {
       IConfigurationService,
     ) as TestConfigurationService;
     const showModelLogos = (value: boolean) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ModelLogos,
         value,
       );

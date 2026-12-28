@@ -60,7 +60,7 @@ suite("LazilyResolvedWebviewEditorInput", () => {
     const { input, webviewWorkbenchService } = createInput(() => resolved.p);
 
     const concurrent = [input.resolve(), input.resolve()];
-    resolved.complete();
+    void resolved.complete();
     await Promise.all(concurrent);
     await input.resolve();
 
@@ -83,7 +83,7 @@ suite("LazilyResolvedWebviewEditorInput", () => {
     );
 
     const concurrent = [input.resolve(), input.resolve()];
-    failure.error(new Error("Could not resolve"));
+    void failure.error(new Error("Could not resolve"));
     const results = await Promise.allSettled(concurrent);
     await input.resolve();
     await input.resolve();

@@ -24,7 +24,7 @@ suite("sandboxSettingsReader", () => {
 
   test("returns user value for modern key", () => {
     const cfg = new TestConfigurationService();
-    cfg.setUserConfiguration(
+    void cfg.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxEnabled,
       AgentSandboxEnabledValue.On,
     );
@@ -168,7 +168,10 @@ suite("sandboxSettingsReader", () => {
 
   test("normalizes legacy boolean form of chat.agent.sandbox.enabled", () => {
     const cfgOn = new TestConfigurationService();
-    cfgOn.setUserConfiguration(AgentSandboxSettingId.AgentSandboxEnabled, true);
+    void cfgOn.setUserConfiguration(
+      AgentSandboxSettingId.AgentSandboxEnabled,
+      true,
+    );
     assert.strictEqual(
       readSandboxSetting<string>(
         cfgOn,
@@ -179,7 +182,7 @@ suite("sandboxSettingsReader", () => {
     );
 
     const cfgOff = new TestConfigurationService();
-    cfgOff.setUserConfiguration(
+    void cfgOff.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxEnabled,
       false,
     );
@@ -195,15 +198,15 @@ suite("sandboxSettingsReader", () => {
 
   test("readAgentHostSandboxValues builds a bag keyed by prefix-free agent-host sandbox sub-keys", () => {
     const cfg = new TestConfigurationService();
-    cfg.setUserConfiguration(
+    void cfg.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxEnabled,
       AgentSandboxEnabledValue.On,
     );
-    cfg.setUserConfiguration(
+    void cfg.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
       true,
     );
-    cfg.setUserConfiguration(
+    void cfg.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );

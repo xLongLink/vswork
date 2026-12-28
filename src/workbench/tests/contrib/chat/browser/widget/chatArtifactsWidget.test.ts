@@ -100,7 +100,7 @@ suite("ChatArtifactsWidget", () => {
                 if (anchor instanceof HTMLAnchorElement && anchor.download) {
                   event.preventDefault();
                   downloadName = anchor.download;
-                  saved.complete(anchor.href);
+                  void saved.complete(anchor.href);
                 }
               },
             ),
@@ -136,7 +136,7 @@ suite("ChatArtifactsWidget", () => {
             showSaveDialog: async (options) => {
               suggestedName = options.defaultUri?.path;
               if (cancelled) {
-                saved.complete(undefined);
+                void saved.complete(undefined);
               }
               return cancelled ? undefined : targetUri;
             },
@@ -157,7 +157,7 @@ suite("ChatArtifactsWidget", () => {
                 uri: resource.toString(),
                 content: content.toString(),
               });
-              saved.complete(undefined);
+              void saved.complete(undefined);
               return upcastPartial<IFileStatWithMetadata>({});
             },
           }),

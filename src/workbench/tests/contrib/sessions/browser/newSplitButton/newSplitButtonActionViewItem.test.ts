@@ -314,8 +314,8 @@ suite("Sessions - New split button", () => {
       menu.getActionsContext?.(),
     );
     item.dispose();
-    failure.error(new Error("failed"));
-    cancellation.error(new CancellationError());
+    void failure.error(new Error("failed"));
+    void cancellation.error(new CancellationError());
     await Promise.all([failed, cancelledRun]);
 
     assert.deepStrictEqual(

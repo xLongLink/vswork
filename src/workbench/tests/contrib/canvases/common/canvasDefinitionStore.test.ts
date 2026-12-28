@@ -102,7 +102,7 @@ suite("CanvasDefinitionStore", () => {
   test("lists openable definitions in menu order and keeps them through pending and failed refreshes", async () => {
     const harness = createHarness();
     await timeout(0);
-    harness.listings[0].result.complete([
+    void harness.listings[0].result.complete([
       definition("zeta"),
       definition("form", { requiresInput: true }),
       definition("browser", {
@@ -119,7 +119,7 @@ suite("CanvasDefinitionStore", () => {
     harness.invalidated.trigger(undefined);
     await timeout(0);
     const whileRefreshing = harness.canvasIds();
-    harness.listings[1].result.error(new Error("Host unavailable"));
+    void harness.listings[1].result.error(new Error("Host unavailable"));
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -141,18 +141,18 @@ suite("CanvasDefinitionStore", () => {
   test("retains definitions for a non-authoritative result and clears them for an authoritative empty result", async () => {
     const harness = createHarness();
     await timeout(0);
-    harness.listings[0].result.complete([definition("plan")]);
+    void harness.listings[0].result.complete([definition("plan")]);
     await timeout(0);
 
     harness.invalidated.trigger(undefined);
     await timeout(0);
-    harness.listings[1].result.complete(undefined);
+    void harness.listings[1].result.complete(undefined);
     await timeout(0);
     const whileUnsettled = harness.canvasIds();
 
     harness.invalidated.trigger(undefined);
     await timeout(0);
-    harness.listings[2].result.complete([]);
+    void harness.listings[2].result.complete([]);
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -182,7 +182,7 @@ suite("CanvasDefinitionStore", () => {
       ),
     );
     await timeout(0);
-    result.complete([
+    void result.complete([
       definition("zeta"),
       definition("form", { requiresInput: true }),
       definition("browser", {
@@ -207,13 +207,13 @@ suite("CanvasDefinitionStore", () => {
     harness.invalidated.trigger(undefined);
     await timeout(0);
     const pendingWhileInvalidating = harness.pendingChats();
-    harness.listings[0].result.complete([definition("plan")]);
+    void harness.listings[0].result.complete([definition("plan")]);
     await timeout(0);
     const afterFirstResult = {
       canvasIds: harness.canvasIds(),
       pendingChats: harness.pendingChats(),
     };
-    harness.listings[1].result.complete([
+    void harness.listings[1].result.complete([
       definition("plan"),
       definition("board"),
     ]);
@@ -223,7 +223,7 @@ suite("CanvasDefinitionStore", () => {
     harness.invalidated.trigger(undefined);
     harness.invalidated.trigger(undefined);
     await timeout(0);
-    harness.listings[2].result.complete([
+    void harness.listings[2].result.complete([
       definition("plan"),
       definition("board"),
     ]);
@@ -248,7 +248,7 @@ suite("CanvasDefinitionStore", () => {
   test("keeps the list when the same owner gets a new source and refreshes with the newest source", async () => {
     const harness = createHarness();
     await timeout(0);
-    harness.listings[0].result.complete([definition("plan")]);
+    void harness.listings[0].result.complete([definition("plan")]);
     await timeout(0);
     harness.connection.set("second", undefined);
     await timeout(0);
@@ -257,13 +257,13 @@ suite("CanvasDefinitionStore", () => {
     harness.connection.set("fourth", undefined);
     await timeout(0);
     const whileReplacing = harness.canvasIds();
-    harness.listings[1].result.complete([
+    void harness.listings[1].result.complete([
       definition("plan"),
       definition("board"),
     ]);
     await timeout(0);
     const afterReplacedListing = harness.canvasIds();
-    harness.listings[2].result.complete([definition("board")]);
+    void harness.listings[2].result.complete([definition("board")]);
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -292,7 +292,7 @@ suite("CanvasDefinitionStore", () => {
     harness.chat.set("peer", undefined);
     await timeout(0);
     const pendingAfterSwitch = harness.pendingChats();
-    harness.listings[0].result.complete([definition("plan")]);
+    void harness.listings[0].result.complete([definition("plan")]);
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -323,7 +323,7 @@ suite("CanvasDefinitionStore", () => {
       }),
     );
     await timeout(0);
-    harness.listings[0].result.complete([definition("plan")]);
+    void harness.listings[0].result.complete([definition("plan")]);
     await timeout(0);
     let readInSwitchTransaction: string[] | undefined;
     transaction((tx) => {
@@ -331,7 +331,7 @@ suite("CanvasDefinitionStore", () => {
       readInSwitchTransaction = harness.canvasIds();
     });
     await timeout(0);
-    harness.listings[1].result.complete([definition("board")]);
+    void harness.listings[1].result.complete([definition("board")]);
     await timeout(0);
     harness.chat.set("main", undefined);
     await timeout(0);
@@ -355,11 +355,11 @@ suite("CanvasDefinitionStore", () => {
       }),
     );
     await timeout(0);
-    harness.listings[0].result.complete([definition("plan")]);
+    void harness.listings[0].result.complete([definition("plan")]);
     await timeout(0);
     harness.invalidated.trigger(undefined);
     await timeout(0);
-    harness.listings[1].result.complete([definition("plan")]);
+    void harness.listings[1].result.complete([definition("plan")]);
     await timeout(0);
 
     assert.deepStrictEqual(
@@ -371,20 +371,20 @@ suite("CanvasDefinitionStore", () => {
   test("clears while unavailable and ignores results that arrive late or after disposal", async () => {
     const harness = createHarness();
     await timeout(0);
-    harness.listings[0].result.complete([definition("plan")]);
+    void harness.listings[0].result.complete([definition("plan")]);
     await timeout(0);
     harness.invalidated.trigger(undefined);
     await timeout(0);
     harness.chat.set(undefined, undefined);
     const whileUnavailable = harness.canvasIds();
-    harness.listings[1].result.complete([definition("late")]);
+    void harness.listings[1].result.complete([definition("late")]);
     await timeout(0);
     const afterLateResult = harness.canvasIds();
     harness.chat.set("main", undefined);
     await timeout(0);
     harness.invalidated.trigger(undefined);
     harness.definitionStore.dispose();
-    harness.listings[2].result.complete([definition("afterDispose")]);
+    void harness.listings[2].result.complete([definition("afterDispose")]);
     await timeout(0);
 
     assert.deepStrictEqual(

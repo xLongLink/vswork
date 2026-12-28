@@ -278,7 +278,10 @@ suite("Debug - Base Debug View", () => {
     );
     const scope = new Scope(stackFrame, 1, "local", 1, false, 10, 10);
 
-    configurationService.setUserConfiguration("debug.showVariableTypes", false);
+    void configurationService.setUserConfiguration(
+      "debug.showVariableTypes",
+      false,
+    );
     assertVariable(session, scope, disposables, false);
   });
 
@@ -303,7 +306,10 @@ suite("Debug - Base Debug View", () => {
     );
     const scope = new Scope(stackFrame, 1, "local", 1, false, 10, 10);
 
-    configurationService.setUserConfiguration("debug.showVariableTypes", true);
+    void configurationService.setUserConfiguration(
+      "debug.showVariableTypes",
+      true,
+    );
     assertVariable(session, scope, disposables, true);
   });
 

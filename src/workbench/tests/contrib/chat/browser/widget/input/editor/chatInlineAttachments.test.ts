@@ -418,7 +418,7 @@ suite("ChatInlineAttachments", () => {
     textInputFocus.set(true);
     const composer = context.contextMatchesRules(binding.when);
     textInputFocus.set(false);
-    configuration.setUserConfiguration(
+    void configuration.setUserConfiguration(
       ChatConfiguration.InlineAttachmentsEnabled,
       false,
     );

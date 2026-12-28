@@ -133,7 +133,7 @@ suite("ColorDetector", () => {
             .get(ILanguageFeaturesService)
             .colorProvider.register("*", {
               provideDocumentColors: (model) => {
-                didProvide.complete();
+                void didProvide.complete();
                 return model.getValue().startsWith("#")
                   ? [
                       {

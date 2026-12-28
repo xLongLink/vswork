@@ -1672,7 +1672,7 @@ suite("NamedLayoutsService", () => {
       editorGroups: window.editorGroups,
     };
 
-    whenRestored.complete();
+    void whenRestored.complete();
     await service.saveLayout();
 
     assert.deepStrictEqual(
@@ -1871,7 +1871,7 @@ suite("NamedLayoutsService", () => {
       NAMED_LAYOUTS_ENABLED_SETTING,
       false,
     );
-    whenRestored.complete();
+    void whenRestored.complete();
 
     assert.deepStrictEqual(
       { deleted: await deleted, stored: storedLayouts() },

@@ -87,13 +87,19 @@ suite("NotebookCellAnchor", () => {
       cellAnchor.shouldAnchor(listView, 1, 10, resizingCell),
       "should anchor if cell editor is focused",
     );
-    config.setUserConfiguration(NotebookSetting.scrollToRevealCell, "none");
+    void config.setUserConfiguration(
+      NotebookSetting.scrollToRevealCell,
+      "none",
+    );
     assert(
       cellAnchor.shouldAnchor(listView, 1, 10, resizingCell),
       "should anchor if cell editor is focused",
     );
 
-    config.setUserConfiguration(NotebookSetting.scrollToRevealCell, "fullCell");
+    void config.setUserConfiguration(
+      NotebookSetting.scrollToRevealCell,
+      "fullCell",
+    );
     focusedCell.focusMode = CellFocusMode.Container;
     assert(
       cellAnchor.shouldAnchor(listView, 1, 10, resizingCell),
@@ -110,7 +116,10 @@ suite("NotebookCellAnchor", () => {
       "should not anchor if not growing and editor not focused",
     );
 
-    config.setUserConfiguration(NotebookSetting.scrollToRevealCell, "none");
+    void config.setUserConfiguration(
+      NotebookSetting.scrollToRevealCell,
+      "none",
+    );
     assert(
       !cellAnchor.shouldAnchor(listView, 1, 10, resizingCell),
       "should not anchor if scroll on execute is disabled",

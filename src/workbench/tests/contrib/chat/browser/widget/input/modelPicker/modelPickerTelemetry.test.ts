@@ -1717,7 +1717,7 @@ suite("ModelPickerTelemetry", () => {
         undefined,
         "remote-host-copilotcli",
       );
-      result.configurationService.setUserConfiguration(
+      void result.configurationService.setUserConfiguration(
         ModelRouterEnabledSettingId,
         true,
       );

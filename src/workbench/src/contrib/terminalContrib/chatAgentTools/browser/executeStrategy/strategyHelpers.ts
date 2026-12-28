@@ -101,7 +101,7 @@ export function createAltBufferPromise(
   const complete = () => {
     if (!deferred.isSettled) {
       log?.("Detected alternate buffer entry");
-      deferred.complete();
+      void deferred.complete();
     }
   };
 

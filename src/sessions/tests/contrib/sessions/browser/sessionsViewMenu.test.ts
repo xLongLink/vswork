@@ -3765,7 +3765,7 @@ suite("Sessions - View Menu", () => {
               show: () => {
                 title = widget.title;
                 container.appendChild(widget.widget as HTMLElement);
-                shown.complete();
+                void shown.complete();
               },
               hide: () =>
                 onDidHide.fire({ reason: QuickInputHideReason.Gesture }),
@@ -4389,7 +4389,7 @@ suite("Sessions - View Menu", () => {
     const picking = pick("first");
     await timeout(0);
     await pick("All Worktrees");
-    allowed.complete(true);
+    void allowed.complete(true);
     await picking;
     await timeout(0);
     const superseded = [...menu.opened];

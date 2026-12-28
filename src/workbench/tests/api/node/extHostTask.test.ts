@@ -458,7 +458,7 @@ for (const host of ["node", "worker"] as const) {
         const requested = new DeferredPromise<void>();
         const taskId = new DeferredPromise<string>();
         const h = createService(async () => {
-          requested.complete();
+          void requested.complete();
           return taskId.p;
         });
         const task = createTask("late");
@@ -488,7 +488,7 @@ for (const host of ["node", "worker"] as const) {
       const registration = h.register({
         provideTasks: () => [],
         resolveTask: (value) => {
-          requested.complete(value);
+          void requested.complete(value);
           return result.p;
         },
       });
@@ -509,7 +509,7 @@ for (const host of ["node", "worker"] as const) {
       let calls = 0;
       const h = createService(async (task) => {
         if (calls++ === 0) {
-          requested.complete();
+          void requested.complete();
           return taskId.p;
         }
         return task.name!;

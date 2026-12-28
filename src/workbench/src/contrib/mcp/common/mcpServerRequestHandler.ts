@@ -1016,7 +1016,7 @@ export class McpTask<T extends MCP.Result>
         const status = lastStatus.read(reader);
         if (status === "failed") {
           const current = this._lastTaskState.read(undefined);
-          this.promise.error(
+          void this.promise.error(
             new Error(
               `Task ${current.taskId} failed: ${current.statusMessage ?? "unknown error"}`,
             ),

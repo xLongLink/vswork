@@ -384,7 +384,7 @@ suite("DesktopLayoutController", () => {
       desktopLayout: true,
     });
     // The pull request artifact shows the checks, so the Changes view does not.
-    (
+    void (
       harness.instaService.get(
         IConfigurationService,
       ) as TestConfigurationService

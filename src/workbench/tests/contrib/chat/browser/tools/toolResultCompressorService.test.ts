@@ -42,7 +42,7 @@ function makeService(opts: {
     chat: { tools: { compressOutput: { enabled: opts.enabled } } },
   });
   // Also register raw key so getValue<boolean>(key) returns the value.
-  config.setUserConfiguration(
+  void config.setUserConfiguration(
     ChatConfiguration.CompressOutputEnabled,
     opts.enabled,
   );

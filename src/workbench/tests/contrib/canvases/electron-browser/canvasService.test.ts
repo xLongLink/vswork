@@ -1478,7 +1478,7 @@ suite("CanvasService", () => {
     harness.chatWindowOwners.set(new Set(), undefined);
     await timeout(0);
     const whileClosing = harness.openEditors.map((editor) => editor.groupId);
-    close.complete();
+    void close.complete();
     await timeout(0);
     await timeout(0);
 
@@ -1513,7 +1513,7 @@ suite("CanvasService", () => {
         canvas: harness.canvas.resource,
       });
       meanwhile(harness);
-      close.complete();
+      void close.complete();
       await revealed;
       await timeout(0);
       return {

@@ -806,7 +806,7 @@ suite("SessionsTerminalContribution", () => {
     const existsBarrier = new DeferredPromise<void>();
     cwdExists = async (uri) => {
       if (uri.toString() === worktreeUri.toString()) {
-        existsStarted.complete();
+        void existsStarted.complete();
         await existsBarrier.p;
       }
       return true;
@@ -824,7 +824,7 @@ suite("SessionsTerminalContribution", () => {
       upcastPartial<ICustomViewDescriptor>({ id: "automations" }),
       undefined,
     );
-    existsBarrier.complete();
+    void existsBarrier.complete();
     await tick();
 
     assert.deepStrictEqual(
@@ -1231,7 +1231,7 @@ suite("SessionsTerminalContribution", () => {
           : undefined,
         undefined,
       );
-      creation.complete();
+      void creation.complete();
       await tick();
       const customTerminal = terminalInstances.get(nextInstanceId - 1)!;
       const whileAway = {
@@ -1495,7 +1495,7 @@ suite("SessionsTerminalContribution", () => {
       },
       { created: [], disposed: [] },
     );
-    ready.complete();
+    void ready.complete();
   });
 
   test("adopts the Agent Host terminal the terminal view creates before its shell starts", async () => {
@@ -1549,7 +1549,7 @@ suite("SessionsTerminalContribution", () => {
       },
       { created: [], disposed: [] },
     );
-    ready.complete();
+    void ready.complete();
   });
 
   test("adopts the terminal the terminal view creates before its terminal group registers it", async () => {
@@ -1828,7 +1828,7 @@ suite("SessionsTerminalContribution", () => {
     viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: false });
     viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: true });
     await tick();
-    ready.complete();
+    void ready.complete();
     await tick();
 
     assert.deepStrictEqual(

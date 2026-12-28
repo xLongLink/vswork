@@ -84,12 +84,12 @@ suite("Files - TextFileEditorTracker", () => {
 
     const configurationService = new TestConfigurationService();
     if (autoSaveEnabled) {
-      configurationService.setUserConfiguration("files", {
+      void configurationService.setUserConfiguration("files", {
         autoSave: "afterDelay",
         autoSaveDelay: 1,
       });
     } else {
-      configurationService.setUserConfiguration("files", {
+      void configurationService.setUserConfiguration("files", {
         autoSave: "off",
         autoSaveDelay: 1,
       });

@@ -2145,7 +2145,7 @@ suite("CopilotConnectorsService", () => {
     const older = fixture.service.refresh(CancellationToken.None);
     await timeout(0);
     const newer = await fixture.service.refresh(CancellationToken.None);
-    olderResponse.complete();
+    void olderResponse.complete();
     const olderResult = await older;
 
     assert.deepStrictEqual(

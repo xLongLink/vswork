@@ -50,7 +50,7 @@ export function create(
     .open()
     .then((workbench) => {
       instantiatedWorkbench = workbench;
-      workbenchPromise.complete(workbench);
+      void workbenchPromise.complete(workbench);
     });
 
   return toDisposable(() => {

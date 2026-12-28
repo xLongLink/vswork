@@ -1448,7 +1448,7 @@ suite("ConfigurationDefaultOverridesContribution", () => {
     const initialResolution = new DeferredPromise<void>();
     const workspaceService = {
       reloadConfiguration: async () => {
-        initialResolution.complete();
+        void initialResolution.complete();
       },
     } as unknown as WorkspaceService;
     const environmentService = {
@@ -1748,7 +1748,10 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       false,
     );
     await contribution.processExperimentalSettings([keyedSetting], true);
-    olderRead.complete({ value: true, hasAssignment: Promise.resolve(true) });
+    void olderRead.complete({
+      value: true,
+      hasAssignment: Promise.resolve(true),
+    });
     await lateRequest;
 
     assert.deepStrictEqual(
@@ -1792,7 +1795,7 @@ suite("ConfigurationDefaultOverridesContribution", () => {
         }),
         upcastPartial<WorkspaceService>({
           reloadConfiguration: async () => {
-            initialResolution.complete();
+            void initialResolution.complete();
           },
         }),
         upcastPartial<IWorkbenchEnvironmentService>({
@@ -1852,14 +1855,14 @@ class HeldStatFileSystemProvider extends InMemoryFileSystemProvider {
   }
 
   release(): void {
-    this.held?.release.complete();
+    void this.held?.release.complete();
     this.held = undefined;
   }
 
   override async stat(resource: URI) {
     const held = this.held;
     if (held) {
-      held.reached.complete();
+      void held.reached.complete();
       await held.release.p;
     }
     return super.stat(resource);
@@ -2402,7 +2405,7 @@ suite("WorkspaceContextService - Folder", () => {
       isCurrent: () => !stale,
     });
     stale = true;
-    hold.complete();
+    void hold.complete();
     const applied = [await holder, await queued];
 
     assert.deepStrictEqual(

@@ -255,7 +255,7 @@ suite("CustomEditorModelManager", () => {
       manager.add(resource, viewType, pending.p),
       manager.tryRetain(resource, viewType)!,
     ];
-    pending.error(new Error("Could not open"));
+    void pending.error(new Error("Could not open"));
     const results = await Promise.allSettled(waiting);
 
     assert.deepStrictEqual(
@@ -290,7 +290,7 @@ suite("CustomEditorModelManager", () => {
       viewType,
       Promise.resolve(replacement),
     );
-    pending.error(new Error("Could not open"));
+    void pending.error(new Error("Could not open"));
     await assert.rejects(failed, /Could not open/);
     await timeout(0);
 
@@ -319,7 +319,7 @@ suite("CustomEditorModelManager", () => {
     const failed = manager.add(resource, otherViewType, pending.p);
 
     const all = manager.getAllModels(resource);
-    pending.error(new Error("Could not open"));
+    void pending.error(new Error("Could not open"));
     await assert.rejects(failed, /Could not open/);
 
     assert.deepStrictEqual(names(await all), ["a"]);

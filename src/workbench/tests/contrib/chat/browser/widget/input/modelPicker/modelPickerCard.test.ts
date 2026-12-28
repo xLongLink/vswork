@@ -845,7 +845,7 @@ suite("ModelCard", () => {
       selected: selectedOptions(result.card),
       discount: discount(),
     };
-    pending.complete();
+    void pending.complete();
     await timeout(0);
     assert.deepStrictEqual(
       {

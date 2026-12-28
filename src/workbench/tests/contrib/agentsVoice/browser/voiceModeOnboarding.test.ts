@@ -432,7 +432,10 @@ suite("Voice Mode onboarding", () => {
   test("swaps the chips when the spoken language changes", () => {
     const instantiationService = createTestInstantiationService(disposables);
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("agents.voice.language", "en");
+    void configurationService.setUserConfiguration(
+      "agents.voice.language",
+      "en",
+    );
     instantiationService.stub(IConfigurationService, configurationService);
 
     const host = createHost(disposables);
@@ -451,7 +454,10 @@ suite("Voice Mode onboarding", () => {
       host.container.querySelectorAll(".voice-mode-onboarding-voice").length;
     const englishOptions = countVoices();
 
-    configurationService.setUserConfiguration("agents.voice.language", "zh");
+    void configurationService.setUserConfiguration(
+      "agents.voice.language",
+      "zh",
+    );
     configurationService.onDidChangeConfigurationEmitter.fire({
       source: ConfigurationTarget.USER,
       affectedKeys: new Set(["agents.voice.language"]),

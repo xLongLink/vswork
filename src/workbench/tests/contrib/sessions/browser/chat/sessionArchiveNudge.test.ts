@@ -457,7 +457,7 @@ suite("SessionArchiveNudge", () => {
             return onboardingPresentation.run(scenario, runContext);
           }
           await payload.steps[0].onBeforeShow?.();
-          onboardingStarted.complete();
+          void onboardingStarted.complete();
           const outcome = await onboardingResult;
           return {
             outcome,
@@ -2005,7 +2005,7 @@ suite("SessionArchiveNudge", () => {
           ],
         },
       );
-      finish.complete(outcome);
+      void finish.complete(outcome);
       await archive;
       context.reloadService();
       await context.service.showArchiveOnboarding(createSession("another"));
@@ -2346,7 +2346,7 @@ suite("SessionArchiveNudge", () => {
       const archive = nudge.options.get()!.onArchive();
       await context.onboarding.started;
       session.status.set(SessionStatus.InProgress, undefined);
-      finish.complete(outcome);
+      void finish.complete(outcome);
       await assert.rejects(archive, /no longer available/);
       assert.deepStrictEqual(context.archiveTargets, []);
     });
@@ -2361,7 +2361,7 @@ suite("SessionArchiveNudge", () => {
       createSession("second"),
     );
     await context.onboarding.started;
-    finish.complete(OnboardingOutcome.Completed);
+    void finish.complete(OnboardingOutcome.Completed);
     await Promise.all([first, second]);
     assert.strictEqual(context.onboarding.payloads.length, 1);
   });

@@ -60,7 +60,7 @@ suite("EditorAutoSave", () => {
     );
 
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("files", autoSaveConfig);
+    void configurationService.setUserConfiguration("files", autoSaveConfig);
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IAccessibilitySignalService, {
       playSignal: async () => {},

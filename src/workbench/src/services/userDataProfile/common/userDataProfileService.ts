@@ -62,7 +62,7 @@ export class UserDataProfileService
       if (this._currentProfileSettled === settled.p) {
         this._currentProfileSettled = undefined;
       }
-      settled.complete();
+      void settled.complete();
     }
   }
 }

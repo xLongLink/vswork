@@ -73,7 +73,7 @@ suite("ChatModifiedFilesConfirmationSubPart", () => {
         const openEditor = sinon
           .stub(instantiationService.get(IEditorService), "openEditor")
           .callsFake(async () => {
-            opened.complete();
+            void opened.complete();
             return undefined;
           });
         const fileUri = URI.file("/tmp/test/host-approved.txt");

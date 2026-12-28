@@ -171,7 +171,7 @@ suite("ChatAutoModeResolutionContentPart", () => {
       IConfigurationService,
     ) as TestConfigurationService;
     const showModelLogos = (value: boolean) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ModelLogos,
         value,
       );
@@ -262,7 +262,7 @@ suite("ChatAutoModeResolutionContentPart", () => {
       undefined,
       store,
     );
-    (
+    void (
       instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService

@@ -49,11 +49,11 @@ export class ExtensionMemento implements vscode.Memento {
         try {
           await this._storage.setValue(this._shared, this._id, this._value!);
           for (const value of records.values()) {
-            value.complete();
+            void value.complete();
           }
         } catch (e) {
           for (const value of records.values()) {
-            value.error(e);
+            void value.error(e);
           }
         }
       })();

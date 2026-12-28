@@ -119,7 +119,7 @@ suite("ProgressService notification messages", () => {
           () => deferred.p,
           () => {
             cancellations++;
-            deferred.complete();
+            void deferred.complete();
           },
         );
         const item = notifications.model.notifications[0];

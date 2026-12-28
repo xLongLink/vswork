@@ -78,7 +78,7 @@ suite("EditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "right", focusRecentEditorAfterClose: true },
     });
     inst.stub(IConfigurationService, config);
@@ -1564,7 +1564,7 @@ suite("EditorGroupModel", () => {
 
     const config = new TestConfigurationService();
     inst.stub(IConfigurationService, config);
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "left" },
     });
 
@@ -1815,7 +1815,7 @@ suite("EditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { focusRecentEditorAfterClose: false },
     });
     inst.stub(IConfigurationService, config);
@@ -2226,7 +2226,7 @@ suite("EditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "right" },
     });
     inst.stub(IConfigurationService, config);
@@ -2269,7 +2269,7 @@ suite("EditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "right" },
     });
     inst.stub(IConfigurationService, config);
@@ -2410,7 +2410,7 @@ suite("EditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "right" },
     });
     inst.stub(IConfigurationService, config);
@@ -2494,7 +2494,7 @@ suite("EditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "right" },
     });
     inst.stub(IConfigurationService, config);
@@ -2542,7 +2542,7 @@ suite("EditorGroupModel", () => {
     inst.stub(ITelemetryService, NullTelemetryService);
 
     const config = new TestConfigurationService();
-    config.setUserConfiguration("workbench", {
+    void config.setUserConfiguration("workbench", {
       editor: { openPositioning: "right" },
     });
     inst.stub(IConfigurationService, config);

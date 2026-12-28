@@ -195,7 +195,7 @@ export class OnboardingScenarioService
     while ((entry = this._queue.shift())) {
       this._pending.delete(entry.scenario.id);
       this._updatePresenting();
-      entry.deferred.complete(OnboardingOutcome.Aborted);
+      void entry.deferred.complete(OnboardingOutcome.Aborted);
     }
   }
 
@@ -270,7 +270,7 @@ export class OnboardingScenarioService
             const [entry] = this._queue.splice(index, 1);
             this._pending.delete(id);
             this._updatePresenting();
-            entry.deferred.complete(OnboardingOutcome.Aborted);
+            void entry.deferred.complete(OnboardingOutcome.Aborted);
           } else if (this._inflight.has(id)) {
             this._activeAbort?.fire();
           }
@@ -551,7 +551,7 @@ export class OnboardingScenarioService
           this._pending.delete(scenario.id);
           this._updatePresenting();
         }
-        deferred.complete(outcome);
+        void deferred.complete(outcome);
       }
     } finally {
       this._pumping = false;

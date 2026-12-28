@@ -1307,7 +1307,7 @@ suite("Sessions - Titlebar Part", () => {
     });
     const before = read();
     part.dispose();
-    answer.complete(true);
+    void answer.complete(true);
     await timeout(0);
 
     assert.deepStrictEqual(

@@ -538,7 +538,7 @@ suite("GitHubResourceDetails", () => {
     );
     await timeout(0);
     const inFlight = [...operations];
-    finish.complete();
+    void finish.complete();
     await timeout(0);
     resolver.retain([...restored, ...added, reference(7)], "session-2");
     await timeout(0);
@@ -582,7 +582,7 @@ suite("GitHubResourceDetails", () => {
         requests: [...requests],
         fresh: resolver.isFresh(kind, target(4)),
       };
-      finish.complete();
+      void finish.complete();
       await Promise.all([...prefetches, ...interactive]);
       assert.deepStrictEqual(
         { beforeBackgroundCompletes, requests },
@@ -626,7 +626,7 @@ suite("GitHubResourceDetails", () => {
     const interactive = resolver.resolveIssue(target(4));
     await timeout(0);
     const failedBeforeRelease = resolver.getIssueState(target(4)).get().status;
-    finish.complete();
+    void finish.complete();
     const results = await Promise.all([...prefetches, interactive]);
     assert.deepStrictEqual(
       {
@@ -671,7 +671,7 @@ suite("GitHubResourceDetails", () => {
           const path = new URL(String(input)).pathname;
           paths.push(path);
           if (path === "/busy") {
-            started.complete();
+            void started.complete();
             return release.p;
           }
           return new Response(
@@ -753,7 +753,7 @@ suite("GitHubResourceDetails", () => {
     const background = resolver.prefetchIssue(target);
     await timeout(0);
     const interactive = resolver.resolveIssue(target);
-    release.complete(new Response("{}"));
+    void release.complete(new Response("{}"));
     await Promise.all([busy, visible, background, interactive]);
     assert.deepStrictEqual(
       { paths, fresh: resolver.isFresh("issue", target) },
@@ -777,7 +777,7 @@ suite("GitHubResourceDetails", () => {
     );
     await timeout(0);
     resolver.retain([]);
-    finish.complete();
+    void finish.complete();
     await Promise.all(pending);
     assert.deepStrictEqual(operations, ["issue", "issue", "issue"]);
   });
@@ -796,7 +796,7 @@ suite("GitHubResourceDetails", () => {
     await timeout(0);
     resolver.dispose();
     const results = await Promise.all(pending);
-    finish.complete();
+    void finish.complete();
     assert.deepStrictEqual(
       results,
       Array.from({ length: 5 }, () => undefined),
@@ -829,7 +829,7 @@ suite("GitHubResourceDetails", () => {
         },
         undefined,
       );
-      finish.complete();
+      void finish.complete();
       const updated = await pending;
       assert.deepStrictEqual(
         {
@@ -1130,7 +1130,7 @@ suite("GitHubResourceDetails", () => {
         },
         undefined,
       );
-      finish.complete();
+      void finish.complete();
       await timeout(0);
       const whileOpen = {
         sameLink:
@@ -1257,7 +1257,7 @@ suite("GitHubResourceDetails", () => {
                 update: () => {},
                 refresh: async (fragment) => {
                   if (fragment === "checks") {
-                    started.complete();
+                    void started.complete();
                     await finish.p;
                     if (rejects) {
                       throw new Error("Request canceled");
@@ -1320,7 +1320,7 @@ suite("GitHubResourceDetails", () => {
         } else {
           resolver.retain([]);
         }
-        finish.complete();
+        void finish.complete();
         assert.deepStrictEqual(
           { result: await pending, warnings },
           { result: undefined, warnings: [] },
@@ -1715,7 +1715,7 @@ suite("GitHubResourceDetails", () => {
                   );
                 }
                 if (fragment === "checks") {
-                  checksStarted.complete();
+                  void checksStarted.complete();
                   await finishChecks.p;
                   if (failChecks) {
                     throw new Error("Checks unavailable");
@@ -1744,7 +1744,7 @@ suite("GitHubResourceDetails", () => {
       const completion = resolver.resolvePullRequest(target);
       await checksStarted.p;
       const whileChecking = resolver.getPullRequestState(target).get();
-      finishChecks.complete();
+      void finishChecks.complete();
       const details = await completion;
 
       assert.deepStrictEqual(
@@ -1791,7 +1791,7 @@ suite("GitHubResourceDetails", () => {
     const hover = resolver.resolvePullRequest(target);
     resolver.retain([]);
     const abortedOnEviction = acquisitionSignal?.isCancellationRequested;
-    acquired.complete(
+    void acquired.complete(
       new ImmortalReference(
         upcastPartial<IGitHubClient>({
           credentials: upcastPartial<IGitHubClient["credentials"]>({

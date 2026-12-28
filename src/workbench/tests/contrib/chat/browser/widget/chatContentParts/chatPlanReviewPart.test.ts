@@ -1261,7 +1261,7 @@ suite("ChatPlanReviewPart", () => {
         body: "Keep this",
       });
       changed.fire();
-      saveDeferred.complete(planUri);
+      void saveDeferred.complete(planUri);
       await tick();
 
       assert.deepStrictEqual(
@@ -1727,7 +1727,7 @@ suite("ChatPlanReviewPart", () => {
       approveButton.click();
       assert.strictEqual(saveStub.callCount, 1);
 
-      saveDeferred.complete(URI.revive(review.planUri!));
+      void saveDeferred.complete(URI.revive(review.planUri!));
       await tick();
 
       assert.deepStrictEqual(lastSubmitResult, {

@@ -874,11 +874,11 @@ export class EditorParts
     mostRecentActivePart?.activeGroup.focus();
 
     this._isReady = true;
-    this.whenReadyPromise.complete();
+    void this.whenReadyPromise.complete();
 
     // Await restored
     await Promise.allSettled(this.parts.map((part) => part.whenRestored));
-    this.whenRestoredPromise.complete();
+    void this.whenRestoredPromise.complete();
   }
 
   private loadState(): IEditorPartsUIState | undefined {

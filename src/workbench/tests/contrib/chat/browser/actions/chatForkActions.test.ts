@@ -1011,7 +1011,7 @@ suite("ForkConversationAction", () => {
       ]);
       await timeout(0);
       for (const [index, gate] of gates.entries()) {
-        gate.complete({
+        void gate.complete({
           resource: URI.parse(`contributed:/fork-${index + 1}`),
           label: "Fork",
           timing: {
@@ -1099,7 +1099,7 @@ suite("ForkConversationAction", () => {
     );
     const outcomes = Promise.allSettled([first, duplicate]);
     await timeout(0);
-    gate.error(cause);
+    void gate.error(cause);
     const results = await outcomes;
     fail = false;
     await instantiationService.invokeFunction((accessor) =>
@@ -1427,7 +1427,7 @@ suite("ForkConversationAction", () => {
           upcastPartial<IChatSession>({ history: [request] }),
         forkChatSession: async (resource, request, _token, options) => {
           calls.push({ resource, request, options });
-          started.complete();
+          void started.complete();
           return gate.p;
         },
       }),
@@ -1459,7 +1459,7 @@ suite("ForkConversationAction", () => {
       action.run(accessor, checkpoint),
     );
     await timeout(0);
-    gate.complete({
+    void gate.complete({
       resource: fork,
       label: "Fork",
       timing: {

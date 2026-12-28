@@ -724,7 +724,7 @@ suite("WorkspaceEditingService", () => {
 
       const pending = service.setFolderLocation(alt);
       await service.setFolderLocation(primary);
-      resolution.complete({
+      void resolution.complete({
         uri: alt,
         label: "Alt",
         icon: Codicon.folder,
@@ -788,7 +788,7 @@ suite("WorkspaceEditingService", () => {
 
       const pending = service.setFolderLocation(alt);
       await service.setFolderLocation(primary, { ifIdle: true });
-      resolution.complete({
+      void resolution.complete({
         uri: alt,
         label: "Alt",
         icon: Codicon.folder,
@@ -935,7 +935,7 @@ suite("WorkspaceEditingService", () => {
       const pending = service.setFolderLocation(alt);
       await timeout(0);
       await service.setFolderLocation(primary);
-      answer.complete({ confirmed: true });
+      void answer.complete({ confirmed: true });
       await pending;
 
       assert.deepStrictEqual(
@@ -1041,7 +1041,7 @@ suite("WorkspaceEditingService", () => {
       const pending = fixture.service.setFolderLocation(fixture.alt);
       await timeout(0);
       await fixture.service.setFolderLocation(fixture.primary);
-      fixture.trustInfo.complete({ trusted: true });
+      void fixture.trustInfo.complete({ trusted: true });
       await pending;
 
       assert.deepStrictEqual(fixture.state(), {
@@ -1162,7 +1162,7 @@ suite("WorkspaceEditingService", () => {
       const pending = service.setFolderLocation(alt);
       await timeout(0);
       await service.setFolderLocation(primary);
-      grant.complete();
+      void grant.complete();
       await pending;
 
       assert.deepStrictEqual(
@@ -1238,7 +1238,7 @@ suite("WorkspaceEditingService", () => {
       const pendingFirst = service.setFolderLocation(first);
       await timeout(0);
       await service.setFolderLocation(second);
-      firstApplied.complete();
+      void firstApplied.complete();
       await pendingFirst;
 
       assert.deepStrictEqual(located, [second.toString()]);
@@ -1309,7 +1309,7 @@ suite("WorkspaceEditingService", () => {
         const pending = service.setFolderLocation(location);
         await timeout(0);
         await assert.rejects(() => service.setFolderLocation(unknown));
-        hold.complete();
+        void hold.complete();
         await pending;
       };
       await applyAfterFailedAttempt(alt);
@@ -1329,7 +1329,7 @@ suite("WorkspaceEditingService", () => {
       const pending = fixture.service.setFolderLocation(fixture.alt);
       await timeout(0);
       fixture.changeWorkspace();
-      fixture.trustInfo.complete({ trusted: true });
+      void fixture.trustInfo.complete({ trusted: true });
       await assert.rejects(() => pending);
 
       assert.deepStrictEqual(fixture.state(), {
@@ -1396,7 +1396,7 @@ suite("WorkspaceEditingService", () => {
 
       const p1 = service.setFolderLocation(first);
       const p2 = service.setFolderLocation(second);
-      resolutions.get(second.toString())!.complete({
+      void resolutions.get(second.toString())!.complete({
         uri: second,
         label: "Second",
         icon: Codicon.folder,
@@ -1404,7 +1404,7 @@ suite("WorkspaceEditingService", () => {
         builtIn: true,
       });
       await p2;
-      resolutions.get(first.toString())!.complete({
+      void resolutions.get(first.toString())!.complete({
         uri: first,
         label: "First",
         icon: Codicon.folder,

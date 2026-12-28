@@ -6673,7 +6673,10 @@ suite("EnableAIFeaturesInWorkspaceAction", () => {
     const configurationService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configurationService.setUserConfiguration(ChatAIDisabledSettingId, true);
+    void configurationService.setUserConfiguration(
+      ChatAIDisabledSettingId,
+      true,
+    );
 
     let updatedValue:
       { key: string; value: unknown; target: unknown } | undefined;
@@ -6737,7 +6740,10 @@ suite("EnableAIFeaturesInWorkspaceAction", () => {
     const configurationService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configurationService.setUserConfiguration(ChatAIDisabledSettingId, false);
+    void configurationService.setUserConfiguration(
+      ChatAIDisabledSettingId,
+      false,
+    );
 
     const chatExtension = aLocalExtension(
       "copilot-chat",

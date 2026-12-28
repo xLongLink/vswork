@@ -81,7 +81,7 @@ export function create(
   let instantiatedWorkbench: IWorkbench | undefined = undefined;
   new BrowserMain(domElement, options).open().then((workbench) => {
     instantiatedWorkbench = workbench;
-    workbenchPromise.complete(workbench);
+    void workbenchPromise.complete(workbench);
   });
 
   return toDisposable(() => {

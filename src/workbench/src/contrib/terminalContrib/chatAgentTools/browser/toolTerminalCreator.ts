@@ -306,7 +306,7 @@ export class ToolTerminalCreator {
       this._logService.info(
         `ToolTerminalCreator#_waitForShellIntegration: Timed out ${effectiveTimeoutMs}ms, using no SI`,
       );
-      result.complete(ShellIntegrationQuality.None);
+      void result.complete(ShellIntegrationQuality.None);
     }, effectiveTimeoutMs);
 
     if (
@@ -318,7 +318,7 @@ export class ToolTerminalCreator {
       this._logService.info(
         `ToolTerminalCreator#_waitForShellIntegration: Rich SI available immediately`,
       );
-      result.complete(ShellIntegrationQuality.Rich);
+      void result.complete(ShellIntegrationQuality.Rich);
     } else {
       const onSetRichCommandDetection = store.add(
         this._terminalService.createOnInstanceCapabilityEvent(
@@ -336,7 +336,7 @@ export class ToolTerminalCreator {
           this._logService.info(
             `ToolTerminalCreator#_waitForShellIntegration: Rich SI available eventually`,
           );
-          result.complete(ShellIntegrationQuality.Rich);
+          void result.complete(ShellIntegrationQuality.Rich);
         }),
       );
 
@@ -352,7 +352,7 @@ export class ToolTerminalCreator {
             this._logService.info(
               `ToolTerminalCreator#_waitForShellIntegration: Timed out 200ms, using basic SI`,
             );
-            result.complete(ShellIntegrationQuality.Basic);
+            void result.complete(ShellIntegrationQuality.Basic);
           }, 200),
         );
       } else {
@@ -367,7 +367,7 @@ export class ToolTerminalCreator {
                 this._logService.info(
                   `ToolTerminalCreator#_waitForShellIntegration: Timed out 200ms, using basic SI (via listener)`,
                 );
-                result.complete(ShellIntegrationQuality.Basic);
+                void result.complete(ShellIntegrationQuality.Basic);
               }, 200),
             );
           }),

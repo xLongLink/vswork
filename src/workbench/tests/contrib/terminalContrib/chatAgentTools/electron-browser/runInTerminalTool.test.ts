@@ -466,7 +466,7 @@ suite("RunInTerminalTool", () => {
   }
 
   function setConfig(key: string, value: unknown) {
-    configurationService.setUserConfiguration(key, value);
+    void configurationService.setUserConfiguration(key, value);
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: () => true,
       affectedKeys: new Set([key]),
@@ -5384,7 +5384,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
 
   setup(() => {
     configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
       true,
     );
@@ -5488,7 +5488,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
       onDidChangeTools: Event.None,
       registerToolData(toolData: IToolData) {
         registeredToolData.set(toolData.id, toolData);
-        pendingToolDataRegistration?.complete();
+        void pendingToolDataRegistration?.complete();
         return toDisposable(() => registeredToolData.delete(toolData.id));
       },
       registerToolImplementation(id: string, tool: IToolImpl) {
@@ -5666,7 +5666,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
     await waitForToolDataRegistration(() => {
       // Enable sandbox and fire config change
       sandboxEnabled = true;
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         AgentSandboxSettingId.AgentSandboxEnabled,
         AgentSandboxEnabledValue.On,
       );
@@ -5703,7 +5703,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
     );
 
     await waitForToolDataRegistration(() => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
         false,
       );

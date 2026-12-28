@@ -123,7 +123,7 @@ suite("HasByokModelsContribution", () => {
     options: IScenarioOptions = {},
   ): IScenario {
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatAIDisabledSettingId,
       options.configuration?.aiDisabled ?? false,
     );

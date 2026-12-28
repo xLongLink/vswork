@@ -83,7 +83,7 @@ suite("NpmScriptAutoApprover", () => {
     );
 
     // Enable npm script auto-approve by default for tests
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AutoApproveWorkspaceNpmScripts,
       true,
     );
@@ -244,7 +244,7 @@ suite("NpmScriptAutoApprover", () => {
 
   suite("auto-approve disabled", () => {
     test("npm run build - npm script auto-approve setting disabled", async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         TerminalChatAgentToolsSettingId.AutoApproveWorkspaceNpmScripts,
         false,
       );

@@ -325,7 +325,7 @@ export class AgentHostMcpServerSupportScope extends Disposable {
           sequence === this._updateSequence &&
           !this._latestResolution.isSettled
         ) {
-          this._latestResolution.complete();
+          void this._latestResolution.complete();
         }
       }
     };
@@ -338,7 +338,7 @@ export class AgentHostMcpServerSupportScope extends Disposable {
       this._latestResolution = new DeferredPromise<void>();
       transaction((tx) => this._isResolved.set(false, tx));
       if (!previousResolution.isSettled) {
-        previousResolution.complete();
+        void previousResolution.complete();
       }
       this._updateDelayer
         .trigger(() => update(sequence))
@@ -400,7 +400,7 @@ export class AgentHostMcpServerSupportScope extends Disposable {
     this._isDisposed = true;
     this._updateSequence++;
     if (!this._latestResolution.isSettled) {
-      this._latestResolution.complete();
+      void this._latestResolution.complete();
     }
     super.dispose();
     this._onDispose();

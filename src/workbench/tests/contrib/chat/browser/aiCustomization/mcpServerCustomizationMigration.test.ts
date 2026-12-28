@@ -4939,7 +4939,7 @@ suite("McpServerCustomizationMigration", () => {
             ) &&
             ++reads === 2
           ) {
-            readCompleted.complete();
+            void readCompleted.complete();
           }
           return content;
         }
@@ -4973,7 +4973,7 @@ suite("McpServerCustomizationMigration", () => {
       });
       await readCompleted.p;
       const writesBeforeRelease = [...writes];
-      guardReleased.complete(false);
+      void guardReleased.complete(false);
       const result = await pending;
 
       assert.deepStrictEqual(

@@ -347,7 +347,7 @@ function createTestToolsService(
 ): TestToolsServiceSetup {
   const configurationService =
     options?.configurationService ?? new TestConfigurationService();
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     ChatConfiguration.ExtensionToolsEnabled,
     true,
   );
@@ -442,11 +442,11 @@ function setupRiskGateTool(
   const advancedEnabled = opts?.advancedEnabled ?? true;
   const toolId = opts?.toolId ?? "riskGateTool";
 
-  setup.configurationService.setUserConfiguration(
+  void setup.configurationService.setUserConfiguration(
     ChatConfiguration.AutopilotAdvancedEnabled,
     advancedEnabled,
   );
-  setup.configurationService.setUserConfiguration(
+  void setup.configurationService.setUserConfiguration(
     "chat.tools.global.autoApprove",
     false,
   );
@@ -3005,8 +3005,11 @@ suite("LanguageModelToolsService", () => {
         accessibilityService: testAccessibilityService,
         accessibilitySignalService: testAccessibilitySignalService,
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", false);
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            false,
+          );
+          void config.setUserConfiguration(
             "accessibility.signals.chatUserActionRequired",
             { sound: "auto", announcement: "auto" },
           );
@@ -3108,8 +3111,11 @@ suite("LanguageModelToolsService", () => {
         accessibilityService: testAccessibilityService,
         accessibilitySignalService: testAccessibilitySignalService,
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", true);
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            true,
+          );
+          void config.setUserConfiguration(
             "accessibility.signals.chatUserActionRequired",
             { sound: "auto", announcement: "auto" },
           );
@@ -3168,8 +3174,11 @@ suite("LanguageModelToolsService", () => {
 
   test("URL auto-approval does not invoke tools for backslash-disguised destinations", async () => {
     const config = new TestConfigurationService();
-    config.setUserConfiguration(ChatConfiguration.GlobalAutoApprove, false);
-    config.setUserConfiguration(ChatConfiguration.AutoApprovedUrls, {
+    void config.setUserConfiguration(
+      ChatConfiguration.GlobalAutoApprove,
+      false,
+    );
+    void config.setUserConfiguration(ChatConfiguration.AutoApprovedUrls, {
       "https://*.github.com": true,
       "http://*.github.com:*": true,
     });
@@ -3284,7 +3293,10 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", false); // Global OFF
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            false,
+          ); // Global OFF
         },
       });
 
@@ -3320,7 +3332,10 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", false);
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            false,
+          );
         },
       });
 
@@ -3365,7 +3380,10 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", false);
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            false,
+          );
         },
       });
 
@@ -3815,7 +3833,10 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", false);
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            false,
+          );
         },
       });
 
@@ -3864,7 +3885,10 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", false);
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            false,
+          );
         },
       });
 
@@ -3941,7 +3965,10 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", false);
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            false,
+          );
         },
       });
 
@@ -4081,7 +4108,10 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", true); // Global enabled
+          void config.setUserConfiguration(
+            "chat.tools.global.autoApprove",
+            true,
+          ); // Global enabled
         },
       });
 
@@ -4112,7 +4142,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", {
+          void config.setUserConfiguration("chat.tools.global.autoApprove", {
             approvedTool: true,
             deniedTool: false,
           });
@@ -4194,7 +4224,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               eligibleToolRef: true,
@@ -4614,11 +4644,11 @@ suite("LanguageModelToolsService", () => {
 
     // Test case 1: Sound enabled, announcement disabled, screen reader off
     const testConfigService1 = new TestConfigurationService();
-    testConfigService1.setUserConfiguration(
+    void testConfigService1.setUserConfiguration(
       "chat.tools.global.autoApprove",
       false,
     );
-    testConfigService1.setUserConfiguration(
+    void testConfigService1.setUserConfiguration(
       "accessibility.signals.chatUserActionRequired",
       { sound: "on", announcement: "off" },
     );
@@ -4699,11 +4729,11 @@ suite("LanguageModelToolsService", () => {
 
     // Test case 2: Sound auto, announcement auto, screen reader on
     const testConfigService2 = new TestConfigurationService();
-    testConfigService2.setUserConfiguration(
+    void testConfigService2.setUserConfiguration(
       "chat.tools.global.autoApprove",
       false,
     );
-    testConfigService2.setUserConfiguration(
+    void testConfigService2.setUserConfiguration(
       "accessibility.signals.chatUserActionRequired",
       { sound: "auto", announcement: "auto" },
     );
@@ -4795,11 +4825,11 @@ suite("LanguageModelToolsService", () => {
 
     // Test case 3: Sound off, announcement off - no signal
     const testConfigService3 = new TestConfigurationService();
-    testConfigService3.setUserConfiguration(
+    void testConfigService3.setUserConfiguration(
       "chat.tools.global.autoApprove",
       false,
     );
-    testConfigService3.setUserConfiguration(
+    void testConfigService3.setUserConfiguration(
       "accessibility.signals.chatUserActionRequired",
       { sound: "off", announcement: "off" },
     );
@@ -5162,7 +5192,7 @@ suite("LanguageModelToolsService", () => {
     store.add(disposable);
 
     // Change the correct configuration key
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.extensionTools.enabled",
       false,
     );
@@ -5281,7 +5311,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration("chat.tools.global.autoApprove", {
+          void config.setUserConfiguration("chat.tools.global.autoApprove", {
             workspaceTool: true,
           });
         },
@@ -5460,7 +5490,7 @@ suite("LanguageModelToolsService", () => {
       createTestToolsService(store, {
         configureServices: (config) => {
           // Simulate policy configuration (would come from policy file)
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               toolA: true,
@@ -5547,7 +5577,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               oldToolName: true, // Using legacy name
@@ -5593,7 +5623,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               deprecatedToolName: false, // Using legacy name
@@ -5652,7 +5682,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               secondLegacyName: true, // Using the second legacy name
@@ -5699,7 +5729,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               currentName: false, // Current name says ineligible
@@ -5758,7 +5788,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               "oldToolSet/oldToolName": false, // Legacy full reference name from old toolset
@@ -5817,7 +5847,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             {
               modernTool: true, // Current name
@@ -5924,7 +5954,7 @@ suite("LanguageModelToolsService", () => {
     const { service: testService, chatService: testChatService } =
       createTestToolsService(store, {
         configureServices: (config) => {
-          config.setUserConfiguration(
+          void config.setUserConfiguration(
             ChatConfiguration.EligibleForAutoApproval,
             { [CopilotConnectorToolName.Suggest]: false },
           );
@@ -5962,7 +5992,7 @@ suite("LanguageModelToolsService", () => {
 
   test("eligibleForAutoApproval with namespaced legacy names - full tool name eligible", async () => {
     const testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.EligibleForAutoApproval,
       {
         "gitTools/gitCommit": true,
@@ -6025,7 +6055,7 @@ suite("LanguageModelToolsService", () => {
 
   test("eligibleForAutoApproval with namespaced and renamed toolname - just last segment eligible", async () => {
     const testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.EligibleForAutoApproval,
       {
         gitCommit: true,
@@ -6089,7 +6119,7 @@ suite("LanguageModelToolsService", () => {
 
   test("eligibleForAutoApproval with namespaced legacy names - full tool name ineligible", async () => {
     const testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.EligibleForAutoApproval,
       {
         "gitTools/gitCommit": false,
@@ -6165,7 +6195,7 @@ suite("LanguageModelToolsService", () => {
 
   test("eligibleForAutoApproval with namespaced and renamed toolname - just last segment ineligible", async () => {
     const testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.EligibleForAutoApproval,
       {
         gitCommit: false,
@@ -6464,7 +6494,7 @@ suite("LanguageModelToolsService", () => {
       version: "1.0",
     } as ILanguageModelChatMetadata;
 
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       CopilotChatSettingId.Gpt55ReadFileToolEnabled,
       false,
     );
@@ -6496,7 +6526,7 @@ suite("LanguageModelToolsService", () => {
       "readFile should not be included in explicit enablement maps when disabled for gpt-5.5",
     );
 
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       CopilotChatSettingId.Gpt55ReadFileToolEnabled,
       true,
     );
@@ -7255,7 +7285,7 @@ suite("LanguageModelToolsService", () => {
       const setup = createTestToolsService(store, {
         extensionService: {
           activateByEvent: async () => {
-            activating.complete();
+            void activating.complete();
             await activated.p;
           },
         },
@@ -7317,7 +7347,7 @@ suite("LanguageModelToolsService", () => {
         service.registerTool(data, {
           prepareToolInvocation: async () => {
             effects.push("ownerPrepare");
-            preparing.complete();
+            void preparing.complete();
             await prepared.p;
             return undefined;
           },
@@ -8007,7 +8037,7 @@ suite("LanguageModelToolsService", () => {
           extensionService: {
             activateByEvent: async () => {
               effects.push("activate");
-              entered.complete();
+              void entered.complete();
               await resume.p;
             },
           },
@@ -8021,7 +8051,7 @@ suite("LanguageModelToolsService", () => {
         const implementation: IToolImpl = {
           prepareToolInvocation: async () => {
             effects.push("prepare");
-            entered.complete();
+            void entered.complete();
             await resume.p;
             return undefined;
           },
@@ -8101,7 +8131,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     // Disable extension tools
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,
       false,
     );
@@ -8113,7 +8143,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     // Re-enable for cleanup
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,
       true,
     );
@@ -8168,7 +8198,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted allows tools in permitted toolsets when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8210,7 +8240,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted allows all tools when agent mode is enabled", () => {
     // Enable agent mode (default)
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       true,
     );
@@ -8252,7 +8282,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted filters toolsets when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8293,7 +8323,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted allows execute toolset tools when agent mode is enabled", () => {
     // Enable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       true,
     );
@@ -8321,7 +8351,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted blocks execute toolset tools when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8349,7 +8379,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted allows search toolset tools when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8386,7 +8416,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted allows web toolset tools when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8423,7 +8453,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted allows vscode_fetchWebPage_internal special case when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8450,7 +8480,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted blocks extension tools not in permitted toolsets when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8482,7 +8512,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted blocks MCP tools not in permitted toolsets when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8543,7 +8573,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted blocks agent toolset tools when agent mode is disabled", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8580,7 +8610,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted includes tool in multiple toolsets if one is permitted", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );
@@ -8621,7 +8651,7 @@ suite("LanguageModelToolsService", () => {
 
   test("isPermitted allows internal tools with canBeReferencedInPrompt=false when agent mode is disabled (issue #292935)", () => {
     // Disable agent mode
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.AgentEnabled,
       false,
     );

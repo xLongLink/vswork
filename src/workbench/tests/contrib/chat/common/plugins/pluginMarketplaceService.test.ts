@@ -2518,7 +2518,7 @@ suite("PluginMarketplaceService - installed plugins lifecycle", () => {
       { fetchCount: 1, maxActiveFetches: 1 },
     );
 
-    firstFetch.complete(false);
+    void firstFetch.complete(false);
     await timeout(0);
     await timeout(0);
 
@@ -2564,7 +2564,7 @@ suite("PluginMarketplaceService - installed plugins lifecycle", () => {
           activeFetches++;
           maxActiveFetches = Math.max(maxActiveFetches, activeFetches);
           if (fetched.length === 3) {
-            thirdFetch.complete();
+            void thirdFetch.complete();
           }
           try {
             return fetched.length === 1 ? await firstFetch.p : false;
@@ -2598,7 +2598,7 @@ suite("PluginMarketplaceService - installed plugins lifecycle", () => {
       { fetched: [deferredRef.canonicalId], maxActiveFetches: 1 },
     );
 
-    firstFetch.complete(false);
+    void firstFetch.complete(false);
     // The queued rerun fetches the newly allowed marketplace, then the deferred one again.
     await thirdFetch.p;
 

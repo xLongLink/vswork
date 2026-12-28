@@ -416,7 +416,7 @@ suite("AgentSessions", () => {
           s.resource.toString(),
         );
 
-        activated.complete();
+        void activated.complete();
         await viewModel.resolve("type-cloud");
 
         assert.deepStrictEqual(

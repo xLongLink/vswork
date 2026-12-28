@@ -90,7 +90,7 @@ suite("CanvasesPillControl", () => {
 
     const first = close.run();
     const repeated = close.run();
-    gate.complete();
+    void gate.complete();
     await Promise.all([first, repeated]);
     await close.run();
 

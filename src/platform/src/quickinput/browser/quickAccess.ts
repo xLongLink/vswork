@@ -234,7 +234,7 @@ export class QuickAccessController
       disposables.dispose();
 
       // Resolve pick promise with selected items
-      pickPromise?.complete(picker.selectedItems.slice(0));
+      void pickPromise?.complete(picker.selectedItems.slice(0));
     });
 
     // Finally, show the picker. This is important because a provider

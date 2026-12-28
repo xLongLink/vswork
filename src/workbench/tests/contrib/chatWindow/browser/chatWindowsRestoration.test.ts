@@ -338,7 +338,7 @@ suite("ChatWindowsRestoration", () => {
 
     storageService.willSave();
     const whilePending = read();
-    pending.complete(false);
+    void pending.complete(false);
     await flush();
 
     assert.strictEqual(whilePending, JSON.stringify(stored));

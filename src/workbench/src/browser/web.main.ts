@@ -285,7 +285,7 @@ export class BrowserMain extends Disposable {
           })),
         );
         const disposable = handle.onDidClose(() => {
-          choice.complete(undefined);
+          void choice.complete(undefined);
           disposable.dispose();
         });
         const result = await choice.p;

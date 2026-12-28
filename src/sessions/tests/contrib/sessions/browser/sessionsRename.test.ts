@@ -185,7 +185,7 @@ suite("Sessions rename", () => {
           groups: [group],
           memberships: new Map([[session.sessionId, group.id]]),
         });
-        (
+        void (
           harness.instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -589,7 +589,7 @@ suite("Sessions rename", () => {
       assert.ok(input);
       input.value = "Unfinished draft";
       input.dispatchEvent(new Event("input", { bubbles: true }));
-      pendingOpen.complete();
+      void pendingOpen.complete();
       await pendingOpen.p;
 
       assert.deepStrictEqual(
@@ -2126,7 +2126,7 @@ suite("Sessions rename", () => {
         chat: harness.peerChat,
       });
       harness.chats.set([harness.mainChat], undefined);
-      input.complete("Renamed Peer");
+      void input.complete("Renamed Peer");
       await rename;
 
       assert.deepStrictEqual(harness.managementService.renamedChats, []);
@@ -2140,7 +2140,7 @@ suite("Sessions rename", () => {
 
       const rename = harness.handler(harness.instantiationService);
       harness.focusedChat.set(harness.otherPeerChat, undefined);
-      input.complete("Renamed Peer");
+      void input.complete("Renamed Peer");
       await rename;
 
       assert.deepStrictEqual(harness.managementService.renamedChats, [

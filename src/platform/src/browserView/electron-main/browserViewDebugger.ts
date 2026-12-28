@@ -262,7 +262,7 @@ export class BrowserViewDebugger extends Disposable {
         });
       }
     } else {
-      this._dialogEvaluationBarrier?.complete();
+      void this._dialogEvaluationBarrier?.complete();
       this._dialogEvaluationBarrier = undefined;
     }
   }
@@ -495,7 +495,7 @@ export class BrowserViewDebugger extends Disposable {
 
   override dispose(): void {
     this._isDisposed = true;
-    this._dialogEvaluationBarrier?.error(
+    void this._dialogEvaluationBarrier?.error(
       new Error("Browser view debugger is disposed"),
     );
     this.detachElectronDebugger();

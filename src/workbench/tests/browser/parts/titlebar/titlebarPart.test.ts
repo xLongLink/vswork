@@ -615,7 +615,7 @@ suite("Workbench - Titlebar Part", () => {
     key: string,
     value: string,
   ): void {
-    configurationService.setUserConfiguration(key, value);
+    void configurationService.setUserConfiguration(key, value);
     configurationService.onDidChangeConfigurationEmitter.fire({
       affectsConfiguration: (k: string) => k === key,
     } as IConfigurationChangeEvent);
@@ -772,11 +772,11 @@ suite("Workbench - Titlebar Part", () => {
     menuBarVisibility: string,
     location: string,
   ): void {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "window.menuBarVisibility",
       menuBarVisibility,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "workbench.activityBar.location",
       location,
     );

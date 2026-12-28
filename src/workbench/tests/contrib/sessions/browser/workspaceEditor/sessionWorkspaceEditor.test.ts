@@ -262,7 +262,7 @@ suite("SessionWorkspaceEditor", () => {
       undefined,
       disposables,
     );
-    (
+    void (
       instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService
@@ -1899,7 +1899,7 @@ suite("SessionWorkspaceEditor", () => {
       .at(-1)!
       .click();
     await timeout(0);
-    saved.complete();
+    void saved.complete();
     await widget.flush();
 
     assert.deepStrictEqual(
@@ -1986,7 +1986,7 @@ suite("SessionWorkspaceEditor", () => {
     await timeout(0);
     // Another window adds a folder while the save is refused
     setWorkspace({ ...agents, folders: [vscode, docs, extra] });
-    saved.complete();
+    void saved.complete();
     await widget.flush();
     const refused = {
       ...state(),
@@ -2223,9 +2223,9 @@ suite("SessionWorkspaceEditor", () => {
       button("Cancel").click();
       const closesWhilePending = closes;
       if (succeed) {
-        created.complete();
+        void created.complete();
       } else {
-        created.error(new Error("disk full"));
+        void created.error(new Error("disk full"));
       }
       await widget.flush();
       await timeout(0);
@@ -2707,7 +2707,7 @@ suite("SessionWorkspaceEditor", () => {
       ".session-workspace-editor-duplicate",
     )!;
     const whileSaving = notice.hidden ? undefined : notice.textContent;
-    written.complete();
+    void written.complete();
     await widget.flush();
 
     assert.deepStrictEqual(
@@ -4023,7 +4023,7 @@ suite("SessionWorkspaceEditor", () => {
           group.closeAllEditors(),
         ]);
         await timeout(0);
-        answer.complete(ConfirmResult.DONT_SAVE);
+        void answer.complete(ConfirmResult.DONT_SAVE);
         await closing;
         return result();
       },
@@ -4036,7 +4036,7 @@ suite("SessionWorkspaceEditor", () => {
         answerSaveConfirm(answer.p);
         button("Cancel").click();
         await timeout(0);
-        answer.complete(ConfirmResult.CANCEL);
+        void answer.complete(ConfirmResult.CANCEL);
         await timeout(0);
         const loggedWhileOpen = outcomes();
         return { ...(await result()), loggedWhileOpen };
@@ -4078,7 +4078,7 @@ suite("SessionWorkspaceEditor", () => {
         answerSaveConfirm(answer.p);
         button("Cancel").click();
         await timeout(0);
-        answer.complete(ConfirmResult.CANCEL);
+        void answer.complete(ConfirmResult.CANCEL);
         await timeout(0);
         const loggedWhileOpen = outcomes();
         return { ...(await result()), loggedWhileOpen };
@@ -4139,7 +4139,7 @@ suite("SessionWorkspaceEditor", () => {
         answerSaveConfirm(answer.p);
         button("Cancel").click();
         await timeout(0);
-        answer.complete(ConfirmResult.SAVE);
+        void answer.complete(ConfirmResult.SAVE);
         await timeout(0);
         const focus = focused();
         return { ...(await result()), focused: focus };
@@ -4164,7 +4164,7 @@ suite("SessionWorkspaceEditor", () => {
         answerSaveConfirm(answer.p);
         button("Cancel").click();
         await timeout(0);
-        answer.complete(ConfirmResult.CANCEL);
+        void answer.complete(ConfirmResult.CANCEL);
         await timeout(0);
         return result();
       },

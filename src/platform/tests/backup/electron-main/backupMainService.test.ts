@@ -412,7 +412,7 @@ flakySuite("BackupMainService", () => {
       const fi = toFolderBackupInfo(URI.file(fooFile.fsPath.toUpperCase()));
       service.registerFolderBackup(fi);
       assertEqualFolderInfos(service.testGetFolderBackups(), [fi]);
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         "files.hotExit",
         HotExitConfiguration.ON_EXIT_AND_WINDOW_CLOSE,
       );
@@ -482,7 +482,7 @@ flakySuite("BackupMainService", () => {
           .map((r) => r.workspace.configPath.toString()),
         [URI.file(upperFooPath).toString()],
       );
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         "files.hotExit",
         HotExitConfiguration.ON_EXIT_AND_WINDOW_CLOSE,
       );

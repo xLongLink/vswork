@@ -335,7 +335,7 @@ export class DynamicWorkbenchSecurityConfiguration
     try {
       await this.doCreate();
     } finally {
-      this._ready.complete();
+      void this._ready.complete();
     }
   }
 

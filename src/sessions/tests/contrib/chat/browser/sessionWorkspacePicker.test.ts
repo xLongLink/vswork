@@ -4744,7 +4744,7 @@ suite("WorkspacePicker - Dev Container sample telemetry", () => {
       const pending = new DeferredPromise<void>();
       const { picker, provider, sampleEvents } = setupPicker({
         canSelectWorkspace: () => {
-          pending.complete();
+          void pending.complete();
           return acceptance.p;
         },
       });
@@ -4761,10 +4761,10 @@ suite("WorkspacePicker - Dev Container sample telemetry", () => {
         picker.clearSelection();
       }
       if (decision === "failed") {
-        acceptance.error(new Error("Selection failed"));
+        void acceptance.error(new Error("Selection failed"));
         await rejected;
       } else {
-        acceptance.complete(decision === "superseded");
+        void acceptance.complete(decision === "superseded");
         assert.strictEqual(await selection, false);
       }
       assert.deepStrictEqual(sampleEvents(), []);

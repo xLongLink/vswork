@@ -609,7 +609,7 @@ export class TerminalChatWidget extends Disposable {
           response.onDidChange(async () => {
             if (response.isCanceled) {
               this._requestActiveContextKey.set(false);
-              responsePromise.complete(undefined);
+              void responsePromise.complete(undefined);
               return;
             }
             if (response.isComplete) {
@@ -624,7 +624,7 @@ export class TerminalChatWidget extends Disposable {
                 !!secondCodeBlock,
               );
               this._inlineChatWidget.updateToolbar(true);
-              responsePromise.complete(response);
+              void responsePromise.complete(response);
             }
           }),
         );

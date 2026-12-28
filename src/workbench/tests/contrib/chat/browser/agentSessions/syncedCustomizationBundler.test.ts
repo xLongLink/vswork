@@ -992,7 +992,7 @@ suite("SyncedCustomizationBundler", () => {
     await timeout(0);
 
     const activeStats = memFs.activeStats;
-    statsReleased.complete();
+    void statsReleased.complete();
     assert.strictEqual(activeStats, 10);
     await assert.rejects(disposedBundle, (error) => isCancellationError(error));
     await replacementBundle;
@@ -1658,7 +1658,7 @@ suite("SyncedCustomizationBundler", () => {
     const started = new DeferredPromise<void>();
     const resume = new DeferredPromise<void>();
     sinon.stub(fileService, "readFile").callsFake(async () => {
-      started.complete();
+      void started.complete();
       await resume.p;
       throw new Error("Unavailable test resource");
     });
@@ -1666,7 +1666,7 @@ suite("SyncedCustomizationBundler", () => {
     const bundle = bundler.bundle([{ uri, type: PromptsType.instructions }]);
     await started.p;
     bundler.dispose();
-    resume.complete();
+    void resume.complete();
 
     await assert.rejects(bundle, (error) => isCancellationError(error));
   });

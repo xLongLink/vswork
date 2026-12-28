@@ -254,7 +254,7 @@ suite("ChatMcpAuthenticationContentPart", () => {
         defaultPrevented: event.defaultPrevented,
         fallbackCount,
       };
-      authentication.complete(false);
+      void authentication.complete(false);
       await timeout(0);
       const retry = part.domNode.querySelector<HTMLElement>(".monaco-button");
       assert.ok(retry);
@@ -743,7 +743,7 @@ suite("ChatMcpAuthenticationContentPart", () => {
       hidden: part.domNode.style.display === "none",
       isUsed: data.isUsed,
     };
-    authentication.complete(true);
+    void authentication.complete(true);
     await timeout(0);
 
     assert.deepStrictEqual(

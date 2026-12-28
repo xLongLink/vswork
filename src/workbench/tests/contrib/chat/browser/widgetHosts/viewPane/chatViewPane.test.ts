@@ -1494,7 +1494,7 @@ suite("ChatViewPane session transitions", () => {
         acquireOrLoadSession: async (resource: URI) => reference(resource),
       },
       acquireDefaultNewSession: () => {
-        newChatStarted.complete();
+        void newChatStarted.complete();
         return newChatAcquired.p;
       },
       updateViewState: () => {},
@@ -1577,7 +1577,7 @@ suite("ChatViewPane session transitions", () => {
         acquireOrLoadSession: async (resource: URI) => reference(resource),
       },
       acquireDefaultNewSession: () => {
-        startedA.complete();
+        void startedA.complete();
         return pending.shift()!.p;
       },
       updateViewState: () => {},
@@ -2121,7 +2121,7 @@ suite("ChatViewPane managed permission rules", () => {
         const pending = pane.acquireDefaultNewSession(CancellationToken.None);
         const before = [...selected];
         rules = policyValue;
-        ready.complete();
+        void ready.complete();
         if (required) {
           await assert.rejects(pending);
         } else {
@@ -2345,7 +2345,7 @@ suite("ChatViewPane chat open diagnostics", () => {
     const loading = pane.loadSession(chat);
     await timeout(0);
     pane.loadSessionCts.value?.cancel();
-    acquiring.complete();
+    void acquiring.complete();
     await loading;
     assert.deepStrictEqual(summarize(events), [["panel", "cancelled", false]]);
   });

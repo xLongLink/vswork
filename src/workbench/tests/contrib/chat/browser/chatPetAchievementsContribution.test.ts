@@ -155,8 +155,8 @@ suite("Chat Pet Achievement Contributions", () => {
     servers = [mcpServer("existing-server")];
     const callsBeforeEnablement = { getItemsCalls, queryLocalCalls };
     enabled.set(true, undefined);
-    customizationsLoaded.complete();
-    mcpLoaded.complete();
+    void customizationsLoaded.complete();
+    void mcpLoaded.complete();
     await timeout(0);
     const startupUnlocks = [...unlocked];
 

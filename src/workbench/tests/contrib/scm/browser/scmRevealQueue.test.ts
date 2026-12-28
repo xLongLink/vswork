@@ -40,7 +40,7 @@ suite("SCM reveal queue", () => {
     queue.queue(a, true);
     queue.queue(b, true);
     const done = queue.queue(b, false);
-    firstReveal.complete();
+    void firstReveal.complete();
     await done;
 
     assert.deepStrictEqual(reveals, [
@@ -55,7 +55,7 @@ suite("SCM reveal queue", () => {
     queue.queue(a, true);
     queue.queue(b, true);
     const done = queue.queue(c, false);
-    firstReveal.complete();
+    void firstReveal.complete();
     await done;
 
     assert.deepStrictEqual(reveals, [
@@ -67,7 +67,7 @@ suite("SCM reveal queue", () => {
   test("does not expand the resource again once its reveal that expands has started", async () => {
     const { queue, reveals, firstReveal } = createQueue();
 
-    firstReveal.complete();
+    void firstReveal.complete();
     await queue.queue(b, true);
     await queue.queue(b, false);
 

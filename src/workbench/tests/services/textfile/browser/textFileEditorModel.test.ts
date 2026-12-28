@@ -507,12 +507,12 @@ suite("Files - TextFileEditorModel", () => {
     disposables.add(
       accessor.workingCopyService.onDidRegister((e) => {
         if (isEqual(e.resource, model.resource)) {
-          deferredPromise.complete(model as TextFileEditorModel);
+          void deferredPromise.complete(model as TextFileEditorModel);
         }
       }),
     );
 
-    accessor.testConfigurationService.setUserConfiguration(
+    void accessor.testConfigurationService.setUserConfiguration(
       "files.encoding",
       UTF16be,
     );
@@ -1407,7 +1407,7 @@ suite("Files - TextFileEditorModel external changes", () => {
       ) {
         const result = await computeStringDiffWithMetadata(...args);
         if (this.gate) {
-          this.gate.started.complete();
+          void this.gate.started.complete();
           await this.gate.release.p;
         }
         return { ...result, isCoarse: this.coarse || result.isCoarse };
@@ -1602,7 +1602,7 @@ suite("Files - TextFileEditorModel external changes", () => {
     );
     await gate.started.p;
     retention!.dispose();
-    gate.release.complete();
+    void gate.release.complete();
     const result = await pending;
     const afterRelease = await model.reconcileExternalChanges(
       "FIRST\nmiddle\nlast\n",
@@ -1842,7 +1842,7 @@ suite("Files - TextFileEditorModel external changes", () => {
           break;
       }
       const before = race === "dispose" ? undefined : text.getValue();
-      gate.release.complete();
+      void gate.release.complete();
       const result = await reconciliation;
       assert.deepStrictEqual(
         {

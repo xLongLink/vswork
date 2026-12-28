@@ -85,7 +85,7 @@ suite("PromptToolsCodeLensProvider", () => {
     selectedNames = undefined;
     pickerDisposed = false;
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,
       true,
     );
@@ -166,7 +166,7 @@ suite("PromptToolsCodeLensProvider", () => {
       set validationMessage(message: string | undefined) {
         validationMessage = message;
         if (message && !validation.isSettled) {
-          validation.complete(message);
+          void validation.complete(message);
         }
       },
       setItemTree: (items: IQuickTreeItem[]) => {
@@ -195,7 +195,7 @@ suite("PromptToolsCodeLensProvider", () => {
         return offeredTools.filter((item) => item.checked === true);
       },
       show: () => {
-        shown.complete(picker);
+        void shown.complete(picker);
       },
       hide: () => hidden.fire({ reason: QuickInputHideReason.Other }),
       accept: () => accepted.fire(),

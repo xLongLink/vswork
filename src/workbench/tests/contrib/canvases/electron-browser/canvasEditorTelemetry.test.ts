@@ -96,7 +96,7 @@ suite("CanvasEditor telemetry", () => {
       publicLog2: (name: string, data?: ITelemetryData) => {
         if (name === "agentCanvas.loadCompleted" && data) {
           events.push(data);
-          completed.complete();
+          void completed.complete();
         }
       },
     });
@@ -187,7 +187,7 @@ suite("CanvasEditor telemetry", () => {
     const harness = createHarness({ loadGate: load.p });
     await harness.open();
     assert.deepStrictEqual(harness.events, []);
-    load.complete();
+    void load.complete();
     await harness.completed.p;
     harness.input.setCanvas({ ...harness.canvas, title: "Updated title" });
 
@@ -346,7 +346,7 @@ suite("CanvasEditor telemetry", () => {
       } else {
         harness.editor.clearInput();
       }
-      gate.complete();
+      void gate.complete();
       await harness.completed.p;
       assert.deepStrictEqual(
         {

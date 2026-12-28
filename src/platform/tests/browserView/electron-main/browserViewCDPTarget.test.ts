@@ -239,7 +239,7 @@ suite("BrowserViewCDPTarget", () => {
     const session = disposables.add(new TestSession("late", "page"));
     let closed = false;
     disposables.add(session.onClose(() => (closed = true)));
-    pending.complete(session);
+    void pending.complete(session);
     await assert.rejects(attach, /Target closed while attaching/);
     assert.deepStrictEqual(
       { closed, created, sessions: page.sessions.size },

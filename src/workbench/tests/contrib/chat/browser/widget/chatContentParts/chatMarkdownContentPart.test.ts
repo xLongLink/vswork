@@ -352,7 +352,7 @@ suite("ChatMarkdownContentPart", () => {
     const configService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configService.setUserConfiguration("chat", {
+    void configService.setUserConfiguration("chat", {
       editor: {
         fontSize: 13,
         fontFamily: "default",
@@ -361,7 +361,7 @@ suite("ChatMarkdownContentPart", () => {
         wordWrap: "on",
       },
     });
-    configService.setUserConfiguration("editor", {
+    void configService.setUserConfiguration("editor", {
       fontFamily: "Consolas",
       fontLigatures: false,
       accessibilitySupport: "off",
@@ -625,7 +625,7 @@ suite("ChatMarkdownContentPart", () => {
     const configurationService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.RichLinks,
       false,
     );
@@ -686,7 +686,7 @@ suite("ChatMarkdownContentPart", () => {
           override async open(
             ...args: Parameters<IOpenerService["open"]>
           ): Promise<boolean> {
-            opened.complete(args);
+            void opened.complete(args);
             return true;
           }
         })(),
@@ -734,7 +734,7 @@ suite("ChatMarkdownContentPart", () => {
         const configurationService = instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService;
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.RichLinks,
           richLinks,
         );
@@ -759,7 +759,7 @@ suite("ChatMarkdownContentPart", () => {
             override async open(
               ...args: Parameters<IOpenerService["open"]>
             ): Promise<boolean> {
-              opened.complete(args);
+              void opened.complete(args);
               return true;
             }
           })(),
@@ -1173,7 +1173,7 @@ suite("ChatMarkdownContentPart", () => {
     });
 
     test("reuses image bytes during streaming and revokes blob URLs on disposal", async () => {
-      (
+      void (
         instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService
@@ -1349,7 +1349,7 @@ suite("ChatMarkdownContentPart", () => {
     });
 
     test("opens file images, but not linked or remote images, in the conversation image carousel", () => {
-      (
+      void (
         instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService
@@ -1451,7 +1451,7 @@ suite("ChatMarkdownContentPart", () => {
   });
 
   test("makes response images interactive at the resource that the renderer loads", () => {
-    (
+    void (
       instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService
@@ -1547,7 +1547,7 @@ suite("ChatMarkdownContentPart", () => {
 
   suite("Math", () => {
     setup(async () => {
-      (
+      void (
         instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService
@@ -1602,7 +1602,7 @@ suite("ChatMarkdownContentPart", () => {
     });
 
     test("refreshes only the latest streaming render when math support loads", async () => {
-      (
+      void (
         instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService
@@ -1680,7 +1680,7 @@ suite("ChatMarkdownContentPart", () => {
           ),
         ),
       };
-      (
+      void (
         instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService
@@ -1862,7 +1862,7 @@ suite("ChatMarkdownContentPart", () => {
     const configurationService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.RichLinks,
       false,
     );
@@ -1873,7 +1873,7 @@ suite("ChatMarkdownContentPart", () => {
       "[session](agent-host-session://copilotcli/session-1) [chat](agent-host-session://copilotcli/session-1?chat=chat-2)",
     );
 
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.RichLinks,
       true,
     );
@@ -1943,11 +1943,11 @@ suite("ChatMarkdownContentPart", () => {
     const configService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.IncrementalRenderingBuffering,
       "off",
     );
@@ -2006,11 +2006,11 @@ suite("ChatMarkdownContentPart", () => {
       const configService = instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService;
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "off",
       );
@@ -2079,11 +2079,11 @@ suite("ChatMarkdownContentPart", () => {
       const configService = instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService;
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "off",
       );
@@ -2129,11 +2129,11 @@ suite("ChatMarkdownContentPart", () => {
       const configService = instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService;
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "off",
       );
@@ -4997,7 +4997,7 @@ suite("ChatMarkdownContentPart", () => {
     const configService = instantiationService.get(
       IConfigurationService,
     ) as TestConfigurationService;
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       true,
     );

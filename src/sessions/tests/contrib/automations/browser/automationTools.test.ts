@@ -480,7 +480,7 @@ class FakeSessionsManagementService extends mock<ISessionsManagementService>() {
 
 function createConfigurationService(enabled = true): TestConfigurationService {
   const configurationService = new TestConfigurationService();
-  configurationService.setUserConfiguration(
+  void configurationService.setUserConfiguration(
     CHAT_AUTOMATIONS_ENABLED_SETTING,
     enabled,
   );

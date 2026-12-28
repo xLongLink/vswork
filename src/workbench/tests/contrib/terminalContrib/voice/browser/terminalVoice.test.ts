@@ -190,7 +190,7 @@ suite("TerminalVoiceSession", () => {
 
     session.stop(true);
     activeInstanceChanged.fire(undefined);
-    transcribed.complete("echo hello");
+    void transcribed.complete("echo hello");
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });

@@ -144,7 +144,7 @@ suite("ChatModelFeedbackSurveyService", () => {
     );
 
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("telemetry", {
+    void configurationService.setUserConfiguration("telemetry", {
       feedback: { enabled: options.feedbackEnabled ?? true },
     });
 
@@ -690,7 +690,7 @@ suite("ChatModelFeedbackSurveyService", () => {
     const response = createResponse("req-1");
     const offered = !!service.getSurvey(response);
 
-    configurationService.setUserConfiguration("telemetry", {
+    void configurationService.setUserConfiguration("telemetry", {
       feedback: { enabled: false },
     });
 

@@ -209,12 +209,18 @@ suite("CustomizationMarketplaceService", () => {
         });
       },
     );
-    firstFast.complete({ items: [{ ...entry, identifier: "fast" }], total: 1 });
+    void firstFast.complete({
+      items: [{ ...entry, identifier: "fast" }],
+      total: 1,
+    });
     await timeout(0);
     assert.deepStrictEqual(progress, [
       { items: ["fast"], completed: ["fast"], cached: [] as string[] },
     ]);
-    firstSlow.complete({ items: [{ ...entry, identifier: "slow" }], total: 1 });
+    void firstSlow.complete({
+      items: [{ ...entry, identifier: "slow" }],
+      total: 1,
+    });
     assert.deepStrictEqual(
       (await first).items.map((item) => item.identifier),
       ["fast", "slow"],
@@ -239,11 +245,11 @@ suite("CustomizationMarketplaceService", () => {
         cached: ["fast", "slow"],
       },
     ]);
-    secondFast.complete({
+    void secondFast.complete({
       items: [{ ...entry, identifier: "fresh-fast" }],
       total: 1,
     });
-    secondSlow.complete({
+    void secondSlow.complete({
       items: [{ ...entry, identifier: "fresh-slow" }],
       total: 1,
     });

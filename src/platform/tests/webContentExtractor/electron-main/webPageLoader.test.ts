@@ -754,15 +754,15 @@ suite("WebPageLoader", () => {
 
   test("network policy cancels reported parser-differential requests with the real filter", () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["allowed.example"],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["127.0.0.1", "evil.com"],
     );
@@ -799,15 +799,15 @@ suite("WebPageLoader", () => {
 
   test("network policy blocks reported parser-differential redirects with the real filter", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["allowed.example"],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["127.0.0.1", "evil.com"],
     );
@@ -935,11 +935,11 @@ suite("WebPageLoader", () => {
 
   test("fails closed for empty-authority WebSocket requests", () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["*"],
     );

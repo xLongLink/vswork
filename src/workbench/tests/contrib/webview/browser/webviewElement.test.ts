@@ -195,7 +195,7 @@ suite("WebviewElement", () => {
         encodedWebviewOrigin: string,
       ): string {
         const origin = `https://${encodedWebviewOrigin}.invalid`;
-        initialized.complete(origin);
+        void initialized.complete(origin);
         return origin;
       }
     }
@@ -805,11 +805,11 @@ suite("WebviewElement", () => {
 
     webview.mountTo(container, mainWindow);
     webview.mountTo(container, mainWindow);
-    secondHash.complete("current-origin");
+    void secondHash.complete("current-origin");
     await secondHash.p;
     await timeout(0);
     const afterSecondMount = setSource.callCount - before;
-    firstHash.complete("stale-origin");
+    void firstHash.complete("stale-origin");
     await firstHash.p;
     await timeout(0);
     // The stale hash must not replace the origin that the current mount's shell is checked against.
@@ -969,7 +969,7 @@ suite("WebviewElement", () => {
           "message",
           (event: MessageEvent<WebviewMessage>) => {
             if (event.data.channel === "did-load-resource") {
-              response.complete(event.data.args);
+              void response.complete(event.data.args);
             }
           },
         ),
@@ -1163,7 +1163,7 @@ suite("WebviewElement", () => {
           const message = event.data;
           switch (message.channel) {
             case "did-load-resource":
-              pending.get(message.args.id)?.complete(message.args);
+              void pending.get(message.args.id)?.complete(message.args);
               pending.delete(message.args.id);
               break;
             case "did-load-resource-chunk":
@@ -1175,9 +1175,11 @@ suite("WebviewElement", () => {
               const body = bodies.get(message.args.id);
               if (body && !body.result.isSettled) {
                 if (message.args.error) {
-                  body.result.error(new Error("resource stream failed"));
+                  void body.result.error(new Error("resource stream failed"));
                 } else {
-                  body.result.complete(VSBuffer.concat(body.chunks).toString());
+                  void body.result.complete(
+                    VSBuffer.concat(body.chunks).toString(),
+                  );
                 }
               }
               break;

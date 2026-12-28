@@ -225,7 +225,7 @@ suite("CopyPasteController - paste edit session", () => {
                 endInteraction === "cancelReplacement" &&
                 edit.title === "Resolve test"
               ) {
-                resolveStarted.complete();
+                void resolveStarted.complete();
                 await finishResolve.p;
               }
               return {
@@ -286,7 +286,7 @@ suite("CopyPasteController - paste edit session", () => {
             const selection = selectEdit(1);
             await resolveStarted.p;
             editor.getModel().setValue("changed");
-            finishResolve.complete();
+            void finishResolve.complete();
             await selection;
             controller.clearWidgets();
             assert.deepStrictEqual(
@@ -357,7 +357,7 @@ suite("CopyPasteController - paste edit session", () => {
           pasteMimeTypes: ["text/plain"],
           providedPasteEditKinds: [],
           async provideDocumentPasteEdits() {
-            entered.complete();
+            void entered.complete();
             await finish.p;
             return undefined;
           },

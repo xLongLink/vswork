@@ -147,7 +147,7 @@ suite("Debug - Watch Debug View", () => {
   });
 
   test("watch expressions with display type", () => {
-    configurationService.setUserConfiguration("debug", {
+    void configurationService.setUserConfiguration("debug", {
       showVariableTypes: true,
     });
     instantiationService.stub(IConfigurationService, configurationService);
@@ -159,7 +159,7 @@ suite("Debug - Watch Debug View", () => {
   });
 
   test("watch expressions", () => {
-    configurationService.setUserConfiguration("debug", {
+    void configurationService.setUserConfiguration("debug", {
       showVariableTypes: false,
     });
     instantiationService.stub(IConfigurationService, configurationService);

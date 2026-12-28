@@ -754,7 +754,7 @@ suite("Scheduled chat handoffs", () => {
       () => fixture.service.scheduleChatInput(source.widget),
       /not available/,
     );
-    picker.complete();
+    void picker.complete();
     await scheduling;
     assert.deepStrictEqual(
       { during, picks: fixture.picks, inputEnabled: source.enabled },

@@ -1118,7 +1118,7 @@ suite("Release notes navigation", () => {
         const loaded = new DeferredPromise<void>();
         store.add(
           addDisposableListener(iframe, "load", () => {
-            loaded.complete();
+            void loaded.complete();
           }),
         );
         iframe.style.position = "fixed";
@@ -1269,7 +1269,7 @@ suite("Release notes navigation", () => {
         const navigated = new DeferredPromise<void>();
         store.add(
           addDisposableListener(targetWindow, "hashchange", () => {
-            navigated.complete();
+            void navigated.complete();
           }),
         );
         links[1].click();

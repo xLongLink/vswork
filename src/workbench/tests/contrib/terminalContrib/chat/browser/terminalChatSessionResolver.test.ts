@@ -111,7 +111,7 @@ class TestChatService extends mock<IChatService>() {
     IChatModelReference | undefined
   > {
     this.agentHostAcquisitions++;
-    this.acquisitionStarted.complete();
+    void this.acquisitionStarted.complete();
     return this.agentHostResult ?? this.agentHostReference;
   }
 
@@ -134,7 +134,7 @@ suite("TerminalChatSessionResolver", () => {
     chatSessionsService = new TestChatSessionsService();
     chatService = new TestChatService();
     configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.TerminalAgentHostEnabled,
       true,
     );
@@ -188,7 +188,7 @@ suite("TerminalChatSessionResolver", () => {
   });
 
   test("uses the local session without attempting Agent Host when disabled", async () => {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.TerminalAgentHostEnabled,
       false,
     );
@@ -325,7 +325,7 @@ suite("TerminalChatSessionResolver", () => {
     );
     await chatService.acquisitionStarted.p;
     cancellationSource.cancel();
-    pendingAcquisition.complete(agentHostReference);
+    void pendingAcquisition.complete(agentHostReference);
     const result = await resolving;
 
     assert.deepStrictEqual(

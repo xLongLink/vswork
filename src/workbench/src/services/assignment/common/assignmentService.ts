@@ -697,7 +697,7 @@ export class WorkbenchAssignmentService
         return;
       }
       if (isRevoked()) {
-        result.error(new CancellationError());
+        void result.error(new CancellationError());
         return;
       }
       const endpoint = endpoints[next++];
@@ -735,13 +735,16 @@ export class WorkbenchAssignmentService
           throw new CancellationError();
         }
         this.signedOutAssignmentsEndpoint = endpoint;
-        result.complete({ status: response.status, json: async () => data });
+        void result.complete({
+          status: response.status,
+          json: async () => data,
+        });
       } catch (error) {
         if (result.isSettled) {
           return;
         }
         if (isRevoked()) {
-          result.error(new CancellationError());
+          void result.error(new CancellationError());
           return;
         }
         this.logService.warn(
@@ -753,7 +756,7 @@ export class WorkbenchAssignmentService
           scheduler.cancel();
           void launchNext();
         } else if (pending === 0) {
-          result.error(new Error("All signed-out TAS endpoints failed"));
+          void result.error(new Error("All signed-out TAS endpoints failed"));
         }
       }
     };
@@ -771,7 +774,7 @@ export class WorkbenchAssignmentService
         if (preferred && this.signedOutAssignmentsEndpoint === preferred) {
           this.signedOutAssignmentsEndpoint = undefined;
         }
-        result.error(new Error("Signed-out TAS discovery timed out"));
+        void result.error(new Error("Signed-out TAS discovery timed out"));
       },
       SIGNED_OUT_ASSIGNMENTS_TIMEOUT,
       disposables,

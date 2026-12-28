@@ -414,7 +414,7 @@ suite("Workbench - MCP - Registry", () => {
     };
     store.add(registry.registerCollection(spoofedCollection));
 
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
       true,
     );
@@ -448,7 +448,7 @@ suite("Workbench - MCP - Registry", () => {
 
     assert.strictEqual(registry.collections.get().length, 1);
 
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       mcpAccessConfig,
       McpAccessValue.None,
     );
@@ -460,7 +460,7 @@ suite("Workbench - MCP - Registry", () => {
     } as IConfigurationChangeEvent);
     assert.strictEqual(registry.collections.get().length, 0);
 
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       mcpAccessConfig,
       McpAccessValue.All,
     );
@@ -1134,7 +1134,7 @@ suite("Workbench - MCP - Registry", () => {
         },
       };
       store.add(registry.registerCollection(lazyCollection));
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
         true,
       );
@@ -1516,7 +1516,7 @@ suite("Workbench - MCP - Registry", () => {
     });
 
     test('no collision effect when behavior is "suffix"', () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "chat.mcp.collisionBehavior",
         McpCollisionBehavior.Suffix,
       );

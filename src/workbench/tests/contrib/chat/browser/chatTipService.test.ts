@@ -217,7 +217,10 @@ suite("ChatTipService", () => {
       IProductService,
       createProductService(hasCopilot),
     );
-    configurationService.setUserConfiguration("chat.tips.enabled", tipsEnabled);
+    void configurationService.setUserConfiguration(
+      "chat.tips.enabled",
+      tipsEnabled,
+    );
     return testDisposables.add(
       instantiationService.createInstance(ChatTipService),
     );
@@ -2255,7 +2258,7 @@ suite("ChatTipService", () => {
 
     await service.disableTips();
 
-    configurationService.setUserConfiguration("chat.tips.enabled", true);
+    void configurationService.setUserConfiguration("chat.tips.enabled", true);
 
     const tip2 = service.getWelcomeTip(contextKeyService);
     assert.ok(tip2, "Should return a tip after disabling and re-enabling");
@@ -2287,7 +2290,7 @@ suite("ChatTipService", () => {
     );
 
     await service.disableTips();
-    configurationService.setUserConfiguration("chat.tips.enabled", true);
+    void configurationService.setUserConfiguration("chat.tips.enabled", true);
 
     assert.strictEqual(
       service.getWelcomeTip(contextKeyService),
@@ -3460,7 +3463,7 @@ suite("ChatTipService", () => {
     });
 
     test(`excludes ${tipId} when setting has been changed from default`, async () => {
-      configurationService.setUserConfiguration(settingKey, "changed");
+      void configurationService.setUserConfiguration(settingKey, "changed");
       const service = createService();
       contextKeyService.createKey(
         ChatContextKeys.chatModeKind.key,

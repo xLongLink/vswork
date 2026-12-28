@@ -253,7 +253,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
             description: steps[0].description,
           });
           await steps[0].onBeforeShow?.();
-          started.complete();
+          void started.complete();
           return {
             outcome: await result,
             shown: true,
@@ -631,7 +631,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
       async run(scenario) {
         const payload = scenario.presentation.payload as ISpotlightPayload;
         const steps = payload.resolveSteps!();
-        resolving.complete();
+        void resolving.complete();
         await steps;
         return {
           outcome: OnboardingOutcome.Aborted,
@@ -674,7 +674,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
       await h.started;
       const pendingDuringTour = h.pending();
       const releasedDuringTour = h.events.includes("released");
-      finish.complete(outcome);
+      void finish.complete(outcome);
       await running;
       await h.runner.runWithHandoff(
         h.handoff,
@@ -792,10 +792,10 @@ suite("AgentsWindowInvitationOnboarding", () => {
     );
     await timeout(0);
     const duringHandoff = { pending: h.pending(), presented: [...h.presented] };
-    handoff.complete();
+    void handoff.complete();
     await timeout(0);
     const duringCatalog = { pending: h.pending(), presented: [...h.presented] };
-    catalog.complete(h.session);
+    void catalog.complete(h.session);
     await running;
     await timeout(0);
     assert.deepStrictEqual(
@@ -824,7 +824,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
       cancellation.token,
     );
     cancellation.cancel();
-    handoff.complete();
+    void handoff.complete();
     await running;
     assert.deepStrictEqual(
       { presented: h.presented, pending: h.pending(), events: h.events },
@@ -852,7 +852,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
       kind: SPOTLIGHT_PRESENTATION_KIND,
       async run(scenario) {
         if (scenario.id === blockerId) {
-          blocked.complete();
+          void blocked.complete();
           await finish.p;
         } else {
           const payload = scenario.presentation.payload as ISpotlightPayload;
@@ -897,7 +897,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
       pending: h.pending(),
       targets: [...targets],
     };
-    finish.complete();
+    void finish.complete();
     await Promise.all([blocker, first, second]);
 
     assert.deepStrictEqual(
@@ -931,7 +931,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
             presentationStore.add(
               context.onAbort(() => h.events.push("abort")),
             );
-            started.complete();
+            void started.complete();
             await finish.p;
             h.events.push("cleanup");
             return {
@@ -976,7 +976,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
     );
     await timeout(0);
     const duringCleanup = { events: [...h.events], pending: h.pending() };
-    finish.complete();
+    void finish.complete();
     await Promise.all([first, second]);
 
     assert.deepStrictEqual(
@@ -1064,7 +1064,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
               ...context,
               onDidShow: () => {
                 context.onDidShow?.();
-                shown.complete();
+                void shown.complete();
               },
             }),
         });

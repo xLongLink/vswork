@@ -787,7 +787,7 @@ suite("Sessions - Bulk archive undo", () => {
     const run = test.run();
     await firstStarted.p;
     const startedBeforeCompletion = [...test.state.started];
-    gate.complete();
+    void gate.complete();
     await run;
     assert.deepStrictEqual(
       {

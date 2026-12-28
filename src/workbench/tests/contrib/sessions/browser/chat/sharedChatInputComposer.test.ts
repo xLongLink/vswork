@@ -522,7 +522,7 @@ suite("SharedChatInputComposer", () => {
     });
     const scheduling = composer.schedule();
     composer.setDraft({ inputText: "replacement", attachments: [] });
-    accepted.complete(() => {
+    void accepted.complete(() => {
       released = true;
     });
     await scheduling;
@@ -544,7 +544,7 @@ suite("SharedChatInputComposer", () => {
     const scheduling = composer.schedule();
     composer.dispose();
     widget.input = undefined;
-    accepted.complete(() => {
+    void accepted.complete(() => {
       released = true;
     });
     await scheduling;
@@ -587,7 +587,7 @@ suite("SharedChatInputComposer", () => {
       });
       const sending = composer.submit(true);
       await timeout(0);
-      confirmation.complete(true);
+      void confirmation.complete(true);
       await sending;
       assert.deepStrictEqual(inputTransitions, [
         { enabled: false, preserveFocus: preserveInputFocusOnSend },
@@ -777,7 +777,7 @@ suite("SharedChatInputComposer", () => {
       if (moveFocus === "confirmation") {
         otherControl.focus();
       }
-      confirmation.complete(true);
+      void confirmation.complete(true);
       const sent = await sending;
 
       assert.deepStrictEqual(
@@ -834,7 +834,7 @@ suite("SharedChatInputComposer", () => {
         return editorFocused;
       };
       const confirmation = new DeferredPromise<boolean>();
-      confirmation.complete(true);
+      void confirmation.complete(true);
       const { composer, widget, state } = createComposer({
         sendResult: false,
         confirmSend: confirm ? confirmation : undefined,
@@ -1164,7 +1164,7 @@ suite("SharedChatInputComposer", () => {
       const sending = composer.submit(false);
       await timeout(0);
       const whileConfirming = state().input.enabled;
-      confirmation.complete(confirmed);
+      void confirmation.complete(confirmed);
       const sent = await sending;
       const { requests, input, focusRestored } = state();
 
@@ -1204,7 +1204,7 @@ suite("SharedChatInputComposer", () => {
         submitting: snapshot.isSubmitting,
         attempt: !!snapshot.get().attempt,
       };
-      confirmation.complete(confirmed);
+      void confirmation.complete(confirmed);
       await sending;
 
       assert.deepStrictEqual(
@@ -2032,7 +2032,7 @@ suite("SharedChatInputComposer", () => {
     await timeout(0);
     (widget.setInput as (value: string) => void)("/review");
     const duplicate = await composer.submit();
-    confirmation.complete(true);
+    void confirmation.complete(true);
     const sent = await sending;
     assert.deepStrictEqual(
       {
@@ -2065,7 +2065,7 @@ suite("SharedChatInputComposer", () => {
       const sending = composer.submit();
       await timeout(0);
       (widget.setInput as (value: string) => void)("/review");
-      handling.complete(handled);
+      void handling.complete(handled);
       const sent = await sending;
       assert.deepStrictEqual(
         {
@@ -2122,7 +2122,7 @@ suite("SharedChatInputComposer", () => {
         composer.dispose();
         widget.input = undefined;
       }
-      handling.complete(handled);
+      void handling.complete(handled);
       const sent = await sending;
       results.push({
         change,
@@ -2190,7 +2190,7 @@ suite("SharedChatInputComposer", () => {
     const first = composer.submit();
     await timeout(0);
     const again = await composer.submit();
-    handling.complete(false);
+    void handling.complete(false);
 
     assert.deepStrictEqual(
       {

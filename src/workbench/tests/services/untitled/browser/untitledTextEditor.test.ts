@@ -448,19 +448,21 @@ suite("Untitled text editors", () => {
   test("created with files.defaultLanguage setting", () => {
     const defaultLanguage = "javascript";
     const config = accessor.testConfigurationService;
-    config.setUserConfiguration("files", { defaultLanguage: defaultLanguage });
+    void config.setUserConfiguration("files", {
+      defaultLanguage: defaultLanguage,
+    });
 
     const service = accessor.untitledTextEditorService;
     const input = disposables.add(service.create());
 
     assert.strictEqual(input.getLanguageId(), defaultLanguage);
 
-    config.setUserConfiguration("files", { defaultLanguage: undefined });
+    void config.setUserConfiguration("files", { defaultLanguage: undefined });
   });
 
   test("created with files.defaultLanguage setting (${activeEditorLanguage})", async () => {
     const config = accessor.testConfigurationService;
-    config.setUserConfiguration("files", {
+    void config.setUserConfiguration("files", {
       defaultLanguage: "${activeEditorLanguage}",
     });
 
@@ -471,7 +473,7 @@ suite("Untitled text editors", () => {
 
     assert.strictEqual(model.getLanguageId(), "typescript");
 
-    config.setUserConfiguration("files", { defaultLanguage: undefined });
+    void config.setUserConfiguration("files", { defaultLanguage: undefined });
     accessor.editorService.activeTextEditorLanguageId = undefined;
   });
 
@@ -479,14 +481,16 @@ suite("Untitled text editors", () => {
     const language = "typescript";
     const defaultLanguage = "javascript";
     const config = accessor.testConfigurationService;
-    config.setUserConfiguration("files", { defaultLanguage: defaultLanguage });
+    void config.setUserConfiguration("files", {
+      defaultLanguage: defaultLanguage,
+    });
 
     const service = accessor.untitledTextEditorService;
     const input = disposables.add(service.create({ languageId: language }));
 
     assert.strictEqual(input.getLanguageId(), language);
 
-    config.setUserConfiguration("files", { defaultLanguage: undefined });
+    void config.setUserConfiguration("files", { defaultLanguage: undefined });
   });
 
   test("can change language afterwards", async () => {

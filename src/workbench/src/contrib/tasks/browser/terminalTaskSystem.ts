@@ -888,7 +888,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
           delete this._activeTasks[mapKey];
         }
         // The task ended before its terminal was attached, so there is nothing left to terminate.
-        activeTask.pendingTermination?.complete({ success: true, task });
+        void activeTask.pendingTermination?.complete({ success: true, task });
         if (customExecution) {
           this._fireTaskEvent(
             TaskEvent.general(TaskEventKind.CustomExecutionFinished, task),

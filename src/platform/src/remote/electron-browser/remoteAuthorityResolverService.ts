@@ -131,7 +131,7 @@ export class RemoteAuthorityResolverService
           resolvedAuthority.connectionToken,
         );
       }
-      request.complete({ authority: resolvedAuthority, options });
+      void request.complete({ authority: resolvedAuthority, options });
       this._onDidChangeConnectionData.fire();
     }
   }
@@ -140,7 +140,7 @@ export class RemoteAuthorityResolverService
     if (this._resolveAuthorityRequests.has(authority)) {
       const request = this._resolveAuthorityRequests.get(authority)!;
       // Avoid that this error makes it to telemetry
-      request.error(errors.ErrorNoTelemetry.fromError(err));
+      void request.error(errors.ErrorNoTelemetry.fromError(err));
     }
   }
 

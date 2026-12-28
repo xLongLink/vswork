@@ -2014,7 +2014,7 @@ suite("Sessions list context menus", () => {
       },
     );
     const { instantiationService, store } = harness;
-    (
+    void (
       instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService

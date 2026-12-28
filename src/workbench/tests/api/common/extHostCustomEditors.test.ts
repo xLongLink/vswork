@@ -218,7 +218,7 @@ suite("ExtHostCustomEditors backups", () => {
   });
 
   function completeBackup(index: number, id: string): void {
-    backups[index].result.complete({ id, delete: () => deleted.push(id) });
+    void backups[index].result.complete({ id, delete: () => deleted.push(id) });
   }
 
   test("discards a cancelled backup that finishes after a newer backup", async () => {

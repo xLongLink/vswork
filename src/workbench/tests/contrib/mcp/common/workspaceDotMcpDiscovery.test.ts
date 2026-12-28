@@ -404,7 +404,7 @@ suite("MCP Discovery - workspaceDotMcpDiscovery", () => {
     const load = lazyCollection.lazy.load().then(() => (loadCompleted = true));
     await Promise.resolve();
     const loadCompletedBeforeRead = loadCompleted;
-    initialRead.complete(
+    void initialRead.complete(
       upcastPartial<IFileContent>({
         value: VSBuffer.fromString(
           JSON.stringify({

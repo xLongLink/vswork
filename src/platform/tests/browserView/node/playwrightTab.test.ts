@@ -54,15 +54,15 @@ suite("PlaywrightTab", () => {
 
   test("blocks agent access to reported parser-differential authorities", async () => {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       [],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       [],
     );
@@ -113,7 +113,7 @@ suite("PlaywrightTab", () => {
 
   function createDialogTab() {
     const configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       false,
     );

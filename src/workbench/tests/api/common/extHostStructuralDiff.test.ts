@@ -424,7 +424,7 @@ suite("ExtHost structural diff", () => {
       const pending = new DeferredPromise<vscode.StructuralDiff | undefined>();
       await register({
         provideStructuralDiff: (_original, _modified, _context, token) => {
-          started.complete(token);
+          void started.complete(token);
           return pending.p;
         },
       });

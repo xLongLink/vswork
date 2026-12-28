@@ -128,7 +128,7 @@ export class LocalTerminalBackend
     return this._whenReady.p;
   }
   setReady(): void {
-    this._whenReady.complete();
+    void this._whenReady.complete();
   }
 
   private readonly _onDidRequestDetach = this._register(
@@ -239,7 +239,7 @@ export class LocalTerminalBackend
           `window:${this._nativeHostService.windowId}`,
         ),
       );
-      directProxyClientEventually.complete(client);
+      void directProxyClientEventually.complete(client);
       this._onPtyHostConnected.fire();
 
       // Attach process listeners

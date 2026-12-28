@@ -53,7 +53,7 @@ export function stubModelService(
 ): IModelService {
   instantiationService.stub(IThemeService, new TestThemeService());
   const config = new TestConfigurationService();
-  config.setUserConfiguration("search", { searchOnType: true });
+  void config.setUserConfiguration("search", { searchOnType: true });
   instantiationService.stub(IConfigurationService, config);
   const modelService = instantiationService.createInstance(ModelService);
   addDisposable(modelService);

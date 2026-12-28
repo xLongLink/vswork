@@ -267,7 +267,7 @@ suite("ChatSetupController", () => {
       override signIn(): Promise<
         Awaited<ReturnType<ChatEntitlementRequests["signIn"]>>
       > {
-        signInStarted.complete();
+        void signInStarted.complete();
         return pendingSignIn.p;
       }
     })();
@@ -323,7 +323,7 @@ suite("ChatSetupController", () => {
     await signInStarted.p;
     cancellation.cancel();
     const result = await resultPromise;
-    pendingSignIn.complete({});
+    void pendingSignIn.complete({});
 
     assert.strictEqual(result, undefined);
   });

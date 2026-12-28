@@ -1502,7 +1502,7 @@ suite("SessionsRecentWorkspacesService", () => {
           // The older read times out, after which the newer change is read
           await timeout(1500);
         } else {
-          slow.complete(content(firstFolder));
+          void slow.complete(content(firstFolder));
           await timeout(400);
         }
         assert.deepStrictEqual(listed(), ["second, first"]);
@@ -1532,7 +1532,7 @@ suite("SessionsRecentWorkspacesService", () => {
       await timeout(400);
       // The history is read again, which stalls until it times out, while the file is read
       harness.refreshWith(() => new Promise<IRecentlyOpened>(() => {}));
-      slow.complete(
+      void slow.complete(
         JSON.stringify({ folders: [{ uri: firstFolder.toString() }] }),
       );
       await timeout(6000);
@@ -1652,7 +1652,7 @@ suite("SessionsRecentWorkspacesService", () => {
       await timeout(400);
       watching.dispose();
       harness.service.dispose();
-      slow.complete(
+      void slow.complete(
         JSON.stringify({ folders: [{ uri: firstFolder.toString() }] }),
       );
       await timeout(400);

@@ -1336,7 +1336,7 @@ suite("Sessions - SessionsList workspaces", () => {
           const configurationService = harness.instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService;
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             AppearanceCustomizationSettings.ENABLED,
             appearanceEnabled,
           );

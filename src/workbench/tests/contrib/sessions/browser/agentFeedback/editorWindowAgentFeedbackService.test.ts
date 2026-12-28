@@ -102,7 +102,7 @@ suite("EditorWindowAgentFeedbackService", () => {
   let canonicalOf: (uri: URI) => URI;
 
   function setEnabled(enabled: boolean): void {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       EDITOR_WINDOW_AGENT_FEEDBACK_SETTING,
       enabled,
     );

@@ -247,12 +247,15 @@ suite("FetchWebPageTool effective paths", () => {
     test(name, async () => {
       const fixture = createFixture();
       const config = new TestConfigurationService();
-      config.setUserConfiguration(ChatConfiguration.GlobalAutoApprove, false);
-      config.setUserConfiguration(
+      void config.setUserConfiguration(
+        ChatConfiguration.GlobalAutoApprove,
+        false,
+      );
+      void config.setUserConfiguration(
         ChatConfiguration.ExtensionToolsEnabled,
         true,
       );
-      config.setUserConfiguration(
+      void config.setUserConfiguration(
         ChatConfiguration.AutoApprovedUrls,
         rules ?? { [`${wiki}/*`]: true },
       );

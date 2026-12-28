@@ -1431,7 +1431,7 @@ suite("ContextView", () => {
         const { delegate } = createDelegate({
           onHide: () => {
             hideCount++;
-            hidden.complete();
+            void hidden.complete();
           },
         });
         contextView.show(delegate);

@@ -119,7 +119,7 @@ export class VoiceCodeTranscriptionClient
     const opened = (this._connectDeferred = new DeferredPromise<void>());
     this._connectTimeout = setTimeout(() => {
       if (this._socket === socket && !opened.isSettled) {
-        opened.error(
+        void opened.error(
           new Error("Timed out connecting to the transcription service"),
         );
         socket.close(4000, "connect timeout");
@@ -129,7 +129,7 @@ export class VoiceCodeTranscriptionClient
       if (this._socket === socket) {
         this._clearConnectTimeout();
         this._startPing();
-        opened.complete();
+        void opened.complete();
       }
     };
     socket.onmessage = (event) => {
@@ -143,7 +143,9 @@ export class VoiceCodeTranscriptionClient
       }
       this._clearConnectTimeout();
       if (!opened.isSettled) {
-        opened.error(new Error("Transcription WebSocket connection failed"));
+        void opened.error(
+          new Error("Transcription WebSocket connection failed"),
+        );
         return;
       }
       this._reportError(
@@ -162,10 +164,10 @@ export class VoiceCodeTranscriptionClient
       this._clearSessionInitTimeout();
       this._stopPing();
       const detail = `Transcription connection closed (${event.code})${event.reason ? `: ${event.reason}` : ""}`;
-      this._sessionInit?.error(new Error(detail));
+      void this._sessionInit?.error(new Error(detail));
       this._sessionInit = undefined;
       if (!opened.isSettled) {
-        opened.error(new Error(detail));
+        void opened.error(new Error(detail));
       }
       if (!this._intentionalClose) {
         this._onDidClose.fire(event.code);
@@ -191,7 +193,7 @@ export class VoiceCodeTranscriptionClient
     this._sessionInit = new DeferredPromise<void>();
     this._sessionInitTimeout = setTimeout(() => {
       if (this._sessionInit) {
-        this._sessionInit.error(
+        void this._sessionInit.error(
           new Error("Timed out initializing the transcription session"),
         );
         this._sessionInit = undefined;
@@ -273,7 +275,7 @@ export class VoiceCodeTranscriptionClient
           );
           return;
         }
-        this._sessionInit?.complete();
+        void this._sessionInit?.complete();
         this._sessionInit = undefined;
         this._clearSessionInitTimeout();
         return;

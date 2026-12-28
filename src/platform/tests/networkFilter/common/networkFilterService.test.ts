@@ -22,15 +22,15 @@ suite("AgentNetworkFilterService", () => {
 
   setup(() => {
     configService = new TestConfigurationService();
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       [],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       [],
     );
@@ -52,15 +52,15 @@ suite("AgentNetworkFilterService", () => {
   }
 
   test("allows all domains when filter is disabled, regardless of configured lists", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       false,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["blocked.com"],
     );
@@ -82,7 +82,7 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("explicit browser sandbox restrictions reuse the domain filter without enabling networkFilter", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       false,
     );
@@ -108,7 +108,7 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("explicit browser sandbox outbound access without an allow list permits non-denied hosts", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       false,
     );
@@ -138,19 +138,19 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("Copilot session restrictions do not affect other harnesses or sessions", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       false,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxEnabled,
       AgentSandboxEnabledValue.Off,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowNetwork,
       true,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
@@ -194,15 +194,15 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("only explicit browser restrictions enable sandbox filtering, without caching across calls", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.NetworkFilter,
       false,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxEnabled,
       AgentSandboxEnabledValue.On,
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentSandboxSettingId.AgentSandboxAllowNetwork,
       false,
     );
@@ -237,7 +237,7 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("blocks denied domains", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["evil.com"],
     );
@@ -253,7 +253,7 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("restricts to allowed domains", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
@@ -269,11 +269,11 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("denied takes precedence over allowed", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["*.com"],
     );
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["evil.com"],
     );
@@ -294,11 +294,11 @@ suite("AgentNetworkFilterService", () => {
       { name: "allow-all", allowedDomains: ["*"] },
     ]) {
       test(`blocks Unicode wildcard deny patterns with ${name} policy`, async () => {
-        configService.setUserConfiguration(
+        void configService.setUserConfiguration(
           AgentNetworkDomainSettingId.AllowedNetworkDomains,
           allowedDomains,
         );
-        configService.setUserConfiguration(
+        void configService.setUserConfiguration(
           AgentNetworkDomainSettingId.DeniedNetworkDomains,
           ["*.b\u00fccher.de"],
         );
@@ -339,7 +339,7 @@ suite("AgentNetworkFilterService", () => {
     }
 
     test("allows Unicode wildcard allow patterns without allowing unrelated domains", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["*.b\u00fccher.de"],
       );
@@ -362,7 +362,7 @@ suite("AgentNetworkFilterService", () => {
 
     test("allows file URIs", async () => {
       const service = await createService();
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["*"],
       );
@@ -371,7 +371,7 @@ suite("AgentNetworkFilterService", () => {
 
     test("allows URIs without authority", async () => {
       const service = await createService();
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["*"],
       );
@@ -384,7 +384,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("fails closed for reported HTTP(S) parser-differential URLs with empty authorities", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["*"],
       );
@@ -417,7 +417,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("fails closed for WebSocket parser-differential URLs with empty authorities", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["*"],
       );
@@ -444,7 +444,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("checks domain for http/https URIs", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["example.com"],
       );
@@ -460,7 +460,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("allows explicitly configured local hosts", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["localhost", "*.localhost", "127.0.0.1", "0.0.0.0", "::1"],
       );
@@ -484,11 +484,11 @@ suite("AgentNetworkFilterService", () => {
     ]) {
       test(`blocks reserved localhost subdomains under ${name} rules`, async () => {
         const deniedDomains = ["localhost", "127.0.0.1", "[::1]", "::1"];
-        configService.setUserConfiguration(
+        void configService.setUserConfiguration(
           AgentNetworkDomainSettingId.NetworkFilter,
           !sandboxEnabled,
         );
-        configService.setUserConfiguration(
+        void configService.setUserConfiguration(
           AgentNetworkDomainSettingId.DeniedNetworkDomains,
           sandboxEnabled ? [] : deniedDomains,
         );
@@ -540,11 +540,11 @@ suite("AgentNetworkFilterService", () => {
     }
 
     test("blocks parser-differential authorities denied by policy", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["github.com"],
       );
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["127.0.0.1", "169.254.169.254", "evil.com", "*.evil.com"],
       );
@@ -567,7 +567,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("blocks alternative IPv4 forms denied by policy", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["127.1", "0300.0250.01.01", "0xa9fea9fe"],
       );
@@ -583,7 +583,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("blocks IPv4-mapped IPv6 literals in a deny-only configuration", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["127.0.0.1", "169.254.169.254"],
       );
@@ -602,7 +602,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("blocks bare administrator deny patterns outside well-known public suffixes", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         [
           "evil.xyz",
@@ -685,7 +685,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("blocks wildcard administrator deny patterns outside well-known public suffixes", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         [
           "*.internal",
@@ -713,7 +713,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("blocks mapped and compatible IPv6 forms of wildcard IPv4 deny patterns", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["*.127.1", "*.0300.0250.01.01", "*.0xa9fea9fe"],
       );
@@ -735,7 +735,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("blocks percent-encoded path separators in denied authorities", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["evil.com"],
       );
@@ -766,7 +766,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("does not allow IPv6 literals through a DNS-only allowlist", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["github.com"],
       );
@@ -782,11 +782,11 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("matches explicit IPv6 allow and deny patterns", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["[::1]", "[2001:db8::1]"],
       );
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["[0:0:0:0:0:0:0:1]"],
       );
@@ -802,7 +802,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("blocks unbracketed IPv6 administrator deny patterns", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.DeniedNetworkDomains,
         ["::1", "0:0:0:0:0:0:0:1", "::ffff:127.0.0.1", "fe80::1"],
       );
@@ -818,7 +818,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("fails closed for malformed non-empty HTTP authorities", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["*"],
       );
@@ -853,7 +853,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("fails closed for malformed non-empty WebSocket authorities", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["*"],
       );
@@ -875,7 +875,7 @@ suite("AgentNetworkFilterService", () => {
     });
 
     test("rejects URL authorities whose decoded representation changes the host", async () => {
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AgentNetworkDomainSettingId.AllowedNetworkDomains,
         ["allowed.com"],
       );
@@ -898,7 +898,7 @@ suite("AgentNetworkFilterService", () => {
       }),
     );
 
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
@@ -908,7 +908,7 @@ suite("AgentNetworkFilterService", () => {
   });
 
   test("updates filtering after configuration change", async () => {
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.AllowedNetworkDomains,
       ["example.com"],
     );
@@ -918,7 +918,7 @@ suite("AgentNetworkFilterService", () => {
       true,
     );
 
-    configService.setUserConfiguration(
+    void configService.setUserConfiguration(
       AgentNetworkDomainSettingId.DeniedNetworkDomains,
       ["example.com"],
     );

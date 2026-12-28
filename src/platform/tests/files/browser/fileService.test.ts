@@ -810,7 +810,7 @@ suite("File Service", () => {
           }),
         );
 
-        readFileStreamReady!.complete();
+        void readFileStreamReady!.complete();
 
         return stream;
       }
@@ -887,7 +887,7 @@ suite("File Service", () => {
 
         override async close(): Promise<void> {
           calls.push("close");
-          closeStarted.complete();
+          void closeStarted.complete();
           await finishClose.p;
         }
       })();
@@ -906,7 +906,7 @@ suite("File Service", () => {
       );
       await closeStarted.p;
       const settledBeforeClose = settled;
-      finishClose.complete();
+      void finishClose.complete();
       await rejected;
 
       assert.deepStrictEqual(
@@ -983,7 +983,7 @@ suite("File Service", () => {
               opts: IFileOpenOptions,
             ): Promise<number> {
               if (resource.path === "/first") {
-                firstOpening.complete();
+                void firstOpening.complete();
                 await releaseFirst.p;
               }
               return super.open(resource, opts);
@@ -1020,7 +1020,7 @@ suite("File Service", () => {
     );
     await timeout(0);
     cts.cancel();
-    releaseFirst.complete();
+    void releaseFirst.complete();
 
     await first;
     await assert.rejects(second, CancellationError);
@@ -1103,7 +1103,7 @@ suite("File Service", () => {
               opts?: IFileAtomicReadOptions,
               token?: CancellationToken,
             ): Promise<Uint8Array> {
-              readStarted.complete();
+              void readStarted.complete();
               if (!token) {
                 throw new Error("The read cannot be cancelled without a token");
               }
@@ -1296,10 +1296,10 @@ suite("File Service", () => {
           length: number,
         ): Promise<number> {
           events.push("write started");
-          writeStarted.complete();
+          void writeStarted.complete();
           await finishWrite.p;
           events.push("write finished");
-          writeFinished.complete();
+          void writeFinished.complete();
           if (writeFails) {
             throw new Error("write failed");
           }
@@ -1331,7 +1331,7 @@ suite("File Service", () => {
       );
       await writeStarted.p;
       await timeout(0);
-      finishWrite.complete();
+      void finishWrite.complete();
       const outcome = await result;
       await writeFinished.p;
 
@@ -1561,7 +1561,7 @@ suite("File Service", () => {
           ): Promise<number> {
             events.push(`write ${fd}`);
             if (fd === 0) {
-              writeStarted.complete();
+              void writeStarted.complete();
               await finishWrite.p;
               if (failure === "write") {
                 throw new Error("write failed");
@@ -1599,7 +1599,7 @@ suite("File Service", () => {
       const nextResult = service.writeFile(resource, nextStream);
       await timeout(0);
       const eventsBeforeRelease = events.slice();
-      finishWrite.complete();
+      void finishWrite.complete();
       await Promise.all([firstResult, nextResult]);
 
       assert.deepStrictEqual(

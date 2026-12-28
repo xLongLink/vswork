@@ -1888,7 +1888,7 @@ suite("WorkspaceFolderManagementContribution", () => {
     };
     const listener = agentsWorkspace.onWillChangeWorkspaceFolders((e) => {
       listener.dispose();
-      hold.started.complete();
+      void hold.started.complete();
       e.join(hold.release.p);
     });
     activeSession.set(

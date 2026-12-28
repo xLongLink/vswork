@@ -123,7 +123,7 @@ suite("MainThreadSCM", () => {
       inputBox("/C/"),
     );
     const unregisterA = mainThread.$unregisterSourceControl(0);
-    lateInputBox.complete(resolvedInputBox());
+    void lateInputBox.complete(resolvedInputBox());
     await Promise.all([registerC, unregisterA]);
 
     assert.deepStrictEqual(events, ["add A", "add C", "remove A"]);

@@ -2444,7 +2444,7 @@ suite("Sessions - Workbench", () => {
     const triggersBeforeOffer = [...telemetryService.triggers];
     column.offer();
     const triggersWhileOff = [...telemetryService.triggers];
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING,
       true,
     );

@@ -172,7 +172,7 @@ suite("ChatThinkingTitleService", () => {
     );
     visible = false;
     cancellation.cancel();
-    selectedModels.complete(["utility"]);
+    void selectedModels.complete(["utility"]);
     assert.deepStrictEqual(
       {
         results: await Promise.all([hidden, cancelled]),

@@ -1335,13 +1335,13 @@ export class TestLifecycleService
   set phase(value: LifecyclePhase) {
     this._phase = value;
     if (value === LifecyclePhase.Starting) {
-      this.whenStarted.complete();
+      void this.whenStarted.complete();
     } else if (value === LifecyclePhase.Ready) {
-      this.whenReady.complete();
+      void this.whenReady.complete();
     } else if (value === LifecyclePhase.Restored) {
-      this.whenRestored.complete();
+      void this.whenRestored.complete();
     } else if (value === LifecyclePhase.Eventually) {
-      this.whenEventually.complete();
+      void this.whenEventually.complete();
     }
   }
 

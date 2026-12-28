@@ -2057,7 +2057,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
       }),
     );
     // What waits for the widget gets it once it is rendered, as the body renders, once
-    this._widgetCreated.complete(widget);
+    void this._widgetCreated.complete(widget);
 
     this.trackWidgetVisibility();
 

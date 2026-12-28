@@ -516,7 +516,7 @@ suite("MainThreadCustomEditors", () => {
       textEditor: true,
       capabilities: { supportsNavigation: true },
       resolveNavigation: (_handle, token) => {
-        navigationRequested.complete(token);
+        void navigationRequested.complete(token);
         return navigation.p;
       },
     });
@@ -526,7 +526,7 @@ suite("MainThreadCustomEditors", () => {
     input.dispose();
     assert.strictEqual(pendingToken.isCancellationRequested, true);
     await resolution;
-    navigation.complete({ selection: undefined });
+    void navigation.complete({ selection: undefined });
     assert.strictEqual(input.navigation, undefined);
     assert.strictEqual(fixture.outlineChanges(), 0);
     assert.deepStrictEqual(unexpectedErrors, []);
@@ -587,7 +587,7 @@ suite("MainThreadCustomEditors", () => {
       textEditor: true,
       capabilities: { supportsNavigation: true },
       resolveNavigation: (handle) => {
-        navigationRequested.complete(handle);
+        void navigationRequested.complete(handle);
         return navigation.p;
       },
     });
@@ -604,7 +604,7 @@ suite("MainThreadCustomEditors", () => {
       panelHandle,
       selection,
     );
-    navigation.complete({ selection: undefined });
+    void navigation.complete({ selection: undefined });
     await resolution;
     assert.strictEqual(input.navigation?.selection, selection);
     input.dispose();
@@ -652,15 +652,15 @@ suite("MainThreadCustomEditors", () => {
     );
     const pendingResolution = record();
     // The first resolves, the second fails, and the third closes while it resolves, which a late success doesn't undo
-    pending[0].result.complete(true);
-    pending[1].result.complete(false);
+    void pending[0].result.complete(true);
+    void pending[1].result.complete(false);
     inputs[2].dispose();
-    pending[2].result.complete(true);
+    void pending[2].result.complete(true);
     await timeout(0);
     const resolved = record();
     // The provider goes while the fourth resolves, and a late success doesn't bring the outlines back
     fixture.customEditors.$unregisterEditorProvider(viewType);
-    pending[3].result.complete(true);
+    void pending[3].result.complete(true);
     await timeout(0);
     assert.deepStrictEqual(
       { pendingResolution, resolved, unregistered: record(), unexpectedErrors },

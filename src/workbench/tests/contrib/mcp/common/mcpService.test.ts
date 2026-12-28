@@ -387,14 +387,14 @@ suite("Workbench - MCP - McpService", () => {
       const host = sinon
         .stub(registry.delegates.get()[0], "resolvePolicyVariables")
         .callsFake(() => {
-          resolving.complete();
+          void resolving.complete();
           return resolved.p;
         });
       store.add(toDisposable(() => host.restore()));
       const starting = server.start();
       await resolving.p;
       server.dispose();
-      resolved.complete({
+      void resolved.complete({
         "https://${HOST}/mcp": "https://trusted.example/mcp",
       });
       const state = await starting;

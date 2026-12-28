@@ -422,13 +422,13 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
     if (isMacintosh) {
       this._register(
         this.onDidEnterFullScreen(() => {
-          this.joinNativeFullScreenTransition?.complete(true);
+          void this.joinNativeFullScreenTransition?.complete(true);
         }),
       );
 
       this._register(
         this.onDidLeaveFullScreen(() => {
-          this.joinNativeFullScreenTransition?.complete(true);
+          void this.joinNativeFullScreenTransition?.complete(true);
         }),
       );
     }

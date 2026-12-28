@@ -4434,7 +4434,7 @@ suite("ChatWidget - acceptInput submission", () => {
       const entered = new DeferredPromise<void>();
       const released = new DeferredPromise<void>();
       const wait = async () => {
-        entered.complete();
+        void entered.complete();
         await released.p;
       };
       if (phase === "save") {
@@ -4467,7 +4467,7 @@ suite("ChatWidget - acceptInput submission", () => {
       await entered.p;
       scheduling = true;
       fixture.parsedInput.text = "Scheduled input";
-      released.complete();
+      void released.complete();
       await rejected;
       assert.deepStrictEqual(
         {
@@ -4545,7 +4545,7 @@ suite("ChatWidget - acceptInput submission", () => {
               token,
             ) {
               if (phase === "provide") {
-                entered.complete();
+                void entered.complete();
                 await finish.p;
               }
               if (token.isCancellationRequested) {
@@ -4557,7 +4557,7 @@ suite("ChatWidget - acceptInput submission", () => {
               };
             },
             async resolveDocumentPasteEdit(edit) {
-              entered.complete();
+              void entered.complete();
               await finish.p;
               return edit;
             },
@@ -6407,7 +6407,7 @@ suite("ChatWidget - acceptInput submission", () => {
           "_resolveDirectoryImageAttachments",
           {
             value: async () => {
-              entered.complete();
+              void entered.complete();
               await released.p;
               return [];
             },
@@ -6415,7 +6415,7 @@ suite("ChatWidget - acceptInput submission", () => {
         );
       } else {
         fixture.editorService.saveAll.callsFake(async () => {
-          entered.complete();
+          void entered.complete();
           await released.p;
           return { success: true, editors: [] };
         });
@@ -6433,7 +6433,7 @@ suite("ChatWidget - acceptInput submission", () => {
       );
       await entered.p;
       blocked = true;
-      released.complete();
+      void released.complete();
       const result = await sending;
       assert.deepStrictEqual(
         {
@@ -6490,7 +6490,7 @@ suite("ChatWidget - acceptInput submission", () => {
     const sending = fixture.widget.acceptInput("Test request", fixture.options);
     await timeout(0);
     const whileSaving = [...events];
-    saving.complete();
+    void saving.complete();
     await sending;
 
     assert.deepStrictEqual(
@@ -6517,7 +6517,7 @@ suite("ChatWidget - acceptInput submission", () => {
           options: IChatSendRequestOptions,
         ) => {
           options.onDidCreateResponse?.(undefined, "queued");
-          entered.complete();
+          void entered.complete();
           return { kind: "queued", deferred: queued.p };
         },
       );

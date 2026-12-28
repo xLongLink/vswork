@@ -240,7 +240,7 @@ suite("AgentPlugin format detection", () => {
       removeCount++;
       return true;
     });
-    staleDiscoveryBarrier.complete();
+    void staleDiscoveryBarrier.complete();
     await staleRefresh;
 
     const plugin = getDiscoveredPlugins(discovery)[0];

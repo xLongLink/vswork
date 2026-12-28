@@ -47,8 +47,8 @@ suite("HoverService", () => {
     instantiationService = store.add(new TestInstantiationService());
 
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("workbench.hover.delay", 0);
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration("workbench.hover.delay", 0);
+    void configurationService.setUserConfiguration(
       "workbench.hover.reducedDelay",
       0,
     );
@@ -991,7 +991,7 @@ suite("HoverService", () => {
 
     test("should cancel a delayed hover that has not been shown yet", () =>
       runWithFakedTimers({ useFakeTimers: true }, async () => {
-        (
+        void (
           instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -1438,7 +1438,7 @@ suite("HoverService", () => {
         const target = createTarget();
 
         // Configure reducedDelay to 150ms for this test
-        (
+        void (
           instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -1480,7 +1480,7 @@ suite("HoverService", () => {
     test("should not show a pending hover after the target was clicked", () =>
       runWithFakedTimers({ useFakeTimers: true }, async () => {
         const target = createTarget();
-        (
+        void (
           instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -1505,7 +1505,7 @@ suite("HoverService", () => {
     test("should hide a hover when the mouse left the target shortly before the delay ended", () =>
       runWithFakedTimers({ useFakeTimers: true }, async () => {
         const target = createTarget();
-        (
+        void (
           instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -2115,7 +2115,7 @@ suite("HoverService", () => {
         const reducedDelay = 100;
 
         // Configure reducedDelay setting for this test
-        (
+        void (
           instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService

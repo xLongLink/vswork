@@ -51,7 +51,7 @@ suite("ConfigurationMigrationWorkbenchContribution", () => {
           return {};
         }
         if (overrides?.resource) {
-          folderValue.complete(value);
+          void folderValue.complete(value);
           return {};
         }
         return { user: { value: value as T } };
@@ -111,7 +111,7 @@ suite("ConfigurationMigrationWorkbenchContribution", () => {
         );
         targets.push(target!);
         if (targets.length === (includeApplication ? 2 : 1)) {
-          completed.complete();
+          void completed.complete();
         }
         return Promise.resolve();
       }
@@ -189,7 +189,7 @@ suite("ConfigurationMigrationWorkbenchContribution", () => {
       ): Promise<void> {
         updates.push({ key: updateKey, value, target });
         if (updates.length === 2) {
-          completed.complete();
+          void completed.complete();
         }
         return Promise.resolve();
       }
@@ -267,7 +267,7 @@ suite("ConfigurationMigrationWorkbenchContribution", () => {
         target?: ConfigurationTarget,
       ): Promise<void> {
         updates.push({ key, value, target });
-        completed.complete();
+        void completed.complete();
         return Promise.resolve();
       }
     })();

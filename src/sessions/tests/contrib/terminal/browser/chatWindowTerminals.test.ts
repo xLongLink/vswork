@@ -1831,7 +1831,7 @@ suite("Chat window terminals", () => {
     const showing = terminals.show(window, true);
     await timeout(0);
     onWillClose.fire();
-    pending.complete(terminal(5));
+    void pending.complete(terminal(5));
     const shown = await showing;
 
     // Nor does it listen to the part that holds its terminals, for terminals to take as its own.
@@ -1860,7 +1860,7 @@ suite("Chat window terminals", () => {
     await timeout(0);
     onWillClose.fire();
     const instance = terminal(5, { target: TerminalLocation.Editor });
-    pending.complete(instance);
+    void pending.complete(instance);
     const shown = await showing;
 
     assert.deepStrictEqual(

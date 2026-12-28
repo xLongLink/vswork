@@ -662,7 +662,7 @@ suite("terminalActions", () => {
       customization.show([terminal]);
       hidden.fire();
       // Without the setting, menus are not observed
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         AppearanceCustomizationSettings.ENABLED,
         false,
       );

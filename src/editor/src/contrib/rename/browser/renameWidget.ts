@@ -588,7 +588,7 @@ export class RenameWidget
       this._currentCancelInput = undefined;
       // fixme session cleanup
       this._renameCandidateListView?.clearCandidates();
-      inputResult.complete(focusEditor);
+      void inputResult.complete(focusEditor);
       return true;
     };
 
@@ -629,7 +629,7 @@ export class RenameWidget
       this._renameCandidateListView.clearCandidates();
       // fixme session cleanup
 
-      inputResult.complete({
+      void inputResult.complete({
         newName,
         wantsPreview: supportPreview && wantsPreview,
         stats: {

@@ -77,7 +77,7 @@ suite("PromptHeaderAutocompletion", () => {
     copilotSkillInventory = [];
     otherCopilotSkillInventory = [];
     const testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,
       true,
     );

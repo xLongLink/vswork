@@ -549,30 +549,33 @@ async function renderLifecycle(
   const config = instantiationService.get(
     IConfigurationService,
   ) as TestConfigurationService;
-  config.setUserConfiguration(
+  void config.setUserConfiguration(
     ChatConfiguration.ThinkingStyle,
     ThinkingDisplayMode.Collapsed,
   );
-  config.setUserConfiguration(
+  void config.setUserConfiguration(
     "chat.agent.thinking.collapsedTools",
     CollapsedToolsDisplayMode.Always,
   );
-  config.setUserConfiguration(ChatConfiguration.ThinkingGenerateTitles, false);
-  config.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
+  void config.setUserConfiguration(
+    ChatConfiguration.ThinkingGenerateTitles,
+    false,
+  );
+  void config.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
     mode: "replace",
     phrases: ["Working"],
   });
-  config.setUserConfiguration(
+  void config.setUserConfiguration(
     ChatConfiguration.CollapseCompletedResponses,
     true,
   );
-  config.setUserConfiguration(
+  void config.setUserConfiguration(
     ChatConfiguration.ToolConfirmationCarousel,
     scenario.confirmations === true,
   );
-  config.setUserConfiguration(ChatConfiguration.CheckpointsEnabled, false);
-  config.setUserConfiguration(ChatConfiguration.Verbose, false);
-  config.setUserConfiguration(ChatConfiguration.RichLinks, true);
+  void config.setUserConfiguration(ChatConfiguration.CheckpointsEnabled, false);
+  void config.setUserConfiguration(ChatConfiguration.Verbose, false);
+  void config.setUserConfiguration(ChatConfiguration.RichLinks, true);
   const openAction = instantiationService.createInstance(
     MenuItemAction,
     { id: CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID, title: "Open Subagent" },

@@ -118,7 +118,7 @@ suite("InlineChatAffordance - Telemetry", () => {
 
   test("shown event does NOT fire when mode is off", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         InlineChatConfigKeys.Affordance,
         "off",
       );

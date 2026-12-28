@@ -513,7 +513,7 @@ suite("ChatSubagentContentPart", () => {
       ),
     );
     instantiationService.stub(IMenuService, menuService);
-    (
+    void (
       instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService
@@ -1168,7 +1168,7 @@ suite("ChatSubagentContentPart", () => {
     });
 
     test("a phase pill shows the logo of a model whose provider only its registration names", () => {
-      (
+      void (
         instantiationService.get(
           IConfigurationService,
         ) as TestConfigurationService
@@ -1873,7 +1873,7 @@ suite("ChatSubagentContentPart", () => {
       const configService = instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService;
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         "chat.subagents.useRichRendering",
         false,
       );
@@ -1984,7 +1984,7 @@ suite("ChatSubagentContentPart", () => {
         IConfigurationService,
       ) as TestConfigurationService;
       const setShowCreditUsage = (value: boolean) => {
-        configService.setUserConfiguration(
+        void configService.setUserConfiguration(
           ChatConfiguration.SubagentsShowCreditUsage,
           value,
         );
@@ -2268,7 +2268,7 @@ suite("ChatSubagentContentPart", () => {
         isActive: true,
       };
       const snapshots = [false, true].map((enabled) => {
-        (
+        void (
           instantiationService.get(
             IConfigurationService,
           ) as TestConfigurationService
@@ -2493,7 +2493,10 @@ suite("ChatSubagentContentPart", () => {
         IConfigurationService,
       ) as TestConfigurationService;
       const showModelLogos = (value: boolean) => {
-        configService.setUserConfiguration(ChatConfiguration.ModelLogos, value);
+        void configService.setUserConfiguration(
+          ChatConfiguration.ModelLogos,
+          value,
+        );
         configService.onDidChangeConfigurationEmitter.fire({
           source: ConfigurationTarget.USER,
           affectedKeys: new Set([ChatConfiguration.ModelLogos]),
@@ -6038,7 +6041,7 @@ suite("ChatSubagentContentPart", () => {
       const configService = instantiationService.get(
         IConfigurationService,
       ) as TestConfigurationService;
-      configService.setUserConfiguration(
+      void configService.setUserConfiguration(
         AccessibilityWorkbenchSettingId.ShowChatCheckmarks,
         true,
       );

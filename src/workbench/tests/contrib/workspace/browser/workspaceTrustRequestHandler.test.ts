@@ -70,7 +70,7 @@ suite("WorkspaceTrustRequestHandler", () => {
       })();
     const dialogService = new (class extends mock<IDialogService>() {
       override async prompt<T>(prompt: IPrompt<T>) {
-        shown.complete({
+        void shown.complete({
           message: prompt.message,
           buttons: (prompt.buttons ?? []).map((button) => button.label),
           details: (prompt.custom && typeof prompt.custom === "object"
@@ -334,7 +334,7 @@ suite("WorkspaceTrustRequestHandler", () => {
     const dialogService = new (class extends mock<IDialogService>() {
       override async prompt<T>(prompt: IPrompt<T>) {
         checkboxes.push(prompt.checkbox?.label);
-        prompted.complete();
+        void prompted.complete();
         return { result: undefined };
       }
     })();

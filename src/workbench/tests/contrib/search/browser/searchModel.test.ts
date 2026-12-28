@@ -786,7 +786,7 @@ suite("SearchModel", () => {
         "publicLog",
         (eventName: string) => {
           if (eventName === "searchResultsFirstRender") {
-            firstRender.complete();
+            void firstRender.complete();
           }
         },
       );
@@ -816,7 +816,7 @@ suite("SearchModel", () => {
       if (reportProgress) {
         search.firstCall.args[2]!({ message: "Searching" });
       } else {
-        completion.complete({ results: [], messages: [] });
+        void completion.complete({ results: [], messages: [] });
       }
       await firstRender.p;
       assert.strictEqual(disposables.size, initialCount);
@@ -824,7 +824,7 @@ suite("SearchModel", () => {
       if (reportProgress) {
         assert.strictEqual(completion.isSettled, false);
         search.firstCall.args[2]!({ message: "Still searching" });
-        completion.complete({ results: [], messages: [] });
+        void completion.complete({ results: [], messages: [] });
       }
       await result.asyncResults;
       assert.strictEqual(disposables.size, initialCount);
@@ -1083,7 +1083,7 @@ suite("SearchModel", () => {
             if (query.contentPattern.pattern === "old") {
               queueMicrotask(() => {
                 onProgress?.(previousMatch);
-                previousProgress.complete();
+                void previousProgress.complete();
               });
               return {
                 syncResults: { results: [], messages: [] },
@@ -1129,7 +1129,7 @@ suite("SearchModel", () => {
           await cancelled,
           "Expected the previous search to be cancelled",
         );
-        previousCompletion.complete({ results: [], messages: [] });
+        void previousCompletion.complete({ results: [], messages: [] });
         await clock.runAllAsync();
 
         assert.deepStrictEqual(
@@ -1233,7 +1233,7 @@ suite("SearchModel", () => {
   ): IModelService {
     instantiationService.stub(IThemeService, new TestThemeService());
     const config = new TestConfigurationService();
-    config.setUserConfiguration("search", { searchOnType: true });
+    void config.setUserConfiguration("search", { searchOnType: true });
     instantiationService.stub(IConfigurationService, config);
     const modelService = instantiationService.createInstance(ModelService);
     store.add(modelService);

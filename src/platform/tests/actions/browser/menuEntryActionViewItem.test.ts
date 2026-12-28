@@ -309,7 +309,7 @@ suite("DropdownWithDefaultActionViewItem", () => {
 
     const completePending = () => {
       for (const deferred of pending.splice(0)) {
-        deferred.complete();
+        void deferred.complete();
       }
     };
     const openDropdown = (

@@ -63,7 +63,7 @@ suite("PromptBodyAutocompletion", () => {
   setup(async () => {
     activeTarget = Target.Undefined;
     const testConfigService = new TestConfigurationService();
-    testConfigService.setUserConfiguration(
+    void testConfigService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,
       true,
     );

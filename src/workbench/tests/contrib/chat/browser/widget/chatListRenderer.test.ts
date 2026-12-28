@@ -443,7 +443,7 @@ suite("ChatListRenderer", () => {
   function enableToolConfirmationCarousel(
     configurationService: TestConfigurationService,
   ): void {
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ToolConfirmationCarousel,
       true,
     );
@@ -2020,12 +2020,15 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("chat.editRequests", "hover");
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
+      "chat.editRequests",
+      "hover",
+    );
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
@@ -2164,12 +2167,15 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("chat.editRequests", "hover");
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
+      "chat.editRequests",
+      "hover",
+    );
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
@@ -2412,7 +2418,7 @@ suite("ChatListRenderer", () => {
         true,
         async () => {
           sent++;
-          ran.complete();
+          void ran.complete();
         },
       ),
     );
@@ -2513,7 +2519,10 @@ suite("ChatListRenderer", () => {
     } = createPersistentProgressRenderer({
       rendererOptions: { editable: true },
     });
-    configurationService.setUserConfiguration("chat.editRequests", "inline");
+    void configurationService.setUserConfiguration(
+      "chat.editRequests",
+      "inline",
+    );
     let edits = 0;
     let sends = 0;
     const edit = disposables.add(
@@ -2866,7 +2875,7 @@ suite("ChatListRenderer", () => {
     );
     const states = [true, false].map((enabled) => {
       edit.enabled = enabled;
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "chat.editRequests",
         enabled ? "none" : "inline",
       );
@@ -2920,7 +2929,7 @@ suite("ChatListRenderer", () => {
     const notification = sinon
       .stub(instantiationService.get(INotificationService), "error")
       .callsFake((error) => {
-        notified.complete(error);
+        void notified.complete(error);
       });
     disposables.add(toDisposable(() => notification.restore()));
     const edit = disposables.add(
@@ -2952,7 +2961,7 @@ suite("ChatListRenderer", () => {
       .click();
     renderer.renderElement(node, 0, template);
     const error = new Error("Schedule changed");
-    failure.error(error);
+    void failure.error(error);
     assert.strictEqual(await notified.p, error);
     disposables.dispose();
   });
@@ -2969,7 +2978,10 @@ suite("ChatListRenderer", () => {
       template,
       node,
     } = setup;
-    configurationService.setUserConfiguration("chat.editRequests", "inline");
+    void configurationService.setUserConfiguration(
+      "chat.editRequests",
+      "inline",
+    );
     const request = viewModel.getItems().find(isRequestVM)!;
     setup.model.setPendingRequestHandoffs([setup.request]);
     const handoff = viewModel
@@ -3094,12 +3106,15 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration("chat.editRequests", "hover");
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
+      "chat.editRequests",
+      "hover",
+    );
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
@@ -3464,13 +3479,19 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
-    configurationService.setUserConfiguration("chat.editRequests", "hover");
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
+    void configurationService.setUserConfiguration(
+      "chat.editRequests",
+      "hover",
+    );
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
@@ -3872,10 +3893,13 @@ suite("ChatListRenderer", () => {
   test("working phrases change only for a new activity after the minimum dwell", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const configuration = new TestConfigurationService();
-      configuration.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
-        mode: "replace",
-        phrases: ["Reviewing", "Considering"],
-      });
+      void configuration.setUserConfiguration(
+        ChatConfiguration.ThinkingPhrases,
+        {
+          mode: "replace",
+          phrases: ["Reviewing", "Considering"],
+        },
+      );
       const element = new (class extends mock<IChatResponseViewModel>() {})();
       const first = pickWorkingLabel(element, configuration, 1);
       await timeout(1199);
@@ -3885,10 +3909,13 @@ suite("ChatListRenderer", () => {
       const nextActivity = pickWorkingLabel(element, configuration, 3);
       await timeout(2000);
       const tokenUpdate = pickWorkingLabel(element, configuration, 3);
-      configuration.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
-        mode: "replace",
-        phrases: ["Independent"],
-      });
+      void configuration.setUserConfiguration(
+        ChatConfiguration.ThinkingPhrases,
+        {
+          mode: "replace",
+          phrases: ["Independent"],
+        },
+      );
       const otherElement =
         new (class extends mock<IChatResponseViewModel>() {})();
       assert.deepStrictEqual(
@@ -3912,10 +3939,13 @@ suite("ChatListRenderer", () => {
   test("legacy working phrases preserve the original rolling dwell window and response identity", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const configuration = new TestConfigurationService();
-      configuration.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
-        mode: "replace",
-        phrases: ["Original"],
-      });
+      void configuration.setUserConfiguration(
+        ChatConfiguration.ThinkingPhrases,
+        {
+          mode: "replace",
+          phrases: ["Original"],
+        },
+      );
       const id = generateUuid();
       const element = new (class extends mock<IChatResponseViewModel>() {
         override readonly id = id;
@@ -3923,10 +3953,13 @@ suite("ChatListRenderer", () => {
       const first = pickWorkingLabel(element, configuration);
       await timeout(1000);
       const extended = pickWorkingLabel(element, configuration);
-      configuration.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
-        mode: "replace",
-        phrases: ["Updated"],
-      });
+      void configuration.setUserConfiguration(
+        ChatConfiguration.ThinkingPhrases,
+        {
+          mode: "replace",
+          phrases: ["Updated"],
+        },
+      );
       await timeout(1000);
       const replacement = new (class extends mock<IChatResponseViewModel>() {
         override readonly id = id;
@@ -4408,11 +4441,11 @@ suite("ChatListRenderer", () => {
       } = createPersistentProgressRenderer({
         chatMode: ChatModeKind.Agent,
       });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "accessibility.verboseChatProgressUpdates",
         true,
       );
@@ -4538,7 +4571,7 @@ suite("ChatListRenderer", () => {
       const afterCompletion = label();
       renderer.renderElement(node, 0, template);
       await timeout(0);
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "accessibility.verboseChatProgressUpdates",
         false,
       );
@@ -4878,31 +4911,31 @@ suite("ChatListRenderer", () => {
       lookupLanguageModel: () => undefined,
     });
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       options.persistentProgress ?? ChatProgressAnimation.Draw,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgressVerbosity,
       options.progressVerbosity ?? ChatProgressVerbosity.Verbose,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingStyle,
       options.thinkingStyle ?? ThinkingDisplayMode.Collapsed,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       options.collapsedTools ?? CollapsedToolsDisplayMode.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CheckpointsEnabled,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingPhrases,
       { mode: "replace", phrases: ["Working"] },
     );
@@ -5795,7 +5828,7 @@ suite("ChatListRenderer", () => {
           const announcements = dom.$("div");
           setARIAContainer(announcements);
           disposables.add(toDisposable(() => announcements.remove()));
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             "accessibility.verboseChatProgressUpdates",
             true,
           );
@@ -5882,7 +5915,7 @@ suite("ChatListRenderer", () => {
     test(`sticky progress respects the initial progress border setting (${progressBorder})`, () => {
       const { configurationService, container, renderer, template, node } =
         createPersistentProgressRenderer();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ProgressBorder,
         progressBorder,
       );
@@ -5922,7 +5955,7 @@ suite("ChatListRenderer", () => {
     const announcements = dom.$("div");
     setARIAContainer(announcements);
     disposables.add(toDisposable(() => announcements.remove()));
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "accessibility.verboseChatProgressUpdates",
       true,
     );
@@ -6038,7 +6071,7 @@ suite("ChatListRenderer", () => {
               template,
               node,
             } = setup;
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.CollapseCompletedResponses,
               true,
             );
@@ -6100,7 +6133,7 @@ suite("ChatListRenderer", () => {
             template,
             node,
           } = setup;
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.CollapseCompletedResponses,
             true,
           );
@@ -6149,15 +6182,15 @@ suite("ChatListRenderer", () => {
         template,
         node,
       } = setup;
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         true,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         true,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "word",
       );
@@ -6234,7 +6267,7 @@ suite("ChatListRenderer", () => {
               ),
             };
           };
-          setup.configurationService.setUserConfiguration(
+          void setup.configurationService.setUserConfiguration(
             ChatConfiguration.CollapseCompletedResponses,
             true,
           );
@@ -6259,7 +6292,7 @@ suite("ChatListRenderer", () => {
             sessionResource,
             initialData: { value, serializer: new ChatSessionOperationLog() },
           });
-          restored.configurationService.setUserConfiguration(
+          void restored.configurationService.setUserConfiguration(
             ChatConfiguration.CollapseCompletedResponses,
             true,
           );
@@ -6708,7 +6741,7 @@ suite("ChatListRenderer", () => {
         container.style.fontFamily = "sans-serif";
         // Rows are in the list of a chat widget, where pills take the smaller font of the chat.
         template.rowContainer.classList.add("interactive-list");
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.InlineAttachmentsEnabled,
           true,
         );
@@ -6837,7 +6870,7 @@ suite("ChatListRenderer", () => {
           template,
           node,
         } = createPersistentProgressRenderer();
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.InlineAttachmentsEnabled,
           true,
         );
@@ -6958,11 +6991,11 @@ suite("ChatListRenderer", () => {
         } = createPersistentProgressRenderer({
           rendererOptions: { editable: true },
         });
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.InlineAttachmentsEnabled,
           inline,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "chat.editRequests",
           "inline",
         );
@@ -7091,7 +7124,7 @@ suite("ChatListRenderer", () => {
     ReturnType<typeof createPersistentProgressRenderer>,
     "instantiationService" | "configurationService"
   >): void {
-    configurationService.setUserConfiguration("editor", {
+    void configurationService.setUserConfiguration("editor", {
       fontFamily: "monospace",
     });
     instantiationService.stub(
@@ -7249,7 +7282,7 @@ suite("ChatListRenderer", () => {
         });
         configurePersistentProgressTypography(container, 13);
         container.style.width = `${width}px`;
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           animation,
         );
@@ -7744,7 +7777,7 @@ suite("ChatListRenderer", () => {
       template,
       node,
     } = createPersistentProgressRenderer();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       undefined,
     );
@@ -7769,7 +7802,7 @@ suite("ChatListRenderer", () => {
       workingLogos:
         template.value.querySelectorAll(".chat-working-logo").length,
     };
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Draw,
     );
@@ -7971,7 +8004,7 @@ suite("ChatListRenderer", () => {
       createPersistentProgressRenderer({ chatMode: ChatModeKind.Agent });
     const snapshots = [];
     for (const enabled of [false, true, false]) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         enabled ? ChatProgressAnimation.Draw : ChatProgressAnimation.Off,
       );
@@ -8007,7 +8040,7 @@ suite("ChatListRenderer", () => {
       response,
       request,
     } = createPersistentProgressRenderer();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
@@ -8085,7 +8118,7 @@ suite("ChatListRenderer", () => {
           chatMode: ChatModeKind.Agent,
           collapsedTools: CollapsedToolsDisplayMode.Always,
         });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Off,
       );
@@ -8141,7 +8174,7 @@ suite("ChatListRenderer", () => {
           progressMessageAtBottomOfResponse: true,
         },
       });
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
@@ -8173,7 +8206,7 @@ suite("ChatListRenderer", () => {
       chatMode: ChatModeKind.Agent,
     });
     for (const setup of [thinking, working]) {
-      setup.configurationService.setUserConfiguration(
+      void setup.configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Off,
       );
@@ -8247,11 +8280,11 @@ suite("ChatListRenderer", () => {
                 "monaco-tree-sticky-row",
                 surface === "sticky",
               );
-              configurationService.setUserConfiguration(
+              void configurationService.setUserConfiguration(
                 ChatConfiguration.PersistentProgress,
                 ChatProgressAnimation.Off,
               );
-              configurationService.setUserConfiguration(
+              void configurationService.setUserConfiguration(
                 ChatConfiguration.IncrementalRendering,
                 incremental,
               );
@@ -8306,13 +8339,13 @@ suite("ChatListRenderer", () => {
               const legacy = snapshot();
               assert.strictEqual(legacy.persistentElements, 0);
               for (const animation of Object.values(ChatProgressAnimation)) {
-                configurationService.setUserConfiguration(
+                void configurationService.setUserConfiguration(
                   ChatConfiguration.PersistentProgress,
                   animation,
                 );
                 renderer.renderElement(node, 0, template);
                 await timeout(0);
-                configurationService.setUserConfiguration(
+                void configurationService.setUserConfiguration(
                   ChatConfiguration.PersistentProgress,
                   ChatProgressAnimation.Off,
                 );
@@ -13994,12 +14027,12 @@ suite("ChatListRenderer", () => {
               .trim(),
           };
         };
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Off,
         );
         const legacy = snapshot();
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Draw,
         );
@@ -14008,7 +14041,7 @@ suite("ChatListRenderer", () => {
         const answered = snapshot();
         request.response?.complete();
         const completed = snapshot();
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Off,
         );
@@ -15709,7 +15742,7 @@ suite("ChatListRenderer", () => {
   test("persistent progress preserves required question-tool approvals", () => {
     const { configurationService, model, request, renderer, template, node } =
       createPersistentProgressRenderer();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ToolConfirmationCarousel,
       false,
     );
@@ -15874,7 +15907,7 @@ suite("ChatListRenderer", () => {
       ChatProgressAnimation.Draw,
       ChatProgressAnimation.Off,
     ]) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         progress,
       );
@@ -16163,11 +16196,11 @@ suite("ChatListRenderer", () => {
                   : CollapsedToolsDisplayMode.Off,
               });
               configurePersistentProgressTypography(container, 13);
-              configurationService.setUserConfiguration(
+              void configurationService.setUserConfiguration(
                 ChatConfiguration.PersistentProgress,
                 progress,
               );
-              configurationService.setUserConfiguration(
+              void configurationService.setUserConfiguration(
                 ChatConfiguration.CollapseCompletedResponses,
                 false,
               );
@@ -16465,7 +16498,7 @@ suite("ChatListRenderer", () => {
             chatMode: ChatModeKind.Agent,
             collapsedTools: CollapsedToolsDisplayMode.Always,
           });
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.ToolConfirmationCarousel,
             false,
           );
@@ -17098,7 +17131,7 @@ suite("ChatListRenderer", () => {
           response,
           container,
         } = createPersistentProgressRenderer();
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ResponseStats,
           ChatResponseStats.ProgressWithMessage,
         );
@@ -18034,7 +18067,7 @@ suite("ChatListRenderer", () => {
         for (const alert of host.querySelectorAll(".monaco-alert")) {
           alert.textContent = "";
         }
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "accessibility.verboseChatProgressUpdates",
           verbose,
         );
@@ -18095,7 +18128,7 @@ suite("ChatListRenderer", () => {
         const host = dom.$("div");
         setARIAContainer(host);
         disposables.add(toDisposable(() => host.remove()));
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "accessibility.verboseChatProgressUpdates",
           true,
         );
@@ -18228,7 +18261,7 @@ suite("ChatListRenderer", () => {
       const host = dom.$("div");
       setARIAContainer(host);
       disposables.add(toDisposable(() => host.remove()));
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "accessibility.verboseChatProgressUpdates",
         true,
       );
@@ -18297,7 +18330,7 @@ suite("ChatListRenderer", () => {
     const host = dom.$("div");
     setARIAContainer(host);
     disposables.add(toDisposable(() => host.remove()));
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "accessibility.verboseChatProgressUpdates",
       true,
     );
@@ -18458,7 +18491,7 @@ suite("ChatListRenderer", () => {
       const host = dom.$("div");
       setARIAContainer(host);
       disposables.add(toDisposable(() => host.remove()));
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "accessibility.verboseChatProgressUpdates",
         true,
       );
@@ -18550,7 +18583,7 @@ suite("ChatListRenderer", () => {
   test("persistent progress rotates a generic phrase after ten seconds without a new piece", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const fixture = createPersistentProgressRenderer();
-      fixture.configurationService.setUserConfiguration(
+      void fixture.configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingPhrases,
         { mode: "replace", phrases: ["Reviewing", "Considering"] },
       );
@@ -18647,7 +18680,7 @@ suite("ChatListRenderer", () => {
         template,
         node,
       } = createPersistentProgressRenderer();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ResponseStats,
         ChatResponseStats.Title,
       );
@@ -18718,7 +18751,7 @@ suite("ChatListRenderer", () => {
         container,
       } = createPersistentProgressRenderer();
       configurePersistentProgressTypography(container, 13);
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ResponseStats,
         ChatResponseStats.ProgressWithMessage,
       );
@@ -18883,11 +18916,11 @@ suite("ChatListRenderer", () => {
   test("persistent progress changes a generic phrase every twenty seconds, whatever arrives, while the response stats follow it", () =>
     runWithFakedTimers({ useFakeTimers: true, maxTaskCount: 500 }, async () => {
       const fixture = createPersistentProgressRenderer();
-      fixture.configurationService.setUserConfiguration(
+      void fixture.configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingPhrases,
         { mode: "replace", phrases: ["Reviewing", "Considering"] },
       );
-      fixture.configurationService.setUserConfiguration(
+      void fixture.configurationService.setUserConfiguration(
         ChatConfiguration.ResponseStats,
         ChatResponseStats.ProgressWithMessage,
       );
@@ -18982,7 +19015,7 @@ suite("ChatListRenderer", () => {
   test("persistent progress keeps rotating generic phrases until it reports prolonged inactivity", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const fixture = createPersistentProgressRenderer();
-      fixture.configurationService.setUserConfiguration(
+      void fixture.configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingPhrases,
         { mode: "replace", phrases: ["Reviewing", "Considering"] },
       );
@@ -19101,7 +19134,7 @@ suite("ChatListRenderer", () => {
           template,
           node,
         } = createPersistentProgressRenderer({ backgroundShellCount });
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.IncrementalRendering,
           incremental,
         );
@@ -19318,7 +19351,7 @@ suite("ChatListRenderer", () => {
         const host = dom.$("div");
         setARIAContainer(host);
         disposables.add(toDisposable(() => host.remove()));
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "accessibility.verboseChatProgressUpdates",
           true,
         );
@@ -19520,7 +19553,7 @@ suite("ChatListRenderer", () => {
       content: new MarkdownString("Collecting workspace information"),
     });
     const snapshot = (animation: ChatProgressAnimation) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         animation,
       );
@@ -19583,7 +19616,7 @@ suite("ChatListRenderer", () => {
       } = createPersistentProgressRenderer({
         rendererOptions: { progressMessageAction: action },
       });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         animation,
       );
@@ -19674,11 +19707,11 @@ suite("ChatListRenderer", () => {
     } = createPersistentProgressRenderer({
       rendererOptions: { progressMessageAction: action },
     });
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "accessibility.verboseChatProgressUpdates",
       true,
     );
@@ -19704,7 +19737,7 @@ suite("ChatListRenderer", () => {
     link.focus();
     const changed = update("Initializing Agent Host session");
     const repeated = update("Initializing Agent Host session");
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "accessibility.verboseChatProgressUpdates",
       false,
     );
@@ -19735,7 +19768,7 @@ suite("ChatListRenderer", () => {
     const task = (text: string, settled: boolean): IChatTask => {
       const deferred = new DeferredPromise<string | void>();
       if (settled) {
-        deferred.complete();
+        void deferred.complete();
       }
       return {
         kind: "progressTask",
@@ -19784,7 +19817,7 @@ suite("ChatListRenderer", () => {
       createPersistentProgressRenderer();
     const host = dom.$("div");
     setARIAContainer(host);
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "accessibility.verboseChatProgressUpdates",
       true,
     );
@@ -20061,7 +20094,7 @@ suite("ChatListRenderer", () => {
         collapsedTools: CollapsedToolsDisplayMode.Always,
       });
       configurePersistentProgressTypography(container, 13);
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
@@ -20135,7 +20168,7 @@ suite("ChatListRenderer", () => {
         node,
         container,
       } = createPersistentProgressRenderer();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         true,
       );
@@ -20333,7 +20366,7 @@ suite("ChatListRenderer", () => {
     );
     model.acceptResponseProgress(request, review);
     const snapshots = [false, true, false, true].map((enabled) => {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         enabled ? ChatProgressAnimation.Draw : ChatProgressAnimation.Off,
       );
@@ -20450,7 +20483,7 @@ suite("ChatListRenderer", () => {
             }).length ?? 0;
         const snapshots = [];
         for (const enabled of [false, true, false]) {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             enabled ? ChatProgressAnimation.Draw : ChatProgressAnimation.Off,
           );
@@ -20496,7 +20529,7 @@ suite("ChatListRenderer", () => {
           })),
         );
         if (content.kind === "toolInvocation") {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             ChatProgressAnimation.Draw,
           );
@@ -20543,17 +20576,17 @@ suite("ChatListRenderer", () => {
         node,
       } = setup;
       configurePersistentProgressTypography(container, 13);
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         persistentProgress
           ? ChatProgressAnimation.Draw
           : ChatProgressAnimation.Off,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.TerminalToolsInThinking,
         true,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.AutoExpandToolFailures,
         true,
       );
@@ -20651,11 +20684,11 @@ suite("ChatListRenderer", () => {
               node,
             } = setup;
             configurePersistentProgressTypography(container, fontSize);
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.TerminalToolsInThinking,
               grouped,
             );
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.SimpleTerminalCollapsible,
               true,
             );
@@ -20722,7 +20755,7 @@ suite("ChatListRenderer", () => {
               model.acceptResponseProgress(request, part);
             }
             const render = async (animation: ChatProgressAnimation) => {
-              configurationService.setUserConfiguration(
+              void configurationService.setUserConfiguration(
                 ChatConfiguration.PersistentProgress,
                 animation,
               );
@@ -20919,7 +20952,7 @@ suite("ChatListRenderer", () => {
               chatMode: ChatModeKind.Agent,
             });
             configurePersistentProgressTypography(container, fontSize);
-            configurationService.setUserConfiguration("editor", {
+            void configurationService.setUserConfiguration("editor", {
               fontFamily: "monospace",
             });
             const input = '{"shellId":"verification"}';
@@ -20988,7 +21021,7 @@ suite("ChatListRenderer", () => {
               request.response?.complete();
             }
             const render = async (animation: ChatProgressAnimation) => {
-              configurationService.setUserConfiguration(
+              void configurationService.setUserConfiguration(
                 ChatConfiguration.PersistentProgress,
                 animation,
               );
@@ -21174,7 +21207,7 @@ suite("ChatListRenderer", () => {
           model.acceptResponseProgress(request, tool);
         }
         const render = async (animation: ChatProgressAnimation) => {
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             animation,
           );
@@ -21468,11 +21501,11 @@ suite("ChatListRenderer", () => {
       installSubagentPillRenderer(instantiationService);
       configurePersistentProgressTypography(container, fontSize);
       container.style.width = "360px";
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         AccessibilityWorkbenchSettingId.ShowChatCheckmarks,
         true,
       );
@@ -21677,11 +21710,11 @@ suite("ChatListRenderer", () => {
             template,
             node,
           } = createPersistentProgressRenderer();
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRendering,
             incremental,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.ThinkingGenerateTitles,
             false,
           );
@@ -21842,7 +21875,7 @@ suite("ChatListRenderer", () => {
               try {
                 container.classList.add("monaco-reduce-motion");
                 configurePersistentProgressTypography(container, 13);
-                configurationService.setUserConfiguration(
+                void configurationService.setUserConfiguration(
                   ChatConfiguration.CollapseCompletedResponses,
                   true,
                 );
@@ -21966,11 +21999,11 @@ suite("ChatListRenderer", () => {
             node,
           } = setup;
           configurePersistentProgressTypography(container, 13);
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.PersistentProgress,
             animation,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.CollapseCompletedResponses,
             collapse,
           );
@@ -22056,7 +22089,7 @@ suite("ChatListRenderer", () => {
           node,
         } = setup;
         configurePersistentProgressTypography(container, 13);
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.CollapseCompletedResponses,
           true,
         );
@@ -22216,7 +22249,7 @@ suite("ChatListRenderer", () => {
         );
         disposables.add(toDisposable(() => hover.restore()));
         configurePersistentProgressTypography(container, fontSize);
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.CollapseCompletedResponses,
           true,
         );
@@ -22298,7 +22331,7 @@ suite("ChatListRenderer", () => {
         node,
       } = setup;
       configurePersistentProgressTypography(container, fontSize);
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         false,
       );
@@ -22348,7 +22381,7 @@ suite("ChatListRenderer", () => {
       const before = getLayout(template.value);
       const finalResponse = template.value.lastElementChild;
       const setCollapse = (value: boolean) => {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.CollapseCompletedResponses,
           value,
         );
@@ -22417,7 +22450,7 @@ suite("ChatListRenderer", () => {
     test(`completed response collapse counts tools within a single persistent chain (tools=${toolCount})`, async () => {
       const { configurationService, model, request, renderer, template, node } =
         createPersistentProgressRenderer({ chatMode: ChatModeKind.Agent });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         true,
       );
@@ -22477,7 +22510,7 @@ suite("ChatListRenderer", () => {
           progressVerbosity: ChatProgressVerbosity.Compact,
           collapsedTools: CollapsedToolsDisplayMode.Always,
         });
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.IncrementalRendering,
           true,
         );
@@ -22751,15 +22784,15 @@ suite("ChatListRenderer", () => {
           } = setup;
           configurePersistentProgressTypography(container, fontSize);
           container.style.fontFamily = "sans-serif";
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.CollapseCompletedResponses,
             completed,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRendering,
             true,
           );
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRenderingBuffering,
             "paragraph",
           );
@@ -22811,7 +22844,7 @@ suite("ChatListRenderer", () => {
             request.response?.complete();
           }
           const render = async (animation: ChatProgressAnimation) => {
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.PersistentProgress,
               animation,
             );
@@ -22991,7 +23024,7 @@ suite("ChatListRenderer", () => {
       );
       dom.append(container, dom.$("style")).textContent =
         workbenchCodiconSize[0].cssText;
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         true,
       );
@@ -23106,11 +23139,11 @@ suite("ChatListRenderer", () => {
           node,
         } = setup;
         configurePersistentProgressTypography(container, 13);
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           animation,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.CollapseCompletedResponses,
           true,
         );
@@ -23330,7 +23363,7 @@ suite("ChatListRenderer", () => {
     });
     const { configurationService, model, request, renderer, template, node } =
       setup;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
@@ -23514,7 +23547,7 @@ suite("ChatListRenderer", () => {
     });
     const { configurationService, model, request, renderer, template, node } =
       setup;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
@@ -24512,11 +24545,11 @@ suite("ChatListRenderer", () => {
       });
       const { configurationService, model, request, renderer, template, node } =
         setup;
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Draw,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         true,
       );
@@ -24609,7 +24642,7 @@ suite("ChatListRenderer", () => {
       chatMode: ChatModeKind.Agent,
     });
     const { configurationService, request, renderer, template, node } = setup;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
@@ -24646,7 +24679,7 @@ suite("ChatListRenderer", () => {
       template,
       node,
     } = setup;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
@@ -24737,15 +24770,15 @@ suite("ChatListRenderer", () => {
       node,
     } = setup;
     configurePersistentProgressTypography(container, 13);
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRenderingBuffering,
       "word",
     );
@@ -25062,7 +25095,7 @@ suite("ChatListRenderer", () => {
         collapsedTools: CollapsedToolsDisplayMode.Always,
       });
       try {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingPhrases,
           { mode: "replace", phrases: ["Reviewing", "Considering"] },
         );
@@ -25537,7 +25570,7 @@ suite("ChatListRenderer", () => {
           chatMode: ChatModeKind.Agent,
           progressVerbosity,
         });
-        setup.configurationService.setUserConfiguration(
+        void setup.configurationService.setUserConfiguration(
           ChatConfiguration.CollapseCompletedResponses,
           false,
         );
@@ -25658,7 +25691,7 @@ suite("ChatListRenderer", () => {
           progressVerbosity,
           initialData: { value, serializer: new ChatSessionOperationLog() },
         });
-        restored.configurationService.setUserConfiguration(
+        void restored.configurationService.setUserConfiguration(
           ChatConfiguration.CollapseCompletedResponses,
           false,
         );
@@ -26109,11 +26142,11 @@ suite("ChatListRenderer", () => {
       template,
       node,
     } = setup;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       options.incremental ?? false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingGenerateTitles,
       false,
     );
@@ -26608,11 +26641,11 @@ suite("ChatListRenderer", () => {
         createPersistentProgressRenderer({
           progressVerbosity: ChatProgressVerbosity.Compact,
         });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
@@ -26736,7 +26769,7 @@ suite("ChatListRenderer", () => {
         } = createPersistentProgressRenderer({
           progressVerbosity: ChatProgressVerbosity.Compact,
         });
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingGenerateTitles,
           false,
         );
@@ -26894,7 +26927,7 @@ suite("ChatListRenderer", () => {
         } = createPersistentProgressRenderer({
           progressVerbosity: ChatProgressVerbosity.Compact,
         });
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingGenerateTitles,
           false,
         );
@@ -27109,15 +27142,15 @@ suite("ChatListRenderer", () => {
               node,
             } = setup;
             configurePersistentProgressTypography(container, 13);
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.PersistentProgress,
               animation,
             );
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.TerminalToolsInThinking,
               true,
             );
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.ThinkingGenerateTitles,
               false,
             );
@@ -27230,7 +27263,7 @@ suite("ChatListRenderer", () => {
         } = createPersistentProgressRenderer({
           progressVerbosity: ChatProgressVerbosity.Compact,
         });
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingGenerateTitles,
           false,
         );
@@ -27388,11 +27421,11 @@ suite("ChatListRenderer", () => {
         createPersistentProgressRenderer({
           progressVerbosity: ChatProgressVerbosity.Compact,
         });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
@@ -27476,11 +27509,11 @@ suite("ChatListRenderer", () => {
         createPersistentProgressRenderer({
           progressVerbosity: ChatProgressVerbosity.Compact,
         });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
@@ -27733,7 +27766,7 @@ suite("ChatListRenderer", () => {
       } = await createExpandedPersistentPreview("thinking", {
         incremental: true,
       });
-      configurationService.setUserConfiguration("editor", {
+      void configurationService.setUserConfiguration("editor", {
         fontFamily: "monospace",
       });
       model.acceptResponseProgress(request, {
@@ -27823,7 +27856,7 @@ suite("ChatListRenderer", () => {
           })(),
         );
         configurePersistentProgressTypography(container, fontSize);
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.IncrementalRendering,
           incremental,
         );
@@ -27907,7 +27940,7 @@ suite("ChatListRenderer", () => {
             renderFooterActions: true,
           });
           configurePersistentProgressTypography(container, fontSize);
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRendering,
             incremental,
           );
@@ -27968,7 +28001,7 @@ suite("ChatListRenderer", () => {
             renderFooterActions: true,
           });
           configurePersistentProgressTypography(container, fontSize);
-          configurationService.setUserConfiguration(
+          void configurationService.setUserConfiguration(
             ChatConfiguration.IncrementalRendering,
             incremental,
           );
@@ -28156,7 +28189,7 @@ suite("ChatListRenderer", () => {
         rendererOptions: { progressMessageAtBottomOfResponse: () => false },
       });
       try {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.CollapseCompletedResponses,
           false,
         );
@@ -28459,11 +28492,11 @@ suite("ChatListRenderer", () => {
         chatMode: ChatModeKind.Agent,
         progressVerbosity: ChatProgressVerbosity.Compact,
       });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configurationService.setUserConfiguration("editor", {
+      void configurationService.setUserConfiguration("editor", {
         fontFamily: "monospace",
       });
       configurePersistentProgressTypography(container, 13);
@@ -28527,15 +28560,15 @@ suite("ChatListRenderer", () => {
   test("experiment-enabled persistent progress defaults to compact tool chains without an explicit verbosity", async () => {
     const { configurationService, model, request, renderer, template, node } =
       createPersistentProgressRenderer();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Draw,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgressVerbosity,
       undefined,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingGenerateTitles,
       false,
     );
@@ -28578,7 +28611,7 @@ suite("ChatListRenderer", () => {
   test("changing persistent verbosity rebuilds existing groups and is ignored when progress is Off", async () => {
     const { configurationService, model, request, renderer, template, node } =
       createPersistentProgressRenderer();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingGenerateTitles,
       false,
     );
@@ -28621,7 +28654,7 @@ suite("ChatListRenderer", () => {
       ChatProgressVerbosity.Conversation,
       ChatProgressVerbosity.Verbose,
     ]) {
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgressVerbosity,
         verbosity,
       );
@@ -28636,13 +28669,13 @@ suite("ChatListRenderer", () => {
         ).length,
       });
     }
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
     renderer.renderElement(node, 0, template);
     const legacyParts = template.renderedParts;
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgressVerbosity,
       ChatProgressVerbosity.Compact,
     );
@@ -28822,16 +28855,16 @@ suite("ChatListRenderer", () => {
       );
       const snapshots = [];
       for (const checkmarks of [false, true]) {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           AccessibilityWorkbenchSettingId.ShowChatCheckmarks,
           checkmarks,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Off,
         );
         renderer.renderElement(node, 0, template);
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Draw,
         );
@@ -29235,7 +29268,7 @@ suite("ChatListRenderer", () => {
           thinkingStyle,
           chatMode: ChatModeKind.Agent,
         });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         true,
       );
@@ -29560,13 +29593,13 @@ suite("ChatListRenderer", () => {
         renderer.renderElement(node, 0, template);
         const working = snapshot();
 
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Off,
         );
         renderer.renderElement(node, 0, template);
         const disabled = snapshot();
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Draw,
         );
@@ -29641,19 +29674,19 @@ suite("ChatListRenderer", () => {
         disposables,
       );
       const configurationService = new TestConfigurationService();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Off,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingStyle,
         configuredMode,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         "chat.agent.thinking.collapsedTools",
         CollapsedToolsDisplayMode.Always,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CheckpointsEnabled,
         false,
       );
@@ -29752,7 +29785,7 @@ suite("ChatListRenderer", () => {
       renderer.updateOptions({ readOnly: true });
       renderer.renderElement(node, 0, template);
       const readOnly = snapshot();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingStyle,
         ThinkingDisplayMode.FixedScrolling,
       );
@@ -29787,7 +29820,7 @@ suite("ChatListRenderer", () => {
       });
       renderer.renderElement(node, 0, template);
       const completed = snapshot();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingStyle,
         configuredMode,
       );
@@ -29843,27 +29876,27 @@ suite("ChatListRenderer", () => {
           disposables,
         );
         const configurationService = new TestConfigurationService();
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           ChatProgressAnimation.Off,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingStyle,
           options.style,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingGenerateTitles,
           false,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.IncrementalRendering,
           incremental,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           "chat.agent.thinking.collapsedTools",
           CollapsedToolsDisplayMode.Always,
         );
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.CheckpointsEnabled,
           false,
         );
@@ -30054,27 +30087,27 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingStyle,
       ThinkingDisplayMode.Collapsed,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       CollapsedToolsDisplayMode.Always,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingGenerateTitles,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CheckpointsEnabled,
       false,
     );
@@ -30236,32 +30269,38 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingStyle,
       ThinkingDisplayMode.FixedScrolling,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       CollapsedToolsDisplayMode.Always,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
-    configurationService.setUserConfiguration("workbench.reduceMotion", "on");
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
+    void configurationService.setUserConfiguration(
+      "workbench.reduceMotion",
+      "on",
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IChatService, new MockChatService());
     instantiationService.stub(
@@ -30403,23 +30442,26 @@ suite("ChatListRenderer", () => {
         disposables,
       );
       const configurationService = new TestConfigurationService();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Off,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         incremental,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRenderingBuffering,
         "off",
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CheckpointsEnabled,
         false,
       );
-      configurationService.setUserConfiguration("workbench.reduceMotion", "on");
+      void configurationService.setUserConfiguration(
+        "workbench.reduceMotion",
+        "on",
+      );
       instantiationService.stub(IConfigurationService, configurationService);
       instantiationService.stub(IChatService, new MockChatService());
       instantiationService.stub(
@@ -30659,19 +30701,22 @@ suite("ChatListRenderer", () => {
         disposables,
       );
       const configurationService = new TestConfigurationService();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Off,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.IncrementalRendering,
         false,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CheckpointsEnabled,
         false,
       );
-      configurationService.setUserConfiguration("workbench.reduceMotion", "on");
+      void configurationService.setUserConfiguration(
+        "workbench.reduceMotion",
+        "on",
+      );
       instantiationService.stub(IConfigurationService, configurationService);
       instantiationService.stub(IChatService, new MockChatService());
       instantiationService.stub(
@@ -30798,26 +30843,29 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
     // Incremental rendering defers the re-render to a rAF, so a retained part's render can land
     // after the response was re-rendered into a different template.
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRenderingBuffering,
       "off",
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CheckpointsEnabled,
       false,
     );
-    configurationService.setUserConfiguration("workbench.reduceMotion", "on");
-    configurationService.setUserConfiguration("chat", {
+    void configurationService.setUserConfiguration(
+      "workbench.reduceMotion",
+      "on",
+    );
+    void configurationService.setUserConfiguration("chat", {
       editor: {
         fontSize: 13,
         fontFamily: "default",
@@ -30826,7 +30874,7 @@ suite("ChatListRenderer", () => {
         wordWrap: "on",
       },
     });
-    configurationService.setUserConfiguration("editor", {
+    void configurationService.setUserConfiguration("editor", {
       fontFamily: "Consolas",
       fontLigatures: false,
       accessibilitySupport: "off",
@@ -30988,11 +31036,11 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration("chat", {
+    void configurationService.setUserConfiguration("chat", {
       editor: {
         fontSize: 13,
         fontFamily: "default",
@@ -31001,36 +31049,39 @@ suite("ChatListRenderer", () => {
         wordWrap: "on",
       },
     });
-    configurationService.setUserConfiguration("editor", {
+    void configurationService.setUserConfiguration("editor", {
       fontFamily: "Consolas",
       fontLigatures: false,
       accessibilitySupport: "off",
     });
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingStyle,
       ThinkingDisplayMode.FixedScrolling,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       CollapsedToolsDisplayMode.Always,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IChatService, new MockChatService());
     instantiationService.stub(
@@ -31206,11 +31257,11 @@ suite("ChatListRenderer", () => {
               progressVerbosity,
               chatMode: ChatModeKind.Agent,
             });
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.PersistentProgress,
               progress,
             );
-            configurationService.setUserConfiguration(
+            void configurationService.setUserConfiguration(
               ChatConfiguration.CollapseCompletedResponses,
               true,
             );
@@ -31541,7 +31592,7 @@ suite("ChatListRenderer", () => {
     test(`completed steps stop before the first ${failedImageFirst ? "failed" : "successful"} image generation without moving later content`, async () => {
       const { configurationService, model, request, renderer, template, node } =
         createPersistentProgressRenderer({ chatMode: ChatModeKind.Agent });
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         true,
       );
@@ -31801,7 +31852,7 @@ suite("ChatListRenderer", () => {
       } = createPersistentProgressRenderer();
       configurePersistentProgressTypography(container, 13);
       container.style.width = `${width}px`;
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Off,
       );
@@ -32125,31 +32176,34 @@ suite("ChatListRenderer", () => {
       },
     });
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       CollapsedToolsDisplayMode.Always,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IChatService, new MockChatService());
     instantiationService.stub(
@@ -32430,27 +32484,30 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IChatService, new MockChatService());
     instantiationService.stub(
@@ -32598,27 +32655,30 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IChatService, new MockChatService());
     instantiationService.stub(
@@ -32804,27 +32864,30 @@ suite("ChatListRenderer", () => {
       disposables,
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.IncrementalRendering,
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
-    configurationService.setUserConfiguration(ChatConfiguration.Verbose, false);
+    void configurationService.setUserConfiguration(
+      ChatConfiguration.Verbose,
+      false,
+    );
     instantiationService.stub(IConfigurationService, configurationService);
     instantiationService.stub(IChatService, new MockChatService());
     instantiationService.stub(
@@ -32999,27 +33062,27 @@ suite("ChatListRenderer", () => {
       disposables.add(new MockLanguageModelToolsService()),
     );
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       CollapsedToolsDisplayMode.Always,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.CollapseCompletedResponses,
       true,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.ToolConfirmationCarousel,
       !!chatWidgetService,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );
@@ -33039,10 +33102,10 @@ suite("ChatListRenderer", () => {
         IUserInteractionService,
         new MockUserInteractionService(),
       );
-      configurationService.setUserConfiguration("editor", {
+      void configurationService.setUserConfiguration("editor", {
         fontFamily: "monospace",
       });
-      configurationService.setUserConfiguration("chat", {
+      void configurationService.setUserConfiguration("chat", {
         editor: {
           fontFamily: "default",
           fontSize: 14,
@@ -33182,11 +33245,11 @@ suite("ChatListRenderer", () => {
         template,
         render,
       } = createBackgroundSubagentRenderer();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         ChatProgressAnimation.Draw,
       );
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingStyle,
         thinkingStyle,
       );
@@ -33269,11 +33332,11 @@ suite("ChatListRenderer", () => {
       context.renderer.updateOptions({
         progressMessageAtBottomOfResponse: true,
       });
-      context.configurationService.setUserConfiguration(
+      void context.configurationService.setUserConfiguration(
         ChatConfiguration.PersistentProgress,
         progress,
       );
-      context.configurationService.setUserConfiguration(
+      void context.configurationService.setUserConfiguration(
         ChatConfiguration.ThinkingGenerateTitles,
         false,
       );
@@ -33393,15 +33456,15 @@ suite("ChatListRenderer", () => {
       context.disposables.add(new MockLanguageModelToolsService()),
     );
     context.renderer.updateOptions({ progressMessageAtBottomOfResponse: true });
-    context.configurationService.setUserConfiguration(
+    void context.configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Draw,
     );
-    context.configurationService.setUserConfiguration(
+    void context.configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingPhrases,
       { mode: "replace", phrases: ["Working"] },
     );
-    context.configurationService.setUserConfiguration(
+    void context.configurationService.setUserConfiguration(
       ChatConfiguration.ThinkingGenerateTitles,
       false,
     );
@@ -33534,7 +33597,7 @@ suite("ChatListRenderer", () => {
         "generateTitle",
         async (input: IChatThinkingTitleRequest) => {
           requests.push(input.content);
-          generated.complete();
+          void generated.complete();
           return "Reviewed the implementation";
         },
       );
@@ -33900,15 +33963,15 @@ suite("ChatListRenderer", () => {
         context.renderer.updateOptions({
           progressMessageAtBottomOfResponse: true,
         });
-        context.configurationService.setUserConfiguration(
+        void context.configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingStyle,
           ThinkingDisplayMode.Collapsed,
         );
-        context.configurationService.setUserConfiguration(
+        void context.configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingGenerateTitles,
           false,
         );
-        context.configurationService.setUserConfiguration(
+        void context.configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingPhrases,
           { mode: "replace", phrases: ["Working"] },
         );
@@ -34020,11 +34083,11 @@ suite("ChatListRenderer", () => {
         context.renderer.updateOptions({
           progressMessageAtBottomOfResponse: true,
         });
-        context.configurationService.setUserConfiguration(
+        void context.configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingStyle,
           ThinkingDisplayMode.CollapsedPreview,
         );
-        context.configurationService.setUserConfiguration(
+        void context.configurationService.setUserConfiguration(
           ChatConfiguration.ThinkingGenerateTitles,
           false,
         );
@@ -34506,7 +34569,7 @@ suite("ChatListRenderer", () => {
         ...Object.values(ChatProgressAnimation),
         ChatProgressAnimation.Off,
       ]) {
-        configurationService.setUserConfiguration(
+        void configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           progress,
         );
@@ -34714,11 +34777,11 @@ suite("ChatListRenderer", () => {
         test(`renders sandbox bypass as a terminal confirmation and returns ${selectedOption} ${carousel ? "in the carousel" : "inline"}`, async () => {
           const context = createConfirmationRenderer();
           configureTerminalProgressRenderer(context);
-          context.configurationService.setUserConfiguration(
+          void context.configurationService.setUserConfiguration(
             ChatConfiguration.ToolConfirmationCarousel,
             carousel,
           );
-          context.configurationService.setUserConfiguration(
+          void context.configurationService.setUserConfiguration(
             "chat.tools.terminal.enableAutoApprove",
             true,
           );
@@ -34859,7 +34922,7 @@ suite("ChatListRenderer", () => {
           const context = createConfirmationRenderer();
           configureTerminalProgressRenderer(context);
           context.confirmationContainer.style.width = "320px";
-          context.configurationService.setUserConfiguration(
+          void context.configurationService.setUserConfiguration(
             ChatConfiguration.ToolConfirmationCarousel,
             carousel,
           );
@@ -34923,7 +34986,7 @@ suite("ChatListRenderer", () => {
       ]) {
         test(`preserves sandbox path file confirmation option ${selectedOption} ${carousel ? "in the carousel" : "inline"}`, async () => {
           const context = createConfirmationRenderer();
-          context.configurationService.setUserConfiguration(
+          void context.configurationService.setUserConfiguration(
             ChatConfiguration.ToolConfirmationCarousel,
             carousel,
           );
@@ -35178,7 +35241,7 @@ suite("ChatListRenderer", () => {
         test(`names the intention in the title without repeating it ${sideChatSupported ? "and explains the command in one side chat" : "or offering Explain without side chats"} ${carousel ? "in the carousel" : "inline"}`, async () => {
           const context = createConfirmationRenderer();
           configureTerminalProgressRenderer(context);
-          context.configurationService.setUserConfiguration(
+          void context.configurationService.setUserConfiguration(
             ChatConfiguration.ToolConfirmationCarousel,
             carousel,
           );
@@ -35238,7 +35301,7 @@ suite("ChatListRenderer", () => {
           explain?.click();
           explain?.click();
           const disabledWhileAsking = explain?.classList.contains("disabled");
-          sideChat.response.complete();
+          void sideChat.response.complete();
           await timeout(0);
 
           assert.deepStrictEqual(
@@ -35317,7 +35380,7 @@ suite("ChatListRenderer", () => {
       ).find((button) => button.textContent === "Explain");
       assert.ok(explain);
       explain.click();
-      sideChat.response.complete();
+      void sideChat.response.complete();
       await timeout(0);
 
       assert.deepStrictEqual(
@@ -35720,7 +35783,7 @@ suite("ChatListRenderer", () => {
         context.renderer.updateOptions({
           progressMessageAtBottomOfResponse: true,
         });
-        context.configurationService.setUserConfiguration(
+        void context.configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           progress,
         );
@@ -35799,7 +35862,7 @@ suite("ChatListRenderer", () => {
         context.renderer.updateOptions({
           progressMessageAtBottomOfResponse: true,
         });
-        context.configurationService.setUserConfiguration(
+        void context.configurationService.setUserConfiguration(
           ChatConfiguration.PersistentProgress,
           progress,
         );
@@ -35924,7 +35987,7 @@ suite("ChatListRenderer", () => {
 
     test("renders confirmations inline when the carousel is disabled", async () => {
       const context = createConfirmationRenderer();
-      context.configurationService.setUserConfiguration(
+      void context.configurationService.setUserConfiguration(
         ChatConfiguration.ToolConfirmationCarousel,
         false,
       );
@@ -36064,7 +36127,7 @@ suite("ChatListRenderer", () => {
       const readOnlyCount = context.carousel?.pendingCount ?? 0;
       context.renderer.updateOptions({ readOnly: false });
       const editableCount = context.carousel?.pendingCount ?? 0;
-      context.configurationService.setUserConfiguration(
+      void context.configurationService.setUserConfiguration(
         ChatConfiguration.ToolConfirmationCarousel,
         false,
       );
@@ -36503,7 +36566,7 @@ suite("ChatListRenderer", () => {
         configurationService,
         render,
       } = createBackgroundSubagentRenderer();
-      configurationService.setUserConfiguration(
+      void configurationService.setUserConfiguration(
         ChatConfiguration.CollapseCompletedResponses,
         false,
       );
@@ -37159,19 +37222,19 @@ suite("ChatListRenderer", () => {
       lookupLanguageModel: () => undefined,
     });
     const configurationService = new TestConfigurationService();
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       ChatConfiguration.PersistentProgress,
       ChatProgressAnimation.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.agent.thinking.collapsedTools",
       CollapsedToolsDisplayMode.Off,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.enabled",
       false,
     );
-    configurationService.setUserConfiguration(
+    void configurationService.setUserConfiguration(
       "chat.checkpoints.showFileChanges",
       false,
     );

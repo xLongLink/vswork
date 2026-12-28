@@ -4932,7 +4932,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
           part.data = {};
           part.isUsed = true;
           part.dismissedByTerminalInput = true;
-          part.completion.complete({ answers: undefined });
+          void part.completion.complete({ answers: undefined });
           return;
         }
       }
@@ -5053,10 +5053,10 @@ class ActiveTerminalExecution
         commandId,
         commandLineForMetadata,
       );
-      this._completionDeferred.complete(result);
+      void this._completionDeferred.complete(result);
       return result;
     } catch (e) {
-      this._completionDeferred.error(e);
+      void this._completionDeferred.error(e);
       throw e;
     }
   }

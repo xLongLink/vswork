@@ -1081,7 +1081,7 @@ export class ResourceQueue implements IDisposable {
 
   private releaseDrainers(): void {
     for (const drainer of this.drainers) {
-      drainer.complete();
+      void drainer.complete();
     }
 
     this.drainers.clear();
@@ -1171,9 +1171,9 @@ export class TaskQueue {
 
     try {
       const result = await next.task();
-      next.deferred.complete(result);
+      void next.deferred.complete(result);
     } catch (e) {
-      next.deferred.error(e);
+      void next.deferred.error(e);
     } finally {
       this._runningTask = undefined;
       this._processQueue();
@@ -1188,9 +1188,9 @@ export class TaskQueue {
     this._pendingTasks = [];
     for (const task of tasks) {
       if (task.setUndefinedWhenCleared) {
-        task.deferred.complete(undefined);
+        void task.deferred.complete(undefined);
       } else {
-        task.deferred.error(new CancellationError());
+        void task.deferred.error(new CancellationError());
       }
     }
   }
@@ -2553,12 +2553,12 @@ export class AsyncIterableSource<T> {
   }
 
   resolve(): void {
-    this._deferred.complete();
+    void this._deferred.complete();
   }
 
   reject(error: Error): void {
     this._errorFn(error);
-    this._deferred.complete();
+    void this._deferred.complete();
   }
 
   emitOne(item: T): void {
@@ -2645,9 +2645,9 @@ class ProducerConsumer<T> {
     value: ProducerConsumerValue<T>,
   ): void {
     if (value.ok) {
-      deferred.complete(value.value);
+      void deferred.complete(value.value);
     } else {
-      deferred.error(value.error);
+      void deferred.error(value.error);
     }
   }
 
@@ -2780,7 +2780,7 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
         emitter1.reject(err);
         emitter2.reject(err);
       } finally {
-        defer.complete();
+        void defer.complete();
       }
     };
 

@@ -75,7 +75,7 @@ export class LoopbackAuthServer implements ILoopbackServer {
                 location: `/done?error=${reqUrl.searchParams.get("error_description") || error}`,
               });
               res.end();
-              deferredPromise.error(new Error(error));
+              void deferredPromise.error(new Error(error));
               break;
             }
             if (!code || !state) {
@@ -88,10 +88,10 @@ export class LoopbackAuthServer implements ILoopbackServer {
                 location: `/done?error=${encodeURIComponent("State does not match.")}`,
               });
               res.end();
-              deferredPromise.error(new Error("State does not match."));
+              void deferredPromise.error(new Error("State does not match."));
               break;
             }
-            deferredPromise.complete({ code, state });
+            void deferredPromise.complete({ code, state });
             res.writeHead(302, { location: "/done" });
             res.end();
             break;
@@ -135,7 +135,7 @@ export class LoopbackAuthServer implements ILoopbackServer {
       throw new Error("Server is already started");
     }
     const portTimeout = setTimeout(() => {
-      deferredPromise.error(new Error("Timeout waiting for port"));
+      void deferredPromise.error(new Error("Timeout waiting for port"));
     }, 5000);
     server.on("listening", () => {
       const address = server.address();
@@ -148,7 +148,7 @@ export class LoopbackAuthServer implements ILoopbackServer {
       }
 
       clearTimeout(portTimeout);
-      deferredPromise.complete();
+      void deferredPromise.complete();
     });
     server.on("error", (err: NodeJS.ErrnoException) => {
       if (err.code === "EADDRINUSE") {
@@ -158,10 +158,12 @@ export class LoopbackAuthServer implements ILoopbackServer {
         return;
       }
       clearTimeout(portTimeout);
-      deferredPromise.error(new Error(`Error listening to server: ${err}`));
+      void deferredPromise.error(
+        new Error(`Error listening to server: ${err}`),
+      );
     });
     server.on("close", () => {
-      deferredPromise.error(new Error("Closed"));
+      void deferredPromise.error(new Error("Closed"));
     });
     // Best effort to use a specific port, but fallback to a random one if it is in use
     server.listen(DEFAULT_AUTH_FLOW_PORT, "127.0.0.1");
@@ -172,20 +174,22 @@ export class LoopbackAuthServer implements ILoopbackServer {
     const deferredPromise = new DeferredPromise<void>();
     const server = await this._server;
     if (!server.listening) {
-      deferredPromise.complete();
+      void deferredPromise.complete();
       return deferredPromise.p;
     }
     server.close((err) => {
       if (err) {
-        deferredPromise.error(err);
+        void deferredPromise.error(err);
       } else {
-        deferredPromise.complete();
+        void deferredPromise.complete();
       }
     });
     // If the server is not closed within 5 seconds, reject the promise
     setTimeout(() => {
       if (!deferredPromise.isResolved) {
-        deferredPromise.error(new Error("Timeout waiting for server to close"));
+        void deferredPromise.error(
+          new Error("Timeout waiting for server to close"),
+        );
       }
     }, 5000);
     return deferredPromise.p;

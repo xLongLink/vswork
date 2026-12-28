@@ -232,7 +232,7 @@ export class McpElicitationService implements IMcpElicitationService {
 
           store.add(
             token.onCancellationRequested(() => {
-              carousel.completion.complete({ answers: undefined });
+              void carousel.completion.complete({ answers: undefined });
             }),
           );
 
