@@ -21,6 +21,12 @@ import { teardown } from "./processes";
 import { ChildProcess } from "child_process";
 import type { AxeResults, RunOptions } from "axe-core";
 
+declare global {
+  interface Window {
+    axe: typeof import("axe-core");
+  }
+}
+
 // Load axe-core source for injection into pages (works with Electron)
 let axeSource = "";
 try {
@@ -131,11 +137,17 @@ export class PlaywrightDriver {
     if ("browserWindow" in this.application) {
       const window = await this.application.browserWindow(this.page);
       try {
-        return await window.evaluate((window, size) => {
-          const [width, height] = window.getSize();
-          window.setSize(size.width, size.height);
-          return { width, height };
-        }, size);
+        return await window.evaluate(
+          (
+            window: Pick<Electron.BrowserWindow, "getSize" | "setSize">,
+            size,
+          ) => {
+            const [width, height] = window.getSize();
+            window.setSize(size.width, size.height);
+            return { width, height };
+          },
+          size,
+        );
       } finally {
         await window.dispose();
       }
@@ -1112,6 +1124,7 @@ export class PlaywrightDriver {
             : String(fallbackErr);
         throw new Error(
           `robustClick fallback failed for '${selector}'. Original page.click error: ${orig}. Fallback error: ${fb}`,
+          { cause: fallbackErr },
         );
       }
     }
@@ -1290,24 +1303,19 @@ export class PlaywrightDriver {
     }
 
     // Build context for axe.run
-    const context: { include?: string[]; exclude?: string[][] } = {};
+    const context: { include?: string[]; exclude: string[][] } = {
+      exclude: [[".monaco-editor .view-lines"], [".xterm-screen canvas"]],
+    };
 
     if (options?.selector) {
       context.include = [options.selector];
     }
-
-    // Exclude known problematic areas
-    context.exclude = [
-      [".monaco-editor .view-lines"],
-      [".xterm-screen canvas"],
-    ];
 
     // Run axe-core analysis
     const results = await measureAndLog(
       () =>
         this.page.evaluate(
           ([ctx, opts]) => {
-            // @ts-expect-error axe is injected globally
             return window.axe.run(ctx, opts);
           },
           [context, runOptions] as const,
@@ -1316,7 +1324,7 @@ export class PlaywrightDriver {
       this.options.logger,
     );
 
-    return results as AxeResults;
+    return results;
   }
 
   /**

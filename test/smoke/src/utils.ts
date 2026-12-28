@@ -7,6 +7,15 @@ import { Suite, Context } from "mocha";
 import { dirname, join } from "path";
 import { Application, ApplicationOptions, Logger } from "../../automation";
 
+declare global {
+  namespace Mocha {
+    interface Context {
+      app: Application;
+      defaultOptions: ApplicationOptions & { userDataDir: string };
+    }
+  }
+}
+
 export function describeRepeat(
   n: number,
   description: string,
@@ -20,7 +29,7 @@ export function describeRepeat(
 export function itRepeat(
   n: number,
   description: string,
-  callback: (this: Context) => any,
+  callback: (this: Context) => void | Promise<void>,
 ): void {
   for (let i = 0; i < n; i++) {
     it(`${description} (iteration ${i})`, callback);
@@ -42,7 +51,7 @@ export function installDiagnosticsHandler(
   appFn?: () => Application | undefined,
 ) {
   // Before each suite
-  before(async function () {
+  before(function () {
     const suiteTitle = this.currentTest?.parent?.title;
     logger.log("");
     logger.log(`>>> Suite start: '${suiteTitle ?? "unknown"}' <<<`);
@@ -169,9 +178,10 @@ export function getRandomUserDataDir(baseUserDataDir: string): string {
   // Pick a random user data dir suffix that is not
   // too long to not run into max path length issues
   // https://github.com/microsoft/vscode/issues/34988
-  const userDataPathSuffix = [...Array(8)]
-    .map(() => Math.random().toString(36)[3])
-    .join("");
+  const userDataPathSuffix = Array.from(
+    { length: 8 },
+    () => Math.random().toString(36)[3],
+  ).join("");
 
   return baseUserDataDir.concat(`-${userDataPathSuffix}`);
 }
@@ -182,6 +192,12 @@ export function timeout(i: number) {
       resolve();
     }, i);
   });
+}
+
+function toError(error: unknown): Error {
+  return error instanceof Error
+    ? error
+    : new Error(String(error), { cause: error });
 }
 
 export async function retryWithRestart(
@@ -195,8 +211,8 @@ export async function retryWithRestart(
     const result = await Promise.race([
       testFn().then(
         () => true,
-        (error) => {
-          lastError = error;
+        (error: unknown) => {
+          lastError = toError(error);
           return false;
         },
       ),
@@ -218,10 +234,10 @@ export interface ITask<T> {
 }
 
 export async function retry<T>(
-  task: ITask<Promise<T>>,
+  task: ITask<T | Promise<T>>,
   delay: number,
   retries: number,
-  onBeforeRetry?: () => Promise<unknown>,
+  onBeforeRetry?: () => void | Promise<void>,
 ): Promise<T> {
   let lastError: Error | undefined;
 
@@ -237,7 +253,7 @@ export async function retry<T>(
 
       return await task();
     } catch (error) {
-      lastError = error as Error;
+      lastError = toError(error);
 
       await timeout(delay);
     }

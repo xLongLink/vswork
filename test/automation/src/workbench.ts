@@ -25,7 +25,7 @@ import { Task } from "./task";
 import { Chat } from "./chat";
 
 export interface Commands {
-  runCommand(command: string, options?: IRunCommandOptions): Promise<any>;
+  runCommand(command: string, options?: IRunCommandOptions): Promise<void>;
 }
 
 export class Workbench {

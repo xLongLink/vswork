@@ -48,7 +48,7 @@ export class Notebook {
     await this.quickAccess.runCommand("notebook.cell.quitEdit");
   }
 
-  async waitForTypeInEditor(text: string): Promise<any> {
+  async waitForTypeInEditor(text: string) {
     const editor = `${activeRowSelector} .monaco-editor`;
 
     await this.code.waitForElement(editor);
@@ -61,13 +61,13 @@ export class Notebook {
     await this._waitForActiveCellEditorContents((c) => c.indexOf(text) > -1);
   }
 
-  async waitForActiveCellEditorContents(contents: string): Promise<any> {
+  async waitForActiveCellEditorContents(contents: string) {
     return this._waitForActiveCellEditorContents((str) => str === contents);
   }
 
   private async _waitForActiveCellEditorContents(
     accept: (contents: string) => boolean,
-  ): Promise<any> {
+  ) {
     const selector = `${activeRowSelector} .monaco-editor .view-lines`;
     return this.code.waitForTextContent(selector, undefined, (c) =>
       accept(c.replace(/\u00a0/g, " ")),

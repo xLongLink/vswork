@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { join } from "path";
-import { Application, Logger } from "../../../../automation";
+import { Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -18,7 +18,7 @@ export function setup(logger: Logger) {
     });
 
     it("verifies that application launches when user data directory has non-ascii characters", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.explorer.openExplorerView();
     });
   });

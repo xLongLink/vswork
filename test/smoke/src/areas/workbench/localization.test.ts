@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Logger, Application } from "../../../../automation";
+import { Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -11,7 +11,7 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     it('starts with "DE" locale and verifies title and viewlets text is in German', async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.restart({ extraArgs: ["--locale=DE"] });
 

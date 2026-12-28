@@ -20,7 +20,7 @@ export function setup(options?: { skipSuite: boolean }) {
       let terminal: Terminal;
       let settingsEditor: SettingsEditor;
       before(async function () {
-        app = this.app as Application;
+        app = this.app;
         terminal = app.workbench.terminal;
         settingsEditor = app.workbench.settingsEditor;
         await setTerminalTestSettings(app, [

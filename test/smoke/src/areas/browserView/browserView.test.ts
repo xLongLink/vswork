@@ -62,7 +62,7 @@ export function setup(logger: Logger): void {
     });
 
     afterEach(async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const pageClosePromises = [...openPages]
         .filter((page) => !page.isClosed())
         .map((page) => page.waitForEvent("close"));
@@ -80,7 +80,7 @@ export function setup(logger: Logger): void {
     });
 
     it("opens an HTML file in a locked browser editor", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const htmlPath = path.join(
         app.workspacePathOrFolder,
         "browser-editor-smoke.html",
@@ -131,7 +131,7 @@ export function setup(logger: Logger): void {
     });
 
     it("navigates, reloads, and exposes page history", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const browserPage = await openBrowserPage(
         app,
         `${baseUrl}/navigation/a`,
@@ -185,7 +185,7 @@ export function setup(logger: Logger): void {
     });
 
     it("integrates page find and keyboard routing with the workbench", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const browserPage = await openBrowserPage(
         app,
         `${baseUrl}/keyboard`,
@@ -227,7 +227,7 @@ export function setup(logger: Logger): void {
     });
 
     it("remembers camera permissions and shares them with about:blank frames", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const browserPage = await openBrowserPage(
         app,
         `${baseUrl}/permission`,
@@ -335,7 +335,7 @@ export function setup(logger: Logger): void {
     });
 
     it("does not add page overflow when highlighting scrollable content", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const browserPage = await openBrowserPage(
         app,
         `${baseUrl}/overflow`,
@@ -412,7 +412,7 @@ export function setup(logger: Logger): void {
     });
 
     it("preserves native page lifecycle across editors, popups, and restart", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const lifecycleUrl = `${baseUrl}/lifecycle`;
       const browserPage = await openBrowserPage(app, lifecycleUrl, openPages);
       const workbenchPage = app.code.driver.currentPage;
@@ -472,10 +472,23 @@ export function setup(logger: Logger): void {
         .locator(".tab", { hasText: "Browser Smoke Written Popup" })
         .waitFor();
       assert.deepStrictEqual(
-        await writtenPage.evaluate(() => ({
-          content: document.querySelector("#written-content")?.textContent,
-          openerTitle: window.opener.document.title,
-        })),
+        await writtenPage.evaluate(() => {
+          const opener: unknown = window.opener;
+          if (
+            !opener ||
+            typeof opener !== "object" ||
+            !("document" in opener) ||
+            !opener.document ||
+            typeof opener.document !== "object" ||
+            !("title" in opener.document)
+          ) {
+            throw new Error("Missing popup opener document");
+          }
+          return {
+            content: document.querySelector("#written-content")?.textContent,
+            openerTitle: opener.document.title,
+          };
+        }),
         {
           content: "Written by opener",
           openerTitle: "Browser Smoke Lifecycle",

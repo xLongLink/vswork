@@ -20,7 +20,6 @@ import {
   getDevElectronPath,
   getBuildElectronPath,
   getBuildVersion,
-  ApplicationOptions,
 } from "../../automation";
 import { retry } from "./utils";
 import { fetchFromUpdateServer } from "./updateServer";
@@ -162,7 +161,7 @@ const workspacePath = path.join(testDataPath, `vscode-smoketest-express`);
 const extensionsPath = path.join(testDataPath, "extensions-dir");
 fs.mkdirSync(extensionsPath, { recursive: true });
 
-function fail(errorMessage): void {
+function fail(errorMessage: string): void {
   logger.log(errorMessage);
   if (!opts.verbose) {
     console.error(errorMessage);
@@ -299,7 +298,7 @@ async function setupRepository(): Promise<void> {
       // Stalled transfers are aborted after 30s so that the retries fit within
       // the timeout of the root `before` hook.
       await retry(
-        async () => {
+        () => {
           logger.log("Cloning test project repository...");
           const res = cp.spawnSync(
             "git",
@@ -326,7 +325,7 @@ async function setupRepository(): Promise<void> {
         },
         5000,
         5,
-        async () => {
+        () => {
           logger.log("Retrying to clone test project repository...");
           fs.rmSync(workspacePath, {
             recursive: true,
@@ -370,11 +369,17 @@ async function ensureStableCode(): Promise<void> {
       );
     }
 
-    const versions: string[] = await measureAndLog(
+    const versions = await measureAndLog<unknown>(
       () => versionsReq.json(),
       "versionReq.json()",
       logger,
     );
+    if (
+      !Array.isArray(versions) ||
+      !versions.every((v) => typeof v === "string")
+    ) {
+      throw new Error("Expected a list of release versions");
+    }
     const stableVersion = versions.find((raw) => {
       const version = parseVersion(raw);
       return (
@@ -426,8 +431,8 @@ async function ensureStableCode(): Promise<void> {
         ),
       1000,
       3,
-      async () => {
-        fs.rmSync(stableCodeDestination, {
+      () => {
+        return fs.promises.rm(stableCodeDestination, {
           recursive: true,
           force: true,
           maxRetries: 10,
@@ -495,7 +500,7 @@ async function setup(): Promise<void> {
 before(async function () {
   this.timeout(5 * 60 * 1000); // increase since we download VSCode
 
-  const options: ApplicationOptions = {
+  const options: Mocha.Context["defaultOptions"] = {
     quality,
     version: parseVersion(version ?? "0.0.0"),
     codePath: opts.build,
@@ -529,8 +534,8 @@ before(async function () {
 after(async function () {
   try {
     await measureAndLog(
-      async () => {
-        fs.rmSync(testDataPath, {
+      () => {
+        return fs.promises.rm(testDataPath, {
           recursive: true,
           force: true,
           maxRetries: 10,

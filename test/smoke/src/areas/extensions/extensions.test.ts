@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Application, Logger } from "../../../../automation";
+import { Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -16,7 +16,7 @@ export function setup(logger: Logger) {
     });
 
     it.skip("install and enable vscode-smoketest-check extension", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.extensions.installExtension(
         "ms-vscode.vscode-smoketest-check",

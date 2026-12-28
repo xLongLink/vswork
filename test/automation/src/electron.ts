@@ -180,24 +180,42 @@ function parseVersion(version: string) {
   };
 }
 
+export function readManifestString(path: string, key: string): string {
+  const manifest: unknown = JSON.parse(fs.readFileSync(path, "utf8"));
+  const value: unknown =
+    manifest && typeof manifest === "object" && Reflect.get(manifest, key);
+  if (typeof value !== "string" || !value) {
+    throw new Error(`Expected ${key} in ${path}`);
+  }
+  return value;
+}
+
 export function getDevElectronPath(): string {
   const buildPath = join(root, ".build");
-  const product = require(join(root, "product.json"));
+  const product = join(root, "product.json");
 
   switch (process.platform) {
     case "darwin":
       return join(
         buildPath,
         "electron",
-        `${product.nameLong}.app`,
+        `${readManifestString(product, "nameLong")}.app`,
         "Contents",
         "MacOS",
-        `${product.nameShort}`,
+        readManifestString(product, "nameShort"),
       );
     case "linux":
-      return join(buildPath, "electron", `${product.applicationName}`);
+      return join(
+        buildPath,
+        "electron",
+        readManifestString(product, "applicationName"),
+      );
     case "win32":
-      return join(buildPath, "electron", `${product.nameShort}.exe`);
+      return join(
+        buildPath,
+        "electron",
+        `${readManifestString(product, "nameShort")}.exe`,
+      );
     default:
       throw new Error("Unsupported platform.");
   }
@@ -206,13 +224,7 @@ export function getDevElectronPath(): string {
 export function getBuildElectronPath(root: string): string {
   switch (process.platform) {
     case "darwin": {
-      const packageJson = require(
-        join(root, "Contents", "Resources", "app", "package.json"),
-      );
-      const product = require(
-        join(root, "Contents", "Resources", "app", "product.json"),
-      );
-      const { major, minor } = parseVersion(packageJson.version);
+      const { major, minor } = parseVersion(getBuildVersion(root));
       // For macOS builds using the legacy Electron binary name, versions up to and including
       // 1.109.x ship the executable as "Electron". From later versions onward, the executable
       // is renamed to match product.nameShort. This check preserves compatibility with older
@@ -220,53 +232,52 @@ export function getBuildElectronPath(root: string): string {
       if (major === 1 && minor <= 109) {
         return join(root, "Contents", "MacOS", "Electron");
       } else {
-        return join(root, "Contents", "MacOS", product.nameShort);
+        return join(
+          root,
+          "Contents",
+          "MacOS",
+          readManifestString(getBuildProductPath(root), "nameShort"),
+        );
       }
     }
     case "linux": {
-      const product = require(join(root, "resources", "app", "product.json"));
-      return join(root, product.applicationName);
+      return join(
+        root,
+        readManifestString(getBuildProductPath(root), "applicationName"),
+      );
     }
     case "win32": {
-      const productPath = findFilePath(
+      return join(
         root,
-        join("resources", "app", "product.json"),
+        `${readManifestString(getBuildProductPath(root), "nameShort")}.exe`,
       );
-      const product = require(productPath);
-      return join(root, `${product.nameShort}.exe`);
     }
     default:
       throw new Error("Unsupported platform.");
   }
 }
 
-export function getBuildProductPath(root: string): string {
+function getBuildManifestPath(root: string, file: string): string {
   switch (process.platform) {
     case "darwin":
-      return join(root, "Contents", "Resources", "app", "product.json");
+      return join(root, "Contents", "Resources", "app", file);
     case "win32":
       // On Windows the built app may nest the payload inside a subdirectory
-      // (e.g. VSCode-win32-x64), so search for product.json rather than
+      // (e.g. VSCode-win32-x64), so search for the manifest rather than
       // assuming it lives directly under the root.
-      return findFilePath(root, join("resources", "app", "product.json"));
+      return findFilePath(root, join("resources", "app", file));
     default:
-      return join(root, "resources", "app", "product.json");
+      return join(root, "resources", "app", file);
   }
 }
 
+export function getBuildProductPath(root: string): string {
+  return getBuildManifestPath(root, "product.json");
+}
+
 export function getBuildVersion(root: string): string {
-  switch (process.platform) {
-    case "darwin":
-      return require(join(root, "Contents", "Resources", "app", "package.json"))
-        .version;
-    case "win32": {
-      const packagePath = findFilePath(
-        root,
-        join("resources", "app", "package.json"),
-      );
-      return require(packagePath).version;
-    }
-    default:
-      return require(join(root, "resources", "app", "package.json")).version;
-  }
+  return readManifestString(
+    getBuildManifestPath(root, "package.json"),
+    "version",
+  );
 }

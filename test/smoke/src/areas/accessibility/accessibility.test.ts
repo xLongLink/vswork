@@ -19,8 +19,8 @@ export function setup(logger: Logger, opts: { web?: boolean }) {
 
     let app: Application;
 
-    before(async function () {
-      app = this.app as Application;
+    before(function () {
+      app = this.app;
     });
 
     describe("Workbench", function () {

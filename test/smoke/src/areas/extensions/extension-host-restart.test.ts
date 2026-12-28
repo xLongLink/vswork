@@ -6,7 +6,7 @@
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { Application, Logger } from "../../../../automation";
+import { Logger } from "../../../../automation";
 import { installAllHandlers, timeout } from "../../utils";
 
 /**
@@ -29,7 +29,7 @@ export function setup(logger: Logger) {
     it("kills blocked extension host on window reload (windowLifecycleBound)", async function () {
       this.timeout(60_000);
 
-      const app = this.app as Application;
+      const app = this.app;
       const pidFile = path.join(os.tmpdir(), "vscode-ext-host-pid.txt");
 
       if (fs.existsSync(pidFile)) {
@@ -87,7 +87,7 @@ export function setup(logger: Logger) {
     it("allows extensions to gracefully deactivate on window reload (windowLifecycleGraceTime)", async function () {
       this.timeout(60_000);
 
-      const app = this.app as Application;
+      const app = this.app;
       const pidFile = path.join(
         os.tmpdir(),
         "vscode-ext-host-pid-graceful.txt",
@@ -173,7 +173,7 @@ export function setup(logger: Logger) {
     it("kills blocked extension host on restart extension host (issue #296681)", async function () {
       this.timeout(90_000);
 
-      const app = this.app as Application;
+      const app = this.app;
       const pidFile = path.join(os.tmpdir(), "vscode-ext-host-pid.txt");
       const activationPidFile = path.join(
         os.tmpdir(),

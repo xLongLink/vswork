@@ -3,7 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import driver from "../../../src/workbench/src/services/driver/common/driver.ts" with { type: "text" };
+import { readFile, writeFile } from "node:fs/promises";
+const driver = await readFile(
+  new URL(
+    "../../../src/workbench/src/services/driver/common/driver.ts",
+    import.meta.url,
+  ),
+  "utf8",
+);
 
 const definition = /\/\/\*START([\s\S]*?)\/\/\*END/.exec(driver)?.[1].trim();
 if (!definition) {
@@ -20,4 +27,4 @@ const contents = `/*------------------------------------------------------------
 ${definition}
 `;
 
-await Bun.write(new URL("../src/driver.d.ts", import.meta.url), contents);
+await writeFile(new URL("../src/driver.d.ts", import.meta.url), contents);

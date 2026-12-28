@@ -96,15 +96,15 @@ export class Task {
       '"tasks": [{', // Brackets auto close
     ];
     for (const [key, initialValue] of Object.entries(properties)) {
-      let value = initialValue;
-      if (typeof value === "object") {
-        value = JSON.stringify(value);
-      } else if (typeof value === "string") {
-        value = `"${value}"`;
-      } else if (typeof value !== "boolean") {
+      const value: unknown = initialValue;
+      if (
+        typeof value !== "object" &&
+        typeof value !== "string" &&
+        typeof value !== "boolean"
+      ) {
         throw new Error("Unsupported task property value type");
       }
-      taskStringLines.push(`"${key}": ${value},`);
+      taskStringLines.push(`"${key}": ${JSON.stringify(value)},`);
     }
     for (const [i, line] of taskStringLines.entries()) {
       await this.editor.waitForTypeInEditor("tasks.json", `${line}`);

@@ -218,6 +218,7 @@ export class QuickAccess {
         if (++retries > 5) {
           throw new Error(
             `QuickAccess.openQuickAccessWithRetry(kind: ${kind}) failed: ${String(err)}`,
+            { cause: err },
           );
         }
 
@@ -326,6 +327,7 @@ export class QuickAccess {
         if (!found) {
           throw new Error(
             `QuickAccess.runCommand(commandId: ${commandId}, match: ${match}) failed to find command on retry.`,
+            { cause: err },
           );
         }
       }

@@ -10,6 +10,7 @@ import * as fs from "fs";
 import { tmpdir } from "os";
 import { URI } from "vscode-uri";
 import { Logger, measureAndLog } from "./logger";
+import { readManifestString } from "./electron";
 import type { LaunchOptions } from "./code";
 import { PlaywrightDriver, saveOrDeleteNetLog } from "./playwrightDriver";
 
@@ -94,8 +95,9 @@ async function launchServer(options: LaunchOptions) {
 
   let serverLocation: string | undefined;
   if (codeServerPath) {
-    const { serverApplicationName } = require(
+    const serverApplicationName = readManifestString(
       join(codeServerPath, "product.json"),
+      "serverApplicationName",
     );
     serverLocation = join(
       codeServerPath,
@@ -259,12 +261,12 @@ async function launchBrowser(options: LaunchOptions, endpoint: string) {
     );
   }
 
-  page.on("pageerror", async (error) =>
+  page.on("pageerror", (error) =>
     logger.log(`Playwright (Browser) ERROR: page error: ${error}`),
   );
   page.on("crash", () => logger.log("Playwright (Browser) ERROR: page crash"));
   page.on("close", () => logger.log("Playwright (Browser): page close"));
-  page.on("response", async (response) => {
+  page.on("response", (response) => {
     if (response.status() >= 400) {
       logger.log(
         `Playwright (Browser) ERROR: HTTP status ${response.status()} for ${response.url()}`,
@@ -332,9 +334,9 @@ function waitForEndpoint(
   return new Promise<string>((resolve, reject) => {
     let endpointFound = false;
 
-    server.stdout?.on("data", (data) => {
+    server.stdout?.on("data", (data: Buffer) => {
       if (!endpointFound) {
-        logger.log(`[server] stdout: ${data}`); // log until endpoint found to diagnose issues
+        logger.log(`[server] stdout: ${data.toString()}`); // log until endpoint found to diagnose issues
       }
 
       const matches = data.toString("ascii").match(/Web UI available at (.+)/);
@@ -345,12 +347,13 @@ function waitForEndpoint(
       }
     });
 
-    server.stderr?.on("data", (error) => {
+    server.stderr?.on("data", (data: Buffer) => {
+      const error = data.toString();
       if (!endpointFound) {
         logger.log(`[server] stderr: ${error}`); // log until endpoint found to diagnose issues
       }
 
-      if (error.toString().indexOf("EADDRINUSE") !== -1) {
+      if (error.includes("EADDRINUSE")) {
         reject(new Error(error));
       }
     });

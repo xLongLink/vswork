@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { join } from "path";
-import { Application, StatusBarElement, Logger } from "../../../../automation";
+import { StatusBarElement, Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -13,7 +13,7 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     it("verifies presence of all default status bar elements", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.statusbar.waitForStatusbarElement(
         StatusBarElement.BRANCH_STATUS,
@@ -46,7 +46,7 @@ export function setup(logger: Logger) {
     });
 
     it(`verifies that 'quick input' opens when clicking on status bar elements`, async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.statusbar.clickOn(StatusBarElement.BRANCH_STATUS);
       await app.workbench.quickinput.waitForQuickInputOpened();
@@ -72,13 +72,13 @@ export function setup(logger: Logger) {
     });
 
     it(`verifies that 'Problems View' appears when clicking on 'Problems' status element`, async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.statusbar.clickOn(StatusBarElement.PROBLEMS_STATUS);
       await app.workbench.problems.waitForProblemsView();
     });
 
     it(`verifies if changing EOL is reflected in the status bar`, async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.quickaccess.openFile(
         join(app.workspacePathOrFolder, "readme.md"),

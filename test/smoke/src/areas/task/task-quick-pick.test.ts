@@ -17,8 +17,8 @@ export function setup(options?: { skipSuite: boolean }) {
     let terminal: Terminal;
 
     // Acquire automation API
-    before(async function () {
-      app = this.app as Application;
+    before(function () {
+      app = this.app;
       task = app.workbench.task;
       terminal = app.workbench.terminal;
     });

@@ -5,7 +5,7 @@
 
 import { writeFileSync } from "fs";
 import { join, dirname } from "path";
-import { Application, Logger } from "../../../../automation";
+import { Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 function toUri(path: string): string {
@@ -56,7 +56,7 @@ export function setup(logger: Logger) {
     });
 
     it("shows results from all folders", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const expectedNames = [
         "index.js",
         "users.js",
@@ -76,7 +76,7 @@ export function setup(logger: Logger) {
     });
 
     it("shows workspace name in title", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.code.waitForTitle((title) =>
         /smoketest \(Workspace\)/i.test(title),

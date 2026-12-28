@@ -475,16 +475,25 @@ export class Terminal {
             : Selector.XtermSplitIndex1;
       }
       await this.code.waitForTerminalBuffer(selector, accept);
-    } catch (err: any) {
+    } catch (err) {
       if (message) {
-        throw new Error(`${message} \n\nInner exception: \n${err.message} `);
+        throw new Error(
+          `${message} \n\nInner exception: \n${err instanceof Error ? err.message : String(err)} `,
+          { cause: err },
+        );
       }
       throw err;
     }
   }
 
-  async getPage(): Promise<any> {
-    return (this.code.driver as any).page;
+  async altClickSingleTab(): Promise<void> {
+    const { keyboard } = this.code.driver.currentPage;
+    await keyboard.down("Alt");
+    try {
+      await this.clickSingleTab();
+    } finally {
+      await keyboard.up("Alt");
+    }
   }
 
   /**

@@ -13,25 +13,6 @@ const os = require("os");
 let deactivateMarkerFile;
 
 /**
- * @param {string} command
- * @param {number} timeoutMs
- */
-async function waitForCommand(command, timeoutMs) {
-  const started = Date.now();
-  while (Date.now() - started < timeoutMs) {
-    const commands = await vscode.commands.getCommands(true);
-    if (commands.includes(command)) {
-      return;
-    }
-    await new Promise((resolve) => {
-      setTimeout(resolve, 250);
-    });
-  }
-
-  throw new Error(`Timed out waiting for command '${command}'`);
-}
-
-/**
  * @param {vscode.ExtensionContext} context
  */
 function activate(context) {

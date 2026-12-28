@@ -17,7 +17,7 @@ export class Extensions extends Viewlet {
     super(code);
   }
 
-  async searchForExtension(id: string): Promise<any> {
+  async searchForExtension(id: string) {
     await this.commands.runCommand("Extensions: Focus on Extensions View", {
       match: "exactLabel",
     });
@@ -50,14 +50,14 @@ export class Extensions extends Viewlet {
     throw new Error(`Extension ${id} is not found`);
   }
 
-  async openExtension(id: string): Promise<any> {
+  async openExtension(id: string) {
     await this.searchForExtension(id);
     await this.code.waitAndClick(
       `div.extensions-viewlet[id="workbench.view.extensions"] .monaco-list-row[data-extension-id="${id}"]`,
     );
   }
 
-  async closeExtension(title: string): Promise<any> {
+  async closeExtension(title: string) {
     try {
       await this.code.waitAndClick(
         `.tabs-container div.tab[aria-label="Extension: ${title}, preview"] div.tab-actions a.action-label.codicon.codicon-close`,

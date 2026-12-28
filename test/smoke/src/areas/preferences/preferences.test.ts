@@ -3,11 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  Application,
-  ActivityBarPosition,
-  Logger,
-} from "../../../../automation";
+import { ActivityBarPosition, Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -16,7 +12,7 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     it("turns off editor line numbers and verifies the live change", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.settingsEditor.openUserSettingsFile();
       await app.code.waitForElements(
@@ -37,7 +33,7 @@ export function setup(logger: Logger) {
     });
 
     it.skip('changes "workbench.action.toggleSidebarPosition" command key binding and verifies it', async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.activitybar.waitForActivityBar(
         ActivityBarPosition.LEFT,
@@ -61,7 +57,7 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     it("shows a modified indicator on a modified setting", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.settingsEditor.searchSettingsUI("@id:editor.tabSize");
       await app.code.waitForSetValue(
@@ -79,7 +75,7 @@ export function setup(logger: Logger) {
 
     // Skipping test due to it being flaky.
     it.skip("turns off editor line numbers and verifies the live change", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.editors.newUntitledFile();
       await app.code.dispatchKeybinding("enter", async () => {
@@ -109,7 +105,7 @@ export function setup(logger: Logger) {
 
     // Skipping test due to it being flaky.
     it.skip("hides the toc when searching depending on the search behavior", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       // Hide ToC when searching
       await app.workbench.settingsEditor.searchSettingsUI(

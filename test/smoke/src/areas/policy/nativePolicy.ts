@@ -47,21 +47,22 @@ export function nativePolicyFixture(
   const productPath = options.codePath
     ? getBuildProductPath(options.codePath)
     : path.join(__dirname, "../../../../../product.json");
-  const product: {
-    win32RegValueName?: string;
-    darwinBundleIdentifier?: string;
-    parentPolicyConfig?: {
-      win32RegValueName?: string;
-      darwinBundleIdentifier?: string;
-    };
-  } = JSON.parse(fs.readFileSync(productPath, "utf8"));
+  const product: unknown = JSON.parse(fs.readFileSync(productPath, "utf8"));
+  assert.ok(product && typeof product === "object");
+  const parent =
+    "parentPolicyConfig" in product ? product.parentPolicyConfig : undefined;
+  const policyValue = (key: string): unknown => {
+    const inherited: unknown =
+      parent && typeof parent === "object"
+        ? Reflect.get(parent, key)
+        : undefined;
+    return inherited ?? Reflect.get(product, key);
+  };
 
   if (process.platform === "win32") {
-    const productName =
-      product.parentPolicyConfig?.win32RegValueName ??
-      product.win32RegValueName;
+    const productName = policyValue("win32RegValueName");
     assert.ok(
-      productName && /^[\w.-]+$/.test(productName),
+      typeof productName === "string" && /^[\w.-]+$/.test(productName),
       "Expected a Windows policy product name",
     );
     const registryPath = `Software\\Policies\\Microsoft\\${productName}`;
@@ -123,11 +124,9 @@ export function nativePolicyFixture(
     "darwin",
     "Unsupported native policy smoke platform",
   );
-  const domain =
-    product.parentPolicyConfig?.darwinBundleIdentifier ??
-    product.darwinBundleIdentifier;
+  const domain = policyValue("darwinBundleIdentifier");
   assert.ok(
-    domain && /^[\w.-]+$/.test(domain),
+    typeof domain === "string" && /^[\w.-]+$/.test(domain),
     "Expected a macOS policy bundle identifier",
   );
   for (const directory of [

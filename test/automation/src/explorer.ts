@@ -15,7 +15,7 @@ export class Explorer extends Viewlet {
     super(code);
   }
 
-  async openExplorerView(): Promise<any> {
+  async openExplorerView() {
     await this.code.dispatchKeybinding(
       process.platform === "darwin" ? "cmd+shift+e" : "ctrl+shift+e",
       async () => {
