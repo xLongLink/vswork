@@ -24,7 +24,7 @@ export async function spawnHelper(
   return new Promise<string>((resolve, reject) => {
     const child = spawn(command, args, options);
     let stdout = "";
-    child.stdout.on("data", (data) => {
+    child.stdout.setEncoding("utf8").on("data", (data: string) => {
       stdout += data;
     });
     child.on("close", (code) => {
@@ -55,8 +55,12 @@ export async function spawnHelper2(
     const stdout: string[] = [];
     const stderr: string[] = [];
     const child = spawn(command, args, options);
-    child.stdout.on("data", (data) => stdout.push(data));
-    child.stderr.on("data", (data) => stderr.push(data));
+    child.stdout
+      .setEncoding("utf8")
+      .on("data", (data: string) => stdout.push(data));
+    child.stderr
+      .setEncoding("utf8")
+      .on("data", (data: string) => stderr.push(data));
     child.on("error", (error) => reject(error));
     child.on("close", (code) => {
       resolve({
@@ -100,12 +104,15 @@ export async function getAliasesHelper(
     if (!match?.groups) {
       continue;
     }
-    let definitionCommand = "";
+
     let definitionIndex = match.groups.resolved.indexOf(" ");
     if (definitionIndex === -1) {
       definitionIndex = match.groups.resolved.length;
     }
-    definitionCommand = match.groups.resolved.substring(0, definitionIndex);
+    const definitionCommand = match.groups.resolved.substring(
+      0,
+      definitionIndex,
+    );
     result.push({
       label: { label: match.groups.alias, description: match.groups.resolved },
       detail: match.groups.resolved,

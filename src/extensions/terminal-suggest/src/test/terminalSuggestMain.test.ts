@@ -125,7 +125,7 @@ suite("Terminal Suggest", () => {
       const availableCommands = asArray(suiteSpec.availableCommands);
       for (const testSpec of suiteSpec.testSpecs) {
         let expectedString = testSpec.expectedCompletions
-          ? `[${testSpec.expectedCompletions.map((e) => `'${e}'`).join(", ")}]`
+          ? `[${testSpec.expectedCompletions.map((e) => `'${typeof e === "string" ? e : JSON.stringify(e)}'`).join(", ")}]`
           : "[]";
         if (testSpec.expectedResourceRequests) {
           expectedString += ` + ${testSpec.expectedResourceRequests.type}`;
@@ -229,19 +229,9 @@ class MockFigExecuteExternals implements IFigExecuteExternals {
   ): Promise<Fig.ExecuteCommandOutput> {
     return this.executeCommandTimeout(input);
   }
-  async executeCommandTimeout(
+  executeCommandTimeout(
     input: Fig.ExecuteCommandInput,
   ): Promise<Fig.ExecuteCommandOutput> {
-    const command = [input.command, ...input.args].join(" ");
-    try {
-      return {
-        status: 0,
-        stdout: input.command,
-        stderr: "",
-      };
-    } catch (err) {
-      console.error(`Error running shell command '${command}'`, { err });
-      throw err;
-    }
+    return Promise.resolve({ status: 0, stdout: input.command, stderr: "" });
   }
 }

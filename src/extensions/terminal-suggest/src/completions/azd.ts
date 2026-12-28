@@ -3,39 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { record, records, strings, text } from "../helpers/json";
 import { filepaths } from "../helpers/filepaths";
 
-interface AzdEnvListItem {
-  Name: string;
-  DotEnvPath: string;
-  HasLocal: boolean;
-  HasRemote: boolean;
-  IsDefault: boolean;
+function templateSuggestions(out: string) {
+  return records(JSON.parse(out)).flatMap((template) =>
+    typeof template.repositoryPath === "string"
+      ? [{ name: template.repositoryPath, description: text(template.name) }]
+      : [],
+  );
 }
 
-interface AzdTemplateListItem {
-  name: string;
-  description: string;
-  repositoryPath: string;
-  tags: string[];
-}
-
-interface AzdExtensionListItem {
-  id: string;
-  name: string;
-  namespace: string;
-  version: string;
-  installedVersion: string;
-  source: string;
-}
-
-interface AzdConfigOption {
-  Key: string;
-  Description: string;
-  Type: string;
-  AllowedValues?: string[] | null;
-  Example?: string;
-  EnvVar?: string;
+function extensionSuggestions(out: string) {
+  try {
+    const extensions = new Map<string, Fig.Suggestion>();
+    for (const ext of records(JSON.parse(out))) {
+      if (typeof ext.id === "string" && !extensions.has(ext.id))
+        extensions.set(ext.id, { name: ext.id, description: text(ext.name) });
+    }
+    return [...extensions.values()];
+  } catch {
+    return [];
+  }
 }
 
 const azdGenerators: Record<string, Fig.Generator> = {
@@ -43,11 +32,16 @@ const azdGenerators: Record<string, Fig.Generator> = {
     script: ["azd", "env", "list", "--output", "json"],
     postProcess: (out) => {
       try {
-        const envs: AzdEnvListItem[] = JSON.parse(out);
-        return envs.map((env) => ({
-          name: env.Name,
-          displayName: env.IsDefault ? "Default" : undefined,
-        }));
+        return records(JSON.parse(out)).flatMap((env) =>
+          typeof env.Name === "string"
+            ? [
+                {
+                  name: env.Name,
+                  displayName: env.IsDefault === true ? "Default" : undefined,
+                },
+              ]
+            : [],
+        );
       } catch {
         return [];
       }
@@ -57,7 +51,7 @@ const azdGenerators: Record<string, Fig.Generator> = {
     script: ["azd", "env", "get-values", "--output", "json"],
     postProcess: (out) => {
       try {
-        const envVars: Record<string, string> = JSON.parse(out);
+        const envVars = record(JSON.parse(out));
         return Object.keys(envVars).map((key) => ({
           name: key,
         }));
@@ -70,11 +64,7 @@ const azdGenerators: Record<string, Fig.Generator> = {
     script: ["azd", "template", "list", "--output", "json"],
     postProcess: (out) => {
       try {
-        const templates: AzdTemplateListItem[] = JSON.parse(out);
-        return templates.map((template) => ({
-          name: template.repositoryPath,
-          description: template.name,
-        }));
+        return templateSuggestions(out);
       } catch {
         return [];
       }
@@ -87,18 +77,11 @@ const azdGenerators: Record<string, Fig.Generator> = {
     script: ["azd", "template", "list", "--output", "json"],
     postProcess: (out) => {
       try {
-        const templates: AzdTemplateListItem[] = JSON.parse(out);
-        const tagsSet = new Set<string>();
-
-        // Collect all unique tags from all templates
-        templates.forEach((template) => {
-          if (template.tags && Array.isArray(template.tags)) {
-            template.tags.forEach((tag) => tagsSet.add(tag));
-          }
-        });
-
-        // Convert set to array and return as suggestions
-        return Array.from(tagsSet)
+        const templates = records(JSON.parse(out));
+        const tags = new Set(
+          templates.flatMap((template) => strings(template.tags)),
+        );
+        return Array.from(tags)
           .sort()
           .map((tag) => ({
             name: tag,
@@ -137,11 +120,7 @@ const azdGenerators: Record<string, Fig.Generator> = {
           args: args,
         });
 
-        const templates: AzdTemplateListItem[] = JSON.parse(stdout);
-        return templates.map((template) => ({
-          name: template.repositoryPath,
-          description: template.name,
-        }));
+        return templateSuggestions(stdout);
       } catch {
         return [];
       }
@@ -152,62 +131,24 @@ const azdGenerators: Record<string, Fig.Generator> = {
   },
   listExtensions: {
     script: ["azd", "ext", "list", "--output", "json"],
-    postProcess: (out) => {
-      try {
-        const extensions: AzdExtensionListItem[] = JSON.parse(out);
-        const uniqueExtensions = new Map<string, AzdExtensionListItem>();
-
-        extensions.forEach((ext) => {
-          if (!uniqueExtensions.has(ext.id)) {
-            uniqueExtensions.set(ext.id, ext);
-          }
-        });
-
-        return Array.from(uniqueExtensions.values()).map((ext) => ({
-          name: ext.id,
-          description: ext.name,
-        }));
-      } catch {
-        return [];
-      }
-    },
+    postProcess: extensionSuggestions,
     cache: {
       strategy: "stale-while-revalidate",
     },
   },
   listInstalledExtensions: {
     script: ["azd", "ext", "list", "--installed", "--output", "json"],
-    postProcess: (out) => {
-      try {
-        const extensions: AzdExtensionListItem[] = JSON.parse(out);
-        const uniqueExtensions = new Map<string, AzdExtensionListItem>();
-
-        extensions.forEach((ext) => {
-          if (!uniqueExtensions.has(ext.id)) {
-            uniqueExtensions.set(ext.id, ext);
-          }
-        });
-
-        return Array.from(uniqueExtensions.values()).map((ext) => ({
-          name: ext.id,
-          description: ext.name,
-        }));
-      } catch {
-        return [];
-      }
-    },
+    postProcess: extensionSuggestions,
   },
   listConfigKeys: {
     script: ["azd", "config", "options", "--output", "json"],
     postProcess: (out) => {
       try {
-        const options: AzdConfigOption[] = JSON.parse(out);
-        return options
-          .filter((opt) => opt.Type !== "envvar") // Exclude environment-only options
-          .map((opt) => ({
-            name: opt.Key,
-            description: opt.Description,
-          }));
+        return records(JSON.parse(out)).flatMap((opt) =>
+          opt.Type !== "envvar" && typeof opt.Key === "string"
+            ? [{ name: opt.Key, description: text(opt.Description) }]
+            : [],
+        );
       } catch {
         return [];
       }

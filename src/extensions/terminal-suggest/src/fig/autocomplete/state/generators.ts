@@ -28,7 +28,7 @@ const getGeneratorContext = (state: AutocompleteState): GeneratorContext => {
   return {
     ...shellContextSelector(state),
     annotations: annotations.slice(commandIndex),
-    tokenArray: tokens.slice(commandIndex).map((token: any) => token.text),
+    tokenArray: tokens.slice(commandIndex).map((token) => token.text),
     isDangerous: Boolean(currentArg?.isDangerous),
     searchTerm,
   };
@@ -137,7 +137,7 @@ export const createGeneratorState = (
     return generators.map((generator: Fig.Generator, index: number) => {
       const { trigger } = generator;
       const previousGeneratorState = state.generatorStates[index];
-      let shouldTrigger = false;
+      let shouldTrigger: boolean;
       if (!previousGeneratorState || currentArg !== previousArg) {
         shouldTrigger = true;
       } else if (trigger === undefined) {

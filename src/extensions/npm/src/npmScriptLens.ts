@@ -108,6 +108,8 @@ export class NpmScriptLensProvider implements CodeLensProvider, Disposable {
    * @inheritdoc
    */
   public dispose() {
-    this.subscriptions.forEach((s) => s.dispose());
+    this.subscriptions.forEach((s) => {
+      s.dispose();
+    });
   }
 }

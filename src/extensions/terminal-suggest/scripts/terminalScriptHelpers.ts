@@ -5,7 +5,7 @@
 
 import { platform } from "os";
 import { exec } from "child_process";
-import { promisify } from "util";
+import { stripVTControlCharacters, promisify } from "util";
 
 export const execAsync = promisify(exec);
 
@@ -13,20 +13,14 @@ export const execAsync = promisify(exec);
  * Cleans up text from terminal control sequences and formatting artifacts
  */
 export function cleanupText(text: string): string {
-  // Remove ANSI escape codes
-  let cleanedText = text.replace(/\x1b\[\d+m/g, "");
-
-  // Remove backspace sequences (like a\bb which tries to print a, move back, print b)
-  // This regex looks for a character followed by a backspace and another character
-  const backspaceRegex = /.\x08./g;
-  while (backspaceRegex.test(cleanedText)) {
-    cleanedText = cleanedText.replace(backspaceRegex, (match) =>
-      match.charAt(2),
-    );
+  let cleanedText = "";
+  for (const char of stripVTControlCharacters(text)) {
+    if (char === "\b" && cleanedText && !cleanedText.endsWith("\n")) {
+      cleanedText = cleanedText.slice(0, -1);
+    } else {
+      cleanedText += char;
+    }
   }
-
-  // Remove any remaining backspaces and their preceding characters
-  cleanedText = cleanedText.replace(/.\x08/g, "");
 
   // Remove underscores that are used for formatting in some fish help output
   cleanedText = cleanedText.replace(/_\b/g, "");

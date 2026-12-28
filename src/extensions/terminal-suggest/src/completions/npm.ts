@@ -3,6 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { record, records, strings, text } from "../helpers/json";
+
+export function packageSuggestions(results: unknown, prefixLength = 0) {
+  return records(results).flatMap((item) => {
+    const pkg = record(item.package);
+    return typeof pkg.name === "string"
+      ? [
+          {
+            name: pkg.name.substring(prefixLength),
+            description: text(pkg.description),
+          },
+        ]
+      : [];
+  });
+}
+
+export function dependencySuggestions(out: string, tokens: string[]) {
+  const pkg = record(JSON.parse(out));
+  const optionalDependencies = record(pkg.optionalDependencies);
+  const dependencies = {
+    ...record(pkg.dependencies),
+    ...record(pkg.devDependencies),
+    ...optionalDependencies,
+  };
+  return Object.keys(dependencies)
+    .filter((name) => !tokens.includes(name))
+    .map((name) => ({
+      name,
+      description: dependencies[name]
+        ? "dependency"
+        : optionalDependencies[name]
+          ? "optionalDependency"
+          : "devDependency",
+    }));
+}
+
 function uninstallSubcommand(named: string | string[]): Fig.Subcommand {
   return {
     name: named,
@@ -67,32 +103,27 @@ export const createNpmSearchHandler =
       : searchTerm.includes("@");
 
     try {
-      const data = JSON.parse((await out(searchTerm)).stdout);
+      const data: unknown = JSON.parse((await out(searchTerm)).stdout);
       if (shouldGetVersion) {
         // create dist tags suggestions
-        const versions = Object.entries(data["dist-tags"] || {}).map(
-          ([key, value]) => ({
-            name: key,
-            description: value,
-          }),
-        ) as Fig.Suggestion[];
+        const pkg = record(data);
+        const versions: Fig.Suggestion[] = Object.entries(
+          record(pkg["dist-tags"]),
+        ).map(([key, value]) => ({
+          name: key,
+          description: text(value),
+        }));
         // create versions
         versions.push(
-          ...Object.keys(data.versions)
+          ...Object.keys(record(pkg.versions))
             .map((version) => ({ name: version }))
             .reverse(),
         );
         return versions;
       }
 
-      const results = keywordParameter ? data.results : data;
-      return results.map(
-        (item: { package: { name: string; description: string } }) => ({
-          name: item.package.name,
-          description: item.package.description,
-        }),
-      ) as Fig.Suggestion[];
-    } catch (error) {
+      return packageSuggestions(keywordParameter ? record(data).results : data);
+    } catch (error: unknown) {
       console.error({ error });
       return [];
     }
@@ -139,16 +170,13 @@ const workspaceGenerator: Fig.Generator = {
         return suggestions;
       }
 
-      const packageContent = JSON.parse(out);
-      const workspaces = packageContent.workspaces;
+      const workspaces = strings(record(JSON.parse(out)).workspaces);
 
-      if (workspaces) {
-        for (const workspace of workspaces) {
-          suggestions.push({
-            name: workspace,
-            description: "Workspaces",
-          });
-        }
+      for (const workspace of workspaces) {
+        suggestions.push({
+          name: workspace,
+          description: "Workspaces",
+        });
       }
     } catch (e) {
       console.log(e);
@@ -170,25 +198,7 @@ export const dependenciesGenerator: Fig.Generator = {
         command: "cat",
         args: [`${npmPrefix}/package.json`],
       });
-      const packageContent = JSON.parse(out);
-      const dependencies = packageContent.dependencies ?? {};
-      const devDependencies = packageContent.devDependencies;
-      const optionalDependencies = packageContent.optionalDependencies ?? {};
-      Object.assign(dependencies, devDependencies, optionalDependencies);
-
-      return Object.keys(dependencies)
-        .filter((pkgName) => {
-          const isListed = tokens.some((current) => current === pkgName);
-          return !isListed;
-        })
-        .map((pkgName) => ({
-          name: pkgName,
-          description: dependencies[pkgName]
-            ? "dependency"
-            : optionalDependencies[pkgName]
-              ? "optionalDependency"
-              : "devDependency",
-        }));
+      return dependencySuggestions(out, tokens);
     } else {
       const { stdout } = await executeShellCommand({
         command: "bash",
@@ -219,30 +229,26 @@ export const npmScriptsGenerator: Fig.Generator = {
     }
 
     try {
-      const packageContent = JSON.parse(out);
-      const scripts = packageContent.scripts;
-      const figCompletions = packageContent.fig || {};
+      const packageContent = record(JSON.parse(out));
+      const scripts = record(packageContent.scripts);
+      const figCompletions = record(packageContent.fig);
 
-      if (scripts) {
-        return Object.entries(scripts).map(([scriptName, scriptContents]) => {
-          const icon =
-            npmClient === "yarn"
-              ? "fig://icon?type=yarn"
-              : "fig://icon?type=npm";
-          const customScripts: Fig.Suggestion = figCompletions[scriptName];
-          return {
-            name: scriptName,
-            icon,
-            description: scriptContents as string,
-            priority: 51,
-            /**
-             * If there are custom definitions for the scripts
-             * we want to override the default values
-             * */
-            ...customScripts,
-          };
-        });
-      }
+      return Object.entries(scripts).map(([scriptName, scriptContents]) => {
+        const icon =
+          npmClient === "yarn" ? "fig://icon?type=yarn" : "fig://icon?type=npm";
+        const customScripts = record(figCompletions[scriptName]);
+        return {
+          name: scriptName,
+          icon,
+          description: text(scriptContents),
+          priority: 51,
+          /**
+           * If there are custom definitions for the scripts
+           * we want to override the default values
+           * */
+          ...customScripts,
+        };
+      });
     } catch (e) {
       console.error(e);
     }

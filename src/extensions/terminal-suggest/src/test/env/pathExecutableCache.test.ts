@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual } from "node:assert";
+import * as path from "node:path";
 import type { MarkdownString } from "vscode";
 import { PathExecutableCache } from "../../env/pathExecutableCache";
 import {
@@ -38,7 +39,6 @@ suite("PathExecutableCache", () => {
 
   if (process.platform !== "win32") {
     test("results are the same on successive calls when PATH lists a folder twice", async () => {
-      const path = require("path");
       const fixtureDir = path.resolve(
         __dirname.replace(/out[/].*$/, "src/test/env"),
         "../fixtures/symlink-test",
@@ -57,7 +57,6 @@ suite("PathExecutableCache", () => {
     });
 
     test("cache should include executables found via symbolic links", async () => {
-      const path = require("path");
       // Always use the source fixture directory to ensure symlinks are present
       const fixtureDir = path.resolve(
         __dirname.replace(/out[/].*$/, "src/test/env"),

@@ -22,6 +22,11 @@ import {
 import { INpmScriptInfo, readScripts } from "./readScripts";
 import { createScriptRunnerTask, startDebugging } from "./tasks";
 
+interface ScriptArgs {
+  script: string;
+  documentUri: Uri;
+}
+
 let cachedDocument: Uri | undefined = undefined;
 let cachedScripts: INpmScriptInfo | undefined = undefined;
 
@@ -42,15 +47,13 @@ export class NpmScriptHoverProvider implements HoverProvider {
     context.subscriptions.push(
       commands.registerCommand(
         "npm.runScriptFromHover",
-        this.runScriptFromHover,
-        this,
+        this.runScriptFromHover.bind(this),
       ),
     );
     context.subscriptions.push(
       commands.registerCommand(
         "npm.debugScriptFromHover",
-        this.debugScriptFromHover,
-        this,
+        this.debugScriptFromHover.bind(this),
       ),
     );
     context.subscriptions.push(
@@ -133,7 +136,7 @@ export class NpmScriptHoverProvider implements HoverProvider {
   private createMarkdownLink(
     label: string,
     cmd: string,
-    args: any,
+    args: ScriptArgs,
     tooltip: string,
     separator?: string,
   ): string {
@@ -145,7 +148,7 @@ export class NpmScriptHoverProvider implements HoverProvider {
     return `${prefix}[${label}](command:${cmd}?${encodedArgs} "${tooltip}")`;
   }
 
-  public async runScriptFromHover(args: any) {
+  public async runScriptFromHover(args: ScriptArgs) {
     const script = args.script;
     const documentUri = args.documentUri;
     const folder = workspace.getWorkspaceFolder(documentUri);
@@ -160,7 +163,7 @@ export class NpmScriptHoverProvider implements HoverProvider {
     }
   }
 
-  public debugScriptFromHover(args: { script: string; documentUri: Uri }) {
+  public debugScriptFromHover(args: ScriptArgs) {
     const script = args.script;
     const documentUri = args.documentUri;
     const folder = workspace.getWorkspaceFolder(documentUri);

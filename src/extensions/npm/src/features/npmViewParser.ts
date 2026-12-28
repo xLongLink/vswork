@@ -3,6 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function stringField(value: unknown, key: string): string | undefined {
+  return isRecord(value) && typeof value[key] === "string"
+    ? value[key]
+    : undefined;
+}
+
 export interface ViewPackageInfo {
   description: string;
   version?: string;
@@ -27,14 +37,17 @@ export function parseNpmViewOutput(
   stdout: string,
 ): ViewPackageInfo | undefined {
   try {
-    const parsed = JSON.parse(stdout) as NpmViewRecord | NpmViewRecord[];
-    const content = Array.isArray(parsed) ? parsed[0] : parsed;
-    const version = content["dist-tags.latest"] || content.version;
+    const parsed: unknown = JSON.parse(stdout);
+    const content: unknown = Array.isArray(parsed) ? parsed[0] : parsed;
+    if (!isRecord(content)) return undefined;
+    const version =
+      stringField(content, "dist-tags.latest") ||
+      stringField(content, "version");
     return {
-      description: content.description ?? "",
+      description: stringField(content, "description") ?? "",
       version,
-      time: version ? content.time?.[version] : undefined,
-      homepage: content.homepage,
+      time: version ? stringField(content.time, version) : undefined,
+      homepage: stringField(content, "homepage"),
     };
   } catch {
     return undefined;

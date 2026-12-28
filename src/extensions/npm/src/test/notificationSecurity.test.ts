@@ -6,7 +6,6 @@
 import * as assert from "assert";
 import * as sinon from "sinon";
 import { ExtensionContext, Memento, Uri, window } from "vscode";
-import * as preferredPackageManager from "../preferred-pm";
 import { detectPackageManager } from "../tasks";
 import { getSafeNotificationMessage } from "../notification";
 
@@ -59,17 +58,19 @@ suite("Notification security", () => {
         path: "/workspace/[Open](CoMmAnD:test.noop)",
       }),
     ];
-    const preferred = sinon
-      .stub(preferredPackageManager, "findPreferredPM")
-      .resolves({ name: "npm", multipleLockFilesDetected: true });
+    const preferred = sinon.spy((_folder: string) =>
+      Promise.resolve({ name: "npm", multipleLockFilesDetected: true }),
+    );
     const messages = sinon
       .stub(window, "showInformationMessage")
       .resolves(undefined);
     const globalState: ExtensionContext["globalState"] = new TestGlobalState();
-    const context = { globalState } as ExtensionContext;
+    const context = { globalState };
     const managers = [];
     for (const folder of folders) {
-      managers.push(await detectPackageManager(folder, context, true));
+      managers.push(
+        await detectPackageManager(folder, context, true, preferred),
+      );
     }
     assert.deepStrictEqual(
       {

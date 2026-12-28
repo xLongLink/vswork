@@ -592,11 +592,10 @@ const getInitialState = (
   isEndOfOptions: false,
 });
 
-const historyExecuteShellCommand: Fig.ExecuteCommandFunction = async () => {
-  throw new ParsingHistoryError(
-    "Cannot run shell command while parsing history",
+const historyExecuteShellCommand: Fig.ExecuteCommandFunction = () =>
+  Promise.reject(
+    new ParsingHistoryError("Cannot run shell command while parsing history"),
   );
-};
 
 function getExecuteShellCommandFunction(
   isParsingHistory = false,
@@ -1107,7 +1106,7 @@ const executeLoginShell = async ({
       `${executable} -c "${command}"`,
       (error: ExecException | null, stdout: string, stderr: string) => {
         if (error) {
-          reject(stderr);
+          reject(stderr ? new Error(stderr, { cause: error }) : error);
         } else {
           resolve(stdout);
         }

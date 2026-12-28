@@ -51,16 +51,16 @@ export interface IJSONContribution {
     addValue: boolean,
     isLast: boolean,
     result: ISuggestionsCollector,
-  ): Thenable<any> | null;
+  ): Thenable<void> | null;
   collectValueSuggestions(
     resourceUri: Uri,
     location: Location,
     result: ISuggestionsCollector,
-  ): Thenable<any> | null;
+  ): Thenable<void> | null;
   collectDefaultSuggestions(
     resourceUri: Uri,
     result: ISuggestionsCollector,
-  ): Thenable<any>;
+  ): Thenable<void>;
   resolveSuggestion?(
     resourceUri: Uri | undefined,
     item: CompletionItem,
@@ -210,7 +210,7 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
       log: (message: string) => console.log(message),
     };
 
-    let collectPromise: Thenable<any> | null = null;
+    let collectPromise: Thenable<void> | null;
 
     if (location.isAtPropertyKey) {
       const scanner = createScanner(document.getText(), true);
@@ -281,6 +281,3 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
     return scanner.scan() === SyntaxKind.ColonToken;
   }
 }
-
-export const xhrDisabled = () =>
-  Promise.reject({ responseText: "Use of online resources is disabled." });
