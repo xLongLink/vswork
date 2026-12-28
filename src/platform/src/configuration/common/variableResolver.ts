@@ -86,7 +86,7 @@ export abstract class AbstractVariableResolverService implements IConfigurationR
   private prepareEnv(envVariables: IProcessEnvironment): IProcessEnvironment {
     // windows env variables are case insensitive
     if (isWindows) {
-      const ev: IProcessEnvironment = Object.create(null);
+      const ev = Object.create(null) as IProcessEnvironment;
       Object.keys(envVariables).forEach((key) => {
         ev[key.toLowerCase()] = envVariables[key];
       });
@@ -135,16 +135,16 @@ export abstract class AbstractVariableResolverService implements IConfigurationR
     return expr.toObject() as ResolvedConfiguration<T>;
   }
 
-  public resolveWithInteractionReplace(
-    folder: IWorkspaceFolderData | undefined,
-    config: unknown,
-  ): Promise<unknown> {
+  public resolveWithInteractionReplace<T>(
+    _folder: IWorkspaceFolderData | undefined,
+    _config: T,
+  ): Promise<ResolvedConfiguration<T> | undefined> {
     throw new Error("resolveWithInteractionReplace not implemented.");
   }
 
   public resolveWithInteraction(
-    folder: IWorkspaceFolderData | undefined,
-    config: unknown,
+    _folder: IWorkspaceFolderData | undefined,
+    _config: unknown,
   ): Promise<Map<string, string> | undefined> {
     throw new Error("resolveWithInteraction not implemented.");
   }
@@ -172,7 +172,7 @@ export abstract class AbstractVariableResolverService implements IConfigurationR
     folderUri: uri | undefined,
     processEnvironment?: IProcessEnvironment,
     commandValueMapping?: IStringDictionary<IResolvedValue>,
-  ): Promise<IResolvedValue | string | undefined> {
+  ): Promise<string | undefined> {
     const environment: Environment = {
       env:
         processEnvironment !== undefined

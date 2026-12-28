@@ -105,7 +105,7 @@ async function resolveConfigurationVariables(
       if (isString(value)) {
         try {
           env[key] = await variableResolver(value);
-        } catch (e) {
+        } catch {
           env[key] = value;
         }
       }
@@ -126,7 +126,7 @@ export function shouldSetLangEnvVariable(
     const lang = env.LANG;
     return (
       !lang ||
-      (lang.search(/\.UTF\-8$/) === -1 &&
+      (lang.search(/\.UTF-8$/) === -1 &&
         lang.search(/\.utf8$/) === -1 &&
         lang.search(/\.euc.+/) === -1)
     );

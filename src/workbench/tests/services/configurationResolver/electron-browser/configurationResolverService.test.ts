@@ -15,7 +15,6 @@ import {
   isMacintosh,
   isWindows,
 } from "@vswork/core/common/platform.js";
-import { isObject } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { Selection } from "@vswork/editor/common/core/selection.js";
@@ -967,17 +966,9 @@ suite("Configuration Resolver Service", () => {
           },
         };
 
+        assert.ok(result);
         assert.deepStrictEqual(Object.keys(result), Object.keys(expected));
-        Object.keys(result).forEach((property) => {
-          const expectedProperty = (expected as Record<string, unknown>)[
-            property
-          ];
-          if (isObject(result[property])) {
-            assert.deepStrictEqual({ ...result[property] }, expectedProperty);
-          } else {
-            assert.deepStrictEqual(result[property], expectedProperty);
-          }
-        });
+        assert.deepStrictEqual(result, expected);
         assert.strictEqual(2, mockCommandService.callCount);
       });
   });

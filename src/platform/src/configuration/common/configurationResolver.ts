@@ -50,13 +50,13 @@ export interface IConfigurationResolverService {
    * @param section For example, 'tasks' or 'debug'. Used for resolving inputs.
    * @param variables Aliases for commands.
    */
-  resolveWithInteractionReplace(
+  resolveWithInteractionReplace<T>(
     folder: IWorkspaceFolderData | undefined,
-    config: unknown,
+    config: T,
     section?: string,
     variables?: IStringDictionary<string>,
     target?: ConfigurationTarget,
-  ): Promise<any>;
+  ): Promise<ResolvedConfiguration<T> | undefined>;
 
   /**
    * Similar to resolveWithInteractionReplace, except without the replace. Returns a map of variables and their resolution.
@@ -100,7 +100,7 @@ interface CommandInputInfo {
   id: string;
   type: "command";
   command: string;
-  args?: any;
+  args?: unknown;
 }
 
 export type ConfiguredInput =
