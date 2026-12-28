@@ -236,9 +236,25 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				names?.push(node.name);
 				return node.name !== 'this' && (!names || symbol(node, null, true));
 			case 'AssignmentPattern':
+				if (node.start !== node.left.start) {
+					return false;
+				}
 				emit(node, kind.assignmentPattern);
 				return pattern(node.left, names) && expression(node.right);
 			case 'RestElement':
+				// Lint can accept or reorder malformed rest bindings that the
+				// native parser recovers differently. Require a final binding.
+				if (node.argument.type !== 'Identifier' || node.optional || source.getTokenBefore(node.argument)?.start !== node.start) {
+					return false;
+				}
+				if (node.parent.type === 'ObjectPattern' || node.parent.type === 'ArrayPattern') {
+					const close = node.parent.type === 'ObjectPattern' ? '}' : ']';
+					if (node.typeAnnotation || source.getTokenAfter(node.argument)?.value !== close) {
+						return false;
+					}
+				} else if (source.getTokenAfter(node)?.value !== ')') {
+					return false;
+				}
 				emit(node, kind.rest);
 				return pattern(node.argument, names);
 			case 'ArrayPattern':
@@ -348,7 +364,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			}
 			emit(param, param.type === 'RestElement' ? kind.restParameter : kind.parameter);
 			// A parameter initializer belongs to the parameter, not an assignment pattern.
-			if (param.type === 'AssignmentPattern' ? !pattern(param.left) || !expression(param.right) : !pattern(param)) {
+			if (param.type === 'AssignmentPattern' ? param.start !== param.left.start || !pattern(param.left) || !expression(param.right) : !pattern(param)) {
 				return false;
 			}
 		}

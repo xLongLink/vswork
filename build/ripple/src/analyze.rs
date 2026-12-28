@@ -1847,7 +1847,14 @@ mod tests {
 
 	#[test]
 	fn bun_keeps_recoverable_declarations_out_of_fatal_results() {
-		let sources = ["const x = 1; const x = 2; export { x };", "export const x;"];
+		let sources = [
+			"const x = 1; const x = 2; export { x };",
+			"export const x;",
+			"const { ...x? } = source;",
+			"const [...x:y] = source;",
+			"const [...x=y] = source;",
+			"const {...x:y} = source;",
+		];
 		for (source, module) in sources.iter().zip(bun_modules("test.ts", &sources)) {
 			assert!(module.is_none());
 			let facts = analyze("test.ts", source);

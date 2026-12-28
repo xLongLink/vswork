@@ -20,7 +20,7 @@ const fatalMessages = new Set([
 	'Expected a semicolon or an implicit semicolon after a statement, but found none'
 ]);
 
-function fatalFiles(output: Buffer) {
+function fatalFiles(output: Buffer, pending: Source[]) {
 	const files = new Set<string>();
 	let report: { diagnostics?: { filename: string; message: string; severity: string; code?: string }[] };
 	try {
@@ -28,7 +28,12 @@ function fatalFiles(output: Buffer) {
 	} catch {
 		return files;
 	}
+	const rest = new Set(pending.filter(item => item.source.includes('...')).map(item => item.file));
 	for (const { filename, message, severity, code } of report.diagnostics ?? []) {
+		// The two parsers disagree on recovery after malformed rest elements.
+		if (rest.has(filename) && message.startsWith('Expected `')) {
+			continue;
+		}
 		if (severity === 'error' && !code && (fatalMessages.has(message) || /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message))) {
 			files.add(filename);
 		}
@@ -78,7 +83,7 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 				{ cwd: dir, env: { ...process.env, RIPPLE_POLICY: policy }, stdout: 'pipe', stderr: 'ignore' }
 			);
 			if (result.exitCode === 0 || result.exitCode === 1) {
-				const fatal = modules && result.exitCode === 1 ? fatalFiles(result.stdout) : undefined;
+				const fatal = modules && result.exitCode === 1 ? fatalFiles(result.stdout, pending) : undefined;
 				for (const item of pending) {
 					const output = runnerPath(dir, item.file + '.json');
 					if (hasOutput(output)) {
