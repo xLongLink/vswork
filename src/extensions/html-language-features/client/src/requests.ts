@@ -7,16 +7,11 @@ import { Uri, workspace, Disposable } from "vscode";
 import { RequestType, BaseLanguageClient } from "vscode-languageclient";
 import { Runtime } from "./htmlClient";
 
-export namespace FsStatRequest {
-  export const type: RequestType<string, FileStat, any> = new RequestType(
-    "fs/stat",
-  );
-}
+const FsStatRequest = new RequestType<string, FileStat, unknown>("fs/stat");
 
-export namespace FsReadDirRequest {
-  export const type: RequestType<string, [string, FileType][], any> =
-    new RequestType("fs/readDir");
-}
+const FsReadDirRequest = new RequestType<string, [string, FileType][], unknown>(
+  "fs/readDir",
+);
 
 export function serveFileSystemRequests(
   client: BaseLanguageClient,
@@ -24,7 +19,7 @@ export function serveFileSystemRequests(
 ): Disposable {
   const disposables = [];
   disposables.push(
-    client.onRequest(FsReadDirRequest.type, (uriString: string) => {
+    client.onRequest(FsReadDirRequest, (uriString: string) => {
       const uri = Uri.parse(uriString);
       if (uri.scheme === "file" && runtime.fileFs) {
         return runtime.fileFs.readDirectory(uriString);
@@ -33,7 +28,7 @@ export function serveFileSystemRequests(
     }),
   );
   disposables.push(
-    client.onRequest(FsStatRequest.type, (uriString: string) => {
+    client.onRequest(FsStatRequest, (uriString: string) => {
       const uri = Uri.parse(uriString);
       if (uri.scheme === "file" && runtime.fileFs) {
         return runtime.fileFs.stat(uriString);

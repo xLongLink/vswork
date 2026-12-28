@@ -33,12 +33,8 @@ export async function activate(context: ExtensionContext) {
     };
 
     const timer = {
-      setTimeout(
-        callback: (...args: any[]) => void,
-        ms: number,
-        ...args: any[]
-      ): Disposable {
-        const handle = setTimeout(callback, ms, ...args);
+      setTimeout(callback: () => void, ms: number): Disposable {
+        const handle = setTimeout(callback, ms);
         return { dispose: () => clearTimeout(handle) };
       },
     };

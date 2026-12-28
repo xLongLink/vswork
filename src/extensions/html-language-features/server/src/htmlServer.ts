@@ -65,17 +65,13 @@ import {
 } from "./modes/semanticTokens.js";
 import { FileSystemProvider, getFileSystemProvider } from "./requests.js";
 
-namespace CustomDataChangedNotification {
-  export const type: NotificationType<string[]> = new NotificationType(
-    "html/customDataChanged",
-  );
-}
+const CustomDataChangedNotification = new NotificationType<string[]>(
+  "html/customDataChanged",
+);
 
-namespace CustomDataContent {
-  export const type: RequestType<string, string, any> = new RequestType(
-    "html/customDataContent",
-  );
-}
+const CustomDataContent = new RequestType<string, string, unknown>(
+  "html/customDataContent",
+);
 
 interface AutoInsertParams {
   /**
@@ -92,45 +88,66 @@ interface AutoInsertParams {
   position: Position;
 }
 
-namespace AutoInsertRequest {
-  export const type: RequestType<AutoInsertParams, string | null, any> =
-    new RequestType("html/autoInsert");
-}
+const AutoInsertRequest = new RequestType<
+  AutoInsertParams,
+  string | null,
+  unknown
+>("html/autoInsert");
 
 // experimental: semantic tokens
 interface SemanticTokenParams {
   textDocument: TextDocumentIdentifier;
   ranges?: Range[];
 }
-namespace SemanticTokenRequest {
-  export const type: RequestType<SemanticTokenParams, number[] | null, any> =
-    new RequestType("html/semanticTokens");
-}
-namespace SemanticTokenLegendRequest {
-  export const type: RequestType0<
-    { types: string[]; modifiers: string[] } | null,
-    any
-  > = new RequestType0("html/semanticTokenLegend");
-}
+const SemanticTokenRequest = new RequestType<
+  SemanticTokenParams,
+  number[] | null,
+  unknown
+>("html/semanticTokens");
+const SemanticTokenLegendRequest = new RequestType0<
+  { types: string[]; modifiers: string[] } | null,
+  unknown
+>("html/semanticTokenLegend");
 
 export interface RuntimeEnvironment {
   fileFs?: FileSystemProvider;
   configureHttpRequests?(proxy: string | undefined, strictSSL: boolean): void;
   readonly timer: {
-    setImmediate(
-      callback: (...args: any[]) => void,
-      ...args: any[]
-    ): Disposable;
-    setTimeout(
-      callback: (...args: any[]) => void,
-      ms: number,
-      ...args: any[]
-    ): Disposable;
+    setImmediate(callback: () => void): Disposable;
+    setTimeout(callback: () => void, ms: number): Disposable;
   };
 }
 
 export interface CustomDataRequestService {
   getContent(uri: string): Promise<string>;
+}
+
+function readInitializationOptions(value: unknown) {
+  function record(input: unknown): input is Record<string, unknown> {
+    return typeof input === "object" && input !== null;
+  }
+  function strings(input: unknown): string[] | undefined {
+    return Array.isArray(input) &&
+      input.every((entry) => typeof entry === "string")
+      ? input
+      : undefined;
+  }
+  const options = record(value) ? value : {};
+  const languages = options.embeddedLanguages;
+  const capabilities = options.customCapabilities;
+  const formatting = record(capabilities) && capabilities.rangeFormatting;
+  return {
+    handledSchemas: strings(options.handledSchemas) ?? ["file"],
+    dataPaths: strings(options.dataPaths) ?? [],
+    embeddedLanguages: record(languages)
+      ? { css: !!languages.css, javascript: !!languages.javascript }
+      : { css: true, javascript: true },
+    provideFormatter: options.provideFormatter,
+    editLimit:
+      record(formatting) && typeof formatting.editLimit === "number"
+        ? formatting.editLimit
+        : undefined,
+  };
 }
 
 export function startServer(
@@ -158,7 +175,7 @@ export function startServer(
 
   const customDataRequestService: CustomDataRequestService = {
     getContent(uri: string) {
-      return connection.sendRequest(CustomDataContent.type, uri);
+      return connection.sendRequest(CustomDataContent, uri);
     },
   };
 
@@ -183,12 +200,15 @@ export function startServer(
         };
         promise = connection
           .sendRequest(ConfigurationRequest.type, configRequestParam)
-          .then((s) => ({
-            css: s[0],
-            html: s[1],
-            javascript: s[2],
-            "js/ts": s[3],
-          }));
+          .then(
+            ([css, html, javascript, jsTs]: [
+              Settings["css"]?,
+              Settings["html"]?,
+              Settings["javascript"]?,
+              Settings["js/ts"]?,
+              ...unknown[],
+            ]) => ({ css, html, javascript, "js/ts": jsTs }),
+          );
         documentSettings[textDocument.uri] = promise;
       }
       return promise;
@@ -199,7 +219,9 @@ export function startServer(
   // After the server has started the client sends an initialize request. The server receives
   // in the passed params the rootPath of the workspace plus the client capabilities
   connection.onInitialize((params: InitializeParams): InitializeResult => {
-    const initializationOptions = params.initializationOptions || {};
+    const initializationOptions = readInitializationOptions(
+      params.initializationOptions,
+    );
 
     if (!Array.isArray(params.workspaceFolders)) {
       workspaceFolders = [];
@@ -213,11 +235,8 @@ export function startServer(
       workspaceFolders = params.workspaceFolders;
     }
 
-    const handledSchemas =
-      (initializationOptions?.handledSchemas as string[]) ?? ["file"];
-
     const fileSystemProvider = getFileSystemProvider(
-      handledSchemas,
+      initializationOptions.handledSchemas,
       connection,
       runtime,
     );
@@ -232,17 +251,16 @@ export function startServer(
     };
 
     languageModes = getLanguageModes(
-      initializationOptions?.embeddedLanguages || {
-        css: true,
-        javascript: true,
-      },
+      initializationOptions.embeddedLanguages,
       workspace,
       params.capabilities,
       fileSystemProvider,
     );
 
-    const dataPaths: string[] = initializationOptions?.dataPaths || [];
-    fetchHTMLDataProviders(dataPaths, customDataRequestService)
+    fetchHTMLDataProviders(
+      initializationOptions.dataPaths,
+      customDataRequestService,
+    )
       .then((dataProviders) => {
         languageModes.updateDataProviders(dataProviders);
       })
@@ -255,48 +273,21 @@ export function startServer(
       languageModes.dispose();
     });
 
-    function getClientCapability<T>(name: string, def: T) {
-      const keys = name.split(".");
-      let c: any = params.capabilities;
-      for (let i = 0; c && i < keys.length; i++) {
-        if (!c.hasOwnProperty(keys[i])) {
-          return def;
-        }
-        c = c[keys[i]];
-      }
-      return c;
-    }
-
-    clientSnippetSupport = getClientCapability(
-      "textDocument.completion.completionItem.snippetSupport",
-      false,
-    );
+    const { textDocument, workspace: workspaceCapabilities } =
+      params.capabilities;
+    clientSnippetSupport =
+      textDocument?.completion?.completionItem?.snippetSupport ?? false;
     dynamicFormatterRegistration =
-      getClientCapability(
-        "textDocument.rangeFormatting.dynamicRegistration",
-        false,
-      ) && typeof initializationOptions?.provideFormatter !== "boolean";
-    scopedSettingsSupport = getClientCapability(
-      "workspace.configuration",
-      false,
-    );
-    workspaceFoldersSupport = getClientCapability(
-      "workspace.workspaceFolders",
-      false,
-    );
-    foldingRangeLimit = getClientCapability(
-      "textDocument.foldingRange.rangeLimit",
-      Number.MAX_VALUE,
-    );
+      !!textDocument?.rangeFormatting?.dynamicRegistration &&
+      typeof initializationOptions.provideFormatter !== "boolean";
+    scopedSettingsSupport = workspaceCapabilities?.configuration ?? false;
+    workspaceFoldersSupport = workspaceCapabilities?.workspaceFolders ?? false;
+    foldingRangeLimit =
+      textDocument?.foldingRange?.rangeLimit ?? Number.MAX_VALUE;
     formatterMaxNumberOfEdits =
-      initializationOptions?.customCapabilities?.rangeFormatting?.editLimit ||
-      Number.MAX_VALUE;
+      initializationOptions.editLimit || Number.MAX_VALUE;
 
-    const supportsDiagnosticPull = getClientCapability(
-      "textDocument.diagnostic",
-      undefined,
-    );
-    if (supportsDiagnosticPull === undefined) {
+    if (textDocument?.diagnostic === undefined) {
       diagnosticsSupport = registerDiagnosticsPushSupport(
         documents,
         connection,
@@ -380,18 +371,14 @@ export function startServer(
   let formatterRegistrations: Thenable<Disposable>[] | null = null;
 
   // The settings have changed. Is send on server activation as well.
-  connection.onDidChangeConfiguration((change) => {
-    globalSettings = change.settings as Settings;
+  connection.onDidChangeConfiguration((change: { settings: Settings }) => {
+    globalSettings = change.settings;
     documentSettings = {}; // reset all document settings
     diagnosticsSupport?.requestRefresh();
 
     // dynamically enable & disable the formatter
     if (dynamicFormatterRegistration) {
-      const enableFormatter =
-        globalSettings &&
-        globalSettings.html &&
-        globalSettings.html.format &&
-        globalSettings.html.format.enable;
+      const enableFormatter = globalSettings?.html?.format?.enable;
       if (enableFormatter) {
         if (!formatterRegistrations) {
           const documentSelector = [
@@ -422,8 +409,7 @@ export function startServer(
     languageId: string,
     settings: Settings = globalSettings,
   ) {
-    const validationSettings =
-      settings && settings.html && settings.html.validate;
+    const validationSettings = settings?.html?.validate;
     if (validationSettings) {
       return (
         (languageId === "css" && validationSettings.styles !== false) ||
@@ -511,7 +497,7 @@ export function startServer(
     return runSafe(
       runtime,
       async () => {
-        const data = item.data;
+        const data: unknown = item.data;
         if (isCompletionItemData(data)) {
           const mode = languageModes.getMode(data.languageId);
           const document = documents.get(data.uri);
@@ -658,12 +644,7 @@ export function startServer(
       if (!settings) {
         settings = globalSettings;
       }
-      const unformattedTags: string =
-        (settings &&
-          settings.html &&
-          settings.html.format &&
-          settings.html.format.unformatted) ||
-        "";
+      const unformattedTags = settings?.html?.format?.unformatted || "";
       const enabledModes = {
         css: !unformattedTags.match(/\bstyle\b/),
         javascript: !unformattedTags.match(/\bscript\b/),
@@ -808,7 +789,7 @@ export function startServer(
     );
   });
 
-  connection.onRequest(AutoInsertRequest.type, (params, token) => {
+  connection.onRequest(AutoInsertRequest, (params, token) => {
     return runSafe(
       runtime,
       async () => {
@@ -896,32 +877,30 @@ export function startServer(
   });
 
   connection.languages.onLinkedEditingRange((params, token) => {
-    return <any>(
-      /* todo remove when microsoft/vscode-languageserver-node#700 fixed */ runSafe(
-        runtime,
-        async () => {
-          const document = documents.get(params.textDocument.uri);
-          if (document) {
-            const pos = params.position;
-            if (pos.character > 0) {
-              const mode = languageModes.getModeAtPosition(
-                document,
-                Position.create(pos.line, pos.character - 1),
-              );
-              if (mode && mode.doLinkedEditing) {
-                const ranges = await mode.doLinkedEditing(document, pos);
-                if (ranges) {
-                  return { ranges };
-                }
+    return runSafe(
+      runtime,
+      async () => {
+        const document = documents.get(params.textDocument.uri);
+        if (document) {
+          const pos = params.position;
+          if (pos.character > 0) {
+            const mode = languageModes.getModeAtPosition(
+              document,
+              Position.create(pos.line, pos.character - 1),
+            );
+            if (mode && mode.doLinkedEditing) {
+              const ranges = await mode.doLinkedEditing(document, pos);
+              if (ranges) {
+                return { ranges };
               }
             }
           }
-          return null;
-        },
-        null,
-        `Error while computing synced regions for ${params.textDocument.uri}`,
-        token,
-      )
+        }
+        return null;
+      },
+      null,
+      `Error while computing synced regions for ${params.textDocument.uri}`,
+      token,
     );
   });
 
@@ -933,7 +912,7 @@ export function startServer(
     return semanticTokensProvider;
   }
 
-  connection.onRequest(SemanticTokenRequest.type, (params, token) => {
+  connection.onRequest(SemanticTokenRequest, (params, token) => {
     return runSafe(
       runtime,
       async () => {
@@ -952,19 +931,17 @@ export function startServer(
     );
   });
 
-  connection.onRequest(SemanticTokenLegendRequest.type, (token) => {
+  connection.onRequest(SemanticTokenLegendRequest, (token) => {
     return runSafe(
       runtime,
-      async () => {
-        return getSemanticTokenProvider().legend;
-      },
+      () => Promise.resolve(getSemanticTokenProvider().legend),
       null,
       `Error while computing semantic tokens legend`,
       token,
     );
   });
 
-  connection.onNotification(CustomDataChangedNotification.type, (dataPaths) => {
+  connection.onNotification(CustomDataChangedNotification, (dataPaths) => {
     fetchHTMLDataProviders(dataPaths, customDataRequestService)
       .then((dataProviders) => {
         languageModes.updateDataProviders(dataProviders);

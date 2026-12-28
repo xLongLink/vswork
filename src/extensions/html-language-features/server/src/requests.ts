@@ -6,16 +6,11 @@
 import { RequestType, Connection } from "vscode-languageserver";
 import { RuntimeEnvironment } from "./htmlServer.js";
 
-export namespace FsStatRequest {
-  export const type: RequestType<string, FileStat, any> = new RequestType(
-    "fs/stat",
-  );
-}
+const FsStatRequest = new RequestType<string, FileStat, unknown>("fs/stat");
 
-export namespace FsReadDirRequest {
-  export const type: RequestType<string, [string, FileType][], any> =
-    new RequestType("fs/readDir");
-}
+const FsReadDirRequest = new RequestType<string, [string, FileType][], unknown>(
+  "fs/readDir",
+);
 
 export enum FileType {
   /**
@@ -74,17 +69,14 @@ export function getFileSystemProvider(
       if (fileFs && uri.startsWith("file:")) {
         return fileFs.stat(uri);
       }
-      const res = await connection.sendRequest(
-        FsStatRequest.type,
-        uri.toString(),
-      );
+      const res = await connection.sendRequest(FsStatRequest, uri.toString());
       return res;
     },
     readDirectory(uri: string): Promise<[string, FileType][]> {
       if (fileFs && uri.startsWith("file:")) {
         return fileFs.readDirectory(uri);
       }
-      return connection.sendRequest(FsReadDirRequest.type, uri.toString());
+      return connection.sendRequest(FsReadDirRequest, uri.toString());
     },
   };
 }

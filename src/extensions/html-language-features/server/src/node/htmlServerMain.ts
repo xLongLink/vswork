@@ -18,25 +18,18 @@ const connection: Connection = createConnection();
 console.log = connection.console.log.bind(connection.console);
 console.error = connection.console.error.bind(connection.console);
 
-process.on("unhandledRejection", (e: any) => {
+process.on("unhandledRejection", (e: unknown) => {
   connection.console.error(formatError(`Unhandled exception`, e));
 });
 
 const runtime: RuntimeEnvironment = {
   timer: {
-    setImmediate(
-      callback: (...args: any[]) => void,
-      ...args: any[]
-    ): Disposable {
-      const handle = setImmediate(callback, ...args);
+    setImmediate(callback: () => void): Disposable {
+      const handle = setImmediate(callback);
       return { dispose: () => clearImmediate(handle) };
     },
-    setTimeout(
-      callback: (...args: any[]) => void,
-      ms: number,
-      ...args: any[]
-    ): Disposable {
-      const handle = setTimeout(callback, ms, ...args);
+    setTimeout(callback: () => void, ms: number): Disposable {
+      const handle = setTimeout(callback, ms);
       return { dispose: () => clearTimeout(handle) };
     },
   },

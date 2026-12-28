@@ -10,14 +10,15 @@ import {
 } from "vscode-languageserver";
 import { RuntimeEnvironment } from "../htmlServer.js";
 
-export function formatError(message: string, err: any): string {
+export function formatError(message: string, err: unknown): string {
   if (err instanceof Error) {
     const error = err;
     return `${message}: ${error.message}\n${error.stack}`;
   } else if (typeof err === "string") {
     return `${message}: ${err}`;
   } else if (err) {
-    return `${message}: ${err.toString()}`;
+    const description = (err.toString ?? Object.prototype.toString).call(err);
+    return `${message}: ${description}`;
   }
   return message;
 }
@@ -28,8 +29,8 @@ export function runSafe<T>(
   errorVal: T,
   errorMessage: string,
   token: CancellationToken,
-): Thenable<T | ResponseError<any>> {
-  return new Promise<T | ResponseError<any>>((resolve, reject) => {
+): Thenable<T | ResponseError<never>> {
+  return new Promise<T | ResponseError<never>>((resolve, reject) => {
     runtime.timer.setImmediate(() => {
       if (token.isCancellationRequested) {
         resolve(cancelValue());

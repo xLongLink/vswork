@@ -5,6 +5,7 @@
 
 import { workspace, extensions, Uri, EventEmitter, Disposable } from "vscode";
 import { Runtime } from "./htmlClient";
+import { getHtmlContributions } from "./languageParticipants";
 import { Utils } from "vscode-uri";
 
 export function getCustomDataSource(runtime: Runtime, toDispose: Disposable[]) {
@@ -140,9 +141,14 @@ function collectInExtensions(
   externalUris: Set<string>,
 ): void {
   for (const extension of extensions.allAcrossExtensionHosts) {
-    const customData = extension.packageJSON?.contributes?.html?.customData;
+    const contributions = getHtmlContributions(extension.packageJSON);
+    if (!("html" in contributions)) continue;
+    const { html } = contributions;
+    if (!html || typeof html !== "object" || !("customData" in html)) continue;
+    const { customData } = html;
     if (Array.isArray(customData)) {
       for (const uriOrPath of customData) {
+        if (typeof uriOrPath !== "string") continue;
         if (!isURI(uriOrPath)) {
           // relative path in an extension
           localExtensionUris.add(

@@ -58,12 +58,8 @@ export async function activate(context: ExtensionContext) {
   };
 
   const timer = {
-    setTimeout(
-      callback: (...args: any[]) => void,
-      ms: number,
-      ...args: any[]
-    ): Disposable {
-      const handle = setTimeout(callback, ms, ...args);
+    setTimeout(callback: () => void, ms: number): Disposable {
+      const handle = setTimeout(callback, ms);
       return { dispose: () => clearTimeout(handle) };
     },
   };
@@ -87,8 +83,6 @@ export async function deactivate(): Promise<void> {
 }
 
 interface IPackageInfo {
-  name: string;
-  version: string;
   aiKey: string;
   main: string;
 }
@@ -98,9 +92,22 @@ async function getPackageInfo(
 ): Promise<IPackageInfo> {
   const location = context.asAbsolutePath("./package.json");
   try {
-    return JSON.parse(await fs.promises.readFile(location, "utf8"));
+    const info: unknown = JSON.parse(
+      await fs.promises.readFile(location, "utf8"),
+    );
+    if (
+      info &&
+      typeof info === "object" &&
+      "aiKey" in info &&
+      typeof info.aiKey === "string" &&
+      "main" in info &&
+      typeof info.main === "string"
+    ) {
+      return { aiKey: info.aiKey, main: info.main };
+    }
+    throw new Error("Invalid HTML extension manifest");
   } catch (e) {
     console.log(`Problems reading ${location}: ${e}`);
-    return { name: "", version: "", aiKey: "", main: "" };
+    return { aiKey: "", main: "" };
   }
 }

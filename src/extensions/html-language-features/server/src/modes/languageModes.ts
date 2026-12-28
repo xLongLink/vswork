@@ -3,9 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getCSSLanguageService } from "vscode-css-languageservice";
+import {
+  getCSSLanguageService,
+  LanguageSettings,
+} from "vscode-css-languageservice";
+import type { FormatCodeSettings } from "typescript";
 import {
   DocumentContext,
+  CompletionConfiguration,
+  HoverSettings,
+  HTMLFormatConfiguration,
   IHTMLDataProvider,
   ClientCapabilities as HtmlClientCapabilities,
   getLanguageService as getHTMLLanguageService,
@@ -38,10 +45,7 @@ import {
 } from "vscode-languageserver";
 import { DocumentUri, TextDocument } from "vscode-languageserver-textdocument";
 
-import {
-  getLanguageModelCache,
-  LanguageModelCache,
-} from "../languageModelCache.js";
+import { getLanguageModelCache } from "../languageModelCache.js";
 import { getCSSMode } from "./cssMode.js";
 import { getDocumentRegions, HTMLDocumentRegions } from "./embeddedSupport.js";
 import { getHTMLMode } from "./htmlMode.js";
@@ -94,10 +98,22 @@ export {
 } from "vscode-languageserver-textdocument";
 
 export interface Settings {
-  readonly css?: any;
-  readonly html?: any;
-  readonly javascript?: any;
-  readonly "js/ts"?: any;
+  readonly css?: LanguageSettings;
+  readonly html?: {
+    format?: HTMLFormatConfiguration & { enable?: boolean };
+    validate?: { styles?: boolean; scripts?: boolean };
+    hover?: HoverSettings;
+    suggest?: CompletionConfiguration;
+    completion?: CompletionConfiguration;
+    autoClosingTags?: boolean;
+  };
+  readonly javascript?: { format?: FormatCodeSettings };
+  readonly "js/ts"?: {
+    implicitProjectConfig?: {
+      experimentalDecorators?: boolean;
+      strictNullChecks?: boolean;
+    };
+  };
 }
 
 export interface Workspace {
@@ -118,9 +134,15 @@ export type CompletionItemData = {
   offset: number;
 };
 
-export function isCompletionItemData(value: any): value is CompletionItemData {
+export function isCompletionItemData(
+  value: unknown,
+): value is CompletionItemData {
   return (
-    value &&
+    typeof value === "object" &&
+    value !== null &&
+    "languageId" in value &&
+    "uri" in value &&
+    "offset" in value &&
     typeof value.languageId === "string" &&
     typeof value.uri === "string" &&
     typeof value.offset === "number"
@@ -255,24 +277,22 @@ export function getLanguageModes(
     (document) => getDocumentRegions(htmlLanguageService, document),
   );
 
-  let modelCaches: LanguageModelCache<any>[] = [];
-  modelCaches.push(documentRegions);
-
-  let modes = Object.create(null);
-  modes.html = getHTMLMode(htmlLanguageService, workspace);
+  const modes = new Map<string, LanguageMode>();
+  modes.set("html", getHTMLMode(htmlLanguageService, workspace));
   if (supportedLanguages.css) {
-    modes.css = getCSSMode(cssLanguageService, documentRegions, workspace);
+    modes.set(
+      "css",
+      getCSSMode(cssLanguageService, documentRegions, workspace),
+    );
   }
   if (supportedLanguages.javascript) {
-    modes.javascript = getJavaScriptMode(
-      documentRegions,
+    modes.set(
       "javascript",
-      workspace,
+      getJavaScriptMode(documentRegions, "javascript", workspace),
     );
-    modes.typescript = getJavaScriptMode(
-      documentRegions,
+    modes.set(
       "typescript",
-      workspace,
+      getJavaScriptMode(documentRegions, "typescript", workspace),
     );
   }
   return {
@@ -287,7 +307,7 @@ export function getLanguageModes(
         .get(document)
         .getLanguageAtPosition(position);
       if (languageId) {
-        return modes[languageId];
+        return modes.get(languageId);
       }
       return undefined;
     },
@@ -299,7 +319,7 @@ export function getLanguageModes(
           return {
             start: r.start,
             end: r.end,
-            mode: r.languageId && modes[r.languageId],
+            mode: r.languageId ? modes.get(r.languageId) : undefined,
             attributeValue: r.attributeValue,
           };
         });
@@ -309,7 +329,7 @@ export function getLanguageModes(
       for (const languageId of documentRegions
         .get(document)
         .getLanguagesInDocument()) {
-        const mode = modes[languageId];
+        const mode = modes.get(languageId);
         if (mode) {
           result.push(mode);
         }
@@ -317,31 +337,23 @@ export function getLanguageModes(
       return result;
     },
     getAllModes(): LanguageMode[] {
-      const result = [];
-      for (const languageId in modes) {
-        const mode = modes[languageId];
-        if (mode) {
-          result.push(mode);
-        }
-      }
-      return result;
+      return Array.from(modes.values());
     },
-    getMode(languageId: string): LanguageMode {
-      return modes[languageId];
+    getMode(languageId: string) {
+      return modes.get(languageId);
     },
     onDocumentRemoved(document: TextDocument) {
-      modelCaches.forEach((mc) => mc.onDocumentRemoved(document));
-      for (const mode in modes) {
-        modes[mode].onDocumentRemoved(document);
+      documentRegions.onDocumentRemoved(document);
+      for (const mode of modes.values()) {
+        mode.onDocumentRemoved(document);
       }
     },
     dispose(): void {
-      modelCaches.forEach((mc) => mc.dispose());
-      modelCaches = [];
-      for (const mode in modes) {
-        modes[mode].dispose();
+      documentRegions.dispose();
+      for (const mode of modes.values()) {
+        mode.dispose();
       }
-      modes = {};
+      modes.clear();
     },
   };
 }

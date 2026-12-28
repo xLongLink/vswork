@@ -51,17 +51,13 @@ import {
   LanguageParticipants,
 } from "./languageParticipants";
 
-namespace CustomDataChangedNotification {
-  export const type: NotificationType<string[]> = new NotificationType(
-    "html/customDataChanged",
-  );
-}
+const CustomDataChangedNotification = new NotificationType<string[]>(
+  "html/customDataChanged",
+);
 
-namespace CustomDataContent {
-  export const type: RequestType<string, string, any> = new RequestType(
-    "html/customDataContent",
-  );
-}
+const CustomDataContent = new RequestType<string, string, unknown>(
+  "html/customDataContent",
+);
 
 interface AutoInsertParams {
   /**
@@ -78,31 +74,31 @@ interface AutoInsertParams {
   position: LspPosition;
 }
 
-namespace AutoInsertRequest {
-  export const type: RequestType<AutoInsertParams, string | null, any> =
-    new RequestType("html/autoInsert");
-}
+const AutoInsertRequest = new RequestType<
+  AutoInsertParams,
+  string | null,
+  unknown
+>("html/autoInsert");
 
 // experimental: semantic tokens
 interface SemanticTokenParams {
   textDocument: TextDocumentIdentifier;
   ranges?: LspRange[];
 }
-namespace SemanticTokenRequest {
-  export const type: RequestType<SemanticTokenParams, number[] | null, any> =
-    new RequestType("html/semanticTokens");
-}
-namespace SemanticTokenLegendRequest {
-  export const type: RequestType0<
-    { types: string[]; modifiers: string[] } | null,
-    any
-  > = new RequestType0("html/semanticTokenLegend");
-}
+const SemanticTokenRequest = new RequestType<
+  SemanticTokenParams,
+  number[] | null,
+  unknown
+>("html/semanticTokens");
+const SemanticTokenLegendRequest = new RequestType0<
+  { types: string[]; modifiers: string[] } | null,
+  unknown
+>("html/semanticTokenLegend");
 
-namespace SettingIds {
-  export const linkedEditing = "editor.linkedEditing";
-  export const formatEnable = "html.format.enable";
-}
+const SettingIds = {
+  linkedEditing: "editor.linkedEditing",
+  formatEnable: "html.format.enable",
+};
 
 export interface TelemetryReporter {
   sendTelemetryEvent(
@@ -129,11 +125,7 @@ export interface Runtime {
   fileFs?: FileSystemProvider;
   telemetry?: TelemetryReporter;
   readonly timer: {
-    setTimeout(
-      callback: (...args: any[]) => void,
-      ms: number,
-      ...args: any[]
-    ): Disposable;
+    setTimeout(callback: () => void, ms: number): Disposable;
   };
 }
 
@@ -315,22 +307,21 @@ async function startClientWithParticipants(
   const customDataSource = getCustomDataSource(runtime, toDispose);
 
   client
-    .sendNotification(CustomDataChangedNotification.type, customDataSource.uris)
+    .sendNotification(CustomDataChangedNotification, customDataSource.uris)
     .catch(console.error);
   customDataSource.onDidChange(
     () => {
       client
-        .sendNotification(
-          CustomDataChangedNotification.type,
-          customDataSource.uris,
-        )
+        .sendNotification(CustomDataChangedNotification, customDataSource.uris)
         .catch(console.error);
     },
     undefined,
     toDispose,
   );
   toDispose.push(
-    client.onRequest(CustomDataContent.type, customDataSource.getContent),
+    client.onRequest(CustomDataContent, (uri) =>
+      customDataSource.getContent(uri),
+    ),
   );
 
   const insertRequestor = (
@@ -344,7 +335,7 @@ async function startClientWithParticipants(
         client.code2ProtocolConverter.asTextDocumentIdentifier(document),
       position: client.code2ProtocolConverter.asPosition(position),
     };
-    return client.sendRequest(AutoInsertRequest.type, param);
+    return client.sendRequest(AutoInsertRequest, param);
   };
 
   const disposable = activateAutoInsertion(
@@ -354,15 +345,19 @@ async function startClientWithParticipants(
   );
   toDispose.push(disposable);
 
-  const disposable2 = client.onTelemetry((e) => {
-    runtime.telemetry?.sendTelemetryEvent(e.key, e.data);
-  });
+  const disposable2 = client.onTelemetry(
+    (e: { key: string; data?: Record<string, string> }) => {
+      runtime.telemetry?.sendTelemetryEvent(e.key, e.data);
+    },
+  );
   toDispose.push(disposable2);
 
   // manually register / deregister format provider based on the `html.format.enable` setting avoiding issues with late registration. See #71652.
   updateFormatterRegistration();
   toDispose.push({
-    dispose: () => rangeFormatting && rangeFormatting.dispose(),
+    dispose: () => {
+      rangeFormatting?.dispose();
+    },
   });
   toDispose.push(
     workspace.onDidChangeConfiguration(
@@ -373,7 +368,7 @@ async function startClientWithParticipants(
   );
 
   client
-    .sendRequest(SemanticTokenLegendRequest.type)
+    .sendRequest(SemanticTokenLegendRequest)
     .then((legend) => {
       if (legend) {
         const provider: DocumentSemanticTokensProvider &
@@ -384,7 +379,7 @@ async function startClientWithParticipants(
                 client.code2ProtocolConverter.asTextDocumentIdentifier(doc),
             };
             return client
-              .sendRequest(SemanticTokenRequest.type, params)
+              .sendRequest(SemanticTokenRequest, params)
               .then((data) => {
                 return data && new SemanticTokens(new Uint32Array(data));
               });
@@ -396,7 +391,7 @@ async function startClientWithParticipants(
               ranges: [client.code2ProtocolConverter.asRange(range)],
             };
             return client
-              .sendRequest(SemanticTokenRequest.type, params)
+              .sendRequest(SemanticTokenRequest, params)
               .then((data) => {
                 return data && new SemanticTokens(new Uint32Array(data));
               });
@@ -452,15 +447,18 @@ async function startClientWithParticipants(
             };
             return client
               .sendRequest(DocumentRangeFormattingRequest.type, params, token)
-              .then(client.protocol2CodeConverter.asTextEdits, (error) => {
-                client.handleFailedRequest(
-                  DocumentRangeFormattingRequest.type,
-                  undefined,
-                  error,
-                  [],
-                );
-                return Promise.resolve([]);
-              });
+              .then(
+                (edits) => client.protocol2CodeConverter.asTextEdits(edits),
+                (error) => {
+                  client.handleFailedRequest(
+                    DocumentRangeFormattingRequest.type,
+                    undefined,
+                    error,
+                    [],
+                  );
+                  return Promise.resolve([]);
+                },
+              );
           },
         },
       );
@@ -544,7 +542,9 @@ async function startClientWithParticipants(
   return {
     dispose: async () => {
       await client.stop();
-      toDispose.forEach((d) => d.dispose());
+      toDispose.forEach((d) => {
+        d.dispose();
+      });
       rangeFormatting?.dispose();
     },
   };

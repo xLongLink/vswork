@@ -174,7 +174,7 @@ export function getJavaScriptMode(
     hostSettings.experimentalDecorators =
       settings?.["js/ts"]?.implicitProjectConfig?.experimentalDecorators;
     hostSettings.strictNullChecks =
-      settings?.["js/ts"]?.implicitProjectConfig.strictNullChecks;
+      settings?.["js/ts"]?.implicitProjectConfig?.strictNullChecks;
   }
 
   return {
@@ -432,7 +432,7 @@ export function getJavaScriptMode(
       const items = jsLanguageService.getNavigationBarItems(jsDocument.uri);
       if (items) {
         const result: SymbolInformation[] = [];
-        const existing = Object.create(null);
+        const existing = new Set<string>();
         const collectSymbols = (
           item: ts.NavigationBarItem,
           containerLabel?: string,
@@ -440,7 +440,7 @@ export function getJavaScriptMode(
           const sig = item.text + item.kind + item.spans[0].start;
           if (
             item.kind !== ts.ScriptElementKind.scriptElement &&
-            !existing[sig]
+            !existing.has(sig)
           ) {
             const symbol: SymbolInformation = {
               name: item.text,
@@ -451,7 +451,7 @@ export function getJavaScriptMode(
               },
               containerName: containerLabel,
             };
-            existing[sig] = true;
+            existing.add(sig);
             result.push(symbol);
             containerLabel = item.text;
           }
@@ -845,7 +845,7 @@ function convertSymbolKind(kind: ts.ScriptElementKind): SymbolKind {
 
 function convertOptions(
   options: FormattingOptions,
-  formatSettings: any,
+  formatSettings: ts.FormatCodeSettings | undefined,
   initialIndentLevel: number,
 ): ts.FormatCodeSettings {
   return {
