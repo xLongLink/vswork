@@ -39,6 +39,7 @@ import {
   type,
 } from "os";
 import { promisify } from "util";
+import { asPromise } from "@vswork/core/common/async.js";
 import { memoize } from "@vswork/core/common/decorators.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -199,11 +200,15 @@ import { isValidAssignmentContext } from "../../telemetry/common/assignmentConte
 const needsMouseMoveForwarder =
   isWindows && parseInt(process.versions.electron, 10) < 44;
 
-export interface INativeHostMainService extends AddFirstParameterToFunctions<
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+export type INativeHostMainService = AddFirstParameterToFunctions<
   ICommonNativeHostService,
   Promise<unknown> /* only methods, not events */,
   number | undefined /* window ID */
-> {}
+>;
 
 export const INativeHostMainService = createDecorator<INativeHostMainService>(
   "nativeHostMainService",
@@ -522,75 +527,85 @@ export class NativeHostMainService
     windowId: number | undefined,
     options: { includeAuxiliaryWindows: false },
   ): Promise<Array<IOpenedMainWindow>>;
-  async getWindows(
+  getWindows(
     windowId: number | undefined,
     options: { includeAuxiliaryWindows: boolean },
   ): Promise<Array<IOpenedMainWindow | IOpenedAuxiliaryWindow>> {
-    const mainWindows = this.windowsMainService.getWindows().map((window) => ({
-      id: window.id,
-      workspace:
-        window.openedWorkspace ??
-        toWorkspaceIdentifier(
-          window.backupPath,
-          window.isExtensionDevelopmentHost,
-        ),
-      title: window.win?.getTitle() ?? "",
-      filename: window.getRepresentedFilename(),
-      dirty: window.isDocumentEdited(),
-      iconPath: window.iconPath,
-    }));
-
-    const auxiliaryWindows = [];
-    if (options.includeAuxiliaryWindows) {
-      auxiliaryWindows.push(
-        ...this.auxiliaryWindowsMainService.getWindows().map((window) => ({
+    return asPromise(() => {
+      const mainWindows = this.windowsMainService
+        .getWindows()
+        .map((window) => ({
           id: window.id,
-          parentId: window.parentId,
+          workspace:
+            window.openedWorkspace ??
+            toWorkspaceIdentifier(
+              window.backupPath,
+              window.isExtensionDevelopmentHost,
+            ),
           title: window.win?.getTitle() ?? "",
           filename: window.getRepresentedFilename(),
-        })),
-      );
-    }
+          dirty: window.isDocumentEdited(),
+          iconPath: window.iconPath,
+        }));
 
-    return [...mainWindows, ...auxiliaryWindows];
+      const auxiliaryWindows = [];
+      if (options.includeAuxiliaryWindows) {
+        auxiliaryWindows.push(
+          ...this.auxiliaryWindowsMainService.getWindows().map((window) => ({
+            id: window.id,
+            parentId: window.parentId,
+            title: window.win?.getTitle() ?? "",
+            filename: window.getRepresentedFilename(),
+          })),
+        );
+      }
+
+      return [...mainWindows, ...auxiliaryWindows];
+    });
   }
 
-  async getWindowCount(_windowId: number | undefined): Promise<number> {
-    return this.windowsMainService.getWindowCount();
+  getWindowCount(_windowId: number | undefined): Promise<number> {
+    return asPromise(() => this.windowsMainService.getWindowCount());
   }
 
-  async getActiveWindowId(
+  getActiveWindowId(
     _windowId: number | undefined,
   ): Promise<number | undefined> {
-    const activeWindow =
-      this.windowsMainService.getFocusedWindow() ||
-      this.windowsMainService.getLastActiveWindow();
-    if (activeWindow) {
-      return activeWindow.id;
-    }
+    return asPromise(() => {
+      const activeWindow =
+        this.windowsMainService.getFocusedWindow() ||
+        this.windowsMainService.getLastActiveWindow();
+      if (activeWindow) {
+        return activeWindow.id;
+      }
 
-    return undefined;
+      return undefined;
+    });
   }
 
-  async getActiveWindowPosition(): Promise<IRectangle | undefined> {
-    const activeWindow =
-      this.windowsMainService.getFocusedWindow() ||
-      this.windowsMainService.getLastActiveWindow();
-    if (activeWindow) {
-      return activeWindow.getBounds();
-    }
-    return undefined;
+  getActiveWindowPosition(): Promise<IRectangle | undefined> {
+    return asPromise(() => {
+      const activeWindow =
+        this.windowsMainService.getFocusedWindow() ||
+        this.windowsMainService.getLastActiveWindow();
+      if (activeWindow) {
+        return activeWindow.getBounds();
+      }
+      return undefined;
+    });
   }
 
-  async getNativeWindowHandle(
+  getNativeWindowHandle(
     fallbackWindowId: number | undefined,
     windowId: number,
   ): Promise<VSBuffer | undefined> {
-    const window = this.windowById(windowId, fallbackWindowId);
-    if (window?.win) {
-      return VSBuffer.wrap(window.win.getNativeWindowHandle());
-    }
-    return undefined;
+    return asPromise(() => {
+      const window = this.windowById(windowId, fallbackWindowId);
+      if (window?.win) {
+        return VSBuffer.wrap(window.win.getNativeWindowHandle());
+      }
+      return undefined;
+    });
   }
 
   openWindow(
@@ -617,7 +632,7 @@ export class NativeHostMainService
   private async doOpenWindow(
     windowId: number | undefined,
     toOpen: IWindowOpenable[],
-    options: IOpenWindowOptions = Object.create(null),
+    options: IOpenWindowOptions = {},
   ): Promise<void> {
     if (toOpen.length > 0) {
       await this.windowsMainService.open({
@@ -655,125 +670,151 @@ export class NativeHostMainService
     );
   }
 
-  async syncSystemWideKeybindings(
+  syncSystemWideKeybindings(
     windowId: number | undefined,
     keybindings: INativeSystemWideKeybinding[],
   ): Promise<INativeSystemWideKeybindingResult> {
-    if (typeof windowId !== "number") {
-      return { failed: [] };
-    }
-    return this.globalKeybindingsMainService.updateKeybindings(
-      windowId,
-      keybindings,
-    );
+    return asPromise(() => {
+      if (typeof windowId !== "number") {
+        return { failed: [] };
+      }
+      return this.globalKeybindingsMainService.updateKeybindings(
+        windowId,
+        keybindings,
+      );
+    });
   }
 
-  async isFullScreen(
+  isFullScreen(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<boolean> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    return window?.isFullScreen ?? false;
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      return window?.isFullScreen ?? false;
+    });
   }
 
-  async toggleFullScreen(
+  toggleFullScreen(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.toggleFullScreen();
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.toggleFullScreen();
+    });
   }
 
-  async handleTitleDoubleClick(
+  handleTitleDoubleClick(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.handleTitleDoubleClick();
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.handleTitleDoubleClick();
+    });
   }
 
-  async getCursorScreenPoint(_windowId: number | undefined): Promise<{
+  getCursorScreenPoint(_windowId: number | undefined): Promise<{
     readonly point: IPoint;
     readonly display: IRectangle;
     readonly workArea: IRectangle;
   }> {
-    const point = screen.getCursorScreenPoint();
-    const display = screen.getDisplayNearestPoint(point);
+    return asPromise(() => {
+      const point = screen.getCursorScreenPoint();
+      const display = screen.getDisplayNearestPoint(point);
 
-    return { point, display: display.bounds, workArea: display.workArea };
+      return { point, display: display.bounds, workArea: display.workArea };
+    });
   }
 
-  async isMaximized(
+  isMaximized(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<boolean> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    return window?.win?.isMaximized() ?? false;
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      return window?.win?.isMaximized() ?? false;
+    });
   }
 
-  async maximizeWindow(
+  maximizeWindow(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // maximize() would reveal the window
-    }
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // maximize() would reveal the window
+      }
 
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.maximize();
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.maximize();
+    });
   }
 
-  async unmaximizeWindow(
+  unmaximizeWindow(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.unmaximize();
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.unmaximize();
+    });
   }
 
-  async minimizeWindow(
+  minimizeWindow(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.minimize();
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.minimize();
+    });
   }
 
-  async moveWindowTop(
+  moveWindowTop(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // moveTop() would reveal the window
-    }
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // moveTop() would reveal the window
+      }
 
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.moveTop();
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.moveTop();
+    });
   }
 
-  async isWindowAlwaysOnTop(
+  isWindowAlwaysOnTop(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<boolean> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    return window?.win?.isAlwaysOnTop() ?? false;
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      return window?.win?.isAlwaysOnTop() ?? false;
+    });
   }
 
-  async toggleWindowAlwaysOnTop(
+  toggleWindowAlwaysOnTop(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.setAlwaysOnTop(!window.win.isAlwaysOnTop());
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.setAlwaysOnTop(!window.win.isAlwaysOnTop());
+    });
   }
 
-  async setWindowAlwaysOnTop(
+  setWindowAlwaysOnTop(
     windowId: number | undefined,
     alwaysOnTop: boolean,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.setAlwaysOnTop(alwaysOnTop);
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.setAlwaysOnTop(alwaysOnTop);
+    });
   }
 
   async positionWindow(
@@ -797,78 +838,88 @@ export class NativeHostMainService
     }
   }
 
-  async setWindowFolderLocation(
+  setWindowFolderLocation(
     windowId: number | undefined,
     location: IWindowFolderLocation | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.codeWindowById(options?.targetWindowId ?? windowId);
-    if (
-      window &&
-      isSingleFolderWorkspaceIdentifier(window.openedWorkspace) &&
-      !window.remoteAuthority
-    ) {
-      this.folderLocationsMainService.updateFolderLocation(
-        window.openedWorkspace.uri,
-        location,
-      );
-    }
+    return asPromise(() => {
+      const window = this.codeWindowById(options?.targetWindowId ?? windowId);
+      if (
+        window &&
+        isSingleFolderWorkspaceIdentifier(window.openedWorkspace) &&
+        !window.remoteAuthority
+      ) {
+        this.folderLocationsMainService.updateFolderLocation(
+          window.openedWorkspace.uri,
+          location,
+        );
+      }
+    });
   }
 
-  async showWindow(
+  showWindow(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // show() would reveal the window and focus() activate the application
-    }
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // show() would reveal the window and focus() activate the application
+      }
 
-    const win = this.exactWindowById(windowId, options)?.win;
-    if (!win) {
-      return;
-    }
-    if (win.isMinimized()) {
-      win.restore();
-    }
-    win.show();
-    win.focus();
+      const win = this.exactWindowById(windowId, options)?.win;
+      if (!win) {
+        return;
+      }
+      if (win.isMinimized()) {
+        win.restore();
+      }
+      win.show();
+      win.focus();
+    });
   }
 
-  async hideWindow(
+  hideWindow(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    this.exactWindowById(windowId, options)?.win?.hide();
+    return asPromise(() => {
+      this.exactWindowById(windowId, options)?.win?.hide();
+    });
   }
 
-  async setWindowOpacity(
+  setWindowOpacity(
     windowId: number | undefined,
     opacity: number,
     options?: INativeHostOptions,
   ): Promise<void> {
-    this.exactWindowById(windowId, options)?.win?.setOpacity(
-      Math.min(1, Math.max(0, opacity)),
-    );
+    return asPromise(() => {
+      this.exactWindowById(windowId, options)?.win?.setOpacity(
+        Math.min(1, Math.max(0, opacity)),
+      );
+    });
   }
 
-  async setWindowIgnoreMouseEvents(
+  setWindowIgnoreMouseEvents(
     windowId: number | undefined,
     ignore: boolean,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const win = this.exactWindowById(windowId, options)?.win;
-    if (!win) {
-      return;
-    }
-    win.setIgnoreMouseEvents(ignore, { forward: true });
-    if (!ignore) {
-      this.mouseMoveForwarders.deleteAndDispose(win.id);
-    } else if (
-      needsMouseMoveForwarder &&
-      !this.mouseMoveForwarders.has(win.id)
-    ) {
-      this.mouseMoveForwarders.set(win.id, this.forwardMouseMoves(win));
-    }
+    return asPromise(() => {
+      const win = this.exactWindowById(windowId, options)?.win;
+      if (!win) {
+        return;
+      }
+      win.setIgnoreMouseEvents(ignore, { forward: true });
+      if (!ignore) {
+        this.mouseMoveForwarders.deleteAndDispose(win.id);
+      } else if (
+        needsMouseMoveForwarder &&
+        !this.mouseMoveForwarders.has(win.id)
+      ) {
+        this.mouseMoveForwarders.set(win.id, this.forwardMouseMoves(win));
+      }
+    });
   }
 
   private forwardMouseMoves(win: BrowserWindow): DisposableStore {
@@ -898,7 +949,7 @@ export class NativeHostMainService
     return store;
   }
 
-  async updateWindowControls(
+  updateWindowControls(
     windowId: number | undefined,
     options: INativeHostOptions & {
       height?: number;
@@ -908,118 +959,133 @@ export class NativeHostMainService
       dimmed?: boolean;
     },
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.updateWindowControls(options);
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.updateWindowControls(options);
+    });
   }
 
-  async updateWindowAccentColor(
+  updateWindowAccentColor(
     windowId: number | undefined,
-    color: "default" | "off" | string,
+    color: string,
     inactiveColor: string | undefined,
   ): Promise<void> {
-    if (!isWindows) {
-      return; // windows only
-    }
-
-    const window = this.windowById(windowId);
-    if (!window) {
-      return;
-    }
-
-    let activeWindowAccentColor: string | boolean | null;
-    let inactiveWindowAccentColor: string | boolean | null;
-
-    if (color === "default") {
-      activeWindowAccentColor = null;
-      inactiveWindowAccentColor = null;
-    } else if (color === "off") {
-      activeWindowAccentColor = false;
-      inactiveWindowAccentColor = false;
-    } else {
-      activeWindowAccentColor = color;
-      inactiveWindowAccentColor = inactiveColor ?? color;
-    }
-
-    const windows = [window];
-    for (const auxiliaryWindow of this.auxiliaryWindowsMainService.getWindows()) {
-      if (auxiliaryWindow.parentId === windowId) {
-        windows.push(auxiliaryWindow);
+    return asPromise(() => {
+      if (!isWindows) {
+        return; // windows only
       }
-    }
 
-    for (const window of windows) {
-      window.win?.setAccentColor(
-        window.win.isFocused()
-          ? activeWindowAccentColor
-          : inactiveWindowAccentColor,
-      );
-    }
+      const window = this.windowById(windowId);
+      if (!window) {
+        return;
+      }
+
+      let activeWindowAccentColor: string | boolean | null;
+      let inactiveWindowAccentColor: string | boolean | null;
+
+      if (color === "default") {
+        activeWindowAccentColor = null;
+        inactiveWindowAccentColor = null;
+      } else if (color === "off") {
+        activeWindowAccentColor = false;
+        inactiveWindowAccentColor = false;
+      } else {
+        activeWindowAccentColor = color;
+        inactiveWindowAccentColor = inactiveColor ?? color;
+      }
+
+      const windows = [window];
+      for (const auxiliaryWindow of this.auxiliaryWindowsMainService.getWindows()) {
+        if (auxiliaryWindow.parentId === windowId) {
+          windows.push(auxiliaryWindow);
+        }
+      }
+
+      for (const window of windows) {
+        window.win?.setAccentColor(
+          window.win.isFocused()
+            ? activeWindowAccentColor
+            : inactiveWindowAccentColor,
+        );
+      }
+    });
   }
 
-  async focusWindow(
+  focusWindow(
     windowId: number | undefined,
     options?: INativeHostOptions & { mode?: FocusMode },
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.focus({ mode: options?.mode ?? FocusMode.Transfer });
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.focus({ mode: options?.mode ?? FocusMode.Transfer });
+    });
   }
 
-  async setMinimumSize(
+  setMinimumSize(
     windowId: number | undefined,
     width: number | undefined,
     height: number | undefined,
   ): Promise<void> {
-    const window = this.codeWindowById(windowId);
-    if (window?.win) {
-      const [windowWidth, windowHeight] = window.win.getSize();
-      const [minWindowWidth, minWindowHeight] = window.win.getMinimumSize();
-      const [newMinWindowWidth, newMinWindowHeight] = [
-        width ?? minWindowWidth,
-        height ?? minWindowHeight,
-      ];
-      const [newWindowWidth, newWindowHeight] = [
-        Math.max(windowWidth, newMinWindowWidth),
-        Math.max(windowHeight, newMinWindowHeight),
-      ];
+    return asPromise(() => {
+      const window = this.codeWindowById(windowId);
+      if (window?.win) {
+        const [windowWidth, windowHeight] = window.win.getSize();
+        const [minWindowWidth, minWindowHeight] = window.win.getMinimumSize();
+        const [newMinWindowWidth, newMinWindowHeight] = [
+          width ?? minWindowWidth,
+          height ?? minWindowHeight,
+        ];
+        const [newWindowWidth, newWindowHeight] = [
+          Math.max(windowWidth, newMinWindowWidth),
+          Math.max(windowHeight, newMinWindowHeight),
+        ];
 
-      if (
-        minWindowWidth !== newMinWindowWidth ||
-        minWindowHeight !== newMinWindowHeight
-      ) {
-        window.win.setMinimumSize(newMinWindowWidth, newMinWindowHeight);
+        if (
+          minWindowWidth !== newMinWindowWidth ||
+          minWindowHeight !== newMinWindowHeight
+        ) {
+          window.win.setMinimumSize(newMinWindowWidth, newMinWindowHeight);
+        }
+        if (
+          windowWidth !== newWindowWidth ||
+          windowHeight !== newWindowHeight
+        ) {
+          window.win.setSize(newWindowWidth, newWindowHeight);
+        }
       }
-      if (windowWidth !== newWindowWidth || windowHeight !== newWindowHeight) {
-        window.win.setSize(newWindowWidth, newWindowHeight);
-      }
-    }
+    });
   }
 
-  async saveWindowSplash(
+  saveWindowSplash(
     windowId: number | undefined,
     splash: IPartsSplash,
   ): Promise<void> {
-    const window = this.codeWindowById(windowId);
+    return asPromise(() => {
+      const window = this.codeWindowById(windowId);
 
-    this.themeMainService.saveWindowSplash(
-      windowId,
-      window?.openedWorkspace,
-      splash,
-    );
+      this.themeMainService.saveWindowSplash(
+        windowId,
+        window?.openedWorkspace,
+        splash,
+      );
+    });
   }
 
-  async setBackgroundThrottling(
+  setBackgroundThrottling(
     windowId: number | undefined,
     allowed: boolean,
   ): Promise<void> {
-    const window = this.codeWindowById(windowId);
+    return asPromise(() => {
+      const window = this.codeWindowById(windowId);
 
-    this.logService.trace(
-      `Setting background throttling for window ${windowId} to '${allowed}'`,
-    );
+      this.logService.trace(
+        `Setting background throttling for window ${windowId} to '${allowed}'`,
+      );
 
-    window?.win?.webContents?.setBackgroundThrottling(
-      isBackgroundThrottlingAllowed(this.environmentMainService, allowed),
-    );
+      window?.win?.webContents?.setBackgroundThrottling(
+        isBackgroundThrottlingAllowed(this.environmentMainService, allowed),
+      );
+    });
   }
 
   //#endregion
@@ -1038,8 +1104,8 @@ export class NativeHostMainService
           return;
         }
       }
-    } catch (error) {
-      if (error.code !== "ENOENT") {
+    } catch (error: unknown) {
+      if (!isRecord(error) || error.code !== "ENOENT") {
         throw error; // throw on any error but file not found
       }
     }
@@ -1070,7 +1136,7 @@ export class NativeHostMainService
     }
 
     try {
-      const command = `osascript -e "do shell script \\"mkdir -p /usr/local/bin && ln -sf \'${target}\' \'${source}\'\\" with administrator privileges"`;
+      const command = `osascript -e "do shell script \\"mkdir -p /usr/local/bin && ln -sf '${target}' '${source}'\\" with administrator privileges"`;
       await promisify(exec)(command);
     } catch {
       throw new Error(
@@ -1088,7 +1154,8 @@ export class NativeHostMainService
 
     try {
       await fs.promises.unlink(source);
-    } catch (error) {
+    } catch (error: unknown) {
+      if (!isRecord(error)) throw error;
       switch (error.code) {
         case "EACCES": {
           const { response } = await this.showMessageBox(windowId, {
@@ -1112,7 +1179,7 @@ export class NativeHostMainService
           }
 
           try {
-            const command = `osascript -e "do shell script \\"rm \'${source}\'\\" with administrator privileges"`;
+            const command = `osascript -e "do shell script \\"rm '${source}'\\" with administrator privileges"`;
             await promisify(exec)(command);
           } catch {
             throw new Error(
@@ -1277,11 +1344,10 @@ export class NativeHostMainService
 
   //#region OS
 
-  async showItemInFolder(
-    windowId: number | undefined,
-    path: string,
-  ): Promise<void> {
-    shell.showItemInFolder(path);
+  showItemInFolder(windowId: number | undefined, path: string): Promise<void> {
+    return asPromise(() => {
+      shell.showItemInFolder(path);
+    });
   }
 
   async startFileDrag(
@@ -1298,52 +1364,60 @@ export class NativeHostMainService
     window.win.webContents.startDrag({ file: path, icon });
   }
 
-  async setRepresentedFilename(
+  setRepresentedFilename(
     windowId: number | undefined,
     path: string,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.setRepresentedFilename(path);
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.setRepresentedFilename(path);
+    });
   }
 
-  async setDocumentEdited(
+  setDocumentEdited(
     windowId: number | undefined,
     edited: boolean,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.setDocumentEdited(edited);
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.setDocumentEdited(edited);
+    });
   }
 
-  async setApplicationBadge(
+  setApplicationBadge(
     windowId: number | undefined,
     badge: IApplicationBadge | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.setApplicationBadge(badge);
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.setApplicationBadge(badge);
+    });
   }
 
-  async openExternal(
+  openExternal(
     windowId: number | undefined,
     url: string,
     defaultApplication?: string,
   ): Promise<boolean> {
-    this.environmentMainService.unsetSnapExportedVariables();
-    try {
-      if (matchesSomeScheme(url, Schemas.http, Schemas.https)) {
-        this.openExternalBrowser(windowId, url, defaultApplication)?.catch(
-          onUnexpectedError,
-        );
-      } else {
-        this.doOpenShellExternal(windowId, url)?.catch(onUnexpectedError);
+    return asPromise(() => {
+      this.environmentMainService.unsetSnapExportedVariables();
+      try {
+        if (matchesSomeScheme(url, Schemas.http, Schemas.https)) {
+          this.openExternalBrowser(windowId, url, defaultApplication)?.catch(
+            onUnexpectedError,
+          );
+        } else {
+          this.doOpenShellExternal(windowId, url)?.catch(onUnexpectedError);
+        }
+      } finally {
+        this.environmentMainService.restoreSnapExportedVariables();
       }
-    } finally {
-      this.environmentMainService.restoreSnapExportedVariables();
-    }
 
-    return true;
+      return true;
+    });
   }
 
   private async openExternalBrowser(
@@ -1435,7 +1509,7 @@ export class NativeHostMainService
         {
           type: "error",
           message,
-          detail: error.message,
+          detail: getErrorMessage(error),
           buttons: isLink
             ? [
                 localize(
@@ -1469,20 +1543,22 @@ export class NativeHostMainService
     return shell.trashItem(fullPath);
   }
 
-  async getMediaAccessStatus(
+  getMediaAccessStatus(
     windowId: number | undefined,
     mediaType: "microphone" | "camera" | "screen",
   ): Promise<
     "not-determined" | "granted" | "denied" | "restricted" | "unknown"
   > {
-    // systemPreferences.getMediaAccessStatus is implemented on macOS only.
-    // On Linux and Windows there's no per-app screen-recording permission
-    // concept; the OS handles capture without an app-level gate, so report
-    // 'granted' so the renderer can proceed straight to getDisplayMedia.
-    if (isMacintosh) {
-      return systemPreferences.getMediaAccessStatus(mediaType);
-    }
-    return "granted";
+    return asPromise(() => {
+      // systemPreferences.getMediaAccessStatus is implemented on macOS only.
+      // On Linux and Windows there's no per-app screen-recording permission
+      // concept; the OS handles capture without an app-level gate, so report
+      // 'granted' so the renderer can proceed straight to getDisplayMedia.
+      if (isMacintosh) {
+        return systemPreferences.getMediaAccessStatus(mediaType);
+      }
+      return "granted";
+    });
   }
 
   async requestScreenCaptureAccess(): Promise<boolean> {
@@ -1732,11 +1808,15 @@ export class NativeHostMainService
           promptOptions,
           (error?, stdout?, stderr?) => {
             if (stdout) {
-              this.logService.trace(`[sudo-prompt] received stdout: ${stdout}`);
+              this.logService.trace(
+                `[sudo-prompt] received stdout: ${stdout.toString()}`,
+              );
             }
 
             if (stderr) {
-              this.logService.error(`[sudo-prompt] received stderr: ${stderr}`);
+              this.logService.error(
+                `[sudo-prompt] received stderr: ${stderr.toString()}`,
+              );
             }
 
             if (error) {
@@ -1752,12 +1832,14 @@ export class NativeHostMainService
     }
   }
 
-  async isRunningUnderARM64Translation(): Promise<boolean> {
-    if (isLinux || isWindows) {
-      return false;
-    }
+  isRunningUnderARM64Translation(): Promise<boolean> {
+    return asPromise(() => {
+      if (isLinux || isWindows) {
+        return false;
+      }
 
-    return app.runningUnderARM64Translation;
+      return app.runningUnderARM64Translation;
+    });
   }
 
   @memoize
@@ -1812,12 +1894,12 @@ export class NativeHostMainService
     );
   }
 
-  async getOSStatistics(): Promise<IOSStatistics> {
-    return {
+  getOSStatistics(): Promise<IOSStatistics> {
+    return asPromise(() => ({
       totalmem: totalmem(),
       freemem: freemem(),
       loadavg: loadavg(),
-    };
+    }));
   }
 
   async getFreeDiskSpace(
@@ -1827,26 +1909,26 @@ export class NativeHostMainService
     return Promises.getFreeDiskSpace(path);
   }
 
-  async getOSProperties(): Promise<IOSProperties> {
-    return {
+  getOSProperties(): Promise<IOSProperties> {
+    return asPromise(() => ({
       arch: arch(),
       platform: platform(),
       release: release(),
       type: type(),
       cpus: cpus(),
-    };
+    }));
   }
 
-  async getOSVirtualMachineHint(): Promise<number> {
-    return virtualMachineHint.value();
+  getOSVirtualMachineHint(): Promise<number> {
+    return asPromise(() => virtualMachineHint.value());
   }
 
-  async isGPUCompositingEnabled(): Promise<boolean> {
-    return this.gpuCompositingState.enabled;
+  isGPUCompositingEnabled(): Promise<boolean> {
+    return asPromise(() => this.gpuCompositingState.enabled);
   }
 
-  async getOSColorScheme(): Promise<IColorScheme> {
-    return this.themeMainService.getColorScheme();
+  getOSColorScheme(): Promise<IColorScheme> {
+    return asPromise(() => this.themeMainService.getColorScheme());
   }
 
   // WSL
@@ -1908,22 +1990,33 @@ export class NativeHostMainService
         `Policy request failed ${policyResponse.status}: ${text.substring(0, 300)}`,
       );
     }
-    const policy = await policyResponse.json();
-    const asset = policy.asset as Record<string, unknown>;
+    const policy: unknown = await policyResponse.json();
+    if (
+      !isRecord(policy) ||
+      !isRecord(policy.asset) ||
+      !isRecord(policy.form) ||
+      typeof policy.asset.name !== "string" ||
+      typeof policy.asset.href !== "string" ||
+      typeof policy.upload_url !== "string" ||
+      typeof policy.asset_upload_url !== "string"
+    ) {
+      throw new Error("Invalid asset upload policy");
+    }
+    const { name, href } = policy.asset;
 
     // Step 2: Upload to S3 (uses net.fetch which bypasses CORS)
-    const formFields = policy.form as Record<string, string>;
+    const formFields = policy.form;
     const boundary = `----VSCodeUpload${Date.now()}`;
     let multipartBody = "";
     for (const [key, value] of Object.entries(formFields)) {
+      if (typeof value !== "string")
+        throw new Error("Invalid asset upload form field");
       multipartBody += `--${boundary}\r\nContent-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`;
     }
     // Sanitize the filename for multipart header safety: strip CR/LF (which would
     // terminate the header / inject extra fields) and escape backslashes and double
     // quotes (RFC 2616 quoted-string semantics).
-    const safeName = String(asset.name)
-      .replace(/[\r\n]+/g, " ")
-      .replace(/[\\"]/g, "_");
+    const safeName = name.replace(/[\r\n]+/g, " ").replace(/[\\"]/g, "_");
     multipartBody += `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${safeName}"\r\nContent-Type: ${contentType}\r\n\r\n`;
     const epilogue = `\r\n--${boundary}--\r\n`;
 
@@ -1937,7 +2030,7 @@ export class NativeHostMainService
       epilogueBytes,
     ]);
 
-    const s3Response = await net.fetch(policy.upload_url as string, {
+    const s3Response = await net.fetch(policy.upload_url, {
       method: "POST",
       headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
       body: bodyBuffer,
@@ -1967,43 +2060,47 @@ export class NativeHostMainService
       );
     }
 
-    return { fileName, assetUrl: asset.href as string, contentType };
+    return { fileName, assetUrl: href, contentType };
   }
 
   //#endregion
 
   //#region Process
 
-  async getProcessId(
-    windowId: number | undefined,
-  ): Promise<number | undefined> {
-    const window = this.windowById(undefined, windowId);
-    return window?.win?.webContents.getOSProcessId();
+  getProcessId(windowId: number | undefined): Promise<number | undefined> {
+    return asPromise(() => {
+      const window = this.windowById(undefined, windowId);
+      return window?.win?.webContents.getOSProcessId();
+    });
   }
 
-  async killProcess(
+  killProcess(
     windowId: number | undefined,
     pid: number,
     code: string,
   ): Promise<void> {
-    process.kill(pid, code);
+    return asPromise(() => {
+      process.kill(pid, code);
+    });
   }
 
   //#endregion
 
   //#region Clipboard
 
-  async readClipboardText(
+  readClipboardText(
     windowId: number | undefined,
     type?: "selection" | "clipboard",
   ): Promise<string> {
-    this.logService.trace(
-      `readClipboardText in window ${windowId} with type:`,
-      type,
-    );
-    const clipboardText = clipboard.readText(type);
-    this.logService.trace(`clipboardText.length :`, clipboardText.length);
-    return clipboardText;
+    return asPromise(() => {
+      this.logService.trace(
+        `readClipboardText in window ${windowId} with type:`,
+        type,
+      );
+      const clipboardText = clipboard.readText(type);
+      this.logService.trace(`clipboardText.length :`, clipboardText.length);
+      return clipboardText;
+    });
   }
 
   async triggerPaste(
@@ -2018,60 +2115,61 @@ export class NativeHostMainService
     return window?.win?.webContents.paste() ?? Promise.resolve();
   }
 
-  async readImage(): Promise<Uint8Array> {
-    return clipboard.readImage().toPNG();
+  readImage(): Promise<Uint8Array> {
+    return asPromise(() => clipboard.readImage().toPNG());
   }
 
-  async writeImage(
-    windowId: number | undefined,
-    data: VSBuffer,
-  ): Promise<void> {
-    clipboard.writeImage(
-      nativeImage.createFromBuffer(Buffer.from(data.buffer)),
-    );
+  writeImage(windowId: number | undefined, data: VSBuffer): Promise<void> {
+    return asPromise(() => {
+      clipboard.writeImage(
+        nativeImage.createFromBuffer(Buffer.from(data.buffer)),
+      );
+    });
   }
 
-  async writeClipboardText(
+  writeClipboardText(
     windowId: number | undefined,
     text: string,
     type?: "selection" | "clipboard",
   ): Promise<void> {
-    return clipboard.writeText(text, type);
+    return asPromise(() => clipboard.writeText(text, type));
   }
 
-  async readClipboardFindText(_windowId: number | undefined): Promise<string> {
-    return clipboard.readFindText();
+  readClipboardFindText(_windowId: number | undefined): Promise<string> {
+    return asPromise(() => clipboard.readFindText());
   }
 
-  async writeClipboardFindText(
+  writeClipboardFindText(
     windowId: number | undefined,
     text: string,
   ): Promise<void> {
-    return clipboard.writeFindText(text);
+    return asPromise(() => clipboard.writeFindText(text));
   }
 
-  async writeClipboardBuffer(
+  writeClipboardBuffer(
     windowId: number | undefined,
     format: string,
     buffer: VSBuffer,
     type?: "selection" | "clipboard",
   ): Promise<void> {
-    return clipboard.writeBuffer(format, Buffer.from(buffer.buffer), type);
+    return asPromise(() =>
+      clipboard.writeBuffer(format, Buffer.from(buffer.buffer), type),
+    );
   }
 
-  async readClipboardBuffer(
+  readClipboardBuffer(
     windowId: number | undefined,
     format: string,
   ): Promise<VSBuffer> {
-    return VSBuffer.wrap(clipboard.readBuffer(format));
+    return asPromise(() => VSBuffer.wrap(clipboard.readBuffer(format)));
   }
 
-  async hasClipboard(
+  hasClipboard(
     windowId: number | undefined,
     format: string,
     type?: "selection" | "clipboard",
   ): Promise<boolean> {
-    return clipboard.has(format, type);
+    return asPromise(() => clipboard.has(format, type));
   }
 
   //#endregion
@@ -2088,41 +2186,55 @@ export class NativeHostMainService
     });
   }
 
-  async showPreviousWindowTab(): Promise<void> {
-    Menu.sendActionToFirstResponder("selectPreviousTab:");
+  showPreviousWindowTab(): Promise<void> {
+    return asPromise(() => {
+      Menu.sendActionToFirstResponder("selectPreviousTab:");
+    });
   }
 
-  async showNextWindowTab(): Promise<void> {
-    Menu.sendActionToFirstResponder("selectNextTab:");
+  showNextWindowTab(): Promise<void> {
+    return asPromise(() => {
+      Menu.sendActionToFirstResponder("selectNextTab:");
+    });
   }
 
-  async moveWindowTabToNewWindow(): Promise<void> {
-    Menu.sendActionToFirstResponder("moveTabToNewWindow:");
+  moveWindowTabToNewWindow(): Promise<void> {
+    return asPromise(() => {
+      Menu.sendActionToFirstResponder("moveTabToNewWindow:");
+    });
   }
 
-  async mergeAllWindowTabs(): Promise<void> {
-    Menu.sendActionToFirstResponder("mergeAllWindows:");
+  mergeAllWindowTabs(): Promise<void> {
+    return asPromise(() => {
+      Menu.sendActionToFirstResponder("mergeAllWindows:");
+    });
   }
 
-  async toggleWindowTabsBar(): Promise<void> {
-    Menu.sendActionToFirstResponder("toggleTabBar:");
+  toggleWindowTabsBar(): Promise<void> {
+    return asPromise(() => {
+      Menu.sendActionToFirstResponder("toggleTabBar:");
+    });
   }
 
-  async updateTouchBar(
+  updateTouchBar(
     windowId: number | undefined,
     items: ISerializableCommandAction[][],
   ): Promise<void> {
-    const window = this.codeWindowById(windowId);
-    window?.updateTouchBar(items);
+    return asPromise(() => {
+      const window = this.codeWindowById(windowId);
+      window?.updateTouchBar(items);
+    });
   }
 
   //#endregion
 
   //#region Lifecycle
 
-  async notifyReady(windowId: number | undefined): Promise<void> {
-    const window = this.codeWindowById(windowId);
-    window?.setReady();
+  notifyReady(windowId: number | undefined): Promise<void> {
+    return asPromise(() => {
+      const window = this.codeWindowById(windowId);
+      window?.setReady();
+    });
   }
 
   async relaunch(
@@ -2166,30 +2278,34 @@ export class NativeHostMainService
     }
   }
 
-  async closeWindow(
+  closeWindow(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    const window = this.windowById(options?.targetWindowId, windowId);
-    return window?.win?.close();
+    return asPromise(() => {
+      const window = this.windowById(options?.targetWindowId, windowId);
+      return window?.win?.close();
+    });
   }
 
-  async quit(_windowId: number | undefined): Promise<void> {
-    // If the user selected to exit from an extension development host window, do not quit, but just
-    // close the window unless this is the last window that is opened.
-    const window = this.windowsMainService.getLastActiveWindow();
-    if (
-      window?.isExtensionDevelopmentHost &&
-      this.windowsMainService.getWindowCount() > 1 &&
-      window.win
-    ) {
-      window.win.close();
-    }
+  quit(_windowId: number | undefined): Promise<void> {
+    return asPromise(() => {
+      // If the user selected to exit from an extension development host window, do not quit, but just
+      // close the window unless this is the last window that is opened.
+      const window = this.windowsMainService.getLastActiveWindow();
+      if (
+        window?.isExtensionDevelopmentHost &&
+        this.windowsMainService.getWindowCount() > 1 &&
+        window.win
+      ) {
+        window.win.close();
+      }
 
-    // Otherwise: normal quit
-    else {
-      this.lifecycleMainService.quit()?.catch(onUnexpectedError);
-    }
+      // Otherwise: normal quit
+      else {
+        this.lifecycleMainService.quit()?.catch(onUnexpectedError);
+      }
+    });
   }
 
   async exit(windowId: number | undefined, code: number): Promise<void> {
@@ -2200,17 +2316,19 @@ export class NativeHostMainService
 
   //#region Telemetry
 
-  async setWindowAssignmentContext(
+  setWindowAssignmentContext(
     windowId: number | undefined,
     assignmentContext: string | undefined,
   ): Promise<void> {
-    const window = this.codeWindowById(windowId);
-    window?.setAssignmentContext(
-      typeof assignmentContext === "string" &&
-        isValidAssignmentContext(assignmentContext)
-        ? assignmentContext
-        : undefined,
-    );
+    return asPromise(() => {
+      const window = this.codeWindowById(windowId);
+      window?.setAssignmentContext(
+        typeof assignmentContext === "string" &&
+          isValidAssignmentContext(assignmentContext)
+          ? assignmentContext
+          : undefined,
+      );
+    });
   }
 
   //#endregion
@@ -2281,48 +2399,51 @@ export class NativeHostMainService
   private gpuInfoWindowId: number | undefined;
   private contentTracingWindowId: number | undefined;
 
-  async openDevTools(
+  openDevTools(
     windowId: number | undefined,
     options?: Partial<OpenDevToolsOptions> & INativeHostOptions,
   ): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // undocked DevTools would be shown and activate the application
-    }
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // undocked DevTools would be shown and activate the application
+      }
 
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.webContents.openDevTools(
-      options?.mode
-        ? { mode: options.mode, activate: options.activate }
-        : undefined,
-    );
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.webContents.openDevTools(
+        options?.mode
+          ? { mode: options.mode, activate: options.activate }
+          : undefined,
+      );
+    });
   }
 
-  async toggleDevTools(
+  toggleDevTools(
     windowId: number | undefined,
     options?: INativeHostOptions,
   ): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // undocked DevTools would be shown and activate the application
-    }
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // undocked DevTools would be shown and activate the application
+      }
 
-    const window = this.windowById(options?.targetWindowId, windowId);
-    window?.win?.webContents.toggleDevTools();
+      const window = this.windowById(options?.targetWindowId, windowId);
+      window?.win?.webContents.toggleDevTools();
+    });
   }
 
-  async openDevToolsWindow(
-    windowId: number | undefined,
-    url: string,
-  ): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // the window would be shown and focused
-    }
+  openDevToolsWindow(windowId: number | undefined, url: string): Promise<void> {
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // the window would be shown and focused
+      }
 
-    const parentWindow = this.codeWindowById(windowId);
-    if (!parentWindow) {
-      return;
-    }
+      const parentWindow = this.codeWindowById(windowId);
+      if (!parentWindow) {
+        return;
+      }
 
-    this.openChildWindow(parentWindow.win, url);
+      this.openChildWindow(parentWindow.win, url);
+    });
   }
 
   private openChildWindow(
@@ -2351,81 +2472,85 @@ export class NativeHostMainService
     return window;
   }
 
-  async openGPUInfoWindow(windowId: number | undefined): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // the window would be shown and focused
-    }
-
-    const parentWindow = this.codeWindowById(windowId);
-    if (!parentWindow) {
-      return;
-    }
-
-    if (typeof this.gpuInfoWindowId !== "number") {
-      const gpuInfoWindow = this.openChildWindow(
-        parentWindow.win,
-        "chrome://gpu",
-      );
-      gpuInfoWindow.once("close", () => (this.gpuInfoWindowId = undefined));
-
-      this.gpuInfoWindowId = gpuInfoWindow.id;
-    }
-
-    if (typeof this.gpuInfoWindowId === "number") {
-      const window = BrowserWindow.fromId(this.gpuInfoWindowId);
-      if (window?.isMinimized()) {
-        window?.restore();
+  openGPUInfoWindow(windowId: number | undefined): Promise<void> {
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // the window would be shown and focused
       }
-      window?.focus();
-    }
+
+      const parentWindow = this.codeWindowById(windowId);
+      if (!parentWindow) {
+        return;
+      }
+
+      if (typeof this.gpuInfoWindowId !== "number") {
+        const gpuInfoWindow = this.openChildWindow(
+          parentWindow.win,
+          "chrome://gpu",
+        );
+        gpuInfoWindow.once("close", () => (this.gpuInfoWindowId = undefined));
+
+        this.gpuInfoWindowId = gpuInfoWindow.id;
+      }
+
+      if (typeof this.gpuInfoWindowId === "number") {
+        const window = BrowserWindow.fromId(this.gpuInfoWindowId);
+        if (window?.isMinimized()) {
+          window?.restore();
+        }
+        window?.focus();
+      }
+    });
   }
 
-  async openContentTracingWindow(): Promise<void> {
-    if (isHiddenWindowMode(this.environmentMainService)) {
-      return; // the window would be shown and focused
-    }
+  openContentTracingWindow(): Promise<void> {
+    return asPromise(() => {
+      if (isHiddenWindowMode(this.environmentMainService)) {
+        return; // the window would be shown and focused
+      }
 
-    if (typeof this.contentTracingWindowId !== "number") {
-      // Disable ready-to-show event with paintWhenInitiallyHidden to
-      // customize content tracing window below.
-      const contentTracingWindow = this.openChildWindow(
-        null,
-        "chrome://tracing",
-        {
-          paintWhenInitiallyHidden: false,
-          webPreferences: {
-            backgroundThrottling: false,
+      if (typeof this.contentTracingWindowId !== "number") {
+        // Disable ready-to-show event with paintWhenInitiallyHidden to
+        // customize content tracing window below.
+        const contentTracingWindow = this.openChildWindow(
+          null,
+          "chrome://tracing",
+          {
+            paintWhenInitiallyHidden: false,
+            webPreferences: {
+              backgroundThrottling: false,
+            },
           },
-        },
-      );
-      contentTracingWindow.webContents.once(
-        "did-finish-load",
-        handleAsync(async () => {
-          // Mock window.prompt to support save action from the tracing UI
-          // since Electron by default doesn't provide the api.
-          // See requestFilename_ implementation under
-          // https://source.chromium.org/chromium/chromium/src/+/main:third_party/catapult/tracing/tracing/ui/extras/about_tracing/profiling_view.html;l=334-379
-          await contentTracingWindow.webContents.executeJavaScript(`
+        );
+        contentTracingWindow.webContents.once(
+          "did-finish-load",
+          handleAsync(async () => {
+            // Mock window.prompt to support save action from the tracing UI
+            // since Electron by default doesn't provide the api.
+            // See requestFilename_ implementation under
+            // https://source.chromium.org/chromium/chromium/src/+/main:third_party/catapult/tracing/tracing/ui/extras/about_tracing/profiling_view.html;l=334-379
+            await contentTracingWindow.webContents.executeJavaScript(`
 					window.prompt = () => '';
 					null
 				`);
-          contentTracingWindow.show();
-        }),
-      );
-      contentTracingWindow.once(
-        "close",
-        () => (this.contentTracingWindowId = undefined),
-      );
-      this.contentTracingWindowId = contentTracingWindow.id;
-    }
-
-    if (typeof this.contentTracingWindowId === "number") {
-      const window = BrowserWindow.fromId(this.contentTracingWindowId);
-      if (window?.isMinimized()) {
-        window?.restore();
+            contentTracingWindow.show();
+          }),
+        );
+        contentTracingWindow.once(
+          "close",
+          () => (this.contentTracingWindowId = undefined),
+        );
+        this.contentTracingWindowId = contentTracingWindow.id;
       }
-      window?.focus();
-    }
+
+      if (typeof this.contentTracingWindowId === "number") {
+        const window = BrowserWindow.fromId(this.contentTracingWindowId);
+        if (window?.isMinimized()) {
+          window?.restore();
+        }
+        window?.focus();
+      }
+    });
   }
 
   private _isTracing = false;
@@ -2606,15 +2731,16 @@ export class NativeHostMainService
     });
   }
 
-  async clearToast(
-    windowId: number | undefined,
-    toastId: string,
-  ): Promise<void> {
-    this.activeToasts.deleteAndDispose(toastId);
+  clearToast(windowId: number | undefined, toastId: string): Promise<void> {
+    return asPromise(() => {
+      this.activeToasts.deleteAndDispose(toastId);
+    });
   }
 
-  async clearToasts(): Promise<void> {
-    this.activeToasts.clearAndDisposeAll();
+  clearToasts(): Promise<void> {
+    return asPromise(() => {
+      this.activeToasts.clearAndDisposeAll();
+    });
   }
 
   //#endregion
@@ -2656,11 +2782,13 @@ export class NativeHostMainService
   );
   readonly onDidProgressZipFile = this._onDidProgressZipFile.event;
 
-  async cancelZipFile(
+  cancelZipFile(
     windowId: number | undefined,
     operationId: string,
   ): Promise<void> {
-    this.zipOperations.get(`${windowId}:${operationId}`)?.cancel();
+    return asPromise(() => {
+      this.zipOperations.get(`${windowId}:${operationId}`)?.cancel();
+    });
   }
 
   async createZipFile(
@@ -2841,46 +2969,44 @@ export class NativeHostMainService
 
   //#region Power
 
-  async getSystemIdleState(
+  getSystemIdleState(
     windowId: number | undefined,
     idleThreshold: number,
   ): Promise<SystemIdleState> {
-    return powerMonitor.getSystemIdleState(idleThreshold);
+    return asPromise(() => powerMonitor.getSystemIdleState(idleThreshold));
   }
 
-  async getSystemIdleTime(_windowId: number | undefined): Promise<number> {
-    return powerMonitor.getSystemIdleTime();
+  getSystemIdleTime(_windowId: number | undefined): Promise<number> {
+    return asPromise(() => powerMonitor.getSystemIdleTime());
   }
 
-  async getCurrentThermalState(
-    _windowId: number | undefined,
-  ): Promise<ThermalState> {
-    return powerMonitor.getCurrentThermalState();
+  getCurrentThermalState(_windowId: number | undefined): Promise<ThermalState> {
+    return asPromise(() => powerMonitor.getCurrentThermalState());
   }
 
-  async isOnBatteryPower(_windowId: number | undefined): Promise<boolean> {
-    return isOnBatteryPower();
+  isOnBatteryPower(_windowId: number | undefined): Promise<boolean> {
+    return asPromise(() => isOnBatteryPower());
   }
 
-  async startPowerSaveBlocker(
+  startPowerSaveBlocker(
     windowId: number | undefined,
     type: PowerSaveBlockerType,
   ): Promise<number> {
-    return startPowerSaveBlocker(type);
+    return asPromise(() => startPowerSaveBlocker(type));
   }
 
-  async stopPowerSaveBlocker(
+  stopPowerSaveBlocker(
     windowId: number | undefined,
     id: number,
   ): Promise<boolean> {
-    return stopPowerSaveBlocker(id);
+    return asPromise(() => stopPowerSaveBlocker(id));
   }
 
-  async isPowerSaveBlockerStarted(
+  isPowerSaveBlockerStarted(
     windowId: number | undefined,
     id: number,
   ): Promise<boolean> {
-    return isPowerSaveBlockerStarted(id);
+    return asPromise(() => isPowerSaveBlockerStarted(id));
   }
 
   //#endregion
