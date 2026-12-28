@@ -13,7 +13,7 @@ import {
   generateApiProposalNames,
 } from "../apiProposalNames.ts";
 import * as task from "../task.ts";
-import { runCoreCI } from "../../ci/core.ts";
+import { buildProduct } from "../../bundle/product.ts";
 
 const expectedRegistry = `/*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -285,7 +285,7 @@ suite("API proposal registry tasks", () => {
       const events: string[] = [];
       const before = snapshot(fixture.root);
       await inDirectory(fixture.root, () =>
-        runCoreCI(pr, {
+        buildProduct(pr, {
           async prepare() {
             events.push("prepare");
           },
@@ -317,7 +317,7 @@ suite("API proposal registry tasks", () => {
         assert.fail("Build started with a stale registry");
       await inDirectory(fixture.root, () =>
         assert.rejects(
-          runCoreCI(pr, {
+          buildProduct(pr, {
             prepare: unexpected,
             typecheck: unexpected,
             transpile: unexpected,

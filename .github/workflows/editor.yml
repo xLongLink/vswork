@@ -1,0 +1,14 @@
+name: Editor
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/component.yml
+    with:
+      component: editor

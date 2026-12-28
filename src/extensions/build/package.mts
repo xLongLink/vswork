@@ -5,10 +5,10 @@ import {
   buildExtensionMedia,
   packageLocalExtensions,
   packageMarketplaceExtensions,
-} from "../lib/extensions.ts";
+} from "../../../build/lib/extensions.ts";
 
 export async function packageDesktopExtensions() {
-  await rm(new URL("../../.build/extensions", import.meta.url), {
+  await rm(new URL("../../../.build/extensions", import.meta.url), {
     recursive: true,
     force: true,
     maxRetries: 5,
@@ -18,7 +18,7 @@ export async function packageDesktopExtensions() {
 }
 
 export async function packageWebExtensions() {
-  await rm(new URL("../../.build/web/extensions", import.meta.url), {
+  await rm(new URL("../../../.build/web/extensions", import.meta.url), {
     recursive: true,
     force: true,
     maxRetries: 5,

@@ -281,15 +281,11 @@ async function main() {
   await import("./preinstall.ts");
 
   const nativeTasks: (() => Promise<void>)[] = [];
-  const cached = new Set(process.env.VSWORK_CACHED_ROOTS?.split(","));
 
-  if (!cached.has("root") && !process.env.VSWORK_SKIP_DESKTOP_NATIVE) {
+  if (!process.env.VSWORK_SKIP_DESKTOP_NATIVE) {
     nativeTasks.push(() => buildNativeModules(root, { ...process.env }));
   }
   for (const dir of separateRoots) {
-    if (cached.has(dir === "build/runtimes" ? "runtimes" : dir)) {
-      continue;
-    }
     if (dir === "build") {
       // Build tools such as vsce-sign need host binaries even when cross-compiling.
       const env = applyEnv(
@@ -306,10 +302,7 @@ async function main() {
   }
   await runInstalls(nativeTasks);
 
-  // CI generates these after unpacking all three installations on the test runner.
-  if (!process.env.VSWORK_CACHED_ROOTS) {
-    await $`${process.execPath} ${path.join(import.meta.dirname, "browserLibraries.ts")}`;
-  }
+  await $`${process.execPath} ${path.join(import.meta.dirname, "browserLibraries.ts")}`;
   finishCloudSandbox();
 }
 

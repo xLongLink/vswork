@@ -70,10 +70,10 @@ const useCdnSourceMapsForPackagingTasks = isCI;
 const stripSourceMapsInPackagingTasks = isCI;
 
 task.task("core-ci-pr", async () =>
-  (await import("../../../build/ci/core.ts")).runCoreCI(true),
+  (await import("../../../build/bundle/product.ts")).buildProduct(true),
 );
 task.task("core-ci", async () =>
-  (await import("../../../build/ci/core.ts")).runCoreCI(false),
+  (await import("../../../build/bundle/product.ts")).buildProduct(false),
 );
 
 /**

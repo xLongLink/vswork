@@ -1,0 +1,181 @@
+name: Build
+
+on:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      full: ${{ github.event_name != 'pull_request' || steps.filter.outputs.shared == 'true' || steps.filter.outputs.core == 'true' }}
+      paths: ${{ steps.filter.outputs.changes || '[]' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check whitespace and local documentation links
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --check HEAD^1 HEAD
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { existsSync, readFileSync } from 'node:fs';
+          import { dirname, resolve } from 'node:path';
+          const paths = execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', '-z', 'HEAD^1', 'HEAD', '--', ':(top,glob)*.md', 'docs/**/*.md'], { encoding: 'utf8' });
+          for (const file of paths.split('\0').filter(Boolean)) {
+            for (const [, link] of readFileSync(file, 'utf8').matchAll(/\]\(([^()\s#?]+)(?:[?#][^)]*)?\)/g)) {
+              if (!/^(?:[a-z]+:|\/)/i.test(link) && !existsSync(resolve(dirname(file), decodeURIComponent(link)))) {
+                throw new Error(`${file}: missing local link ${link}`);
+              }
+            }
+          }
+          JS
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            shared:
+              - '**'
+              - '!src/{core,platform,agents,editor,workbench,sessions,desktop,server,web,extensions,cli,artcraft}/**'
+              - '!*.md'
+              - '!docs/**'
+              - '!src/resources/readme/**'
+              - '!.github/ISSUE_TEMPLATE/**'
+              - '!.github/pull_request_template.md'
+            artcraft: 'src/artcraft/**'
+            tooling: 'src/*/{build/**,packaging/**,package.json}'
+            core: 'src/core/**'
+            platform: 'src/platform/**'
+            agents: 'src/agents/**'
+            editor: 'src/editor/**'
+            workbench: 'src/workbench/**'
+            sessions: 'src/sessions/**'
+            desktop: 'src/desktop/**'
+            server: 'src/server/**'
+            web: 'src/web/**'
+            extensions: 'src/extensions/**'
+            cli: 'src/cli/**'
+      - name: Validate GitHub workflows
+        run: |
+          curl --retry 3 -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck=''
+
+  quality:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || needs.changes.outputs.paths != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Check formatting, hygiene and client types
+        run: |
+          bun run format:check
+          bun run hygiene ${BASE_SHA:+--changed-since "$BASE_SHA"}
+          bun run check
+      - name: Check Bun lint errors and summarize warnings
+        run: |
+          report="$RUNNER_TEMP/lint.txt"
+          if ! bun lint --no-script --format unix --report-unused-disable-directives-severity=error ${BASE_SHA:+--changed="$BASE_SHA"} > "$report"; then
+            grep -m 10 -F '[Error' "$report" || tail -n 10 "$report"
+            exit 1
+          fi
+          if [[ -s "$report" ]]; then
+            echo "::warning::Bun lint: $(tail -n 1 "$report"). Showing the first 10 lines."
+            head -n 10 "$report"
+          fi
+      - name: Test build tools
+        if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'tooling')
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          bun run --cwd build typecheck
+          bun run test
+
+  core:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'core')
+    uses: ./.github/workflows/core.yml
+
+  platform:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'platform')
+    uses: ./.github/workflows/platform.yml
+
+  agents:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'agents')
+    uses: ./.github/workflows/agents.yml
+
+  editor:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'editor')
+    uses: ./.github/workflows/editor.yml
+
+  workbench:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'workbench') || contains(fromJSON(needs.changes.outputs.paths), 'artcraft')
+    uses: ./.github/workflows/workbench.yml
+
+  sessions:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'sessions')
+    uses: ./.github/workflows/sessions.yml
+
+  desktop:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'desktop')
+    uses: ./.github/workflows/desktop.yml
+
+  server:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'server')
+    uses: ./.github/workflows/server.yml
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'web')
+    uses: ./.github/workflows/web.yml
+
+  extensions:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'extensions')
+    uses: ./.github/workflows/extensions.yml
+
+  cli:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'cli')
+    uses: ./.github/workflows/cli.yml
+
+  checks:
+    name: VSWork PR tests
+    needs: [changes, quality, core, platform, agents, editor, workbench, sessions, desktop, server, web, extensions, cli]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          test '${{ needs.changes.result }}' = success
+          test '${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}' = false

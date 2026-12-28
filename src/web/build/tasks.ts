@@ -6,7 +6,7 @@
 import * as task from "../../../build/lib/task.ts";
 
 task.task("compile-web-extensions-build", async () =>
-  (await import("../../../build/ci/extensions.ts")).packageWebExtensions(),
+  (await import("../../extensions/build/package.mts")).packageWebExtensions(),
 );
 
 for (const name of [
