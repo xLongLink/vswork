@@ -47,6 +47,7 @@ import { IExtensionService } from "../../extensions/common/extensions.js";
 import { IPathService } from "../../path/common/pathService.js";
 import {
   ConfiguredInput,
+  ResolvedConfiguration,
   VariableError,
   VariableKind,
 } from "../common/configurationResolver.js";
@@ -208,13 +209,13 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
     this.resolvableVariables.add("input");
   }
 
-  override async resolveWithInteractionReplace(
+  override async resolveWithInteractionReplace<T>(
     folder: IWorkspaceFolderData | undefined,
-    config: unknown,
+    config: T,
     section?: string,
     variables?: IStringDictionary<string>,
     target?: ConfigurationTarget,
-  ): Promise<unknown> {
+  ): Promise<ResolvedConfiguration<T> | undefined> {
     const parsed = ConfigurationResolverExpression.parse(config);
     const resolved = await this.resolveWithInteraction(
       folder,
@@ -229,7 +230,7 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
       return undefined;
     }
 
-    return parsed.toObject();
+    return parsed.toObject() as ResolvedConfiguration<T>;
   }
 
   override async resolveWithInteraction(

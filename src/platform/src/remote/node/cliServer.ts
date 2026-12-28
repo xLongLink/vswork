@@ -88,7 +88,7 @@ export class CLIServerBase {
       try {
         this._server.listen(this.ipcHandlePath);
         this._server.on("error", (err) => this.logService.error(err));
-      } catch (err) {
+      } catch {
         this.logService.error("Could not start open from terminal server.");
       }
     } catch (error) {
@@ -102,10 +102,11 @@ export class CLIServerBase {
       returnObj: string | undefined,
     ) => {
       res.writeHead(statusCode, { "content-type": "application/json" });
-      res.end(
-        JSON.stringify(returnObj || null),
-        (err?: any) => err && this.logService.error(err),
-      ); // CodeQL [SM01524] Only the message portion of errors are passed in.
+      res.end(JSON.stringify(returnObj || null), (err?: Error) => {
+        if (err) {
+          this.logService.error(err);
+        }
+      }); // CodeQL [SM01524] Only the message portion of errors are passed in.
     };
 
     const chunks: string[] = [];
@@ -115,17 +116,18 @@ export class CLIServerBase {
       "end",
       handleAsync(async () => {
         try {
-          const data: PipeCommand | any = JSON.parse(chunks.join(""));
+          const data = JSON.parse(chunks.join("")) as PipeCommand;
+          const type = data.type;
           let returnObj: string | undefined;
-          switch (data.type) {
+          switch (type) {
             case "open":
-              returnObj = await this.open(data);
+              this.open(data);
               break;
             case "openExternal":
               returnObj = await this.openExternal(data);
               break;
             case "status":
-              returnObj = await this.getStatus(data);
+              returnObj = await this.getStatus();
               break;
             case "extensionManagement":
               returnObj = await this.manageExtensions(data);
@@ -134,8 +136,8 @@ export class CLIServerBase {
               returnObj = await this.clipboard(data);
               break;
             default:
-              sendResponse(404, `Unknown message type: ${data.type}`);
-              break;
+              sendResponse(404, `Unknown message type: ${String(type)}`);
+              return;
           }
           sendResponse(200, returnObj);
         } catch (e) {
@@ -147,7 +149,7 @@ export class CLIServerBase {
     );
   }
 
-  private async open(data: OpenCommandPipeArgs): Promise<undefined> {
+  private open(data: OpenCommandPipeArgs): void {
     const {
       fileURIs,
       folderURIs,
@@ -166,7 +168,7 @@ export class CLIServerBase {
       for (const s of folderURIs) {
         try {
           urisToOpen.push({ folderUri: URI.parse(s) });
-        } catch (e) {
+        } catch {
           // ignore
         }
       }
@@ -179,7 +181,7 @@ export class CLIServerBase {
           } else {
             urisToOpen.push({ fileUri: URI.parse(s) });
           }
-        } catch (e) {
+        } catch {
           // ignore
         }
       }
@@ -238,7 +240,7 @@ export class CLIServerBase {
     );
   }
 
-  private async getStatus(data: StatusPipeArgs): Promise<string | undefined> {
+  private async getStatus(): Promise<string | undefined> {
     return await this._commands.executeCommand<string | undefined>(
       "_remoteCLI.getSystemStatus",
     );

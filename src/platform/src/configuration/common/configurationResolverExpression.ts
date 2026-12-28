@@ -43,7 +43,7 @@ interface IConfigurationResolverExpression<T> {
 }
 
 type PropertyLocation = {
-  object: any;
+  object: Record<string, unknown>;
   propertyName: string | number;
   replaceKeyName?: boolean;
 };
@@ -67,8 +67,7 @@ export class ConfigurationResolverExpression<
   public static readonly VARIABLE_LHS = "${";
 
   private readonly locations = new Map<string, IReplacementLocation>();
-  private root: T;
-  private stringRoot: boolean;
+  private readonly root: { value: T };
   /**
    * Callbacks when a new replacement is made, so that nested resolutions from
    * `expr.unresolved()` can be fulfilled in the same iteration.
@@ -76,14 +75,9 @@ export class ConfigurationResolverExpression<
   private newReplacementNotifiers = new Set<(r: Replacement) => void>();
 
   private constructor(object: T) {
-    // If the input is a string, wrap it in an object so we can use the same logic
-    if (typeof object === "string") {
-      this.stringRoot = true;
-      this.root = { value: object } as any;
-    } else {
-      this.stringRoot = false;
-      this.root = structuredClone(object);
-    }
+    this.root = {
+      value: typeof object === "string" ? object : structuredClone(object),
+    };
   }
 
   /**
@@ -97,13 +91,17 @@ export class ConfigurationResolverExpression<
     }
 
     const expr = new ConfigurationResolverExpression<T>(object);
-    expr.applyPlatformSpecificKeys();
-    expr.parseObject(expr.root);
+    if (typeof expr.root.value === "string") {
+      expr.parseString(expr.root, "value", expr.root.value);
+    } else {
+      expr.applyPlatformSpecificKeys();
+      expr.parseObject(expr.root.value);
+    }
     return expr;
   }
 
   private applyPlatformSpecificKeys() {
-    const config = this.root as any; // already cloned by ctor, safe to change
+    const config = this.root.value as Record<string, unknown>;
     const key = isWindows
       ? "windows"
       : isMacintosh
@@ -116,9 +114,12 @@ export class ConfigurationResolverExpression<
       key &&
       config &&
       typeof config === "object" &&
-      config.hasOwnProperty(key)
+      Object.hasOwn(config, key)
     ) {
-      Object.keys(config[key]).forEach((k) => (config[k] = config[key][k]));
+      const overrides = config[key] as Record<string, unknown>;
+      for (const k of Object.keys(overrides)) {
+        config[k] = overrides[k];
+      }
     }
 
     delete config.windows;
@@ -126,16 +127,17 @@ export class ConfigurationResolverExpression<
     delete config.linux;
   }
 
-  private parseObject(obj: any): void {
+  private parseObject(obj: unknown): void {
     if (typeof obj !== "object" || obj === null) {
       return;
     }
 
+    const properties = obj as Record<string, unknown>;
     if (Array.isArray(obj)) {
       for (let i = 0; i < obj.length; i++) {
-        const value = obj[i];
+        const value = properties[i];
         if (typeof value === "string") {
-          this.parseString(obj, i, value);
+          this.parseString(properties, i, value);
         } else {
           this.parseObject(value);
         }
@@ -143,11 +145,11 @@ export class ConfigurationResolverExpression<
       return;
     }
 
-    for (const [key, value] of Object.entries(obj)) {
-      this.parseString(obj, key, key, true); // parse key
+    for (const [key, value] of Object.entries(properties)) {
+      this.parseString(properties, key, key, true); // parse key
 
       if (typeof value === "string") {
-        this.parseString(obj, key, value);
+        this.parseString(properties, key, value);
       } else {
         this.parseObject(value);
       }
@@ -155,7 +157,7 @@ export class ConfigurationResolverExpression<
   }
 
   private parseString(
-    object: any,
+    object: Record<string, unknown>,
     propertyName: string | number,
     value: string,
     replaceKeyName?: boolean,
@@ -286,7 +288,7 @@ export class ConfigurationResolverExpression<
       this._renameKeyInLocations(object, propertyName, newKey);
       this.parseString(object, newKey, resolvedValue, true, path);
     } else {
-      object[propertyName] = object[propertyName].replaceAll(
+      object[propertyName] = (object[propertyName] as string).replaceAll(
         replacement.id,
         () => resolvedValue,
       );
@@ -307,11 +309,6 @@ export class ConfigurationResolverExpression<
   }
 
   public toObject(): T {
-    // If we wrapped a string, unwrap it
-    if (this.stringRoot) {
-      return (this.root as any).value as T;
-    }
-
-    return this.root;
+    return this.root.value;
   }
 }
