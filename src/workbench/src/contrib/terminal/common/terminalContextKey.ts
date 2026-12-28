@@ -47,109 +47,129 @@ export const enum TerminalContextKeyStrings {
   DictationInProgress = "terminalDictationInProgress",
 }
 
-export namespace TerminalContextKeys {
+const focus = new RawContextKey<boolean>(
+  TerminalContextKeyStrings.Focus,
+  false,
+  localize("terminalFocusContextKey", "Whether the terminal is focused."),
+);
+const textSelected = new RawContextKey<boolean>(
+  TerminalContextKeyStrings.TextSelected,
+  false,
+  localize(
+    "terminalTextSelectedContextKey",
+    "Whether text is selected in the active terminal.",
+  ),
+);
+const findVisible = new RawContextKey<boolean>(
+  TerminalContextKeyStrings.FindVisible,
+  false,
+  true,
+);
+const findInputFocus = new RawContextKey<boolean>(
+  TerminalContextKeyStrings.FindInputFocused,
+  false,
+  true,
+);
+
+export const TerminalContextKeys = {
   /** Whether there is at least one opened terminal. */
-  export const isOpen = new RawContextKey<boolean>(
+  isOpen: new RawContextKey<boolean>(
     TerminalContextKeyStrings.IsOpen,
     false,
     true,
-  );
+  ),
 
   /** Whether the terminal is focused. */
-  export const focus = new RawContextKey<boolean>(
-    TerminalContextKeyStrings.Focus,
-    false,
-    localize("terminalFocusContextKey", "Whether the terminal is focused."),
-  );
+  focus,
 
   /** Whether any terminal is focused, including detached terminals used in other UI. */
-  export const focusInAny = new RawContextKey<boolean>(
+  focusInAny: new RawContextKey<boolean>(
     TerminalContextKeyStrings.FocusInAny,
     false,
     localize(
       "terminalFocusInAnyContextKey",
       "Whether any terminal is focused, including detached terminals used in other UI.",
     ),
-  );
+  ),
 
   /** Whether a terminal in the editor area is focused. */
-  export const editorFocus = new RawContextKey<boolean>(
+  editorFocus: new RawContextKey<boolean>(
     TerminalContextKeyStrings.EditorFocus,
     false,
     localize(
       "terminalEditorFocusContextKey",
       "Whether a terminal in the editor area is focused.",
     ),
-  );
+  ),
 
   /** The current number of terminals. */
-  export const count = new RawContextKey<number>(
+  count: new RawContextKey<number>(
     TerminalContextKeyStrings.Count,
     0,
     localize("terminalCountContextKey", "The current number of terminals."),
-  );
+  ),
 
   /** The current number of terminal groups. */
-  export const groupCount = new RawContextKey<number>(
+  groupCount: new RawContextKey<number>(
     TerminalContextKeyStrings.GroupCount,
     0,
     true,
-  );
+  ),
 
   /** Whether the terminal tabs view is narrow. */
-  export const tabsNarrow = new RawContextKey<boolean>(
+  tabsNarrow: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TabsNarrow,
     false,
     true,
-  );
+  ),
 
   /** Whether the terminal tabs view is narrow. */
-  export const terminalHasFixedWidth = new RawContextKey<boolean>(
+  terminalHasFixedWidth: new RawContextKey<boolean>(
     TerminalContextKeyStrings.HasFixedWidth,
     false,
     true,
-  );
+  ),
 
   /** Whether the terminal tabs widget is focused. */
-  export const tabsFocus = new RawContextKey<boolean>(
+  tabsFocus: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TabsFocus,
     false,
     localize(
       "terminalTabsFocusContextKey",
       "Whether the terminal tabs widget is focused.",
     ),
-  );
+  ),
 
   /** Whether a web extension has contributed a profile */
-  export const webExtensionContributedProfile = new RawContextKey<boolean>(
+  webExtensionContributedProfile: new RawContextKey<boolean>(
     TerminalContextKeyStrings.WebExtensionContributedProfile,
     false,
     true,
-  );
+  ),
 
   /** Whether at least one terminal has been created */
-  export const terminalHasBeenCreated = new RawContextKey<boolean>(
+  terminalHasBeenCreated: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TerminalHasBeenCreated,
     false,
     true,
-  );
+  ),
 
   /** Whether at least one terminal has been created */
-  export const terminalEditorActive = new RawContextKey<boolean>(
+  terminalEditorActive: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TerminalEditorActive,
     false,
     true,
-  );
+  ),
 
   /** Whether the mouse is within the terminal tabs list. */
-  export const tabsMouse = new RawContextKey<boolean>(
+  tabsMouse: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TabsMouse,
     false,
     true,
-  );
+  ),
 
   /** The shell type of the active terminal, this is set if the type can be detected. */
-  export const shellType = new RawContextKey<string>(
+  shellType: new RawContextKey<string>(
     TerminalContextKeyStrings.ShellType,
     undefined,
     {
@@ -159,152 +179,137 @@ export namespace TerminalContextKeys {
         "The shell type of the active terminal, this is set if the type can be detected.",
       ),
     },
-  );
+  ),
 
   /** Whether the terminal's alt buffer is active. */
-  export const altBufferActive = new RawContextKey<boolean>(
+  altBufferActive: new RawContextKey<boolean>(
     TerminalContextKeyStrings.AltBufferActive,
     false,
     localize(
       "terminalAltBufferActive",
       "Whether the terminal's alt buffer is active.",
     ),
-  );
+  ),
 
   /** Whether the terminal's suggest widget is visible. */
-  export const suggestWidgetVisible = new RawContextKey<boolean>(
+  suggestWidgetVisible: new RawContextKey<boolean>(
     TerminalContextKeyStrings.SuggestWidgetVisible,
     false,
     localize(
       "terminalSuggestWidgetVisible",
       "Whether the terminal's suggest widget is visible.",
     ),
-  );
+  ),
 
   /** Whether the terminal is NOT focused. */
-  export const notFocus = focus.toNegated();
+  notFocus: focus.toNegated(),
 
   /** Whether the terminal view is showing. */
-  export const viewShowing = new RawContextKey<boolean>(
+  viewShowing: new RawContextKey<boolean>(
     TerminalContextKeyStrings.ViewShowing,
     false,
     localize("terminalViewShowing", "Whether the terminal view is showing"),
-  );
+  ),
 
   /** Whether text is selected in the active terminal. */
-  export const textSelected = new RawContextKey<boolean>(
-    TerminalContextKeyStrings.TextSelected,
-    false,
-    localize(
-      "terminalTextSelectedContextKey",
-      "Whether text is selected in the active terminal.",
-    ),
-  );
+  textSelected,
 
   /** Whether text is selected in a focused terminal. `textSelected` counts text selected in an active in a terminal view or an editor, where `textSelectedInFocused` simply counts text in an element with DOM focus. */
-  export const textSelectedInFocused = new RawContextKey<boolean>(
+  textSelectedInFocused: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TextSelectedInFocused,
     false,
     localize(
       "terminalTextSelectedInFocusedContextKey",
       "Whether text is selected in a focused terminal.",
     ),
-  );
+  ),
 
   /** Whether text is NOT selected in the active terminal. */
-  export const notTextSelected = textSelected.toNegated();
+  notTextSelected: textSelected.toNegated(),
 
   /** Whether the active terminal's find widget is visible. */
-  export const findVisible = new RawContextKey<boolean>(
-    TerminalContextKeyStrings.FindVisible,
-    false,
-    true,
-  );
+  findVisible,
 
   /** Whether the active terminal's find widget is NOT visible. */
-  export const notFindVisible = findVisible.toNegated();
+  notFindVisible: findVisible.toNegated(),
 
   /** Whether the active terminal's find widget text input is focused. */
-  export const findInputFocus = new RawContextKey<boolean>(
-    TerminalContextKeyStrings.FindInputFocused,
-    false,
-    true,
-  );
+  findInputFocus,
 
   /** Whether an element within the active terminal's find widget is focused. */
-  export const findFocus = new RawContextKey<boolean>(
+  findFocus: new RawContextKey<boolean>(
     TerminalContextKeyStrings.FindFocused,
     false,
     true,
-  );
+  ),
 
   /** Whether NO elements within the active terminal's find widget is focused. */
-  export const notFindFocus = findInputFocus.toNegated();
+  notFindFocus: findInputFocus.toNegated(),
 
   /** Whether terminal processes can be launched in the current workspace. */
-  export const processSupported = new RawContextKey<boolean>(
+  processSupported: new RawContextKey<boolean>(
     TerminalContextKeyStrings.ProcessSupported,
     false,
     localize(
       "terminalProcessSupportedContextKey",
       "Whether terminal processes can be launched in the current workspace.",
     ),
-  );
+  ),
 
   /** Whether one terminal is selected in the terminal tabs list. */
-  export const tabsSingularSelection = new RawContextKey<boolean>(
+  tabsSingularSelection: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TabsSingularSelection,
     false,
     localize(
       "terminalTabsSingularSelectedContextKey",
       "Whether one terminal is selected in the terminal tabs list.",
     ),
-  );
+  ),
 
   /** Whether the focused tab's terminal is a split terminal. */
-  export const splitTerminalTabFocused = new RawContextKey<boolean>(
+  splitTerminalTabFocused: new RawContextKey<boolean>(
     TerminalContextKeyStrings.SplitTerminal,
     false,
     localize(
       "isSplitTerminalContextKey",
       "Whether the focused tab's terminal is a split terminal.",
     ),
-  );
+  ),
 
   /** Whether the active terminal is a split pane */
-  export const splitTerminalActive = new RawContextKey<boolean>(
+  splitTerminalActive: new RawContextKey<boolean>(
     TerminalContextKeyStrings.SplitPaneActive,
     false,
     localize("splitPaneActive", "Whether the active terminal is a split pane."),
-  );
+  ),
 
   /** Whether the terminal run command picker is currently open. */
-  export const inTerminalRunCommandPicker = new RawContextKey<boolean>(
+  inTerminalRunCommandPicker: new RawContextKey<boolean>(
     TerminalContextKeyStrings.InTerminalRunCommandPicker,
     false,
     localize(
       "inTerminalRunCommandPickerContextKey",
       "Whether the terminal run command picker is currently open.",
     ),
-  );
+  ),
 
   /** Whether shell integration is enabled in the active terminal. This only considers full VS Code shell integration. */
-  export const terminalShellIntegrationEnabled = new RawContextKey<boolean>(
+  terminalShellIntegrationEnabled: new RawContextKey<boolean>(
     TerminalContextKeyStrings.TerminalShellIntegrationEnabled,
     false,
     localize(
       "terminalShellIntegrationEnabled",
       "Whether shell integration is enabled in the active terminal",
     ),
-  );
+  ),
 
   /** Whether a speech to text (dictation) session is in progress. */
-  export const terminalDictationInProgress = new RawContextKey<boolean>(
+  terminalDictationInProgress: new RawContextKey<boolean>(
     TerminalContextKeyStrings.DictationInProgress,
     false,
-  );
+  ),
 
-  export const shouldShowViewInlineActions = ContextKeyExpr.and(
+  shouldShowViewInlineActions: ContextKeyExpr.and(
     ContextKeyExpr.equals("view", TERMINAL_VIEW_ID),
     ContextKeyExpr.notEquals(
       `config.${TerminalSettingId.TabsHideCondition}`,
@@ -342,5 +347,5 @@ export namespace TerminalContextKeys {
         "always",
       ),
     ),
-  );
-}
+  ),
+} as const;

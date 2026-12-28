@@ -12,6 +12,7 @@ import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { Orientation } from "@vswork/core/browser/ui/sash/sash.js";
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
 import {
+  asPromise,
   AutoOpenBarrier,
   Promises,
   disposableTimeout,
@@ -19,11 +20,7 @@ import {
 } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { debounce } from "@vswork/core/common/decorators.js";
-import {
-  handleAsync,
-  BugIndicatingError,
-  onUnexpectedError,
-} from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import {
@@ -70,7 +67,6 @@ import {
 import {
   CodeDataTransfers,
   containsDragType,
-  getPathForFile,
 } from "@vswork/platform/dnd/browser/dnd.js";
 import {
   FileSystemProviderCapabilities,
@@ -172,6 +168,7 @@ import {
   TerminalStatusList,
 } from "./terminalStatusList.js";
 import {
+  getDroppedResource,
   getTerminalResourcesFromDragEvent,
   getTerminalUri,
 } from "./terminalUri.js";
@@ -224,6 +221,10 @@ import type { IProgressState } from "@xterm/addon-progress";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { PromptInputState } from "@vswork/platform/terminal/common/capabilities/commandDetection/promptInputModel.js";
 import { hasKey, isNumber, isString } from "@vswork/core/common/types.js";
+
+const osc = "\x1b]";
+const bel = "\x07";
+const commandBoundary = new RegExp(`${osc}[16]33;(?:C|D(?:;\\d+)?)${bel}`, "g");
 
 const enum Constants {
   /**
@@ -1040,7 +1041,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
           await this._resize();
         }
         if (e.affectsConfiguration(TerminalSettingId.UnicodeVersion)) {
-          this._updateUnicodeVersion()?.catch(onUnexpectedError);
+          this._updateUnicodeVersion();
         }
         if (e.affectsConfiguration("editor.accessibilitySupport")) {
           this.updateAccessibilitySupport();
@@ -1466,7 +1467,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     // Init conpty compat and link handler after process creation as they rely on the
     // underlying process OS
     this._register(
-      this._processManager.onProcessReady(async (processTraits) => {
+      this._processManager.onProcessReady((processTraits) => {
         // Respond to DA1 with basic conformance. Note that including this is required to avoid
         // a long delay in conpty 1.22+ where it waits for the response.
         // Reference: https://github.com/microsoft/terminal/blob/3760caed97fa9140a40777a8fbc1c95785e6d2ab/src/terminal/adapter/adaptDispatch.cpp#L1471-L1495
@@ -2539,16 +2540,11 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     // a listener for when individual data events are parsed, only `onWriteParsed` which fires
     // when the write buffer is flushed.
     const leadingSegmentedData: string[] = [];
-    const matches = ev.data.matchAll(
-      /(?<seq>\x1b\][16]33;(?:C|D(?:;\d+)?)\x07)/g,
-    );
+    const matches = ev.data.matchAll(commandBoundary);
     let i = 0;
     for (const match of matches) {
-      if (match.groups?.seq === undefined) {
-        throw new BugIndicatingError("seq must be defined");
-      }
       leadingSegmentedData.push(ev.data.substring(i, match.index));
-      leadingSegmentedData.push(match.groups?.seq ?? "");
+      leadingSegmentedData.push(match[0]);
       i = match.index + match[0].length;
     }
     const lastData = ev.data.substring(i);
@@ -2759,7 +2755,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       ],
     });
     this._telemetryService.publicLog2<
-      {},
+      Record<never, never>,
       {
         owner: "meganrogge";
         comment: "Indicates the process exited when created with shell integration args";
@@ -2996,7 +2992,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     try {
       const cwd = await this._refreshProperty(ProcessPropertyType.Cwd);
       if (!isString(cwd)) {
-        throw new Error(`cwd is not a string ${cwd}`);
+        throw new Error(`cwd is not a string ${String(cwd)}`);
       }
     } catch (e: unknown) {
       // Swallow this as it means the process has been killed
@@ -3016,7 +3012,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     )?.catch(onUnexpectedError);
   }
 
-  private async _updateUnicodeVersion(): Promise<void> {
+  private _updateUnicodeVersion(): void {
     this._processManager
       .setUnicodeVersion(
         this._terminalConfigurationService.config.unicodeVersion,
@@ -3302,6 +3298,15 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
   }
 
   async setFixedDimensions(): Promise<void> {
+    const validateInput = (text: string) =>
+      Promise.resolve(
+        text.length > 0 && !text.match(/^\d+$/)
+          ? {
+              content: "Enter a number or leave empty size automatically",
+              severity: Severity.Error,
+            }
+          : undefined,
+      );
     const cols = await this._quickInputService.input({
       title: nls.localize(
         "setTerminalDimensionsColumn",
@@ -3309,13 +3314,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       ),
       placeHolder:
         "Enter a number of columns or leave empty for automatic width",
-      validateInput: async (text) =>
-        text.length > 0 && !text.match(/^\d+$/)
-          ? {
-              content: "Enter a number or leave empty size automatically",
-              severity: Severity.Error,
-            }
-          : undefined,
+      validateInput,
     });
     if (cols === undefined) {
       return;
@@ -3329,13 +3328,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
         "Set Fixed Dimensions: Row",
       ),
       placeHolder: "Enter a number of rows or leave empty for automatic height",
-      validateInput: async (text) =>
-        text.length > 0 && !text.match(/^\d+$/)
-          ? {
-              content: "Enter a number or leave empty size automatically",
-              severity: Severity.Error,
-            }
-          : undefined,
+      validateInput,
     });
     if (rows === undefined) {
       return;
@@ -3455,16 +3448,18 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     }
   }
 
-  private async _removeScrollbar(): Promise<void> {
-    if (!this._container || !this._horizontalScrollbar) {
-      return;
-    }
-    this._horizontalScrollbar.getDomNode().remove();
-    this._store.delete(this._horizontalScrollbar);
-    this._horizontalScrollbar = undefined;
-    this._wrapperElement.remove();
-    this._wrapperElement.classList.remove("fixed-dims");
-    this._container.appendChild(this._wrapperElement);
+  private _removeScrollbar(): Promise<void> {
+    return asPromise(() => {
+      if (!this._container || !this._horizontalScrollbar) {
+        return;
+      }
+      this._horizontalScrollbar.getDomNode().remove();
+      this._store.delete(this._horizontalScrollbar);
+      this._horizontalScrollbar = undefined;
+      this._wrapperElement.remove();
+      this._wrapperElement.classList.remove("fixed-dims");
+      this._container.appendChild(this._wrapperElement);
+    });
   }
 
   private _setResolvedShellLaunchConfig(
@@ -3549,11 +3544,11 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     this.statusList.add(info.getStatus({ workspaceFolder }));
   }
 
-  async getInitialCwd(): Promise<string> {
+  getInitialCwd(): Promise<string> {
     if (!this._initialCwd) {
       this._initialCwd = this._processManager.initialCwd;
     }
-    return this._initialCwd;
+    return Promise.resolve(this._initialCwd);
   }
 
   async getSpeculativeCwd(): Promise<string> {
@@ -3608,11 +3603,13 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     return this._processManager.updateProperty(type, value);
   }
 
-  async rename(title?: string, source?: TitleEventSource) {
-    if (title !== undefined && !title) {
-      title = undefined;
-    }
-    this._setTitle(title, source ?? TitleEventSource.Api);
+  rename(title?: string, source?: TitleEventSource) {
+    return asPromise(() => {
+      if (title !== undefined && !title) {
+        title = undefined;
+      }
+      this._setTitle(title, source ?? TitleEventSource.Api);
+    });
   }
 
   private _setTitle(
@@ -3903,7 +3900,7 @@ class TerminalInstanceDragAndDropController
     this._dropOverlay.style.opacity = "1";
   }
 
-  async onDrop(e: DragEvent) {
+  onDrop(e: DragEvent) {
     this._clearDropOverlay();
 
     if (!e.dataTransfer) {
@@ -3919,27 +3916,7 @@ class TerminalInstanceDragAndDropController
       return;
     }
 
-    // Check if files were dragged from the tree explorer
-    let path: URI | undefined;
-    const rawResources = e.dataTransfer.getData(DataTransfers.RESOURCES);
-    if (rawResources) {
-      path = URI.parse(JSON.parse(rawResources)[0]);
-    }
-
-    const rawCodeFiles = e.dataTransfer.getData(CodeDataTransfers.FILES);
-    if (!path && rawCodeFiles) {
-      path = URI.file(JSON.parse(rawCodeFiles)[0]);
-    }
-
-    if (
-      !path &&
-      e.dataTransfer.files.length > 0 &&
-      getPathForFile(e.dataTransfer.files[0])
-    ) {
-      // Check if the file was dragged from the filesystem
-      path = URI.file(getPathForFile(e.dataTransfer.files[0])!);
-    }
-
+    const path = getDroppedResource(e.dataTransfer);
     if (!path) {
       return;
     }

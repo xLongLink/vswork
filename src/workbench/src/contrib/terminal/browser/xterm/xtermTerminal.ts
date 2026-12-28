@@ -439,7 +439,7 @@ export class XtermTerminal
     // accumulating listeners when many detached instances exist concurrently.
     if (!options.detached) {
       this._register(
-        this._configurationService.onDidChangeConfiguration(async (e) => {
+        this._configurationService.onDidChangeConfiguration((e) => {
           if (e.affectsConfiguration(TerminalSettingId.GpuAcceleration)) {
             XtermTerminal._suggestedRendererType = undefined;
           }
@@ -732,7 +732,7 @@ export class XtermTerminal
       const row = command.marker?.line;
       if (!length || !row) {
         throw new Error(
-          `No row ${row} or output length ${length} for command ${command}`,
+          `No row ${row} or output length ${length} for command ${command.command}`,
         );
       }
       this.raw.select(0, row + 1, length - Math.floor(length / this.raw.cols));
@@ -815,7 +815,7 @@ export class XtermTerminal
 
     this._attached = { container, options };
     // Screen must be created at this point as xterm.open is called
-    return this._attached?.container.querySelector(".xterm-screen")!;
+    return container.querySelector(".xterm-screen")!;
   }
 
   private _setFocused(isFocused: boolean) {
@@ -1005,7 +1005,7 @@ export class XtermTerminal
         .importAddon("search")
         .then((AddonCtor) => {
           if (this._store.isDisposed) {
-            return Promise.reject(
+            throw new Error(
               "Could not create search addon, terminal is disposed",
             );
           }
@@ -1449,7 +1449,7 @@ export class XtermTerminal
           comment: "Tracks when the xterm.js image addon is loaded, including dynamic enablement";
         };
         this._telemetryService.publicLog2<
-          {},
+          Record<never, never>,
           TerminalImageAddonActivatedClassification
         >("terminal/imageAddonActivated");
         this._register(
@@ -1459,7 +1459,7 @@ export class XtermTerminal
               comment: "Tracks when an image is added to the terminal via the image addon";
             };
             this._telemetryService.publicLog2<
-              {},
+              Record<never, never>,
               TerminalImageAddedClassification
             >("terminal/imageAdded");
           }),

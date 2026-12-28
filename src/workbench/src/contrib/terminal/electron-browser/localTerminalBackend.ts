@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   IProcessEnvironment,
@@ -72,7 +75,7 @@ import {
   ILifecycleService,
   LifecyclePhase,
 } from "../../../services/lifecycle/common/lifecycle.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { IStatusbarService } from "../../../services/statusbar/browser/statusbar.js";
 import { memoize } from "@vswork/core/common/decorators.js";
 import { StopWatch } from "@vswork/core/common/stopwatch.js";
@@ -402,7 +405,7 @@ export class LocalTerminalBackend
       this._ptys.set(id, pty);
       return pty;
     } catch (e) {
-      this._logService.warn(`Couldn't attach to process ${e.message}`);
+      this._logService.warn(`Couldn't attach to process ${getErrorMessage(e)}`);
     }
     return undefined;
   }
@@ -423,7 +426,7 @@ export class LocalTerminalBackend
       // The original ID may belong to another window's process after a pty host restart
       return await this.attachToProcess(id, pid > 0 ? pid : undefined);
     } catch (e) {
-      this._logService.warn(`Couldn't attach to process ${e.message}`);
+      this._logService.warn(`Couldn't attach to process ${getErrorMessage(e)}`);
     }
     return undefined;
   }
@@ -458,8 +461,10 @@ export class LocalTerminalBackend
     return this._proxy.getPerformanceMarks();
   }
 
-  async reduceConnectionGraceTime(): Promise<void> {
-    this._proxy.reduceConnectionGraceTime()?.catch(onUnexpectedError);
+  reduceConnectionGraceTime(): Promise<void> {
+    return asPromise(() => {
+      this._proxy.reduceConnectionGraceTime()?.catch(onUnexpectedError);
+    });
   }
 
   async getDefaultSystemShell(osOverride?: OperatingSystem): Promise<string> {
@@ -585,13 +590,14 @@ export class LocalTerminalBackend
         );
         // If reviving processes, send the terminal layout info back to the pty host as it
         // will not have been persisted on application exit
-        const layoutInfo = this._storageService.get(
-          TerminalStorageKeys.TerminalLayoutInfo,
-          StorageScope.WORKSPACE,
-        );
+        const layoutInfo =
+          this._storageService.getObject<ISetTerminalLayoutInfoArgs>(
+            TerminalStorageKeys.TerminalLayoutInfo,
+            StorageScope.WORKSPACE,
+          );
         if (layoutInfo) {
           mark("code/terminal/willSetTerminalLayoutInfo");
-          await this._proxy.setTerminalLayoutInfo(JSON.parse(layoutInfo));
+          await this._proxy.setTerminalLayoutInfo(layoutInfo);
           mark("code/terminal/didSetTerminalLayoutInfo");
           this._storageService.remove(
             TerminalStorageKeys.TerminalLayoutInfo,

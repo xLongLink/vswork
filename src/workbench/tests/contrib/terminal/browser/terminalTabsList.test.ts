@@ -256,7 +256,7 @@ suite("TerminalTabbedView", () => {
         store.add(result);
       }
     }
-    const sashDisposables = Reflect.get(view, "_sashDisposables");
+    const sashDisposables: unknown = Reflect.get(view, "_sashDisposables");
     if (Array.isArray(sashDisposables)) {
       for (const disposable of sashDisposables) {
         if (isDisposable(disposable)) {
@@ -264,10 +264,10 @@ suite("TerminalTabbedView", () => {
         }
       }
     }
-    const splitView = Reflect.get(view, "_splitView");
+    const splitView: unknown = Reflect.get(view, "_splitView");
     assert.ok(splitView instanceof SplitView);
     store.add(splitView);
-    const list = Reflect.get(view, "_tabList");
+    const list: unknown = Reflect.get(view, "_tabList");
     assert.ok(list instanceof TerminalTabList);
     view.layout(500, 200);
     return {

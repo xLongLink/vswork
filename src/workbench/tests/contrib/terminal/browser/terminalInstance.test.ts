@@ -50,6 +50,7 @@ import {
   GeneralShellType,
   type IProcessProperty,
   ITerminalChildProcess,
+  type IProcessPropertyMap,
   ProcessPropertyType,
   ITerminalProfile,
   PosixShellType,
@@ -141,13 +142,12 @@ class TestTerminalChildProcess
   ) {
     super();
   }
-  updateProperty(_property: any, _value: any): Promise<void> {
+  updateProperty<T extends ProcessPropertyType>(
+    _property: T,
+    _value: IProcessPropertyMap[T],
+  ): Promise<void> {
     return Promise.resolve();
   }
-
-  readonly onProcessOverrideDimensions?: Event<any> | undefined;
-  readonly onProcessResolvedShellLaunchConfig?: Event<any> | undefined;
-  readonly onDidChangeHasChildProcesses?: Event<any> | undefined;
 
   readonly property = this._register(new Emitter<IProcessProperty>());
   readonly onDidChangeProperty = this.property.event;
@@ -177,8 +177,18 @@ class TestTerminalChildProcess
     return Promise.resolve("");
   }
   async processBinary(_data: string): Promise<void> {}
-  refreshProperty(_property: any): Promise<any> {
-    return Promise.resolve("");
+  refreshProperty<T extends ProcessPropertyType>(
+    property: T,
+  ): Promise<IProcessPropertyMap[T]> {
+    const properties: Partial<IProcessPropertyMap> = {
+      cwd: "",
+      initialCwd: "",
+    };
+    const value = properties[property];
+    if (value === undefined) {
+      throw new Error(`Unexpected property: ${property}`);
+    }
+    return Promise.resolve(value);
   }
 }
 
@@ -1121,13 +1131,13 @@ suite("Workbench - TerminalInstance", () => {
       );
       await instance.xtermReadyPromise;
       const keybindingService = services.get(IKeybindingService);
-      const originalSoftDispatch = keybindingService.softDispatch;
-      keybindingService.softDispatch = () => ({
+      const sandbox = createSandbox();
+      sandbox.stub(keybindingService, "softDispatch").callsFake(() => ({
         kind: ResultKind.KbFound,
         commandId: "workbench.action.zoomIn",
         commandArgs: undefined,
         isBubble: false,
-      });
+      }));
 
       let capturedHandler: ((e: KeyboardEvent) => boolean) | undefined;
       instance.xterm!.raw.attachCustomKeyEventHandler = (handler) => {
@@ -1144,7 +1154,7 @@ suite("Workbench - TerminalInstance", () => {
       });
       store.add(
         toDisposable(() => {
-          keybindingService.softDispatch = originalSoftDispatch;
+          sandbox.restore();
           container.remove();
         }),
       );
@@ -1168,17 +1178,17 @@ suite("Workbench - TerminalInstance", () => {
       );
       await instance.xtermReadyPromise;
       const keybindingService = services.get(IKeybindingService);
-      const originalSoftDispatch = keybindingService.softDispatch;
+      const sandbox = createSandbox();
       strictEqual(
         DEFAULT_COMMANDS_TO_SKIP_SHELL.includes("test.metaKeyInterceptCommand"),
         false,
       );
-      keybindingService.softDispatch = () => ({
+      sandbox.stub(keybindingService, "softDispatch").callsFake(() => ({
         kind: ResultKind.KbFound,
         commandId: "test.metaKeyInterceptCommand",
         commandArgs: undefined,
         isBubble: false,
-      });
+      }));
 
       let capturedHandler: ((e: KeyboardEvent) => boolean) | undefined;
       instance.xterm!.raw.attachCustomKeyEventHandler = (handler) => {
@@ -1196,7 +1206,7 @@ suite("Workbench - TerminalInstance", () => {
       });
       store.add(
         toDisposable(() => {
-          keybindingService.softDispatch = originalSoftDispatch;
+          sandbox.restore();
           container.remove();
         }),
       );
@@ -1523,7 +1533,7 @@ suite("Workbench - TerminalInstance", () => {
       }
     });
 
-    function createLabelComputer(configuration: any) {
+    function createLabelComputer(configuration: Record<string, unknown>) {
       instantiationService.set(
         IConfigurationService,
         new TestConfigurationService(configuration),
@@ -1952,9 +1962,6 @@ suite("Workbench - TerminalInstance", () => {
   });
 
   suite("getCwdResource", () => {
-    let mockFileService: any;
-    let mockPathService: any;
-
     function createMockTerminalInstance(options: {
       cwd?: string;
       remoteAuthority?: string;
@@ -1977,7 +1984,7 @@ suite("Workbench - TerminalInstance", () => {
       }
 
       // Mock file service
-      mockFileService = {
+      const mockFileService = {
         canHandleResource: (_resource: URI) =>
           asPromise(() => options.fileServiceCanHandle !== false),
         exists: (_resource: URI) =>
@@ -1985,7 +1992,7 @@ suite("Workbench - TerminalInstance", () => {
       };
 
       // Mock path service
-      mockPathService = {
+      const mockPathService = {
         fileURI: (path: string) =>
           asPromise(() => {
             if (options.remoteAuthority) {

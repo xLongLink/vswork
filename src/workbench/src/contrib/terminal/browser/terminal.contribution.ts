@@ -7,6 +7,7 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getFontSnippets } from "@vswork/core/browser/fonts.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Schemas } from "@vswork/core/common/network.js";
+import { parseDroppedStrings } from "./terminalUri.js";
 import { URI } from "@vswork/core/common/uri.js";
 import * as nls from "@vswork/core/nls.js";
 import {
@@ -203,7 +204,7 @@ Registry.as<IDragAndDropContributionRegistry>(
   getEditorInputs(data) {
     const editors: IDraggedResourceEditorInput[] = [];
     try {
-      const terminalEditors: string[] = JSON.parse(data);
+      const terminalEditors = parseDroppedStrings(data);
       for (const terminalEditor of terminalEditors) {
         editors.push({ resource: URI.parse(terminalEditor) });
       }

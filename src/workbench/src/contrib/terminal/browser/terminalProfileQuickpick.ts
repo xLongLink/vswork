@@ -201,15 +201,15 @@ export class TerminalProfileQuickpick {
             "Enter terminal profile name",
           ),
           value: context.item.profile.profileName,
-          validateInput: async (input) => {
-            if (existingProfiles.includes(input)) {
-              return nls.localize(
-                "terminalProfileAlreadyExists",
-                "A terminal profile already exists with that name",
-              );
-            }
-            return undefined;
-          },
+          validateInput: (input) =>
+            Promise.resolve(
+              existingProfiles.includes(input)
+                ? nls.localize(
+                    "terminalProfileAlreadyExists",
+                    "A terminal profile already exists with that name",
+                  )
+                : undefined,
+            ),
         });
         if (!name) {
           return;

@@ -232,7 +232,8 @@ export class RemoteTerminalChannelClient implements IPtyHostController {
 
     // We will use the resolver service to resolve all the variables in the config / launch config
     // But then we will keep only some variables, since the rest need to be resolved on the remote side
-    const resolvedVariables = Object.create(null);
+    const resolvedVariables: Record<string, string> = {};
+    Object.setPrototypeOf(resolvedVariables, null);
     const lastActiveWorkspace = activeWorkspaceRootUri
       ? (this._workspaceContextService.getWorkspaceFolder(
           activeWorkspaceRootUri,
@@ -245,9 +246,12 @@ export class RemoteTerminalChannelClient implements IPtyHostController {
     try {
       await this._resolverService.resolveAsync(lastActiveWorkspace, expr);
     } catch (err) {
-      this._logService.error(err);
+      this._logService.error(err instanceof Error ? err : String(err));
     }
     for (const [{ inner }, resolved] of expr.resolved()) {
+      if (resolved.value === undefined) {
+        continue;
+      }
       if (
         /^config:/.test(inner) ||
         inner === "selectedText" ||

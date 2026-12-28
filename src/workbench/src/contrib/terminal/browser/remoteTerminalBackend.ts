@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { revive } from "@vswork/core/common/marshalling.js";
@@ -399,7 +402,9 @@ class RemoteTerminalBackend
       this._ptys.set(id, pty);
       return pty;
     } catch (e) {
-      this._logService.trace(`Couldn't attach to process ${e.message}`);
+      this._logService.trace(
+        `Couldn't attach to process ${getErrorMessage(e)}`,
+      );
     }
     return undefined;
   }
@@ -416,7 +421,9 @@ class RemoteTerminalBackend
         (await this._remoteTerminalChannel.getRevivedPtyNewId(id)) ?? id;
       return await this.attachToProcess(newId);
     } catch (e) {
-      this._logService.trace(`Couldn't attach to process ${e.message}`);
+      this._logService.trace(
+        `Couldn't attach to process ${getErrorMessage(e)}`,
+      );
     }
     return undefined;
   }
@@ -595,15 +602,14 @@ class RemoteTerminalBackend
         );
         // If reviving processes, send the terminal layout info back to the pty host as it
         // will not have been persisted on application exit
-        const layoutInfo = this._storageService.get(
-          TerminalStorageKeys.TerminalLayoutInfo,
-          StorageScope.WORKSPACE,
-        );
+        const layoutInfo =
+          this._storageService.getObject<ITerminalsLayoutInfoById>(
+            TerminalStorageKeys.TerminalLayoutInfo,
+            StorageScope.WORKSPACE,
+          );
         if (layoutInfo) {
           mark("code/terminal/willSetTerminalLayoutInfoRemote");
-          await this._remoteTerminalChannel.setTerminalLayoutInfo(
-            JSON.parse(layoutInfo),
-          );
+          await this._remoteTerminalChannel.setTerminalLayoutInfo(layoutInfo);
           mark("code/terminal/didSetTerminalLayoutInfoRemote");
           this._storageService.remove(
             TerminalStorageKeys.TerminalLayoutInfo,

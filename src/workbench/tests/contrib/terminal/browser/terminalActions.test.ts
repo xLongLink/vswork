@@ -103,7 +103,9 @@ function makePair(
     folder,
     cwd: !cwd ? folder.uri : cwd instanceof URI ? cwd : cwd.uri,
     isAbsolute: !!isAbsolute,
-    isOverridden: !!cwd && cwd.toString() !== folder.uri.toString(),
+    isOverridden:
+      !!cwd &&
+      (cwd instanceof URI ? cwd : cwd.uri).toString() !== folder.uri.toString(),
   };
 }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { IDecoration, ITerminalAddon, Terminal } from "@xterm/xterm";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IAction, Separator } from "@vswork/core/common/actions.js";
@@ -583,38 +583,26 @@ export class DecorationAddon
     // When the xterm Decoration gets disposed of, its element gets removed from the dom
     // along with its listeners
     return [
-      dom.addDisposableListener(
-        element,
-        dom.EventType.MOUSE_DOWN,
-        handleAsync(async (e) => {
-          e.stopImmediatePropagation();
-        }),
-      ),
-      dom.addDisposableListener(
-        element,
-        dom.EventType.CLICK,
-        handleAsync(async (e) => {
-          e.stopImmediatePropagation();
-          const actions = await this._getCommandActions(command);
-          this._contextMenuService.showContextMenu({
-            getAnchor: () => element,
-            getActions: () => actions,
-          });
-        }),
-      ),
-      dom.addDisposableListener(
-        element,
-        dom.EventType.CONTEXT_MENU,
-        handleAsync(async (e) => {
-          e.stopImmediatePropagation();
-          const chatActions = await this._getCommandActions(command);
-          const actions = this._getContextMenuActions();
-          this._contextMenuService.showContextMenu({
-            getAnchor: () => element,
-            getActions: () => [...actions, ...chatActions],
-          });
-        }),
-      ),
+      dom.addDisposableListener(element, dom.EventType.MOUSE_DOWN, (e) => {
+        e.stopImmediatePropagation();
+      }),
+      dom.addDisposableListener(element, dom.EventType.CLICK, (e) => {
+        e.stopImmediatePropagation();
+        const actions = this._getCommandActions(command);
+        this._contextMenuService.showContextMenu({
+          getAnchor: () => element,
+          getActions: () => actions,
+        });
+      }),
+      dom.addDisposableListener(element, dom.EventType.CONTEXT_MENU, (e) => {
+        e.stopImmediatePropagation();
+        const chatActions = this._getCommandActions(command);
+        const actions = this._getContextMenuActions();
+        this._contextMenuService.showContextMenu({
+          getAnchor: () => element,
+          getActions: () => [...actions, ...chatActions],
+        });
+      }),
     ];
   }
   private _getContextMenuActions(): IAction[] {
@@ -629,16 +617,15 @@ export class DecorationAddon
         id: "terminal.toggleVisibility",
         label,
         enabled: true,
-        run: async () => {
+        run: () => {
           this._showToggleVisibilityQuickPick();
+          return Promise.resolve();
         },
       },
     ];
   }
 
-  private async _getCommandActions(
-    command: ITerminalCommand,
-  ): Promise<IAction[]> {
+  private _getCommandActions(command: ITerminalCommand): IAction[] {
     const actions: IAction[] = [];
     const registeredMenuItems = this._registeredMenuItems.get(command);
     if (registeredMenuItems?.length) {
@@ -865,7 +852,9 @@ export class DecorationAddon
               widget.focusInput();
               return;
             }
-          } catch {}
+          } catch {
+            // Fall back to the context picker.
+          }
           this._store.add(
             this._contextPickService.registerChatContextItem(terminalContext),
           );

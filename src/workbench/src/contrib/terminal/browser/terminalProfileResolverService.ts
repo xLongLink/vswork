@@ -440,7 +440,7 @@ export abstract class BaseTerminalProfileResolverService
       // Change Sysnative to System32 if the OS is Windows but NOT WoW64. It's
       // safe to assume that this was used by accident as Sysnative does not
       // exist and will break the terminal in non-WoW64 environments.
-      const isWoW64 = !!env.hasOwnProperty("PROCESSOR_ARCHITEW6432");
+      const isWoW64 = Object.hasOwn(env, "PROCESSOR_ARCHITEW6432");
       const windir = env.windir;
       if (!isWoW64 && windir) {
         const sysnativePath = path

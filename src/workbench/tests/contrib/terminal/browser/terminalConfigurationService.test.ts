@@ -116,7 +116,7 @@ suite("Workbench - TerminalConfigurationService", () => {
   });
 
   function createTerminalConfigationService(
-    config: any,
+    config: Record<string, unknown>,
     linuxDistro?: LinuxDistro,
   ): ITerminalConfigurationService {
     const instantiationService = new TestInstantiationService();

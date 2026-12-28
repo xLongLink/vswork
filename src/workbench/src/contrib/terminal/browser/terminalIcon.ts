@@ -84,11 +84,11 @@ export function getColorStyleContent(
         css +=
           `.monaco-workbench .show-file-icons .predefined-file-icon.terminal-tab.${colorClass}::before,` +
           `.monaco-workbench .show-file-icons .file-icon.terminal-tab.${colorClass}::before` +
-          `{ color: ${color} !important; }`;
+          `{ color: ${color.toString()} !important; }`;
       } else {
         css +=
           `.monaco-workbench .${colorClass} .codicon:first-child:not(.codicon-split-horizontal):not(.codicon-trashcan):not(.file-icon)` +
-          `{ color: ${color} !important; }`;
+          `{ color: ${color.toString()} !important; }`;
       }
     }
   }

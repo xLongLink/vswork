@@ -99,11 +99,11 @@ export function registerTerminalContribution(
  * **WARNING**: This is internal and should only be used by core terminal code that activates the
  * contributions.
  */
-export namespace TerminalExtensionsRegistry {
-  export function getTerminalContributions(): ITerminalContributionDescription[] {
+export const TerminalExtensionsRegistry = {
+  getTerminalContributions(): ITerminalContributionDescription[] {
     return TerminalContributionRegistry.INSTANCE.getTerminalContributions();
-  }
-}
+  },
+};
 
 class TerminalContributionRegistry {
   public static readonly INSTANCE = new TerminalContributionRegistry();

@@ -104,8 +104,9 @@ import { IAccessibilityService } from "@vswork/platform/accessibility/common/acc
 import {
   onUnexpectedError,
   BugIndicatingError,
+  getErrorMessage,
 } from "@vswork/core/common/errors.js";
-import type { MaybePromise } from "@vswork/core/common/async.js";
+import { asPromise, type MaybePromise } from "@vswork/core/common/async.js";
 import { isString } from "@vswork/core/common/types.js";
 import { IHostService } from "../../../services/host/browser/host.js";
 import { IWorkspaceTrustManagementService } from "@vswork/platform/workspace/common/workspaceTrust.js";
@@ -362,7 +363,7 @@ export class TerminalProcessManager
           "killportfailure",
           "Could not kill process listening on port {0}, command exited with error {1}",
           port,
-          e,
+          String(e),
         ),
         severity: Severity.Warning,
       });
@@ -569,7 +570,7 @@ export class TerminalProcessManager
               shouldPersist,
             );
           } catch (e) {
-            if (e?.message === "Could not fetch remote environment") {
+            if (getErrorMessage(e) === "Could not fetch remote environment") {
               this._logService.trace(
                 `Could not fetch remote environment, silently failing`,
               );
@@ -697,7 +698,7 @@ export class TerminalProcessManager
             break;
           case ProcessPropertyType.FailedShellIntegrationActivation:
             this._telemetryService?.publicLog2<
-              {},
+              Record<never, never>,
               {
                 owner: "meganrogge";
                 comment: "Indicates shell integration was not activated because of custom args";
@@ -1145,9 +1146,14 @@ export class TerminalProcessManager
     // The child process could already be terminated
     try {
       this._process.resize(cols, rows, pixelWidth, pixelHeight);
-    } catch (error) {
+    } catch (error: unknown) {
       // We tried to write to a closed pipe / channel.
-      if (error.code !== "EPIPE" && error.code !== "ERR_IPC_CHANNEL_CLOSED") {
+      if (
+        !error ||
+        typeof error !== "object" ||
+        !("code" in error) ||
+        (error.code !== "EPIPE" && error.code !== "ERR_IPC_CHANNEL_CLOSED")
+      ) {
         throw error;
       }
     }
@@ -1271,8 +1277,10 @@ export class TerminalProcessManager
     this._onEnvironmentVariableInfoChange.fire(this.environmentVariableInfo);
   }
 
-  async clearBuffer(): Promise<void> {
-    Promise.resolve(this._process?.clearBuffer?.()).catch(onUnexpectedError);
+  clearBuffer(): Promise<void> {
+    return asPromise(() => {
+      Promise.resolve(this._process?.clearBuffer?.()).catch(onUnexpectedError);
+    });
   }
 
   async setParentWindow(windowId: number): Promise<void> {

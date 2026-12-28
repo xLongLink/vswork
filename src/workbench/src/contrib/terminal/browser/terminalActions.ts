@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import {
   addDisposableListener,
   isKeyboardEvent,
@@ -339,7 +342,10 @@ export class TerminalAppearanceCustomization
           anchor ??
           instance.domElement));
     void this._open(instances, focusTarget, entryPoint, initialControl).catch(
-      (error) => this._notificationService.error(error),
+      (error: unknown) =>
+        this._notificationService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        ),
     );
   }
 
@@ -1598,7 +1604,9 @@ export function registerTerminalActions() {
             try {
               await Promise.all(promises);
             } catch (e) {
-              notificationService.error(e);
+              notificationService.error(
+                e instanceof Error ? e : getErrorMessage(e),
+              );
             }
           }
         },
@@ -1796,7 +1804,7 @@ export function registerTerminalActions() {
       "Select to Previous Line",
     ),
     precondition: sharedWhenClause.terminalAvailable,
-    run: async (xterm, _, instance) => {
+    run: (xterm, _, instance) => {
       xterm.markTracker.selectToPreviousLine();
       // prefer to call focus on the TerminalInstance for additional accessibility triggers
       (instance || xterm).focus();
@@ -1810,7 +1818,7 @@ export function registerTerminalActions() {
       "Select to Next Line",
     ),
     precondition: sharedWhenClause.terminalAvailable,
-    run: async (xterm, _, instance) => {
+    run: (xterm, _, instance) => {
       xterm.markTracker.selectToNextLine();
       // prefer to call focus on the TerminalInstance for additional accessibility triggers
       (instance || xterm).focus();
@@ -1881,7 +1889,7 @@ export function registerTerminalActions() {
     },
     precondition: sharedWhenClause.terminalAvailable,
     f1: false,
-    run: async (activeInstance, c, accessor, args) => {
+    run: (activeInstance, c, accessor, args) => {
       const notificationService = accessor.get(INotificationService);
       const name = args
         ? toOptionalString((<{ name?: string }>args).name)
@@ -1992,7 +2000,7 @@ export function registerTerminalActions() {
     id: TerminalCommandId.Unsplit,
     title: terminalStrings.unsplit,
     precondition: sharedWhenClause.terminalAvailable,
-    run: async (instance, c) => {
+    run: (instance, c) => {
       const group = c.groupService.getGroupForInstance(instance);
       if (group && group?.terminalInstances.length > 1) {
         c.groupService.unsplitInstance(instance);
@@ -2010,7 +2018,7 @@ export function registerTerminalActions() {
       sharedWhenClause.terminalAvailable,
       TerminalContextKeys.tabsSingularSelection.toNegated(),
     ),
-    run: async (c, accessor) => {
+    run: (c, accessor) => {
       const instances = getSelectedViewInstances(accessor);
       if (instances && instances.length > 1) {
         c.groupService.joinInstances(instances);
@@ -2564,7 +2572,7 @@ export function refreshTerminalActions(
           | MouseEvent
           | ICreateTerminalOptions
           | ITerminalProfile
-          | { profileName: string; location?: "view" | "editor" | unknown }
+          | { profileName: string; location?: unknown }
           | undefined,
         profile?: ITerminalProfile,
       ) {
@@ -2594,7 +2602,7 @@ export function refreshTerminalActions(
           options = { config };
           function isSimpleArgs(obj: unknown): obj is {
             profileName: string;
-            location?: "view" | "editor" | unknown;
+            location?: unknown;
           } {
             return isObject(obj) && "location" in obj;
           }

@@ -282,14 +282,8 @@ export class TerminalEditorService
   ): void {
     this._editorInputs.set(inputKey, input);
     this._instanceDisposables.set(inputKey, [
-      instance.onDidFocus(
-        this._onDidFocusInstance.fire,
-        this._onDidFocusInstance,
-      ),
-      instance.onDisposed(
-        this._onDidDisposeInstance.fire,
-        this._onDidDisposeInstance,
-      ),
+      instance.onDidFocus((event) => this._onDidFocusInstance.fire(event)),
+      instance.onDisposed((event) => this._onDidDisposeInstance.fire(event)),
       instance.capabilities.onDidChangeCapabilities(() =>
         this._onDidChangeInstanceCapability.fire(instance),
       ),

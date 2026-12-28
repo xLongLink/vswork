@@ -388,7 +388,7 @@ export class TerminalViewPane extends ViewPane {
       }),
     );
     this._register(
-      this.onDidChangeBodyVisibility(async (visible) => {
+      this.onDidChangeBodyVisibility((visible) => {
         this._viewShowing.set(visible);
         if (visible) {
           if (this._hasWelcomeScreen()) {
@@ -442,7 +442,7 @@ export class TerminalViewPane extends ViewPane {
     switch (action.id) {
       case TerminalCommandId.Split: {
         // Split needs to be special cased to force splitting within the panel, not the editor
-        const that = this;
+        const { _terminalGroupService, _terminalService } = this;
         const store = new DisposableStore();
         const panelOnlySplitAction = store.add(
           new (class extends Action {
@@ -452,9 +452,9 @@ export class TerminalViewPane extends ViewPane {
               this.tooltip = action.tooltip;
             }
             override async run() {
-              const instance = that._terminalGroupService.activeInstance;
+              const instance = _terminalGroupService.activeInstance;
               if (instance) {
-                const newInstance = await that._terminalService.createTerminal({
+                const newInstance = await _terminalService.createTerminal({
                   location: { parentTerminal: instance },
                 });
                 return newInstance?.focusWhenReady();
@@ -791,7 +791,7 @@ class SingleTerminalTabActionViewItem extends MenuEntryActionViewItem {
     this._register(toDisposable(() => dispose(this._elementDisposables)));
   }
 
-  override async onClick(event: MouseEvent): Promise<void> {
+  override onClick(event: MouseEvent): Promise<void> {
     this._terminalGroupService.lastAccessedMenu = "inline-tab";
     if (event.altKey && this._menuItemAction.alt) {
       this._commandService
@@ -802,6 +802,7 @@ class SingleTerminalTabActionViewItem extends MenuEntryActionViewItem {
     } else {
       this._openContextMenu("pointerContext");
     }
+    return Promise.resolve();
   }
 
   protected override updateLabel(e?: ITerminalInstance): void {
@@ -1068,7 +1069,7 @@ class TerminalThemeIconStyle extends Themable {
         // exclude status icons (file-icon) and inline action icons (trashcan, horizontalSplit, rerunTask)
         css +=
           `.monaco-workbench .${colorClass} .codicon:first-child:not(.codicon-split-horizontal):not(.codicon-trashcan):not(.file-icon):not(.codicon-rerun-task)` +
-          `{ color: ${color} !important; }`;
+          `{ color: ${color.toString()} !important; }`;
       }
     }
 

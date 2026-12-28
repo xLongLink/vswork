@@ -3,6 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { DataTransfers } from "@vswork/core/browser/dnd.js";
+import {
+  CodeDataTransfers,
+  getPathForFile,
+} from "@vswork/platform/dnd/browser/dnd.js";
+import { isStringArray } from "@vswork/core/common/types.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ITerminalInstance, TerminalDataTransfers } from "./terminal.js";
@@ -16,7 +22,9 @@ export interface ITerminalUriMetadata {
 export function parseTerminalUri(resource: URI): ITerminalIdentifier {
   const [, workspaceId, instanceId] = resource.path.split("/");
   if (!workspaceId || !Number.parseInt(instanceId)) {
-    throw new Error(`Could not parse terminal uri for resource ${resource}`);
+    throw new Error(
+      `Could not parse terminal uri for resource ${resource.toString()}`,
+    );
   }
   return { workspaceId, instanceId: Number.parseInt(instanceId) };
 }
@@ -54,15 +62,33 @@ export function getTerminalResourcesFromDragEvent(
   const resources = event.dataTransfer?.getData(
     TerminalDataTransfers.Terminals,
   );
-  if (resources) {
-    const json = JSON.parse(resources);
-    const result = [];
-    for (const entry of json) {
-      result.push(URI.parse(entry));
+  const entries = resources ? parseDroppedStrings(resources) : undefined;
+  return entries?.length ? entries.map((entry) => URI.parse(entry)) : undefined;
+}
+
+export function parseDroppedStrings(data: string): string[] {
+  try {
+    const entries: unknown = JSON.parse(data);
+    if (isStringArray(entries)) {
+      return entries;
     }
-    return result.length === 0 ? undefined : result;
+  } catch {
+    // Ignore malformed transfer data.
   }
-  return undefined;
+  return [];
+}
+
+export function getDroppedResource(transfer: DataTransfer): URI | undefined {
+  const resources = transfer.getData(DataTransfers.RESOURCES);
+  const resource = resources && parseDroppedStrings(resources)[0];
+  if (resource) {
+    return URI.parse(resource);
+  }
+  const files = transfer.getData(CodeDataTransfers.FILES);
+  const path =
+    (files && parseDroppedStrings(files)[0]) ||
+    (transfer.files[0] && getPathForFile(transfer.files[0]));
+  return path ? URI.file(path) : undefined;
 }
 
 export function getInstanceFromResource<

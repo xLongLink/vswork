@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import Severity from "@vswork/core/common/severity.js";
@@ -185,9 +186,11 @@ export class TerminalEditorInput
     return confirmed ? ConfirmResult.DONT_SAVE : ConfirmResult.CANCEL;
   }
 
-  override async revert(): Promise<void> {
-    // On revert just treat the terminal as permanently non-dirty
-    this._isReverted = true;
+  override revert(): Promise<void> {
+    return asPromise(() => {
+      // On revert just treat the terminal as permanently non-dirty
+      this._isReverted = true;
+    });
   }
 
   constructor(

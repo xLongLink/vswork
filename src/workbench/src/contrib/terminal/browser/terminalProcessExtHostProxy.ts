@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -188,9 +189,11 @@ export class TerminalProcessExtHostProxy
     // No-op
   }
 
-  async processBinary(data: string): Promise<void> {
-    // Disabled for extension terminals
-    this._onBinary.fire(data);
+  processBinary(data: string): Promise<void> {
+    return asPromise(() => {
+      // Disabled for extension terminals
+      this._onBinary.fire(data);
+    });
   }
 
   getInitialCwd(): Promise<string> {
@@ -207,11 +210,13 @@ export class TerminalProcessExtHostProxy
     });
   }
 
-  async refreshProperty<T extends ProcessPropertyType>(
+  refreshProperty<T extends ProcessPropertyType>(
     _type: T,
   ): Promise<IProcessPropertyMap[T]> {
     // throws if called in extHostTerminalService
-    throw new Error("refreshProperty not implemented on extension host");
+    return Promise.reject(
+      new Error("refreshProperty not implemented on extension host"),
+    );
   }
 
   async updateProperty<T extends ProcessPropertyType>(

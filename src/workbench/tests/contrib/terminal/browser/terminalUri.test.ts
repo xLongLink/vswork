@@ -26,6 +26,14 @@ suite("terminalUri", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   suite("getTerminalResourcesFromDragEvent", () => {
+    test("ignores malformed data without opening a partial terminal list", () => {
+      for (const data of ["{", '["vscode-terminal:/foo/1", null]']) {
+        strictEqual(
+          getTerminalResourcesFromDragEvent(fakeDragEvent(data)),
+          undefined,
+        );
+      }
+    });
     test("should give undefined when no terminal resources is in event", () => {
       deepStrictEqual(
         getTerminalResourcesFromDragEvent(fakeDragEvent(""))?.map((e) =>

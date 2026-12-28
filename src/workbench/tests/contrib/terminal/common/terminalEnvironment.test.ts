@@ -59,7 +59,7 @@ suite("Workbench - TerminalEnvironment", () => {
 
   suite("addTerminalEnvironmentKeys", () => {
     test("should set expected variables", () => {
-      const env: { [key: string]: any } = {};
+      const env: Record<string, string> = {};
       addTerminalEnvironmentKeys(env, "1.2.3", "en", "on");
       strictEqual(env.TERM_PROGRAM, "vscode");
       strictEqual(env.TERM_PROGRAM_VERSION, "1.2.3");
@@ -67,7 +67,7 @@ suite("Workbench - TerminalEnvironment", () => {
       strictEqual(env.LANG, "en_US.UTF-8");
     });
     test("should use language variant for LANG that is provided in locale", () => {
-      const env: { [key: string]: any } = {};
+      const env: Record<string, string> = {};
       addTerminalEnvironmentKeys(env, "1.2.3", "en-au", "on");
       strictEqual(
         env.LANG,
@@ -76,7 +76,7 @@ suite("Workbench - TerminalEnvironment", () => {
       );
     });
     test("should fallback to en_US when no locale is provided", () => {
-      const env2: { [key: string]: any } = { FOO: "bar" };
+      const env2: Record<string, string> = { FOO: "bar" };
       addTerminalEnvironmentKeys(env2, "1.2.3", undefined, "on");
       strictEqual(
         env2.LANG,

@@ -160,7 +160,7 @@ export class TerminalProfileService
     const platformKey = await this.getPlatformKey();
 
     this._register(
-      this._configurationService.onDidChangeConfiguration(async (e) => {
+      this._configurationService.onDidChangeConfiguration((e) => {
         if (
           e.affectsConfiguration(
             TerminalSettingPrefix.AutomationProfile + platformKey,

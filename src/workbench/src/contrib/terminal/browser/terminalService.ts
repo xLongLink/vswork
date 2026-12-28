@@ -3,10 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import * as domStylesheets from "@vswork/core/browser/domStylesheets.js";
 import * as cssValue from "@vswork/core/browser/cssValue.js";
 import {
+  asPromise,
   DeferredPromise,
   disposableTimeout,
   RunOnceScheduler,
@@ -106,12 +110,9 @@ import { columnToEditorGroup } from "../../../services/editor/common/editorGroup
 import { IEditorGroupsService } from "../../../services/editor/common/editorGroupsService.js";
 import {
   ACTIVE_GROUP,
-  ACTIVE_GROUP_TYPE,
   AUX_WINDOW_GROUP,
-  AUX_WINDOW_GROUP_TYPE,
   IEditorService,
   SIDE_GROUP,
-  SIDE_GROUP_TYPE,
 } from "../../../services/editor/common/editorService.js";
 import { IWorkbenchEnvironmentService } from "../../../services/environment/common/environmentService.js";
 import { IExtensionService } from "../../../services/extensions/common/extensions.js";
@@ -420,9 +421,8 @@ export class TerminalService extends Disposable implements ITerminalService {
     this._forwardInstanceHostEvents(this._terminalGroupService);
     this._forwardInstanceHostEvents(this._terminalEditorService);
     this._register(
-      this._terminalGroupService.onDidChangeActiveGroup(
-        this._onDidChangeActiveGroup.fire,
-        this._onDidChangeActiveGroup,
+      this._terminalGroupService.onDidChangeActiveGroup((event) =>
+        this._onDidChangeActiveGroup.fire(event),
       ),
     );
     this._register(
@@ -470,7 +470,7 @@ export class TerminalService extends Disposable implements ITerminalService {
     );
 
     this._register(
-      _lifecycleService.onBeforeShutdown(async (e) =>
+      _lifecycleService.onBeforeShutdown((e) =>
         e.veto(this._onBeforeShutdown(e.reason), "veto.terminal"),
       ),
     );
@@ -678,15 +678,13 @@ export class TerminalService extends Disposable implements ITerminalService {
 
   private _forwardInstanceHostEvents(host: ITerminalInstanceHost) {
     this._register(
-      host.onDidChangeInstances(
-        this._onDidChangeInstances.fire,
-        this._onDidChangeInstances,
+      host.onDidChangeInstances((event) =>
+        this._onDidChangeInstances.fire(event),
       ),
     );
     this._register(
-      host.onDidDisposeInstance(
-        this._onDidDisposeInstance.fire,
-        this._onDidDisposeInstance,
+      host.onDidDisposeInstance((event) =>
+        this._onDidDisposeInstance.fire(event),
       ),
     );
     this._register(
@@ -788,7 +786,7 @@ export class TerminalService extends Disposable implements ITerminalService {
       );
       await this._terminalGroupService.activeInstance?.focusWhenReady();
     } catch (e) {
-      this._notificationService.error(e.message);
+      this._notificationService.error(getErrorMessage(e));
     }
   }
 
@@ -1332,14 +1330,7 @@ export class TerminalService extends Disposable implements ITerminalService {
     return this.instances.some((term) => term.processId === remoteTerm.pid);
   }
 
-  moveToEditor(
-    source: ITerminalInstance,
-    group?:
-      | GroupIdentifier
-      | SIDE_GROUP_TYPE
-      | ACTIVE_GROUP_TYPE
-      | AUX_WINDOW_GROUP_TYPE,
-  ): void {
+  moveToEditor(source: ITerminalInstance, group?: GroupIdentifier): void {
     if (source.target === TerminalLocation.Editor) {
       return;
     }
@@ -1416,9 +1407,8 @@ export class TerminalService extends Disposable implements ITerminalService {
       }),
     );
     instanceDisposables.add(
-      instance.onDidFocus(
-        this._onDidChangeActiveInstance.fire,
-        this._onDidChangeActiveInstance,
+      instance.onDidFocus((event) =>
+        this._onDidChangeActiveInstance.fire(event),
       ),
     );
     instanceDisposables.add(
@@ -2175,44 +2165,50 @@ export class TerminalService extends Disposable implements ITerminalService {
     this._onDidDisposeInstance.fire(instance);
   }
 
-  public async showBackgroundTerminal(
+  public showBackgroundTerminal(
     instance: ITerminalInstance,
     suppressSetActive?: boolean,
   ): Promise<void> {
-    const index = this._backgroundedTerminalInstances.findIndex(
-      (bg) => bg.instance === instance,
-    );
-    if (index === -1) {
-      return;
-    }
-    const backgroundTerminal = this._backgroundedTerminalInstances[index];
-    this._backgroundedTerminalInstances.splice(index, 1);
-    this._backgroundedTerminalDisposables.deleteAndDispose(instance.instanceId);
-    if (instance.target === TerminalLocation.Panel) {
-      this._terminalGroupService.createGroup(instance);
-
-      // Make active automatically if it's the first instance
-      if (this.instances.length === 1 && !suppressSetActive) {
-        this._terminalGroupService.setActiveInstanceByIndex(0);
+    return asPromise(() => {
+      const index = this._backgroundedTerminalInstances.findIndex(
+        (bg) => bg.instance === instance,
+      );
+      if (index === -1) {
+        return;
       }
-    } else {
-      const editorOptions = backgroundTerminal.terminalLocationOptions
-        ? this._getEditorOptions(backgroundTerminal.terminalLocationOptions)
-        : this._getEditorOptions(instance.target);
-      this._terminalEditorService
-        .openEditor(instance, editorOptions)
-        ?.catch(onUnexpectedError);
-    }
+      const backgroundTerminal = this._backgroundedTerminalInstances[index];
+      this._backgroundedTerminalInstances.splice(index, 1);
+      this._backgroundedTerminalDisposables.deleteAndDispose(
+        instance.instanceId,
+      );
+      if (instance.target === TerminalLocation.Panel) {
+        this._terminalGroupService.createGroup(instance);
 
-    this._onDidChangeInstances.fire();
+        // Make active automatically if it's the first instance
+        if (this.instances.length === 1 && !suppressSetActive) {
+          this._terminalGroupService.setActiveInstanceByIndex(0);
+        }
+      } else {
+        const editorOptions = backgroundTerminal.terminalLocationOptions
+          ? this._getEditorOptions(backgroundTerminal.terminalLocationOptions)
+          : this._getEditorOptions(instance.target);
+        this._terminalEditorService
+          .openEditor(instance, editorOptions)
+          ?.catch(onUnexpectedError);
+      }
+
+      this._onDidChangeInstances.fire();
+    });
   }
 
-  async setContainers(
+  setContainers(
     panelContainer: HTMLElement,
     terminalContainer: HTMLElement,
   ): Promise<void> {
-    this._terminalConfigurationService.setPanelContainer(panelContainer);
-    this._terminalGroupService.setContainer(terminalContainer);
+    return asPromise(() => {
+      this._terminalConfigurationService.setPanelContainer(panelContainer);
+      this._terminalGroupService.setContainer(terminalContainer);
+    });
   }
 
   createOnInstanceEvent<T>(

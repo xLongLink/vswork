@@ -38,7 +38,9 @@ export function registerRemoteContributions() {
             cwd = canonicalUri;
           }
         }
-      } catch {}
+      } catch {
+        // Fall back to the user home directory.
+      }
       if (!cwd) {
         cwd = nativeEnvironmentService.userHome;
       }

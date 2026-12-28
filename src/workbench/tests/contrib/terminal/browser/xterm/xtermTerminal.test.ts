@@ -892,15 +892,12 @@ suite("XtermTerminal", () => {
     const auxiliaryDocument = iframe.contentDocument!;
     const auxiliaryContainer = document.createElement("div");
     auxiliaryDocument.body.appendChild(auxiliaryContainer);
-    const createElement = auxiliaryDocument.createElement;
-    auxiliaryDocument.createElement = () => {
-      throw new Error(
+    const createElement = stub(auxiliaryDocument, "createElement").throws(
+      new Error(
         "Not allowed to create elements in child window JavaScript context.",
-      );
-    };
-    store.add(
-      toDisposable(() => (auxiliaryDocument.createElement = createElement)),
+      ),
     );
+    store.add(toDisposable(() => createElement.restore()));
 
     xterm.attachToElement(auxiliaryContainer);
     await timeout(0);
@@ -942,15 +939,12 @@ suite("XtermTerminal", () => {
     const auxiliaryDocument = iframe.contentDocument!;
     const auxiliaryContainer = document.createElement("div");
     auxiliaryDocument.body.appendChild(auxiliaryContainer);
-    const createElement = auxiliaryDocument.createElement;
-    auxiliaryDocument.createElement = () => {
-      throw new Error(
+    const createElement = stub(auxiliaryDocument, "createElement").throws(
+      new Error(
         "Not allowed to create elements in child window JavaScript context.",
-      );
-    };
-    store.add(
-      toDisposable(() => (auxiliaryDocument.createElement = createElement)),
+      ),
     );
+    store.add(toDisposable(() => createElement.restore()));
 
     auxiliaryContainer.appendChild(xterm.raw.element!);
     xterm.raw.open(xterm.raw.element!);
@@ -1123,7 +1117,8 @@ suite("XtermTerminal", () => {
       try {
         xterm.getContentsAsText(startMarker, disposedEndMarker);
         throw new Error("Expected error was not thrown");
-      } catch (error: any) {
+      } catch (error) {
+        ok(error instanceof Error);
         strictEqual(
           error.message,
           "Cannot get contents of a disposed endMarker",
