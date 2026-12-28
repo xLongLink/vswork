@@ -578,7 +578,9 @@ export class QueryBuilder {
 
     const expandedSearchPaths = searchPaths.flatMap((searchPath) => {
       // 1 open folder => just resolve the search paths to absolute paths
-      let { pathPortion, globPortion } = splitGlobFromPath(searchPath);
+      const { pathPortion, globPortion: initialGlobPortion } =
+        splitGlobFromPath(searchPath);
+      let globPortion = initialGlobPortion;
 
       if (globPortion) {
         globPortion = normalizeGlobPattern(globPortion);

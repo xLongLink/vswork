@@ -522,13 +522,17 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     const local = await this.extensionsWorkbenchService.queryLocal(
       this.options.server,
     );
-    let { extensions, canIncludeInstalledExtensions, description } =
-      await this.filterLocal(
-        local,
-        this.extensionService.extensions,
-        query,
-        options,
-      );
+    const {
+      extensions: initialExtensions,
+      canIncludeInstalledExtensions,
+      description,
+    } = await this.filterLocal(
+      local,
+      this.extensionService.extensions,
+      query,
+      options,
+    );
+    let extensions = initialExtensions;
     const disposables = new DisposableStore();
     const onDidChangeModel = disposables.add(
       new Emitter<IPagedModel<IExtension>>(),
@@ -655,9 +659,12 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     query: Query,
     options: IQueryOptions,
   ): IExtension[] {
-    let { value, includedCategories, excludedCategories } =
-      this.parseCategories(query.value);
-    value = value
+    const {
+      value: initialValue,
+      includedCategories,
+      excludedCategories,
+    } = this.parseCategories(query.value);
+    const value = initialValue
       .replaceAll(/@builtin/gi, "")
       .replaceAll(/@sort:(\w+)(-\w*)?/g, "")
       .trim()
@@ -735,10 +742,12 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     query: Query,
     options: IQueryOptions,
   ): IExtension[] {
-    let { value, includedCategories, excludedCategories } =
-      this.parseCategories(query.value);
-
-    value = value
+    const {
+      value: initialValue,
+      includedCategories,
+      excludedCategories,
+    } = this.parseCategories(query.value);
+    const value = initialValue
       .replace(/@installed/g, "")
       .replace(/@sort:(\w+)(-\w*)?/g, "")
       .trim()
@@ -844,10 +853,12 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     query: Query,
     options: IQueryOptions,
   ): IExtension[] {
-    let { value, includedCategories, excludedCategories } =
-      this.parseCategories(query.value);
-
-    value = value
+    const {
+      value: initialValue,
+      includedCategories,
+      excludedCategories,
+    } = this.parseCategories(query.value);
+    const value = initialValue
       .replace(/@outdated/g, "")
       .replace(/@sort:(\w+)(-\w*)?/g, "")
       .trim()
@@ -877,10 +888,12 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     options: IQueryOptions,
     includeBuiltin: boolean,
   ): IExtension[] {
-    let { value, includedCategories, excludedCategories } =
-      this.parseCategories(query.value);
-
-    value = value
+    const {
+      value: initialValue,
+      includedCategories,
+      excludedCategories,
+    } = this.parseCategories(query.value);
+    const value = initialValue
       .replaceAll(/@disabled|@builtin/gi, "")
       .replaceAll(/@sort:(\w+)(-\w*)?/g, "")
       .trim()
@@ -919,11 +932,13 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     options: IQueryOptions,
     includeBuiltin: boolean,
   ): IExtension[] {
-    let { value, includedCategories, excludedCategories } =
-      this.parseCategories(query.value);
-
-    value = value
-      ? value
+    const {
+      value: initialValue,
+      includedCategories,
+      excludedCategories,
+    } = this.parseCategories(query.value);
+    const value = initialValue
+      ? initialValue
           .replaceAll(/@enabled|@builtin/gi, "")
           .replaceAll(/@sort:(\w+)(-\w*)?/g, "")
           .trim()
@@ -1094,8 +1109,11 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     query: Query,
     options: IQueryOptions,
   ): IExtension[] {
-    let { value, includedCategories, excludedCategories } =
-      this.parseCategories(query.value);
+    const {
+      value: initialValue,
+      includedCategories,
+      excludedCategories,
+    } = this.parseCategories(query.value);
     const currentTime = Date.now();
     local = local.filter(
       (e) =>
@@ -1107,7 +1125,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
           ExtensionsListView.RECENT_UPDATE_DURATION,
     );
 
-    value = value
+    const value = initialValue
       .replace(/@recentlyUpdated/g, "")
       .replace(/@sort:(\w+)(-\w*)?/g, "")
       .trim()
@@ -1134,11 +1152,14 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     query: Query,
     options: IQueryOptions,
   ): IExtension[] {
-    let { value, includedCategories, excludedCategories } =
-      this.parseCategories(query.value);
+    const {
+      value: initialValue,
+      includedCategories,
+      excludedCategories,
+    } = this.parseCategories(query.value);
     local = local.filter((e) => e.runtimeState !== undefined);
 
-    value = value
+    const value = initialValue
       .replace(/@restartrequired/gi, "")
       .replace(/@sort:(\w+)(-\w*)?/g, "")
       .trim()

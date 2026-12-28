@@ -30,13 +30,14 @@ export function computeMovedLines(
   hashedModifiedLines: number[],
   timeout: ITimeout,
 ): LineRangeMapping[] {
-  let { moves, excludedChanges } =
+  const { moves: initialMoves, excludedChanges } =
     computeMovesFromSimpleDeletionsToSimpleInsertions(
       changes,
       originalLines,
       modifiedLines,
       timeout,
     );
+  let moves = initialMoves;
 
   if (!timeout.isValid()) {
     return [];

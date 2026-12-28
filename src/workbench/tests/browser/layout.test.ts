@@ -3176,10 +3176,13 @@ suite("Workbench layout chat part", () => {
       const before: Record<string, string[]> = {};
       const shownAgain: Record<string, string[]> = {};
       for (const path of ["applied", "reloaded"]) {
-        let { layout, views, save } = createStateLayout(
-          undefined,
-          chatConfiguration,
-        );
+        const {
+          layout: initialLayout,
+          views: initialViews,
+          save,
+        } = createStateLayout(undefined, chatConfiguration);
+        let layout = initialLayout;
+        let views = initialViews;
         before[path] = widths(layout, views);
         layout.setEditorHiddenByChat(true);
         if (path === "applied") {

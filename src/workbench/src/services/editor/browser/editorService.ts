@@ -943,12 +943,14 @@ export class EditorService extends Disposable implements EditorServiceImpl {
   }> {
     const options = editor.options;
 
-    let [group, activation] = await this.instantiationService.invokeFunction(
-      findGroup,
-      editor,
-      preferredGroup,
-      this.editorGroupsContainer,
-    );
+    const [group, initialActivation] =
+      await this.instantiationService.invokeFunction(
+        findGroup,
+        editor,
+        preferredGroup,
+        this.editorGroupsContainer,
+      );
+    let activation = initialActivation;
 
     // Keep the activation of an editor opened to the side: the group is
     // restored but not activated when focus is preserved

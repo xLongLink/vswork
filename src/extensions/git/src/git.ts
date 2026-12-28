@@ -765,20 +765,18 @@ export class Git {
   }
 
   async getRepositoryDotGit(repositoryPath: string): Promise<IDotGit> {
-    let dotGitPath: string | undefined,
-      commonDotGitPath: string | undefined,
-      superProjectPath: string | undefined;
-
     const args = ["rev-parse", "--git-dir", "--git-common-dir"];
     if (this.compareGitVersionTo("2.13.0") >= 0) {
       args.push("--show-superproject-working-tree");
     }
 
     const result = await this.exec(repositoryPath, args);
-    [dotGitPath, commonDotGitPath, superProjectPath] = result.stdout
+    const [gitDir, commonDir, superProjectPath] = result.stdout
       .split("\n")
       .map((r) => r.trim());
 
+    let dotGitPath = gitDir;
+    let commonDotGitPath = commonDir;
     if (!path.isAbsolute(dotGitPath)) {
       dotGitPath = path.join(repositoryPath, dotGitPath);
     }
@@ -4218,9 +4216,15 @@ export class Repository {
       .trim()
       .split("\n")
       .map<Branch | undefined>((line) => {
-        let [branchName, upstream, ref, status, remoteName, upstreamRef] = line
-          .trim()
-          .split("\0");
+        const [
+          initialBranchName,
+          upstream,
+          ref,
+          status,
+          remoteName,
+          upstreamRef,
+        ] = line.trim().split("\0");
+        let branchName = initialBranchName;
 
         if (branchName.startsWith("refs/heads/")) {
           branchName = branchName.substring(11);

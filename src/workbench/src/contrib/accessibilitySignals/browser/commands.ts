@@ -90,11 +90,11 @@ export class ShowSignalSoundHelp extends Action2 {
           .map((i) => (i as any).signal)
           .filter((i) => !enabledSounds.includes(i));
         for (const signal of enabledSounds) {
-          let { sound, announcement } = configurationService.getValue<{
+          const { announcement } = configurationService.getValue<{
             sound: string;
             announcement?: string;
           }>(signal.settingsKey);
-          sound = userGestureSignals.includes(signal)
+          const sound = userGestureSignals.includes(signal)
             ? "userGesture"
             : accessibilityService.isScreenReaderOptimized()
               ? "auto"
@@ -249,11 +249,11 @@ export class ShowAccessibilityAnnouncementHelp extends Action2 {
               !enabledAnnouncements.includes(cue),
           );
         for (const signal of enabledAnnouncements) {
-          let { sound, announcement } = configurationService.getValue<{
+          const { sound } = configurationService.getValue<{
             sound: string;
             announcement?: string;
           }>(signal.settingsKey);
-          announcement = userGestureSignals.includes(signal)
+          const announcement = userGestureSignals.includes(signal)
             ? "userGesture"
             : signal.announcementMessage &&
                 accessibilityService.isScreenReaderOptimized()

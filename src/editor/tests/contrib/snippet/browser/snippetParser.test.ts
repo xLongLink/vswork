@@ -627,7 +627,8 @@ suite("SnippetParser", () => {
     let snippet = new SnippetParser().parse("This ${1:is ${2:nested}}$0", true);
 
     assert.strictEqual(snippet.placeholders.length, 3);
-    let [first, second] = snippet.placeholders;
+    const [initialFirst, second] = snippet.placeholders;
+    let first = initialFirst;
     assert.strictEqual(first.index, 1);
     assert.strictEqual(second.index, 2);
     assert.ok(second.parent === first);

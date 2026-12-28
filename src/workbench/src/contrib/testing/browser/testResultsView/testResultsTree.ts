@@ -1035,7 +1035,8 @@ class TestRunElementRenderer implements ICompressibleTreeRenderer<
     templateData: TemplateData,
     subjectElement: ITreeElement | undefined,
   ) {
-    let { label, labelWithIcons, description } = element;
+    const { label, labelWithIcons, description: initialDescription } = element;
+    let description = initialDescription;
     if (subjectElement instanceof TestMessageElement) {
       description = subjectElement.label;
       if (element.description) {

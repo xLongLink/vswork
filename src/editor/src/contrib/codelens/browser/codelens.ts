@@ -117,7 +117,8 @@ export async function getCodeLensModel(
 CommandsRegistry.registerCommand(
   "_executeCodeLensProvider",
   function (accessor, ...args: [URI, number | undefined | null]) {
-    let [uri, itemResolveCount] = args;
+    const [uri, initialItemResolveCount] = args;
+    let itemResolveCount = initialItemResolveCount;
     assertType(URI.isUri(uri));
     assertType(typeof itemResolveCount === "number" || !itemResolveCount);
 

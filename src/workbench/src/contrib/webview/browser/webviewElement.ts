@@ -1010,8 +1010,13 @@ export class WebviewElement
   }
 
   protected style(): void {
-    let { styles, activeTheme, themeLabel, themeId } =
-      this.webviewThemeDataProvider.getWebviewThemeData();
+    const {
+      styles: initialStyles,
+      activeTheme,
+      themeLabel,
+      themeId,
+    } = this.webviewThemeDataProvider.getWebviewThemeData();
+    let styles = initialStyles;
     if (this._options.transformCssVariables) {
       styles = this._options.transformCssVariables(styles);
     }

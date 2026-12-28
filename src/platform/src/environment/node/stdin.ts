@@ -48,11 +48,12 @@ export async function readFromStdin(
   verbose: boolean,
   onEnd?: Function,
 ): Promise<void> {
-  let [encoding, iconv] = await Promise.all([
+  const [initialEncoding, iconv] = await Promise.all([
     resolveTerminalEncoding(verbose), // respect terminal encoding when piping into file
     import("@vscode/iconv-lite-umd"), // lazy load encoding module for usage
     createStdInFile(targetPath), // make sure file exists right away (https://github.com/microsoft/vscode/issues/155341)
   ]);
+  let encoding = initialEncoding;
 
   if (!iconv.default.encodingExists(encoding)) {
     console.log(

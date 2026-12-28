@@ -517,7 +517,8 @@ export class EditorWorker
     }
     edits.length = writeIndex + 1;
 
-    for (let { range, text, eol } of edits) {
+    for (const { range, text: initialText, eol } of edits) {
+      let text = initialText;
       if (typeof eol === "number") {
         lastEol = eol;
       }
@@ -637,7 +638,8 @@ export class EditorWorker
       return aRng - bRng;
     });
 
-    for (let { range, text, eol } of edits) {
+    for (const { range, text: initialText, eol } of edits) {
+      let text = initialText;
       if (typeof eol === "number") {
         lastEol = eol;
       }

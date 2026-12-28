@@ -741,8 +741,11 @@ export class WindowsMainService
     }
 
     // Settings can decide if files/folders open in new window or not
-    let { openFolderInNewWindow, openFilesInNewWindow } =
-      this.shouldOpenNewWindow(openConfig);
+    const {
+      openFolderInNewWindow: initialOpenFolderInNewWindow,
+      openFilesInNewWindow,
+    } = this.shouldOpenNewWindow(openConfig);
+    let openFolderInNewWindow = initialOpenFolderInNewWindow;
 
     // Handle folders to add/remove by looking for the last active workspace (not on initial startup)
     if (

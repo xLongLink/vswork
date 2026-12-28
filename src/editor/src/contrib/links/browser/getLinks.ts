@@ -188,7 +188,8 @@ export async function getLinks(
 CommandsRegistry.registerCommand(
   "_executeLinkProvider",
   async (accessor, ...args): Promise<ILink[]> => {
-    let [uri, resolveCount] = args;
+    const [uri, initialResolveCount] = args;
+    let resolveCount = initialResolveCount;
     assertType(uri instanceof URI);
 
     if (typeof resolveCount !== "number") {

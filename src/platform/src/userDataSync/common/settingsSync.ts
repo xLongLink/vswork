@@ -397,7 +397,12 @@ export class SettingsSynchroniser
     force: boolean,
   ): Promise<void> {
     const { fileContent } = resourcePreviews[0][0];
-    let { content, localChange, remoteChange } = resourcePreviews[0][1];
+    const {
+      content: initialContent,
+      localChange,
+      remoteChange,
+    } = resourcePreviews[0][1];
+    let content = initialContent;
 
     if (localChange === Change.None && remoteChange === Change.None) {
       this.logService.info(

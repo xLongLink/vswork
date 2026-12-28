@@ -1279,7 +1279,8 @@ function fillInActions(
     group === "navigation",
 ): void {
   for (const tuple of groups) {
-    let [group, actions] = tuple;
+    const [group, initialActions] = tuple;
+    let actions = initialActions;
     if (useAlternativeActions) {
       actions = actions.map((a) =>
         a instanceof MenuItemAction && !!a.alt ? a.alt : a,

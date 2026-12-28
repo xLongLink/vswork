@@ -411,13 +411,14 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
     inspectResult: IInspectResult,
     isWorkspaceTrusted: boolean,
   ): void {
-    let {
-      isConfigured,
+    const {
+      isConfigured: initialIsConfigured,
       inspected,
       targetSelector,
       inspectedLanguageOverrides,
       languageSelector,
     } = inspectResult;
+    let isConfigured = initialIsConfigured;
 
     switch (targetSelector) {
       case "workspaceFolderValue":

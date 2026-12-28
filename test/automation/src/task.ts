@@ -95,7 +95,8 @@ export class Task {
       '"version": "2.0.0",',
       '"tasks": [{', // Brackets auto close
     ];
-    for (let [key, value] of Object.entries(properties)) {
+    for (const [key, initialValue] of Object.entries(properties)) {
+      let value = initialValue;
       if (typeof value === "object") {
         value = JSON.stringify(value);
       } else if (typeof value === "string") {

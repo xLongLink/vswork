@@ -1270,7 +1270,8 @@ function getSchemaExtensionAssociations(): ISchemaAssociation[] {
       const jsonValidation = packageJSON.contributes.jsonValidation;
       if (Array.isArray(jsonValidation)) {
         jsonValidation.forEach((jv) => {
-          let { fileMatch, url } = jv;
+          const { fileMatch: initialFileMatch, url } = jv;
+          let fileMatch = initialFileMatch;
           if (typeof fileMatch === "string") {
             fileMatch = [fileMatch];
           }

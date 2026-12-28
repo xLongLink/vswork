@@ -152,7 +152,8 @@ export class GitEditSessionIdentityProvider
 }
 
 function normalizeEditSessionIdentity(identity: string) {
-  let { remote, ref, sha } = JSON.parse(identity);
+  const { remote: initialRemote, ref, sha } = JSON.parse(identity);
+  let remote = initialRemote;
 
   if (typeof remote === "string" && remote.endsWith(".git")) {
     remote = remote.slice(0, remote.length - 4);

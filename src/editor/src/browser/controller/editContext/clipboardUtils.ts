@@ -383,10 +383,11 @@ export function createClipboardPasteEvent(
   getFilePath: (file: File) => string | undefined = getPathForFile,
 ): IClipboardPasteEvent {
   let handled = false;
-  let [text, metadata] = e.clipboardData
+  const [text, initialMetadata] = e.clipboardData
     ? ClipboardEventUtils.getTextData(e.clipboardData, getFilePath)
     : ["", null];
-  metadata = metadata || InMemoryClipboardMetadataManager.INSTANCE.get(text);
+  const metadata =
+    initialMetadata || InMemoryClipboardMetadataManager.INSTANCE.get(text);
   return {
     clipboardData: createReadableClipboardData(e.clipboardData),
     metadata,
