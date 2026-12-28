@@ -6,7 +6,6 @@
 import { API, SymbolFlags, type Checker, type Program, type Project, type Symbol } from '@typescript/native/async';
 import { isExportSpecifier, isIdentifier, isImportSpecifier, isPropertyAccessExpression, type Identifier, type Node, type SourceFile } from '@typescript/native/ast';
 import { dirname, join, relative, resolve } from 'path';
-import minimatch from 'minimatch';
 
 //
 // #############################################################################################
@@ -139,9 +138,15 @@ interface IDisallowedSymbols {
 	readonly resolvedTypes: Set<string>;
 }
 
-export function getRule(fileName: string, rootPath: string, rules: readonly IRule[]): IRule | undefined {
-	const relativeFileName = relative(rootPath, fileName).replaceAll('\\', '/');
-	return rules.find(rule => minimatch(relativeFileName, rule.target));
+export function createRuleMatcher(rootPath: string, rules: readonly IRule[]) {
+	const matchers = rules.map(rule => ({ rule, glob: new Bun.Glob(rule.target) }));
+	return (fileName: string): IRule | undefined => {
+		const file = relative(rootPath, fileName).replaceAll('\\', '/');
+		if (/(^|\/)\./.test(file)) {
+			return undefined;
+		}
+		return matchers.find(({ glob }) => glob.match(file))?.rule;
+	};
 }
 
 function forEachNode(node: Node, callback: (node: Node) => void): void {
@@ -319,11 +324,12 @@ function toViolations(candidates: readonly ICandidate[], symbols: readonly (Symb
 
 export async function checkProject(project: Project, fileNames: readonly string[], rootPath: string, rules: readonly IRule[]): Promise<ILayerViolation[]> {
 	const { program, checker } = project;
+	const getRule = createRuleMatcher(rootPath, rules);
 
 	const sourceFiles: { sourceFile: SourceFile; rule: IRule }[] = [];
 	const otherFileNames: string[] = [];
 	for (const fileName of fileNames) {
-		const rule = getRule(fileName, rootPath, rules);
+		const rule = getRule(fileName);
 		if (!rule || rule.skip) {
 			otherFileNames.push(fileName);
 			continue;

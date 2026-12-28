@@ -8,7 +8,7 @@ import { afterEach, beforeEach, suite, test } from 'node:test';
 import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
-import { checkLayers, getRule, type ILayerViolation, type IRule } from '../../checker/layersChecker.ts';
+import { checkLayers, createRuleMatcher, type ILayerViolation, type IRule } from '../../checker/layersChecker.ts';
 
 suite('layersChecker', () => {
 	let rootPath: string;
@@ -37,10 +37,11 @@ suite('layersChecker', () => {
 		rmSync(rootPath, { recursive: true, force: true });
 	});
 
-	test('matches rules relative to a hidden parent path', () => {
-		const fileName = join(rootPath, 'vs', 'feature', 'browser', 'feature.ts');
-
-		assert.strictEqual(getRule(fileName, rootPath, rules), rules[1]);
+	test('ignores hidden paths inside the project but not a hidden project root', () => {
+		const getRule = createRuleMatcher(rootPath, rules);
+		assert.strictEqual(getRule(join(rootPath, 'vs', 'feature', 'browser', 'feature.ts')), rules[1]);
+		assert.strictEqual(getRule(join(rootPath, 'vs', '.cache', 'browser', 'feature.ts')), undefined);
+		assert.strictEqual(getRule(join(rootPath, 'vs', 'feature', 'browser', '.hidden.ts')), undefined);
 	});
 
 	test('ignores skipped files', async () => {
