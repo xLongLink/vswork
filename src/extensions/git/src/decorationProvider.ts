@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { GitError } from "./git";
 import {
   window,
   workspace,
@@ -157,12 +158,19 @@ export class GitIgnoreDecorationProvider implements FileDecorationProvider {
           }
         },
         (err) => {
-          if (err.gitErrorCode !== GitErrorCodes.IsInSubmodule) {
+          if (
+            !(err instanceof GitError) ||
+            err.gitErrorCode !== GitErrorCodes.IsInSubmodule
+          ) {
             console.error(err);
           }
 
           for (const [, promiseSource] of item.queue.entries()) {
-            promiseSource.reject(err);
+            promiseSource.reject(
+              err instanceof Error
+                ? err
+                : new Error(String(err), { cause: err }),
+            );
           }
         },
       );
@@ -170,7 +178,9 @@ export class GitIgnoreDecorationProvider implements FileDecorationProvider {
   }
 
   dispose(): void {
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
     this.queue.clear();
   }
 }
@@ -263,7 +273,9 @@ class GitDecorationProvider implements FileDecorationProvider {
   }
 
   dispose(): void {
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
   }
 }
 
@@ -414,7 +426,7 @@ export class GitDecorations {
       workspace.onDidChangeConfiguration,
       (e) => e.affectsConfiguration("git.decorations.enabled"),
     );
-    onEnablementChange(this.update, this, this.disposables);
+    onEnablementChange(this.update.bind(this), undefined, this.disposables);
     this.update();
   }
 
@@ -436,21 +448,23 @@ export class GitDecorations {
 
   private enable(): void {
     this.model.onDidOpenRepository(
-      this.onDidOpenRepository,
-      this,
+      this.onDidOpenRepository.bind(this),
+      undefined,
       this.modelDisposables,
     );
     this.model.onDidCloseRepository(
-      this.onDidCloseRepository,
-      this,
+      this.onDidCloseRepository.bind(this),
+      undefined,
       this.modelDisposables,
     );
-    this.model.repositories.forEach(this.onDidOpenRepository, this);
+    this.model.repositories.forEach(this.onDidOpenRepository.bind(this));
   }
 
   private disable(): void {
     this.modelDisposables = dispose(this.modelDisposables);
-    this.providers.forEach((value) => value.dispose());
+    this.providers.forEach((value) => {
+      value.dispose();
+    });
     this.providers.clear();
   }
 

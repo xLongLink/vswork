@@ -42,7 +42,7 @@ function main(argv: string[]): void {
   ipcClient
     .call({ askpassType, argv })
     .then((res) => {
-      fs.writeFileSync(output, res + "\n");
+      fs.writeFileSync(output, String(res) + "\n");
       setTimeout(() => process.exit(0), 0);
     })
     .catch((err) => fatal(err));

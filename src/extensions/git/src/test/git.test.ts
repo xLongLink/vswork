@@ -997,7 +997,8 @@ suite("git", () => {
         { path: "", isBare: false },
         logger,
       );
-      repository.exec = async () => ({ stdout, stderr: "", exitCode: 0 });
+      repository.exec = () =>
+        Promise.resolve({ stdout, stderr: "", exitCode: 0 });
       return repository;
     }
 

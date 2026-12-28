@@ -18,7 +18,20 @@ export function isGitUri(uri: Uri): boolean {
 }
 
 export function fromGitUri(uri: Uri): GitUriParams {
-  return JSON.parse(uri.query);
+  const params: unknown = JSON.parse(uri.query);
+  if (
+    !params ||
+    typeof params !== "object" ||
+    !("path" in params) ||
+    typeof params.path !== "string" ||
+    !("ref" in params) ||
+    typeof params.ref !== "string"
+  )
+    throw new Error("Invalid Git URI");
+  const { path, ref } = params;
+  return "submoduleOf" in params && typeof params.submoduleOf === "string"
+    ? { path, ref, submoduleOf: params.submoduleOf }
+    : { path, ref };
 }
 
 export interface GitUriOptions {

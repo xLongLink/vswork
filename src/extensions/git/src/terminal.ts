@@ -28,7 +28,7 @@ export class TerminalEnvironmentManager {
   ) {
     this.disposable = filterEvent(workspace.onDidChangeConfiguration, (e) =>
       e.affectsConfiguration("git"),
-    )(this.refresh, this);
+    )(this.refresh.bind(this));
 
     this.refresh();
   }
@@ -100,8 +100,8 @@ export class TerminalShellExecutionManager {
     private readonly logger: LogOutputChannel,
   ) {
     window.onDidEndTerminalShellExecution(
-      this.onDidEndTerminalShellExecution,
-      this,
+      this.onDidEndTerminalShellExecution.bind(this),
+      undefined,
       this.disposables,
     );
   }

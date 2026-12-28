@@ -41,15 +41,15 @@ export class GitBranchProtectionProvider implements BranchProtectionProvider {
       (e) => e.affectsConfiguration("git.branchProtection", repositoryRoot),
     );
     onDidChangeBranchProtectionEvent(
-      this.updateBranchProtection,
-      this,
+      this.updateBranchProtection.bind(this),
+      undefined,
       this.disposables,
     );
 
     // Update default branch protection when the workspace folders change
     workspace.onDidChangeWorkspaceFolders(
-      this.updateBranchProtection,
-      this,
+      this.updateBranchProtection.bind(this),
+      undefined,
       this.disposables,
     );
 

@@ -44,14 +44,18 @@ export class GitCommitInputBoxDiagnosticsManager {
             (e) => e.document.uri.scheme === "vscode-scm",
           ),
           (e) => e.document,
-        )(this.onDidChangeTextDocument, this, this.disposables);
+        )(this.onDidChangeTextDocument.bind(this), undefined, this.disposables);
         filterEvent(
           workspace.onDidChangeConfiguration,
           (e) =>
             e.affectsConfiguration("git.inputValidation") ||
             e.affectsConfiguration("git.inputValidationLength") ||
             e.affectsConfiguration("git.inputValidationSubjectLength"),
-        )(this.onDidChangeConfiguration, this, this.disposables);
+        )(
+          this.onDidChangeConfiguration.bind(this),
+          undefined,
+          this.disposables,
+        );
       })
       .catch(() => console.error("git: diagnostics.ts failed"));
   }
@@ -88,7 +92,9 @@ export class GitCommitInputBoxDiagnosticsManager {
           true,
         );
       }
-    } catch {}
+    } catch {
+      /* The document may no longer be available. */
+    }
   }
 
   private onDidChangeConfiguration(): void {

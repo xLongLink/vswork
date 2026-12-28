@@ -293,7 +293,9 @@ export async function _activate(
 ): Promise<GitExtensionImpl> {
   const disposables: Disposable[] = [];
   context.subscriptions.push(
-    new Disposable(() => Disposable.from(...disposables).dispose()),
+    new Disposable(() => {
+      Disposable.from(...disposables).dispose();
+    }),
   );
 
   const logger = window.createOutputChannel("Git", { log: true });
@@ -350,10 +352,14 @@ export async function _activate(
 
     return new GitExtensionImpl({ model, cloneManager });
   } catch (err) {
-    console.warn(err.message);
+    console.warn(err instanceof Error ? err.message : err);
     logger.warn(`[main] Failed to create model: ${err}`);
 
-    if (!/Git installation not found/.test(err.message || "")) {
+    if (
+      !/Git installation not found/.test(
+        err instanceof Error ? err.message : String(err),
+      )
+    ) {
       throw err;
     }
 

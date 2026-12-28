@@ -83,8 +83,10 @@ export class GitFileSystemProvider implements FileSystemProvider {
     const cleanupHandle = setInterval(() => this.cleanup(), FIVE_MINUTES);
 
     this.disposables.push(
-      model.onDidChangeRepository(this.onDidChangeRepository, this),
-      model.onDidChangeOriginalResource(this.onDidChangeOriginalResource, this),
+      model.onDidChangeRepository(this.onDidChangeRepository.bind(this)),
+      model.onDidChangeOriginalResource(
+        this.onDidChangeOriginalResource.bind(this),
+      ),
       workspace.registerFileSystemProvider("git", this, {
         isReadonly: true,
         isCaseSensitive: true,
@@ -418,6 +420,8 @@ export class GitFileSystemProvider implements FileSystemProvider {
   }
 
   dispose(): void {
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
   }
 }

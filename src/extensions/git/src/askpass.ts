@@ -128,7 +128,9 @@ export class Askpass implements IIPCHandler, ITerminalEnvironmentProvider {
             );
             return credentials.username;
           }
-        } catch {}
+        } catch {
+          /* Try the next provider. */
+        }
       }
     }
 

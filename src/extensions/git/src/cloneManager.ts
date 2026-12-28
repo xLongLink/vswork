@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { GitError } from "./git";
 import * as path from "path";
 import * as fs from "fs";
 import * as os from "os";
@@ -145,7 +146,7 @@ export class CloneManager {
     } catch (err) {
       if (
         /already exists and is not an empty directory/.test(
-          (err && err.stderr) || "",
+          err instanceof GitError ? (err.stderr ?? "") : "",
         )
       ) {
         /* __GDPR__
@@ -158,7 +159,13 @@ export class CloneManager {
         this.telemetryReporter.sendTelemetryEvent("clone", {
           outcome: "directory_not_empty",
         });
-      } else if (/Cancelled/i.test(err && (err.message || err.stderr || ""))) {
+      } else if (
+        /Cancelled/i.test(
+          err instanceof Error
+            ? err.message || (err instanceof GitError ? (err.stderr ?? "") : "")
+            : String(err),
+        )
+      ) {
         return;
       } else {
         /* __GDPR__

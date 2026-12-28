@@ -52,13 +52,9 @@ export async function createIPCServer(context?: string): Promise<IPCServer> {
   }
 
   return new Promise((c, e) => {
-    try {
-      server.on("error", (err) => e(err));
-      server.listen(ipcHandlePath);
-      c(new IPCServer(server, ipcHandlePath));
-    } catch (err) {
-      e(err);
-    }
+    server.on("error", (err) => e(err));
+    server.listen(ipcHandlePath);
+    c(new IPCServer(server, ipcHandlePath));
   });
 }
 
@@ -102,9 +98,11 @@ export class IPCServer
     }
 
     const chunks: Buffer[] = [];
-    req.on("data", (d) => chunks.push(d));
+    req.on("data", (d: Buffer) => chunks.push(d));
     req.on("end", () => {
-      const request = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      const request: unknown = JSON.parse(
+        Buffer.concat(chunks).toString("utf8"),
+      );
       handler.handle(request).then(
         (result) => {
           res.writeHead(200);

@@ -207,9 +207,8 @@ suite("worktreeSymlink", () => {
     const warnings: string[] = [];
     const harness: IWorktreeSymlinkHarness = {
       logger: { warn: (message) => warnings.push(message) },
-      _getWorktreeSymlinkFolders: async () => {
-        throw new Error("detection failed");
-      },
+      _getWorktreeSymlinkFolders: () =>
+        Promise.reject(new Error("detection failed")),
     };
 
     const folders = await symlinkWorktreeFolders.call(harness, worktreeRoot);

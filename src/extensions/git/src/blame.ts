@@ -297,8 +297,8 @@ export class GitBlameController {
 
   constructor(private readonly _model: Model) {
     workspace.onDidChangeConfiguration(
-      this._onDidChangeConfiguration,
-      this,
+      this._onDidChangeConfiguration.bind(this),
+      undefined,
       this._disposables,
     );
     this._onDidChangeConfiguration();
@@ -327,8 +327,8 @@ export class GitBlameController {
       ),
     } satisfies BlameInformationTemplateTokens;
 
-    return template.replace(/\$\{(.+?)\}/g, (_, token) => {
-      return templateTokens.hasOwnProperty(token)
+    return template.replace(/\$\{(.+?)\}/g, (_, token: string) => {
+      return Object.hasOwn(templateTokens, token)
         ? templateTokens[token as keyof BlameInformationTemplateTokens]
         : `\${${token}}`;
     });
@@ -376,7 +376,9 @@ export class GitBlameController {
           avatarQuery,
         );
         commitAvatar = avatarResult?.get(blameInformation.hash);
-      } catch {}
+      } catch {
+        /* Avatars are optional. */
+      }
 
       // Remote hover commands
       const unpublishedCommits = await repository.getUnpublishedCommits();
@@ -487,13 +489,13 @@ export class GitBlameController {
     if (editorDecorationEnabled || statusBarItemEnabled) {
       if (this._enablementDisposables.length === 0) {
         this._model.onDidOpenRepository(
-          this._onDidOpenRepository,
-          this,
+          this._onDidOpenRepository.bind(this),
+          undefined,
           this._enablementDisposables,
         );
         this._model.onDidCloseRepository(
-          this._onDidCloseRepository,
-          this,
+          this._onDidCloseRepository.bind(this),
+          undefined,
           this._enablementDisposables,
         );
         for (const repository of this._model.repositories) {
@@ -808,13 +810,13 @@ class GitBlameEditorDecoration implements HoverProvider {
     this._disposables.push(this._decoration);
 
     workspace.onDidChangeConfiguration(
-      this._onDidChangeConfiguration,
-      this,
+      this._onDidChangeConfiguration.bind(this),
+      undefined,
       this._disposables,
     );
     window.onDidChangeActiveTextEditor(
-      this._onDidChangeActiveTextEditor,
-      this,
+      this._onDidChangeActiveTextEditor.bind(this),
+      undefined,
       this._disposables,
     );
     this._controller.onDidChangeBlameInformation(
@@ -1000,8 +1002,8 @@ class GitBlameStatusBarItem {
     this._disposables.push(this._statusBarItem);
 
     workspace.onDidChangeConfiguration(
-      this._onDidChangeConfiguration,
-      this,
+      this._onDidChangeConfiguration.bind(this),
+      undefined,
       this._disposables,
     );
     this._controller.onDidChangeBlameInformation(
@@ -1029,12 +1031,14 @@ class GitBlameStatusBarItem {
       "${authorName} (${authorDateAgo})",
     );
 
-    this._onDidChangeBlameInformation().catch(() =>
-      console.error("git: _onDidChangeBlameInformation failed"),
-    );
+    try {
+      this._onDidChangeBlameInformation();
+    } catch {
+      console.error("git: _onDidChangeBlameInformation failed");
+    }
   }
 
-  private async _onDidChangeBlameInformation(): Promise<void> {
+  private _onDidChangeBlameInformation(): void {
     if (!window.activeTextEditor) {
       this._statusBarItem.hide();
       return;

@@ -37,10 +37,16 @@ async function isWindowsUserOrSystemSetup(): Promise<boolean> {
 
   try {
     const productJsonPath = path.join(env.appRoot, "product.json");
-    const productJson = JSON.parse(
+    const productJson: unknown = JSON.parse(
       await fs.promises.readFile(productJsonPath, "utf8"),
     );
-    const target = productJson.target as string | undefined;
+    if (
+      !productJson ||
+      typeof productJson !== "object" ||
+      !("target" in productJson)
+    )
+      return false;
+    const { target } = productJson;
 
     // Target is 'user' or 'system' for Inno Setup installations.
     // Archive and portable builds don't have a target property.

@@ -103,13 +103,13 @@ export class ActionButton {
     this.onDidRunGitStatus();
     this.onDidChangeOperations();
     repository.onDidRunGitStatus(
-      this.onDidRunGitStatus,
-      this,
+      this.onDidRunGitStatus.bind(this),
+      undefined,
       this.disposables,
     );
     repository.onDidChangeOperations(
-      this.onDidChangeOperations,
-      this,
+      this.onDidChangeOperations.bind(this),
+      undefined,
       this.disposables,
     );
 

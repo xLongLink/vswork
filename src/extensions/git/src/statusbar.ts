@@ -59,18 +59,18 @@ class CheckoutStatusBar {
     // The repository can run operations already, for example when it is attached again
     this.onDidChangeOperations();
     repository.onDidChangeOperations(
-      this.onDidChangeOperations,
-      this,
+      this.onDidChangeOperations.bind(this),
+      undefined,
       this.disposables,
     );
     repository.onDidRunGitStatus(
-      this._onDidChange.fire,
-      this._onDidChange,
+      this._onDidChange.fire.bind(this._onDidChange),
+      undefined,
       this.disposables,
     );
     repository.onDidChangeBranchProtection(
-      this._onDidChange.fire,
-      this._onDidChange,
+      this._onDidChange.fire.bind(this._onDidChange),
+      undefined,
       this.disposables,
     );
   }
@@ -181,7 +181,9 @@ class CheckoutStatusBar {
   }
 
   dispose(): void {
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
   }
 }
 
@@ -231,26 +233,34 @@ class SyncStatusBar {
     this.onDidRunGitStatus();
     this.onDidChangeOperations();
     repository.onDidRunGitStatus(
-      this.onDidRunGitStatus,
-      this,
+      this.onDidRunGitStatus.bind(this),
+      undefined,
       this.disposables,
     );
     repository.onDidChangeOperations(
-      this.onDidChangeOperations,
-      this,
+      this.onDidChangeOperations.bind(this),
+      undefined,
       this.disposables,
     );
 
     anyEvent(
       remoteSourcePublisherRegistry.onDidAddRemoteSourcePublisher,
       remoteSourcePublisherRegistry.onDidRemoveRemoteSourcePublisher,
-    )(this.onDidChangeRemoteSourcePublishers, this, this.disposables);
+    )(
+      this.onDidChangeRemoteSourcePublishers.bind(this),
+      undefined,
+      this.disposables,
+    );
 
     const onEnablementChange = filterEvent(
       workspace.onDidChangeConfiguration,
       (e) => e.affectsConfiguration("git.enableStatusBarSync"),
     );
-    onEnablementChange(this.updateEnablement, this, this.disposables);
+    onEnablementChange(
+      this.updateEnablement.bind(this),
+      undefined,
+      this.disposables,
+    );
     this.updateEnablement();
   }
 
@@ -336,8 +346,8 @@ class SyncStatusBar {
     const HEAD = this.state.HEAD;
     let icon = "$(sync)";
     let text = "";
-    let command = "";
-    let tooltip = "";
+    let command: string;
+    let tooltip: string;
 
     if (HEAD && HEAD.name && HEAD.commit) {
       if (HEAD.upstream) {
@@ -382,7 +392,9 @@ class SyncStatusBar {
   }
 
   dispose(): void {
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
   }
 }
 

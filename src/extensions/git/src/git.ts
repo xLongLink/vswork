@@ -12,8 +12,6 @@ import which from "which";
 import { EventEmitter } from "events";
 import { fileTypeFromBuffer } from "file-type";
 import {
-  assign,
-  groupBy,
   IDisposable,
   toDisposable,
   dispose,
@@ -24,7 +22,7 @@ import {
   onceEvent,
   splitInChunks,
   Limiter,
-  Versions,
+  compareVersions,
   isWindows,
   pathEquals,
   isMacintosh,
@@ -228,7 +226,7 @@ function findSystemGitWin32(
   onValidate: (path: string) => boolean,
 ): Promise<IGit> {
   if (!base) {
-    return Promise.reject<IGit>("Not found");
+    return Promise.reject<IGit>(new Error("Not found"));
   }
 
   return findSpecificGit(path.join(base, "Git", "cmd", "git.exe"), onValidate);
@@ -272,7 +270,7 @@ export async function findGit(
     } catch (err) {
       // noop
       logger.info(
-        `Unable to find git on the PATH: "${hint}". Error: ${err.message}`,
+        `Unable to find git on the PATH: "${hint}". Error: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   }
@@ -288,7 +286,9 @@ export async function findGit(
     }
   } catch (err) {
     // noop
-    logger.warn(`Unable to find git. Error: ${err.message}`);
+    logger.warn(
+      `Unable to find git. Error: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 
   throw new Error("Git installation not found.");
@@ -300,7 +300,7 @@ export interface IExecutionResult<T extends string | Buffer> {
   stderr: string;
 }
 
-function cpErrorHandler(cb: (reason?: any) => void): (reason?: any) => void {
+function cpErrorHandler(cb: (reason: Error) => void): (reason: Error) => void {
   return (err) => {
     if (/ENOENT/.test(err.message)) {
       err = new GitError({
@@ -337,25 +337,25 @@ async function exec(
 
   const disposables: IDisposable[] = [];
 
-  const once = (
+  const once = <T extends unknown[]>(
     ee: NodeJS.EventEmitter,
     name: string,
-    fn: (...args: any[]) => void,
+    fn: (...args: T) => void,
   ) => {
     ee.once(name, fn);
     disposables.push(toDisposable(() => ee.removeListener(name, fn)));
   };
 
-  const on = (
+  const on = <T extends unknown[]>(
     ee: NodeJS.EventEmitter,
     name: string,
-    fn: (...args: any[]) => void,
+    fn: (...args: T) => void,
   ) => {
     ee.on(name, fn);
     disposables.push(toDisposable(() => ee.removeListener(name, fn)));
   };
 
-  let result = Promise.all<any>([
+  let result = Promise.all([
     new Promise<number>((c, e) => {
       once(child, "error", cpErrorHandler(e));
       once(child, "exit", c);
@@ -372,7 +372,7 @@ async function exec(
         c(Buffer.concat(buffers).toString("utf8")),
       );
     }),
-  ]) as Promise<[number, Buffer, string]>;
+  ]);
 
   if (cancellationToken) {
     const cancellationPromise = new Promise<[number, Buffer, string]>(
@@ -419,6 +419,7 @@ export class GitError extends Error {
   gitErrorCode?: string;
   gitCommand?: string;
   gitArgs?: string[];
+  gitTreeish?: string;
 
   constructor(data: IGitErrorData) {
     super(data.error?.message || data.message || "Git error");
@@ -454,6 +455,10 @@ export class GitError extends Error {
 
     return result;
   }
+}
+
+function assertGitError(err: unknown): asserts err is GitError {
+  if (!(err instanceof GitError)) throw err;
 }
 
 export interface IGitOptions {
@@ -515,7 +520,7 @@ function getGitErrorCode(stderr: string): string | undefined {
 function sanitizePath(path: string): string {
   return path.replace(
     /^([a-z]):\\/i,
-    (_, letter) => `${letter.toUpperCase()}:\\`,
+    (_, letter: string) => `${letter.toUpperCase()}:\\`,
   );
 }
 
@@ -567,10 +572,7 @@ export class Git {
   }
 
   compareGitVersionTo(version: string): -1 | 0 | 1 {
-    return Versions.compare(
-      Versions.fromString(this.version),
-      Versions.fromString(version),
-    );
+    return compareVersions(this.version, version);
   }
 
   open(
@@ -643,7 +645,7 @@ export class Git {
       let previousProgress = 0;
 
       lineStream.on("data", (line: string) => {
-        let match: RegExpExecArray | null = null;
+        let match: RegExpExecArray | null;
 
         if ((match = /Counting objects:\s*(\d+)%/i.exec(line))) {
           totalProgress = Math.floor(parseInt(match[1]) * 0.1);
@@ -683,6 +685,7 @@ export class Git {
         onSpawn,
       });
     } catch (err) {
+      assertGitError(err);
       if (err.stderr) {
         err.stderr = err.stderr.replace(/^Cloning.+$/m, "").trim();
         err.stderr = err.stderr.replace(/^ERROR:\s+/, "").trim();
@@ -761,7 +764,9 @@ export class Git {
                 ),
               );
             }
-          } catch {}
+          } catch {
+            /* Fall back to the original network path. */
+          }
         }
 
         return path.normalize(pathUri.fsPath);
@@ -821,7 +826,7 @@ export class Git {
     args: string[],
     options: SpawnOptions = {},
   ): Promise<IExecutionResult<string>> {
-    options = assign({ cwd }, options || {});
+    options = { cwd, ...options };
     return await this._exec(args, options);
   }
 
@@ -837,7 +842,7 @@ export class Git {
     args: string[],
     options: SpawnOptions = {},
   ): cp.ChildProcess {
-    options = assign({ cwd }, options || {});
+    options = { cwd, ...options };
     const child = this.spawn(args, options);
 
     if (options.log !== false) {
@@ -888,7 +893,7 @@ export class Git {
         bufferResult.stdout.length > 0 &&
         args.find((a) => this.commandsToLog.includes(a))
       ) {
-        this.log(`${bufferResult.stdout}\n`);
+        this.log(`${bufferResult.stdout.toString()}\n`);
       }
 
       // stderr
@@ -944,13 +949,16 @@ export class Git {
       }
     }
 
-    options.env = assign({}, processEnv, this.env, options.env || {}, {
+    options.env = {
+      ...processEnv,
+      ...this.env,
+      ...options.env,
       VSCODE_GIT_COMMAND: args[0],
       LANGUAGE: "en",
       LC_ALL: "en_US.UTF-8",
       LANG: "en_US.UTF-8",
       GIT_PAGER: "cat",
-    });
+    };
 
     const cwd = this.getCwd(options);
     if (cwd) {
@@ -1007,6 +1015,7 @@ export class Git {
       const result = await this.exec(os.homedir(), args);
       return result.stdout;
     } catch (err) {
+      assertGitError(err);
       if (typeof err.stdout === "string") {
         // The merge had conflicts, stdout still contains the merged result (with conflict markers)
         return err.stdout;
@@ -1905,7 +1914,7 @@ export class Repository {
     command: string,
     scope: string,
     key: string,
-    value: any = null,
+    value: string | null = null,
     options: SpawnOptions = {},
   ): Promise<string> {
     const args = ["config", `--${command}`];
@@ -1924,7 +1933,9 @@ export class Repository {
       const result = await this.exec(args, options);
       return result.stdout.trim();
     } catch (err) {
-      this.logger.warn(`[Git][config] git config failed: ${err.message}`);
+      this.logger.warn(
+        `[Git][config] git config failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       return "";
     }
   }
@@ -2086,8 +2097,9 @@ export class Repository {
         ? parseGitFileLog(result.stdout)
         : parseGitCommits(result.stdout);
     } catch (err) {
+      assertGitError(err);
       // Repository has no commits yet
-      if (/does not have any commits yet/.test(err.stderr)) {
+      if (/does not have any commits yet/.test(err.stderr ?? "")) {
         return [];
       }
 
@@ -2110,7 +2122,7 @@ export class Repository {
     const child = this.stream(["show", "--textconv", `${ref}:${relativePath}`]);
 
     if (!child.stdout) {
-      return Promise.reject<Buffer>(`Can't open file from git`);
+      return Promise.reject<Buffer>(new Error(`Can't open file from git`));
     }
 
     const { exitCode, stdout, stderr } = await exec(child);
@@ -2362,7 +2374,8 @@ export class Repository {
     try {
       await this.exec(args);
     } catch (err) {
-      if (/patch does not apply/.test(err.stderr)) {
+      assertGitError(err);
+      if (/patch does not apply/.test(err.stderr ?? "")) {
         err.gitErrorCode = GitErrorCodes.PatchDoesNotApply;
       }
 
@@ -2702,6 +2715,7 @@ export class Repository {
       const details = await this.getObjectDetails(treeish, path);
       mode = details.mode;
     } catch (err) {
+      assertGitError(err);
       if (err.gitErrorCode !== GitErrorCodes.UnknownPath) {
         throw err;
       }
@@ -2723,7 +2737,7 @@ export class Repository {
   async checkout(
     treeish: string,
     paths: string[],
-    opts: { track?: boolean; detached?: boolean } = Object.create(null),
+    opts: { track?: boolean; detached?: boolean } = {},
   ): Promise<void> {
     const args = ["checkout", "-q"];
 
@@ -2751,6 +2765,7 @@ export class Repository {
         await this.exec(args);
       }
     } catch (err) {
+      assertGitError(err);
       if (/Please,? commit your changes or stash them/.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.DirtyWorkTree;
         err.gitTreeish = treeish;
@@ -2764,7 +2779,7 @@ export class Repository {
 
   async commit(
     message: string | undefined,
-    opts: CommitOptions = Object.create(null),
+    opts: CommitOptions = {},
   ): Promise<void> {
     const args = ["commit", "--quiet"];
     const options: SpawnOptions = {};
@@ -2865,6 +2880,7 @@ export class Repository {
     try {
       await this.exec(["config", "--get-all", "user.name"]);
     } catch (err) {
+      assertGitError(err);
       err.gitErrorCode = GitErrorCodes.NoUserNameConfigured;
       throw err;
     }
@@ -2872,6 +2888,7 @@ export class Repository {
     try {
       await this.exec(["config", "--get-all", "user.email"]);
     } catch (err) {
+      assertGitError(err);
       err.gitErrorCode = GitErrorCodes.NoUserEmailConfigured;
       throw err;
     }
@@ -2940,6 +2957,7 @@ export class Repository {
     try {
       await this.exec(args);
     } catch (err) {
+      assertGitError(err);
       if (/^CONFLICT /m.test(err.stdout || "")) {
         err.gitErrorCode = GitErrorCodes.Conflict;
       }
@@ -3028,10 +3046,9 @@ export class Repository {
   }
 
   async clean(paths: string[]): Promise<void> {
-    const pathsByGroup = groupBy(paths.map(sanitizePath), (p) =>
+    const groups = Map.groupBy(paths.map(sanitizePath), (p) =>
       path.dirname(p),
-    );
-    const groups = Object.keys(pathsByGroup).map((k) => pathsByGroup[k]);
+    ).values();
 
     const limiter = new Limiter<IExecutionResult<string>>(5);
     const promises: Promise<IExecutionResult<string>>[] = [];
@@ -3057,6 +3074,7 @@ export class Repository {
     try {
       await this.exec(["checkout", "--", "."]);
     } catch (err) {
+      assertGitError(err);
       if (/did not match any file\(s\) known to git\./.test(err.stderr || "")) {
         return;
       }
@@ -3101,6 +3119,7 @@ export class Repository {
         await this.exec([...args, "--", "."]);
       }
     } catch (err) {
+      assertGitError(err);
       // In case there are merge conflicts to be resolved, git reset will output
       // some "needs merge" data. We try to get around that.
       if (/([^:]+: needs merge\n)+/m.test(err.stdout || "")) {
@@ -3194,6 +3213,7 @@ export class Repository {
     try {
       await this.exec(args, spawnOptions);
     } catch (err) {
+      assertGitError(err);
       if (/No remote repository specified\./.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.NoRemoteRepositorySpecified;
       } else if (
@@ -3272,6 +3292,7 @@ export class Repository {
       });
       return !/Already up to date/i.test(result.stdout);
     } catch (err) {
+      assertGitError(err);
       if (/^CONFLICT \([^)]+\): \b/m.test(err.stdout || "")) {
         err.gitErrorCode = GitErrorCodes.Conflict;
       } else if (/Please tell me who you are\./.test(err.stderr || "")) {
@@ -3282,10 +3303,10 @@ export class Repository {
         err.gitErrorCode = GitErrorCodes.RemoteConnectionError;
       } else if (
         /Pull(?:ing)? is not possible because you have unmerged files|Cannot pull with rebase: You have unstaged changes|Your local changes to the following files would be overwritten|Please, commit your changes before you can merge/i.test(
-          err.stderr,
+          err.stderr ?? "",
         )
       ) {
-        err.stderr = err.stderr.replace(
+        err.stderr = err.stderr?.replace(
           /Cannot pull with rebase: You have unstaged changes/i,
           "Cannot pull with rebase, you have unstaged changes",
         );
@@ -3327,6 +3348,7 @@ export class Repository {
     try {
       await this.exec(args);
     } catch (err) {
+      assertGitError(err);
       if (/^CONFLICT \([^)]+\): \b/m.test(err.stdout || "")) {
         err.gitErrorCode = GitErrorCodes.Conflict;
       } else if (
@@ -3396,6 +3418,7 @@ export class Repository {
         env: { GIT_HTTP_USER_AGENT: this.git.userAgent },
       });
     } catch (err) {
+      assertGitError(err);
       if (/^error: failed to push some refs to\b/m.test(err.stderr || "")) {
         if (
           forcePushMode === ForcePushMode.ForceWithLease &&
@@ -3463,6 +3486,7 @@ export class Repository {
     try {
       await this.exec(["cherry-pick", commitHash]);
     } catch (err) {
+      assertGitError(err);
       if (
         /The previous cherry-pick is now empty, possibly due to conflict resolution./.test(
           err.stderr ?? "",
@@ -3491,6 +3515,7 @@ export class Repository {
       const result = await this.exec(args);
       return result.stdout.trim();
     } catch (err) {
+      assertGitError(err);
       if (/^fatal: no such path/.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.NoPathFound;
       }
@@ -3553,6 +3578,7 @@ export class Repository {
 
       await this.exec(args);
     } catch (err) {
+      assertGitError(err);
       if (/No local changes to save/.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.NoLocalChanges;
       }
@@ -3591,6 +3617,7 @@ export class Repository {
 
       await this.exec(args);
     } catch (err) {
+      assertGitError(err);
       if (/No stash found/.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.NoStashFound;
       } else if (
@@ -3620,6 +3647,7 @@ export class Repository {
     try {
       await this.exec(args);
     } catch (err) {
+      assertGitError(err);
       if (/No stash found/.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.NoStashFound;
       }
@@ -3646,6 +3674,7 @@ export class Repository {
 
       return parseGitChanges(this.repositoryRoot, result.stdout.trim());
     } catch (err) {
+      assertGitError(err);
       if (/No stash found/.test(err.stderr || "")) {
         return undefined;
       }
@@ -3844,7 +3873,7 @@ export class Repository {
         }
       } catch (err) {
         this.logger.warn(
-          `[Git][getHEAD] Failed to parse HEAD file: ${err.message}`,
+          `[Git][getHEAD] Failed to parse HEAD file: ${err instanceof Error ? err.message : String(err)}`,
         );
       }
     }
@@ -3862,7 +3891,9 @@ export class Repository {
         commit: undefined,
         type: RefType.Head,
       };
-    } catch {}
+    } catch {
+      /* Try detached HEAD. */
+    }
 
     // Detached HEAD
     const result = await this.exec(["rev-parse", "HEAD"]);
@@ -4089,7 +4120,7 @@ export class Repository {
             main: false,
           });
         } catch (err) {
-          if (/ENOENT/.test(err.message)) {
+          if (/ENOENT/.test(err instanceof Error ? err.message : String(err))) {
             continue;
           }
 
@@ -4099,7 +4130,10 @@ export class Repository {
 
       return result;
     } catch (err) {
-      if (/ENOENT/.test(err.message) || /ENOTDIR/.test(err.message)) {
+      if (
+        /ENOENT/.test(err instanceof Error ? err.message : String(err)) ||
+        /ENOTDIR/.test(err instanceof Error ? err.message : String(err))
+      ) {
         return result;
       }
 
@@ -4120,7 +4154,9 @@ export class Repository {
         );
       }
     } catch (err) {
-      this.logger.warn(`[Git][getRemotes] Error: ${err.message}`);
+      this.logger.warn(
+        `[Git][getRemotes] Error: ${err instanceof Error ? err.message : String(err)}`,
+      );
 
       // Fallback to using git to get the remotes
       remotes.push(...(await this.getRemotesGit()));
@@ -4292,7 +4328,9 @@ export class Repository {
 
           (branch as Mutable<Branch>).ahead = Number(ahead) || 0;
           (branch as Mutable<Branch>).behind = Number(behind) || 0;
-        } catch {}
+        } catch {
+          /* Ahead and behind counts are optional. */
+        }
       }
 
       return branch;
@@ -4351,7 +4389,7 @@ export class Repository {
         .trim()
         .replace(
           /^~([^/]*)\//,
-          (_, user) =>
+          (_, user: string) =>
             `${user ? path.join(path.dirname(homedir), user) : homedir}/`,
         );
 
@@ -4381,7 +4419,7 @@ export class Repository {
     ]);
     const commits = parseGitCommits(result.stdout);
     if (commits.length === 0) {
-      return Promise.reject<Commit>("bad commit format");
+      return Promise.reject<Commit>(new Error("bad commit format"));
     }
     return commits[0];
   }
@@ -4399,6 +4437,7 @@ export class Repository {
       ]);
       return result.stdout.trim();
     } catch (err) {
+      assertGitError(err);
       if (/^fatal: bad revision '.+'/.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.BadRevision;
       }
@@ -4428,6 +4467,7 @@ export class Repository {
       const result = await this.exec(args);
       return result.stdout.trim();
     } catch (err) {
+      assertGitError(err);
       if (/^fatal: bad revision '.+'/.test(err.stderr || "")) {
         err.gitErrorCode = GitErrorCodes.BadRevision;
       }
@@ -4453,7 +4493,9 @@ export class Repository {
       );
       return result.trim();
     } catch (err) {
-      this.logger.warn(`[Git][revParse] Unable to read file: ${err.message}`);
+      this.logger.warn(
+        `[Git][revParse] Unable to read file: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
 
     try {
@@ -4485,7 +4527,7 @@ export class Repository {
       const gitmodulesRaw = await fs.readFile(gitmodulesPath, "utf8");
       return parseGitmodules(gitmodulesRaw);
     } catch (err) {
-      if (/ENOENT/.test(err.message)) {
+      if (/ENOENT/.test(err instanceof Error ? err.message : String(err))) {
         return [];
       }
 

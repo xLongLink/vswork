@@ -78,12 +78,10 @@ suite("git.repositories.deleteWorktree", () => {
     await git.exec(root, ["worktree", "add", "-b", "feature", worktreePath]);
 
     errors = [];
-    sinon
-      .stub(window, "showErrorMessage")
-      .callsFake(async (message: string) => {
-        errors.push(message);
-        return undefined;
-      });
+    sinon.stub(window, "showErrorMessage").callsFake((message: string) => {
+      errors.push(message);
+      return Promise.resolve(undefined);
+    });
   });
 
   teardown(async () => {

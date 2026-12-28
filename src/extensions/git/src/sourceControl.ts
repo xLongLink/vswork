@@ -227,8 +227,8 @@ export class GitSourceControl implements Disposable {
       title: l10n.t("Commit"),
       arguments: [this.sourceControl],
     };
-    this.sourceControl.inputBox.validateInput = (text, position) =>
-      repository.validateInput(text, position);
+    const validateInput = repository.validateInput.bind(repository);
+    this.sourceControl.inputBox.validateInput = validateInput;
     if (options.commitMessage !== undefined) {
       this.sourceControl.inputBox.value = options.commitMessage;
     }
@@ -324,10 +324,14 @@ export class GitSourceControl implements Disposable {
       workspace.onDidChangeConfiguration,
       (e) => e.affectsConfiguration("git.countBadge", root),
     );
-    onDidChangeCountBadge(this.setCountBadge, this, this.disposables);
+    onDidChangeCountBadge(
+      this.setCountBadge.bind(this),
+      undefined,
+      this.disposables,
+    );
     repository.onDidChangeResources(
-      this.updateResourceStates,
-      this,
+      this.updateResourceStates.bind(this),
+      undefined,
       this.disposables,
     );
     this.updateResourceStates();
@@ -335,9 +339,7 @@ export class GitSourceControl implements Disposable {
     // Shows or clears the validation warning of a repository with too many changes
     repository.onDidCheckStatusLimit(
       () => {
-        const { inputBox } = this.sourceControl;
-        const { validateInput } = inputBox;
-        inputBox.validateInput = validateInput;
+        this.sourceControl.inputBox.validateInput = validateInput;
       },
       null,
       this.disposables,

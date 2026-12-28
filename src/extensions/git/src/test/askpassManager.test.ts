@@ -15,19 +15,19 @@ class MockLogOutputChannel implements LogOutputChannel {
   onDidChangeLogLevel: Event<LogLevel> = new EventEmitter<LogLevel>().event;
   private logs: { level: string; message: string }[] = [];
 
-  trace(message: string, ..._args: any[]): void {
+  trace(message: string, ..._args: unknown[]): void {
     this.logs.push({ level: "trace", message });
   }
-  debug(message: string, ..._args: any[]): void {
+  debug(message: string, ..._args: unknown[]): void {
     this.logs.push({ level: "debug", message });
   }
-  info(message: string, ..._args: any[]): void {
+  info(message: string, ..._args: unknown[]): void {
     this.logs.push({ level: "info", message });
   }
-  warn(message: string, ..._args: any[]): void {
+  warn(message: string, ..._args: unknown[]): void {
     this.logs.push({ level: "warn", message });
   }
-  error(error: string | Error, ..._args: any[]): void {
+  error(error: string | Error, ..._args: unknown[]): void {
     this.logs.push({ level: "error", message: error.toString() });
   }
 
