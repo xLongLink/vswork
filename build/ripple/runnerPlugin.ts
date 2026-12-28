@@ -21,6 +21,16 @@ function valueReference(ref: Reference & { isValueReference?: boolean }) {
 	return true;
 }
 
+export function isModulePath(value: string, aliases: string[]) {
+	const size = Buffer.byteLength(value);
+	return (
+		size > 3 &&
+		size < 240 &&
+		(value.startsWith('./') || value.startsWith('../') || aliases.some(prefix => value.startsWith(prefix))) &&
+		!/[\t\n\f\r *${]/.test(value)
+	);
+}
+
 export function moduleReferences(source: Context['sourceCode']) {
 	const { scopes, globalScope } = source.scopeManager;
 	const root = scopes.find(scope => scope.type === 'module') ?? globalScope!;
@@ -101,13 +111,7 @@ function capture({ sourceCode, filename }: Context): Visitor {
 		if (node.parent?.type === 'ImportExpression' && !parenthesized(node)) {
 			return;
 		}
-		const size = Buffer.byteLength(value);
-		if (
-			size > 3 &&
-			size < 240 &&
-			(value.startsWith('./') || value.startsWith('../') || aliases.some(prefix => value.startsWith(prefix))) &&
-			!/[\t\n\f\r *${]/.test(value)
-		) {
+		if (isModulePath(value, aliases)) {
 			paths.push(value);
 		}
 	}

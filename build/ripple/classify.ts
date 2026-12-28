@@ -334,7 +334,7 @@ export async function serve(
 					objects: ['Object', 'Math', 'JSON', 'Array', 'Number', 'String', 'Date', ...config.pure.objects],
 					mutators: ['assign', 'defineProperty', 'defineProperties', 'setPrototypeOf', 'freeze', 'seal', 'preventExtensions']
 				};
-				policy = JSON.stringify({ aliases: prefixes, loaders: config.moduleLoaders, pure });
+				policy = JSON.stringify({ aliases: prefixes, loaders: config.moduleLoaders, globals: Object.keys(config.injectedGlobals), pure });
 				console.log(
 					JSON.stringify({
 						Ok: {

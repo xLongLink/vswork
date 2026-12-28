@@ -1573,6 +1573,7 @@ pub enum ParsedModule {
 
 #[derive(Deserialize)]
 pub struct ModuleFacts {
+	paths: Vec<PathUse>,
 	tests: u32,
 	specs: Vec<(String, bool)>,
 	bindings: Vec<ImportBinding>,
@@ -1609,7 +1610,7 @@ impl ModuleFacts {
 			loads: self.loads,
 			..FileFacts::default()
 		};
-		finish(path, source, facts, Vec::new(), self.result)
+		finish(path, source, facts, self.paths, self.result)
 	}
 }
 
@@ -1808,6 +1809,24 @@ mod tests {
 			"export function f({x}: Config, y = read(), ...rest: string[]) { return run(x, y, ...rest); }",
 			"export const f = ([a, b] = read()) => a + b;",
 			"const { source } = api; export const data = transform(source); export const get = () => source.read();",
+			"export let count = 0; count++; export function add(n: number) { count += n; return count; }",
+			"var state; state = load(); export const read = () => state;",
+			"export let { a, b } = options; export const swap = () => (a = b, b++);",
+			"export function sum(xs: number[]) { let n = 0; for (let i = 0; i < xs.length; ++i) { if (!xs[i]) continue; n += xs[i]; if (n > 10) break; } return n; }",
+			"let obj = { a: 1 }; obj.a++; export const get = () => obj.a;",
+			"const x = 1; const x = 2; export { x };",
+			"export const x;",
+			"const \u{3c0} = 1; const \u{3c0} = 2; export const read = () => \u{3c0};",
+			"export const x: string; export const y = x;",
+			"var x = 1; var x = 2; export const read = () => x;",
+			"export const url = new URL('./file.json', import.meta.url); export const dep = require('./dep');",
+			"const data = 'src/path/data.json'; export const load = () => import('./lib.js'); export const config = '../file.json';",
+			"type Truthy<T> = T extends false ? never : T; type Truthy<T> = T extends false ? never : T; export const x = 1;",
+			"function run(x: number): number; function run(x: string): string; function run(x: any) { return x; } export const value = run(1);",
+			"interface Options { read(): string; } export const get = (opts: Options) => opts.read();",
+			"export function stub<T extends (...args: never[]) => unknown>(method: T): T { return method; }",
+			"const obj = {a: 1}; const obj = {b: 2}; window.addEventListener('load', () => obj.b);",
+			"export const product = globalThis._PRODUCT; export const pkg = self._PACKAGE;",
 			"export function broken() {",
 			"const x = 3 const y = 4;",
 			"export const x = ();",
@@ -1848,8 +1867,6 @@ mod tests {
 	#[test]
 	fn bun_keeps_recoverable_declarations_out_of_fatal_results() {
 		let sources = [
-			"const x = 1; const x = 2; export { x };",
-			"export const x;",
 			"const { ...x? } = source;",
 			"const [...x:y] = source;",
 			"const [...x=y] = source;",
