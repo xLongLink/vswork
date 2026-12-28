@@ -451,7 +451,7 @@ export interface ICommonNativeHostService {
   ): Promise<void>;
 
   updateWindowAccentColor(
-    color: "default" | "off" | string,
+    color: string,
     inactiveColor: string | undefined,
   ): Promise<void>;
 
@@ -770,4 +770,4 @@ export const INativeHostService =
  * @see {@link IHostService} for methods that can be used in native and web
  * hosts.
  */
-export interface INativeHostService extends ICommonNativeHostService {}
+export type INativeHostService = ICommonNativeHostService;

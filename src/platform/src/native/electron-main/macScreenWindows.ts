@@ -6,6 +6,7 @@
 import { execFile } from "child_process";
 import * as fs from "fs";
 import { tmpdir } from "os";
+import { promisify } from "node:util";
 import { join } from "@vswork/core/common/path.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { ILogService } from "../../log/common/log.js";
@@ -123,14 +124,11 @@ export async function captureMacWindow(
 ): Promise<Buffer | undefined> {
   const file = join(tmpdir(), `vscode-window-${generateUuid()}.png`);
   try {
-    await new Promise<void>((resolve, reject) => {
-      execFile(
-        "/usr/sbin/screencapture",
-        [`-l${windowId}`, "-o", "-x", "-tpng", file],
-        { timeout: CAPTURE_TIMEOUT },
-        (error) => (error ? reject(error) : resolve()),
-      );
-    });
+    await promisify(execFile)(
+      "/usr/sbin/screencapture",
+      [`-l${windowId}`, "-o", "-x", "-tpng", file],
+      { timeout: CAPTURE_TIMEOUT },
+    );
     return await fs.promises.readFile(file);
   } catch (error) {
     logService.error("[AppWindows] Capturing the window failed:", error);

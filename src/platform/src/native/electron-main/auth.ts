@@ -42,6 +42,21 @@ export interface IProxyAuthService {
   lookupAuthorization(authInfo: AuthInfo): Promise<Credentials | undefined>;
 }
 
+function parseCredentials(text: string): Credentials | undefined {
+  const value: unknown = JSON.parse(text);
+  if (
+    value &&
+    typeof value === "object" &&
+    "username" in value &&
+    typeof value.username === "string" &&
+    "password" in value &&
+    typeof value.password === "string"
+  ) {
+    return { username: value.username, password: value.password };
+  }
+  return undefined;
+}
+
 export class ProxyAuthService extends Disposable implements IProxyAuthService {
   declare readonly _serviceBrand: undefined;
 
@@ -91,7 +106,7 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
         webContents: WebContents,
         req: AuthenticationResponseDetails,
         authInfo: ElectronAuthInfo,
-        callback,
+        callback: LoginEvent["callback"],
       ) =>
         ({
           event,
@@ -100,7 +115,7 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
           callback,
         }) satisfies LoginEvent,
     );
-    this._register(onLogin(this.onLogin, this));
+    this._register(onLogin((event) => this.onLogin(event)));
   }
 
   async lookupAuthorization(
@@ -142,7 +157,7 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
       }),
     );
 
-    let credentials: Credentials | undefined = undefined;
+    let credentials: Credentials | undefined;
     let pendingProxyResolve = this.pendingProxyResolves.get(authInfoHash);
     if (!pendingProxyResolve) {
       this.logService.trace(
@@ -220,7 +235,7 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
           "utf-8",
         );
         if (decodedRealm.startsWith("{")) {
-          return JSON.parse(decodedRealm);
+          return parseCredentials(decodedRealm);
         }
       } catch {
         // ignore
@@ -293,14 +308,14 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
         StorageScope.APPLICATION,
       );
       if (encryptedValue) {
-        const credentials: Credentials = JSON.parse(
+        const credentials = parseCredentials(
           await this.encryptionMainService.decrypt(encryptedValue),
         );
-        storedUsername = credentials.username;
-        storedPassword = credentials.password;
+        storedUsername = credentials?.username;
+        storedPassword = credentials?.password;
       }
-    } catch (error) {
-      this.logService.error(error); // handle errors by asking user for login via dialog
+    } catch (error: unknown) {
+      this.logService.error(error instanceof Error ? error : String(error));
     }
 
     // Reply with stored credentials unless we used them already.
@@ -461,8 +476,10 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
                       StorageScope.APPLICATION,
                     );
                   }
-                } catch (error) {
-                  this.logService.error(error); // handle gracefully
+                } catch (error: unknown) {
+                  this.logService.error(
+                    error instanceof Error ? error : String(error),
+                  );
                 }
 
                 resolve({
