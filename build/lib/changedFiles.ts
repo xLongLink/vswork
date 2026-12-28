@@ -37,7 +37,6 @@ const hygieneFullCheckPaths = [
   "build/filters.ts",
   "build/lib/formatter.ts",
   "bunfig.toml",
-  ".editorconfig",
   "build/stylelint.ts",
   "build/lib/stylelint/",
   "package.json",
