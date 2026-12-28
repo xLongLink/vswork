@@ -65,99 +65,45 @@ const workerEntryPoints = [
   "vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.workerMain",
 ];
 
-// Desktop-only workers (use electron-browser)
-const desktopWorkerEntryPoints = [
-  "vs/platform/profiling/electron-browser/profileAnalysisWorkerMain",
-];
-
-// Desktop workbench and code entry points
-const desktopEntryPoints = [
-  desktopWorkbenchEntryPoint,
-  "vs/workbench/contrib/debug/node/telemetryApp",
-  "vs/platform/files/node/watcher/watcherMain",
-  "vs/platform/localTranscription/node/localTranscriptionMain",
-  "vs/platform/terminal/node/ptyHostMain",
-  "vs/workbench/api/node/extensionHostProcess",
-];
-
-const codeEntryPoints = [
-  "vs/code/node/cliProcessMain",
-  "vs/code/electron-utility/sharedProcess/sharedProcessMain",
-  "vs/code/electron-browser/workbench/workbench",
-];
-
-const keyboardMapEntryPoints = [
+const webScripts = [
+  ...workerEntryPoints,
   "vs/workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.linux",
   "vs/workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.darwin",
   "vs/workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.win",
 ];
 
-// Server entry points (reh)
-const serverEntryPoints = [
+const serverScripts = [
   "vs/workbench/api/node/extensionHostProcess",
   "vs/platform/files/node/watcher/watcherMain",
   "vs/platform/terminal/node/ptyHostMain",
 ];
 
-/**
- * Get entry points for a build target.
- */
-export function getEntryPointsForTarget(target: BuildTarget): string[] {
-  switch (target) {
-    case "desktop":
-      return [
-        ...workerEntryPoints,
-        ...desktopWorkerEntryPoints,
-        ...desktopEntryPoints,
-        ...codeEntryPoints,
-      ];
-    case "server":
-      return [...serverEntryPoints];
-    case "server-web":
-      return [
-        ...serverEntryPoints,
-        ...workerEntryPoints,
-        "vs/code/browser/workbench/workbench", // Includes workbench.web.main.internal.
-        ...keyboardMapEntryPoints,
-      ];
-    case "web":
-      return [
-        ...workerEntryPoints,
-        "vs/workbench/workbench.web.main.internal", // web workbench only (no browser shell)
-        ...keyboardMapEntryPoints,
-      ];
-    case "mobile":
-      return [
-        ...workerEntryPoints,
-        mobileEntryPoint,
-        ...keyboardMapEntryPoints,
-      ];
-    default:
-      throw new Error(`Unknown target: ${String(target)}`);
-  }
-}
-
-/**
- * Get entry points that should bundle CSS (workbench mains).
- */
-export function getCssBundleEntryPointsForTarget(
-  target: BuildTarget,
-): Set<string> {
-  switch (target) {
-    case "desktop":
-      return new Set([
-        desktopWorkbenchEntryPoint,
-        "vs/code/electron-browser/workbench/workbench",
-      ]);
-    case "server":
-      return new Set(); // Server has no UI
-    case "server-web":
-      return new Set(["vs/code/browser/workbench/workbench"]);
-    case "web":
-      return new Set(["vs/workbench/workbench.web.main.internal"]);
-    case "mobile":
-      return new Set([mobileEntryPoint]);
-    default:
-      throw new Error(`Unknown target: ${String(target)}`);
-  }
-}
+export const entryPoints = {
+  desktop: {
+    scripts: [
+      ...workerEntryPoints,
+      "vs/platform/profiling/electron-browser/profileAnalysisWorkerMain",
+      "vs/workbench/contrib/debug/node/telemetryApp",
+      "vs/platform/files/node/watcher/watcherMain",
+      "vs/platform/localTranscription/node/localTranscriptionMain",
+      "vs/platform/terminal/node/ptyHostMain",
+      "vs/workbench/api/node/extensionHostProcess",
+      "vs/code/node/cliProcessMain",
+      "vs/code/electron-utility/sharedProcess/sharedProcessMain",
+    ],
+    workbenches: [
+      desktopWorkbenchEntryPoint,
+      "vs/code/electron-browser/workbench/workbench",
+    ],
+  },
+  server: { scripts: serverScripts, workbenches: [] },
+  "server-web": {
+    scripts: [...serverScripts, ...webScripts],
+    workbenches: ["vs/code/browser/workbench/workbench"],
+  },
+  web: {
+    scripts: webScripts,
+    workbenches: ["vs/workbench/workbench.web.main.internal"],
+  },
+  mobile: { scripts: webScripts, workbenches: [mobileEntryPoint] },
+} satisfies Record<BuildTarget, { scripts: string[]; workbenches: string[] }>;

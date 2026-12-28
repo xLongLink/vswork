@@ -14,66 +14,47 @@ import type { BuildTarget } from './targets.ts';
 
 export type { BuildTarget };
 
-// Common resources needed by all targets
-const commonResourcePatterns = [
-    // Tree-sitter queries
+const uiResources = [
     'vs/editor/common/languages/highlights/*.scm',
     'vs/editor/common/languages/injections/*.scm',
 
-    // Images referenced from CSS or loaded dynamically
     'vs/workbench/browser/media/code-icon.svg',
-    'vs/workbench/browser/parts/editor/media/letterpress*.svg'
-];
-
-// Resources for desktop target
-const desktopResourcePatterns = [
-    ...commonResourcePatterns,
-
-    // HTML
-    'vs/code/electron-browser/workbench/workbench.html',
-    'vs/code/electron-browser/workbench/workbench-dev.html',
+    'vs/workbench/browser/parts/editor/media/letterpress*.svg',
     'vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html',
     'vs/workbench/contrib/webview/browser/pre/*.html',
-
-    // Webview pre scripts
     'vs/workbench/contrib/webview/browser/pre/*.js',
+    'vs/platform/accessibilitySignal/browser/media/*.mp3',
+    'vs/workbench/services/extensionManagement/common/media/*.{svg,png}'
+];
 
-    // Shell scripts
-    'vs/base/node/*.sh',
-    'vs/workbench/contrib/terminal/common/scripts/*.sh',
-    'vs/workbench/contrib/terminal/common/scripts/*.ps1',
-    'vs/workbench/contrib/terminal/common/scripts/*.psm1',
-    'vs/workbench/contrib/terminal/common/scripts/*.fish',
-    'vs/workbench/contrib/terminal/common/scripts/*.zsh',
+const editorResources = [...uiResources, 'vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.{svg,png}'];
+
+const terminalResources = [
+    'vs/workbench/contrib/externalTerminal/**/*.scpt',
     'vs/workbench/contrib/terminal/common/scripts/psreadline/*.psd1',
     'vs/workbench/contrib/terminal/common/scripts/psreadline/*.psm1',
     'vs/workbench/contrib/terminal/common/scripts/psreadline/*.dll',
     'vs/workbench/contrib/terminal/common/scripts/psreadline/*.ps1xml',
     'vs/workbench/contrib/terminal/common/scripts/psreadline/net6plus/*.dll',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/netstd/*.dll',
-    'vs/workbench/contrib/externalTerminal/**/*.scpt',
+    'vs/workbench/contrib/terminal/common/scripts/psreadline/netstd/*.dll'
+];
 
-    // Media - audio
-    'vs/platform/accessibilitySignal/browser/media/*.mp3',
-
-    // Media - images
-    'vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.svg',
-    'vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.png',
+const desktopResourcePatterns = [
+    ...editorResources,
+    ...terminalResources,
+    'vs/code/electron-browser/workbench/workbench.html',
+    'vs/base/node/*.sh',
+    'vs/workbench/contrib/terminal/common/scripts/*.{sh,ps1,psm1,fish,zsh}',
     'vs/workbench/contrib/extensions/browser/media/{theme-icon.png,language-icon.svg}',
-    'vs/workbench/services/extensionManagement/common/media/*.svg',
-    'vs/workbench/services/extensionManagement/common/media/*.png',
     'vs/workbench/browser/parts/editor/media/*.png',
     'vs/workbench/contrib/debug/browser/media/*.png'
 ];
 
 // Resources for server target (minimal - no UI)
 const serverResourcePatterns = [
-    // Shell scripts for process monitoring
+    ...terminalResources,
     'vs/base/node/cpuUsage.sh',
     'vs/base/node/ps.sh',
-
-    // External Terminal
-    'vs/workbench/contrib/externalTerminal/**/*.scpt',
 
     // Terminal shell integration
     'vs/workbench/contrib/terminal/common/scripts/shellIntegration.ps1',
@@ -84,52 +65,23 @@ const serverResourcePatterns = [
     'vs/workbench/contrib/terminal/common/scripts/shellIntegration-profile.zsh',
     'vs/workbench/contrib/terminal/common/scripts/shellIntegration-rc.zsh',
     'vs/workbench/contrib/terminal/common/scripts/shellIntegration-login.zsh',
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration.fish',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.psd1',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.psm1',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.dll',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.ps1xml',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/net6plus/*.dll',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/netstd/*.dll'
+    'vs/workbench/contrib/terminal/common/scripts/shellIntegration.fish'
 ];
 
 // Resources for standalone web target (browser-only, no server)
 const webResourcePatterns = [
-    ...commonResourcePatterns,
-
-    // Web HTML
+    ...editorResources,
     'vs/code/browser/workbench/workbench.html',
-    'vs/code/browser/workbench/workbench-dev.html',
     'vs/code/browser/workbench/callback.html',
-    'vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html',
-    'vs/workbench/contrib/webview/browser/pre/*.html',
-
-    // Webview pre scripts
-    'vs/workbench/contrib/webview/browser/pre/*.js',
-
-    // Media - audio
-    'vs/platform/accessibilitySignal/browser/media/*.mp3',
-
-    // Media - images
-    'vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.svg',
-    'vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.png',
-    'vs/workbench/contrib/extensions/browser/media/*.svg',
-    'vs/workbench/contrib/extensions/browser/media/*.png',
-    'vs/workbench/services/extensionManagement/common/media/*.svg',
-    'vs/workbench/services/extensionManagement/common/media/*.png'
+    'vs/workbench/contrib/extensions/browser/media/*.{svg,png}'
 ];
 
 const mobileResourcePatterns = [
-    ...commonResourcePatterns,
+    ...uiResources,
     'vs/workbench/contrib/chat/browser/widget/media/chatPet/**/*.{gif,png}',
     'vs/sessions/contrib/chat/browser/media/*.svg',
     'vs/sessions/contrib/welcome/browser/media/themePreviews/*.svg',
-    'vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html',
-    'vs/workbench/contrib/webview/browser/pre/*.html',
-    'vs/workbench/contrib/webview/browser/pre/*.js',
-    'vs/platform/accessibilitySignal/browser/media/*.mp3',
     'vs/workbench/contrib/agentsVoice/browser/media/*.mp3',
-    'vs/workbench/services/extensionManagement/common/media/*.{svg,png}',
     'vs/workbench/contrib/extensions/browser/media/*.{svg,png}'
 ];
 

@@ -32,9 +32,8 @@ import { optimizeSvgFiles } from './svg.ts';
 import {
     type BuildTarget,
     bundleDirectory,
+    entryPoints,
     getBootstrapEntryPointsForTarget,
-    getCssBundleEntryPointsForTarget,
-    getEntryPointsForTarget,
     isBundleTarget,
     isExtensionHostBundle
 } from './targets.ts';
@@ -76,10 +75,8 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
     const sourceMaps = !process.env['VSCODE_NO_SOURCEMAP'];
     const localization = nlsPlugin({ baseDir: root, collector: nlsCollector }, sourceMaps);
 
-    // Get entry points based on target
-    const allEntryPoints = getEntryPointsForTarget(target);
+    const { scripts: scriptEntries, workbenches } = entryPoints[target];
     const bootstrapEntryPoints = getBootstrapEntryPointsForTarget(target);
-    const bundleCssEntryPoints = getCssBundleEntryPointsForTarget(target);
 
     const inputs = new Set<string>();
     const plugins: Bun.BunPlugin[] = [localization, fileContentMapperPlugin(target, version, commit, buildDate)];
@@ -95,15 +92,12 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
             plugins: [...plugins, ...extra]
         });
     };
-    const groups = Map.groupBy(
-        allEntryPoints.filter((entry) => !bundleCssEntryPoints.has(entry)),
-        (entry) => (/\/(node|electron-utility)\//.test(entry) ? 'node' : 'browser')
+    const groups = Map.groupBy(scriptEntries, (entry) =>
+        /\/(node|electron-utility)\//.test(entry) ? 'node' : 'browser'
     );
     const buildResults = await Promise.all([
         ...[...groups].map(([kind, entries]) => scripts(entries, kind)),
-        ...[...bundleCssEntryPoints].map((entry) =>
-            compileWorkbench(entry, root, outDirPath, doMinify, sourceMaps, plugins)
-        )
+        ...workbenches.map((entry) => compileWorkbench(entry, root, outDirPath, doMinify, sourceMaps, plugins))
     ]);
 
     const { early, localized } = Object.groupBy(bootstrapEntryPoints, (entry) =>
@@ -274,7 +268,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 
     report('validation and assets');
     console.log(
-        `[bundle:${target}] Done in ${Date.now() - start}ms (${allEntryPoints.length + bootstrapEntryPoints.length} bundles)`
+        `[bundle:${target}] Done in ${Date.now() - start}ms (${scriptEntries.length + workbenches.length + bootstrapEntryPoints.length} bundles)`
     );
     return { date: buildDate, inputs };
 }

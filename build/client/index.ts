@@ -5,17 +5,10 @@ import path from 'node:path';
 
 import { $, file, Glob, write } from 'bun';
 
-import packageJson from '../../package.json' with { type: 'json' };
 import product from '../../product.json' with { type: 'json' };
-import { packageWebExtensions } from '../../src/extensions/build/package.mts';
-import { runBundle } from '../bundle/run.ts';
-import { bundleDirectory } from '../bundle/targets.ts';
-import { writeApiProposalNames } from '../lib/apiProposalNames.ts';
-import { writeISODate } from '../lib/date.ts';
+import { prepareDistribution, webAssets } from '../bundle/distribution.ts';
 import { getFlatProductionDependencies } from '../lib/dependencies.ts';
-import { getVersion } from '../lib/getVersion.ts';
 import { createGlobFilter } from '../lib/glob.ts';
-import { copyCodicons } from '../lib/prepareClient.ts';
 import webRuntime from '../runtimes/web/package.json' with { type: 'json' };
 import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../shared/transpile.ts';
 
@@ -24,7 +17,8 @@ const runtime = path.join(root, 'build/runtimes/web');
 const destination = 'dist/client';
 const assets = new Glob('**/*');
 
-async function packageWeb(bundle: string) {
+async function packageWeb() {
+    const { bundle, version } = await prepareDistribution('web');
     const files = new Map<string, string>();
     const includeAsset = createGlobFilter(['**', '!**/*.{js,css}.map']);
     for (const [cwd, prefix] of [
@@ -75,7 +69,7 @@ async function packageWeb(bundle: string) {
             }
         }
     }
-    for (const name of ['favicon.ico', 'manifest.json', 'code-192.png', 'code-512.png']) {
+    for (const name of webAssets) {
         files.set(name, path.join(root, 'src/resources/server', name));
     }
     files.set('index.html', path.join(root, 'src/web/src/index.html'));
@@ -84,8 +78,6 @@ async function packageWeb(bundle: string) {
         files.set('LICENSE', license);
     }
 
-    const quality = (product as { quality?: string }).quality;
-    const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
     const manifest = { ...webRuntime, name: product.nameShort, version, type: 'module' };
     await rm(destination, { recursive: true, force: true, maxRetries: 5 });
     await write(path.join(destination, 'package.json'), JSON.stringify(manifest, null, 2));
@@ -104,12 +96,7 @@ async function packageWeb(bundle: string) {
 if (import.meta.main) {
     if (process.argv.length > 2) throw new Error('Usage: bun build/client/index.ts');
     process.chdir(root);
-    writeApiProposalNames();
-    await writeISODate('out-build');
-    copyCodicons();
-    await packageWebExtensions();
-    await runBundle('web', true, `https://main.vscode-cdn.net/sourcemaps/${getVersion(root)}/core`);
-    await packageWeb(bundleDirectory('web', true));
+    await packageWeb();
     await $`bash src/artcraft/build/install.sh ${destination}`;
     console.log(destination);
 }
