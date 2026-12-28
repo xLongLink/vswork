@@ -154,7 +154,11 @@ export class CompositeBarAction extends Action {
 
   set activities(activities: IActivity[]) {
     this._activities = activities;
-    this._onDidChangeActivity.fire(activities);
+    this.refreshActivity();
+  }
+
+  refreshActivity(): void {
+    this._onDidChangeActivity.fire(this._activities);
   }
 
   activate(): void {

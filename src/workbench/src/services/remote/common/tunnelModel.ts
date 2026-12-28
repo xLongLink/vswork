@@ -1129,7 +1129,6 @@ export class TunnelModel extends Disposable {
             : "localPort" in updateProps
               ? updateProps.localPort
               : undefined) ?? tunnelProperties.local;
-        tunnelProperties.privacy = tunnelProperties.privacy;
       }
     }
     return tunnelProperties;

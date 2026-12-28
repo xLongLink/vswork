@@ -1065,7 +1065,8 @@ suite("ExtHost Testing", () => {
       ]);
 
       // sends on replace even if it's a no-op
-      a.range = a.range;
+      const currentRange = a.range;
+      a.range = currentRange;
       assert.deepStrictEqual(single.collectDiff(), [
         {
           op: TestDiffOpType.DocumentSynced,

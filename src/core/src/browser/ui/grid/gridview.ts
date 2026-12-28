@@ -698,18 +698,13 @@ class BranchNode implements ISplitView<ILayoutContext>, IDisposable {
 
     this.splitview.swapViews(from, to);
 
-    // swap boundary sashes
-    [this.children[from].boundarySashes, this.children[to].boundarySashes] = [
-      this.children[from].boundarySashes,
-      this.children[to].boundarySashes,
-    ];
-
     // swap children
     [this.children[from], this.children[to]] = [
       this.children[to],
       this.children[from],
     ];
 
+    this.updateBoundarySashes();
     this.onDidChildrenChange();
   }
 
@@ -1449,7 +1444,7 @@ export class GridView implements IDisposable {
       absoluteSize: size,
       absoluteOrthogonalSize: orthogonalSize,
     });
-    this.boundarySashes = this.boundarySashes;
+    this.boundarySashes = this._boundarySashes;
   }
 
   /**
@@ -1670,7 +1665,7 @@ export class GridView implements IDisposable {
       parent.removeChild(0);
       parent.dispose();
       this.root = sibling;
-      this.boundarySashes = this.boundarySashes;
+      this.boundarySashes = this._boundarySashes;
       this.trySet2x2();
       return node.view;
     }

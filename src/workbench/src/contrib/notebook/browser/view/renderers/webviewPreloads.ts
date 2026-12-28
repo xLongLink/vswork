@@ -3353,7 +3353,6 @@ async function webviewPreloads(ctx: PreloadContext) {
       this.element.classList.add("cell_container");
 
       container.appendChild(this.element);
-      this.element = this.element;
 
       const lowerWrapperElement = createFocusSink(cellId, true);
       container.appendChild(lowerWrapperElement);

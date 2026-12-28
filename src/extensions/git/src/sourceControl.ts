@@ -334,9 +334,11 @@ export class GitSourceControl implements Disposable {
 
     // Shows or clears the validation warning of a repository with too many changes
     repository.onDidCheckStatusLimit(
-      () =>
-        (this.sourceControl.inputBox.validateInput =
-          this.sourceControl.inputBox.validateInput),
+      () => {
+        const { inputBox } = this.sourceControl;
+        const { validateInput } = inputBox;
+        inputBox.validateInput = validateInput;
+      },
       null,
       this.disposables,
     );

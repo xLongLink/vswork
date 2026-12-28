@@ -1006,6 +1006,12 @@ suite("ExtHostTypes", function () {
     assert.throws(() => types.FileDecoration.validate({ badge: "ããã" }));
   });
 
+  test("language model text parts preserve the intended audience during serialization", () => {
+    const audience = [types.LanguageModelPartAudience.User];
+    const part = new types.LanguageModelTextPart("Hello", audience);
+    assert.deepStrictEqual(part.toJSON().audience, audience);
+  });
+
   test("runtime stable, type-def changed", function () {
     // see https://github.com/microsoft/vscode/issues/231938
     const m = new types.LanguageModelChatMessage(
