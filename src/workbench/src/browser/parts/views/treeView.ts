@@ -2769,9 +2769,9 @@ export class CustomTreeViewDragAndDrop implements ITreeDragAndDrop<ITreeItem> {
       return;
     }
     operation.cancellationToken.dispose(true);
-    this.treeViewsDragAndDropService
-      .removeDragOperationTransfer(operation.uuid)
-      ?.catch(onUnexpectedError);
+    void this.treeViewsDragAndDropService.removeDragOperationTransfer(
+      operation.uuid,
+    );
     operation.controller.handleDragEnd?.(operation.uuid);
     if (
       this.treeItemsTransfer.getData(DraggedTreeItemsIdentifier.prototype)?.[0]
