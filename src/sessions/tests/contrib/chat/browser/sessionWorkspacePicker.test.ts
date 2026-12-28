@@ -342,7 +342,7 @@ function createMockProvider(
     setSessionReadState: async () => {},
     deleteSession: async () => {},
     deleteSessions: async () => {},
-    deleteChat: async () => true,
+    deleteChat: () => Promise.resolve(true),
     canMoveChat: () => false,
     moveChat: async () => {},
     canMoveSessionUnder: () => false,
@@ -354,7 +354,7 @@ function createMockProvider(
     resolveNestedChatFolder: async () => {
       throw new Error("Not implemented");
     },
-    getNestedChatBranches: async () => [],
+    getNestedChatBranches: () => Promise.resolve([]),
     applyNestedChatWorkspace: async () => {
       throw new Error("Not implemented");
     },
@@ -394,7 +394,7 @@ function createMockProvider(
       getSessionConfig: () => undefined,
       setSessionConfigValue: async () => {},
       replaceSessionConfig: async () => {},
-      getSessionConfigCompletions: async () => [],
+      getSessionConfigCompletions: () => Promise.resolve([]),
       getCreateSessionConfig: () => undefined,
       clearSessionConfig: () => {},
       onDidChangeRootConfig: Event.None,
@@ -644,7 +644,7 @@ function createTestPicker(
     typeof WorkspacePicker | typeof WebWorkspacePicker = WorkspacePicker,
   fileDialogService: Partial<IFileDialogService> = {},
   workspacesService: IWorkspacesService = {
-    getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+    getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
     onDidChangeRecentlyOpened: Event.None,
   } as unknown as IWorkspacesService,
   recentWorkspacesService?: ISessionsRecentWorkspacesService,
@@ -753,7 +753,7 @@ function createTestPicker(
   instantiationService.stub(IKeybindingService, new MockKeybindingService());
   instantiationService.stub(IAgentHostFilterService, {
     isDiscovering: false,
-    rediscover: async () => true,
+    rediscover: () => Promise.resolve(true),
   });
   instantiationService.stub(
     ISessionWorkspacesService,
@@ -2523,7 +2523,7 @@ suite("WorkspacePicker - session folders", () => {
       },
     ]);
     const workspacesService = {
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: async () => {},
     } as unknown as IWorkspacesService;
@@ -2917,7 +2917,7 @@ suite("WorkspacePicker - session folders", () => {
     );
     const storage = store.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -3008,7 +3008,7 @@ suite("WorkspacePicker - session folders", () => {
     );
     const storage = store.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -3146,7 +3146,7 @@ suite("WorkspacePicker - session folders", () => {
     );
     const storage = store.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -3275,7 +3275,7 @@ suite("WorkspacePicker - session folders", () => {
         },
       ]);
       const workspacesService = upcastPartial<IWorkspacesService>({
-        getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+        getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
         onDidChangeRecentlyOpened: Event.None,
         removeRecentlyOpened: async () => {},
       });
@@ -3358,7 +3358,7 @@ suite("WorkspacePicker - session folders", () => {
   test("removing the only recent workspace, restored after a restart with folders the user added, also removes their pills", async () => {
     const storage = store.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: async () => {},
     });
@@ -3443,7 +3443,7 @@ suite("WorkspacePicker - session folders", () => {
   test(`a restored recent workspace found missing is forgotten without counting as the user's choice, so a recent workspace added later is still restored`, async () => {
     const storage = store.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: async () => {},
     });
@@ -4347,7 +4347,7 @@ suite("WorkspacePicker - session folders", () => {
       },
     ]);
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -4845,7 +4845,7 @@ suite("WorkspacePicker - selection kind telemetry", () => {
       undefined,
       undefined,
       DispatchingWorkspacePicker,
-      { showOpenDialog: async () => undefined },
+      { showOpenDialog: () => Promise.resolve(undefined) },
       undefined,
       undefined,
       {
@@ -5343,7 +5343,7 @@ suite("WorkspacePicker - Environment", () => {
                 SESSION_WORKSPACE_GROUP_GITHUB,
                 "Work in Repository...",
               ),
-              run: async () => repositoryWorkspace,
+              run: () => Promise.resolve(repositoryWorkspace),
             },
           ],
         }),
@@ -5973,7 +5973,7 @@ suite("WorkspacePicker - Environment", () => {
           "Work in Repository...",
         ),
         supportsContextAttachment: true,
-        run: async () => repositoryWorkspace,
+        run: () => Promise.resolve(repositoryWorkspace),
       };
       providers.setProviders([
         createMockProvider("local-agent-host", {
@@ -6129,7 +6129,7 @@ suite("WorkspacePicker - Environment", () => {
           "Work in Repository...",
         ),
         supportsContextAttachment: true,
-        run: async () => repositoryWorkspace,
+        run: () => Promise.resolve(repositoryWorkspace),
       };
       const calls: string[] = [];
       providers.setProviders([
@@ -6477,7 +6477,7 @@ suite("WorkspacePicker - Environment", () => {
             context.label,
           ),
           attachesContext: true,
-          run: async () => context,
+          run: () => Promise.resolve(context),
         }));
         providers.setProviders([
           local,
@@ -7577,7 +7577,7 @@ suite("WorkspacePicker - Connection Status", () => {
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
       onDidChangeRecentlyOpened: Event.None,
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
     });
     const recentWorkspacesService = await createResolvedRecentWorkspacesService(
       disposables,
@@ -7738,7 +7738,7 @@ suite("WorkspacePicker - Connection Status", () => {
       storage,
       providersService,
       {
-        getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+        getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
         onDidChangeRecentlyOpened: Event.None,
       } as unknown as IWorkspacesService,
     );
@@ -8199,10 +8199,11 @@ suite("WorkspacePicker - Connection Status", () => {
     ]);
 
     const workspacesService = {
-      getRecentlyOpened: async () => ({
-        workspaces: [{ folderUri: globalUri }],
-        files: [],
-      }),
+      getRecentlyOpened: () =>
+        Promise.resolve({
+          workspaces: [{ folderUri: globalUri }],
+          files: [],
+        }),
       onDidChangeRecentlyOpened: Event.None,
     } as unknown as IWorkspacesService;
     const recentWorkspacesService = await createResolvedRecentWorkspacesService(
@@ -8316,10 +8317,11 @@ suite("WorkspacePicker - Connection Status", () => {
       { uri: agentsRecent, providerId: provider.id, checked: false },
     ]);
     const workspacesService = {
-      getRecentlyOpened: async () => ({
-        workspaces: [{ folderUri: vscodeRecent }],
-        files: [],
-      }),
+      getRecentlyOpened: () =>
+        Promise.resolve({
+          workspaces: [{ folderUri: vscodeRecent }],
+          files: [],
+        }),
       onDidChangeRecentlyOpened: Event.None,
     } as unknown as IWorkspacesService;
     const recentWorkspacesService = await createResolvedRecentWorkspacesService(
@@ -8395,7 +8397,7 @@ suite("WorkspacePicker - Connection Status", () => {
     ];
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: async () => {},
     });
@@ -8509,13 +8511,14 @@ suite("WorkspacePicker - Connection Status", () => {
     const storage = disposables.add(new TestStorageService());
 
     const workspacesService = {
-      getRecentlyOpened: async () => ({
-        workspaces: [
-          { folderUri: mostRecentGlobalUri },
-          { folderUri: olderGlobalUri },
-        ],
-        files: [],
-      }),
+      getRecentlyOpened: () =>
+        Promise.resolve({
+          workspaces: [
+            { folderUri: mostRecentGlobalUri },
+            { folderUri: olderGlobalUri },
+          ],
+          files: [],
+        }),
       onDidChangeRecentlyOpened: Event.None,
     } as unknown as IWorkspacesService;
     const recentWorkspacesService = await createResolvedRecentWorkspacesService(
@@ -8715,7 +8718,7 @@ suite("WorkspacePicker - Connection Status", () => {
     providersService.setProviders([provider]);
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -9143,17 +9146,18 @@ suite("WorkspacePicker - Connection Status", () => {
     ]);
 
     const workspacesService = {
-      getRecentlyOpened: async () => ({
-        workspaces: [
-          { folderUri: globalWorktreeUri },
-          { folderUri: globalUppercaseWorktreeUri },
-          { folderUri: globalCopilotWorktreeUri },
-          { folderUri: globalUppercaseCopilotWorktreeUri },
-          { folderUri: globalSimilarUri },
-          { folderUri: globalRegularUri },
-        ],
-        files: [],
-      }),
+      getRecentlyOpened: () =>
+        Promise.resolve({
+          workspaces: [
+            { folderUri: globalWorktreeUri },
+            { folderUri: globalUppercaseWorktreeUri },
+            { folderUri: globalCopilotWorktreeUri },
+            { folderUri: globalUppercaseCopilotWorktreeUri },
+            { folderUri: globalSimilarUri },
+            { folderUri: globalRegularUri },
+          ],
+          files: [],
+        }),
       onDidChangeRecentlyOpened: Event.None,
     } as unknown as IWorkspacesService;
     const recentWorkspacesService = await createResolvedRecentWorkspacesService(
@@ -9188,7 +9192,7 @@ suite("WorkspacePicker - Connection Status", () => {
       { uri: repositoryUri, providerId: "provider", checked: false },
     ]);
     const workspacesService = {
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     } as unknown as IWorkspacesService;
     const recentWorkspacesService = await createResolvedRecentWorkspacesService(
@@ -9226,7 +9230,7 @@ suite("WorkspacePicker - Connection Status", () => {
     ]);
     const removed: string[] = [];
     const workspacesService = {
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: (uris: URI[]) =>
         removed.push(...uris.map((uri) => uri.toString())),
@@ -9269,10 +9273,11 @@ suite("WorkspacePicker - Connection Status", () => {
         { uri: excludedUri, providerId: "local-1", checked: true },
       ]);
       const workspacesService = {
-        getRecentlyOpened: async () => ({
-          workspaces: [{ folderUri: globalUri }],
-          files: [],
-        }),
+        getRecentlyOpened: () =>
+          Promise.resolve({
+            workspaces: [{ folderUri: globalUri }],
+            files: [],
+          }),
         onDidChangeRecentlyOpened: Event.None,
       } as unknown as IWorkspacesService;
       const recentWorkspacesService =
@@ -10149,10 +10154,11 @@ suite("WorkspacePicker - Selection diagnostics", () => {
     const folderUri = URI.file("/local/recent");
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({
-        workspaces: [{ folderUri }],
-        files: [],
-      }),
+      getRecentlyOpened: () =>
+        Promise.resolve({
+          workspaces: [{ folderUri }],
+          files: [],
+        }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -10299,7 +10305,7 @@ suite("WorkspacePicker - Selection diagnostics", () => {
     providersService.setProviders([provider]);
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -10520,7 +10526,7 @@ suite("WorkspacePicker - Selection diagnostics", () => {
     ]);
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -10600,7 +10606,7 @@ suite("WorkspacePicker - Path validation", () => {
     const removed: string[] = [];
     const checked: string[] = [];
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: async (folders) => {
         removed.push(...folders.map((folder) => folder.toString()));
@@ -10688,7 +10694,7 @@ suite("WorkspacePicker - Path validation", () => {
       undefined,
       {},
       upcastPartial<IWorkspacesService>({
-        getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+        getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
         onDidChangeRecentlyOpened: Event.None,
         removeRecentlyOpened: async () => {},
       }),
@@ -10752,7 +10758,7 @@ suite("WorkspacePicker - Path validation", () => {
       ]);
       const removed: string[] = [];
       const workspacesService = upcastPartial<IWorkspacesService>({
-        getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+        getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
         onDidChangeRecentlyOpened: Event.None,
         removeRecentlyOpened: async (folders) => {
           removed.push(...folders.map((folder) => folder.toString()));
@@ -10986,7 +10992,7 @@ suite("WorkspacePicker - Path validation", () => {
     );
     const removed: string[] = [];
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: async (folders) => {
         removed.push(...folders.map((folder) => folder.toString()));
@@ -11069,7 +11075,7 @@ suite("WorkspacePicker - Path validation", () => {
     ]);
     const removed: string[] = [];
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
       removeRecentlyOpened: async (folders) => {
         removed.push(...folders.map((folder) => folder.toString()));
@@ -11187,7 +11193,7 @@ suite("WorkspacePicker - Category Triggers", () => {
           group: SESSION_WORKSPACE_GROUP_GITHUB,
           icon: Codicon.github,
           providerId: "local-1",
-          run: async () => undefined,
+          run: () => Promise.resolve(undefined),
         },
       ],
     });
@@ -12435,7 +12441,7 @@ suite("WorkspacePicker - Category Triggers", () => {
       new TestNotificationService(),
       DispatchingWorkspacePicker,
       {
-        showOpenDialog: async () => [folder],
+        showOpenDialog: () => Promise.resolve([folder]),
       },
     ) as DispatchingWorkspacePicker;
     const container = document.createElement("div");
@@ -12517,7 +12523,7 @@ suite("WorkspacePicker - Category Triggers", () => {
       new TestNotificationService(),
       DispatchingWorkspacePicker,
       {
-        showOpenDialog: async () => [folderToAttach],
+        showOpenDialog: () => Promise.resolve([folderToAttach]),
       },
     ) as DispatchingWorkspacePicker;
     picker.setSelectedWorkspace(primaryFolder, {
@@ -13277,7 +13283,7 @@ suite("WorkspacePicker - Category Triggers", () => {
           icon: Codicon.repo,
           providerId: "default-copilot",
           attachesContext: false,
-          run: async () => undefined,
+          run: () => Promise.resolve(undefined),
         },
         {
           label: "Issue...",
@@ -13512,7 +13518,7 @@ suite("WorkspacePicker - Category Triggers", () => {
           icon: Codicon.repo,
           providerId: "default-copilot",
           attachesContext: false,
-          run: async () => repositoryWorkspace,
+          run: () => Promise.resolve(repositoryWorkspace),
         },
       ],
     });
@@ -13841,7 +13847,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => repository,
+        pickWorkspace: () => Promise.resolve(repository),
         getWorkspaceTarget: (uri) =>
           constObservable({
             workspace: extUri.isEqual(uri, otherOwner)
@@ -14202,7 +14208,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => undefined,
+        pickWorkspace: () => Promise.resolve(undefined),
         getWorkspaceTarget: (uri) =>
           constObservable({
             workspace: extUri.isEqual(uri, first)
@@ -14360,7 +14366,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => repository,
+        pickWorkspace: () => Promise.resolve(repository),
         getWorkspaceTarget: () =>
           constObservable<IAutomationWorkspaceTarget>({
             workspace: repository,
@@ -14492,7 +14498,7 @@ suite("AutomationsWorkspacePicker", () => {
             groups: [],
           }),
           loadTools: () => {},
-          pickWorkspace: async () => undefined,
+          pickWorkspace: () => Promise.resolve(undefined),
           getWorkspaceTarget: (uri) =>
             constObservable(
               folders.find((folder) => extUri.isEqual(folder.uri, uri))
@@ -14673,7 +14679,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => undefined,
+        pickWorkspace: () => Promise.resolve(undefined),
         getWorkspaceTarget: (uri) =>
           constObservable<IAutomationWorkspaceTarget>(
             extUri.isEqual(uri, repositoryFolder)
@@ -14745,7 +14751,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => undefined,
+        pickWorkspace: () => Promise.resolve(undefined),
         getWorkspaceTarget: (uri) =>
           constObservable<IAutomationWorkspaceTarget>(
             extUri.isEqual(uri, privateFolder)
@@ -14805,7 +14811,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => repository,
+        pickWorkspace: () => Promise.resolve(repository),
         getWorkspaceTarget: () => target,
       }),
     );
@@ -14997,7 +15003,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => folderUri,
+        pickWorkspace: () => Promise.resolve(folderUri),
         getWorkspaceTarget: () => target,
       }),
     );
@@ -15149,7 +15155,7 @@ suite("AutomationsWorkspacePicker", () => {
             groups: [],
           }),
           loadTools: () => {},
-          pickWorkspace: async () => repository,
+          pickWorkspace: () => Promise.resolve(repository),
           getWorkspaceTarget: () => constObservable({ workspace: repository }),
         }),
       );
@@ -15223,7 +15229,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => folderUri,
+        pickWorkspace: () => Promise.resolve(folderUri),
         getWorkspaceTarget: () => target,
       }),
     );
@@ -15297,7 +15303,7 @@ suite("AutomationsWorkspacePicker", () => {
           groups: [],
         }),
         loadTools: () => {},
-        pickWorkspace: async () => folderUri,
+        pickWorkspace: () => Promise.resolve(folderUri),
         getWorkspaceTarget: () => target,
       }),
     );
@@ -15980,7 +15986,7 @@ suite("AutomationsWorkspacePicker", () => {
       undefined,
       new TestNotificationService(),
       TestAutomationsWorkspacePicker,
-      { showOpenDialog: async () => [browsedFolder] },
+      { showOpenDialog: () => Promise.resolve([browsedFolder]) },
       undefined,
       undefined,
       {
@@ -16037,10 +16043,10 @@ suite("AutomationsWorkspacePicker", () => {
       undefined,
       new TestNotificationService(),
       TestAutomationsWorkspacePicker,
-      { showOpenDialog: async () => [browsedFolder] },
+      { showOpenDialog: () => Promise.resolve([browsedFolder]) },
       undefined,
       undefined,
-      { canSelectWorkspace: async () => false },
+      { canSelectWorkspace: () => Promise.resolve(false) },
     ) as TestAutomationsWorkspacePicker;
     const model = new AutomationIsolationModel({
       isQuickChat: true,
@@ -16321,7 +16327,7 @@ suite("AutomationsWorkspacePicker", () => {
           onDidChange: Event.None,
           selectedHost: hostEntry(provider.id),
           isDiscovering: false,
-          rediscover: async () => true,
+          rediscover: () => Promise.resolve(true),
         }),
         upcastPartial<IWorkbenchLayoutService>({ mainContainer: workbench }),
       );
@@ -16538,7 +16544,7 @@ function makeBrowseAction(
     group,
     icon: Codicon.folder,
     providerId,
-    run: async () => undefined,
+    run: () => Promise.resolve(undefined),
   };
 }
 
@@ -16604,7 +16610,7 @@ function createTestablePicker(
     new TestNotificationService(),
   );
   instantiationService.stub(IWorkspacesService, {
-    getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+    getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
     onDidChangeRecentlyOpened: Event.None,
   });
   instantiationService.stub(ILogService, disposables.add(new NullLogService()));
@@ -16690,7 +16696,7 @@ suite("WebWorkspacePicker - Host scope updates", () => {
       TestWebWorkspacePicker,
       undefined,
       upcastPartial<IWorkspacesService>({
-        getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+        getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
         onDidChangeRecentlyOpened: Event.None,
         removeRecentlyOpened: async () => {},
       }),
@@ -17059,7 +17065,7 @@ suite("WebWorkspacePicker - Host scope updates", () => {
             "Choose Repository...",
           ),
           attachesContext: false,
-          run: async () => workspace,
+          run: () => Promise.resolve(workspace),
         },
       ],
     };
@@ -18966,7 +18972,7 @@ suite("WorkspacePicker - Tab discovery", () => {
       }),
     });
     instantiationService.stub(IWorkspacesService, {
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     instantiationService.stub(
@@ -19067,7 +19073,7 @@ suite("WorkspacePicker - a composer outside the main window", () => {
     providersService.setProviders([createMockProvider("local-1")]);
     const storage = disposables.add(new TestStorageService());
     const workspacesService = upcastPartial<IWorkspacesService>({
-      getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+      getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
       onDidChangeRecentlyOpened: Event.None,
     });
     const recents = await createResolvedRecentWorkspacesService(
@@ -20285,7 +20291,7 @@ suite("WebWorkspacePicker - Allowed folders", () => {
       upcastPartial<IAgentHostFilterService>({
         onDidChange: Event.None,
         selectedHost: hostEntry(provider.id),
-        rediscover: async () => false,
+        rediscover: () => Promise.resolve(false),
       }),
       upcastPartial<IWorkbenchLayoutService>({ mainContainer: workbench }),
     );

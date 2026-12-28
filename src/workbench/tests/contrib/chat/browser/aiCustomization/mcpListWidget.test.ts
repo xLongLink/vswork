@@ -400,7 +400,7 @@ function createMcpAccessTestWidget(
   widget.disabledMessage = document.createElement("div");
   widget.disabledLinkListener = store.add(new MutableDisposable());
   widget.commandService = {
-    executeCommand: async () => undefined,
+    executeCommand: () => Promise.resolve(undefined),
   } as unknown as ICommandService;
   widget.supportUrl = undefined;
   widget.managedSettingsService = {
@@ -4516,7 +4516,7 @@ suite("mcpListWidget", () => {
       });
       const sessionResource = URI.parse("vscode-agent-session:///session-1");
       const commandService = {
-        executeCommand: async () => undefined,
+        executeCommand: () => Promise.resolve(undefined),
       } as unknown as ICommandService;
       const actions = trackActions(
         disposables,
@@ -4850,7 +4850,7 @@ suite("mcpListWidget", () => {
         marketplaceInstallService,
         customizationHarnessService,
         dialogService: {
-          confirm: async () => ({ confirmed: confirmExtension }),
+          confirm: () => Promise.resolve({ confirmed: confirmExtension }),
         },
         mcpService: { servers: runtimeServers },
         workspaceService: { isSessionsWindow },

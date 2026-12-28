@@ -32,13 +32,13 @@ suite("NativePluginGitCommandService", () => {
     return {
       _serviceBrand: undefined,
       clone: async () => {},
-      pull: async () => false,
+      pull: () => Promise.resolve(false),
       checkout: async () => {},
       checkoutCommit: async () => {},
-      revParse: async () => "",
-      getRemoteUrl: async () => "https://example.com/test/repo.git",
+      revParse: () => Promise.resolve(""),
+      getRemoteUrl: () => Promise.resolve("https://example.com/test/repo.git"),
       fetch: async () => {},
-      revListCount: async () => 0,
+      revListCount: () => Promise.resolve(0),
       cancel: async () => {},
       ...overrides,
     };
@@ -59,14 +59,14 @@ suite("NativePluginGitCommandService", () => {
         ]
       : [];
     return {
-      getSessions: async () => sessions,
+      getSessions: () => Promise.resolve(sessions),
     } as Partial<IAuthenticationService> as IAuthenticationService;
   }
 
   function createFileService(overrides?: Partial<IFileService>): IFileService {
     return {
       _serviceBrand: undefined,
-      exists: async () => false,
+      exists: () => Promise.resolve(false),
       del: async () => {},
       ...overrides,
     } as Partial<IFileService> as IFileService;
@@ -200,7 +200,7 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
       }),
       "github-token",
       createFileService({
-        exists: async () => true,
+        exists: () => Promise.resolve(true),
         del: async () => {
           deleted = true;
         },
@@ -356,14 +356,15 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
   test("cloneRepository does not use a GitHub session without repo scope", async () => {
     const authentications: (IGitAuthentication | undefined)[] = [];
     const authenticationService: Partial<IAuthenticationService> = {
-      getSessions: async () => [
-        {
-          id: "session",
-          accessToken: "github-token",
-          account: { id: "account", label: "account" },
-          scopes: ["read:user"],
-        },
-      ],
+      getSessions: () =>
+        Promise.resolve([
+          {
+            id: "session",
+            accessToken: "github-token",
+            account: { id: "account", label: "account" },
+            scopes: ["read:user"],
+          },
+        ]),
     };
     const service = createService(
       createLocalGitStub({
@@ -436,7 +437,7 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
       }),
       "github-token",
       createFileService({
-        exists: async () => true,
+        exists: () => Promise.resolve(true),
         del: async () => {
           deleted = true;
         },
@@ -484,7 +485,8 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const authentications: (IGitAuthentication | undefined)[] = [];
     const service = createService(
       createLocalGitStub({
-        getRemoteUrl: async () => "https://github.com/test/private.git",
+        getRemoteUrl: () =>
+          Promise.resolve("https://github.com/test/private.git"),
         pull: async (_operationId, _repoPath, options) => {
           authentications.push(options?.authentication);
           if (!options?.authentication) {
@@ -523,7 +525,8 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const authentications: (IGitAuthentication | undefined)[] = [];
     const service = createService(
       createLocalGitStub({
-        getRemoteUrl: async () => "https://gitlab.com/test/private.git",
+        getRemoteUrl: () =>
+          Promise.resolve("https://gitlab.com/test/private.git"),
         pull: async (_operationId, _repoPath, options) => {
           authentications.push(options?.authentication);
           throw createAuthenticationError();
@@ -617,7 +620,7 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
   test("revParse delegates to ILocalGitService", async () => {
     const service = createService(
       createLocalGitStub({
-        revParse: async () => "abc123",
+        revParse: () => Promise.resolve("abc123"),
       }),
     );
 
@@ -658,7 +661,7 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
   test("revListCount delegates to ILocalGitService", async () => {
     const service = createService(
       createLocalGitStub({
-        revListCount: async () => 5,
+        revListCount: () => Promise.resolve(5),
       }),
     );
 

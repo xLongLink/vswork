@@ -818,8 +818,8 @@ export async function renderNewChatWidget(
       return Disposable.None;
     }
     override setCurrentDraftId() {}
-    override async openNewSession() {
-      return { session: activeSession, trustDeclined: false };
+    override openNewSession() {
+      return Promise.resolve({ session: activeSession, trustDeclined: false });
     }
   })();
   const configurationService = new TestConfigurationService({
@@ -4047,7 +4047,7 @@ function createFixtureProvider(
         icon: Codicon.repo,
         providerId: this.id,
         attachesContext: false,
-        run: async () => workspace,
+        run: () => Promise.resolve(workspace),
       },
       {
         label: "Issue...",
@@ -4055,7 +4055,7 @@ function createFixtureProvider(
         icon: Codicon.issues,
         providerId: this.id,
         attachesContext: true,
-        run: async () => undefined,
+        run: () => Promise.resolve(undefined),
       },
       {
         label: "Pull Request...",
@@ -4063,7 +4063,7 @@ function createFixtureProvider(
         icon: Codicon.gitPullRequest,
         providerId: this.id,
         attachesContext: true,
-        run: async () => undefined,
+        run: () => Promise.resolve(undefined),
       },
     ];
     override readonly supportsLocalWorkspaces = true;

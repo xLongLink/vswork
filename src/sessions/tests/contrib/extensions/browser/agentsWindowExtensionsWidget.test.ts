@@ -152,8 +152,8 @@ function anExtension(id: string, options: ITestExtensionOptions): IExtension {
             override readonly manifest = manifest;
           })();
     // Like the extensions workbench service, which reads the manifests of extensions that aren't installed from the Marketplace.
-    override async getManifest() {
-      return manifest;
+    override getManifest() {
+      return Promise.resolve(manifest);
     }
   })();
 }

@@ -55,19 +55,19 @@ suite("NativeCustomizationMarketplaceService", () => {
         override readonly mcpGalleryManifestStatus =
           McpGalleryManifestStatus.Available;
         override readonly onDidChangeMcpGalleryManifestStatus = Event.None;
-        override async getMcpGalleryManifest() {
-          return {
+        override getMcpGalleryManifest() {
+          return Promise.resolve({
             url: "https://registry.test",
             version: "v0.1",
             resources: [],
-          };
+          });
         }
-        override async getDefaultMcpGalleryManifest() {
-          return {
+        override getDefaultMcpGalleryManifest() {
+          return Promise.resolve({
             url: "https://api.mcp.github.com",
             version: "v0.1",
             resources: [],
-          };
+          });
         }
       })(),
     );
@@ -164,12 +164,12 @@ suite("NativeCustomizationMarketplaceService", () => {
         override readonly mcpGalleryManifestStatus =
           McpGalleryManifestStatus.Available;
         override readonly onDidChangeMcpGalleryManifestStatus = Event.None;
-        override async getMcpGalleryManifest() {
-          return {
+        override getMcpGalleryManifest() {
+          return Promise.resolve({
             url: "https://registry.test",
             version: "v0.1",
             resources: [],
-          };
+          });
         }
         override getDefaultMcpGalleryManifest() {
           return Promise.resolve(null);

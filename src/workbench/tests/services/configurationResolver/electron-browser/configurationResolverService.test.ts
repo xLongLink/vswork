@@ -1170,8 +1170,8 @@ suite("Configuration Resolver Service", () => {
     const configuration = {
       name: "${" + variable + "}",
     };
-    configurationResolverService!.contributeVariable(variable, async () => {
-      return buildTask;
+    configurationResolverService!.contributeVariable(variable, () => {
+      return Promise.resolve(buildTask);
     });
     return configurationResolverService!
       .resolveWithInteractionReplace(workspace, configuration)
@@ -1191,8 +1191,8 @@ suite("Configuration Resolver Service", () => {
     const configuration = {
       url: "${taskVar:componentExplorerUrl}/___explorer",
     };
-    configurationResolverService!.contributeVariable(variable, async () => {
-      return url;
+    configurationResolverService!.contributeVariable(variable, () => {
+      return Promise.resolve(url);
     });
     return configurationResolverService!
       .resolveWithInteractionReplace(workspace, configuration)

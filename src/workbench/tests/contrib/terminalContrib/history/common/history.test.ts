@@ -183,8 +183,8 @@ suite("Terminal history", () => {
         },
       } as Pick<IFileService, "readFile">);
       instantiationService.stub(IRemoteAgentService, {
-        async getEnvironment() {
-          return remoteEnvironment;
+        getEnvironment() {
+          return Promise.resolve(remoteEnvironment);
         },
         getConnection() {
           return remoteConnection;
@@ -318,8 +318,8 @@ suite("Terminal history", () => {
             },
           } as Pick<IFileService, "readFile">);
           instantiationService.stub(IRemoteAgentService, {
-            async getEnvironment() {
-              return remoteEnvironment;
+            getEnvironment() {
+              return Promise.resolve(remoteEnvironment);
             },
             getConnection() {
               return remoteConnection;
@@ -441,8 +441,8 @@ suite("Terminal history", () => {
         },
       } as Pick<IFileService, "readFile">);
       instantiationService.stub(IRemoteAgentService, {
-        async getEnvironment() {
-          return remoteEnvironment;
+        getEnvironment() {
+          return Promise.resolve(remoteEnvironment);
         },
         getConnection() {
           return remoteConnection;
@@ -587,8 +587,8 @@ suite("Terminal history", () => {
         },
       } as Pick<IFileService, "readFile">);
       instantiationService.stub(IRemoteAgentService, {
-        async getEnvironment() {
-          return remoteEnvironment;
+        getEnvironment() {
+          return Promise.resolve(remoteEnvironment);
         },
         getConnection() {
           return remoteConnection;

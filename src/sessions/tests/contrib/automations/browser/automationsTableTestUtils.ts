@@ -109,8 +109,8 @@ export function setupModalHistoryServices(
   const sessions = new (class extends TestSessionsManagementService {
     override readonly onDidChangeSessions = sessionsChanged.event;
     override readonly onDidChangeSession = sessionChanged.event;
-    override async resolveSessionResource(resource: URI): Promise<URI> {
-      return resource;
+    override resolveSessionResource(resource: URI): Promise<URI> {
+      return Promise.resolve(resource);
     }
   })([]);
   instantiationService.stub(ISessionsManagementService, sessions);

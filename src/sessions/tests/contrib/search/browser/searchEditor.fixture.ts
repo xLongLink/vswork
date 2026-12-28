@@ -140,7 +140,7 @@ async function renderSearchEditor(
         new (class extends mock<IFileDialogService>() {})(),
       );
       reg.definePartialInstance(IWorkingCopyBackupService, {
-        resolve: async () => undefined,
+        resolve: () => Promise.resolve(undefined),
       });
       reg.defineInstance(
         IEditorProgressService,

@@ -30,8 +30,8 @@ suite("Open URL action", () => {
     instantiationService.stub(
       IQuickInputService,
       new (class extends mock<IQuickInputService>() {
-        override async input(): Promise<string | undefined> {
-          return input;
+        override input(): Promise<string | undefined> {
+          return Promise.resolve(input);
         }
       })(),
     );

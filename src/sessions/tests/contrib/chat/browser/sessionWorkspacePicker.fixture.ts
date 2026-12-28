@@ -236,19 +236,19 @@ async function renderPicker(
     onDidFilesChange: Event.None,
     onDidChangeFileSystemProviderRegistrations: Event.None,
     hasProvider: () => true,
-    exists: async () => true,
+    exists: () => Promise.resolve(true),
     stat: async () =>
       upcastPartial<IFileStatWithPartialMetadata>({ isDirectory: true }),
   });
   instantiationService.stub(IDialogService, {});
   instantiationService.stub(IProgressService, {});
   instantiationService.stub(IWorkspacesService, {
-    getRecentlyOpened: async () => ({ workspaces: [], files: [] }),
+    getRecentlyOpened: () => Promise.resolve({ workspaces: [], files: [] }),
     onDidChangeRecentlyOpened: Event.None,
   });
   instantiationService.stub(IAgentHostFilterService, {
     isDiscovering: false,
-    rediscover: async () => true,
+    rediscover: () => Promise.resolve(true),
   });
   instantiationService.set(
     ILayoutService,

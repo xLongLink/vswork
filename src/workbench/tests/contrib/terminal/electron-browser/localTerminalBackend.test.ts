@@ -220,7 +220,7 @@ suite("LocalTerminalBackend", () => {
     instantiationService.stub(
       IExtensionService,
       upcastPartial<IExtensionService>({
-        whenInstalledExtensionsRegistered: async () => true,
+        whenInstalledExtensionsRegistered: () => Promise.resolve(true),
         onDidChangeExtensions: Event.None,
         extensions: registeredExtensions,
       }),
@@ -232,7 +232,8 @@ suite("LocalTerminalBackend", () => {
     instantiationService.stub(
       IConfigurationResolverService,
       upcastPartial<IConfigurationResolverService>({
-        resolveWithEnvironment: async (_environment, _folder, value) => value,
+        resolveWithEnvironment: (_environment, _folder, value) =>
+          Promise.resolve(value),
       }),
     );
     instantiationService.stub(IHistoryService, new TestHistoryService());
@@ -243,7 +244,7 @@ suite("LocalTerminalBackend", () => {
     instantiationService.stub(
       ITerminalProfileResolverService,
       upcastPartial<ITerminalProfileResolverService>({
-        getEnvironment: async () => ({ PATH: "/base/bin" }),
+        getEnvironment: () => Promise.resolve({ PATH: "/base/bin" }),
       }),
     );
     const environmentVariableService = store.add(
@@ -286,11 +287,11 @@ suite("LocalTerminalBackend", () => {
         onPtyHostUnresponsive: Event.None,
         onPtyHostResponsive: Event.None,
         onPtyHostRequestResolveVariables: Event.None,
-        getEnvironment: async () => ({ PATH: "/base/bin" }),
+        getEnvironment: () => Promise.resolve({ PATH: "/base/bin" }),
         reviveTerminalProcesses: async (_workspaceId, state) => {
           revivedState = state;
         },
-        getTerminalLayoutInfo: async () => undefined,
+        getTerminalLayoutInfo: () => Promise.resolve(undefined),
       }),
     );
 

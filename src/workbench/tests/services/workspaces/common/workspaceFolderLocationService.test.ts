@@ -193,8 +193,8 @@ suite("WorkspaceFolderLocationService", () => {
     const onDidChangeLocations = disposables.add(new Emitter<void>());
     const provider: IWorkspaceFolderLocationProvider = {
       id: "changing",
-      provideLocations: async () => [],
-      resolveLocation: async () => undefined,
+      provideLocations: () => Promise.resolve([]),
+      resolveLocation: () => Promise.resolve(undefined),
       onDidChangeLocations: onDidChangeLocations.event,
     };
     let changes = 0;

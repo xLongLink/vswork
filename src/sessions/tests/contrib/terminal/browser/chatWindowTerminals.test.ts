@@ -1129,7 +1129,7 @@ suite("Chat window terminals", () => {
       instances: [a],
       opensLater: true,
       openDelay: () => 30,
-      terminalsOf: async () => [a],
+      terminalsOf: () => Promise.resolve([a]),
     });
 
     const first = environment.terminals.show(environment.window, false);

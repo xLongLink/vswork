@@ -102,7 +102,7 @@ suite("Release notes Try This", () => {
       store.add(instantiationService.createInstance(ContextMenuService)),
     );
     instantiationService.stub(IExtensionService, {
-      whenInstalledExtensionsRegistered: async () => true,
+      whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     instantiationService.stub(
       ILanguageService,
@@ -120,7 +120,7 @@ suite("Release notes Try This", () => {
     runs = [];
     focusCount = 0;
     canRestoreFocus = true;
-    runImplementation = async () => ({ kind: "opened" });
+    runImplementation = () => Promise.resolve({ kind: "opened" });
     executeCommand = stub<
       [string, ...unknown[]],
       Promise<undefined>
@@ -1103,7 +1103,7 @@ suite("Release notes Try This", () => {
     await render();
     attach();
     canRestoreFocus = false;
-    runImplementation = async () => ({ kind: "cancelled" });
+    runImplementation = () => Promise.resolve({ kind: "cancelled" });
     request();
     await timeout(0);
     assert.deepStrictEqual(

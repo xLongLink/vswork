@@ -931,8 +931,8 @@ suite("Agent Host Microsoft credential acquisition", () => {
       )) {
         f.defaults.currentDefaultAccount = account;
         f.authentication.sessions = sessions;
-        f.authentication.getOrActivateProviderIdForServer = async () =>
-          provider;
+        f.authentication.getOrActivateProviderIdForServer = () =>
+          Promise.resolve(provider);
         const forwarded: string[] = [];
         const options = {
           logPrefix: "[test]",

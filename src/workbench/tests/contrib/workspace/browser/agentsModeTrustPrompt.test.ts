@@ -63,7 +63,7 @@ suite("Workspace trust prompt in Agents mode", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
   const configurationCache: IConfigurationCache = {
     needsCaching: () => false,
-    read: async () => "",
+    read: () => Promise.resolve(""),
     write: async () => {},
     remove: async () => {},
   };

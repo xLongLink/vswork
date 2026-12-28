@@ -1718,7 +1718,7 @@ suite("LanguageModels - Model Change Events", function () {
         sendChatRequest: async () => {
           throw new Error();
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     await languageModelsService.selectLanguageModels({ vendor: "test-vendor" });
@@ -1787,7 +1787,7 @@ suite("LanguageModels - Model Change Events", function () {
         sendChatRequest: async () => {
           throw new Error();
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     await languageModelsService.selectLanguageModels({ vendor: "test-vendor" });
@@ -1823,11 +1823,11 @@ suite("LanguageModels - Model Change Events", function () {
     const registration = disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: emitter.event,
-        provideLanguageModelChatInfo: async () => [],
+        provideLanguageModelChatInfo: () => Promise.resolve([]),
         sendChatRequest: async () => {
           throw new Error();
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     const descriptor = {
@@ -1867,7 +1867,7 @@ suite("LanguageModels - Model Change Events", function () {
         sendChatRequest: async () => {
           throw new Error();
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     await languageModelsService.selectLanguageModels({ vendor: "test-vendor" });
@@ -1916,7 +1916,7 @@ suite("LanguageModels - Model Change Events", function () {
           sendChatRequest: async () => {
             throw new Error();
           },
-          provideTokenCount: async () => 0,
+          provideTokenCount: () => Promise.resolve(0),
         }),
       );
       const changes: string[] = [];
@@ -2003,7 +2003,7 @@ suite("LanguageModels - Model Change Events", function () {
         sendChatRequest: async () => {
           throw new Error();
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     const changes: string[][] = [];
@@ -2023,11 +2023,11 @@ suite("LanguageModels - Model Change Events", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => models,
+        provideLanguageModelChatInfo: () => Promise.resolve(models),
         sendChatRequest: async () => {
           throw new Error();
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     const replacementResolution = languageModelsService.selectLanguageModels({
@@ -2095,7 +2095,7 @@ suite("LanguageModels - Model Change Events", function () {
           sendChatRequest: async () => {
             throw new Error();
           },
-          provideTokenCount: async () => 0,
+          provideTokenCount: () => Promise.resolve(0),
         }),
       );
     const registration = register("test-vendor");
@@ -2183,7 +2183,7 @@ suite("LanguageModels - Model Change Events", function () {
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None,
-        provideLanguageModelChatInfo: async () => [],
+        provideLanguageModelChatInfo: () => Promise.resolve([]),
         sendChatRequest: async () => {
           throw new Error();
         },
@@ -2231,7 +2231,7 @@ suite("LanguageModels - Model Change Events", function () {
           onDidChangeEmitter = { fire: () => listener() };
           return { dispose: () => {} };
         },
-        provideLanguageModelChatInfo: async () => models,
+        provideLanguageModelChatInfo: () => Promise.resolve(models),
         sendChatRequest: async () => {
           throw new Error();
         },
@@ -2289,7 +2289,7 @@ suite("LanguageModels - Model Change Events", function () {
           onDidChangeEmitter = { fire: () => listener() };
           return { dispose: () => {} };
         },
-        provideLanguageModelChatInfo: async () => currentModels,
+        provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
         sendChatRequest: async () => {
           throw new Error();
         },
@@ -2353,7 +2353,7 @@ suite("LanguageModels - Model Change Events", function () {
           onDidChangeEmitter = { fire: () => listener() };
           return { dispose: () => {} };
         },
-        provideLanguageModelChatInfo: async () => currentModels,
+        provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
         sendChatRequest: async () => {
           throw new Error();
         },
@@ -2409,7 +2409,7 @@ suite("LanguageModels - Model Change Events", function () {
           onDidChangeEmitter = { fire: () => listener() };
           return { dispose: () => {} };
         },
-        provideLanguageModelChatInfo: async () => currentModels,
+        provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
         sendChatRequest: async () => {
           throw new Error();
         },

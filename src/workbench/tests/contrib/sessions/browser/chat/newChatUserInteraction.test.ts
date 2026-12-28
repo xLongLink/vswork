@@ -240,14 +240,15 @@ suite("Sessions - New chat user-perceived TTFP", () => {
       _workspaceSupport: constObservable(undefined),
       _comparisonSelection: { enabled: constObservable(false) },
       _workspacePicker: {
-        validateSelectedWorkspace: async () => true,
+        validateSelectedWorkspace: () => Promise.resolve(true),
         clearAttachedContext: () => {},
         showPicker: () => {},
       },
       _pendingBackgroundSends: { set: () => {}, deleteAndDispose: () => {} },
       agentFeedbackService: { removeFeedback: () => {} },
       _getWorkspaceRoots: () => [],
-      _reconcileDraftBeforeSend: async (session: ISession) => session,
+      _reconcileDraftBeforeSend: (session: ISession) =>
+        Promise.resolve(session),
       _isCurrentSendTarget: () => true,
       _hasSelectionFollowedFrom: () => false,
       _getComparisonIntent: () => undefined,

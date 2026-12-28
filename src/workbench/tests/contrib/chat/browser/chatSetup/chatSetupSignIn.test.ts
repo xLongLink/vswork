@@ -124,13 +124,13 @@ suite("Chat setup dialog external sign-in", () => {
       anonymous: false,
     });
     instantiationService.stub(IChatWidgetService, {
-      revealWidget: async () => undefined,
+      revealWidget: () => Promise.resolve(undefined),
     });
     instantiationService.stub(IWorkspaceTrustManagementService, {
       isWorkspaceTrusted: () => true,
     });
     instantiationService.stub(IWorkspaceTrustRequestService, {
-      requestWorkspaceTrust: async () => true,
+      requestWorkspaceTrust: () => Promise.resolve(true),
     });
     instantiationService.stub(IDefaultAccountService, {
       get currentDefaultAccount() {

@@ -210,7 +210,7 @@ suite("Open Chat", () => {
         IChatWidgetService,
         upcastPartial<IChatWidgetService>({
           lastFocusedWidget: undefined,
-          revealWidget: async () => widget,
+          revealWidget: () => Promise.resolve(widget),
         }),
       );
       const unrelatedServices: ServiceIdentifier<unknown>[] = [

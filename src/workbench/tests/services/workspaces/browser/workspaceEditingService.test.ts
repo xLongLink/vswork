@@ -707,7 +707,7 @@ suite("WorkspaceEditingService", () => {
           undefined,
           { extUri },
           {
-            getUriTrustInfo: async () => ({ trusted: false }),
+            getUriTrustInfo: () => Promise.resolve({ trusted: false }),
             setUrisTrust: async () => {},
           },
           undefined,
@@ -766,12 +766,12 @@ suite("WorkspaceEditingService", () => {
           undefined,
           undefined,
           undefined,
-          { confirm: async () => ({ confirmed: true }) },
+          { confirm: () => Promise.resolve({ confirmed: true }) },
           undefined,
           { extUri },
           {
             isWorkspaceTrusted: () => true,
-            getUriTrustInfo: async () => ({ trusted: false }),
+            getUriTrustInfo: () => Promise.resolve({ trusted: false }),
             setUrisTrust: async () => {},
           },
           undefined,

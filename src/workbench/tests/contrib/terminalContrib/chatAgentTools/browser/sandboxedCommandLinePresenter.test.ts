@@ -19,13 +19,14 @@ suite("SandboxedCommandLinePresenter", () => {
     instantiationService = workbenchInstantiationService({}, store);
     instantiationService.stub(ITerminalSandboxService, {
       _serviceBrand: undefined,
-      isEnabled: async () => enabled,
-      isSandboxAllowNetworkEnabled: async () => false,
-      wrapCommand: async (command) => ({
-        command,
-        isSandboxWrapped: false,
-      }),
-      getSandboxConfigPath: async () => "/tmp/sandbox.json",
+      isEnabled: () => Promise.resolve(enabled),
+      isSandboxAllowNetworkEnabled: () => Promise.resolve(false),
+      wrapCommand: (command) =>
+        Promise.resolve({
+          command,
+          isSandboxWrapped: false,
+        }),
+      getSandboxConfigPath: () => Promise.resolve("/tmp/sandbox.json"),
       getTempDir: () => undefined,
       setNeedsForceUpdateConfigFile: () => {},
     });

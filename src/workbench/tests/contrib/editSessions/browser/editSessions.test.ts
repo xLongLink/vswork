@@ -143,8 +143,8 @@ suite("Edit session sync", () => {
           const result = prompt.buttons?.[0].run({ checkboxChecked: false });
           return { result };
         }
-        override async confirm() {
-          return { confirmed: false };
+        override confirm() {
+          return Promise.resolve({ confirmed: false });
         }
       })(),
     );

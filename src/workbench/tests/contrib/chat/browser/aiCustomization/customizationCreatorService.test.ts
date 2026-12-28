@@ -84,7 +84,7 @@ suite("customizationCreatorService", () => {
             icon: Codicon.copilot,
             itemProvider: {
               onDidChange: Event.None,
-              provideChatSessionCustomizations: async () => [],
+              provideChatSessionCustomizations: () => Promise.resolve([]),
               provideSourceFolders: async () => [
                 {
                   uri: targetDirectory,
@@ -135,7 +135,7 @@ suite("customizationCreatorService", () => {
             icon: Codicon.copilot,
             itemProvider: {
               onDidChange: Event.None,
-              provideChatSessionCustomizations: async () => [],
+              provideChatSessionCustomizations: () => Promise.resolve([]),
               provideSourceFolders: async () => [
                 {
                   uri: workspace,
@@ -203,7 +203,7 @@ suite("customizationCreatorService", () => {
             icon: Codicon.copilot,
             itemProvider: {
               onDidChange: Event.None,
-              provideChatSessionCustomizations: async () => [],
+              provideChatSessionCustomizations: () => Promise.resolve([]),
               provideSourceFolders: async () => [
                 {
                   uri: URI.joinPath(firstRoot, ".github/skills"),

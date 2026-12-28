@@ -246,7 +246,7 @@ suite("Pane composite part layout", () => {
           getOnCompositeClickAction: getAction,
           fillExtraContextMenuActions: () => {},
           getContextMenuActionsForComposite: () => [],
-          openComposite: async () => null,
+          openComposite: () => Promise.resolve(null),
           getDefaultCompositeId: () => undefined,
         },
       ),

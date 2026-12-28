@@ -717,7 +717,7 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 4,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async () => "gbk",
+      overwriteEncoding: () => Promise.resolve("gbk"),
     });
     assert.ok(detected);
     assert.ok(stream);
@@ -737,7 +737,7 @@ suite("Encoding", () => {
       minBytesRequiredForDetection: 4,
       guessEncoding: false,
       candidateGuessEncodings: [],
-      overwriteEncoding: async () => "utf-8",
+      overwriteEncoding: () => Promise.resolve("utf-8"),
     });
     assert.ok(detected);
     assert.ok(stream);

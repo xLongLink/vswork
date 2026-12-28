@@ -311,7 +311,9 @@ suite("Automation dialog creation", () => {
     );
     instantiationService.stub(
       IGitService,
-      upcastPartial<IGitService>({ openRepository: async () => repository }),
+      upcastPartial<IGitService>({
+        openRepository: () => Promise.resolve(repository),
+      }),
     );
     const types = [
       {
@@ -423,7 +425,7 @@ suite("Automation dialog creation", () => {
         createAutomationSession: () =>
           upcastPartial<ISession>({ sessionId: "draft" }),
         supportsAutomationSessionConfiguration: () => false,
-        getAutomationSessionConfiguration: async () => null,
+        getAutomationSessionConfiguration: () => Promise.resolve(null),
         discardAutomationSession: () => {},
         ...sessionOverrides,
       }),
@@ -750,7 +752,7 @@ suite("Automation dialog creation", () => {
         "Certain settings cannot be changed for an existing cloud automation. Duplicate this automation to change those settings.",
       tools,
       loadTools,
-      pickWorkspace: async () => REPOSITORY,
+      pickWorkspace: () => Promise.resolve(REPOSITORY),
       getWorkspaceTarget: (uri) =>
         uri
           ? target
@@ -6205,7 +6207,7 @@ suite("Automation dialog creation", () => {
       id: "added",
       name: "Nightly review",
     });
-    const create = openDialog({ commit: async () => added });
+    const create = openDialog({ commit: () => Promise.resolve(added) });
     create.setPrompt("Review changes");
     create.setName("Nightly review");
     create.saveButton.click();
@@ -6238,7 +6240,7 @@ suite("Automation dialog creation", () => {
       repositoryLabel: "owner/public",
     });
     const edit = openDialog(
-      { existing, commit: async () => existing },
+      { existing, commit: () => Promise.resolve(existing) },
       cloudConfiguration(target),
     );
     edit.saveButton.click();
@@ -6636,7 +6638,7 @@ suite("Automation dialog creation", () => {
           await committed.p;
         },
       },
-      async () => choices,
+      () => Promise.resolve(choices),
     );
     await timeout(0);
     const disclosure = dialog.container.querySelector<HTMLElement>(
@@ -7700,7 +7702,9 @@ suite("Automation dialog layout", () => {
     );
     instantiationService.stub(
       IGitService,
-      upcastPartial<IGitService>({ openRepository: async () => undefined }),
+      upcastPartial<IGitService>({
+        openRepository: () => Promise.resolve(undefined),
+      }),
     );
     const sessionTypesChanged = disposables.add(new Emitter<void>());
     const sessionsManagementService = instantiationService.stub(
@@ -10609,7 +10613,9 @@ suite("Automation dialog end date", () => {
     );
     instantiationService.stub(
       IGitService,
-      upcastPartial<IGitService>({ openRepository: async () => undefined }),
+      upcastPartial<IGitService>({
+        openRepository: () => Promise.resolve(undefined),
+      }),
     );
     const sessionTypesChanged = disposables.add(new Emitter<void>());
     const sessionsManagementService = instantiationService.stub(

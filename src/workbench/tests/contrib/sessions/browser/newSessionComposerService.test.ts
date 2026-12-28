@@ -33,12 +33,12 @@ suite("NewSessionComposerService", () => {
 
   function composer(): INewSessionComposer {
     return {
-      animatePrompt: async (
+      animatePrompt: (
         _text,
         _durationMs,
         _placeholder,
         _token: CancellationToken,
-      ) => true,
+      ) => Promise.resolve(true),
       showPromptOptions: () => true,
     };
   }

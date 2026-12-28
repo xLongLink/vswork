@@ -1026,7 +1026,7 @@ suite("ChatImageCarouselService helpers", () => {
                   hasChanges: false,
                   focus: () => {},
                   finish: () => {},
-                  cancel: async () => true,
+                  cancel: () => Promise.resolve(true),
                   dispose: () => {},
                 };
               },
@@ -1169,7 +1169,7 @@ suite("ChatImageCarouselService helpers", () => {
           hasChanges: false,
           focus: () => {},
           finish: () => {},
-          cancel: async () => true,
+          cancel: () => Promise.resolve(true),
           dispose: () => {},
         }));
       const markUp = async (attachmentModel: ChatAttachmentModel) => {

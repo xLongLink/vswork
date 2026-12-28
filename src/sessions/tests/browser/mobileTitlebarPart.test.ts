@@ -113,18 +113,19 @@ async function createHarness(
   instantiationService.stub(IDefaultAccountService, {
     onDidChangeDefaultAccount: Event.None,
     currentDefaultAccount: defaultAccount,
-    getDefaultAccount: async () => defaultAccount,
+    getDefaultAccount: () => Promise.resolve(defaultAccount),
   });
   instantiationService.stub(IAuthenticationService, {
     onDidChangeSessions: Event.None,
-    getSessions: async () => [
-      {
-        id: "test-session",
-        accessToken: "",
-        scopes: [],
-        account: { id: "test-account", label: "Test Account" },
-      },
-    ],
+    getSessions: () =>
+      Promise.resolve([
+        {
+          id: "test-session",
+          accessToken: "",
+          scopes: [],
+          account: { id: "test-account", label: "Test Account" },
+        },
+      ]),
   });
   instantiationService.stub(IChatEntitlementService, {
     onDidChangeEntitlement: Event.None,

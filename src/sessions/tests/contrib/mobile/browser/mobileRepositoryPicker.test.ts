@@ -233,9 +233,9 @@ suite("MobileRepositoryPicker", () => {
           label: "Browse",
           icon: Codicon.folder,
           providerId: "first",
-          run: async () => undefined,
+          run: () => Promise.resolve(undefined),
           ...(choices === "inline folders"
-            ? { listFolders: async () => [] }
+            ? { listFolders: () => Promise.resolve([]) }
             : undefined),
         },
       ];
@@ -244,7 +244,7 @@ suite("MobileRepositoryPicker", () => {
           label: "Other",
           icon: Codicon.folder,
           providerId: "second",
-          run: async () => undefined,
+          run: () => Promise.resolve(undefined),
         });
       }
       const dispatched: (number | undefined)[] = [];
@@ -571,10 +571,9 @@ suite("MobileRepositoryPicker", () => {
 
   test("supports arrow navigation, keyboard selection and focus containment", async () => {
     const { picker, container, trigger } = createPicker();
-    const result = picker.pickRepository(async () => [
-      "owner/first",
-      "owner/last",
-    ]);
+    const result = picker.pickRepository(() =>
+      Promise.resolve(["owner/first", "owner/last"]),
+    );
     await clock.tickAsync(0);
     const input = getInput(container);
     const rows = getRows(container);
@@ -1003,7 +1002,9 @@ suite("MobileRepositoryPicker", () => {
       return first.p;
     });
     await clock.tickAsync(0);
-    const secondPick = picker.pickRepository(async () => ["owner/second"]);
+    const secondPick = picker.pickRepository(() =>
+      Promise.resolve(["owner/second"]),
+    );
     await clock.tickAsync(180);
     const firstSelection = await firstPick;
     const secondFocused = dom.getActiveElement() === getInput(container);
@@ -1030,7 +1031,9 @@ suite("MobileRepositoryPicker", () => {
 
   test("Enter while composing search text does not accept a repository", async () => {
     const { picker, container } = createPicker();
-    const result = picker.pickRepository(async () => ["owner/repository"]);
+    const result = picker.pickRepository(() =>
+      Promise.resolve(["owner/repository"]),
+    );
     await clock.tickAsync(0);
     const input = getInput(container);
     input.dispatchEvent(

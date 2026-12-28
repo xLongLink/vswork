@@ -189,9 +189,12 @@ suite("RepositoryPicker", () => {
   for (const allowRepositoryUrl of [false, true]) {
     test(`preserves the existing opt-in clone URL item (allowed: ${allowRepositoryUrl})`, async () => {
       const { picker, quickPicks } = createPicker();
-      const result = picker.pickRepository(async () => ["microsoft/vscode"], {
-        allowRepositoryUrl,
-      });
+      const result = picker.pickRepository(
+        () => Promise.resolve(["microsoft/vscode"]),
+        {
+          allowRepositoryUrl,
+        },
+      );
       await clock.tickAsync(0);
       const quickPick = quickPicks[0];
       quickPick.changeValue("https://gitlab.com/example/project.git");
@@ -389,9 +392,11 @@ suite("RepositoryPicker", () => {
 
   test("a second invocation disposes the previous picker", async () => {
     const { picker, quickPicks } = createPicker();
-    const first = picker.pickRepository(async () => ["owner/first"]);
+    const first = picker.pickRepository(() => Promise.resolve(["owner/first"]));
     await clock.tickAsync(0);
-    const second = picker.pickRepository(async () => ["owner/second"]);
+    const second = picker.pickRepository(() =>
+      Promise.resolve(["owner/second"]),
+    );
     await clock.tickAsync(0);
     quickPicks[1].acceptItem();
 

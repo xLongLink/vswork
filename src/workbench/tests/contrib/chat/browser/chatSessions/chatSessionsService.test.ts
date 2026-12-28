@@ -2808,7 +2808,7 @@ suite("commitChatSession", () => {
     let opened: URI | undefined;
     services.stub(IChatSessionsService, {
       getAllChatSessionContributions: () => [],
-      getOrCreateChatSession: async () => provided,
+      getOrCreateChatSession: () => Promise.resolve(provided),
       fireSessionCommitted: () => {},
     });
     services.stub(IChatService, {

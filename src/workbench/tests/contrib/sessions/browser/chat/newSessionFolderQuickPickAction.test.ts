@@ -109,7 +109,7 @@ suite("New Session Folder Quick Pick", () => {
         instantiationService.stub(
           IFileDialogService,
           upcastPartial<IFileDialogService>({
-            showOpenDialog: async () => [folderUri],
+            showOpenDialog: () => Promise.resolve([folderUri]),
           }),
         );
         instantiationService.stub(

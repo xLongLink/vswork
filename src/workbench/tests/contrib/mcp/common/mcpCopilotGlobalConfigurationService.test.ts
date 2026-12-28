@@ -103,7 +103,7 @@ suite("McpCopilotGlobalConfigurationService", () => {
             copilotHome: URI.joinPath(remoteHome, "custom-copilot"),
           },
         }),
-        resolve({ local: async () => localData }),
+        resolve({ local: () => Promise.resolve(localData) }),
         resolve({}),
       ]),
       [

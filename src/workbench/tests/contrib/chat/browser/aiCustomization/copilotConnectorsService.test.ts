@@ -159,8 +159,8 @@ suite("CopilotConnectorsService", () => {
         override get currentDefaultAccount() {
           return account;
         }
-        override async getDefaultAccount() {
-          return account;
+        override getDefaultAccount() {
+          return Promise.resolve(account);
         }
         override getDefaultAccountAuthenticationProvider() {
           return (

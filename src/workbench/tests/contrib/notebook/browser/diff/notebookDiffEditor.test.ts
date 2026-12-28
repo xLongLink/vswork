@@ -143,8 +143,8 @@ suite("NotebookTextDiffEditor", () => {
       override modified = modified;
     })();
     return new (class extends mock<NotebookDiffEditorInput>() {
-      override async resolve() {
-        return model;
+      override resolve() {
+        return Promise.resolve(model);
       }
     })();
   }
@@ -168,7 +168,7 @@ suite("NotebookTextDiffEditor", () => {
         override computeDiff = computeDiff;
       })();
     editor.diffEditorCalcuator = {
-      diffAndComputeHeight: async () => 0,
+      diffAndComputeHeight: () => Promise.resolve(0),
       computeHeightFromLines: () => 0,
     };
     return editor;
@@ -195,9 +195,8 @@ suite("NotebookTextDiffEditor", () => {
         [["original", "javascript", CellKind.Code, [], {}]],
         [["modified", "javascript", CellKind.Code, [], {}]],
         async (model, _disposables, accessor) => {
-          const editor = createModelEditor(
-            accessor.get(INotebookService),
-            async () => diffResult,
+          const editor = createModelEditor(accessor.get(INotebookService), () =>
+            Promise.resolve(diffResult),
           );
           await editor.setInput(
             createInput(model),
@@ -292,8 +291,8 @@ suite("NotebookTextDiffEditor", () => {
             if (action === "clear") {
               editor.clearInput();
             } else {
-              editor.notebookEditorWorkerService.computeDiff = async () =>
-                diffResult;
+              editor.notebookEditorWorkerService.computeDiff = () =>
+                Promise.resolve(diffResult);
               await editor.setInput(
                 createInput(model),
                 undefined,

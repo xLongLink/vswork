@@ -345,12 +345,12 @@ suite("CustomizationMarketplaceService", () => {
       {
         id: "gallery.custom",
         sourceId: "gallery",
-        query: async () => ({ items: [], error: "Custom failed" }),
+        query: () => Promise.resolve({ items: [], error: "Custom failed" }),
       },
       {
         id: "gallery.default",
         sourceId: "gallery",
-        query: async () => ({ items: [], warning: "Default failed" }),
+        query: () => Promise.resolve({ items: [], warning: "Default failed" }),
       },
     ]);
     const page = await service.query(
@@ -425,7 +425,7 @@ suite("CustomizationMarketplaceService", () => {
 
   test("does not invent a total when an exhausted source did not report one", async () => {
     const service = new CustomizationMarketplaceService([
-      { id: "unknown", query: async () => ({ items: [entry] }) },
+      { id: "unknown", query: () => Promise.resolve({ items: [entry] }) },
       {
         id: "known",
         query: async (options) => ({
@@ -507,7 +507,7 @@ suite("CustomizationMarketplaceService", () => {
     } as const;
     const entries = [entry, { ...entry, version: "2.0", installation }];
     const page = await new CustomizationMarketplaceService([
-      { id: "catalog", query: async () => ({ items: entries }) },
+      { id: "catalog", query: () => Promise.resolve({ items: entries }) },
     ]).query({ sourceIds: ["catalog"] }, CancellationToken.None);
     assert.deepStrictEqual(
       page.items,
@@ -1130,7 +1130,7 @@ suite("CustomizationMarketplaceService", () => {
       { items: [entry, entry] },
     ]) {
       const service = new CustomizationMarketplaceService([
-        { id: "source", query: async () => page },
+        { id: "source", query: () => Promise.resolve(page) },
       ]);
       await assert.rejects(
         service.query(
@@ -1528,7 +1528,7 @@ suite("CustomizationMarketplaceService", () => {
   test("rejects duplicate and empty source IDs at registration", () => {
     const source: ICustomizationMarketplaceProvider = {
       id: "source",
-      query: async () => ({ items: [] }),
+      query: () => Promise.resolve({ items: [] }),
     };
     assert.throws(
       () => new CustomizationMarketplaceService([source, source]),
@@ -2066,7 +2066,7 @@ suite("CustomizationMarketplaceService", () => {
       "registered",
       () => ({
         id: "unexpected",
-        query: async () => ({ items: [entry] }),
+        query: () => Promise.resolve({ items: [entry] }),
       }),
     );
     await assert.rejects(

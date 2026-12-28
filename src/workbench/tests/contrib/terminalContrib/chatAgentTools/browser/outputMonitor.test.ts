@@ -46,7 +46,7 @@ suite("OutputMonitor", () => {
     dataEmitter = new Emitter<string>();
     execution = {
       getOutput: () => "test output",
-      isActive: async () => false,
+      isActive: () => Promise.resolve(false),
       instance: {
         instanceId: 1,
         sendText: async (_text?: string) => {

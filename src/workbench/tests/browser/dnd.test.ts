@@ -18,8 +18,8 @@ suite("Workbench DnD", () => {
     cursor: { point: IPoint; display: IRectangle } | undefined,
   ): IHostService {
     return new (class extends mock<IHostService>() {
-      override async getCursorScreenPoint() {
-        return cursor;
+      override getCursorScreenPoint() {
+        return Promise.resolve(cursor);
       }
     })();
   }

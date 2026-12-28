@@ -31,7 +31,8 @@ suite("SearchExtensionsTool", () => {
     const extensionWorkbenchService = <IExtensionsWorkbenchService>(
       Object.create({
         queryGallery: async (): Promise<IPager<IExtension>> => aPage(),
-        getExtensions: async (): Promise<IExtension[]> => [blocked, allowed],
+        getExtensions: (): Promise<IExtension[]> =>
+          Promise.resolve([blocked, allowed]),
       })
     );
     const tool = new SearchExtensionsTool(extensionWorkbenchService);
@@ -80,6 +81,6 @@ function aPage(...extensions: IExtension[]): IPager<IExtension> {
     firstPage: extensions,
     total: extensions.length,
     pageSize: extensions.length,
-    getPage: async () => [],
+    getPage: () => Promise.resolve([]),
   };
 }

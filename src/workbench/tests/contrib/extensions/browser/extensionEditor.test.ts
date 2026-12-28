@@ -797,8 +797,8 @@ suite("ExtensionEditor", () => {
         override readonly dependencies: string[] = [];
         override readonly categories: string[] = [];
         override readonly telemetryData = {};
-        override async getManifest() {
-          return manifest;
+        override getManifest() {
+          return Promise.resolve(manifest);
         }
         override getReadme() {
           return Promise.reject(new Error("No README"));

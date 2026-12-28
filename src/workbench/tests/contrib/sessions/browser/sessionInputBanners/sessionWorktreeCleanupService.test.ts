@@ -339,7 +339,7 @@ suite("SessionWorktreeCleanupService", () => {
             prepared.push(session.sessionId);
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -401,7 +401,7 @@ suite("SessionWorktreeCleanupService", () => {
             return { state: "pending" };
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -593,7 +593,7 @@ suite("SessionWorktreeCleanupService", () => {
             return { state: "pending" };
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -660,7 +660,7 @@ suite("SessionWorktreeCleanupService", () => {
             calls.push(`archive:${session.sessionId}`);
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -735,7 +735,7 @@ suite("SessionWorktreeCleanupService", () => {
             return { state: "unknown" };
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -814,7 +814,8 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => [unlinked, remoteUnlinked],
+          listManagedWorktrees: () =>
+            Promise.resolve([unlinked, remoteUnlinked]),
           getProvider: <T extends ISessionsProvider>(id: string) =>
             upcastPartial<ISessionsProvider>({
               environment:
@@ -826,7 +827,7 @@ suite("SessionWorktreeCleanupService", () => {
           onArchive: async (session) => {
             cleaned.push(session.sessionId);
           },
-          onCleanup: async () => ({ state: "pending" }),
+          onCleanup: () => Promise.resolve({ state: "pending" }),
           cleanupManagedWorktree: async (worktree) => {
             cleaned.push(worktree.worktree);
           },
@@ -1018,9 +1019,9 @@ suite("SessionWorktreeCleanupService", () => {
             onArchive: async (session) => {
               archived.push(session.sessionId);
             },
-            onCleanup: async () => ({ state: "pending" }),
+            onCleanup: () => Promise.resolve({ state: "pending" }),
             dialogService: upcastPartial<IDialogService>({
-              confirm: async () => ({ confirmed: true }),
+              confirm: () => Promise.resolve({ confirmed: true }),
             }),
           },
         ),
@@ -1069,7 +1070,8 @@ suite("SessionWorktreeCleanupService", () => {
           undefined,
           {
             canCleanupWorktree: () => connected,
-            listManagedWorktrees: async () => (connected ? inventory : []),
+            listManagedWorktrees: () =>
+              Promise.resolve(connected ? inventory : []),
           },
         ),
       );
@@ -1169,7 +1171,7 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           canCleanupWorktree: () => true,
-          listManagedWorktrees: async () => worktrees,
+          listManagedWorktrees: () => Promise.resolve(worktrees),
         },
       ),
     );
@@ -1213,11 +1215,12 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           canCleanupWorktree: () => connected,
-          listManagedWorktrees: async () => (listed ? [worktree] : []),
+          listManagedWorktrees: () => Promise.resolve(listed ? [worktree] : []),
           cleanupManagedWorktree: async () => {},
-          managedWorktreeExists: async () => (connected ? false : undefined),
+          managedWorktreeExists: () =>
+            Promise.resolve(connected ? false : undefined),
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -1291,7 +1294,8 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => [linked, unlinked, unlinked],
+          listManagedWorktrees: () =>
+            Promise.resolve([linked, unlinked, unlinked]),
         },
       ),
     );
@@ -1349,7 +1353,7 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => inventory,
+          listManagedWorktrees: () => Promise.resolve(inventory),
           canForceWorktreeCleanup: () => true,
           dialogService: upcastPartial<IDialogService>({
             confirm: async (options) => {
@@ -1469,7 +1473,7 @@ suite("SessionWorktreeCleanupService", () => {
             archived.push(session.sessionId);
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -1514,13 +1518,13 @@ suite("SessionWorktreeCleanupService", () => {
           undefined,
           undefined,
           {
-            listManagedWorktrees: async () => [unlinked],
+            listManagedWorktrees: () => Promise.resolve([unlinked]),
             canForceWorktreeCleanup: () => true,
             cleanupManagedWorktree: async (worktree, force) => {
               cleaned.push({ branch: worktree.branch, force });
             },
             dialogService: upcastPartial<IDialogService>({
-              confirm: async () => ({ confirmed: true }),
+              confirm: () => Promise.resolve({ confirmed: true }),
             }),
           },
         ),
@@ -1585,16 +1589,16 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => inventory,
+          listManagedWorktrees: () => Promise.resolve(inventory),
           cleanupManagedWorktree: async (worktree) => {
             cleaned.push(worktree);
           },
-          managedWorktreeExists: async () => false,
+          managedWorktreeExists: () => Promise.resolve(false),
           onArchive: async () => {
             throw new Error("Must not archive a fabricated session");
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -1640,7 +1644,7 @@ suite("SessionWorktreeCleanupService", () => {
             undefined,
             undefined,
             {
-              listManagedWorktrees: async () => inventory,
+              listManagedWorktrees: () => Promise.resolve(inventory),
               managedWorktreeExists: async (worktree) => {
                 checked.push(worktree);
                 return exists;
@@ -1701,7 +1705,7 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => inventory,
+          listManagedWorktrees: () => Promise.resolve(inventory),
           managedWorktreeExists: async () => {
             throw new Error("Unscheduled inventory rows must not be retained");
           },
@@ -1735,11 +1739,11 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => inventory,
-          managedWorktreeExists: async () => true,
+          listManagedWorktrees: () => Promise.resolve(inventory),
+          managedWorktreeExists: () => Promise.resolve(true),
           cleanupManagedWorktree: async () => {},
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -1781,13 +1785,13 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => inventory,
-          managedWorktreeExists: async () => true,
+          listManagedWorktrees: () => Promise.resolve(inventory),
+          managedWorktreeExists: () => Promise.resolve(true),
           cleanupManagedWorktree: async () => {
             throw new Error("Scheduling failed");
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -1827,11 +1831,11 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => inventory,
-          managedWorktreeExists: async () => undefined,
+          listManagedWorktrees: () => Promise.resolve(inventory),
+          managedWorktreeExists: () => Promise.resolve(undefined),
           cleanupManagedWorktree: async () => {},
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -1879,10 +1883,10 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => inventory,
+          listManagedWorktrees: () => Promise.resolve(inventory),
           cleanupManagedWorktree: async () => {},
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           managedWorktreeExists: async () => {
             if (fail) {
@@ -1965,10 +1969,10 @@ suite("SessionWorktreeCleanupService", () => {
           undefined,
           undefined,
           {
-            listManagedWorktrees: async () => inventory,
+            listManagedWorktrees: () => Promise.resolve(inventory),
             cleanupManagedWorktree: async () => {},
             dialogService: upcastPartial<IDialogService>({
-              confirm: async () => ({ confirmed: true }),
+              confirm: () => Promise.resolve({ confirmed: true }),
             }),
             managedWorktreeExists: async () => {
               await checking.complete();
@@ -2011,7 +2015,7 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => [unlinked],
+          listManagedWorktrees: () => Promise.resolve([unlinked]),
         },
       ),
     );
@@ -2921,7 +2925,7 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         Event.None,
         {
-          onExists: async () => exists,
+          onExists: () => Promise.resolve(exists),
         },
       ),
     );
@@ -3018,7 +3022,7 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         Event.None,
         {
-          onExists: async () => exists,
+          onExists: () => Promise.resolve(exists),
         },
       ),
     );
@@ -3076,7 +3080,7 @@ suite("SessionWorktreeCleanupService", () => {
             }
             return state === "absent" ? false : undefined;
           },
-          onCleanup: async () => ({ state: "unknown" }),
+          onCleanup: () => Promise.resolve({ state: "unknown" }),
         },
       ),
     );
@@ -3130,7 +3134,8 @@ suite("SessionWorktreeCleanupService", () => {
             void started.complete();
             return removed ? false : existence.p;
           },
-          onCleanup: async () => ({ state: removed ? "unknown" : "pending" }),
+          onCleanup: () =>
+            Promise.resolve({ state: removed ? "unknown" : "pending" }),
         },
       ),
     );
@@ -3513,7 +3518,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onArchive: async () => {
             throw new Error("Must not archive again");
@@ -3632,7 +3637,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -3768,7 +3773,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onCleanup: async (_session, retry) => {
             calls.push(retry);
@@ -4081,7 +4086,7 @@ suite("SessionWorktreeCleanupService", () => {
         {
           progressService,
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onArchive: async (session) => {
             archived.push(session.sessionId);
@@ -4153,7 +4158,7 @@ suite("SessionWorktreeCleanupService", () => {
         {
           progressService,
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onArchive: async (session) => {
             archived.push(session.sessionId);
@@ -4222,7 +4227,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: false }),
+            confirm: () => Promise.resolve({ confirmed: false }),
           }),
           onArchive: async () => {
             archived = true;
@@ -4260,7 +4265,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onArchive: async (session) => {
             archived.push(session.sessionId);
@@ -4397,7 +4402,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onDidUnarchiveSession: onDidUnarchiveSession.event,
           onArchive: async () => {
@@ -4458,7 +4463,7 @@ suite("SessionWorktreeCleanupService", () => {
           Event.None,
           {
             dialogService: upcastPartial<IDialogService>({
-              confirm: async () => ({ confirmed: true }),
+              confirm: () => Promise.resolve({ confirmed: true }),
             }),
             onDidUnarchiveSession: onDidUnarchiveSession.event,
             onArchive: async () => {
@@ -4515,7 +4520,7 @@ suite("SessionWorktreeCleanupService", () => {
         Event.None,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onDidUnarchiveSession: onDidUnarchiveSession.event,
           onArchive: async (session) => {
@@ -4572,12 +4577,12 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         undefined,
         {
-          listManagedWorktrees: async () => [unlinked],
+          listManagedWorktrees: () => Promise.resolve([unlinked]),
           cleanupManagedWorktree: async (worktree) => {
             requests.push(worktree);
           },
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
         },
       ),
@@ -4624,7 +4629,7 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onCleanup: async (_session, retry) => {
             if (retry) {
@@ -4633,7 +4638,7 @@ suite("SessionWorktreeCleanupService", () => {
             }
             return cleanupStatus;
           },
-          onExists: async () => exists,
+          onExists: () => Promise.resolve(exists),
         },
       ),
     );
@@ -4700,7 +4705,7 @@ suite("SessionWorktreeCleanupService", () => {
         {
           progressService,
           dialogService: upcastPartial<IDialogService>({
-            confirm: async () => ({ confirmed: true }),
+            confirm: () => Promise.resolve({ confirmed: true }),
           }),
           onArchive: async (session) => {
             archived.set(true, undefined);

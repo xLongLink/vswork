@@ -41,11 +41,13 @@ suite("Browser Navigation Focus", () => {
     const openUrlPicker = stub(feature, "openUrlPicker");
     const pane = createStubInstance(BrowserEditor);
     pane.getContribution.returns(feature);
-    instantiationService.stub(IEditorService, "openEditor", async () => pane);
+    instantiationService.stub(IEditorService, "openEditor", () =>
+      Promise.resolve(pane),
+    );
     instantiationService.stub(
       IBrowserViewWorkbenchService,
       upcastPartial<IBrowserViewWorkbenchService>({
-        getPreferredGroup: async () => undefined,
+        getPreferredGroup: () => Promise.resolve(undefined),
       }),
     );
 

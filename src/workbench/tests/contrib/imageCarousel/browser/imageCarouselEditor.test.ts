@@ -248,7 +248,7 @@ suite("ImageCarouselEditor", () => {
             _fileService: upcastPartial<IFileService>({ readFile, writeFile }),
             _fileDialogService: upcastPartial<IFileDialogService>({
               defaultFilePath: async () => URI.file("/downloads"),
-              showSaveDialog: async () => target,
+              showSaveDialog: () => Promise.resolve(target),
             }),
             _webContentExtractorService:
               upcastPartial<ISharedWebContentExtractorService>({ readImage }),
@@ -340,7 +340,7 @@ suite("ImageCarouselEditor", () => {
           hasChanges: false,
           focus: () => {},
           finish,
-          cancel: async () => true,
+          cancel: () => Promise.resolve(true),
           dispose: () => {},
         };
       };
@@ -603,7 +603,7 @@ suite("ImageCarouselEditor", () => {
                 mimeType: "image/png",
               }),
             ),
-          cancel: async () => false,
+          cancel: () => Promise.resolve(false),
           dispose: () => {
             disposed = true;
             void result.complete(undefined);

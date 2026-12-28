@@ -280,8 +280,8 @@ function toMarketplaceExtension(
     override readonly ratingCount = 100;
     override readonly url = "https://example.com";
     override readonly iconUrl = undefined;
-    override async getManifest() {
-      return manifest;
+    override getManifest() {
+      return Promise.resolve(manifest);
     }
   })();
 }

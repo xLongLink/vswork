@@ -153,8 +153,8 @@ suite("Quick Chat session routing", () => {
       store.add(toDisposable(() => (disposed = true))),
       { object: model },
     );
-    let acquire: () => Promise<IChatModelReference | undefined> = async () =>
-      reference;
+    let acquire: () => Promise<IChatModelReference | undefined> = () =>
+      Promise.resolve(reference);
     let acquisitionToken: CancellationToken | undefined;
     const chatService = instantiationService.stub(IChatService, {
       startNewLocalSession: (_location, options) => {
@@ -623,9 +623,9 @@ suite("Quick Chat session routing", () => {
       listWidget: { setScrollLock: () => {} },
       isSubmissionBlockedByManagedSettingsRefresh: () => false,
       _getAttachedContextForConcurrentSlashCommand: () => [],
-      _executeSlashCommandDuringRequest: async () => false,
-      confirmPendingRequestsBeforeSend: async () => true,
-      _resolveDirectoryImageAttachments: async () => [],
+      _executeSlashCommandDuringRequest: () => Promise.resolve(false),
+      confirmPendingRequestsBeforeSend: () => Promise.resolve(true),
+      _resolveDirectoryImageAttachments: () => Promise.resolve([]),
       getSelectedModelRequestOptions: () => ({}),
       getModeRequestOptions: () => ({}),
       _getInstructionRouting: () => ({}),

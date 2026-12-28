@@ -44,7 +44,7 @@ suite("CommontExtensionManagementService - canInstall", () => {
         allowedExtensionsService,
       ),
     );
-    service.getTargetPlatform = async () => targetPlatform;
+    service.getTargetPlatform = () => Promise.resolve(targetPlatform);
     return service;
   }
 

@@ -89,8 +89,8 @@ suite("ObservableChatSession", function () {
     logService = new NullLogService();
 
     dialogService = new (class extends mock<IDialogService>() {
-      override async confirm() {
-        return { confirmed: true };
+      override confirm() {
+        return Promise.resolve({ confirmed: true });
       }
     })();
 
@@ -808,8 +808,8 @@ suite("MainThreadChatSessions", function () {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm() {
-          return { confirmed: true };
+        override confirm() {
+          return Promise.resolve({ confirmed: true });
         }
       })(),
     );
@@ -1825,7 +1825,7 @@ suite("ExtHostChatSessions", function () {
     session: vscode.ChatSession,
   ): vscode.ChatSessionContentProvider {
     return {
-      provideChatSessionContent: async () => session,
+      provideChatSessionContent: () => Promise.resolve(session),
     };
   }
 

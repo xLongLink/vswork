@@ -51,7 +51,7 @@ suite("ScreenshotBrowserTool", () => {
         },
       });
       const input = upcastPartial<BrowserEditorInput>({
-        resolve: async () => sharedModel,
+        resolve: () => Promise.resolve(sharedModel),
       });
       const tool = new ScreenshotBrowserTool(
         upcastPartial<IBrowserViewWorkbenchService>({

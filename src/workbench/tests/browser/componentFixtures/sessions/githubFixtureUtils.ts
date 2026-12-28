@@ -463,13 +463,13 @@ export function createFixtureWorkbenchGitHubService(
 function upcastGitHubCredentials(): IGitHubClient["credentials"] {
   return new (class extends mock<IGitHubClient["credentials"]>() {
     override readonly onDidInvalidate = Event.None;
-    override async getCredential(cancellationToken: CancellationToken) {
-      return {
+    override getCredential(cancellationToken: CancellationToken) {
+      return Promise.resolve({
         account: { host: "api.github.com", accountId: "fixture" },
         token: "fixture",
         generation: 1,
         cancellationToken,
-      };
+      });
     }
   })();
 }

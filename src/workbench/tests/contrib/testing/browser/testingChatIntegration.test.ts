@@ -378,8 +378,8 @@ suite("Workbench - Testing Chat Integration", () => {
     instantiationService.stub(
       IChatWidgetService,
       new (class extends mock<IChatWidgetService>() {
-        override async revealWidget() {
-          return widget;
+        override revealWidget() {
+          return Promise.resolve(widget);
         }
       })(),
     );
@@ -475,8 +475,8 @@ suite("Workbench - Testing Chat Integration", () => {
     instantiationService.stub(
       IChatWidgetService,
       new (class extends mock<IChatWidgetService>() {
-        override async revealWidget() {
-          return remoteWidget;
+        override revealWidget() {
+          return Promise.resolve(remoteWidget);
         }
       })(),
     );

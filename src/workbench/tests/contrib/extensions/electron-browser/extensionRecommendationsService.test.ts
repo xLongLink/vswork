@@ -343,13 +343,13 @@ suite("ExtensionRecommendationsService Test", () => {
       canInstall() {
         return Promise.resolve(true);
       },
-      async getExtensionsControlManifest() {
-        return {
+      getExtensionsControlManifest() {
+        return Promise.resolve({
           malicious: [],
           deprecated: {},
           search: [],
           publisherMapping: {},
-        };
+        });
       },
       async getTargetPlatform() {
         return getTargetPlatform(platform, arch);

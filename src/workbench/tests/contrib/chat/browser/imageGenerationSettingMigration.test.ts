@@ -55,7 +55,7 @@ import "../../../../src/contrib/chat/browser/agentSessionsConfiguration.js";
 
 const configurationCache: IConfigurationCache = {
   needsCaching: () => false,
-  read: async () => "",
+  read: () => Promise.resolve(""),
   write: async () => {},
   remove: async () => {},
 };

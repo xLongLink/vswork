@@ -80,7 +80,8 @@ suite("ChatMcpAppModel", () => {
 
   function createFixture(
     initialStatus: McpServerStatus | undefined,
-    loadResource: () => Promise<IMcpAppResourceContent> = async () => resource,
+    loadResource: () => Promise<IMcpAppResourceContent> = () =>
+      Promise.resolve(resource),
     renderData: { serverName?: string; kind?: "agentHost" | "local" } = {
       serverName: "verification",
     },
@@ -483,7 +484,9 @@ suite("ChatMcpAppModel", () => {
   }
 
   test("advertises supported ui/message content in the initialization response", async () => {
-    const fixture = createFixture(McpServerStatus.Ready, async () => resource);
+    const fixture = createFixture(McpServerStatus.Ready, () =>
+      Promise.resolve(resource),
+    );
     const response = await fixture.initialize(false);
     assert.ok(hasKey(response, { result: true }));
     const result = response.result as MCP.Result &
@@ -864,7 +867,7 @@ suite("ChatMcpAppModel", () => {
   });
 
   test("moving inline to editor and back retains the same iframe until the inline attachment claims it", async () => {
-    const fixture = createFixture(undefined, async () => resource, {
+    const fixture = createFixture(undefined, () => Promise.resolve(resource), {
       kind: "local",
     });
     fixture.model.setHiddenRetentionEnabled(false);
@@ -1222,7 +1225,7 @@ suite("ChatMcpAppModel", () => {
   });
 
   test("local apps use overlay rendering without registering or discovering app tools", async () => {
-    const fixture = createFixture(undefined, async () => resource, {
+    const fixture = createFixture(undefined, () => Promise.resolve(resource), {
       kind: "local",
     });
     await fixture.initialize();
@@ -1265,14 +1268,14 @@ suite("ChatMcpAppModel", () => {
     const clippingContainer = dom.$("div");
     const explicit = createFixture(
       McpServerStatus.Ready,
-      async () => resource,
+      () => Promise.resolve(resource),
       { serverName: "verification" },
       false,
       clippingContainer,
     );
     const fallback = createFixture(
       McpServerStatus.Ready,
-      async () => resource,
+      () => Promise.resolve(resource),
       { serverName: "verification" },
       false,
     );
@@ -1345,7 +1348,7 @@ suite("ChatMcpAppModel", () => {
     test(`${kind} non-tool apps dispose hidden contexts and recreate them without rereading resources`, async () => {
       const fixture = createFixture(
         McpServerStatus.Ready,
-        async () => resource,
+        () => Promise.resolve(resource),
         { kind, serverName: "verification" },
       );
       await fixture.initialize(false);
@@ -1388,7 +1391,7 @@ suite("ChatMcpAppModel", () => {
   test("does not start an offscreen iframe when attaching or loading cached HTML", async () => {
     const fixture = createFixture(
       McpServerStatus.Ready,
-      async () => resource,
+      () => Promise.resolve(resource),
       { serverName: "verification" },
       false,
     );

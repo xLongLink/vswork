@@ -131,7 +131,7 @@ suite("SessionWorktreeCleanupEditor", () => {
     instantiationService.stub(
       ISessionsService,
       upcastPartial<ISessionsService>({
-        canOpenSession: async () => true,
+        canOpenSession: () => Promise.resolve(true),
         openSession: async (resource) => {
           opened.push(resource.toString());
           return undefined;
@@ -421,7 +421,7 @@ suite("SessionWorktreeCleanupEditor", () => {
     ];
     const { editor, container } = createEditor(
       {
-        getWorktrees: async () => worktrees,
+        getWorktrees: () => Promise.resolve(worktrees),
       },
       undefined,
       BaseEvent.None,
@@ -607,7 +607,7 @@ suite("SessionWorktreeCleanupEditor", () => {
     const worktrees = [createUnlinkedWorktree("remote")];
     const { editor, container } = createEditor(
       {
-        getWorktrees: async () => worktrees,
+        getWorktrees: () => Promise.resolve(worktrees),
       },
       undefined,
       BaseEvent.None,
@@ -802,7 +802,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       let worktrees: ISessionWorktree[] = [removed];
       const { editor, container } = createEditor(
         {
-          getWorktrees: async () => worktrees,
+          getWorktrees: () => Promise.resolve(worktrees),
           cleanupWorktrees: async (candidates, onProgress) =>
             scheduleCleanup(candidates, onProgress),
           refreshPendingCleanup: async () => [
@@ -1090,7 +1090,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       }));
       let checks = 0;
       const { editor, container, errors } = createEditor({
-        getWorktrees: async () => pending,
+        getWorktrees: () => Promise.resolve(pending),
         refreshPendingCleanup: async () => {
           checks++;
           return [
@@ -1330,7 +1330,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       const { editor, container } = createEditor({
         cleanupOperations: operations,
         isSchedulingCleanup: scheduling,
-        getWorktrees: async () => [worktree],
+        getWorktrees: () => Promise.resolve([worktree]),
         cleanupWorktrees: async ([candidate], onProgress) => {
           requests++;
           transaction((tx) => {
@@ -1520,7 +1520,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       let requests = 0;
       const { editor, container } = createEditor({
         cleanupOperations: operations,
-        getWorktrees: async () => [worktree],
+        getWorktrees: () => Promise.resolve([worktree]),
         cleanupWorktrees: async ([candidate], onProgress) => {
           requests++;
           operations.set([{ candidate, state: "pending" }], undefined);
@@ -1680,7 +1680,7 @@ suite("SessionWorktreeCleanupEditor", () => {
     };
     const requests: ISessionWorktreeCleanupCandidate[][] = [];
     const { editor, container, opened, instantiationService } = createEditor({
-      getWorktrees: async () => [unlinked],
+      getWorktrees: () => Promise.resolve([unlinked]),
       cleanupWorktrees: async (candidates, onProgress) => {
         requests.push([...candidates]);
         return scheduleCleanup(candidates, onProgress);
@@ -1880,7 +1880,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       createWorktree(id, "/repos/app", "active"),
     );
     const { editor, container } = createEditor({
-      getWorktrees: async () => worktrees,
+      getWorktrees: () => Promise.resolve(worktrees),
     });
     await editor.setInput(
       disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -2160,7 +2160,7 @@ suite("SessionWorktreeCleanupEditor", () => {
           publish = onUpdate;
           return worktrees;
         },
-        refreshPendingCleanup: async () => worktrees,
+        refreshPendingCleanup: () => Promise.resolve(worktrees),
       });
       await editor.setInput(
         disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -2341,7 +2341,7 @@ suite("SessionWorktreeCleanupEditor", () => {
           publish = update;
           return worktrees;
         },
-        refreshPendingCleanup: async () => worktrees,
+        refreshPendingCleanup: () => Promise.resolve(worktrees),
       });
       await editor.setInput(
         disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -2811,7 +2811,7 @@ suite("SessionWorktreeCleanupEditor", () => {
     ]) {
       let worktrees = initial;
       const { editor, container } = createEditor({
-        getWorktrees: async () => worktrees,
+        getWorktrees: () => Promise.resolve(worktrees),
       });
       await editor.setInput(
         disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -4624,12 +4624,12 @@ suite("SessionWorktreeCleanupEditor", () => {
         };
         let scheduled = false;
         const { editor, container } = createEditor({
-          getWorktrees: async () => [scheduled ? archived : first],
+          getWorktrees: () => Promise.resolve([scheduled ? archived : first]),
           cleanupWorktrees: async (candidates, onProgress) => {
             scheduled = true;
             return scheduleCleanup(candidates, onProgress);
           },
-          refreshPendingCleanup: async () => [archived],
+          refreshPendingCleanup: () => Promise.resolve([archived]),
         });
         await editor.setInput(
           disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -5404,7 +5404,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       },
     ];
     const { editor, container } = createEditor({
-      getWorktrees: async () => worktrees,
+      getWorktrees: () => Promise.resolve(worktrees),
     });
     const openings: {
       title: string | null | undefined;
@@ -5545,12 +5545,12 @@ suite("SessionWorktreeCleanupEditor", () => {
               ];
         let scheduled = false;
         const { editor, container } = createEditor({
-          getWorktrees: async () => (scheduled ? after : [first]),
+          getWorktrees: () => Promise.resolve(scheduled ? after : [first]),
           cleanupWorktrees: async (candidates, onProgress) => {
             scheduled = true;
             return scheduleCleanup(candidates, onProgress);
           },
-          refreshPendingCleanup: async () => after,
+          refreshPendingCleanup: () => Promise.resolve(after),
         });
         await editor.setInput(
           disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -5704,7 +5704,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       const available = createWorktree("available", "/repos/app");
       let checks = 0;
       const { editor, container } = createEditor({
-        getWorktrees: async () => worktrees,
+        getWorktrees: () => Promise.resolve(worktrees),
         refreshPendingCleanup: async () => {
           checks++;
           return checks === 1
@@ -5762,7 +5762,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       };
       let checks = 0;
       const { editor, container, errors } = createEditor({
-        getWorktrees: async () => [worktree],
+        getWorktrees: () => Promise.resolve([worktree]),
         refreshPendingCleanup: async () => {
           if (++checks === 1) {
             throw new Error("Host disconnected");
@@ -5933,7 +5933,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       let disconnected = true;
       let checks = 0;
       const { editor, container } = createEditor({
-        getWorktrees: async () => [worktree],
+        getWorktrees: () => Promise.resolve([worktree]),
         refreshPendingCleanup: async () => {
           checks++;
           return disconnected
@@ -6022,7 +6022,7 @@ suite("SessionWorktreeCleanupEditor", () => {
   test("shows the workspace picker only when multiple distinct workspaces are available", async () => {
     let worktrees: readonly ISessionWorktree[] = [];
     const { editor, container } = createEditor({
-      getWorktrees: async () => worktrees,
+      getWorktrees: () => Promise.resolve(worktrees),
     });
     const states = [];
     for (const nextWorktrees of [

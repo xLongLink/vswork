@@ -244,7 +244,7 @@ suite("ModelRoutersWidget", () => {
     );
     const widget = store.add(
       instantiationService.createInstance(ModelRoutersWidget, {
-        beforeNavigate: async () => true,
+        beforeNavigate: () => Promise.resolve(true),
         openFile: async () => {},
       }),
     );

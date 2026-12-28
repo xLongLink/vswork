@@ -216,7 +216,7 @@ suite("TerminalTaskSystem workspace trust", () => {
     };
     const execution = system._executeDependencyTask(
       task,
-      { resolve: async () => undefined },
+      { resolve: () => Promise.resolve(undefined) },
       "command",
       new Set(),
       new Map(),
@@ -310,7 +310,7 @@ suite("TerminalTaskSystem workspace trust", () => {
     };
     const execution = system._executeDependencyTask(
       task,
-      { resolve: async () => undefined },
+      { resolve: () => Promise.resolve(undefined) },
       "command",
       new Set(),
       new Map(),
@@ -468,8 +468,9 @@ suite("TerminalTaskSystem workspace trust", () => {
     const system = Object.assign(Object.create(TerminalTaskSystem.prototype), {
       _workspaceTrustManagementService: trust,
       _currentTask: {},
-      _resolveOptions: async () => ({}),
-      _resolveCommandAndArgs: async () => ({ command: "recorder", args: [] }),
+      _resolveOptions: () => Promise.resolve({}),
+      _resolveCommandAndArgs: () =>
+        Promise.resolve({ command: "recorder", args: [] }),
       _createShellLaunchConfig: async () => {
         await entered.complete();
         return pending.p;
@@ -514,9 +515,10 @@ suite("TerminalTaskSystem workspace trust", () => {
     const system = Object.assign(Object.create(TerminalTaskSystem.prototype), {
       _workspaceTrustManagementService: trust,
       _currentTask: {},
-      _resolveOptions: async () => ({}),
-      _resolveCommandAndArgs: async () => ({ command: "recorder", args: [] }),
-      _createShellLaunchConfig: async () => ({ type: "Task" }),
+      _resolveOptions: () => Promise.resolve({}),
+      _resolveCommandAndArgs: () =>
+        Promise.resolve({ command: "recorder", args: [] }),
+      _createShellLaunchConfig: () => Promise.resolve({ type: "Task" }),
       _terminalCreationQueue: new Sequencer(),
       _terminals: {},
       _reconnectToTerminal: async () => {

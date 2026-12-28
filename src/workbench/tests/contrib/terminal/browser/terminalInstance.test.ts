@@ -99,8 +99,8 @@ const root2 = "/foo/root2";
 const ROOT_2 = fixPath(root2);
 
 class MockTerminalProfileResolverService extends TestTerminalProfileResolverService {
-  override async getDefaultProfile(): Promise<ITerminalProfile> {
-    return {
+  override getDefaultProfile(): Promise<ITerminalProfile> {
+    return Promise.resolve({
       profileName: "my-sh",
       path: "/usr/bin/zsh",
       env: {
@@ -113,7 +113,7 @@ class MockTerminalProfileResolverService extends TestTerminalProfileResolverServ
         id: "terminal-linux",
       },
       color: "terminal.ansiYellow",
-    };
+    });
   }
 }
 
@@ -191,7 +191,7 @@ class TestTerminalInstanceService
       onPtyHostRestart: Event.None,
       onDidMoveWindowInstance: Event.None,
       onDidRequestDetach: Event.None,
-      getShellEnvironment: async () => ({}),
+      getShellEnvironment: () => Promise.resolve({}),
       createProcess: async (
         shellLaunchConfig: IShellLaunchConfig,
         cwd: string,

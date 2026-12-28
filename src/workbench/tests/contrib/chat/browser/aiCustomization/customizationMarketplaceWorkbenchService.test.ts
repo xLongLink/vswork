@@ -315,8 +315,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
           CustomizationMarketplaceSources.McpGallery,
         ];
         override readonly allSources = this.sources;
-        override async query() {
-          return { items: [], total: 0 };
+        override query() {
+          return Promise.resolve({ items: [], total: 0 });
         }
       })();
     const service = createService(
@@ -493,7 +493,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         listCalls++;
         return [marketplace, unavailableMarketplace];
       },
-      add: async () => marketplace,
+      add: () => Promise.resolve(marketplace),
       queryMarketplace: async (_session, _marketplace, options) => {
         queries.push(options);
         return {
@@ -511,15 +511,15 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
           total: 1,
         };
       },
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     };
     const platformService =
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
         override readonly allSources = [];
-        override async query() {
-          return { items: [], total: 0 };
+        override query() {
+          return Promise.resolve({ items: [], total: 0 });
         }
       })();
     const service = createService(
@@ -618,7 +618,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     const provider: ICustomizationMarketplaceManagementProvider = {
       onDidChange: Event.None,
       onDidChangeMarketplaces: Event.None,
-      list: async () => marketplaces,
+      list: () => Promise.resolve(marketplaces),
       add: async () => {
         throw new Error("Unexpected add");
       },
@@ -636,19 +636,19 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         ],
         total: 1,
       }),
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     };
     const service = createService(
       configuration,
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
-        override async query() {
-          return { items: [], total: 0 };
+        override query() {
+          return Promise.resolve({ items: [], total: 0 });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
-      { query: async () => ({ items: [], total: 0 }) },
+      { query: () => Promise.resolve({ items: [], total: 0 }) },
       provider,
     );
     await Event.toPromise(service.onDidChangeSources);
@@ -707,16 +707,16 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         return marketplaces;
       },
       add: async () => marketplaces[0],
-      queryMarketplace: async () => ({ items: [], total: 0 }),
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     };
     const platformService =
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
         override readonly allSources = [];
-        override async query() {
-          return { items: [], total: 0 };
+        override query() {
+          return Promise.resolve({ items: [], total: 0 });
         }
       })();
     const service = createService(
@@ -799,18 +799,18 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     const provider: ICustomizationMarketplaceManagementProvider = {
       onDidChange: providerChanges.event,
       onDidChangeMarketplaces: Event.None,
-      list: async () => marketplaces,
+      list: () => Promise.resolve(marketplaces),
       add: async () => marketplaces[0],
-      queryMarketplace: async () => ({ items: [], total: 0 }),
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     };
     const platformService =
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
         override readonly allSources = [];
-        override async query() {
-          return { items: [], total: 0 };
+        override query() {
+          return Promise.resolve({ items: [], total: 0 });
         }
       })();
     const service = createService(
@@ -861,18 +861,18 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     const provider: ICustomizationMarketplaceManagementProvider = {
       onDidChange: Event.None,
       onDidChangeMarketplaces: Event.None,
-      list: async () => [marketplace],
-      add: async () => marketplace,
-      queryMarketplace: async () => ({ items: [], total: 0 }),
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      list: () => Promise.resolve([marketplace]),
+      add: () => Promise.resolve(marketplace),
+      queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     };
     const platformService =
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
         override readonly allSources = [];
-        override async query() {
-          return { items: [], total: 0 };
+        override query() {
+          return Promise.resolve({ items: [], total: 0 });
         }
       })();
     const activeSessionResource = observableValue<URI>(
@@ -1046,8 +1046,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [];
         override readonly allSources = [];
         override readonly onDidChangeSources = Event.None;
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
     );
@@ -1123,8 +1123,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
     );
@@ -1242,8 +1242,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
         override readonly allSources = [];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
     );
@@ -1312,14 +1312,14 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
       {
-        async query() {
-          return {
+        query() {
+          return Promise.resolve({
             items: [
               {
                 identifier: "public",
@@ -1333,7 +1333,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
             ],
             nextCursor: "next",
             warning: "Partial failure",
-          };
+          });
         },
       },
     );
@@ -1383,8 +1383,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -1466,8 +1466,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       configuration,
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -1561,8 +1561,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       configuration,
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -1625,8 +1625,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       createConfiguration([]),
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -1692,8 +1692,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       createConfiguration([]),
       new (class extends mock<ICustomizationMarketplaceService>() {
         override readonly sources = [];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -1739,14 +1739,14 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
       {
-        async query() {
-          return { items: [] };
+        query() {
+          return Promise.resolve({ items: [] });
         },
         getRecoveryAction() {
           return {
@@ -1794,8 +1794,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         configuration,
         new (class extends mock<ICustomizationMarketplaceService>() {
           override readonly sources = [];
-          override async query() {
-            return { items: [] };
+          override query() {
+            return Promise.resolve({ items: [] });
           }
         })(),
         new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -1908,8 +1908,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     ]);
     const recoveries: CancellationToken[] = [];
     const harnessProvider: ICustomizationMarketplaceSearchProvider = {
-      async query() {
-        return { items: [] };
+      query() {
+        return Promise.resolve({ items: [] });
       },
       getRecoveryAction() {
         return {
@@ -1955,8 +1955,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       CustomizationMarketplaceSources.AgentFinderPublicFeed.id,
     ]);
     const harnessProvider: ICustomizationMarketplaceSearchProvider = {
-      async query() {
-        return { items: [] };
+      query() {
+        return Promise.resolve({ items: [] });
       },
     };
     const session = URI.parse("vscode-chat-session://local/session");
@@ -2121,7 +2121,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly connectors = [];
         override readonly connectedMcpServers = [];
       })(),
-      { query: async () => undefined },
+      { query: () => Promise.resolve(undefined) },
     );
 
     const page = await service.query({}, CancellationToken.None);
@@ -2150,8 +2150,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })();
     const connector = createConnector("mail", "Mail");
@@ -2573,8 +2573,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -2671,8 +2671,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
@@ -2766,8 +2766,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         override readonly sources = [
           CustomizationMarketplaceSources.McpGallery,
         ];
-        override async query() {
-          return { items: [] };
+        override query() {
+          return Promise.resolve({ items: [] });
         }
       })(),
       connectorsService,
@@ -2884,8 +2884,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
           override readonly sources = [
             CustomizationMarketplaceSources.McpGallery,
           ];
-          override async query() {
-            return { items: [] };
+          override query() {
+            return Promise.resolve({ items: [] });
           }
         })(),
         connectorsService,

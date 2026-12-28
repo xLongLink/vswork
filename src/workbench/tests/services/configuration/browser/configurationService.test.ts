@@ -595,7 +595,7 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       new ConfigurationDefaultOverridesContribution(
         assignmentService,
         {
-          whenInstalledExtensionsRegistered: async () => true,
+          whenInstalledExtensionsRegistered: () => Promise.resolve(true),
         } as unknown as IExtensionService,
         configurationService as unknown as WorkspaceService,
         { isSessionsWindow: false } as unknown as IWorkbenchEnvironmentService,
@@ -1443,7 +1443,7 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       }),
     } as unknown as IWorkbenchAssignmentService;
     const extensionService = {
-      whenInstalledExtensionsRegistered: async () => true,
+      whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     } as unknown as IExtensionService;
     // The constructor's initial resolution ends by reloading the defaults.
     const initialResolution = new DeferredPromise<void>();
@@ -1792,7 +1792,7 @@ suite("ConfigurationDefaultOverridesContribution", () => {
           }),
         }),
         upcastPartial<IExtensionService>({
-          whenInstalledExtensionsRegistered: async () => true,
+          whenInstalledExtensionsRegistered: () => Promise.resolve(true),
         }),
         upcastPartial<WorkspaceService>({
           reloadConfiguration: async () => {

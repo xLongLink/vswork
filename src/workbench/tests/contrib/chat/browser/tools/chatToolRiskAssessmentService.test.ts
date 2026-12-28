@@ -23,8 +23,8 @@ suite("ChatToolRiskAssessmentService", () => {
     let request: IChatUtilityModelRequest | undefined;
     const languageModelsService =
       new (class extends mock<ILanguageModelsService>() {
-        override async selectLanguageModels() {
-          return ["test-model"];
+        override selectLanguageModels() {
+          return Promise.resolve(["test-model"]);
         }
       })();
     const utilityModelService =

@@ -150,7 +150,7 @@ suite("GitHubService", () => {
               },
             }),
             reviews: upcastPartial<IGitHubAccountClient["reviews"]>({
-              list: async () => [],
+              list: () => Promise.resolve([]),
             }),
             pullRequests: upcastPartial<IGitHubAccountClient["pullRequests"]>({
               get: async (repository, prNumber) => {

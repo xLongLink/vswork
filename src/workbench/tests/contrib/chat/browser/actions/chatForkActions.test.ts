@@ -959,7 +959,7 @@ suite("ForkConversationAction", () => {
       instantiationService.stub(
         IChatWidgetService,
         upcastPartial<IChatWidgetService>({
-          openSession: async () => undefined,
+          openSession: () => Promise.resolve(undefined),
         }),
       );
       instantiationService.stub(
@@ -1546,7 +1546,7 @@ suite("ForkConversationAction", () => {
     instantiationService.stub(
       IChatWidgetService,
       upcastPartial<IChatWidgetService>({
-        openSession: async () => undefined,
+        openSession: () => Promise.resolve(undefined),
       }),
     );
 

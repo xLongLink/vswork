@@ -188,10 +188,10 @@ export class TestNativeHostService implements INativeHostService {
     throw new Error("Method not implemented.");
   }
 
-  async syncSystemWideKeybindings(
+  syncSystemWideKeybindings(
     _keybindings: INativeSystemWideKeybinding[],
   ): Promise<INativeSystemWideKeybindingResult> {
-    return { failed: [] };
+    return Promise.resolve({ failed: [] });
   }
 
   async toggleFullScreen(): Promise<void> {}
@@ -300,8 +300,8 @@ export class TestNativeHostService implements INativeHostService {
   isGPUCompositingEnabled(): Promise<boolean> {
     return Promise.resolve(false);
   }
-  async getOSColorScheme(): Promise<IColorScheme> {
-    return { dark: true, highContrast: false };
+  getOSColorScheme(): Promise<IColorScheme> {
+    return Promise.resolve({ dark: true, highContrast: false });
   }
   hasWSLFeatureInstalled(): Promise<boolean> {
     return Promise.resolve(false);
@@ -329,8 +329,8 @@ export class TestNativeHostService implements INativeHostService {
   requestScreenCaptureAccess(): Promise<boolean> {
     return Promise.resolve(true);
   }
-  async getAppWindows(): Promise<INativeAppWindows> {
-    return { kind: "windows", windows: [] };
+  getAppWindows(): Promise<INativeAppWindows> {
+    return Promise.resolve({ kind: "windows", windows: [] });
   }
   captureAppWindow(): Promise<VSBuffer | undefined> {
     return Promise.resolve(undefined);
@@ -441,11 +441,11 @@ export class TestNativeHostService implements INativeHostService {
   ): Promise<string | undefined> {
     return Promise.resolve(undefined);
   }
-  async createZipFile(
+  createZipFile(
     _zipPath: URI,
     _files: INativeZipFile[],
   ): Promise<INativeZipResult> {
-    return { skippedFiles: [] };
+    return Promise.resolve({ skippedFiles: [] });
   }
   readonly onDidProgressZipFile = Event.None;
   async cancelZipFile(_operationId: string): Promise<void> {}
@@ -458,17 +458,17 @@ export class TestNativeHostService implements INativeHostService {
   getScreenshot(_rect?: IRectangle): Promise<VSBuffer | undefined> {
     return Promise.resolve(undefined);
   }
-  async uploadFileViaMobileApi(
+  uploadFileViaMobileApi(
     _token: string,
     _repoId: string,
     fileName: string,
     _fileBytes: VSBuffer,
     contentType: string,
   ): Promise<{ fileName: string; assetUrl: string; contentType: string }> {
-    return { fileName, assetUrl: "", contentType };
+    return Promise.resolve({ fileName, assetUrl: "", contentType });
   }
-  async showToast(_options: IToastOptions): Promise<IToastResult> {
-    return { supported: false, clicked: false };
+  showToast(_options: IToastOptions): Promise<IToastResult> {
+    return Promise.resolve({ supported: false, clicked: false });
   }
   async clearToast(_id: string): Promise<void> {}
   async clearToasts(): Promise<void> {}

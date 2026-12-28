@@ -89,11 +89,11 @@ suite("ChatAgents", function () {
 
   suite("registerAgentImplementation", function () {
     const agentImpl: IChatAgentImplementation = {
-      invoke: async () => {
-        return {};
+      invoke: () => {
+        return Promise.resolve({});
       },
-      provideFollowups: async () => {
-        return [];
+      provideFollowups: () => {
+        return Promise.resolve([]);
       },
     };
 

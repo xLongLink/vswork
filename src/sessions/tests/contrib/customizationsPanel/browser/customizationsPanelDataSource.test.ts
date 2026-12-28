@@ -354,7 +354,7 @@ suite("CustomizationsPanelDataSource", () => {
           status: McpServerStatus.Error,
         }),
       ],
-      connectors: { getConnectors: async () => [] },
+      connectors: { getConnectors: () => Promise.resolve([]) },
       customizations: {
         authenticateMcpServer: async (session, id) => {
           calls.push(`signIn ${session} ${id}`);
@@ -513,7 +513,7 @@ suite("CustomizationsPanelDataSource", () => {
       });
     const { source } = createDataSource({
       servers,
-      connectors: { getConnectors: async () => [] },
+      connectors: { getConnectors: () => Promise.resolve([]) },
       installations: [
         {
           resource: resource("figma", "Figma MCP Server"),

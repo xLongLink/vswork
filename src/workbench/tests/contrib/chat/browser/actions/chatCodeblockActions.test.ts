@@ -164,7 +164,7 @@ suite("Chat code-block action telemetry", () => {
       }),
     });
     instantiationService.stub(IBulkEditService, {
-      apply: async () => ({ isApplied: true, ariaSummary: "" }),
+      apply: () => Promise.resolve({ isApplied: true, ariaSummary: "" }),
     });
     instantiationService.stub(ILanguageService, {});
     instantiationService.stub(IDialogService, { info: async () => {} });
@@ -406,7 +406,7 @@ suite("Chat code-block action telemetry", () => {
 
   test("does not report an unapplied bulk edit", async () => {
     instantiationService.stub(IBulkEditService, {
-      apply: async () => ({ isApplied: false, ariaSummary: "" }),
+      apply: () => Promise.resolve({ isApplied: false, ariaSummary: "" }),
     });
     await instantiationService
       .createInstance(InsertCodeBlockOperation)
@@ -506,7 +506,7 @@ suite("Chat code-block action telemetry", () => {
 
   test("does not report a cancelled new-file editor", async () => {
     instantiationService.stub(IEditorService, {
-      openEditor: async () => undefined,
+      openEditor: () => Promise.resolve(undefined),
     });
     await runCommand("workbench.action.chat.insertIntoNewFile");
     assert.deepStrictEqual(

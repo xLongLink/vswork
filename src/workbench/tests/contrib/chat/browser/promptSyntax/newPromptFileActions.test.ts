@@ -50,7 +50,7 @@ suite("New skill file", () => {
     const fileService = createInMemoryFileService(store, skillFileUri.scheme);
     instantiationService.stub(IFileService, fileService);
     instantiationService.stub(IQuickInputService, {
-      input: async () => " test-skill ",
+      input: () => Promise.resolve(" test-skill "),
     });
     instantiationService.stub(IEditorService, {
       activeTextEditorControl: undefined,

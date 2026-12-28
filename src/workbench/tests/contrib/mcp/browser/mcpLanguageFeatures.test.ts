@@ -86,7 +86,7 @@ suite("MCP Language Features", () => {
     });
     instantiationService.stub(ISecretStorageService, {
       onDidChangeSecret: Event.None,
-      get: async () => undefined,
+      get: () => Promise.resolve(undefined),
     });
     instantiationService.stub(IMcpCopilotGlobalConfigurationService, {
       getConfigurationResource: async () => options.copilotGlobalResource,

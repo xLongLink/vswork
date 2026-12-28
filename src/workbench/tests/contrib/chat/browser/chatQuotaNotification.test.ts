@@ -259,7 +259,7 @@ function createMockAssignmentService(
   const service: IWorkbenchAssignmentService = {
     _serviceBrand: undefined,
     onDidRefetchAssignments: Event.None,
-    getCurrentExperiments: async () => [],
+    getCurrentExperiments: () => Promise.resolve([]),
     getTreatmentWithAssignment: async () => ({
       value: undefined,
       hasAssignment: Promise.resolve(false),

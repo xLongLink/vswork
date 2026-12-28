@@ -225,8 +225,8 @@ suite("BreadcrumbsControl", () => {
       IOutlineService,
       new (class extends mock<IOutlineService>() {
         override readonly onDidChange = Event.None;
-        override async createOutline() {
-          return withOutline ? outline : undefined;
+        override createOutline() {
+          return Promise.resolve(withOutline ? outline : undefined);
         }
       })(),
     );

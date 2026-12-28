@@ -318,11 +318,11 @@ class NullStorageService implements IStorageService {
   readApplicationSharedValue(): Promise<string | undefined> {
     return Promise.resolve(undefined);
   }
-  async compareAndSwapApplicationSharedValue(): Promise<{
+  compareAndSwapApplicationSharedValue(): Promise<{
     swapped: boolean;
     currentValue: string | undefined;
   }> {
-    return { swapped: false, currentValue: undefined };
+    return Promise.resolve({ swapped: false, currentValue: undefined });
   }
 
   declare readonly _serviceBrand: undefined;
@@ -1223,7 +1223,7 @@ export function createEditorServices(
     onDidChangeManagedSettingsCompatibilityError: Event.None,
     managedSettingsFreshness: MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED,
     onDidChangeManagedSettingsFreshness: Event.None,
-    getDefaultAccount: async () => null,
+    getDefaultAccount: () => Promise.resolve(null),
     getDefaultAccountAuthenticationProvider: () => ({
       id: "test",
       name: "Test",
@@ -1232,8 +1232,8 @@ export function createEditorServices(
     }),
     resolveGitHubUrl: (path: string) => `https://github.com/${path}`,
     setDefaultAccountProvider: () => {},
-    refresh: async () => null,
-    signIn: async () => null,
+    refresh: () => Promise.resolve(null),
+    signIn: () => Promise.resolve(null),
     signOut: async () => {},
   });
 
@@ -1313,7 +1313,7 @@ export function createEditorServices(
     getNavigationBearing: () => ({ activeIdx: -1, totalCount: 0 }),
     clearFeedback: () => {},
     markFeedbackSubmitted: () => {},
-    submitFeedback: async () => false,
+    submitFeedback: () => Promise.resolve(false),
     addFeedbackAndSubmit: async () => {},
     setFeedbackResolved: () => {},
   });
@@ -1359,7 +1359,7 @@ export function createEditorServices(
 
   definePartialInstance(IPreferencesService, {
     _serviceBrand: undefined,
-    openSettings: async () => undefined,
+    openSettings: () => Promise.resolve(undefined),
   });
 
   // Allow additional services to override defaults
@@ -1536,8 +1536,8 @@ export function registerWorkbenchServices(
       override isWorkspaceTrusted() {
         return true;
       }
-      override async getUriTrustInfo(uri: URI) {
-        return { uri, trusted: true };
+      override getUriTrustInfo(uri: URI) {
+        return Promise.resolve({ uri, trusted: true });
       }
     })(),
   );

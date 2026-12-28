@@ -261,11 +261,11 @@ suite("FileDialogService", function () {
 
   test("Remote - filters default files/folders to RA (#195938)", async function () {
     class TestSimpleFileDialog implements ISimpleFileDialog {
-      async showOpenDialog(): Promise<URI[] | undefined> {
-        return [testFile];
+      showOpenDialog(): Promise<URI[] | undefined> {
+        return Promise.resolve([testFile]);
       }
-      async showSaveDialog(): Promise<URI | undefined> {
-        return testFile;
+      showSaveDialog(): Promise<URI | undefined> {
+        return Promise.resolve(testFile);
       }
       dispose(): void {}
     }

@@ -167,10 +167,11 @@ suite("CustomizationMarketplaceSources", () => {
       sources,
       {},
       CancellationToken.None,
-      async () => ({
-        items: [],
-        total: 1,
-      }),
+      () =>
+        Promise.resolve({
+          items: [],
+          total: 1,
+        }),
     );
     const pendingResult = new DeferredPromise<ICustomizationMarketplacePage>();
     const pending = queryEnabledCustomizationMarketplaceSources(

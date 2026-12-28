@@ -82,8 +82,8 @@ suite("ChatResourceGroupWidget", () => {
     instantiationService.stub(
       IFileDialogService,
       new (class extends mock<IFileDialogService>() {
-        override async defaultFilePath() {
-          return destination;
+        override defaultFilePath() {
+          return Promise.resolve(destination);
         }
         override async pickFileToSave(resource: URI) {
           suggested.push(resource.path);
@@ -183,11 +183,11 @@ suite("ChatResourceGroupWidget", () => {
       instantiationService.stub(
         IFileDialogService,
         new (class extends mock<IFileDialogService>() {
-          override async defaultFilePath() {
-            return destination;
+          override defaultFilePath() {
+            return Promise.resolve(destination);
           }
-          override async showOpenDialog() {
-            return [destination];
+          override showOpenDialog() {
+            return Promise.resolve([destination]);
           }
         })(),
       );

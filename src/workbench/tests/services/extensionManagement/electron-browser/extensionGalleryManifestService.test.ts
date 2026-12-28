@@ -315,8 +315,8 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       new (class extends mock<IDefaultAccountService>() {
         override readonly onDidChangeDefaultAccount =
           onDidChangeDefaultAccount.event;
-        override async getDefaultAccount() {
-          return defaultAccount;
+        override getDefaultAccount() {
+          return Promise.resolve(defaultAccount);
         }
       })(),
     );
@@ -1091,8 +1091,8 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
               override readonly accountStatus =
                 ExtensionGalleryAccountStatus.Eligible;
               override readonly onDidChangeAccount = Event.None;
-              override async getAccount() {
-                return { accessToken };
+              override getAccount() {
+                return Promise.resolve({ accessToken });
               }
             })(),
           );

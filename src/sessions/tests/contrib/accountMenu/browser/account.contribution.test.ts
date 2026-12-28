@@ -160,17 +160,19 @@ suite("Sessions - Account Menu", () => {
         IAuthenticationService,
         new (class extends mock<IAuthenticationService>() {
           override readonly onDidChangeSessions = Event.None;
-          override async getSessions() {
-            return signedIn
-              ? [
-                  {
-                    id: "test-session",
-                    accessToken: "test-token",
-                    account: { id: "test-account", label: "Test Account" },
-                    scopes: [],
-                  },
-                ]
-              : [];
+          override getSessions() {
+            return Promise.resolve(
+              signedIn
+                ? [
+                    {
+                      id: "test-session",
+                      accessToken: "test-token",
+                      account: { id: "test-account", label: "Test Account" },
+                      scopes: [],
+                    },
+                  ]
+                : [],
+            );
           }
         })(),
       );
@@ -473,7 +475,7 @@ suite("Sessions - Account Menu", () => {
       contextMatchesRules: () => true,
     });
     instantiationService.stub(ICommandService, {
-      executeCommand: async () => undefined,
+      executeCommand: () => Promise.resolve(undefined),
     });
     const configurationService = new TestConfigurationService();
     store.add(configurationService.onDidChangeConfigurationEmitter);
@@ -513,8 +515,8 @@ suite("Sessions - Account Menu", () => {
       new (class extends mock<IDefaultAccountService>() {
         override readonly onDidChangeDefaultAccount = Event.None;
         override readonly currentDefaultAccount = defaultAccount;
-        override async getDefaultAccount() {
-          return defaultAccount;
+        override getDefaultAccount() {
+          return Promise.resolve(defaultAccount);
         }
       })(),
     );
@@ -522,15 +524,15 @@ suite("Sessions - Account Menu", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = Event.None;
-        override async getSessions() {
-          return [
+        override getSessions() {
+          return Promise.resolve([
             {
               id: "session",
               accessToken: "token",
               account: { id: "account", label: "Alex" },
               scopes: [],
             },
-          ];
+          ]);
         }
       })(),
     );
@@ -718,7 +720,7 @@ suite("Sessions - Account Menu", () => {
       let current: IDefaultAccount | null = named;
       signOuts[name] = 0;
       const defaultAccountService = {
-        getDefaultAccount: async () => current,
+        getDefaultAccount: () => Promise.resolve(current),
         get currentDefaultAccount() {
           return current;
         },
@@ -787,7 +789,7 @@ suite("Sessions - Account Menu", () => {
     for (const [name, account] of Object.entries(accounts)) {
       outcomes[name] = { detail: undefined, signOuts: 0 };
       const defaultAccountService = {
-        getDefaultAccount: async () => account,
+        getDefaultAccount: () => Promise.resolve(account),
         currentDefaultAccount: account,
         signOut: async () => {
           outcomes[name].signOuts++;

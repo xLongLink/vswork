@@ -1270,8 +1270,8 @@ suite("VoiceSessionController", () => {
       override async createChatSession(): Promise<IChatModelReference> {
         return chatService.startNewLocalSession(ChatAgentLocation.Chat);
       }
-      override async respondToSession(): Promise<IVoiceDispatchResult> {
-        return { ok: true };
+      override respondToSession(): Promise<IVoiceDispatchResult> {
+        return Promise.resolve({ ok: true });
       }
     })(),
     persisted?: IVoiceTranscriptTurn[],
@@ -1295,17 +1295,19 @@ suite("VoiceSessionController", () => {
         chatService,
         commandService,
         new (class extends mock<IAuthenticationService>() {
-          override async getSessions() {
-            return persisted
-              ? [
-                  {
-                    id: "voice",
-                    account: { id: "user", label: "test-user" },
-                    accessToken: "token",
-                    scopes: [],
-                  },
-                ]
-              : [];
+          override getSessions() {
+            return Promise.resolve(
+              persisted
+                ? [
+                    {
+                      id: "voice",
+                      account: { id: "user", label: "test-user" },
+                      accessToken: "token",
+                      scopes: [],
+                    },
+                  ]
+                : [],
+            );
           }
         })(),
         new (class extends mock<IVoiceTranscriptStore>() {

@@ -45,7 +45,7 @@ suite("ExtHostChatAgents2", function () {
   function createParticipant(
     dynamic = false,
     enablePrivateApi = false,
-    handler: vscode.ChatExtendedRequestHandler = async () => ({}),
+    handler: vscode.ChatExtendedRequestHandler = () => Promise.resolve({}),
   ) {
     let handle = -1;
     let unregisterCount = 0;

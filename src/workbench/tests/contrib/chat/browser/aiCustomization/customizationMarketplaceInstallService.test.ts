@@ -750,8 +750,8 @@ suite("CustomizationMarketplaceInstallService", () => {
         enabled: true,
         installProvider: provider,
         searchProvider: {
-          async query() {
-            return { items: [] };
+          query() {
+            return Promise.resolve({ items: [] });
           },
         },
       });
@@ -762,8 +762,8 @@ suite("CustomizationMarketplaceInstallService", () => {
           override readonly sources = [];
           override readonly allSources = [];
           override readonly onDidChangeSources = Event.None;
-          override async query() {
-            return { items: [] };
+          override query() {
+            return Promise.resolve({ items: [] });
           }
         })(),
       );
@@ -1191,8 +1191,8 @@ suite("CustomizationMarketplaceInstallService", () => {
       enabled: true,
       installProvider: provider,
       searchProvider: {
-        async query() {
-          return { items: [] };
+        query() {
+          return Promise.resolve({ items: [] });
         },
       },
     });
@@ -1327,8 +1327,8 @@ suite("CustomizationMarketplaceInstallService", () => {
       enabled: true,
       installProvider: provider,
       searchProvider: {
-        async query() {
-          return { items: [] };
+        query() {
+          return Promise.resolve({ items: [] });
         },
       },
     });
@@ -2631,8 +2631,8 @@ suite("CustomizationMarketplaceInstallService", () => {
           override readonly sources = [];
           override readonly allSources = [];
           override readonly onDidChangeSources = Event.None;
-          override async query() {
-            return { items: [] };
+          override query() {
+            return Promise.resolve({ items: [] });
           }
         })(),
       );

@@ -532,11 +532,11 @@ suite("ChatViewHostService", () => {
   test("a new chat of its own that falls back to the Chat view makes it the host once it commits, also of a chat that the registered host could show", async () => {
     const { service, view, shownSession, showView } = createService();
     showView();
-    Object.assign(view, { newChat: async () => true });
+    Object.assign(view, { newChat: () => Promise.resolve(true) });
     const registration = registerHost(service, {
       ...upcastPartial<IChatViewHost>({}),
       canShow: () => true,
-      newChat: async () => false,
+      newChat: () => Promise.resolve(false),
     });
     await service.newChat(undefined, { ownChat: true });
     const committed = URI.parse("agent-host-copilot:/committed");
@@ -571,7 +571,7 @@ suite("ChatViewHostService", () => {
     const registration = registerHost(service, {
       ...upcastPartial<IChatViewHost>({}),
       canShow: (resource) => resource.scheme !== localDraft.scheme,
-      openSession: async () => undefined,
+      openSession: () => Promise.resolve(undefined),
     });
     steps.push(service.chatViewHosts.get());
     await service.openSession(URI.parse("agent-host-copilot:/session"));
@@ -600,7 +600,7 @@ suite("ChatViewHostService", () => {
       ...upcastPartial<IChatViewHost>({}),
       shownSession: hostShown,
       canShow: (resource) => resource.scheme !== localChat.scheme,
-      openSession: async () => undefined,
+      openSession: () => Promise.resolve(undefined),
     });
     const steps: Record<string, string | undefined> = {};
     steps.registered = shown();
@@ -651,9 +651,9 @@ suite("ChatViewHostService", () => {
       ...upcastPartial<IChatViewHost>({}),
       shownSession: hostShown,
       canShow: (resource) => resource.scheme !== localChat.scheme,
-      openSession: async () => undefined,
-      reveal: async () => undefined,
-      newChat: async () => takesNewChat,
+      openSession: () => Promise.resolve(undefined),
+      reveal: () => Promise.resolve(undefined),
+      newChat: () => Promise.resolve(takesNewChat),
     });
     const steps: string[] = [];
     await service.openSession(localChat);
@@ -698,7 +698,7 @@ suite("ChatViewHostService", () => {
         reason: "open" as const,
       }),
       canShow: (resource: URI) => resource.scheme !== localChat.scheme,
-      openSession: async () => undefined,
+      openSession: () => Promise.resolve(undefined),
     });
     const a = registerHost(service, createHost("a"));
     const b = registerHost(service, createHost("b"));
@@ -767,7 +767,7 @@ suite("ChatViewHostService", () => {
     const registration = registerHost(service, {
       ...upcastPartial<IChatViewHost>({}),
       newChat: () => declined.p,
-      openSession: async () => undefined,
+      openSession: () => Promise.resolve(undefined),
     });
     const newChat = service.newChat(undefined, { ownChat: true });
     await service.openSession(URI.parse("agent-host-copilot:/opened"));
@@ -790,7 +790,7 @@ suite("ChatViewHostService", () => {
     const registration = registerHost(service, {
       ...upcastPartial<IChatViewHost>({}),
       newChat: () => declined.p,
-      openSession: async () => undefined,
+      openSession: () => Promise.resolve(undefined),
     });
     const results: Record<string, boolean> = {};
 
@@ -922,7 +922,7 @@ suite("ChatViewHostService", () => {
   test("the Chat view shows the composer of a new chat that it started while the chats open elsewhere, until a chat shows", async () => {
     const { service, view, shownSession, showView } = createService();
     showView();
-    Object.assign(view, { newChat: async () => true });
+    Object.assign(view, { newChat: () => Promise.resolve(true) });
     const elsewhere = service.register({ chatsOpenElsewhere: true });
     const steps = [service.sessionsOnly.get()];
     await service.newChat(undefined, { ownChat: true });
@@ -944,7 +944,7 @@ suite("ChatViewHostService", () => {
   test("Editor Area hides an existing composer without discarding it when switching back", async () => {
     const { service, view, showView } = createService();
     showView();
-    Object.assign(view, { newChat: async () => true });
+    Object.assign(view, { newChat: () => Promise.resolve(true) });
     await service.newChat(undefined, { ownChat: true });
 
     const before = service.sessionsOnly.get();

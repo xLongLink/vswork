@@ -7763,8 +7763,8 @@ suite("AutomationsCardsWidget", () => {
     instantiationService.stub(
       IFileDialogService,
       new (class extends mock<IFileDialogService>() {
-        override async showOpenDialog(): Promise<URI[]> {
-          return [resource];
+        override showOpenDialog(): Promise<URI[]> {
+          return Promise.resolve([resource]);
         }
       })(),
     );
@@ -7879,8 +7879,8 @@ suite("AutomationsCardsWidget", () => {
     instantiationService.stub(
       IFileDialogService,
       new (class extends mock<IFileDialogService>() {
-        override async showOpenDialog(): Promise<URI[]> {
-          return [resource];
+        override showOpenDialog(): Promise<URI[]> {
+          return Promise.resolve([resource]);
         }
       })(),
     );

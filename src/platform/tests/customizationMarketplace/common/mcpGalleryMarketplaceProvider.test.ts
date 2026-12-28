@@ -62,8 +62,8 @@ suite("McpGalleryMarketplaceProvider", () => {
   const product = { mcpGallery: { serviceUrl: productUrl } } as IProductService;
   const manifest = (url: string) =>
     new (class extends mock<IMcpGalleryManifestService>() {
-      override async getMcpGalleryManifest() {
-        return { url, version: "v0.1", resources: [] };
+      override getMcpGalleryManifest() {
+        return Promise.resolve({ url, version: "v0.1", resources: [] });
       }
     })();
   const configuration = (
@@ -536,8 +536,8 @@ suite("McpGalleryMarketplaceProvider", () => {
 
   test("retains the registry card URL for provider-owned installation", async () => {
     const gallery = new (class extends mock<IMcpGalleryService>() {
-      override async queryPage() {
-        return { items: [server] };
+      override queryPage() {
+        return Promise.resolve({ items: [server] });
       }
     })();
     const manifests = new (class extends mock<IMcpGalleryManifestService>() {
@@ -724,11 +724,19 @@ suite("McpGalleryMarketplaceProvider", () => {
       }
     })();
     const manifests = new (class extends mock<IMcpGalleryManifestService>() {
-      override async getMcpGalleryManifest() {
-        return { url: customUrl, version: "v0.1", resources: [] };
+      override getMcpGalleryManifest() {
+        return Promise.resolve({
+          url: customUrl,
+          version: "v0.1",
+          resources: [],
+        });
       }
-      override async getDefaultMcpGalleryManifest() {
-        return { url: productUrl, version: "v0.1", resources: [] };
+      override getDefaultMcpGalleryManifest() {
+        return Promise.resolve({
+          url: productUrl,
+          version: "v0.1",
+          resources: [],
+        });
       }
     })();
     const provider = new McpGalleryMarketplaceProvider(

@@ -108,7 +108,7 @@ suite("Artifact Integration Protocol", () => {
       invoke: async () => {
         throw new Error("Not invoked by these tests");
       },
-      getRuns: async () => ({ runs: [] }),
+      getRuns: () => Promise.resolve({ runs: [] }),
       acquireDetails: async () => {
         detailReferences++;
         const lease = toDisposable(() => detailReferences--);

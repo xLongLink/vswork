@@ -80,8 +80,8 @@ suite("RunTaskTool", () => {
                 },
               ],
             ]),
-          getActiveTasks: async () => [],
-          getBusyTasks: async () => [],
+          getActiveTasks: () => Promise.resolve([]),
+          getBusyTasks: () => Promise.resolve([]),
           run: async (task, _options, source) => {
             runs.push({ task, source });
             return undefined;

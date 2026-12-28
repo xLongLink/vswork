@@ -348,7 +348,7 @@ suite("MCP configuration entry points", () => {
     instantiation.stub(IMcpService, { servers });
     instantiation.stub(IMcpRegistry, { collections });
     instantiation.stub(IMcpCopilotGlobalConfigurationService, {
-      getConfigurationResource: async () => undefined,
+      getConfigurationResource: () => Promise.resolve(undefined),
     });
     instantiation.stub(IMcpResourceScannerService, {});
     instantiation.stub(IAllowedMcpServersService, { isAllowed: () => true });
@@ -1619,7 +1619,7 @@ suite("MCP configuration entry points", () => {
     test("unavailable host falls back to VS Code user configuration", async () => {
       const fixture = setupGlobal();
       fixture.instantiation.stub(IMcpCopilotGlobalConfigurationService, {
-        getConfigurationResource: async () => undefined,
+        getConfigurationResource: () => Promise.resolve(undefined),
       });
       fixture.quickInput.selections.push("Command (stdio)", "Global");
       fixture.quickInput.inputs.push("node server.js", installable.name);
@@ -2249,7 +2249,7 @@ suite("MCP configuration entry points", () => {
       const created: { resource: string; content: string }[] = [];
       const commands: unknown[][] = [];
       fixture.instantiation.stub(IMcpCopilotGlobalConfigurationService, {
-        getConfigurationResource: async () => resource,
+        getConfigurationResource: () => Promise.resolve(resource),
       });
       fixture.instantiation.stub(ILabelService, {
         getUriLabel: (uri) => uri.path,
@@ -2415,12 +2415,13 @@ suite("MCP configuration entry points", () => {
       const fixture = setup(true);
       const created: { resource: string; content: string }[] = [];
       fixture.instantiation.stub(IMcpCopilotGlobalConfigurationService, {
-        getConfigurationResource: async () => resource,
+        getConfigurationResource: () => Promise.resolve(resource),
       });
       fixture.instantiation.stub(
         IRemoteUserDataProfilesService,
         upcastDeepPartial<IRemoteUserDataProfilesService>({
-          getRemoteProfile: async () => ({ mcpResource: remoteVscode }),
+          getRemoteProfile: () =>
+            Promise.resolve({ mcpResource: remoteVscode }),
         }),
       );
       fixture.instantiation.stub(ILabelService, {

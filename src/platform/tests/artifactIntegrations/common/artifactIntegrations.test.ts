@@ -206,7 +206,9 @@ const codeAction: ArtifactAction = {
   executionScope: "resource",
   prepare: async () => ({
     kind: "ready",
-    value: { run: async () => ({ kind: "completed", summary: "Done" }) },
+    value: {
+      run: () => Promise.resolve({ kind: "completed", summary: "Done" }),
+    },
   }),
 };
 
@@ -330,7 +332,7 @@ function fixture(
     isSessionArchived: async (id) => archivedSessions.has(id),
     onDidChangeSessionArchived: archivedChanges.event,
     onDidDeleteSession: deletedSessions.event,
-    authorize: async () => ({ kind: "allowed" }),
+    authorize: () => Promise.resolve({ kind: "allowed" }),
     postNotice: async (notice) => {
       notices.push(notice);
     },
@@ -591,7 +593,8 @@ suite("Artifact Integrations", () => {
           label: "Act",
           iconId: "play",
           kind: "prompt",
-          prepare: async () => ({ kind: "ready", value: { text: "Act" } }),
+          prepare: () =>
+            Promise.resolve({ kind: "ready", value: { text: "Act" } }),
         };
         const f = fixture(store, action);
         f.runtime.chat.observeChat = () => ({
@@ -664,7 +667,8 @@ suite("Artifact Integrations", () => {
         label: "Act",
         iconId: "play",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Act" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Act" } }),
       });
       const reference = store.add(
         await f.service.acquireArtifact("session", artifact.id),
@@ -1978,7 +1982,8 @@ suite("Artifact Integrations", () => {
     run(async (store) => {
       const f = fixture(store, {
         ...codeAction,
-        prepare: async () => ({ kind: "skip", reason: "No work needed" }),
+        prepare: () =>
+          Promise.resolve({ kind: "skip", reason: "No work needed" }),
       });
       const reference = store.add(
         await f.service.acquireArtifact("session", artifact.id),
@@ -2227,7 +2232,8 @@ suite("Artifact Integrations", () => {
             return {
               kind: "ready",
               value: {
-                run: async () => ({ kind: "completed", summary: "Done" }),
+                run: () =>
+                  Promise.resolve({ kind: "completed", summary: "Done" }),
               },
             };
           },
@@ -2400,10 +2406,11 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({
-          kind: "ready",
-          value: { text: "Analyse this resource" },
-        }),
+        prepare: () =>
+          Promise.resolve({
+            kind: "ready",
+            value: { text: "Analyse this resource" },
+          }),
       };
       const f = fixture(store, action);
       const reference = store.add(
@@ -3114,7 +3121,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action);
       const submit = f.runtime.chat.submit;
@@ -3156,10 +3164,11 @@ suite("Artifact Integrations", () => {
           label: "Analyse",
           iconId: "graph",
           kind: "prompt",
-          prepare: async () => ({
-            kind: "ready",
-            value: { text: "Model-facing instructions" },
-          }),
+          prepare: () =>
+            Promise.resolve({
+              kind: "ready",
+              value: { text: "Model-facing instructions" },
+            }),
         };
         const f = fixture(store, action);
         const model = store.add(
@@ -3277,7 +3286,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "graph",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       });
       const model = store.add(
         await f.service.acquireArtifact("session", artifact.id),
@@ -3320,7 +3330,8 @@ suite("Artifact Integrations", () => {
         iconId: "graph",
         activityLabel: "Analysing",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       });
       const model = store.add(
         await f.service.acquireArtifact("session", artifact.id),
@@ -3537,7 +3548,8 @@ suite("Artifact Integrations", () => {
           label: "Analyse",
           iconId: "search",
           kind: "prompt",
-          prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+          prepare: () =>
+            Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
         };
         const f = fixture(store, action);
         let opened = 0;
@@ -3613,7 +3625,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action);
       const observed = new DeferredPromise<void>();
@@ -3658,7 +3671,8 @@ suite("Artifact Integrations", () => {
           label: "Analyse",
           iconId: "search",
           kind: "prompt",
-          prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+          prepare: () =>
+            Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
         };
         const f = fixture(store, action);
         const state = observableValue("chat", {
@@ -3710,7 +3724,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action);
       const reference = store.add(
@@ -3764,7 +3779,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action);
       const reference = store.add(
@@ -3803,7 +3819,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action);
       const sent = new DeferredPromise<void>();
@@ -3848,7 +3865,8 @@ suite("Artifact Integrations", () => {
           label: "Analyse",
           iconId: "search",
           kind: "prompt",
-          prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+          prepare: () =>
+            Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
         };
         const f = fixture(store, action);
         const submitted = new DeferredPromise<void>();
@@ -3911,7 +3929,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const firstStore = store.add(new DisposableStore());
       const first = fixture(firstStore, action);
@@ -3975,7 +3994,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action);
       const reference = store.add(
@@ -4054,7 +4074,8 @@ suite("Artifact Integrations", () => {
       label: "Analyse",
       iconId: "search",
       kind: "prompt",
-      prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+      prepare: () =>
+        Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
     };
     const firstStore = store.add(new DisposableStore());
     const first = fixture(firstStore, action);
@@ -4202,10 +4223,11 @@ suite("Artifact Integrations", () => {
                 label: "Analyse",
                 iconId: "search",
                 kind: "prompt",
-                prepare: async () => ({
-                  kind: "ready",
-                  value: { text: "Analyse" },
-                }),
+                prepare: () =>
+                  Promise.resolve({
+                    kind: "ready",
+                    value: { text: "Analyse" },
+                  }),
               }
             : {
                 ...codeAction,
@@ -4303,7 +4325,8 @@ suite("Artifact Integrations", () => {
         label: "Analyse",
         iconId: "search",
         kind: "prompt",
-        prepare: async () => ({ kind: "ready", value: { text: "Analyse" } }),
+        prepare: () =>
+          Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action, new MemoryStorage(), {
         ...artifact,
@@ -4348,10 +4371,11 @@ suite("Artifact Integrations", () => {
             },
           },
         }),
-        reconcile: async () => ({
-          kind: "completed",
-          summary: "Verified externally",
-        }),
+        reconcile: () =>
+          Promise.resolve({
+            kind: "completed",
+            summary: "Verified externally",
+          }),
       };
       const f = fixture(store, action);
       const reference = store.add(

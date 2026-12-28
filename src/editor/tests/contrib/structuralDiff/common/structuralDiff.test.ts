@@ -956,10 +956,12 @@ suite("Structural diff", () => {
   for (const unavailable of [true, false]) {
     test(`rejects ${unavailable ? "unavailable" : "incomplete"} text diffs`, async () => {
       worker = new (class extends mock<IEditorWorkerService>() {
-        override async computeDiff(): Promise<IDocumentDiff | null> {
-          return unavailable
-            ? null
-            : { identical: false, quitEarly: true, changes: [], moves: [] };
+        override computeDiff(): Promise<IDocumentDiff | null> {
+          return Promise.resolve(
+            unavailable
+              ? null
+              : { identical: false, quitEarly: true, changes: [], moves: [] },
+          );
         }
       })();
       store.add(

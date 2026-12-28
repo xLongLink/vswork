@@ -107,7 +107,7 @@ suite("Sessions - New Nested Session composer", () => {
           label: "Browse...",
           icon: Codicon.folderOpened,
           providerId: "p",
-          run: async () => undefined,
+          run: () => Promise.resolve(undefined),
         },
       ],
     };
@@ -223,8 +223,9 @@ suite("Sessions - New Nested Session composer", () => {
     const controls = store.add(
       instantiationService.createInstance(NestedChatWorkspaceControls, {
         support: value,
-        resolveFolder: host.resolveFolder ?? (async () => folderInfo),
-        getBranches: async () => ["main", "release"],
+        resolveFolder:
+          host.resolveFolder ?? (() => Promise.resolve(folderInfo)),
+        getBranches: () => Promise.resolve(["main", "release"]),
         getFolderSources: () => ({
           recentFolders: host.recentFolders ?? [URI.file("/recent")],
           canOpenLocalFolder: true,
@@ -575,12 +576,12 @@ suite("Sessions - New Nested Session composer", () => {
       folderExists: async (folder) => folder.path !== "/repo",
     });
     const cannotTell = createControls(constObservable(support(repo)), git, {
-      folderExists: async () => undefined,
+      folderExists: () => Promise.resolve(undefined),
     });
     const singleFolder = createControls(
       constObservable(support(repo, false)),
       git,
-      { folderExists: async () => false },
+      { folderExists: () => Promise.resolve(false) },
     );
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
@@ -683,7 +684,7 @@ suite("Sessions - New Nested Session composer", () => {
       cancelled.cancel();
       assert.deepStrictEqual(
         {
-          found: await check(async () => ({})),
+          found: await check(() => Promise.resolve({})),
           notFound: await check(() =>
             Promise.reject(
               createFileSystemProviderError(
@@ -882,15 +883,15 @@ suite("Sessions - New Nested Session composer", () => {
           resolves++;
           return git;
         },
-        getBranches: async () => [],
+        getBranches: () => Promise.resolve([]),
         getFolderSources: () => ({
           recentFolders: [],
           canOpenLocalFolder: false,
         }),
         describeNoWorkspace: () => getNoWorkspaceChoicePresentation(undefined),
         describeFolder: () => undefined,
-        folderExists: async () => true,
-        openLocalFolder: async () => undefined,
+        folderExists: () => Promise.resolve(true),
+        openLocalFolder: () => Promise.resolve(undefined),
       }),
     );
     const unsupported = { resolves, workspace: controls.getWorkspace() };
@@ -927,15 +928,15 @@ suite("Sessions - New Nested Session composer", () => {
           resolves++;
           return info;
         },
-        getBranches: async () => [],
+        getBranches: () => Promise.resolve([]),
         getFolderSources: () => ({
           recentFolders: [],
           canOpenLocalFolder: false,
         }),
         describeNoWorkspace: () => getNoWorkspaceChoicePresentation(undefined),
         describeFolder: () => undefined,
-        folderExists: async () => true,
-        openLocalFolder: async () => undefined,
+        folderExists: () => Promise.resolve(true),
+        openLocalFolder: () => Promise.resolve(undefined),
       }),
     );
     const settle = () =>
@@ -999,15 +1000,15 @@ suite("Sessions - New Nested Session composer", () => {
           new Promise<INestedChatFolderInfo>((resolve) => {
             answers.push(() => resolve(git));
           }),
-        getBranches: async () => [],
+        getBranches: () => Promise.resolve([]),
         getFolderSources: () => ({
           recentFolders: [],
           canOpenLocalFolder: false,
         }),
         describeNoWorkspace: () => getNoWorkspaceChoicePresentation(undefined),
         describeFolder: () => undefined,
-        folderExists: async () => true,
-        openLocalFolder: async () => undefined,
+        folderExists: () => Promise.resolve(true),
+        openLocalFolder: () => Promise.resolve(undefined),
       }),
     );
     const settle = () =>
@@ -1086,7 +1087,7 @@ suite("Sessions - New Nested Session composer", () => {
 
   test("a selection made during refresh is not overwritten by the refreshed folder", async () => {
     const refreshed = new DeferredPromise<INestedChatFolderInfo>();
-    let resolveFolder = async () => git;
+    let resolveFolder = () => Promise.resolve(git);
     const h = createControls(constObservable(support(repo)), git, {
       resolveFolder: () => resolveFolder(),
     });
@@ -1113,7 +1114,7 @@ suite("Sessions - New Nested Session composer", () => {
       for (const fails of [false, true]) {
         const superseded = new DeferredPromise<INestedChatFolderInfo>();
         const refreshed = new DeferredPromise<INestedChatFolderInfo>();
-        let resolveFolder = async () => git;
+        let resolveFolder = () => Promise.resolve(git);
         const h = createControls(constObservable(support(repo)), git, {
           resolveFolder: () => resolveFolder(),
         });

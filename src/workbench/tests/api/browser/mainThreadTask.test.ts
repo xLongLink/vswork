@@ -96,7 +96,7 @@ suite("MainThreadTask custom execution startup", () => {
   };
 
   function createTask(
-    callback: CustomExecution["callback"] = async () => pty,
+    callback: CustomExecution["callback"] = () => Promise.resolve(pty),
   ): Task {
     return new Task(
       { type: "testTask", name: "starting", value: "${test}" },

@@ -184,16 +184,16 @@ class TestRemoteTunnelService extends mock<IRemoteTunnelService>() {
   override readonly onDidTokenFailed = Event.None;
   readonly startedModes: ActiveTunnelMode[] = [];
 
-  override async getMode() {
-    return INACTIVE_TUNNEL_MODE;
+  override getMode() {
+    return Promise.resolve(INACTIVE_TUNNEL_MODE);
   }
 
-  override async getTunnelStatus(): Promise<TunnelStatus> {
-    return { type: "disconnected" };
+  override getTunnelStatus(): Promise<TunnelStatus> {
+    return Promise.resolve({ type: "disconnected" });
   }
 
-  override async initialize(): Promise<TunnelStatus> {
-    return { type: "disconnected" };
+  override initialize(): Promise<TunnelStatus> {
+    return Promise.resolve({ type: "disconnected" });
   }
 
   override async startTunnel(mode: ActiveTunnelMode): Promise<TunnelStatus> {
@@ -255,8 +255,8 @@ class TestExtensionService extends mock<IExtensionService>() {
 }
 
 class TestDialogService extends mock<IDialogService>() {
-  override async confirm() {
-    return { confirmed: true };
+  override confirm() {
+    return Promise.resolve({ confirmed: true });
   }
 }
 

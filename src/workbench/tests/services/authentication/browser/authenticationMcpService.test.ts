@@ -54,8 +54,8 @@ suite("AuthenticationMcpService", () => {
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = Event.None;
         override readonly onDidUnregisterAuthenticationProvider = Event.None;
-        override async getAccounts() {
-          return [{ id: "account", label: "Test Account" }];
+        override getAccounts() {
+          return Promise.resolve([{ id: "account", label: "Test Account" }]);
         }
         override getProvider() {
           return new (class extends mock<IAuthenticationProvider>() {

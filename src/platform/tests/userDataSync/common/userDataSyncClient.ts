@@ -441,8 +441,8 @@ export class UserDataSyncTestServer implements IRequestService {
     private readonly retryAfter?: number,
   ) {}
 
-  async resolveProxy(url: string): Promise<string | undefined> {
-    return url;
+  resolveProxy(url: string): Promise<string | undefined> {
+    return Promise.resolve(url);
   }
   lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
     return Promise.resolve(undefined);
@@ -745,8 +745,8 @@ export class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
     return keys;
   }
 
-  async resolveFormattingOptions(_file?: URI): Promise<FormattingOptions> {
-    return { eol: "\n", insertSpaces: false, tabSize: 4 };
+  resolveFormattingOptions(_file?: URI): Promise<FormattingOptions> {
+    return Promise.resolve({ eol: "\n", insertSpaces: false, tabSize: 4 });
   }
 }
 

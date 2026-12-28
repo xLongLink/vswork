@@ -1069,11 +1069,11 @@ suite("LanguageModelToolsConfirmationService", () => {
     const customActions: ILanguageModelToolConfirmationActions[] = [
       {
         label: "Custom Action 1",
-        select: async () => true,
+        select: () => Promise.resolve(true),
       },
       {
         label: "Custom Action 2",
-        select: async () => true,
+        select: () => Promise.resolve(true),
       },
     ];
 
@@ -1098,7 +1098,7 @@ suite("LanguageModelToolsConfirmationService", () => {
     const customActions: ILanguageModelToolConfirmationActions[] = [
       {
         label: "Custom Action Only",
-        select: async () => true,
+        select: () => Promise.resolve(true),
       },
     ];
 
@@ -1220,7 +1220,7 @@ suite("LanguageModelToolsConfirmationService", () => {
     const customActions: ILanguageModelToolConfirmationActions[] = [
       {
         label: "Custom Pre Action",
-        select: async () => true,
+        select: () => Promise.resolve(true),
       },
     ];
     const contribution: ILanguageModelToolConfirmationContribution = {
@@ -1230,7 +1230,7 @@ suite("LanguageModelToolsConfirmationService", () => {
       getPostConfirmActions: () => [
         {
           label: "Custom Post Action",
-          select: async () => true,
+          select: () => Promise.resolve(true),
         },
       ],
     };

@@ -233,10 +233,8 @@ suite("SCM structural diff tree", () => {
         override hasChildren(candidate: ISCMResource): boolean {
           return candidate === resource;
         }
-        override async getChildren(): Promise<
-          readonly SCMStructuralDiffElement[]
-        > {
-          return [parent];
+        override getChildren(): Promise<readonly SCMStructuralDiffElement[]> {
+          return Promise.resolve([parent]);
         }
       })();
       const viewService = new (class extends mock<ISCMViewService>() {
@@ -286,10 +284,8 @@ suite("SCM structural diff tree", () => {
         override hasChildren(): boolean {
           return enabled;
         }
-        override async getChildren(): Promise<
-          readonly SCMStructuralDiffElement[]
-        > {
-          return enabled ? [parent] : [];
+        override getChildren(): Promise<readonly SCMStructuralDiffElement[]> {
+          return Promise.resolve(enabled ? [parent] : []);
         }
       })();
       const viewService = new (class extends mock<ISCMViewService>() {
@@ -470,10 +466,8 @@ suite("SCM structural diff tree", () => {
       override hasChildren(candidate: ISCMResource): boolean {
         return candidate === resource;
       }
-      override async getChildren(): Promise<
-        readonly SCMStructuralDiffElement[]
-      > {
-        return [parent, status];
+      override getChildren(): Promise<readonly SCMStructuralDiffElement[]> {
+        return Promise.resolve([parent, status]);
       }
     })();
     const viewService = new (class extends mock<ISCMViewService>() {
@@ -1794,8 +1788,8 @@ suite("SCM structural diff tree", () => {
       }
     })();
     const editorService = new (class extends mock<IEditorService>() {
-      override async openEditor(): Promise<ITextDiffEditorPane> {
-        return pane;
+      override openEditor(): Promise<ITextDiffEditorPane> {
+        return Promise.resolve(pane);
       }
     })();
     await openSCMStructuralDiff(

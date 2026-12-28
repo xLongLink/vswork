@@ -79,7 +79,9 @@ suite("ExtHostGitExtensionService", () => {
         upcastPartial<IExtHostExtensionService>({
           activateByIdWithErrors: async () => {},
           getExtensionExports: () => ({
-            getAPI: () => ({ openRepository: async () => repository }),
+            getAPI: () => ({
+              openRepository: () => Promise.resolve(repository),
+            }),
           }),
         }),
       ),

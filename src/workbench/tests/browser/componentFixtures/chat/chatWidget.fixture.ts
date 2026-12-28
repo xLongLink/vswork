@@ -507,7 +507,7 @@ export async function renderChatWidget(
       }
       reg.definePartialInstance(ITerminalChatService, {
         getTerminalInstanceByExecutionId: () => undefined,
-        getTerminalInstanceByToolSessionId: async () => undefined,
+        getTerminalInstanceByToolSessionId: () => Promise.resolve(undefined),
         registerProgressPart: () => toDisposable(() => {}),
         setFocusedProgressPart: () => {},
         clearFocusedProgressPart: () => {},

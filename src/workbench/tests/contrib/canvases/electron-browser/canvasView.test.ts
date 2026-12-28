@@ -127,7 +127,7 @@ suite("CanvasView", () => {
     instantiationService.stub(ICanvasService, {
       enabled: constObservable(true),
       isPresentable: () => true,
-      resolveCanvasModel: async () => ({ model, reused: true }),
+      resolveCanvasModel: () => Promise.resolve({ model, reused: true }),
     });
     instantiationService.stub(IAccessibilityService, {
       isScreenReaderOptimized: () => false,

@@ -172,14 +172,14 @@ suite("Sessions - Appearance tools", () => {
         event: Event.None,
         dispose: () => {},
       }),
-      getSourceFoldersInDiscoveryOrder: async () => [],
+      getSourceFoldersInDiscoveryOrder: () => Promise.resolve([]),
       listFilesWithSource: async (type, storage) =>
         type === PromptsType.skill
           ? localSkills
               .filter((skill) => skill.storage === storage)
               .map(({ uri, source }) => ({ uri, source }))
           : [],
-      findAgentSkills: async () => localSkills,
+      findAgentSkills: () => Promise.resolve(localSkills),
     });
     await Promise.all(
       [

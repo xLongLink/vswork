@@ -395,7 +395,7 @@ suite("ChatExpNotification", () => {
           {
             _serviceBrand: undefined,
             onDidRefetchAssignments: onDidRefetchAssignments.event,
-            getCurrentExperiments: async () => [],
+            getCurrentExperiments: () => Promise.resolve([]),
             getTreatmentWithAssignment: async () => ({
               value: undefined,
               hasAssignment: Promise.resolve(false),

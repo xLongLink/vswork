@@ -159,8 +159,8 @@ async function renderHover(
       registry.defineInstance(
         ICustomizationMigrationService,
         new (class extends mock<ICustomizationMigrationService>() {
-          override async computeMigrationHint() {
-            return migration;
+          override computeMigrationHint() {
+            return Promise.resolve(migration);
           }
         })(),
       );

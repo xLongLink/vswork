@@ -138,9 +138,9 @@ suite("AbstractTaskService", () => {
       Object.create(AbstractTaskService.prototype),
       {
         _workspaceTrustManagementService: trust,
-        _trust: async () => true,
+        _trust: () => Promise.resolve(true),
         _createResolver: () => ({}),
-        _saveBeforeRun: async () => false,
+        _saveBeforeRun: () => Promise.resolve(false),
         _getTaskSystem: () => ({
           run: (task: Task) => {
             launches.push(task);
@@ -196,7 +196,10 @@ suite("AbstractTaskService", () => {
         const providers = new Map<number, ITaskProvider>([
           [
             1,
-            { provideTasks: () => first.p, resolveTask: async () => undefined },
+            {
+              provideTasks: () => first.p,
+              resolveTask: () => Promise.resolve(undefined),
+            },
           ],
           [
             2,
@@ -206,7 +209,7 @@ suite("AbstractTaskService", () => {
                 clock.tick(1);
                 return second.p;
               },
-              resolveTask: async () => undefined,
+              resolveTask: () => Promise.resolve(undefined),
             },
           ],
         ]);

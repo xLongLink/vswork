@@ -202,8 +202,8 @@ function createManifestService(
       : McpGalleryManifestStatus.Unavailable,
     onDidChangeMcpGalleryManifestStatus: Event.None,
     onDidChangeMcpGalleryManifest: Event.None,
-    getMcpGalleryManifest: async () => manifest,
-    getDefaultMcpGalleryManifest: async () => manifest,
+    getMcpGalleryManifest: () => Promise.resolve(manifest),
+    getDefaultMcpGalleryManifest: () => Promise.resolve(manifest),
   };
 }
 

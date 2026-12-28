@@ -107,7 +107,7 @@ suite("UserDataProfileManagementService", () => {
     });
     instantiationService.stub(IUriIdentityService, { extUri });
     instantiationService.stub(IExtensionService, {
-      stopExtensionHosts: async () => true,
+      stopExtensionHosts: () => Promise.resolve(true),
       startExtensionHosts: async () => {},
     });
 

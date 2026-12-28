@@ -286,7 +286,7 @@ suite("RunInTerminalTool", () => {
         onExitEmitter.fire(0);
         onDisposedEmitter.fire(createdTerminalInstance);
       },
-      getCwdResource: async () => undefined,
+      getCwdResource: () => Promise.resolve(undefined),
       isDisposed: false,
     } as unknown as ITerminalInstance;
     terminalServiceDisposeEmitter = new Emitter<ITerminalInstance>();
@@ -373,7 +373,7 @@ suite("RunInTerminalTool", () => {
       isEnabled: async (precheckInputs) =>
         sandboxEnabled &&
         isDefaultChatPermissionSandboxPrecheckInputs(precheckInputs),
-      isSandboxAllowNetworkEnabled: async () => false,
+      isSandboxAllowNetworkEnabled: () => Promise.resolve(false),
       wrapCommand: async (
         command: string,
         requestUnsandboxedExecution?: boolean,
@@ -383,9 +383,9 @@ suite("RunInTerminalTool", () => {
           : `sandbox:${command}`,
         isSandboxWrapped: !requestUnsandboxedExecution,
       }),
-      checkFileAccess: async () => ({ allowed: true, denied: [] }),
-      getSandboxConfigPath: async () =>
-        sandboxEnabled ? "/tmp/sandbox.json" : undefined,
+      checkFileAccess: () => Promise.resolve({ allowed: true, denied: [] }),
+      getSandboxConfigPath: () =>
+        Promise.resolve(sandboxEnabled ? "/tmp/sandbox.json" : undefined),
       checkForSandboxingPrereqs: async (
         _forceRefresh?: boolean,
         precheckInputs?: ITerminalSandboxPrecheckInputs,
@@ -404,7 +404,7 @@ suite("RunInTerminalTool", () => {
         allowedDomains: [],
         deniedDomains: [],
       }),
-      getMissingSandboxDependencies: async () => [],
+      getMissingSandboxDependencies: () => Promise.resolve([]),
       installMissingSandboxDependencies: async (
         missingDependencies,
         _sessionResource,
@@ -419,8 +419,8 @@ suite("RunInTerminalTool", () => {
         );
         return { exitCode: 0 };
       },
-      runSandboxRemediation: async () => ({ exitCode: 0 }),
-      runSandboxCommand: async () => ({ exitCode: 0 }),
+      runSandboxRemediation: () => Promise.resolve({ exitCode: 0 }),
+      runSandboxCommand: () => Promise.resolve({ exitCode: 0 }),
     };
     instantiationService.stub(ITerminalSandboxService, terminalSandboxService);
 
@@ -439,7 +439,8 @@ suite("RunInTerminalTool", () => {
       },
     });
     instantiationService.stub(ILanguageModelsService, {
-      selectLanguageModels: async () => ["copilot/copilot-utility-small"],
+      selectLanguageModels: () =>
+        Promise.resolve(["copilot/copilot-utility-small"]),
     } as unknown as ILanguageModelsService);
     instantiationService.stub(ITerminalProfileResolverService, {
       getDefaultProfile: async () => ({ path: "bash" }) as ITerminalProfile,
@@ -1296,9 +1297,10 @@ suite("RunInTerminalTool", () => {
 
       let previousMessage: string | undefined;
       for (const exitCode of [1, undefined] as const) {
-        terminalSandboxService.runSandboxRemediation = async () => ({
-          exitCode,
-        });
+        terminalSandboxService.runSandboxRemediation = () =>
+          Promise.resolve({
+            exitCode,
+          });
         const result = await invokeToolTest({ command: "echo hello" });
 
         strictEqual(
@@ -3636,8 +3638,8 @@ suite("RunInTerminalTool", () => {
                   ? cwdDetection
                   : undefined,
             },
-            getCwdResource: async () =>
-              cwdDetection ? workspaceFolder : undefined,
+            getCwdResource: () =>
+              Promise.resolve(cwdDetection ? workspaceFolder : undefined),
           } as unknown as ITerminalInstance,
           shellIntegrationQuality: ShellIntegrationQuality.Rich,
           isBackground: false,
@@ -5405,20 +5407,21 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
 
     const terminalSandboxService: ITerminalSandboxService = {
       _serviceBrand: undefined,
-      isEnabled: async () => sandboxEnabled,
-      isSandboxAllowNetworkEnabled: async () => false,
+      isEnabled: () => Promise.resolve(sandboxEnabled),
+      isSandboxAllowNetworkEnabled: () => Promise.resolve(false),
       wrapCommand: async (command: string) => ({
         command: `sandbox:${command}`,
         isSandboxWrapped: true,
       }),
-      checkFileAccess: async () => ({ allowed: true, denied: [] }),
-      getSandboxConfigPath: async () =>
-        sandboxEnabled ? "/tmp/sandbox.json" : undefined,
-      checkForSandboxingPrereqs: async () => ({
-        enabled: sandboxEnabled,
-        sandboxConfigPath: sandboxEnabled ? "/tmp/sandbox.json" : undefined,
-        failedCheck: undefined,
-      }),
+      checkFileAccess: () => Promise.resolve({ allowed: true, denied: [] }),
+      getSandboxConfigPath: () =>
+        Promise.resolve(sandboxEnabled ? "/tmp/sandbox.json" : undefined),
+      checkForSandboxingPrereqs: () =>
+        Promise.resolve({
+          enabled: sandboxEnabled,
+          sandboxConfigPath: sandboxEnabled ? "/tmp/sandbox.json" : undefined,
+          failedCheck: undefined,
+        }),
       getTempDir: () => undefined,
       setNeedsForceUpdateConfigFile: () => {},
       getOS: async () => OperatingSystem.Linux,
@@ -5426,10 +5429,10 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
         allowedDomains: [],
         deniedDomains: [],
       }),
-      getMissingSandboxDependencies: async () => [],
-      installMissingSandboxDependencies: async () => ({ exitCode: 0 }),
-      runSandboxRemediation: async () => ({ exitCode: 0 }),
-      runSandboxCommand: async () => ({ exitCode: 0 }),
+      getMissingSandboxDependencies: () => Promise.resolve([]),
+      installMissingSandboxDependencies: () => Promise.resolve({ exitCode: 0 }),
+      runSandboxRemediation: () => Promise.resolve({ exitCode: 0 }),
+      runSandboxCommand: () => Promise.resolve({ exitCode: 0 }),
     };
     instantiationService.stub(ITerminalSandboxService, terminalSandboxService);
 

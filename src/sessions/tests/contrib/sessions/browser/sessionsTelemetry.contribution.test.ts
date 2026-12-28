@@ -454,8 +454,12 @@ suite("SessionsTelemetryContribution", () => {
         storageService,
         options.searchService ??
           new (class extends mock<ISearchService>() {
-            override async fileSearch() {
-              return { results: [], messages: [], limitHit: false };
+            override fileSearch() {
+              return Promise.resolve({
+                results: [],
+                messages: [],
+                limitHit: false,
+              });
             }
           })(),
         new TestConfigurationService(),
@@ -873,7 +877,7 @@ suite("SessionsTelemetryContribution", () => {
           telemetryService,
           configurationService,
           upcastPartial<IWorkbenchAssignmentService>({
-            getCurrentExperiments: async () => experiments,
+            getCurrentExperiments: () => Promise.resolve(experiments),
             onDidRefetchAssignments: onDidRefetchAssignments.event,
           }),
         ),

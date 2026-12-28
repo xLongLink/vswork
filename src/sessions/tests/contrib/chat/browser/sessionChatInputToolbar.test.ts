@@ -2444,7 +2444,7 @@ suite("SessionChatInputToolbar", () => {
       },
     });
     const openerService = upcastPartial<IOpenerService>({
-      open: async () => true,
+      open: () => Promise.resolve(true),
     });
     const pullRequestRef: IGitHubPullRequestRef = {
       owner: "microsoft",
@@ -3029,10 +3029,10 @@ suite("SessionChatInputToolbar", () => {
         [{ ref, issue: updatedIssue }],
         undefined,
         upcastPartial<ICommandService>({
-          executeCommand: async () => undefined,
+          executeCommand: () => Promise.resolve(undefined),
         }),
         upcastPartial<IClipboardService>({ writeText: async () => {} }),
-        upcastPartial<IOpenerService>({ open: async () => true }),
+        upcastPartial<IOpenerService>({ open: () => Promise.resolve(true) }),
         undefined,
         undefined,
         cache,
@@ -3118,14 +3118,14 @@ suite("SessionChatInputToolbar", () => {
         ],
         undefined,
         upcastPartial<ICommandService>({
-          executeCommand: async () => undefined,
+          executeCommand: () => Promise.resolve(undefined),
         }),
         upcastPartial<IClipboardService>({
           writeText: async (value) => {
             copied.push(value);
           },
         }),
-        upcastPartial<IOpenerService>({ open: async () => true }),
+        upcastPartial<IOpenerService>({ open: () => Promise.resolve(true) }),
         undefined,
         {
           remove: async () => {

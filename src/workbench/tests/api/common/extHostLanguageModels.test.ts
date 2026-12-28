@@ -64,11 +64,11 @@ suite("ExtHostLanguageModels reasoning capabilities", () => {
     };
     store.add(
       host.registerLanguageModelChatProvider(extension, "test", {
-        provideLanguageModelChatInformation: async () => models,
+        provideLanguageModelChatInformation: () => Promise.resolve(models),
         provideLanguageModelChatResponse: async () => {
           throw new Error("Unexpected model request");
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     return { host, extension };
@@ -156,7 +156,7 @@ suite("ExtHostLanguageModels request model resolution", () => {
     const proxy: Partial<MainThreadLanguageModelsShape> = {
       $registerLanguageModelProvider: () => {},
       $unregisterProvider: () => {},
-      $selectChatModels: async () => [],
+      $selectChatModels: () => Promise.resolve([]),
     };
     const host = store.add(
       new ExtHostLanguageModels(
@@ -167,21 +167,22 @@ suite("ExtHostLanguageModels request model resolution", () => {
     );
     store.add(
       host.registerLanguageModelChatProvider(nullExtensionDescription, "test", {
-        provideLanguageModelChatInformation: async () => [
-          {
-            id: "available",
-            name: "available",
-            family: "available",
-            version: "1",
-            maxInputTokens: 1000,
-            maxOutputTokens: 1000,
-            capabilities: {},
-          },
-        ],
+        provideLanguageModelChatInformation: () =>
+          Promise.resolve([
+            {
+              id: "available",
+              name: "available",
+              family: "available",
+              version: "1",
+              maxInputTokens: 1000,
+              maxOutputTokens: 1000,
+              capabilities: {},
+            },
+          ]),
         provideLanguageModelChatResponse: async () => {
           throw new Error("Unexpected model request");
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     await host.$provideLanguageModelChatInfo(
@@ -225,21 +226,22 @@ suite("ExtHostLanguageModels provider errors", () => {
     );
     store.add(
       host.registerLanguageModelChatProvider(nullExtensionDescription, "test", {
-        provideLanguageModelChatInformation: async () => [
-          {
-            id: "model",
-            name: "model",
-            family: "model",
-            version: "1",
-            maxInputTokens: 1000,
-            maxOutputTokens: 1000,
-            capabilities: {},
-          },
-        ],
+        provideLanguageModelChatInformation: () =>
+          Promise.resolve([
+            {
+              id: "model",
+              name: "model",
+              family: "model",
+              version: "1",
+              maxInputTokens: 1000,
+              maxOutputTokens: 1000,
+              capabilities: {},
+            },
+          ]),
         provideLanguageModelChatResponse: () => {
           throw LanguageModelError.RateLimited("Too many requests", 1500);
         },
-        provideTokenCount: async () => 0,
+        provideTokenCount: () => Promise.resolve(0),
       }),
     );
     const [{ identifier }] = await host.$provideLanguageModelChatInfo(
@@ -283,7 +285,7 @@ suite("ExtHostLanguageModels provider disposal", () => {
     const proxy: Partial<MainThreadLanguageModelsShape> = {
       $registerLanguageModelProvider: () => {},
       $unregisterProvider: () => {},
-      $selectChatModels: async () => identifiers,
+      $selectChatModels: () => Promise.resolve(identifiers),
     };
     return store.add(
       new ExtHostLanguageModels(
@@ -302,7 +304,7 @@ suite("ExtHostLanguageModels provider disposal", () => {
       provideLanguageModelChatResponse: async () => {
         throw new Error("Unexpected model request");
       },
-      provideTokenCount: async () => 0,
+      provideTokenCount: () => Promise.resolve(0),
     };
   }
 

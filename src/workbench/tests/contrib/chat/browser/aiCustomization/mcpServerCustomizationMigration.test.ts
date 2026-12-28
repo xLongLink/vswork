@@ -285,7 +285,7 @@ class TestConfigurationResolverService extends AbstractVariableResolverService {
         getSelectedText: () => undefined,
         getLineNumber: () => undefined,
         getColumnNumber: () => undefined,
-        getExtension: async () => undefined,
+        getExtension: () => Promise.resolve(undefined),
       },
       undefined,
       undefined,
@@ -4831,7 +4831,7 @@ suite("McpServerCustomizationMigration", () => {
 
       const result = await createMigrator(firstWindow).migrate(
         [first, second],
-        { isContextCurrent: async () => isCurrent },
+        { isContextCurrent: () => Promise.resolve(isCurrent) },
       );
 
       assert.deepStrictEqual(

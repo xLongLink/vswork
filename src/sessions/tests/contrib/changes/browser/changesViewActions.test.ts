@@ -1368,14 +1368,15 @@ suite("Changes View Actions", () => {
   test("a branch of the Branch submenu changes the base to its full ref, unless it is the current base or Branch carries another selection by then", async () => {
     const sets: string[] = [];
     const selection: ISessionChangesetBaseBranchSelection = {
-      getCandidates: async () => ({
-        refs: [
-          "refs/remotes/origin/main",
-          "refs/remotes/origin/feature",
-          "refs/remotes/origin/release",
-        ],
-        defaultRef: "refs/remotes/origin/main",
-      }),
+      getCandidates: () =>
+        Promise.resolve({
+          refs: [
+            "refs/remotes/origin/main",
+            "refs/remotes/origin/feature",
+            "refs/remotes/origin/release",
+          ],
+          defaultRef: "refs/remotes/origin/main",
+        }),
       setBaseBranch: async (ref) => {
         sets.push(ref);
       },
@@ -1413,14 +1414,15 @@ suite("Changes View Actions", () => {
   test("a pick from an open Branch submenu changes no base while the catalogue loads, or once the list shows another session", async () => {
     const sets: string[] = [];
     const selection: ISessionChangesetBaseBranchSelection = {
-      getCandidates: async () => ({
-        refs: [
-          "refs/remotes/origin/main",
-          "refs/remotes/origin/feature",
-          "refs/remotes/origin/release",
-        ],
-        defaultRef: "refs/remotes/origin/main",
-      }),
+      getCandidates: () =>
+        Promise.resolve({
+          refs: [
+            "refs/remotes/origin/main",
+            "refs/remotes/origin/feature",
+            "refs/remotes/origin/release",
+          ],
+          defaultRef: "refs/remotes/origin/main",
+        }),
       setBaseBranch: async (ref) => {
         sets.push(ref);
       },
@@ -1490,10 +1492,11 @@ suite("Changes View Actions", () => {
   test("the Branch submenu lists a local branch beside its remote twin and a base that is no candidate by their labels, and records the full ref picked", async () => {
     const sets: string[] = [];
     const selection: ISessionChangesetBaseBranchSelection = {
-      getCandidates: async () => ({
-        refs: ["refs/remotes/origin/main", "refs/heads/main"],
-        defaultRef: "refs/remotes/origin/main",
-      }),
+      getCandidates: () =>
+        Promise.resolve({
+          refs: ["refs/remotes/origin/main", "refs/heads/main"],
+          defaultRef: "refs/remotes/origin/main",
+        }),
       setBaseBranch: async (ref) => {
         sets.push(ref);
       },

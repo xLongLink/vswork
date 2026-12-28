@@ -333,7 +333,7 @@ suite("PluginInstallService", () => {
       getCleanupTarget: () => URI.file("/mock-cleanup"),
       getInstallUri: () => URI.file("/mock"),
       ensure: async () => state.ensurePluginSourceResult,
-      update: async () => true,
+      update: () => Promise.resolve(true),
       getLabel: (d) =>
         kind === PluginSourceKind.Npm
           ? (d as { package: string }).package
@@ -445,7 +445,7 @@ suite("PluginInstallService", () => {
           getCleanupTarget: () => URI.file("/mock"),
           getInstallUri: () => URI.file("/mock"),
           ensure: async () => URI.file("/mock"),
-          update: async () => true,
+          update: () => Promise.resolve(true),
           getLabel: (d) => (d as { repo: string }).repo,
         },
       ],
@@ -456,7 +456,7 @@ suite("PluginInstallService", () => {
           getCleanupTarget: () => URI.file("/mock"),
           getInstallUri: () => URI.file("/mock"),
           ensure: async () => URI.file("/mock"),
-          update: async () => true,
+          update: () => Promise.resolve(true),
           getLabel: (d) => (d as { url: string }).url,
         },
       ],
@@ -864,7 +864,7 @@ suite("PluginInstallService", () => {
         repoService as unknown as IAgentPluginRepositoryService,
       );
       instantiationService.stub(IFileService, {
-        exists: async () => true,
+        exists: () => Promise.resolve(true),
       } as unknown as IFileService);
       instantiationService.stub(INotificationService, {
         notify: (n: { severity: number; message: string }) => {
@@ -872,7 +872,7 @@ suite("PluginInstallService", () => {
         },
       } as unknown as INotificationService);
       instantiationService.stub(IDialogService, {
-        confirm: async () => ({ confirmed: true }),
+        confirm: () => Promise.resolve({ confirmed: true }),
       } as unknown as IDialogService);
       instantiationService.stub(
         ITerminalService,

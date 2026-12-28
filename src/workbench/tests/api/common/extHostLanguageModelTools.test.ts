@@ -56,21 +56,22 @@ suite("ExtHostLanguageModelTools request model resolution", () => {
         nullExtensionDescription,
         "test",
         {
-          provideLanguageModelChatInformation: async () => [
-            {
-              id: "available",
-              name: "Available",
-              family: "test",
-              version: "1",
-              maxInputTokens: 1000,
-              maxOutputTokens: 1000,
-              capabilities: {},
-            },
-          ],
+          provideLanguageModelChatInformation: () =>
+            Promise.resolve([
+              {
+                id: "available",
+                name: "Available",
+                family: "test",
+                version: "1",
+                maxInputTokens: 1000,
+                maxOutputTokens: 1000,
+                capabilities: {},
+              },
+            ]),
           provideLanguageModelChatResponse: async () => {
             throw new Error("Unexpected model request");
           },
-          provideTokenCount: async () => 0,
+          provideTokenCount: () => Promise.resolve(0),
         },
       ),
     );
@@ -80,7 +81,7 @@ suite("ExtHostLanguageModelTools request model resolution", () => {
       CancellationToken.None,
     );
     const toolsProxy: Partial<MainThreadLanguageModelToolsShape> = {
-      $getTools: async () => [],
+      $getTools: () => Promise.resolve([]),
       $registerTool: () => {},
       $unregisterTool: () => {},
     };

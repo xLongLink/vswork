@@ -54,7 +54,7 @@ suite("ActiveSessionChatRevealer", () => {
     instantiationService.stub(
       IChatViewHostService,
       upcastPartial<IChatViewHostService>({
-        revealIfShowing: async () => undefined,
+        revealIfShowing: () => Promise.resolve(undefined),
         reveal: async () => {
           log.chatViewReveals++;
           return undefined;

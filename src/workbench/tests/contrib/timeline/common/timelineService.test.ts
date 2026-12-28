@@ -72,14 +72,14 @@ suite("TimelineService", () => {
         id: "shared",
         label: "Shared",
         scheme: "file",
-        provideTimeline: async () => undefined,
+        provideTimeline: () => Promise.resolve(undefined),
         dispose() {},
       });
     const registerWorkspace = () =>
       service.registerWorkspaceTimelineProvider({
         id: "shared",
         label: "Shared",
-        provideWorkspaceTimeline: async () => undefined,
+        provideWorkspaceTimeline: () => Promise.resolve(undefined),
         dispose() {},
       });
 

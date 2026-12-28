@@ -37,7 +37,7 @@ function createRegistration(
     sessionResource: URI.parse("test://session/1"),
     actions: [{ id: "approve", label: "Approve", default: true }],
     hasOverallFeedback: () => false,
-    submitFeedback: async () => true,
+    submitFeedback: () => Promise.resolve(true),
     submitAction: async () => {},
     reject: async () => {},
     ...overrides,
@@ -528,7 +528,7 @@ suite("PlanReviewFeedbackService - Submit", () => {
       service.registerPlanReview(
         planUri,
         createRegistration({
-          submitFeedback: async () => false,
+          submitFeedback: () => Promise.resolve(false),
         }),
       ),
     );

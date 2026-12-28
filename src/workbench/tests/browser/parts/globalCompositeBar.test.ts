@@ -295,7 +295,7 @@ suite("AccountsActivityActionViewItem - addOrUpdateAccount", () => {
     return {
       groupedAccounts: new Map([["github", accounts]]),
       sessionFromEmbedder: { value: Promise.resolve(undefined) },
-      authenticationService: { getSessions: async () => [] },
+      authenticationService: { getSessions: () => Promise.resolve([]) },
     };
   }
 

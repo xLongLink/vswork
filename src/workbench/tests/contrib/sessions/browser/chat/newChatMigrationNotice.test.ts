@@ -308,7 +308,7 @@ suite("NewChatMigrationNotice", () => {
         { type: CustomizationMigrationType.McpServers, count: 1 },
       ],
     };
-    env.migrations.result = async () => hint;
+    env.migrations.result = () => Promise.resolve(hint);
     const notice = env.create();
     await timeout(0);
     notice.element.querySelector("a")!.dispatchEvent(

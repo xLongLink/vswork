@@ -234,13 +234,13 @@ suite("ChatThinkingContentPart", () => {
       onDidChangeLanguageModels: Event.None,
       getLanguageModelIds: () => [],
       lookupLanguageModel: () => undefined,
-      selectLanguageModels: async () => [],
+      selectLanguageModels: () => Promise.resolve([]),
       registerLanguageModelChat: () => toDisposable(() => {}),
       sendChatRequest: async () => ({
         stream: (async function* () {})(),
         result: Promise.resolve({}),
       }),
-      computeTokenLength: async () => 0,
+      computeTokenLength: () => Promise.resolve(0),
     } as unknown as ILanguageModelsService;
     instantiationService.stub(
       ILanguageModelsService,

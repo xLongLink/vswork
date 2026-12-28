@@ -164,13 +164,14 @@ suite("RemoteTerminalChannelClient", () => {
       environmentVariableService,
     );
     instantiationService.stub(IRemoteAuthorityResolverService, {
-      resolveAuthority: async () => ({
-        authority: {
-          authority: "ssh-remote+target-host",
-          connectTo: { type: 0, host: "target-host", port: 22 },
-          connectionToken: undefined,
-        },
-      }),
+      resolveAuthority: () =>
+        Promise.resolve({
+          authority: {
+            authority: "ssh-remote+target-host",
+            connectTo: { type: 0, host: "target-host", port: 22 },
+            connectionToken: undefined,
+          },
+        }),
     });
     instantiationService.stub(ITerminalLogService, {
       error: () => {},

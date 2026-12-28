@@ -261,7 +261,7 @@ suite("Chat artifact integration extension bridge", () => {
             ],
           }),
         ),
-      authorize: async () => ({ kind: "allowed" }),
+      authorize: () => Promise.resolve({ kind: "allowed" }),
       postNotice: async (notice) => {
         notices.push(notice);
       },
@@ -298,7 +298,7 @@ suite("Chat artifact integration extension bridge", () => {
       ...overrides,
     };
     const storage: IArtifactIntegrationStorage = {
-      read: async () => persisted,
+      read: () => Promise.resolve(persisted),
       write: async (value) => {
         persisted = value;
       },

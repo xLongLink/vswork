@@ -210,7 +210,7 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
   instantiationService.stub(IEditorService, { editors });
   instantiationService.stub(IContextKeyService, new MockContextKeyService());
   instantiationService.stub(ICommandService, {
-    executeCommand: async () => undefined,
+    executeCommand: () => Promise.resolve(undefined),
   });
   instantiationService.stub(IWorkspaceTrustEnablementService, {
     isWorkspaceTrustEnabled: () => true,
@@ -248,13 +248,13 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
     getInstalledWorkspaceExtensions() {
       return Promise.resolve([]);
     },
-    async getExtensionsControlManifest() {
-      return {
+    getExtensionsControlManifest() {
+      return Promise.resolve({
         malicious: [],
         deprecated: {},
         search: [],
         publisherMapping: {},
-      };
+      });
     },
     async updateMetadata(
       local: Mutable<ILocalExtension>,
@@ -7010,8 +7010,8 @@ function createExtensionManagementService(
     onDidUpdateExtensionMetadata: Event.None,
     onProfileAwareDidInstallExtensions: Event.None,
     getInstalled: () => Promise.resolve<ILocalExtension[]>(installed),
-    canInstall: async (_extension: IGalleryExtension) => {
-      return true;
+    canInstall: (_extension: IGalleryExtension) => {
+      return Promise.resolve(true);
     },
     installFromGallery: (_extension: IGalleryExtension) =>
       Promise.reject(new Error("not supported")),

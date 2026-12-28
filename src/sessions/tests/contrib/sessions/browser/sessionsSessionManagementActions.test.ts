@@ -1094,7 +1094,7 @@ suite("Sessions - Session management actions", () => {
     instantiationService.stub(
       IQuickInputService,
       upcastPartial<IQuickInputService>({
-        input: async () => "Renamed",
+        input: () => Promise.resolve("Renamed"),
       }),
     );
 

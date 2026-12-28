@@ -45,8 +45,8 @@ suite("PluginUpdatesService", () => {
       override readonly pluginUpdateProvider = provider;
       override readonly marketplaceManagementProvider =
         new (class extends mock<ICustomizationMarketplaceManagementProvider>() {
-          override async list() {
-            return marketplaces;
+          override list() {
+            return Promise.resolve(marketplaces);
           }
         })();
     })();
@@ -69,29 +69,31 @@ suite("PluginUpdatesService", () => {
   }
 
   test("tracks only plugins with a known update and updates them by spec", async () => {
-    const { service, updates } = createService(async () => [
-      {
-        name: "stale",
-        marketplace: "mp",
-        updateAvailable: true,
-        installedVersion: "1.0.0",
-        latestVersion: "2.0.0",
-      },
-      {
-        name: "other",
-        marketplace: "mp",
-        updateAvailable: true,
-        installedVersion: "1.0.0",
-        latestVersion: "1.1.0",
-      },
-      { name: "current", marketplace: "mp", updateAvailable: false },
-      {
-        name: "unknown",
-        marketplace: "mp",
-        updateAvailable: false,
-        error: "The marketplace catalog has not been fetched yet.",
-      },
-    ]);
+    const { service, updates } = createService(() =>
+      Promise.resolve([
+        {
+          name: "stale",
+          marketplace: "mp",
+          updateAvailable: true,
+          installedVersion: "1.0.0",
+          latestVersion: "2.0.0",
+        },
+        {
+          name: "other",
+          marketplace: "mp",
+          updateAvailable: true,
+          installedVersion: "1.0.0",
+          latestVersion: "1.1.0",
+        },
+        { name: "current", marketplace: "mp", updateAvailable: false },
+        {
+          name: "unknown",
+          marketplace: "mp",
+          updateAvailable: false,
+          error: "The marketplace catalog has not been fetched yet.",
+        },
+      ]),
+    );
     await service.check();
     await service.update(service.updatesAvailable.get().slice(0, 1));
     await service.update();

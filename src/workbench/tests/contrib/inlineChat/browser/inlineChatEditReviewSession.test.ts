@@ -177,8 +177,8 @@ suite("InlineChatEditReviewSession", () => {
       override isDirty(_resource: URI): boolean {
         return dirtyResources.has(_resource);
       }
-      override async save(resource: URI): Promise<URI | undefined> {
-        return cancelSave ? undefined : resource;
+      override save(resource: URI): Promise<URI | undefined> {
+        return Promise.resolve(cancelSave ? undefined : resource);
       }
     })();
     const filesConfigurationService =

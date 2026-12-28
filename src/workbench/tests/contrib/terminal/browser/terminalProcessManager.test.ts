@@ -230,7 +230,7 @@ suite("Workbench - TerminalProcessManager", () => {
         return {};
       };
       instantiationService.stub(ITerminalInstanceService, {
-        getBackend: async () => backend,
+        getBackend: () => Promise.resolve(backend),
       });
       if (remote) {
         instantiationService.stub(IRemoteAgentService, {
@@ -296,7 +296,7 @@ suite("Workbench - TerminalProcessManager", () => {
       return child;
     };
     instantiationService.stub(ITerminalInstanceService, {
-      getBackend: async () => backend,
+      getBackend: () => Promise.resolve(backend),
     });
     const taskManager = store.add(
       instantiationService.createInstance(
@@ -399,7 +399,7 @@ suite("Workbench - TerminalProcessManager", () => {
           backend.attachToRevivedProcess = attach;
           backend.createProcess = attach;
           instantiationService.stub(ITerminalInstanceService, {
-            getBackend: async () => backend,
+            getBackend: () => Promise.resolve(backend),
           });
           if (remote) {
             instantiationService.stub(IRemoteAgentService, {

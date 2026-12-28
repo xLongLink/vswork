@@ -300,8 +300,8 @@ suite("ChatContext", () => {
         supported,
       );
       const host = new (class extends mock<IHostService>() {
-        override async getScreenshot() {
-          return windowScreenshot;
+        override getScreenshot() {
+          return Promise.resolve(windowScreenshot);
         }
       })();
       let focused = 0;
@@ -1023,7 +1023,7 @@ suite("ChatContext", () => {
         label: "Sessions...",
         icon: Codicon.comment,
         ordinal: -400,
-        asAttachment: async () => undefined,
+        asAttachment: () => Promise.resolve(undefined),
       }),
     );
 

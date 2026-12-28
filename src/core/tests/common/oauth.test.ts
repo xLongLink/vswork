@@ -662,7 +662,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         ok: true,
-        json: async () => mockResponse,
+        json: () => Promise.resolve(mockResponse),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -711,7 +711,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: false,
         statusText: "Bad Request",
-        text: async () => "Bad Request",
+        text: () => Promise.resolve("Bad Request"),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -730,7 +730,7 @@ suite("OAuth", () => {
     test("fetchDynamicRegistration should throw error on invalid response format", async () => {
       fetchStub.resolves({
         ok: true,
-        json: async () => ({ invalid: "response" }), // Missing required fields
+        json: () => Promise.resolve({ invalid: "response" }), // Missing required fields
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -755,7 +755,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         ok: true,
-        json: async () => mockResponse,
+        json: () => Promise.resolve(mockResponse),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -792,7 +792,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         ok: true,
-        json: async () => mockResponse,
+        json: () => Promise.resolve(mockResponse),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -881,7 +881,7 @@ suite("OAuth", () => {
     test("fetchDynamicRegistration should handle malformed JSON error response", async () => {
       fetchStub.resolves({
         ok: false,
-        text: async () => "Invalid JSON {",
+        text: () => Promise.resolve("Invalid JSON {"),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -905,7 +905,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         ok: true,
-        json: async () => mockResponse,
+        json: () => Promise.resolve(mockResponse),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -933,7 +933,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         ok: true,
-        json: async () => mockResponse,
+        json: () => Promise.resolve(mockResponse),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -958,7 +958,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         ok: true,
-        json: async () => mockResponse,
+        json: () => Promise.resolve(mockResponse),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -1066,7 +1066,7 @@ suite("OAuth", () => {
     test("fetchDynamicRegistration should throw specific error for DCR failure", async () => {
       fetchStub.resolves({
         ok: false,
-        text: async () => "DCR not supported",
+        text: () => Promise.resolve("DCR not supported"),
       });
 
       const serverMetadata: IAuthorizationServerMetadata = {
@@ -1107,7 +1107,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1143,7 +1143,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1173,7 +1173,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1197,7 +1197,7 @@ suite("OAuth", () => {
       // Stub all possible URLs to return 404 for robust fallback testing
       fetchStub.resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
       });
 
       await assert.rejects(
@@ -1261,7 +1261,7 @@ suite("OAuth", () => {
       // Stub all possible URLs to return invalid metadata for robust fallback testing
       fetchStub.resolves({
         status: 200,
-        json: async () => metadata,
+        json: () => Promise.resolve(metadata),
         text: async () => JSON.stringify(metadata),
       });
 
@@ -1293,7 +1293,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => metadata,
+        json: () => Promise.resolve(metadata),
         text: async () => JSON.stringify(metadata),
       });
 
@@ -1319,7 +1319,7 @@ suite("OAuth", () => {
       // Stub all possible URLs to return invalid metadata for robust fallback testing
       fetchStub.resolves({
         status: 200,
-        json: async () => invalidMetadata,
+        json: () => Promise.resolve(invalidMetadata),
         text: async () => JSON.stringify(invalidMetadata),
       });
 
@@ -1351,7 +1351,7 @@ suite("OAuth", () => {
       // Stub all possible URLs to return invalid metadata for robust fallback testing
       fetchStub.resolves({
         status: 200,
-        json: async () => invalidMetadata,
+        json: () => Promise.resolve(invalidMetadata),
         text: async () => JSON.stringify(invalidMetadata),
       });
 
@@ -1387,7 +1387,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => metadata,
+        json: () => Promise.resolve(metadata),
         text: async () => JSON.stringify(metadata),
       });
 
@@ -1409,7 +1409,7 @@ suite("OAuth", () => {
 
       const globalFetchStub = sandbox.stub(globalThis, "fetch").resolves({
         status: 200,
-        json: async () => metadata,
+        json: () => Promise.resolve(metadata),
         text: async () => JSON.stringify(metadata),
       } as any);
 
@@ -1436,7 +1436,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => metadata,
+        json: () => Promise.resolve(metadata),
         text: async () => JSON.stringify(metadata),
       });
 
@@ -1465,7 +1465,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => metadata,
+        json: () => Promise.resolve(metadata),
         text: async () => JSON.stringify(metadata),
       });
 
@@ -1492,7 +1492,7 @@ suite("OAuth", () => {
       // Stub all possible URLs to return invalid metadata for robust fallback testing
       fetchStub.resolves({
         status: 200,
-        json: async () => metadata,
+        json: () => Promise.resolve(metadata),
         text: async () => JSON.stringify(metadata),
       });
 
@@ -1531,7 +1531,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1562,13 +1562,13 @@ suite("OAuth", () => {
       // First call fails, second succeeds
       fetchStub.onFirstCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
       });
 
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1600,7 +1600,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
       });
 
@@ -1642,7 +1642,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1675,7 +1675,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1706,7 +1706,7 @@ suite("OAuth", () => {
 
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1775,7 +1775,7 @@ suite("OAuth", () => {
       // Second call returns 404
       fetchStub.onSecondCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
       });
 
@@ -1819,13 +1819,13 @@ suite("OAuth", () => {
       // First call (path-appended) fails, second (root) succeeds
       fetchStub.onFirstCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
       });
 
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1848,13 +1848,13 @@ suite("OAuth", () => {
       // First call (path-appended) fails, second (root) succeeds
       fetchStub.onFirstCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
       });
 
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
       });
 
@@ -1877,13 +1877,13 @@ suite("OAuth", () => {
       // First call (path-appended) fails, second (root) returns invalid metadata
       fetchStub.onFirstCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
       });
 
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => invalidMetadata,
+        json: () => Promise.resolve(invalidMetadata),
         text: async () => JSON.stringify(invalidMetadata),
       });
 
@@ -1930,7 +1930,7 @@ suite("OAuth", () => {
       // Second attempt (root) will succeed because root expects root resource
       fetchStub.resolves({
         status: 200,
-        json: async () => invalidMetadata,
+        json: () => Promise.resolve(invalidMetadata),
         text: async () => JSON.stringify(invalidMetadata),
       });
 
@@ -1969,7 +1969,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => validMetadata,
+        json: () => Promise.resolve(validMetadata),
         text: async () => JSON.stringify(validMetadata),
       });
 
@@ -1998,7 +1998,7 @@ suite("OAuth", () => {
       // Explicit URL returns root (validation fails), path-appended fails, root succeeds
       fetchStub.resolves({
         status: 200,
-        json: async () => invalidMetadata,
+        json: () => Promise.resolve(invalidMetadata),
         text: async () => JSON.stringify(invalidMetadata),
       });
 
@@ -2070,7 +2070,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2107,7 +2107,7 @@ suite("OAuth", () => {
       // First call fails, second succeeds
       fetchStub.onFirstCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2116,7 +2116,7 @@ suite("OAuth", () => {
 
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2157,7 +2157,7 @@ suite("OAuth", () => {
       // First two calls fail, third succeeds
       fetchStub.onFirstCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2166,7 +2166,7 @@ suite("OAuth", () => {
 
       fetchStub.onSecondCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2175,7 +2175,7 @@ suite("OAuth", () => {
 
       fetchStub.onThirdCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2220,7 +2220,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2255,7 +2255,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2287,7 +2287,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2311,7 +2311,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2364,7 +2364,7 @@ suite("OAuth", () => {
       // First attempt succeeds on second try, so only one error is collected for first URL
       fetchStub.onFirstCall().resolves({
         status: 500,
-        text: async () => "Internal Server Error",
+        text: () => Promise.resolve("Internal Server Error"),
         statusText: "Internal Server Error",
         json: async () => {
           throw new Error("Not JSON");
@@ -2378,7 +2378,7 @@ suite("OAuth", () => {
 
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2402,7 +2402,7 @@ suite("OAuth", () => {
       // Second call: 404
       fetchStub.onSecondCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2412,7 +2412,7 @@ suite("OAuth", () => {
       // Third call: 500
       fetchStub.onThirdCall().resolves({
         status: 500,
-        text: async () => "Internal Server Error",
+        text: () => Promise.resolve("Internal Server Error"),
         statusText: "Internal Server Error",
         json: async () => {
           throw new Error("Not JSON");
@@ -2460,7 +2460,7 @@ suite("OAuth", () => {
         json: async () => {
           throw new Error("Invalid JSON");
         },
-        text: async () => "Invalid JSON",
+        text: () => Promise.resolve("Invalid JSON"),
         statusText: "OK",
       });
 
@@ -2482,7 +2482,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => invalidMetadata,
+        json: () => Promise.resolve(invalidMetadata),
         text: async () => JSON.stringify(invalidMetadata),
         statusText: "OK",
       });
@@ -2505,7 +2505,7 @@ suite("OAuth", () => {
 
       const globalFetchStub = sandbox.stub(globalThis, "fetch").resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       } as any);
@@ -2533,7 +2533,7 @@ suite("OAuth", () => {
       fetchStub.onFirstCall().rejects(new Error("Network error"));
       fetchStub.onSecondCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2604,7 +2604,7 @@ suite("OAuth", () => {
       // Second call returns 404
       fetchStub.onSecondCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2614,7 +2614,7 @@ suite("OAuth", () => {
       // Third call succeeds
       fetchStub.onThirdCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2677,7 +2677,7 @@ suite("OAuth", () => {
       // First two calls fail, third succeeds
       fetchStub.onFirstCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2686,7 +2686,7 @@ suite("OAuth", () => {
 
       fetchStub.onSecondCall().resolves({
         status: 404,
-        text: async () => "Not Found",
+        text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
         json: async () => {
           throw new Error("Not JSON");
@@ -2695,7 +2695,7 @@ suite("OAuth", () => {
 
       fetchStub.onThirdCall().resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2728,7 +2728,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2761,7 +2761,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => invalidResponse,
+        json: () => Promise.resolve(invalidResponse),
         text: async () => JSON.stringify(invalidResponse),
         statusText: "OK",
       });
@@ -2808,7 +2808,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => validMetadata,
+        json: () => Promise.resolve(validMetadata),
         text: async () => JSON.stringify(validMetadata),
         statusText: "OK",
       });
@@ -2836,7 +2836,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });
@@ -2865,7 +2865,7 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => expectedMetadata,
+        json: () => Promise.resolve(expectedMetadata),
         text: async () => JSON.stringify(expectedMetadata),
         statusText: "OK",
       });

@@ -2517,7 +2517,7 @@ suite("ExtHostAuthentication", () => {
           reads++;
           return [session];
         },
-        createSession: async () => session,
+        createSession: () => Promise.resolve(session),
         removeSession: async () => {},
       };
       return {

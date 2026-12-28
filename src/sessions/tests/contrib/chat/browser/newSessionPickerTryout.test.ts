@@ -79,10 +79,11 @@ suite("New session picker tryout adapter", () => {
   }
 
   function createHarness(
-    openNewSession: ISessionsService["openNewSession"] = async () => ({
-      session: undefined,
-      trustDeclined: false,
-    }),
+    openNewSession: ISessionsService["openNewSession"] = () =>
+      Promise.resolve({
+        session: undefined,
+        trustDeclined: false,
+      }),
     getAvailability: () => OnboardingTryoutAvailability = () => ({
       kind: "ready",
     }),
@@ -137,7 +138,7 @@ suite("New session picker tryout adapter", () => {
   ): INewSessionComposer {
     return {
       modelPicker,
-      animatePrompt: async () => true,
+      animatePrompt: () => Promise.resolve(true),
       showPromptOptions: () => true,
     };
   }
@@ -492,10 +493,12 @@ suite("New session picker tryout adapter", () => {
   }
 
   test("does not capture a scope when the user declines workspace trust", async () => {
-    const harness = createHarness(async () => ({
-      session: undefined,
-      trustDeclined: true,
-    }));
+    const harness = createHarness(() =>
+      Promise.resolve({
+        session: undefined,
+        trustDeclined: true,
+      }),
+    );
     const control = createPicker();
     disposables.add(
       harness.composerService.registerComposer(createComposer(control.picker)),

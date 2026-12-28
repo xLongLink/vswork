@@ -164,10 +164,10 @@ suite("UndoRedoService", () => {
 
           return { result };
         }
-        override async confirm() {
-          return {
+        override confirm() {
+          return Promise.resolve({
             confirmed: true, // confirm!
-          };
+          });
         }
       })(),
     );

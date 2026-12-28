@@ -598,9 +598,10 @@ suite("MainThreadGitHub", () => {
     let unavailable = false;
     const { mainThread, allow } = setup({
       sessions: [session("selected", "alice")],
-      respond: async () => ({
-        data: { repository: { rulesets: unavailable ? null : connection } },
-      }),
+      respond: () =>
+        Promise.resolve({
+          data: { repository: { rulesets: unavailable ? null : connection } },
+        }),
     });
     allow("alice", true, "vscode.github");
     await mainThread.$getClient(
@@ -792,13 +793,14 @@ suite("MainThreadGitHub", () => {
     let malformed = false;
     const { mainThread, allow } = setup({
       sessions: [session("selected", "alice")],
-      respond: async () => ({
-        data: {
-          repository: malformed
-            ? { viewerPermission: 42, defaultBranchRef: null }
-            : null,
-        },
-      }),
+      respond: () =>
+        Promise.resolve({
+          data: {
+            repository: malformed
+              ? { viewerPermission: 42, defaultBranchRef: null }
+              : null,
+          },
+        }),
     });
     allow("alice", true, "vscode.github");
     const api = createInternalGitHubModule(

@@ -537,7 +537,7 @@ suite("Workbench - Testing Explorer result clearing", () => {
         new TestResultService(
           new MockContextKeyService(),
           upcastPartial<ITestResultStorage>({
-            read: async () => [],
+            read: () => Promise.resolve([]),
             persist: async () => {},
           }),
           upcastPartial<ITestProfileService>({}),
@@ -649,7 +649,7 @@ suite("Workbench - Testing Explorer result durations", () => {
         new TestResultService(
           new MockContextKeyService(),
           upcastPartial<ITestResultStorage>({
-            read: async () => [],
+            read: () => Promise.resolve([]),
             persist: async () => {},
           }),
           upcastPartial<ITestProfileService>({}),

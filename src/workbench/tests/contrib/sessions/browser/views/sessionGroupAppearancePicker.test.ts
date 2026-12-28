@@ -29,8 +29,8 @@ suite("SessionGroupAppearancePicker", () => {
       instantiationService.stubInstance(
         IconPicker,
         new (class extends mock<IconPicker>() {
-          override async pickIcons() {
-            return result;
+          override pickIcons() {
+            return Promise.resolve(result);
           }
           override dispose() {
             disposed = true;

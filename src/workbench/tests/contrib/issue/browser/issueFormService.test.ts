@@ -1242,7 +1242,7 @@ suite("IssueFormService", () => {
     let token = "";
     data.githubAccessToken = "";
     data.issueRepository = "microsoft/vscode-internalbacklog";
-    data.getGitHubAccessToken = async () => token;
+    data.getGitHubAccessToken = () => Promise.resolve(token);
     const signedOut = await service.submitIssue(
       host,
       data,

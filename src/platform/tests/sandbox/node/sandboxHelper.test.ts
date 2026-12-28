@@ -66,10 +66,11 @@ suite("SandboxHelperService", () => {
     const result = await SandboxHelperService.checkSandboxDependenciesWith(
       async (command) => `/usr/bin/${command}`,
       true,
-      async () => ({
-        usable: false,
-        error: "No permissions to create namespace",
-      }),
+      () =>
+        Promise.resolve({
+          usable: false,
+          error: "No permissions to create namespace",
+        }),
       undefined,
       () => Promise.resolve(true),
     );
@@ -103,7 +104,8 @@ suite("SandboxHelperService", () => {
             : undefined,
         true,
         undefined,
-        async () => ({ distributionIds: [distributionId], isRoot: false }),
+        () =>
+          Promise.resolve({ distributionIds: [distributionId], isRoot: false }),
       );
 
       strictEqual(result?.dependencyInstallCommand, expectedCommand);
@@ -118,10 +120,11 @@ suite("SandboxHelperService", () => {
           : undefined,
       true,
       undefined,
-      async () => ({
-        distributionIds: ["custom-linux", "fedora"],
-        isRoot: false,
-      }),
+      () =>
+        Promise.resolve({
+          distributionIds: ["custom-linux", "fedora"],
+          isRoot: false,
+        }),
     );
 
     strictEqual(result?.dependencyInstallCommand, "sudo dnf install -y");
@@ -135,7 +138,7 @@ suite("SandboxHelperService", () => {
           : undefined,
       true,
       undefined,
-      async () => ({ distributionIds: ["arch"], isRoot: false }),
+      () => Promise.resolve({ distributionIds: ["arch"], isRoot: false }),
     );
 
     strictEqual(
@@ -150,7 +153,7 @@ suite("SandboxHelperService", () => {
         ["socat", "apk"].includes(command) ? `/usr/bin/${command}` : undefined,
       true,
       undefined,
-      async () => ({ distributionIds: ["alpine"], isRoot: true }),
+      () => Promise.resolve({ distributionIds: ["alpine"], isRoot: true }),
     );
 
     strictEqual(result?.dependencyInstallCommand, "apk add");
@@ -164,7 +167,7 @@ suite("SandboxHelperService", () => {
           : undefined,
       true,
       undefined,
-      async () => ({ distributionIds: ["debian"], isRoot: true }),
+      () => Promise.resolve({ distributionIds: ["debian"], isRoot: true }),
     );
 
     strictEqual(
@@ -181,7 +184,7 @@ suite("SandboxHelperService", () => {
           : undefined,
       true,
       undefined,
-      async () => ({ distributionIds: ["arch"], isRoot: false }),
+      () => Promise.resolve({ distributionIds: ["arch"], isRoot: false }),
     );
 
     strictEqual(result?.dependencyInstallCommand, undefined);
@@ -192,7 +195,7 @@ suite("SandboxHelperService", () => {
       async (command) => (command === "socat" ? "/usr/bin/socat" : undefined),
       true,
       undefined,
-      async () => ({ distributionIds: ["unknown"], isRoot: false }),
+      () => Promise.resolve({ distributionIds: ["unknown"], isRoot: false }),
     );
 
     strictEqual(result?.dependencyInstallCommand, undefined);

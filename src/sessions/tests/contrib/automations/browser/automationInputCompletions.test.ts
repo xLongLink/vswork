@@ -36,10 +36,10 @@ import { ISessionsManagementService } from "@vswork/workbench/contrib/sessions/c
 import { AutomationInputCompletions } from "../../../../src/contrib/automations/browser/automationInputCompletions.js";
 
 class TestChatSessionsService extends mock<IChatSessionsService>() {
-  override async getChatInputCompletionTriggerCharacters(): Promise<
+  override getChatInputCompletionTriggerCharacters(): Promise<
     readonly string[]
   > {
-    return ["/"];
+    return Promise.resolve(["/"]);
   }
 
   override async provideChatInputCompletions(

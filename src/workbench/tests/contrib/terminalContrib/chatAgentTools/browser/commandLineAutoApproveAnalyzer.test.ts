@@ -41,7 +41,7 @@ suite("CommandLineAutoApproveAnalyzer", () => {
     parseResult = { subCommands: [], hasUnanalyzableSyntax: false };
     prepareLogs = [];
     const parser = {
-      extractAutoApprovalSubCommands: async () => parseResult,
+      extractAutoApprovalSubCommands: () => Promise.resolve(parseResult),
     } as unknown as TreeSitterCommandParser;
     const telemetry = {
       logPrepare: (data: unknown) => {

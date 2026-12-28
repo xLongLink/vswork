@@ -64,7 +64,7 @@ suite("UnusedWorkspaceStorageDataCleaner", () => {
     } as INativeEnvironmentService;
 
     const nativeHostService = {
-      getWindows: async () => [],
+      getWindows: () => Promise.resolve([]),
     } as Partial<INativeHostService> as INativeHostService;
 
     const stubChannel: IChannel = {

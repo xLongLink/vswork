@@ -436,7 +436,7 @@ suite("ChatService", () => {
       new TestConfigurationService(),
     );
     instantiationService.stub(ICommandService, {
-      executeCommand: async () => undefined,
+      executeCommand: () => Promise.resolve(undefined),
     });
     instantiationService.stub(IChatService, new MockChatService());
     instantiationService.stub(
@@ -3331,7 +3331,7 @@ suite("ChatService", () => {
             ],
             progressObs: constObservable<IChatProgress[]>([]),
             isCompleteObs,
-            interruptActiveResponseCallback: async () => false,
+            interruptActiveResponseCallback: () => Promise.resolve(false),
             onWillDispose: Event.None,
             dispose: () => {},
           }),
@@ -3438,7 +3438,7 @@ suite("ChatService", () => {
             ],
             progressObs: constObservable<IChatProgress[]>([]),
             isCompleteObs,
-            interruptActiveResponseCallback: async () => false,
+            interruptActiveResponseCallback: () => Promise.resolve(false),
             onWillDispose: Event.None,
             dispose: () => {},
           }),
@@ -3835,7 +3835,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerChatParticipantDetectionProvider(1, {
-        provideParticipantDetection: async () => ({ participant: "testAgent" }),
+        provideParticipantDetection: () =>
+          Promise.resolve({ participant: "testAgent" }),
       }),
     );
 
@@ -4775,7 +4776,7 @@ suite("ChatService", () => {
             ],
             progressObs: constObservable<IChatProgress[]>([]),
             isCompleteObs: constObservable(true),
-            interruptActiveResponseCallback: async () => true,
+            interruptActiveResponseCallback: () => Promise.resolve(true),
             onWillDispose: Event.None,
             dispose: () => {},
           }),
@@ -5154,7 +5155,7 @@ suite("ChatService", () => {
             onWillDispose: Event.None,
             progressObs: observableValue<IChatProgress[]>("progress", []),
             isCompleteObs,
-            interruptActiveResponseCallback: async () => true,
+            interruptActiveResponseCallback: () => Promise.resolve(true),
             dispose: () => {},
           }),
       }),
@@ -5990,7 +5991,7 @@ suite("ChatService", () => {
         instantiationService.stub(IChatSessionsService, mockSessionsService);
 
         const remoteAgent: IChatAgentImplementation = {
-          invoke: opts.invoke ?? (async () => ({})),
+          invoke: opts.invoke ?? (() => Promise.resolve({})),
         };
         testDisposables.add(
           chatAgentService.registerAgent(remoteScheme, {
@@ -7409,7 +7410,7 @@ suite("ChatService", () => {
           history: [],
           progressObs: observableValue<IChatProgress[]>("progress", []),
           isCompleteObs: observableValue("complete", true),
-          interruptActiveResponseCallback: async () => true,
+          interruptActiveResponseCallback: () => Promise.resolve(true),
           onWillDispose: Event.None,
           dispose: () => {},
         }),
@@ -7580,7 +7581,7 @@ suite("ChatService", () => {
           ],
           progressObs: observableValue<IChatProgress[]>("progress", []),
           isCompleteObs: observableValue("complete", true),
-          interruptActiveResponseCallback: async () => true,
+          interruptActiveResponseCallback: () => Promise.resolve(true),
           onDidStartServerRequest: starts.event,
           onWillDispose: Event.None,
           dispose: () => {},
@@ -9057,7 +9058,7 @@ suite("ChatService", () => {
         history,
         progressObs: progress,
         isCompleteObs: isComplete,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: starts.event,
       });
       const service = createChatService();
@@ -9121,7 +9122,7 @@ suite("ChatService", () => {
         ],
         progressObs: progress,
         isCompleteObs: isComplete,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
       const service = createChatService();
       instantiationService.stub(IChatService, service);
@@ -9251,7 +9252,7 @@ suite("ChatService", () => {
         onDidChangeHistory: changes.event,
         progressObs: progress,
         isCompleteObs: isComplete,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
       const service = createChatService();
       instantiationService.stub(IChatService, service);
@@ -9312,7 +9313,7 @@ suite("ChatService", () => {
         ],
         progressObs: progress,
         isCompleteObs: isComplete,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
       const service = createChatService();
       instantiationService.stub(IChatService, service);
@@ -9394,7 +9395,7 @@ suite("ChatService", () => {
         ],
         progressObs: progress,
         isCompleteObs: isComplete,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
       const service = createChatService();
       instantiationService.stub(IChatService, service);
@@ -9753,7 +9754,7 @@ suite("ChatService", () => {
         onDidStartServerRequest: starts.event,
         progressObs: progress,
         isCompleteObs: isComplete,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
       const service = createChatService();
       const ref = await service.acquireOrLoadSession(
@@ -9830,7 +9831,7 @@ suite("ChatService", () => {
       const { resource, resolutionCount } = setupRemoteProvider({
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
       const service = createChatService();
       // The model's in-progress keep-alive acquires through IChatService.
@@ -9917,7 +9918,7 @@ suite("ChatService", () => {
               // The turn never completes, so the model keeps itself alive.
               progressObs: observableValue<IChatProgress[]>("progress", []),
               isCompleteObs: observableValue("isComplete", false),
-              interruptActiveResponseCallback: async () => true,
+              interruptActiveResponseCallback: () => Promise.resolve(true),
               dispose: () => {
                 disposed.set(true, undefined);
                 onWillDispose.fire();
@@ -10009,7 +10010,8 @@ suite("ChatService", () => {
                       [],
                     ),
                     isCompleteObs: observableValue("isComplete", false),
-                    interruptActiveResponseCallback: async () => true,
+                    interruptActiveResponseCallback: () =>
+                      Promise.resolve(true),
                     dispose: () => onWillDispose.fire(),
                   }
                 : {
@@ -10524,7 +10526,7 @@ suite("ChatService", () => {
         progressObs,
         isCompleteObs,
         isReadOnly,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         preserveHistoryItemIdentity: true,
       });
       loadTrace.associate(provided);
@@ -12541,7 +12543,7 @@ suite("ChatService", () => {
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs: observableValue<boolean>("isComplete", false),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
 
       const testService = createChatService();
@@ -12739,7 +12741,7 @@ suite("ChatService", () => {
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs: observableValue<boolean>("isComplete", true),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
 
       const testService = createChatService();
@@ -12898,7 +12900,7 @@ suite("ChatService", () => {
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
 
       const testService = createChatService();
@@ -12938,7 +12940,7 @@ suite("ChatService", () => {
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs: observableValue<boolean>("isComplete", true),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
 
       const testService = createChatService();
@@ -13057,7 +13059,7 @@ suite("ChatService", () => {
           },
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
       const service = createChatService();
@@ -13136,7 +13138,7 @@ suite("ChatService", () => {
           },
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
       const testService = createChatService();
@@ -13217,7 +13219,7 @@ suite("ChatService", () => {
           },
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
       const testService = createChatService();
@@ -13294,7 +13296,7 @@ suite("ChatService", () => {
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs: observableValue<boolean>("isComplete", false),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
       const testService = createChatService();
@@ -13372,7 +13374,7 @@ suite("ChatService", () => {
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs: observableValue<boolean>("isComplete", true),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
       const testService = createChatService();
@@ -13423,7 +13425,7 @@ suite("ChatService", () => {
       const timestamp = 1_752_012_321_000;
       const { resource } = setupRemoteProvider({
         progressObs: observableValue<IChatProgress[]>("progress", []),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
 
@@ -13470,7 +13472,7 @@ suite("ChatService", () => {
           },
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
 
@@ -13504,7 +13506,7 @@ suite("ChatService", () => {
         history: [],
         progressObs,
         isCompleteObs: observableValue<boolean>("complete", false),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
 
@@ -13597,7 +13599,7 @@ suite("ChatService", () => {
         ],
         progressObs,
         isCompleteObs,
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
         onDidStartServerRequest: onDidStartServerRequest.event,
       });
 
@@ -13746,7 +13748,7 @@ suite("ChatService", () => {
         ],
         progressObs: observableValue<IChatProgress[]>("progress", []),
         isCompleteObs: observableValue("isComplete", false),
-        interruptActiveResponseCallback: async () => true,
+        interruptActiveResponseCallback: () => Promise.resolve(true),
       });
       const service = createChatService();
       const ref = await service.acquireOrLoadSession(

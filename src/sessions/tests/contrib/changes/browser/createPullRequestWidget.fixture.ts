@@ -129,7 +129,7 @@ async function render(
     instantiationService.createInstance(CreatePullRequestWidget, {
       creation: {
         operationId: "create-pr",
-        prepareChatRequest: async (query) => ({ query }),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         prepare: () =>
           options.loading
             ? generation.p

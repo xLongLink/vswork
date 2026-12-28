@@ -969,7 +969,7 @@ suite("SessionDesktopEditor", () => {
       url: "https://old.example/",
     };
     ports.state.set({ kind: "loaded", ports: [preview] }, undefined);
-    ports.openWebSocket = async () => ({ kind: "notForwarded" });
+    ports.openWebSocket = () => Promise.resolve({ kind: "notForwarded" });
     ports.refresh = () =>
       ports.state.set({ kind: "loaded", ports: [] }, undefined);
     const { editor, parent, rfbs } = createEditor(ports);

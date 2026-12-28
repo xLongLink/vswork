@@ -960,8 +960,8 @@ export class TestFileService implements IFileService {
     return this.resolve(resource, { resolveMetadata: true });
   }
 
-  async realpath(resource: URI): Promise<URI> {
-    return resource;
+  realpath(resource: URI): Promise<URI> {
+    return Promise.resolve(resource);
   }
 
   async resolveAll(

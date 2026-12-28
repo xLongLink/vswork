@@ -231,8 +231,8 @@ class MockDefaultAccountService implements IDefaultAccountService {
   readonly managedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
   readonly onDidChangeManagedSettingsFreshness = Event.None;
 
-  async getDefaultAccount(): Promise<IDefaultAccount | null> {
-    return MOCK_ACCOUNT;
+  getDefaultAccount(): Promise<IDefaultAccount | null> {
+    return Promise.resolve(MOCK_ACCOUNT);
   }
   getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider {
     return MOCK_ACCOUNT.authenticationProvider;
@@ -241,11 +241,11 @@ class MockDefaultAccountService implements IDefaultAccountService {
     return `https://github.com/${path}`;
   }
   setDefaultAccountProvider(): void {}
-  async refresh(): Promise<IDefaultAccount | null> {
-    return MOCK_ACCOUNT;
+  refresh(): Promise<IDefaultAccount | null> {
+    return Promise.resolve(MOCK_ACCOUNT);
   }
-  async signIn(): Promise<IDefaultAccount | null> {
-    return MOCK_ACCOUNT;
+  signIn(): Promise<IDefaultAccount | null> {
+    return Promise.resolve(MOCK_ACCOUNT);
   }
   async signOut(): Promise<void> {}
 }

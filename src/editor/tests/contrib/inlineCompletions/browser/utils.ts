@@ -400,7 +400,7 @@ export async function withAsyncTestCodeEditorAndInlineCompletionsModel<T>(
             onDidChangeManagedSettingsCompatibilityError: Event.None,
             managedSettingsFreshness: MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED,
             onDidChangeManagedSettingsFreshness: Event.None,
-            getDefaultAccount: async () => null,
+            getDefaultAccount: () => Promise.resolve(null),
             setDefaultAccountProvider: () => {},
             getDefaultAccountAuthenticationProvider: () => {
               return {
@@ -410,11 +410,11 @@ export async function withAsyncTestCodeEditorAndInlineCompletionsModel<T>(
               };
             },
             resolveGitHubUrl: (path: string) => `https://github.com/${path}`,
-            refresh: async () => {
-              return null;
+            refresh: () => {
+              return Promise.resolve(null);
             },
-            signIn: async () => {
-              return null;
+            signIn: () => {
+              return Promise.resolve(null);
             },
             signOut: async () => {},
           });

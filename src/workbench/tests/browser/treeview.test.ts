@@ -135,10 +135,10 @@ suite("TreeView", function () {
       dropTreeView.dragAndDropController = {
         dropMimeTypes: ["text/uri-list"],
         dragMimeTypes: [],
-        handleDrag: async () => undefined,
+        handleDrag: () => Promise.resolve(undefined),
         handleDrop: async () => {},
       };
-      dropTreeView.dataProvider = { getChildren: async () => [] };
+      dropTreeView.dataProvider = { getChildren: () => Promise.resolve([]) };
       await dropTreeView.refresh();
 
       assert.strictEqual(

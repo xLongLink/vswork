@@ -169,7 +169,7 @@ suite("CanvasContextPicker", () => {
   test("updates visible rows when the Canvas menu changes", () => {
     const contextKeyService = new MockContextKeyService();
     const commandService = upcastPartial<ICommandService>({
-      executeCommand: async () => undefined,
+      executeCommand: () => Promise.resolve(undefined),
     });
     const registered = new MenuItemAction(
       { id: "registered", title: "Registered Canvas" },
@@ -278,7 +278,9 @@ suite("CanvasContextPicker", () => {
       undefined,
       undefined,
       contextKeyService,
-      upcastPartial<ICommandService>({ executeCommand: async () => undefined }),
+      upcastPartial<ICommandService>({
+        executeCommand: () => Promise.resolve(undefined),
+      }),
     );
     const menuService = upcastPartial<IMenuService>({
       createMenu: () => {

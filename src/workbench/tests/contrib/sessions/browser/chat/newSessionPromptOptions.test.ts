@@ -126,7 +126,7 @@ suite("NewSessionPromptOptionsWidget", () => {
         new NewSessionPromptOptionsWidget(
           document.createElement("div"),
           {
-            selectOption: async () => true,
+            selectOption: () => Promise.resolve(true),
             onDidSelectOption: () => {},
             onDidClose: () => undefined,
           },
@@ -299,7 +299,7 @@ suite("NewSessionPromptOptionsWidget", () => {
       new NewSessionPromptOptionsWidget(
         container,
         {
-          selectOption: async () => true,
+          selectOption: () => Promise.resolve(true),
           onDidSelectOption: () => undefined,
           onDidClose: () => undefined,
         },
@@ -353,7 +353,7 @@ suite("NewSessionPromptOptionsWidget", () => {
       new NewSessionPromptOptionsWidget(
         container,
         {
-          selectOption: async () => true,
+          selectOption: () => Promise.resolve(true),
           onDidSelectOption: () => undefined,
           onDidClose: () => {
             closeCount++;

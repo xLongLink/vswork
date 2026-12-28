@@ -107,10 +107,10 @@ suite("Saved session draft lifecycle", () => {
       override setCurrentDraftId(id: string | undefined) {
         navigation.push(id);
       }
-      override async openNewSession(
+      override openNewSession(
         _options?: Parameters<ISessionsService["openNewSession"]>[0],
       ) {
-        return { session: undefined, trustDeclined: false };
+        return Promise.resolve({ session: undefined, trustDeclined: false });
       }
     })();
     const management = new (class extends mock<ISessionsManagementService>() {

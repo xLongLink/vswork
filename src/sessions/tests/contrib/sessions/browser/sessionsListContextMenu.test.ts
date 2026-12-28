@@ -2928,8 +2928,8 @@ suite("Sessions list context menus", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm() {
-          return { confirmed: true };
+        override confirm() {
+          return Promise.resolve({ confirmed: true });
         }
       })(),
     );
@@ -3126,8 +3126,8 @@ suite("Sessions list context menus", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override async confirm() {
-          return { confirmed: true };
+        override confirm() {
+          return Promise.resolve({ confirmed: true });
         }
       })(),
     );

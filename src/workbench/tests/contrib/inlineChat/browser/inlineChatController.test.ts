@@ -104,10 +104,8 @@ suite("InlineChatController", () => {
           return [editor];
         }
 
-        override async save(
-          _editor: IEditorIdentifier,
-        ): Promise<ISaveEditorsResult> {
-          return { success: false, editors: [] };
+        override save(_editor: IEditorIdentifier): Promise<ISaveEditorsResult> {
+          return Promise.resolve({ success: false, editors: [] });
         }
       })(),
       async (source, target, message) => {

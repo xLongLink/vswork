@@ -5736,10 +5736,11 @@ suite("Sessions - Actions", () => {
           session: constObservable(undefined),
         }),
         focusActiveSession: () => {},
-        openNewSession: async () => ({
-          session: undefined,
-          trustDeclined: false,
-        }),
+        openNewSession: () =>
+          Promise.resolve({
+            session: undefined,
+            trustDeclined: false,
+          }),
       }),
     );
     stubMissingSessionHostsFromSessionsService(instantiationService);
@@ -5844,10 +5845,11 @@ suite("Sessions - Actions", () => {
             gridHost: upcastPartial<ISessionHost>({
               session: constObservable(draft),
             }),
-            openNewSession: async () => ({
-              session: draft,
-              trustDeclined: false,
-            }),
+            openNewSession: () =>
+              Promise.resolve({
+                session: draft,
+                trustDeclined: false,
+              }),
             focusActiveSession: () => {
               focused.push(draft);
             },
@@ -5975,10 +5977,11 @@ suite("Sessions - Actions", () => {
             session: constObservable(undefined),
           }),
           focusActiveSession: () => {},
-          openNewSession: async () => ({
-            session: undefined,
-            trustDeclined: false,
-          }),
+          openNewSession: () =>
+            Promise.resolve({
+              session: undefined,
+              trustDeclined: false,
+            }),
         }),
       );
       stubMissingSessionHostsFromSessionsService(instantiationService);

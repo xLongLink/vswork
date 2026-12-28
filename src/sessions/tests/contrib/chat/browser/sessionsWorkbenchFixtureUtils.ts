@@ -352,15 +352,15 @@ export function createSessionsWorkbenchFixture(
     IAuthenticationService,
     new (class extends mock<IAuthenticationService>() {
       override readonly onDidChangeSessions = Event.None;
-      override async getSessions() {
-        return [
+      override getSessions() {
+        return Promise.resolve([
           {
             id: "fixture",
             accessToken: "",
             scopes: [],
             account: { id: "fixture", label: "Developer" },
           },
-        ];
+        ]);
       }
     })(),
   );

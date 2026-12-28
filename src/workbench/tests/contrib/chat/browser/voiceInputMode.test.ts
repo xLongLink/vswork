@@ -300,7 +300,7 @@ suite("VoiceInputModeActionViewItem", () => {
   function createPill(
     options?: IVoiceInputModePillOptions,
     commandService = upcastPartial<ICommandService>({
-      executeCommand: async () => undefined,
+      executeCommand: () => Promise.resolve(undefined),
     }),
   ) {
     const selectedMode = observableValue<"dictation" | "voice">(

@@ -207,7 +207,7 @@ suite("NodeRemoteTunnel", () => {
         "localhost",
         3000,
         undefined,
-        async () => takenPort,
+        () => Promise.resolve(takenPort),
       ),
     );
 

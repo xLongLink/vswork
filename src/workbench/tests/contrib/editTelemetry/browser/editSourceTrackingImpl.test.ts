@@ -640,7 +640,7 @@ suite("Edit Source Tracking Windows", () => {
           visible,
           {
             createCorrelation: () => correlation,
-            prepareFlush: async () => undefined,
+            prepareFlush: () => Promise.resolve(undefined),
           },
           false,
           "original\nsecond",
@@ -761,7 +761,7 @@ suite("Edit Source Tracking Windows", () => {
       };
       const context = setup(undefined, {
         createCorrelation: () => correlation,
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       });
       try {
         await timeout(10);
@@ -822,7 +822,7 @@ suite("Edit Source Tracking Windows", () => {
       );
       const context = setup(undefined, {
         createCorrelation: () => correlation,
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       });
       try {
         await timeout(10);
@@ -872,7 +872,7 @@ suite("Edit Source Tracking Windows", () => {
           visible,
           {
             createCorrelation: () => correlation,
-            prepareFlush: async () => undefined,
+            prepareFlush: () => Promise.resolve(undefined),
           },
           false,
           initial,
@@ -1077,7 +1077,7 @@ suite("Edit Source Tracking Windows", () => {
           visible,
           {
             createCorrelation: () => correlation,
-            prepareFlush: async () => undefined,
+            prepareFlush: () => Promise.resolve(undefined),
           },
           false,
           "aaa\nmiddle\nzzz",
@@ -1381,7 +1381,7 @@ suite("Edit Source Tracking Windows", () => {
       const correlation = new TestExternalEditCorrelation(true);
       const markerService: IAgentHostEditMarkerService = {
         createCorrelation: () => correlation,
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       };
       const context = setup(visible, markerService);
       await timeout(10);
@@ -1449,7 +1449,7 @@ suite("Edit Source Tracking Windows", () => {
       };
       const context = setup(visible, {
         createCorrelation: () => correlation,
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       });
       await timeout(10);
       const chatSessionIds = [
@@ -1530,7 +1530,7 @@ suite("Edit Source Tracking Windows", () => {
       const correlation = new TestExternalEditCorrelation(true);
       const markerService: IAgentHostEditMarkerService = {
         createCorrelation: () => correlation,
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       };
       const context = setup(visible, markerService);
       await timeout(10);
@@ -1615,7 +1615,7 @@ suite("Edit Source Tracking Windows", () => {
       };
       const context = setup(visible, {
         createCorrelation: () => correlation,
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       });
       await timeout(10);
       let content = "hello";
@@ -1901,7 +1901,7 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => true,
           release: () => {},
         }),
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       };
       const context = setup(undefined, markerService, true);
       await timeout(10);
@@ -1942,7 +1942,7 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => false,
           release: () => {},
         }),
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       };
       const context = setup(undefined, markerService);
       await timeout(10);
@@ -2075,7 +2075,7 @@ suite("Edit Source Tracking Windows", () => {
           editCount: 1,
           insertedCount: 42,
         }),
-        prepareFlush: async () => undefined,
+        prepareFlush: () => Promise.resolve(undefined),
       };
       const context = setup(undefined, markerService);
       await timeout(10);
@@ -2436,7 +2436,7 @@ function setup(
   const repo = {
     headCommitHashObs: headHash,
     headBranchNameObs: branch,
-    isIgnored: async () => false,
+    isIgnored: () => Promise.resolve(false),
   } satisfies IScmRepoAdapter;
   const details: Array<{
     sourceKey: string;

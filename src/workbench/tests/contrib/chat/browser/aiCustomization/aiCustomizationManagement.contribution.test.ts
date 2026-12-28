@@ -173,7 +173,7 @@ suite("AI customization management contribution", () => {
         onProfileAwareDidInstallExtensions: Event.None,
         onProfileAwareDidUninstallExtension: Event.None,
         onDidChangeProfile: Event.None,
-        getInstalled: async () => [],
+        getInstalled: () => Promise.resolve([]),
       }),
     );
     instantiationService.stub(

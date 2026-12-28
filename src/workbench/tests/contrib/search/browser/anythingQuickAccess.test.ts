@@ -123,7 +123,7 @@ suite("AnythingQuickAccess - links", () => {
       },
     });
     instantiationService.stub(IExternalUriOpenerService, {
-      getLinkHandlers: async () => linkHandlers,
+      getLinkHandlers: () => Promise.resolve(linkHandlers),
     });
     instantiationService.stub(IOpenerService, {
       open: async (resource, options) => {
@@ -143,7 +143,7 @@ suite("AnythingQuickAccess - links", () => {
       },
     });
     instantiationService.stub(ISearchService, {
-      fileSearch: async () => ({ results: [], messages: [] }),
+      fileSearch: () => Promise.resolve({ results: [], messages: [] }),
       clearCache: async () => {},
     });
     instantiationService.stub(IQuickChatService, {});
@@ -506,7 +506,7 @@ suite("AnythingQuickAccess - links", () => {
     });
     const delegated = provider.getPicks("https://example.com", {
       fileSearchDelegate: {
-        search: async () => ({ results: [], messages: [] }),
+        search: () => Promise.resolve({ results: [], messages: [] }),
       },
     });
     assert.deepStrictEqual(
@@ -555,7 +555,7 @@ suite("AnythingQuickAccess - links", () => {
     { filesOnly: true },
     {
       fileSearchDelegate: {
-        search: async () => ({ results: [], messages: [] }),
+        search: () => Promise.resolve({ results: [], messages: [] }),
       },
     },
     { handleAccept: () => {} },

@@ -132,11 +132,11 @@ function makeSources(
     }),
     upcastPartial<IChatExtensionCustomizationsService>({
       onDidChange: Event.None,
-      getExtensionPromptFiles: async () => extensionFiles,
+      getExtensionPromptFiles: () => Promise.resolve(extensionFiles),
     }),
     upcastPartial<IAgenticSkillsService>({
       onDidChange: Event.None,
-      getSkills: async () => [],
+      getSkills: () => Promise.resolve([]),
       getDisabledSkills: () => new ResourceSet(),
       ...agenticSkills,
     }),
@@ -191,7 +191,9 @@ suite("AgentCustomizationItemProvider", () => {
         },
         undefined,
         undefined,
-        upcastPartial<IFileService>({ canHandleResource: async () => false }),
+        upcastPartial<IFileService>({
+          canHandleResource: () => Promise.resolve(false),
+        }),
         new NullLogService(),
         new TestCustomizationService(),
         ...makeSources(),
@@ -269,7 +271,9 @@ suite("AgentCustomizationItemProvider", () => {
           { clientId: "vscode", resourceUris: kind.resourceUris },
           undefined,
           undefined,
-          upcastPartial<IFileService>({ canHandleResource: async () => false }),
+          upcastPartial<IFileService>({
+            canHandleResource: () => Promise.resolve(false),
+          }),
           new NullLogService(),
           new TestCustomizationService(),
           ...makeSources(),
@@ -339,7 +343,9 @@ suite("AgentCustomizationItemProvider", () => {
           { clientId: "vscode", resourceUris: kind.resourceUris },
           undefined,
           undefined,
-          upcastPartial<IFileService>({ canHandleResource: async () => false }),
+          upcastPartial<IFileService>({
+            canHandleResource: () => Promise.resolve(false),
+          }),
           new NullLogService(),
           new TestCustomizationService(),
           ...makeSources(),
@@ -464,7 +470,9 @@ suite("AgentCustomizationItemProvider", () => {
           { clientId: "vscode", resourceUris: kind.resourceUris },
           undefined,
           undefined,
-          upcastPartial<IFileService>({ canHandleResource: async () => false }),
+          upcastPartial<IFileService>({
+            canHandleResource: () => Promise.resolve(false),
+          }),
           new NullLogService(),
           new TestCustomizationService(),
           ...makeSources(),
@@ -613,7 +621,9 @@ suite("AgentCustomizationItemProvider", () => {
         },
         undefined,
         undefined,
-        upcastPartial<IFileService>({ canHandleResource: async () => false }),
+        upcastPartial<IFileService>({
+          canHandleResource: () => Promise.resolve(false),
+        }),
         new NullLogService(),
         new TestCustomizationService(),
         ...makeSources(),

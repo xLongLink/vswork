@@ -150,7 +150,7 @@ suite("SessionChangesService", () => {
     const plainInput = Object.create(
       MultiDiffEditorInput.prototype,
     ) as MultiDiffEditorInput;
-    plainInput.getViewModel = async () => viewModel;
+    plainInput.getViewModel = () => Promise.resolve(viewModel);
     const group = new (class extends mock<IEditorGroup>() {})();
     const options: IMultiDiffEditorOptions = {
       viewState: {
@@ -178,7 +178,7 @@ suite("SessionChangesService", () => {
       );
       instantiationService.stubInstance(MultiDiffEditorInput, {
         dispose: () => {},
-        getViewModel: async () => viewModel,
+        getViewModel: () => Promise.resolve(viewModel),
       });
       const editorService = new (class extends mock<IEditorService>() {
         override async openEditor(

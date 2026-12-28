@@ -99,8 +99,8 @@ suite("CreatePullRequestWidget", () => {
         {
           creation: {
             operationId: "create-pr",
-            prepareChatRequest: async (query) => ({ query }),
-            prepare: async () => details,
+            prepareChatRequest: (query) => Promise.resolve({ query }),
+            prepare: () => Promise.resolve(details),
             create: async (options) => {
               submissions.push(options);
             },
@@ -583,8 +583,8 @@ suite("CreatePullRequestWidget", () => {
     const { host, anchor, contextView, storage } = createContextView();
     const creation: ISessionPullRequestCreation = {
       operationId: "create-pr",
-      prepare: async () => details,
-      prepareChatRequest: async (query) => ({ query }),
+      prepare: () => Promise.resolve(details),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => assert.fail("Must not create"),
     };
     contextView.show(anchor, creation);
@@ -943,7 +943,7 @@ suite("CreatePullRequestWidget", () => {
           : {}),
       };
       const { widget, preferences, submissions } = createWidget(
-        { prepare: async () => restrictedDetails },
+        { prepare: () => Promise.resolve(restrictedDetails) },
         undefined,
         { preferences: remembered },
       );
@@ -1133,8 +1133,8 @@ suite("CreatePullRequestWidget", () => {
       anchor,
       {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async () => assert.fail("Must not create directly"),
       },
       {
@@ -1182,8 +1182,8 @@ suite("CreatePullRequestWidget", () => {
       const completion = new DeferredPromise<void>();
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async () => assert.fail("Must not create directly"),
       };
       contextView.show(anchor, creation, { sendToChat: () => completion.p });
@@ -1945,7 +1945,7 @@ suite("CreatePullRequestWidget", () => {
   for (const draft of [false, true]) {
     test(`submits the Autopilot rules shown and remembers them, requesting Mark Ready ${draft ? "for a draft" : "only for drafts"}`, async () => {
       const { widget, submissions, preferences } = createWidget(
-        { prepare: async () => autopilotDetails },
+        { prepare: () => Promise.resolve(autopilotDetails) },
         undefined,
         {
           preferences: {
@@ -2477,8 +2477,8 @@ suite("CreatePullRequestWidget", () => {
     const { host, anchor, contextView, relayout } = createContextView();
     contextView.show(anchor, {
       operationId: "create-pr",
-      prepare: async () => details,
-      prepareChatRequest: async (query) => ({ query }),
+      prepare: () => Promise.resolve(details),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => {},
     });
     await timeout(0);
@@ -2543,7 +2543,7 @@ suite("CreatePullRequestWidget", () => {
     anchor.focus();
     contextView.show(anchor, {
       operationId: "create-pr",
-      prepareChatRequest: async (query) => ({ query }),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       prepare: (token) => {
         cancellation = token;
         return generation.p;
@@ -2582,8 +2582,8 @@ suite("CreatePullRequestWidget", () => {
     const { host, anchor, contextService, contextView } = createContextView();
     contextView.show(anchor, {
       operationId: "create-pr",
-      prepare: async () => details,
-      prepareChatRequest: async (query) => ({ query }),
+      prepare: () => Promise.resolve(details),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => {},
     });
     await timeout(0);
@@ -2626,8 +2626,8 @@ suite("CreatePullRequestWidget", () => {
     let created = false;
     contextView.show(anchor, {
       operationId: "create-pr",
-      prepare: async () => details,
-      prepareChatRequest: async (query) => ({ query }),
+      prepare: () => Promise.resolve(details),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => {
         created = true;
       },
@@ -2664,7 +2664,7 @@ suite("CreatePullRequestWidget", () => {
         }
         return details;
       },
-      prepareChatRequest: async (query) => ({ query }),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => {},
     });
     await timeout(0);
@@ -2718,7 +2718,7 @@ suite("CreatePullRequestWidget", () => {
                   ),
                 )
               : reloaded.p,
-          prepareChatRequest: async (query) => ({ query }),
+          prepareChatRequest: (query) => Promise.resolve({ query }),
           create: async () => {},
         },
         { reopen: (content) => reopened.push(content) },
@@ -2770,8 +2770,8 @@ suite("CreatePullRequestWidget", () => {
     const openers = new CreatePullRequestFormOpeners();
     const creation: ISessionPullRequestCreation = {
       operationId: "create-pr",
-      prepare: async () => details,
-      prepareChatRequest: async (query) => ({ query }),
+      prepare: () => Promise.resolve(details),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => {},
     };
     const snapshot = (title: string): ICreatePullRequestFormSnapshot => ({
@@ -2811,8 +2811,8 @@ suite("CreatePullRequestWidget", () => {
     const { host, anchor, contextView } = createContextView();
     const creation: ISessionPullRequestCreation = {
       operationId: "create-pr",
-      prepare: async () => details,
-      prepareChatRequest: async (query) => ({ query }),
+      prepare: () => Promise.resolve(details),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       create: async () => {},
     };
     const chat = URI.parse("agent-host-copilot:/session-1#chat-1");
@@ -2858,8 +2858,8 @@ suite("CreatePullRequestWidget", () => {
       anchor,
       {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async () => {
           throw new SessionPullRequestSignInRequiredError(
             "Sign in with repository access.",
@@ -2922,7 +2922,7 @@ suite("CreatePullRequestWidget", () => {
       let attempts = 0;
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",
-        prepareChatRequest: async (query) => ({ query }),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         prepare: async () =>
           ++attempts === 1
             ? details
@@ -2976,7 +2976,7 @@ suite("CreatePullRequestWidget", () => {
       let cancellation: CancellationToken | undefined;
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",
-        prepareChatRequest: async (query) => ({ query }),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         prepare: (token) => {
           cancellation ??= token;
           return ++attempts === 1 ? generation.p : Promise.resolve(details);
@@ -3023,8 +3023,8 @@ suite("CreatePullRequestWidget", () => {
       let sent = 0;
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async () => {
           created++;
         },
@@ -3087,8 +3087,8 @@ suite("CreatePullRequestWidget", () => {
       const { host, anchor, contextView } = createContextView();
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async () => assert.fail("Must not create"),
       };
       const options = {
@@ -3141,8 +3141,8 @@ suite("CreatePullRequestWidget", () => {
       };
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: fail,
       };
       contextView.show(anchor, creation, { sendToChat: fail });
@@ -3196,7 +3196,7 @@ suite("CreatePullRequestWidget", () => {
     let attempts = 0;
     const creation: ISessionPullRequestCreation = {
       operationId: "create-pr",
-      prepareChatRequest: async (query) => ({ query }),
+      prepareChatRequest: (query) => Promise.resolve({ query }),
       prepare: async () =>
         ++attempts === 1
           ? { ...details, context }
@@ -3244,8 +3244,8 @@ suite("CreatePullRequestWidget", () => {
       const completion = new DeferredPromise<void>();
       contextView.show(anchor, {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: () => completion.p,
       });
       await timeout(0);
@@ -3269,7 +3269,7 @@ suite("CreatePullRequestWidget", () => {
       contextView.show(anchor, {
         operationId: "create-pr",
         prepare: async () => ({ ...details, title: "Another session" }),
-        prepareChatRequest: async (query) => ({ query }),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async () => {},
       });
       await timeout(0);
@@ -3310,8 +3310,8 @@ suite("CreatePullRequestWidget", () => {
       anchor,
       {
         operationId: "create-pr",
-        prepare: async () => details,
-        prepareChatRequest: async (query) => ({ query }),
+        prepare: () => Promise.resolve(details),
+        prepareChatRequest: (query) => Promise.resolve({ query }),
         create: async (options) => {
           submissions.push(options);
           await completion.p;

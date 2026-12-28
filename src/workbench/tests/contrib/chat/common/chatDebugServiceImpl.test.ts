@@ -472,7 +472,7 @@ suite("ChatDebugServiceImpl", () => {
         "vscode-chat-session://local/empty-session",
       );
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => undefined,
+        provideChatDebugLog: () => Promise.resolve(undefined),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -711,7 +711,7 @@ suite("ChatDebugServiceImpl", () => {
     test("newly registered provider should be invoked for active sessions", async () => {
       // Start an invocation before the provider is registered
       const firstProvider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => [],
+        provideChatDebugLog: () => Promise.resolve([]),
       };
       disposables.add(service.registerProvider(firstProvider));
       await service.invokeProviders(sessionGeneric);
@@ -754,7 +754,7 @@ suite("ChatDebugServiceImpl", () => {
       };
 
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => undefined,
+        provideChatDebugLog: () => Promise.resolve(undefined),
         resolveChatDebugLogEvent: async (eventId) => {
           if (eventId === "my-event") {
             return resolved;
@@ -771,8 +771,8 @@ suite("ChatDebugServiceImpl", () => {
 
     test("should return undefined if no provider resolves the event", async () => {
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => undefined,
-        resolveChatDebugLogEvent: async () => undefined,
+        provideChatDebugLog: () => Promise.resolve(undefined),
+        resolveChatDebugLogEvent: () => Promise.resolve(undefined),
       };
 
       disposables.add(service.registerProvider(provider));
@@ -788,15 +788,16 @@ suite("ChatDebugServiceImpl", () => {
 
     test("should return first non-undefined resolution from multiple providers", async () => {
       const provider1: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => undefined,
-        resolveChatDebugLogEvent: async () => undefined,
+        provideChatDebugLog: () => Promise.resolve(undefined),
+        resolveChatDebugLogEvent: () => Promise.resolve(undefined),
       };
       const provider2: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => undefined,
-        resolveChatDebugLogEvent: async () => ({
-          kind: "text",
-          value: "from provider 2",
-        }),
+        provideChatDebugLog: () => Promise.resolve(undefined),
+        resolveChatDebugLogEvent: () =>
+          Promise.resolve({
+            kind: "text",
+            value: "from provider 2",
+          }),
       };
 
       disposables.add(service.registerProvider(provider1));
@@ -839,7 +840,7 @@ suite("ChatDebugServiceImpl", () => {
 
     test("late provider should not be invoked for ended session", async () => {
       const firstProvider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => [],
+        provideChatDebugLog: () => Promise.resolve([]),
       };
       disposables.add(service.registerProvider(firstProvider));
       await service.invokeProviders(sessionGeneric);

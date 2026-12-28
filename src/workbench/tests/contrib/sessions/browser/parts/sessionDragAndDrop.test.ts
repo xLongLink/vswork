@@ -297,8 +297,8 @@ suite("Sessions - Inbox Composer Drop Priority", () => {
         services.stub(
           IChatAttachmentResolveService,
           new (class extends mock<IChatAttachmentResolveService>() {
-            override async resolveEditorAttachContext() {
-              return image;
+            override resolveEditorAttachContext() {
+              return Promise.resolve(image);
             }
           })(),
         );

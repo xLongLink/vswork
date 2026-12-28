@@ -36,8 +36,8 @@ suite("CommandLineSandboxAnalyzer", () => {
     );
     instantiationService.stub(ITerminalSandboxService, {
       _serviceBrand: undefined,
-      isEnabled: async () => sandboxEnabled,
-      isSandboxAllowNetworkEnabled: async () => false,
+      isEnabled: () => Promise.resolve(sandboxEnabled),
+      isSandboxAllowNetworkEnabled: () => Promise.resolve(false),
     } as unknown as ITerminalSandboxService);
 
     analyzer = store.add(

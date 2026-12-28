@@ -1127,7 +1127,7 @@ export function workbenchInstantiationService(
   stubChatViewSessionsListService(instantiationService);
   instantiationService.stub(IChatThinkingTitleService, {
     getCachedTitle: () => undefined,
-    generateTitle: async () => undefined,
+    generateTitle: () => Promise.resolve(undefined),
   });
   instantiationService.stub(IChatSessionAttentionService, {
     onDidChangeAttention: Event.None,
@@ -2970,11 +2970,11 @@ export class TestHostService implements IHostService {
     return Promise.resolve(undefined);
   }
 
-  async showToast(
+  showToast(
     _options: IToastOptions,
     _token: CancellationToken,
   ): Promise<IToastResult> {
-    return { supported: false, clicked: false };
+    return Promise.resolve({ supported: false, clicked: false });
   }
 
   async setWindowDimmed(
@@ -3581,8 +3581,8 @@ export class TestWorkspacesService implements IWorkspacesService {
   async addRecentlyOpened(_recents: IRecent[]): Promise<void> {}
   async removeRecentlyOpened(_workspaces: URI[]): Promise<void> {}
   async clearRecentlyOpened(): Promise<void> {}
-  async getRecentlyOpened(): Promise<IRecentlyOpened> {
-    return { files: [], workspaces: [] };
+  getRecentlyOpened(): Promise<IRecentlyOpened> {
+    return Promise.resolve({ files: [], workspaces: [] });
   }
   getDirtyWorkspaces(): Promise<(IFolderBackupInfo | IWorkspaceBackupInfo)[]> {
     return Promise.resolve([]);
@@ -3876,10 +3876,14 @@ export class TestTerminalProfileResolverService implements ITerminalProfileResol
     _shellLaunchConfig: IShellLaunchConfig,
     _options: IShellLaunchConfigResolveOptions,
   ): Promise<void> {}
-  async getDefaultProfile(
+  getDefaultProfile(
     _options: IShellLaunchConfigResolveOptions,
   ): Promise<ITerminalProfile> {
-    return { path: "/default", profileName: "Default", isDefault: true };
+    return Promise.resolve({
+      path: "/default",
+      profileName: "Default",
+      isDefault: true,
+    });
   }
   getDefaultShell(_options: IShellLaunchConfigResolveOptions): Promise<string> {
     return Promise.resolve("/default");
@@ -3892,8 +3896,8 @@ export class TestTerminalProfileResolverService implements ITerminalProfileResol
   getDefaultIcon(): TerminalIcon & ThemeIcon {
     return Codicon.terminal;
   }
-  async getEnvironment(): Promise<IProcessEnvironment> {
-    return env;
+  getEnvironment(): Promise<IProcessEnvironment> {
+    return Promise.resolve(env);
   }
   getSafeConfigValue(_key: string, _os: OperatingSystem): unknown | undefined {
     return undefined;
@@ -4066,8 +4070,8 @@ export class TestRemoteAgentService implements IRemoteAgentService {
 
 export class TestRemoteExtensionsScannerService implements IRemoteExtensionsScannerService {
   declare readonly _serviceBrand: undefined;
-  async whenExtensionsReady(): Promise<InstallExtensionSummary> {
-    return { failed: [] };
+  whenExtensionsReady(): Promise<InstallExtensionSummary> {
+    return Promise.resolve({ failed: [] });
   }
   scanExtensions(): Promise<IExtensionDescription[]> {
     throw new Error("Method not implemented.");
@@ -4146,12 +4150,12 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
   ): Promise<InstallExtensionResult[]> {
     throw new Error("Method not implemented.");
   }
-  async updateFromGallery(
+  updateFromGallery(
     gallery: IGalleryExtension,
     extension: ILocalExtension,
     _installOptions?: InstallOptions,
   ): Promise<ILocalExtension> {
-    return extension;
+    return Promise.resolve(extension);
   }
   zip(_extension: ILocalExtension): Promise<URI> {
     throw new Error("Method not implemented.");
@@ -4189,11 +4193,11 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
   getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
     throw new Error("Method not implemented.");
   }
-  async updateMetadata(
+  updateMetadata(
     local: ILocalExtension,
     _metadata: Partial<Metadata>,
   ): Promise<ILocalExtension> {
-    return local;
+    return Promise.resolve(local);
   }
   registerParticipant(_pariticipant: IExtensionManagementParticipant): void {}
   async getTargetPlatform(): Promise<TargetPlatform> {

@@ -20,7 +20,7 @@ suite("ChatReadOnlyBanner", () => {
   function createBanner() {
     const instantiation = store.add(new TestInstantiationService());
     instantiation.stub(IHoverService, NullHoverService);
-    instantiation.stub(IOpenerService, { open: async () => true });
+    instantiation.stub(IOpenerService, { open: () => Promise.resolve(true) });
     const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
     mainWindow.document.body.appendChild(banner.domNode);
     store.add(toDisposable(() => banner.domNode.remove()));

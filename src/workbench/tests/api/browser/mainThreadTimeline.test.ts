@@ -32,8 +32,8 @@ suite("MainThreadTimeline", () => {
       ),
     );
     const proxy = new (class extends mock<ExtHostTimelineShape>() {
-      override async $getTimeline(id: string, uri: UriComponents | undefined) {
-        return {
+      override $getTimeline(id: string, uri: UriComponents | undefined) {
+        return Promise.resolve({
           source: id,
           items: [
             {
@@ -43,7 +43,7 @@ suite("MainThreadTimeline", () => {
               timestamp: 1,
             },
           ],
-        };
+        });
       }
     })();
     const customer = store.add(
@@ -254,7 +254,7 @@ suite("MainThreadTimeline", () => {
         id: "other",
         label: "Other",
         scheme: "file",
-        provideTimeline: async () => ({ source: "other", items: [] }),
+        provideTimeline: () => Promise.resolve({ source: "other", items: [] }),
         dispose() {},
       }),
     );

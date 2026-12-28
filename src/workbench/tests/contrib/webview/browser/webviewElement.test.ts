@@ -222,7 +222,7 @@ suite("WebviewElement", () => {
     instantiationService.stub(IRemoteAuthorityResolverService, {});
     instantiationService.stub(IRemoteAgentService, {
       getConnection: () => null,
-      getEnvironment: async () => null,
+      getEnvironment: () => Promise.resolve(null),
     });
     instantiationService.stub(ITunnelService, {});
     instantiationService.stub(IAccessibilityService, {

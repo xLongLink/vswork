@@ -162,7 +162,7 @@ suite("IterativePagedModel", () => {
   test("empty pager with no items", () => {
     const emptyPager: IIterativePager<number> = {
       firstPage: { items: [], hasMore: false },
-      getNextPage: async () => ({ items: [], hasMore: false }),
+      getNextPage: () => Promise.resolve({ items: [], hasMore: false }),
     };
     const model = store.add(new IterativePagedModel(emptyPager));
 
@@ -173,7 +173,7 @@ suite("IterativePagedModel", () => {
   test("single page pager with no more pages", () => {
     const singlePagePager: IIterativePager<number> = {
       firstPage: { items: [1, 2, 3], hasMore: false },
-      getNextPage: async () => ({ items: [], hasMore: false }),
+      getNextPage: () => Promise.resolve({ items: [], hasMore: false }),
     };
     const model = store.add(new IterativePagedModel(singlePagePager));
 

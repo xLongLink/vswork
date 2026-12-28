@@ -55,7 +55,8 @@ suite("PluginAutoUpdate", () => {
         new Set(),
       ),
       updateAllCalls: [],
-      updateAllImpl: async () => ({ updatedNames: [], failedNames: [] }),
+      updateAllImpl: () =>
+        Promise.resolve({ updatedNames: [], failedNames: [] }),
       clearUpdatesAvailableCalls: [],
       ...stateOverrides,
     };
@@ -317,10 +318,11 @@ suite("PluginAutoUpdate", () => {
     // clear in `finally`, the observable would stay stuck at `true` and
     // the next periodic check's `set(true)` would not notify subscribers.
     const { state } = createContribution({
-      updateAllImpl: async () => ({
-        updatedNames: [],
-        failedNames: ["plugin-a"],
-      }),
+      updateAllImpl: () =>
+        Promise.resolve({
+          updatedNames: [],
+          failedNames: ["plugin-a"],
+        }),
     });
 
     state.marketplacesWithUpdates.set(new Set(["a"]), undefined);

@@ -292,7 +292,7 @@ function createLongDistanceEditor(options: {
     ) as IObservableWithChange<undefined, void>,
     clearSuggestWidgetInlineCompletions: () => {},
     dispose: () => {},
-    fetch: async () => true,
+    fetch: () => Promise.resolve(true),
     inlineCompletions: constObservable(
       disposableStore.add(
         new InlineCompletionsState(
@@ -402,7 +402,7 @@ export function createApp(config: Config) {
     ) as IObservableWithChange<undefined, void>,
     clearSuggestWidgetInlineCompletions: () => {},
     dispose: () => {},
-    fetch: async () => true,
+    fetch: () => Promise.resolve(true),
     inlineCompletions: constObservable(
       disposableStore.add(
         new InlineCompletionsState(

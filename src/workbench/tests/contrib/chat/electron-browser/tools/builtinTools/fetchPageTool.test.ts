@@ -2181,13 +2181,11 @@ suite("FetchWebPageTool", () => {
           constructor() {
             super(webContentMap);
           }
-          override async extract(
-            _uris: URI[],
-          ): Promise<WebContentExtractResult[]> {
-            return [
+          override extract(_uris: URI[]): Promise<WebContentExtractResult[]> {
+            return Promise.resolve([
               { status: "ok", result: "Success content" },
               { status: "error", error: "Failed" },
-            ];
+            ]);
           }
         })(),
         new ExtendedTestFileService(new ResourceMap<string | VSBuffer>()),
@@ -2223,10 +2221,10 @@ suite("FetchWebPageTool", () => {
           constructor() {
             super(new ResourceMap<string>());
           }
-          override async extract(
-            _uris: URI[],
-          ): Promise<WebContentExtractResult[]> {
-            return [{ status: "redirect", toURI: redirectURI }];
+          override extract(_uris: URI[]): Promise<WebContentExtractResult[]> {
+            return Promise.resolve([
+              { status: "redirect", toURI: redirectURI },
+            ]);
           }
         })(),
         new ExtendedTestFileService(new ResourceMap<string | VSBuffer>()),

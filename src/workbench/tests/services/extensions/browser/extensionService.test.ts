@@ -781,8 +781,8 @@ suite("BrowserExtensionService", () => {
         })();
       const factory = new BrowserExtensionHostFactory(
         extensionsProposedApi,
-        async () => localExtensions,
-        async () => scannedRemoteExtensions,
+        () => Promise.resolve(localExtensions),
+        () => Promise.resolve(scannedRemoteExtensions),
         async () => {
           throw new Error("Not expected");
         },

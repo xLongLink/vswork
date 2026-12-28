@@ -183,14 +183,14 @@ export class MockLanguageModelToolsService
     _progress: IProgressStep,
   ): void {}
 
-  async invokeTool(
+  invokeTool(
     _dto: IToolInvocation,
     _countTokens: CountTokensCallback,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    return {
+    return Promise.resolve({
       content: [{ kind: "text", value: "result" }],
-    };
+    });
   }
 
   beginToolCall(

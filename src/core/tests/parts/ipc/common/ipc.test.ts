@@ -699,7 +699,7 @@ suite("Base IPC", function () {
         undefined,
       );
 
-      const awaited = await (async () => ipcService)();
+      const awaited = await (() => Promise.resolve(ipcService))();
       assert.strictEqual(await awaited.marco(), "polo");
     });
   });

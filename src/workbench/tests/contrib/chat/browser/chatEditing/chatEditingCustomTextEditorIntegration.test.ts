@@ -529,8 +529,8 @@ suite("ChatEditingCustomTextEditorIntegration", () => {
       moves: [],
       originalModel: otherOrig,
       modifiedModel: otherModel,
-      keep: async () => true,
-      undo: async () => true,
+      keep: () => Promise.resolve(true),
+      undo: () => Promise.resolve(true),
     });
     const otherEntry = new (class extends mock<IModifiedFileEntry>() {
       override readonly originalURI = otherOrig.uri;
@@ -658,8 +658,8 @@ suite("ChatEditingCustomTextEditorIntegration", () => {
     ctx.diffObs.set(
       {
         ...ctx.diffObs.get(),
-        keep: async () => false,
-        undo: async () => false,
+        keep: () => Promise.resolve(false),
+        undo: () => Promise.resolve(false),
       },
       undefined,
     );

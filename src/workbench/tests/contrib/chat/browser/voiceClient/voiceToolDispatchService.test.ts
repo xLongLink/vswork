@@ -500,8 +500,8 @@ suite("VoiceToolDispatchService - session actions", () => {
           override getTargetSessionResource() {
             return target;
           }
-          override async getCurrentSessionResource() {
-            return shown;
+          override getCurrentSessionResource() {
+            return Promise.resolve(shown);
           }
           override async switchToSession(resource: URI) {
             calls.push(`show:${resource}`);
@@ -739,8 +739,8 @@ suite("VoiceToolDispatchService - session actions", () => {
     );
     service.setDelegate(
       new (class extends mock<IVoiceToolDispatchDelegate>() {
-        override async getCurrentSessionResource(): Promise<URI | undefined> {
-          return currentResource;
+        override getCurrentSessionResource(): Promise<URI | undefined> {
+          return Promise.resolve(currentResource);
         }
         override async switchToSession(resource: URI): Promise<boolean> {
           calls.switchedTo.push(resource);

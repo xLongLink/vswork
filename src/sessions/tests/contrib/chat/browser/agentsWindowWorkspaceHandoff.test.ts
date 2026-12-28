@@ -270,7 +270,7 @@ suite("Agents Window workspace handoff", () => {
           return !!input.inputText || input.attachments.length > 0;
         },
         onDidChangeInput: inputChanged.event,
-        animatePrompt: async () => false,
+        animatePrompt: () => Promise.resolve(false),
         showPromptOptions: () => false,
       }),
     );
@@ -298,7 +298,9 @@ suite("Agents Window workspace handoff", () => {
     );
     instantiationService.stub(
       ICommandService,
-      upcastPartial<ICommandService>({ executeCommand: async () => undefined }),
+      upcastPartial<ICommandService>({
+        executeCommand: () => Promise.resolve(undefined),
+      }),
     );
     instantiationService.stub(
       ILogService,
@@ -656,7 +658,7 @@ suite("Agents Window workspace handoff", () => {
         ),
         isInputReady: true,
         hasInput: true,
-        animatePrompt: async () => false,
+        animatePrompt: () => Promise.resolve(false),
         showPromptOptions: () => false,
       }),
     );
@@ -1326,7 +1328,7 @@ suite("Agents Window workspace handoff", () => {
     disposables.add(
       harness.composerService.registerComposer({
         canApplyWorkspaceDefault: false,
-        animatePrompt: async () => false,
+        animatePrompt: () => Promise.resolve(false),
         showPromptOptions: () => false,
       }),
     );
@@ -1349,7 +1351,7 @@ suite("Agents Window workspace handoff", () => {
     disposables.add(
       harness.composerService.registerComposer({
         canApplyWorkspaceDefault: false,
-        animatePrompt: async () => false,
+        animatePrompt: () => Promise.resolve(false),
         showPromptOptions: () => false,
       }),
     );
@@ -1444,13 +1446,14 @@ suite("Agents Window workspace handoff", () => {
         "known file is read as it is now",
         (harness) => {
           harness.knownWorkspaces.push(workspace);
-          harness.openWorkspaceResult = async () => workspace;
+          harness.openWorkspaceResult = () => Promise.resolve(workspace);
         },
         { file, folders },
       ),
       await run(
         "unknown file is added",
-        (harness) => (harness.openWorkspaceResult = async () => workspace),
+        (harness) =>
+          (harness.openWorkspaceResult = () => Promise.resolve(workspace)),
         { file, folders },
       ),
       await run("unreadable file selects its folders", () => {}, {
@@ -1513,7 +1516,7 @@ suite("Agents Window workspace handoff", () => {
           harness.knownWorkspaces.push(workspace);
           // As the workspaces service returns a known workspace when it can't tell whether the file's folders are on
           // this computer: as last read, not marked missing
-          harness.openWorkspaceResult = async () => workspace;
+          harness.openWorkspaceResult = () => Promise.resolve(workspace);
         },
         { file, folders: [folders[1], URI.file("/work/docs")] },
       ),
@@ -1522,7 +1525,7 @@ suite("Agents Window workspace handoff", () => {
         (harness) => {
           harness.workspacesEnabled.set(false, undefined);
           harness.knownWorkspaces.push(workspace);
-          harness.openWorkspaceResult = async () => workspace;
+          harness.openWorkspaceResult = () => Promise.resolve(workspace);
         },
         { file, folders },
       ),
@@ -1673,7 +1676,7 @@ suite("Agents Window workspace handoff", () => {
     const workspace = { uri: file, name: "App", folders, owned: false };
 
     const restored = createHarness();
-    restored.openWorkspaceResult = async () => workspace;
+    restored.openWorkspaceResult = () => Promise.resolve(workspace);
     restored.activeSession.set(
       upcastPartial<ITestSessionWithChat>({
         ...withCreatedStatus(observableValue("created", true)),
@@ -1684,7 +1687,7 @@ suite("Agents Window workspace handoff", () => {
 
     const providers = new DeferredPromise<void>();
     const superseded = createHarness(providers.p);
-    superseded.openWorkspaceResult = async () => workspace;
+    superseded.openWorkspaceResult = () => Promise.resolve(workspace);
     const opening = superseded.openWorkspace({ file, folders });
     await timeout(0);
     superseded.handoff.cancel();
@@ -1726,12 +1729,13 @@ suite("Agents Window workspace handoff", () => {
     untrustedWorkspaceFile.requiresWorkspaceTrust = true;
     const wsFile = URI.file("/work/app.code-workspace");
     const wsFolders = [URI.file("/work/client"), URI.file("/work/server")];
-    untrustedWorkspaceFile.openWorkspaceResult = async () => ({
-      uri: wsFile,
-      name: "App",
-      folders: wsFolders,
-      owned: false,
-    });
+    untrustedWorkspaceFile.openWorkspaceResult = () =>
+      Promise.resolve({
+        uri: wsFile,
+        name: "App",
+        folders: wsFolders,
+        owned: false,
+      });
     // Folders are trusted, but the saved .code-workspace file is not.
     untrustedWorkspaceFile.isTrustedUri = (uri) => uri.path !== wsFile.path;
     await untrustedWorkspaceFile.openWorkspace({
@@ -1743,12 +1747,13 @@ suite("Agents Window workspace handoff", () => {
     const untrustedOwnedWorkspaceFile = createHarness();
     untrustedOwnedWorkspaceFile.requiresWorkspaceTrust = true;
     const ownedFile = URI.file("/AgentsWorkspaces/1/App.code-workspace");
-    untrustedOwnedWorkspaceFile.openWorkspaceResult = async () => ({
-      uri: ownedFile,
-      name: "App",
-      folders: wsFolders,
-      owned: true,
-    });
+    untrustedOwnedWorkspaceFile.openWorkspaceResult = () =>
+      Promise.resolve({
+        uri: ownedFile,
+        name: "App",
+        folders: wsFolders,
+        owned: true,
+      });
     untrustedOwnedWorkspaceFile.isTrustedUri = (uri) =>
       uri.path !== ownedFile.path;
     await untrustedOwnedWorkspaceFile.openWorkspace({
@@ -1848,12 +1853,13 @@ suite("Agents Window workspace handoff", () => {
     const server = URI.file("/work/server");
     const select = async (known: readonly URI[]) => {
       const harness = createHarness();
-      harness.openWorkspaceResult = async () => ({
-        uri: file,
-        name: "App",
-        folders: known,
-        owned: false,
-      });
+      harness.openWorkspaceResult = () =>
+        Promise.resolve({
+          uri: file,
+          name: "App",
+          folders: known,
+          owned: false,
+        });
       await harness.openWorkspace({ file, folders: [client, server] });
       const options = harness.selections[0]?.options;
       return {

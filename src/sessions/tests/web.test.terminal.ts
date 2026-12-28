@@ -65,14 +65,14 @@ class MockTerminalBackendContribution
       attachToRevivedProcess: async () => {
         throw new Error("Not supported");
       },
-      listProcesses: async () => [],
-      getProfiles: async () => [],
-      getDefaultSystemShell: async () => "/bin/mock-shell",
-      getShellEnvironment: async () => ({}),
+      listProcesses: () => Promise.resolve([]),
+      getProfiles: () => Promise.resolve([]),
+      getDefaultSystemShell: () => Promise.resolve("/bin/mock-shell"),
+      getShellEnvironment: () => Promise.resolve({}),
       setTerminalLayoutInfo: async () => {},
-      getTerminalLayoutInfo: async () => undefined,
+      getTerminalLayoutInfo: () => Promise.resolve(undefined),
       reduceConnectionGraceTime: async () => {},
-      requestDetachInstance: async () => undefined,
+      requestDetachInstance: () => Promise.resolve(undefined),
       acceptDetachInstanceReply: async () => {},
       persistTerminalState: async () => {},
       createProcess: async (
@@ -117,7 +117,7 @@ class MockTerminalBackendContribution
           onDidChangeHasChildProcesses: onDidChangeHasChildProcesses.event,
           onDidChangeProperty: onDidChangeProperty.event,
           onProcessExit: onProcessExit.event,
-          start: async () => undefined,
+          start: () => Promise.resolve(undefined),
           shutdown: () => {},
           input: () => {},
           sendSignal: () => {},
@@ -125,9 +125,9 @@ class MockTerminalBackendContribution
           clearBuffer: () => {},
           acknowledgeDataEvent: () => {},
           setUnicodeVersion: async () => {},
-          getInitialCwd: async () => cwd,
-          getCwd: async () => cwd,
-          getLatency: async () => [],
+          getInitialCwd: () => Promise.resolve(cwd),
+          getCwd: () => Promise.resolve(cwd),
+          getLatency: () => Promise.resolve([]),
           processBinary: async () => {},
           refreshProperty: async (property: ProcessPropertyType) => {
             throw new Error(`Not supported: ${property}`);
@@ -136,13 +136,13 @@ class MockTerminalBackendContribution
           clearUnrespondedRequest: () => {},
         };
       },
-      getWslPath: async (
+      getWslPath: (
         original: string,
         _direction: "unix-to-win" | "win-to-unix",
-      ) => original,
-      getEnvironment: async () => ({}),
-      getLatency: async () => [],
-      getPerformanceMarks: async () => [],
+      ) => Promise.resolve(original),
+      getEnvironment: () => Promise.resolve({}),
+      getLatency: () => Promise.resolve([]),
+      getPerformanceMarks: () => Promise.resolve([]),
       updateTitle: async () => {},
       updateIcon: async () => {},
       setNextCommandId: async () => {},

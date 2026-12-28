@@ -128,7 +128,7 @@ suite("CompositeBar overflow", () => {
         }),
       fillExtraContextMenuActions: () => {},
       getContextMenuActionsForComposite: () => [],
-      openComposite: async () => null,
+      openComposite: () => Promise.resolve(null),
       getDefaultCompositeId: () => undefined,
     };
 

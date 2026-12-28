@@ -75,7 +75,7 @@ suite("AgentSessionHoverWidget", () => {
         }),
       });
       instantiationService.stub(IChatService, {
-        acquireOrLoadSession: async () => undefined,
+        acquireOrLoadSession: () => Promise.resolve(undefined),
       });
       const widget = store.add(
         instantiationService.createInstance(AgentSessionHoverWidget, session),

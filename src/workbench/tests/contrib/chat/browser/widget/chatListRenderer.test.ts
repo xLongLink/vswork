@@ -12768,8 +12768,8 @@ suite("ChatListRenderer", () => {
       instantiationService.stub(
         IFileDialogService,
         new (class extends mock<IFileDialogService>() {
-          override async defaultFilePath() {
-            return folder;
+          override defaultFilePath() {
+            return Promise.resolve(folder);
           }
           override async showSaveDialog(options: ISaveDialogOptions) {
             dialogs.push(options);
@@ -16879,7 +16879,7 @@ suite("ChatListRenderer", () => {
             description: "Running tests",
             command: "npm test",
             startedAt: new Date(0).toISOString(),
-            stop: async () => true,
+            stop: () => Promise.resolve(true),
           },
         ],
       );

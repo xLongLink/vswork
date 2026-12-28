@@ -104,8 +104,8 @@ function createMockPromptsService(
       }
       return [];
     }
-    override async listAgentInstructions() {
-      return agentInstructionFiles;
+    override listAgentInstructions() {
+      return Promise.resolve(agentInstructionFiles);
     }
     override listPromptFilesForStorage() {
       return Promise.resolve([]);

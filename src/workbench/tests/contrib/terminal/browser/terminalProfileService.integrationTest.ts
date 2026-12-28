@@ -453,10 +453,10 @@ suite("TerminalProfileService", () => {
 
   test("should unregister terminal profile providers", () => {
     const firstProvider = {
-      createContributedTerminalProfile: async () => undefined,
+      createContributedTerminalProfile: () => Promise.resolve(undefined),
     };
     const secondProvider = {
-      createContributedTerminalProfile: async () => undefined,
+      createContributedTerminalProfile: () => Promise.resolve(undefined),
     };
     const registration = terminalProfileService.registerTerminalProfileProvider(
       "first.extension",

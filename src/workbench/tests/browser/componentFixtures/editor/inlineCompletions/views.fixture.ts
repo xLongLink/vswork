@@ -79,7 +79,7 @@ function renderInlineEdit(options: InlineEditOptions): void {
     ) as IObservableWithChange<undefined, void>,
     clearSuggestWidgetInlineCompletions: () => {},
     dispose: () => {},
-    fetch: async () => true,
+    fetch: () => Promise.resolve(true),
     inlineCompletions: constObservable(
       disposableStore.add(
         new InlineCompletionsState(

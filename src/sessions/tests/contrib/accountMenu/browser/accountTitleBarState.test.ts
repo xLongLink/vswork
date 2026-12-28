@@ -264,8 +264,8 @@ suite("Sessions - Account Title Bar State", () => {
     ];
     const defaultAccountService =
       new (class extends mock<IDefaultAccountService>() {
-        override async getDefaultAccount(): Promise<IDefaultAccount> {
-          return {
+        override getDefaultAccount(): Promise<IDefaultAccount> {
+          return Promise.resolve({
             authenticationProvider: {
               id: "github",
               name: "GitHub",
@@ -274,15 +274,13 @@ suite("Sessions - Account Title Bar State", () => {
             accountName: "octocat",
             sessionId: "default-session",
             enterprise: false,
-          };
+          });
         }
       })();
     const authenticationService =
       new (class extends mock<IAuthenticationService>() {
-        override async getSessions(): Promise<
-          ReadonlyArray<AuthenticationSession>
-        > {
-          return sessions;
+        override getSessions(): Promise<ReadonlyArray<AuthenticationSession>> {
+          return Promise.resolve(sessions);
         }
       })();
 
@@ -352,8 +350,8 @@ suite("Sessions - Account Title Bar State", () => {
     const resolve = (defaultAccount: IDefaultAccount) =>
       resolveAccountInfo(
         new (class extends mock<IDefaultAccountService>() {
-          override async getDefaultAccount(): Promise<IDefaultAccount> {
-            return defaultAccount;
+          override getDefaultAccount(): Promise<IDefaultAccount> {
+            return Promise.resolve(defaultAccount);
           }
         })(),
         authenticationService,

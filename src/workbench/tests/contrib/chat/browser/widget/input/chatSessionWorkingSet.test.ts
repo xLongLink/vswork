@@ -487,7 +487,7 @@ suite("ChatSessionWorkingSet", () => {
       };
     };
     const states = [await readState()];
-    undo.set({ enabled, undo: async () => true }, undefined);
+    undo.set({ enabled, undo: () => Promise.resolve(true) }, undefined);
     states.push(await readState());
     enabled.set(false, undefined);
     states.push(await readState());

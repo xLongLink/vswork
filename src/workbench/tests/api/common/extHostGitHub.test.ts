@@ -334,10 +334,11 @@ suite("ExtHostGitHub", () => {
     const client: internalGitHub.GitHubAnonymousClient =
       await api.getAnonymousClient();
 
-    mainThread.operation = async () => ({
-      kind: "error",
-      error: { code: "notFound", message: "Not Found", status: 404 },
-    });
+    mainThread.operation = () =>
+      Promise.resolve({
+        kind: "error",
+        error: { code: "notFound", message: "Not Found", status: 404 },
+      });
     const notFound = await rejection(client.gists.get("missing"));
 
     const observed: boolean[] = [];

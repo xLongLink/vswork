@@ -245,7 +245,9 @@ suite("QuickInput", () => {
       focus() {},
     });
     instantiationService.stub(IHoverService, NullHoverService);
-    instantiationService.stub(IOpenerService, { open: async () => true });
+    instantiationService.stub(IOpenerService, {
+      open: () => Promise.resolve(true),
+    });
     for (const [id, value] of Object.entries({
       "quickInput-background": "#f8f8f8",
       "quickInput-foreground": "#3b3b3b",

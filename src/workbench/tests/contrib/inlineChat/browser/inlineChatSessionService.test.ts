@@ -760,8 +760,8 @@ suite("Inline Chat panel handoff", () => {
       store.add(toDisposable(() => (targetDisposed = true))),
       { object: target },
     );
-    let acquire: () => Promise<IChatModelReference | undefined> = async () =>
-      reference;
+    let acquire: () => Promise<IChatModelReference | undefined> = () =>
+      Promise.resolve(reference);
     services.stub(IChatService, {
       startNewLocalSession: (_location, startOptions) => {
         localReasons.push(startOptions?.sessionTypeSelectionReason);

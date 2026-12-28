@@ -270,7 +270,7 @@ suite("ChatWidgetService", () => {
           calls.push(`reveal preserveFocus=${preserveFocus}`);
           return undefined;
         },
-        revealIfShowing: async () => undefined,
+        revealIfShowing: () => Promise.resolve(undefined),
         openSession: async (sessionResource, options) => {
           calls.push(
             `openSession ${sessionResource.toString()} preserveFocus=${options?.preserveFocus} reason=${options?.sessionTypeSelectionReason}`,

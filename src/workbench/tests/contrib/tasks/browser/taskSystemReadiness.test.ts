@@ -111,8 +111,8 @@ suite("Task system readiness", function () {
       platform,
       context: undefined,
       uriProvider: (path) => URI.file(path),
-      resolveVariables: async () => undefined,
-      findExecutable: async () => undefined,
+      resolveVariables: () => Promise.resolve(undefined),
+      findExecutable: () => Promise.resolve(undefined),
     };
   }
 

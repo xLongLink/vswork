@@ -121,7 +121,7 @@ suite("ChatArtifactPillSource", () => {
       },
     });
     instantiationService.stub(ICommandService, {
-      executeCommand: async () => undefined,
+      executeCommand: () => Promise.resolve(undefined),
     });
     instantiationService.stub(
       ISharedWebContentExtractorService,

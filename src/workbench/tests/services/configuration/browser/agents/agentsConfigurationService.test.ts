@@ -124,7 +124,7 @@ suite("AgentsConfigurationService", () => {
   const logService = new NullLogService();
   const nullConfigurationCache: IConfigurationCache = {
     needsCaching: () => false,
-    read: async () => "",
+    read: () => Promise.resolve(""),
     write: async () => {},
     remove: async () => {},
   };

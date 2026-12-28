@@ -145,7 +145,7 @@ async function renderAccountMenu(
       registry.definePartialInstance(IDefaultAccountService, {
         onDidChangeDefaultAccount: Event.None,
         currentDefaultAccount: defaultAccount,
-        getDefaultAccount: async () => defaultAccount,
+        getDefaultAccount: () => Promise.resolve(defaultAccount),
         resolveGitHubUrl: (path) => `https://github.com/${path}`,
       });
       registry.definePartialInstance(IAuthenticationService, {

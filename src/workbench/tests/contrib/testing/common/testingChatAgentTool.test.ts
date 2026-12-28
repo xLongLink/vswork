@@ -1453,7 +1453,7 @@ suite("Workbench - RunTestTool", () => {
           const output = "Cannot import /workspace/generated/a.js\n";
           result.appendOutput(VSBuffer.fromString(output), "t");
           result.markComplete();
-          testService.runTests = async () => result;
+          testService.runTests = () => Promise.resolve(result);
           const response = await invoke({ files });
           assert.deepStrictEqual(
             {
@@ -1524,7 +1524,7 @@ suite("Workbench - RunTestTool", () => {
         useFile();
         const completed = createLiveTestResult();
         completed.markComplete();
-        testService.runTests = async () => completed;
+        testService.runTests = () => Promise.resolve(completed);
         const result = await invoke({ files: ["/workspace/a.ts"] });
         assert.deepStrictEqual(
           {
@@ -1743,7 +1743,7 @@ suite("Workbench - RunTestTool", () => {
         },
       ]);
       completed.markComplete();
-      testService.runTests = async () => completed;
+      testService.runTests = () => Promise.resolve(completed);
       const result = await invoke({ files: ["/workspace/a.ts"] });
       assert.deepStrictEqual(
         {

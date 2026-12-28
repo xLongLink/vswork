@@ -18,7 +18,7 @@ suite("SimpleTypedRpcConnection", () => {
     // A thenable proxy would forward `then` over the channel and never settle.
     const channel: IChannel = {
       sendNotification: () => {},
-      sendRequest: async () => ({ type: "result", value: undefined }),
+      sendRequest: () => Promise.resolve({ type: "result", value: undefined }),
     };
     const connection = SimpleTypedRpcConnection.createHost<API>(
       () => channel,

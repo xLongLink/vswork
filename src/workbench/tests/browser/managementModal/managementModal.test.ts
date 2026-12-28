@@ -1485,7 +1485,7 @@ suite("ManagementModalWidget", () => {
     })!;
     widget.getNavigationElement("a")!.click();
     const replacement = widget.openForm("Replacement", {
-      canClose: async () => false,
+      canClose: () => Promise.resolve(false),
     })!;
     approve(true);
     await timeout(0);
@@ -1505,13 +1505,15 @@ suite("ManagementModalWidget", () => {
 
   test("navigation rechecks the form after cancellation before changing destination", async () => {
     const { widget } = create();
-    const first = widget.openForm("First", { canClose: async () => true })!;
+    const first = widget.openForm("First", {
+      canClose: () => Promise.resolve(true),
+    })!;
     const replacements: NonNullable<ReturnType<typeof widget.openForm>>[] = [];
     store.add(
       first.token.onCancellationRequested(() => {
         queueMicrotask(() => {
           const replacement = widget.openForm("Replacement", {
-            canClose: async () => false,
+            canClose: () => Promise.resolve(false),
           });
           if (replacement) {
             replacements.push(replacement);

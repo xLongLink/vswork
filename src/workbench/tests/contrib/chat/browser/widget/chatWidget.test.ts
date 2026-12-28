@@ -377,7 +377,7 @@ suite("ChatWidget", () => {
     let activeHovers = 0;
     let createdHovers = 0;
     const instantiation = store.add(new TestInstantiationService());
-    instantiation.stub(IOpenerService, { open: async () => true });
+    instantiation.stub(IOpenerService, { open: () => Promise.resolve(true) });
     instantiation.stub(
       IHoverService,
       upcastPartial<IHoverService>({
@@ -3518,7 +3518,7 @@ suite("ChatWidget", () => {
   test(`policy read-only banner follows history switches and does not relabel other read-only states`, () => {
     const instantiation = store.add(new TestInstantiationService());
     instantiation.stub(IHoverService, NullHoverService);
-    instantiation.stub(IOpenerService, { open: async () => true });
+    instantiation.stub(IOpenerService, { open: () => Promise.resolve(true) });
     const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
     const container = dom.$("div");
     container.appendChild(banner.domNode);
@@ -3701,7 +3701,7 @@ suite("ChatWidget", () => {
   test("offers to restore an archived Agent Host session from the read-only banner", () => {
     const instantiation = store.add(new TestInstantiationService());
     instantiation.stub(IHoverService, NullHoverService);
-    instantiation.stub(IOpenerService, { open: async () => true });
+    instantiation.stub(IOpenerService, { open: () => Promise.resolve(true) });
     const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
     const sessionChanges = store.add(new Emitter<void>());
     let archivedState = true;
@@ -3842,7 +3842,7 @@ suite("ChatWidget", () => {
   test("read-only banner disables its action while it is running", async () => {
     const instantiation = store.add(new TestInstantiationService());
     instantiation.stub(IHoverService, NullHoverService);
-    instantiation.stub(IOpenerService, { open: async () => true });
+    instantiation.stub(IOpenerService, { open: () => Promise.resolve(true) });
     const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
     const pending = new DeferredPromise<void>();
     let calls = 0;
@@ -4243,12 +4243,13 @@ suite("ChatWidget - acceptInput submission", () => {
                 _serviceBrand: undefined,
                 begin: () => ({ rendererId: "test", interactionOrdinal: 1 }),
                 report: () => {},
-                flush: async () => ({
-                  schemaVersion: 1,
-                  started: 0,
-                  completed: 0,
-                  failed: 0,
-                }),
+                flush: () =>
+                  Promise.resolve({
+                    schemaVersion: 1,
+                    started: 0,
+                    completed: 0,
+                    failed: 0,
+                  }),
               },
               upcastPartial<ILanguageModelsService>({
                 lookupLanguageModel: () => undefined,

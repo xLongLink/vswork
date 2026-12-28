@@ -449,7 +449,7 @@ suite("SessionDesktopViewer", () => {
     const outcomes = [];
     for (const result of results) {
       const { viewer, states, rfb } = createViewer(item, {
-        openWebSocket: async () => result,
+        openWebSocket: () => Promise.resolve(result),
       });
       await viewer.connect();
       outcomes.push({ states, createdViewer: !!rfb() });

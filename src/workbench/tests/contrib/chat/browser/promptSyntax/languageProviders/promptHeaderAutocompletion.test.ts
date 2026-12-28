@@ -290,8 +290,9 @@ suite("PromptHeaderAutocompletion", () => {
       customAgentTarget: Target.GitHubCopilot,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () => copilotSkillInventory,
-        provideAgentFileTools: async () => copilotToolInventory,
+        provideChatSessionCustomizations: () =>
+          Promise.resolve(copilotSkillInventory),
+        provideAgentFileTools: () => Promise.resolve(copilotToolInventory),
       },
     };
     const otherCopilotDescriptor = {
@@ -300,9 +301,9 @@ suite("PromptHeaderAutocompletion", () => {
       customAgentTarget: Target.GitHubCopilot,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () =>
-          otherCopilotSkillInventory,
-        provideAgentFileTools: async () => otherCopilotToolInventory,
+        provideChatSessionCustomizations: () =>
+          Promise.resolve(otherCopilotSkillInventory),
+        provideAgentFileTools: () => Promise.resolve(otherCopilotToolInventory),
       },
     };
     instaService.stub(ICustomizationHarnessService, {

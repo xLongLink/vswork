@@ -235,7 +235,7 @@ suite("Onboarding tryout URL handler", () => {
 
   test("does not run a cancelled external request", async () => {
     const harness = createHandler({
-      confirm: async () => ({ confirmed: false }),
+      confirm: () => Promise.resolve({ confirmed: false }),
     });
 
     const handled = await harness.handler.handleURL(

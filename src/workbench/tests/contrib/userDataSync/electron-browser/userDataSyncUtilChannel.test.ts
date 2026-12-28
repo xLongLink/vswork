@@ -19,12 +19,12 @@ class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
     return Promise.resolve({});
   }
 
-  async resolveFormattingOptions(): Promise<FormattingOptions> {
-    return { eol: "\n", insertSpaces: true, tabSize: 4 };
+  resolveFormattingOptions(): Promise<FormattingOptions> {
+    return Promise.resolve({ eol: "\n", insertSpaces: true, tabSize: 4 });
   }
 
-  async resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
-    return ["editor.fontSize"];
+  resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
+    return Promise.resolve(["editor.fontSize"]);
   }
 }
 

@@ -49,7 +49,7 @@ function createInstantiationService(
 ): TestInstantiationService {
   const instantiationService = workbenchInstantiationService({}, disposables);
   instantiationService.stub(ICommandService, {
-    executeCommand: async () => undefined,
+    executeCommand: () => Promise.resolve(undefined),
   });
   instantiationService.stub(IAICustomizationItemsModel, {
     getCount: () => constObservable(1),

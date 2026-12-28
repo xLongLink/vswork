@@ -108,7 +108,7 @@ suite("ChatExternalPathConfirmationContribution", () => {
 
   test("allow repo in session - first time resolves git root", async () => {
     const gitRootUri = URI.file("/external/repo");
-    const contribution = createContribution(async () => gitRootUri);
+    const contribution = createContribution(() => Promise.resolve(gitRootUri));
 
     const ref = createRef("/external/repo/src/file.ts");
 
@@ -132,7 +132,7 @@ suite("ChatExternalPathConfirmationContribution", () => {
 
   test("allow repo in session - cached git root", async () => {
     const gitRootUri = URI.file("/external/repo");
-    const contribution = createContribution(async () => gitRootUri);
+    const contribution = createContribution(() => Promise.resolve(gitRootUri));
 
     const ref = createRef("/external/repo/src/file.ts");
 
@@ -189,7 +189,7 @@ suite("ChatExternalPathConfirmationContribution", () => {
 
   test("allow repo in session - different files in same repo", async () => {
     const gitRootUri = URI.file("/external/repo");
-    const contribution = createContribution(async () => gitRootUri);
+    const contribution = createContribution(() => Promise.resolve(gitRootUri));
 
     const ref1 = createRef("/external/repo/src/a.ts");
     const ref2 = createRef("/external/repo/lib/b.ts");
@@ -220,7 +220,7 @@ suite("ChatExternalPathConfirmationContribution", () => {
 
   test("session allowlist is per-session", async () => {
     const gitRootUri = URI.file("/external/repo");
-    const contribution = createContribution(async () => gitRootUri);
+    const contribution = createContribution(() => Promise.resolve(gitRootUri));
 
     const ref = createRef("/external/repo/src/file.ts");
     const actions = contribution.getPreConfirmActions(ref);
@@ -241,7 +241,7 @@ suite("ChatExternalPathConfirmationContribution", () => {
 
   test("reset clears all allowlists", async () => {
     const gitRootUri = URI.file("/external/repo");
-    const contribution = createContribution(async () => gitRootUri);
+    const contribution = createContribution(() => Promise.resolve(gitRootUri));
 
     const ref = createRef("/external/repo/src/file.ts");
     const actions = contribution.getPreConfirmActions(ref);

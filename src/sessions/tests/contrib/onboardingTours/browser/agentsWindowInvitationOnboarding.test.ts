@@ -235,7 +235,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
     });
     const instantiation = store.add(new TestInstantiationService());
     instantiation.stub(IViewsService, {});
-    instantiation.stub(IViewsService, "openView", async () => view);
+    instantiation.stub(IViewsService, "openView", () => Promise.resolve(view));
     const views = instantiation.get(IViewsService);
     store.add(
       onboardingPresentationRegistry.register({
@@ -888,7 +888,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
     );
     const second = h.runner.runWithHandoff(
       h.handoff,
-      async () => replacement,
+      () => Promise.resolve(replacement),
       CancellationToken.None,
     );
     await timeout(0);
@@ -971,7 +971,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
     );
     const second = h.runner.runWithHandoff(
       h.handoff,
-      async () => replacement,
+      () => Promise.resolve(replacement),
       CancellationToken.None,
     );
     await timeout(0);

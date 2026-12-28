@@ -259,8 +259,9 @@ suite("PromptHoverProvider", () => {
       customAgentTarget: Target.GitHubCopilot,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () => copilotSkillInventory,
-        provideAgentFileTools: async () => copilotToolInventory,
+        provideChatSessionCustomizations: () =>
+          Promise.resolve(copilotSkillInventory),
+        provideAgentFileTools: () => Promise.resolve(copilotToolInventory),
       },
     };
     instaService.stub(ICustomizationHarnessService, {

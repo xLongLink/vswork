@@ -1091,8 +1091,8 @@ suite("LocalCustomizationHarness", () => {
         override getMarketplaceReferences() {
           return [marketplaceReference];
         }
-        override async fetchMarketplacePlugins() {
-          return [marketplacePlugin];
+        override fetchMarketplacePlugins() {
+          return Promise.resolve([marketplacePlugin]);
         }
       })(),
       repositoryService:

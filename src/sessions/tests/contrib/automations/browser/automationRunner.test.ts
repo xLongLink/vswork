@@ -144,10 +144,12 @@ suite("AutomationRunner", () => {
   });
 
   test("returns the authoritative active run without creating another session", async () => {
-    const { runner, calls } = setup(async () => ({
-      kind: "alreadyRunning",
-      run,
-    }));
+    const { runner, calls } = setup(() =>
+      Promise.resolve({
+        kind: "alreadyRunning",
+        run,
+      }),
+    );
     const operation = runner.runOnce(automation);
     assert.deepStrictEqual(await operation.whenDispatched, {
       kind: "alreadyRunning",
@@ -195,7 +197,9 @@ suite("AutomationRunner", () => {
   });
 
   test("acknowledges cloud dispatch without inventing a run, session or completion outcome", async () => {
-    const { runner, calls, errors } = setup(async () => ({ kind: "accepted" }));
+    const { runner, calls, errors } = setup(() =>
+      Promise.resolve({ kind: "accepted" }),
+    );
     const operation = runner.runOnce(automation);
     const dispatch = await operation.whenDispatched;
     await operation.whenCompleted;

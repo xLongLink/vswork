@@ -1879,7 +1879,7 @@ suite("NewChatWidget", () => {
         },
         uriIdentityService: { extUri },
         sessionsService: {
-          openNewSession: async () => ({ session }),
+          openNewSession: () => Promise.resolve({ session }),
           openQuickChat: () => session,
         },
         sessionsManagementService: {
@@ -4320,7 +4320,7 @@ suite("NewChatWidget", () => {
               return selectedFolder;
             },
             isNoWorkspaceSelected: () => noWorkspaceSelected,
-            whenWorkspaceRestored: async () => true,
+            whenWorkspaceRestored: () => Promise.resolve(true),
             getEnvironmentWorkspace: () => undefined,
             offersWorkspaces: (environment: ISessionCreationEnvironment) =>
               environment.id !== jobs.id,
@@ -7531,8 +7531,8 @@ suite("NewChatWidget", () => {
         get currentDefaultAccount() {
           return currentDefaultAccount;
         },
-        async getDefaultAccount() {
-          return currentDefaultAccount;
+        getDefaultAccount() {
+          return Promise.resolve(currentDefaultAccount);
         },
       },
       logService: { warn: () => assert.fail("Unexpected profile warning") },
@@ -7783,8 +7783,8 @@ suite("NewChatWidget", () => {
           configurationService,
           defaultAccountService: {
             currentDefaultAccount: account,
-            async getDefaultAccount() {
-              return account;
+            getDefaultAccount() {
+              return Promise.resolve(account);
             },
           },
           logService: state.harness.logService,
@@ -8045,10 +8045,11 @@ suite("NewChatWidget", () => {
       pendingPreferredUpgrade,
       newSessionCreation,
       sessionTypesChanged.event,
-      async () => ({
-        session,
-        trustDeclined: false,
-      }),
+      () =>
+        Promise.resolve({
+          session,
+          trustDeclined: false,
+        }),
     );
     harness._applyPreferredDevContainer = (created, createdFolder) => {
       if (created) {
@@ -8158,7 +8159,8 @@ suite("NewChatWidget", () => {
         selectedResolved: { providerId: LOCAL_AGENT_HOST_PROVIDER_ID },
       },
       sessionsService: {
-        openNewSession: async () => ({ session, trustDeclined: false }),
+        openNewSession: () =>
+          Promise.resolve({ session, trustDeclined: false }),
       },
       sessionsProvidersService: {
         getProvider: () =>
@@ -8552,7 +8554,7 @@ suite("NewChatWidget", () => {
         selectedWorkspaceConfig: workspaceConfig,
       },
       uriIdentityService: { extUri },
-      sessionsService: { openNewSession: async () => result },
+      sessionsService: { openNewSession: () => Promise.resolve(result) },
       _isPreferredServable: () => true,
       _requestsDevContainer: () => false,
       logService: { error: () => assert.fail("unexpected creation error") },
@@ -9729,7 +9731,7 @@ suite("NewChatWidget", () => {
       const consumed: string[] = [];
       const picker = {
         selectionId: 1,
-        validateSelectedWorkspace: async () => true,
+        validateSelectedWorkspace: () => Promise.resolve(true),
         showPicker: () => {},
         clearAttachedContext: () => consumed.push("attachments"),
       };
@@ -10920,7 +10922,7 @@ suite("NewChatWidget", () => {
       pendingPreferredUpgrade,
       newSessionCreation,
       Event.None,
-      async () => ({ session: undefined, trustDeclined: true }),
+      () => Promise.resolve({ session: undefined, trustDeclined: true }),
     );
     harness._createSessionNow = async (_folderUri, userPick) => {
       receivedPick = userPick;
@@ -11866,7 +11868,7 @@ suite("NewChatWidget", () => {
         _workspacePicker: {
           selectedFolderUri: primaryFolder,
           selectionSnapshot,
-          validateSelectedWorkspace: async () => true,
+          validateSelectedWorkspace: () => Promise.resolve(true),
           clearAttachedContext: () => clearAttachedContextCount++,
           showPicker: () => {},
         },
@@ -11889,7 +11891,8 @@ suite("NewChatWidget", () => {
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [primaryFolder],
-        _reconcileDraftBeforeSend: async (session: ISession) => session,
+        _reconcileDraftBeforeSend: (session: ISession) =>
+          Promise.resolve(session),
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,
@@ -11971,7 +11974,7 @@ suite("NewChatWidget", () => {
         _feedbackItems: constObservable([]),
         _workspacePicker: {
           selectedFolderUri: undefined,
-          validateSelectedWorkspace: async () => true,
+          validateSelectedWorkspace: () => Promise.resolve(true),
           clearAttachedContext: () => {},
           showPicker: () => pickerOpenCount++,
         },
@@ -11987,7 +11990,8 @@ suite("NewChatWidget", () => {
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [],
-        _reconcileDraftBeforeSend: async (session: ISession) => session,
+        _reconcileDraftBeforeSend: (session: ISession) =>
+          Promise.resolve(session),
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,
@@ -12057,7 +12061,8 @@ suite("NewChatWidget", () => {
             },
           },
           _getWorkspaceRoots: () => [],
-          _reconcileDraftBeforeSend: async (session: ISession) => session,
+          _reconcileDraftBeforeSend: (session: ISession) =>
+            Promise.resolve(session),
           _isCurrentSendTarget: () => true,
           _hasSelectionFollowedFrom: () => false,
           _getComparisonIntent: () => undefined,
@@ -12253,7 +12258,7 @@ suite("NewChatWidget", () => {
           _comparisonSelection: { enabled: constObservable(false) },
           _workspacePicker: {
             selectedFolderUri: URI.file("/dismissed"),
-            validateSelectedWorkspace: async () => true,
+            validateSelectedWorkspace: () => Promise.resolve(true),
             clearAttachedContext: () => cleared++,
             showPicker: () => {},
           },
@@ -12268,7 +12273,8 @@ suite("NewChatWidget", () => {
           },
           logService: { error: (_message, error) => errors.push(error) },
           _getWorkspaceRoots: () => [],
-          _reconcileDraftBeforeSend: async (session: ISession) => session,
+          _reconcileDraftBeforeSend: (session: ISession) =>
+            Promise.resolve(session),
           _isCurrentSendTarget: () => true,
           _hasSelectionFollowedFrom: () => false,
           _getComparisonIntent: () => undefined,
@@ -12333,7 +12339,7 @@ suite("NewChatWidget", () => {
       let sentOptions: ISendRequestOptions | undefined;
       const picker = {
         selectedFolderUri: folderUri,
-        validateSelectedWorkspace: async () => true,
+        validateSelectedWorkspace: () => Promise.resolve(true),
         clearAttachedContext: () => {},
         showPicker: () => {},
       };
@@ -12391,7 +12397,8 @@ suite("NewChatWidget", () => {
         },
         logService: { error: () => assert.fail("Unexpected error") },
         _getWorkspaceRoots: () => [folderUri],
-        _reconcileDraftBeforeSend: async (session: ISession) => session,
+        _reconcileDraftBeforeSend: (session: ISession) =>
+          Promise.resolve(session),
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,
@@ -12520,7 +12527,7 @@ suite("NewChatWidget", () => {
         _comparisonSelection: { enabled: constObservable(false) },
         _workspacePicker: {
           selectedFolderUri: URI.file("/workspace"),
-          validateSelectedWorkspace: async () => true,
+          validateSelectedWorkspace: () => Promise.resolve(true),
           clearAttachedContext: () => {},
           showPicker: () => {},
         },
@@ -12537,7 +12544,8 @@ suite("NewChatWidget", () => {
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [],
-        _reconcileDraftBeforeSend: async (session: ISession) => session,
+        _reconcileDraftBeforeSend: (session: ISession) =>
+          Promise.resolve(session),
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,
@@ -12979,7 +12987,7 @@ suite("NewChatWidget", () => {
           _comparisonSelection: { enabled: constObservable(true) },
           _workspacePicker: {
             selectedFolderUri: URI.file("/workspace"),
-            validateSelectedWorkspace: async () => true,
+            validateSelectedWorkspace: () => Promise.resolve(true),
             clearAttachedContext: () => {},
             showPicker: () => {},
           },
@@ -12993,7 +13001,8 @@ suite("NewChatWidget", () => {
           },
           logService: { error: () => {} },
           _getWorkspaceRoots: () => [],
-          _reconcileDraftBeforeSend: async (session: ISession) => session,
+          _reconcileDraftBeforeSend: (session: ISession) =>
+            Promise.resolve(session),
           _isCurrentSendTarget: () => true,
           _hasSelectionFollowedFrom: () => false,
           _getComparisonIntent: () => undefined,
@@ -13062,7 +13071,7 @@ suite("NewChatWidget", () => {
           _comparisonSelection: { enabled: constObservable(false) },
           _workspacePicker: {
             selectedFolderUri: URI.file("/workspace"),
-            validateSelectedWorkspace: async () => true,
+            validateSelectedWorkspace: () => Promise.resolve(true),
             clearAttachedContext: () => {},
             showPicker: () => {},
           },
@@ -13084,7 +13093,8 @@ suite("NewChatWidget", () => {
           },
           logService: { error: () => {} },
           _getWorkspaceRoots: () => [],
-          _reconcileDraftBeforeSend: async (session: ISession) => session,
+          _reconcileDraftBeforeSend: (session: ISession) =>
+            Promise.resolve(session),
           _isCurrentSendTarget: () => true,
           _hasSelectionFollowedFrom: () => false,
           _getComparisonIntent: () => undefined,
@@ -13225,7 +13235,7 @@ suite("NewChatWidget", () => {
           _comparisonSelection: { enabled: constObservable(false) },
           _workspacePicker: {
             selectedFolderUri: URI.file("/workspace"),
-            validateSelectedWorkspace: async () => true,
+            validateSelectedWorkspace: () => Promise.resolve(true),
             clearAttachedContext: () => {},
             showPicker: () => {},
           },
@@ -13255,7 +13265,8 @@ suite("NewChatWidget", () => {
           },
           logService: { error: () => {} },
           _getWorkspaceRoots: () => [],
-          _reconcileDraftBeforeSend: async (session: ISession) => session,
+          _reconcileDraftBeforeSend: (session: ISession) =>
+            Promise.resolve(session),
           _isCurrentSendTarget: () => true,
           _hasSelectionFollowedFrom: () => false,
           _getComparisonIntent: () => undefined,
@@ -13303,7 +13314,7 @@ suite("NewChatWidget", () => {
         _comparisonSelection: { enabled: constObservable(false) },
         _workspacePicker: {
           selectedFolderUri: URI.file("/workspace"),
-          validateSelectedWorkspace: async () => true,
+          validateSelectedWorkspace: () => Promise.resolve(true),
           clearAttachedContext: () => {},
           showPicker: () => {},
         },
@@ -13323,7 +13334,8 @@ suite("NewChatWidget", () => {
         },
         logService: { error: () => assert.fail("Unexpected error") },
         _getWorkspaceRoots: () => [],
-        _reconcileDraftBeforeSend: async (session: ISession) => session,
+        _reconcileDraftBeforeSend: (session: ISession) =>
+          Promise.resolve(session),
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,
@@ -13476,7 +13488,7 @@ suite("NewChatWidget", () => {
         _comparisonSelection: { enabled: constObservable(false) },
         _workspacePicker: {
           selectedFolderUri: URI.file("/workspace"),
-          validateSelectedWorkspace: async () => true,
+          validateSelectedWorkspace: () => Promise.resolve(true),
           clearAttachedContext: () => {},
           showPicker: () => {},
         },
@@ -13493,7 +13505,8 @@ suite("NewChatWidget", () => {
         },
         logService: { error: () => {} },
         _getWorkspaceRoots: () => [],
-        _reconcileDraftBeforeSend: async (session: ISession) => session,
+        _reconcileDraftBeforeSend: (session: ISession) =>
+          Promise.resolve(session),
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,
@@ -16395,7 +16408,7 @@ suite("NewChatWidget", () => {
           _comparisonSelection: { enabled: constObservable(false) },
           _workspacePicker: {
             selectedFolderUri: folder,
-            validateSelectedWorkspace: async () => true,
+            validateSelectedWorkspace: () => Promise.resolve(true),
             clearAttachedContext: () => {},
             showPicker: () => {},
           },
@@ -16412,7 +16425,8 @@ suite("NewChatWidget", () => {
           },
           logService: { error: () => {} },
           _getWorkspaceRoots: () => [],
-          _reconcileDraftBeforeSend: async (session: ISession) => session,
+          _reconcileDraftBeforeSend: (session: ISession) =>
+            Promise.resolve(session),
           _isCurrentSendTarget: () => true,
           _hasSelectionFollowedFrom: () => false,
           _getComparisonIntent: () => undefined,
@@ -18307,7 +18321,7 @@ suite("NewChatWidget", () => {
         _feedbackItems: constObservable([]),
         _workspacePicker: {
           selectedFolderUri: folder,
-          validateSelectedWorkspace: async () => true,
+          validateSelectedWorkspace: () => Promise.resolve(true),
           clearAttachedContext: () => {},
           showPicker: () => {},
         },
@@ -18324,7 +18338,8 @@ suite("NewChatWidget", () => {
         },
         logService: { error: () => assert.fail("Unexpected send failure") },
         _getWorkspaceRoots: () => [folder],
-        _reconcileDraftBeforeSend: async (session: ISession) => session,
+        _reconcileDraftBeforeSend: (session: ISession) =>
+          Promise.resolve(session),
         _isCurrentSendTarget: () => true,
         _hasSelectionFollowedFrom: () => false,
         _getComparisonIntent: () => undefined,

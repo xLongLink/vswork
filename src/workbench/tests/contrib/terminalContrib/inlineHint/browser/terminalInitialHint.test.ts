@@ -42,8 +42,8 @@ suite("Terminal Initial Hint Addon", () => {
     disambiguation: [],
     locations: [ChatAgentLocation.fromRaw("terminal")],
     modes: [ChatModeKind.Ask],
-    invoke: async () => {
-      return {};
+    invoke: () => {
+      return Promise.resolve({});
     },
   };
   const editorAgent: IChatAgent = {
@@ -58,8 +58,8 @@ suite("Terminal Initial Hint Addon", () => {
     locations: [ChatAgentLocation.fromRaw("editor")],
     modes: [ChatModeKind.Ask],
     disambiguation: [],
-    invoke: async () => {
-      return {};
+    invoke: () => {
+      return Promise.resolve({});
     },
   };
   setup(async () => {

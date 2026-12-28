@@ -495,7 +495,8 @@ suite("ChatSpeechToTextService", () => {
     service._deltaText = "";
     service._sessionErrorCode = "";
     service._flushCapture = undefined;
-    service._finishBackend = async () => ({ text: "", timedOut: false });
+    service._finishBackend = () =>
+      Promise.resolve({ text: "", timedOut: false });
     service._stopCapture = () => {};
     service._setState = (state) => states.push(state);
     service._accessibilitySignalService = { playSignal: () => {} };
@@ -531,7 +532,8 @@ suite("ChatSpeechToTextService", () => {
     service._deltaText = "";
     service._sessionErrorCode = "";
     service._flushCapture = undefined;
-    service._finishBackend = async () => ({ text: "um", timedOut: true });
+    service._finishBackend = () =>
+      Promise.resolve({ text: "um", timedOut: true });
     service._stopCapture = () => {};
     service._setState = (state) => states.push(state);
     service._accessibilitySignalService = { playSignal: () => {} };
@@ -571,10 +573,11 @@ suite("ChatSpeechToTextService", () => {
     service._deltaText = "";
     service._sessionErrorCode = "";
     service._flushCapture = undefined;
-    service._finishBackend = async () => ({
-      text: "partial transcript",
-      timedOut: true,
-    });
+    service._finishBackend = () =>
+      Promise.resolve({
+        text: "partial transcript",
+        timedOut: true,
+      });
     service._stopCapture = () => {};
     service._setState = () => {};
     service._accessibilitySignalService = { playSignal: () => {} };
@@ -613,7 +616,7 @@ suite("ChatSpeechToTextService", () => {
       onDidTranscribe: Event.None,
       onDidChangeModelStatus: Event.None,
       start: async () => {},
-      getModelStatus: async () => status,
+      getModelStatus: () => Promise.resolve(status),
     };
     service._environmentService = { cacheHome: URI.file("/cache") };
     service._configurationService = { getValue: () => "" };
@@ -1312,7 +1315,7 @@ suite("ChatSpeechToTextService", () => {
       inspect: () => ({ defaultValue: "auto" }),
     };
     service._languageModelsService = {
-      selectLanguageModels: async () => ["test-model"],
+      selectLanguageModels: () => Promise.resolve(["test-model"]),
       sendChatRequest: () => new Promise<ILanguageModelChatResponse>(() => {}),
     };
     service._chatUtilityModelService = store.add(
@@ -1322,7 +1325,7 @@ suite("ChatSpeechToTextService", () => {
       ),
     );
     service._promptsService = {
-      getDictationInstructions: async () => undefined,
+      getDictationInstructions: () => Promise.resolve(undefined),
     };
     service._logService = {
       info: (message) => logs.push(message),
@@ -1386,7 +1389,7 @@ suite("ChatSpeechToTextService", () => {
       ),
     );
     service._promptsService = {
-      getDictationInstructions: async () => undefined,
+      getDictationInstructions: () => Promise.resolve(undefined),
     };
     service._logService = {
       info: (message) => logs.push(message),
@@ -1428,7 +1431,7 @@ suite("ChatSpeechToTextService", () => {
       inspect: () => ({ defaultValue: "auto" }),
     };
     service._languageModelsService = {
-      selectLanguageModels: async () => ["test-model"],
+      selectLanguageModels: () => Promise.resolve(["test-model"]),
       sendChatRequest: async () => ({
         stream: (async function* () {
           await new Promise((resolve) => {
@@ -1446,7 +1449,7 @@ suite("ChatSpeechToTextService", () => {
       ),
     );
     service._promptsService = {
-      getDictationInstructions: async () => undefined,
+      getDictationInstructions: () => Promise.resolve(undefined),
     };
     service._logService = {
       info: (message) => logs.push(message),
@@ -1510,7 +1513,7 @@ suite("ChatSpeechToTextService", () => {
         ),
       );
       service._promptsService = {
-        getDictationInstructions: async () => undefined,
+        getDictationInstructions: () => Promise.resolve(undefined),
       };
       service._logService = {
         info: () => {},
@@ -1568,7 +1571,7 @@ suite("ChatSpeechToTextService", () => {
         inspect: () => ({ defaultValue: "auto" }),
       };
       service._languageModelsService = {
-        selectLanguageModels: async () => ["test-model"],
+        selectLanguageModels: () => Promise.resolve(["test-model"]),
         sendChatRequest: async (_modelId, _from, _messages, options) => {
           requestConfigurations.push(options.configuration);
           return {
@@ -1586,7 +1589,7 @@ suite("ChatSpeechToTextService", () => {
         ),
       );
       service._promptsService = {
-        getDictationInstructions: async () => undefined,
+        getDictationInstructions: () => Promise.resolve(undefined),
       };
       service._logService = {
         info: () => {},

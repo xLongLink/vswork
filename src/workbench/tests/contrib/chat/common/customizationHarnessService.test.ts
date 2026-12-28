@@ -70,10 +70,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
 
@@ -102,10 +102,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
 
@@ -135,10 +135,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
 
@@ -159,10 +159,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
 
@@ -183,10 +183,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
       const activeSessionResource = URI.parse("test-ext://session");
@@ -209,10 +209,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
       const activeSessionResource = URI.parse("test-ext://session");
@@ -237,10 +237,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
       const activeSessionResource = URI.parse("test-ext://session");
@@ -268,7 +268,7 @@ suite("CustomizationHarnessService", () => {
 
       const itemProvider: ICustomizationItemProvider = {
         onDidChange: emitter.event,
-        provideChatSessionCustomizations: async () => testItems,
+        provideChatSessionCustomizations: () => Promise.resolve(testItems),
       };
 
       const externalDescriptor: IHarnessDescriptor = {
@@ -315,10 +315,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
 
@@ -352,10 +352,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
 
@@ -389,10 +389,10 @@ suite("CustomizationHarnessService", () => {
         icon: ThemeIcon.fromId("extensions"),
         itemProvider: {
           onDidChange: emitter.event,
-          provideChatSessionCustomizations: async (
+          provideChatSessionCustomizations: (
             _sessionResource: URI,
             _token: CancellationToken,
-          ) => [],
+          ) => Promise.resolve([]),
         },
       };
       const sessionResource = URI.parse("cli://session");
@@ -759,8 +759,11 @@ suite("CustomizationHarnessService", () => {
       // Case 1: header-only hint
       {
         const promptsService = new (class extends MockPromptsService {
-          override async parseNew(): Promise<any> {
-            return { uri: fileUri, header: { argumentHint: "Header hint" } };
+          override parseNew(): Promise<any> {
+            return Promise.resolve({
+              uri: fileUri,
+              header: { argumentHint: "Header hint" },
+            });
           }
         })();
         const service = createSlashCommandService(
@@ -779,8 +782,11 @@ suite("CustomizationHarnessService", () => {
       // Case 2: header precedence over provider hint
       {
         const promptsService = new (class extends MockPromptsService {
-          override async parseNew(): Promise<any> {
-            return { uri: fileUri, header: { argumentHint: "Header hint" } };
+          override parseNew(): Promise<any> {
+            return Promise.resolve({
+              uri: fileUri,
+              header: { argumentHint: "Header hint" },
+            });
           }
         })();
         const service = createSlashCommandService(
@@ -799,8 +805,8 @@ suite("CustomizationHarnessService", () => {
       // Case 3: provider fallback when header has no hint
       {
         const promptsService = new (class extends MockPromptsService {
-          override async parseNew(): Promise<any> {
-            return { uri: fileUri, header: {} };
+          override parseNew(): Promise<any> {
+            return Promise.resolve({ uri: fileUri, header: {} });
           }
         })();
         const service = createSlashCommandService(

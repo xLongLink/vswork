@@ -43,7 +43,9 @@ suite("DialogMainService", () => {
     const queue = service.getWindowDialogQueue<MessageBoxReturnValue>(window);
 
     assert.strictEqual(service.windowDialogQueues.size, 1);
-    await queue.queue(async () => ({ response: 0, checkboxChecked: false }));
+    await queue.queue(() =>
+      Promise.resolve({ response: 0, checkboxChecked: false }),
+    );
     await queue.whenIdle();
     assert.strictEqual(service.windowDialogQueues.size, 0);
   });

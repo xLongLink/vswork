@@ -218,8 +218,8 @@ suite("SuggestController", function () {
               ],
             };
           },
-          async resolveCompletionItem(item) {
-            return item;
+          resolveCompletionItem(item) {
+            return Promise.resolve(item);
           },
         },
       ),

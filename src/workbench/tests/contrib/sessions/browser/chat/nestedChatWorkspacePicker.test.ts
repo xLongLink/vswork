@@ -42,7 +42,7 @@ suite("NestedChatWorkspacePicker", () => {
     label: "Browse...",
     icon: Codicon.folderOpened,
     providerId: "p",
-    run: async () => undefined,
+    run: () => Promise.resolve(undefined),
   };
   const git: INestedChatFolderInfo = {
     supportsWorktree: true,

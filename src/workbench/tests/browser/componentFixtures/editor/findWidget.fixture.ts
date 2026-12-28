@@ -103,7 +103,7 @@ async function renderFindWidget(options: FindFixtureOptions): Promise<void> {
   const mockController: IFindController = {
     replace: () => {},
     replaceAll: () => {},
-    getGlobalBufferTerm: async () => "",
+    getGlobalBufferTerm: () => Promise.resolve(""),
   };
 
   const mockContextViewProvider: IContextViewProvider = {

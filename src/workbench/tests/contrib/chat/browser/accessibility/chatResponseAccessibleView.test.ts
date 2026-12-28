@@ -1323,11 +1323,11 @@ suite("ChatResponseAccessibleView", () => {
         lastFocusedWidget: widget,
         onDidAddWidget: Event.None,
         onDidBackgroundSession: Event.None,
-        reveal: async () => true,
-        revealWidget: async () => widget,
+        reveal: () => Promise.resolve(true),
+        revealWidget: () => Promise.resolve(widget),
         getAllWidgets: () => [widget],
         getWidgetByInputUri: () => widget,
-        openSession: async () => widget,
+        openSession: () => Promise.resolve(widget),
         getWidgetBySessionResource: () => widget,
       } as unknown as IChatWidgetService;
 
@@ -1382,11 +1382,11 @@ suite("ChatResponseAccessibleView", () => {
         lastFocusedWidget: widget,
         onDidAddWidget: Event.None,
         onDidBackgroundSession: Event.None,
-        reveal: async () => true,
-        revealWidget: async () => widget,
+        reveal: () => Promise.resolve(true),
+        revealWidget: () => Promise.resolve(widget),
         getAllWidgets: () => [widget],
         getWidgetByInputUri: () => widget,
-        openSession: async () => widget,
+        openSession: () => Promise.resolve(widget),
         getWidgetBySessionResource: () => widget,
       } as unknown as IChatWidgetService;
 
@@ -1450,11 +1450,11 @@ suite("ChatResponseAccessibleView", () => {
         lastFocusedWidget: widget,
         onDidAddWidget: Event.None,
         onDidBackgroundSession: Event.None,
-        reveal: async () => true,
-        revealWidget: async () => widget,
+        reveal: () => Promise.resolve(true),
+        revealWidget: () => Promise.resolve(widget),
         getAllWidgets: () => [widget],
         getWidgetByInputUri: () => widget,
-        openSession: async () => widget,
+        openSession: () => Promise.resolve(widget),
         getWidgetBySessionResource: () => widget,
       } as unknown as IChatWidgetService;
 
@@ -1520,11 +1520,11 @@ suite("ChatResponseAccessibleView", () => {
         lastFocusedWidget: widget,
         onDidAddWidget: Event.None,
         onDidBackgroundSession: Event.None,
-        reveal: async () => true,
-        revealWidget: async () => widget,
+        reveal: () => Promise.resolve(true),
+        revealWidget: () => Promise.resolve(widget),
         getAllWidgets: () => [widget],
         getWidgetByInputUri: () => widget,
-        openSession: async () => widget,
+        openSession: () => Promise.resolve(widget),
         getWidgetBySessionResource: () => widget,
       } as unknown as IChatWidgetService;
 
@@ -1576,11 +1576,11 @@ suite("ChatResponseAccessibleView", () => {
         lastFocusedWidget: widget,
         onDidAddWidget: Event.None,
         onDidBackgroundSession: Event.None,
-        reveal: async () => true,
-        revealWidget: async () => widget,
+        reveal: () => Promise.resolve(true),
+        revealWidget: () => Promise.resolve(widget),
         getAllWidgets: () => [widget],
         getWidgetByInputUri: () => widget,
-        openSession: async () => widget,
+        openSession: () => Promise.resolve(widget),
         getWidgetBySessionResource: () => widget,
       } as unknown as IChatWidgetService;
 

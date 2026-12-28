@@ -3479,7 +3479,7 @@ suite("ChatMarkdownContentPart", () => {
       const target = URI.file("/html-report.html");
       instantiationService.stub(IFileDialogService, {
         defaultFilePath: async () => URI.file("/"),
-        showSaveDialog: async () => target,
+        showSaveDialog: () => Promise.resolve(target),
       });
       const didOpen = new DeferredPromise<void>();
       let opened: URI | string | undefined;

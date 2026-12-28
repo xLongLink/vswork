@@ -51,7 +51,7 @@ suite("AgentSessionsOpener", () => {
     const resource = URI.parse("test-session://provider/session");
     let handledResource: URI | undefined;
     const participant: ISessionOpenerParticipant = {
-      handleOpenSession: async () => false,
+      handleOpenSession: () => Promise.resolve(false),
       handleOpenSessionResource: async (_accessor, candidate) => {
         handledResource = candidate;
         return true;
@@ -150,8 +150,8 @@ suite("AgentSessionsOpener", () => {
       instantiationService.stub(
         IChatSessionsService,
         upcastPartial<IChatSessionsService>({
-          activateChatSessionItemProvider: async () => undefined,
-          canResolveChatSession: async () => true,
+          activateChatSessionItemProvider: () => Promise.resolve(undefined),
+          canResolveChatSession: () => Promise.resolve(true),
         }),
       );
       let opened:
@@ -240,8 +240,8 @@ suite("AgentSessionsOpener", () => {
       instantiationService.stub(
         IChatSessionsService,
         upcastPartial<IChatSessionsService>({
-          activateChatSessionItemProvider: async () => undefined,
-          canResolveChatSession: async () => true,
+          activateChatSessionItemProvider: () => Promise.resolve(undefined),
+          canResolveChatSession: () => Promise.resolve(true),
         }),
       );
       let opened:

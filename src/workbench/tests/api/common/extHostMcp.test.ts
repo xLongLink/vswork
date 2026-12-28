@@ -438,7 +438,7 @@ suite("ExtHostMcp", () => {
 
     test("checks a server-selected endpoint before its first request", async () => {
       const { handle, requests, checkedUrls } = createHandle({
-        check: async () => deniedMessage,
+        check: () => Promise.resolve(deniedMessage),
       });
       await assert.rejects(
         handle["_fetch"](otherUrl, { method: "POST", headers: {} }),

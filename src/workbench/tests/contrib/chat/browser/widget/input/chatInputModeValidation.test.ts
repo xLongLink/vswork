@@ -629,15 +629,16 @@ suite("ChatInputPart mode validation", () => {
     instantiationService.stub(IAuthenticationService, {
       declaredProviders: [],
       isAuthenticationProviderRegistered: () => true,
-      getAccounts: async () => [],
-      getSessions: async () => [
-        {
-          id: "test-session",
-          accessToken: "test-token",
-          account: { id: "test-account", label: "Test" },
-          scopes: ["user:email"],
-        },
-      ],
+      getAccounts: () => Promise.resolve([]),
+      getSessions: () =>
+        Promise.resolve([
+          {
+            id: "test-session",
+            accessToken: "test-token",
+            account: { id: "test-account", label: "Test" },
+            scopes: ["user:email"],
+          },
+        ]),
       onDidChangeDeclaredProviders: Event.None,
       onDidChangeSessions: Event.None,
       onDidRegisterAuthenticationProvider: Event.None,
@@ -675,8 +676,8 @@ suite("ChatInputPart mode validation", () => {
       _serviceBrand: undefined,
       managedSettings: settings,
       onDidChangeManagedSettings: Event.None,
-      initialize: async () => settings,
-      updatePolicyDefinitions: async () => settings,
+      initialize: () => Promise.resolve(settings),
+      updatePolicyDefinitions: () => Promise.resolve(settings),
     });
     instantiationService.stub(
       IFileManagedSettingsService,

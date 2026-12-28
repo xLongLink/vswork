@@ -333,11 +333,12 @@ suite("TerminalSandboxEngine", () => {
       instantiationService.createInstance(
         TerminalSandboxEngine,
         createHost({
-          getRuntimeInfo: async () => ({
-            appRoot,
-            execPath: executable,
-            readPaths: [appRoot, executable, runtimeData],
-          }),
+          getRuntimeInfo: () =>
+            Promise.resolve({
+              appRoot,
+              execPath: executable,
+              readPaths: [appRoot, executable, runtimeData],
+            }),
         }),
       ),
     );

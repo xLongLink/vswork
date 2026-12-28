@@ -44,7 +44,7 @@ suite("ChatContextActions", () => {
       IChatWidgetService,
       upcastPartial<IChatWidgetService>({
         lastFocusedWidget: undefined,
-        revealWidget: async () => widget,
+        revealWidget: () => Promise.resolve(widget),
       }),
     );
     instantiationService.stub(

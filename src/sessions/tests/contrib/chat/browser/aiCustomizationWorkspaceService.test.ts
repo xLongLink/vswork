@@ -667,7 +667,7 @@ suite("SessionsAICustomizationWorkspaceService", () => {
         readFile: async () =>
           ({ value: VSBuffer.fromString("content") }) as IFileContent,
         writeFile: async () => ({}) as IFileStatWithMetadata,
-        exists: async () => true,
+        exists: () => Promise.resolve(true),
       },
       logService: { error: () => {} },
       notificationService: { notify: () => undefined! },
@@ -722,7 +722,7 @@ suite("SessionsAICustomizationWorkspaceService", () => {
           readFile: async () =>
             ({ value: VSBuffer.fromString("content") }) as IFileContent,
           writeFile: async () => ({}) as IFileStatWithMetadata,
-          exists: async () => true,
+          exists: () => Promise.resolve(true),
           del: async () => {},
         },
         notificationService: {

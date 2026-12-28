@@ -448,8 +448,8 @@ suite("Scheduled chat handoffs", () => {
           override getSession(resource: URI) {
             return sessions.get(resource.toString());
           }
-          override async getAutomationSessionConfiguration() {
-            return configuration;
+          override getAutomationSessionConfiguration() {
+            return Promise.resolve(configuration);
           }
         })(),
         drafts,
@@ -1600,11 +1600,8 @@ suite("Scheduled chat handoffs", () => {
           runAt: new Date(Date.now() + 60_000).toISOString(),
         },
       };
-      await first.service.scheduleRequest(
-        options,
-        "chat/call",
-        undefined,
-        async () => ({
+      await first.service.scheduleRequest(options, "chat/call", undefined, () =>
+        Promise.resolve({
           modelId: "original",
           config: { autoApprove: "default" },
         }),

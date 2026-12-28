@@ -27,7 +27,9 @@ suite("UnattendedRestartService", () => {
       service.registerParticipant({ check: () => "terminal.runningProcess" }),
     );
     store.add(
-      service.registerParticipant({ check: async () => "debug.sessionActive" }),
+      service.registerParticipant({
+        check: () => Promise.resolve("debug.sessionActive"),
+      }),
     );
     store.add(
       service.registerParticipant({ check: () => "terminal.runningProcess" }),

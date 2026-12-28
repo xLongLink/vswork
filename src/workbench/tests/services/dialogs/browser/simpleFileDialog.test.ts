@@ -613,7 +613,7 @@ suite("SimpleFileDialog", () => {
         triedToUpdateItems = true;
         return 3;
       },
-      validate: async () => false,
+      validate: () => Promise.resolve(false),
     }) as {
       handleValueChange(value: string): Promise<void>;
       onDidAccept(): Promise<URI | undefined>;
@@ -752,7 +752,7 @@ suite("SimpleFileDialog", () => {
         },
       },
       pathService: {
-        getPath: async () => posix,
+        getPath: () => Promise.resolve(posix),
       },
     }) as unknown as {
       resolvePathFormatting(): Promise<void>;
@@ -787,7 +787,7 @@ suite("SimpleFileDialog", () => {
         },
       },
       pathService: {
-        getPath: async () => undefined,
+        getPath: () => Promise.resolve(undefined),
       },
     }) as unknown as {
       resolvePathFormatting(): Promise<void>;

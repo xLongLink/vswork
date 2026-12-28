@@ -248,7 +248,7 @@ suite("OpenBrowserTool", () => {
     });
     const tool = new OpenBrowserTool(
       upcastPartial<IPlaywrightService>({
-        waitForPageAndGetSummary: async () => "Page summary",
+        waitForPageAndGetSummary: () => Promise.resolve("Page summary"),
       }),
       upcastPartial<IEditorService>({}),
       browserViewService,
@@ -390,7 +390,7 @@ suite("OpenBrowserTool", () => {
       resolve: async () =>
         upcastPartial<IBrowserViewModel>({
           sharingState: BrowserViewSharingState.Available,
-          setSharedWithAgent: async () => sharedModel,
+          setSharedWithAgent: () => Promise.resolve(sharedModel),
         }),
     });
     const tool = new OpenBrowserTool(
@@ -507,7 +507,7 @@ suite("OpenBrowserTool", () => {
         url: { value: "https://example.com/" },
         title: { value: "unshared-page" },
         model: { value: model },
-        resolve: { value: async () => model },
+        resolve: { value: () => Promise.resolve(model) },
       },
     );
     const sessionResource = URI.parse("chat:session");
@@ -518,7 +518,7 @@ suite("OpenBrowserTool", () => {
     };
     const tool = new OpenBrowserTool(
       upcastPartial<IPlaywrightService>({
-        waitForPageAndGetSummary: async () => "Page summary",
+        waitForPageAndGetSummary: () => Promise.resolve("Page summary"),
       }),
       upcastPartial<IEditorService>({}),
       upcastPartial<IBrowserViewWorkbenchService>({

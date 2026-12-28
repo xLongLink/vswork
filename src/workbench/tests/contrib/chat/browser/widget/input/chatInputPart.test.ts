@@ -2103,7 +2103,7 @@ suite("ChatInputPart", () => {
       undefined,
       constObservable({
         enabled: constObservable(true),
-        undo: async () => false,
+        undo: () => Promise.resolve(false),
       }),
     ]) {
       const { inputPart, setEnabled } = createWorkingSetInput();
@@ -2573,7 +2573,7 @@ suite("ChatInputPart", () => {
         diffs,
         constObservable({
           enabled: constObservable(true),
-          undo: async () => true,
+          undo: () => Promise.resolve(true),
         }),
       ),
     );

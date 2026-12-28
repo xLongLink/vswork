@@ -2317,7 +2317,7 @@ suite("Chat window", () => {
               upcastPartial<IChatWindowProvider>({
                 onDidRemoveChats: Event.None,
                 restoreEnabled: constObservable(false),
-                resolveContent: async () => content,
+                resolveContent: () => Promise.resolve(content),
               }),
             ),
           );

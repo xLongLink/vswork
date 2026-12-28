@@ -157,10 +157,10 @@ suite("RetryChatAction", () => {
     );
 
     const mockDialogService = new (class extends mock<IDialogService>() {
-      override async confirm(
+      override confirm(
         _confirmation: IConfirmation,
       ): Promise<IConfirmationResult> {
-        return { confirmed: true };
+        return Promise.resolve({ confirmed: true });
       }
     })();
 

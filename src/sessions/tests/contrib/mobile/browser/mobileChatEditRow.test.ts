@@ -152,7 +152,7 @@ suite("MobileChatEditRow", () => {
         }),
       },
     });
-    const row = harness.create(async () => reference);
+    const row = harness.create(() => Promise.resolve(reference));
     await timeout(0);
     row.domNode.querySelector<HTMLElement>('[role="button"]')!.click();
     await timeout(0);

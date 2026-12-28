@@ -3127,7 +3127,7 @@ suite("PluginMarketplaceService - hydration after restart", () => {
     );
     instantiationService.stub(IAgentPluginRepositoryService, {
       ...createPluginRepositoryStub(),
-      ensureRepository: async () => marketplaceUri,
+      ensureRepository: () => Promise.resolve(marketplaceUri),
     } as unknown as IAgentPluginRepositoryService);
     instantiationService.stub(ILogService, new NullLogService());
     stubGitHubService(

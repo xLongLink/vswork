@@ -88,7 +88,7 @@ suite("Local artifact integration host", () => {
       let ownerResets = 0;
       const model = upcastPartial<IArtifactModel>({
         snapshot,
-        getRuns: async () => ({ runs: [] }),
+        getRuns: () => Promise.resolve({ runs: [] }),
         acquireDetails: async () => ({ details, dispose() {} }),
       });
       const runtime = new (class extends mock<ArtifactIntegrationService>() {

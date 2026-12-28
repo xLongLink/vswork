@@ -1331,8 +1331,8 @@ suite("SessionsManagementService", () => {
         })();
       const trustManagement = options.trust
         ? new (class extends TestWorkspaceTrustManagementService {
-            override async getUriTrustInfo(uri: URI) {
-              return { uri, trusted: false };
+            override getUriTrustInfo(uri: URI) {
+              return Promise.resolve({ uri, trusted: false });
             }
           })()
         : undefined;
@@ -11067,8 +11067,8 @@ suite("SessionsManagementService", () => {
     const setUrisTrustCalls: string[][] = [];
     const trustManagement =
       new (class extends TestWorkspaceTrustManagementService {
-        override async getUriTrustInfo(uri: URI) {
-          return { uri, trusted: false };
+        override getUriTrustInfo(uri: URI) {
+          return Promise.resolve({ uri, trusted: false });
         }
         override async setUrisTrust(uris: URI[]) {
           setUrisTrustCalls.push(uris.map((uri) => uri.toString()));
@@ -11149,8 +11149,8 @@ suite("SessionsManagementService", () => {
       })();
       const trustManagement =
         new (class extends TestWorkspaceTrustManagementService {
-          override async getUriTrustInfo(uri: URI) {
-            return { uri, trusted: false };
+          override getUriTrustInfo(uri: URI) {
+            return Promise.resolve({ uri, trusted: false });
           }
         })();
       const requests: ResourceTrustRequestOptions[] = [];
@@ -12728,11 +12728,11 @@ suite("SessionsManagementService", () => {
               isVirtualWorkspace: false,
             };
           }
-          override async prepareNewSession() {
-            return { session: prepared };
+          override prepareNewSession() {
+            return Promise.resolve({ session: prepared });
           }
-          override async createNewChat(): Promise<IChat> {
-            return chat;
+          override createNewChat(): Promise<IChat> {
+            return Promise.resolve(chat);
           }
           override async sendRequest(): Promise<ISession> {
             found = service.getSessionForChatResource(chat.resource);
@@ -13719,12 +13719,12 @@ suite("SessionsManagementService", () => {
       capabilities: constObservable({ supportsMultipleChats: true }),
     });
     const provider = new (class extends TestSessionsProvider {
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         _options: ISendRequestOptions,
       ): Promise<ISession> {
-        return session;
+        return Promise.resolve(session);
       }
     })(session);
     const { service, view } = createSessionsManagementService(
@@ -13832,8 +13832,8 @@ suite("SessionsManagementService", () => {
         created.push(options);
         return session;
       }
-      override async sendRequest(): Promise<ISession> {
-        return session;
+      override sendRequest(): Promise<ISession> {
+        return Promise.resolve(session);
       }
     })(session);
     const trusted = new Set([main.toString(), docs.toString()]);
@@ -14180,8 +14180,8 @@ suite("SessionsManagementService", () => {
         providerOptions = options;
         return session;
       }
-      override async getAutomationSessionConfiguration() {
-        return automationConfiguration;
+      override getAutomationSessionConfiguration() {
+        return Promise.resolve(automationConfiguration);
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -14699,8 +14699,8 @@ suite("SessionsManagementService", () => {
       service.createAndSendNewChatRequest(URI.parse("test:///folder"), {
         kind: "deferred",
         activity: "Fetching pull request...",
-        async resolve() {
-          return { query: "prepared" };
+        resolve() {
+          return Promise.resolve({ query: "prepared" });
         },
       }),
       /start failed/,
@@ -15505,7 +15505,7 @@ suite("SessionsManagementService", () => {
         return {
           sessionId: "canvas-draft",
           canvases: Promise.resolve([plan]),
-          open: async () => canvasSession,
+          open: () => Promise.resolve(canvasSession),
           dispose: () => {},
         };
       }
@@ -16485,12 +16485,12 @@ suite("SessionsManagementService", () => {
       override deleteNewSession(): void {
         deleted = true;
       }
-      override async sendRequest(
+      override sendRequest(
         _sessionId: string,
         _chatResource: URI,
         _options: ISendRequestOptions,
       ): Promise<ISession> {
-        return session;
+        return Promise.resolve(session);
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -16813,8 +16813,8 @@ suite("SessionsManagementService", () => {
         createOptions.push(options);
         return drafts[createIndex++];
       }
-      override async getAutomationSessionConfiguration() {
-        return { sessionTemplate };
+      override getAutomationSessionConfiguration() {
+        return Promise.resolve({ sessionTemplate });
       }
       override deleteNewSession(sessionId: string): void {
         deleted.push(sessionId);
@@ -17470,8 +17470,8 @@ suite("SessionsManagementService", () => {
           providerId: "test",
         });
         const provider = new (class extends TestSessionsProvider {
-          override async deleteChat(): Promise<boolean> {
-            return deleted;
+          override deleteChat(): Promise<boolean> {
+            return Promise.resolve(deleted);
           }
         })(session);
         const { service } = createSessionsManagementService(
@@ -18300,7 +18300,7 @@ suite("SessionsManagementService", () => {
             revealed.push(shown.path);
           },
           openBeside: async () => {},
-          close: async () => undefined,
+          close: () => Promise.resolve(undefined),
         }),
       );
       const grid = () => ({
@@ -18357,7 +18357,7 @@ suite("SessionsManagementService", () => {
             revealed.push(shown.path);
           },
           openBeside: async () => {},
-          close: async () => undefined,
+          close: () => Promise.resolve(undefined),
         }),
       );
 
@@ -22210,7 +22210,9 @@ suite("SessionsManagementService", () => {
       }
 
       test("redirects a legacy resource to the twin a provider claims", async () => {
-        const service = serviceWithResolver(async () => twinResource);
+        const service = serviceWithResolver(() =>
+          Promise.resolve(twinResource),
+        );
 
         assert.strictEqual(
           (await service.resolveSessionResource(legacyResource)).toString(),

@@ -52,16 +52,15 @@ suite("BaseIssueReporterService", () => {
     candidates: readonly ISimilarIssue[],
   ): Response {
     return new (class extends Response {
-      override async json(): Promise<{ candidates: readonly ISimilarIssue[] }> {
-        return { candidates };
+      override json(): Promise<{ candidates: readonly ISimilarIssue[] }> {
+        return Promise.resolve({ candidates });
       }
     })();
   }
 
   function createReporter(
-    searchGitHubIssues: IIssueFormService["searchGitHubIssues"] = async () => [
-      currentIssue,
-    ],
+    searchGitHubIssues: IIssueFormService["searchGitHubIssues"] = () =>
+      Promise.resolve([currentIssue]),
     fetcher: typeof fetch = async () => {
       throw new Error("Unexpected duplicate search");
     },
@@ -305,7 +304,7 @@ suite("BaseIssueReporterService", () => {
           {
             accessToken: selected.accessToken,
             authorization,
-            getSessions: async () => [selected],
+            getSessions: () => Promise.resolve([selected]),
             createGitHubIssue: async () => {
               calls++;
               throw error;
@@ -342,7 +341,7 @@ suite("BaseIssueReporterService", () => {
         {
           accessToken: selected.accessToken,
           authorization,
-          getSessions: async () => [selected],
+          getSessions: () => Promise.resolve([selected]),
           createGitHubIssue: async (
             _providerId,
             _session,

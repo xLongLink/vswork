@@ -193,7 +193,7 @@ suite("Debug - Chat Integration", () => {
       {},
       "number",
     );
-    localsScope.getChildren = async () => [localVar];
+    localsScope.getChildren = () => Promise.resolve([localVar]);
     const expensiveScope = new Scope(frame, 2, "Globals", 2, true, 100, 0);
     expensiveScope.getChildren = async () => [
       new Variable(
@@ -210,7 +210,7 @@ suite("Debug - Chat Integration", () => {
         {},
       ),
     ];
-    frame.getScopes = async () => [localsScope, expensiveScope];
+    frame.getScopes = () => Promise.resolve([localsScope, expensiveScope]);
     thread.getCallStack = () => [frame];
     session.getAllThreads = () => [thread];
     session.getStoppedDetails = () => ({

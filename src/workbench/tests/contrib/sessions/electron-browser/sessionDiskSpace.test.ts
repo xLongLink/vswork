@@ -139,7 +139,7 @@ suite("SessionDiskSpaceContribution", () => {
     test(`checks the low-space boundary with ${available} bytes available`, () =>
       runWithFakedTimers({ useFakeTimers: true }, async () => {
         const { contribution, availableSpace } = create({
-          getFreeDiskSpace: async () => available,
+          getFreeDiskSpace: () => Promise.resolve(available),
         });
         await timeout(10_001);
         contribution.dispose();
@@ -171,7 +171,7 @@ suite("SessionDiskSpaceContribution", () => {
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       let available = 10 * ByteSize.GB;
       const { contribution, checks, availableSpace } = create({
-        getFreeDiskSpace: async () => available,
+        getFreeDiskSpace: () => Promise.resolve(available),
       });
       await timeout(10_001);
       available = ByteSize.GB;
@@ -187,7 +187,7 @@ suite("SessionDiskSpaceContribution", () => {
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       let available = ByteSize.GB;
       const { contribution, availableSpace } = create({
-        getFreeDiskSpace: async () => available,
+        getFreeDiskSpace: () => Promise.resolve(available),
       });
       await timeout(10_001);
       available = 10 * ByteSize.GB;

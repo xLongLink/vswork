@@ -296,8 +296,8 @@ suite("ChatTipService", () => {
         .event,
     } as Partial<ICommandService> as ICommandService);
     instantiationService.stub(IPromptsService, {
-      listAgentInstructions: async () => mockInstructionFiles,
-      listPromptFiles: async () => mockPromptInstructionFiles,
+      listAgentInstructions: () => Promise.resolve(mockInstructionFiles),
+      listPromptFiles: () => Promise.resolve(mockPromptInstructionFiles),
       onDidChangeCustomAgents: Event.None,
     } as Partial<IPromptsService> as IPromptsService);
     instantiationService.stub(
@@ -328,13 +328,13 @@ suite("ChatTipService", () => {
       onDidBackgroundSession: Event.None,
       onDidChangeFocusedWidget: Event.None,
       onDidChangeFocusedSession: Event.None,
-      reveal: async () => true,
-      revealWidget: async () => undefined,
+      reveal: () => Promise.resolve(true),
+      revealWidget: () => Promise.resolve(undefined),
       getAllWidgets: () => [widget],
       getWidgetByInputUri: () => undefined,
       getWidgetBySessionResource: () => undefined,
       getWidgetsByLocations: () => [],
-      openSession: async () => undefined,
+      openSession: () => Promise.resolve(undefined),
       register: () => Disposable.None,
     } as unknown as IChatWidgetService);
     instantiationService.stub(ITelemetryService, NullTelemetryService);
@@ -2398,10 +2398,10 @@ suite("ChatTipService", () => {
     },
   ): Partial<IPromptsService> {
     return {
-      listAgentInstructions: async () => agentInstructions,
+      listAgentInstructions: () => Promise.resolve(agentInstructions),
       listPromptFiles:
         options?.listPromptFiles ??
-        (async (_type: PromptsType) => promptInstructions),
+        ((_type: PromptsType) => Promise.resolve(promptInstructions)),
       onDidChangeCustomAgents: options?.onDidChangeCustomAgents ?? Event.None,
     };
   }
@@ -3812,7 +3812,7 @@ suite("ChatTipService", () => {
         storageService,
         createMockPromptsService([], [], {
           onDidChangeCustomAgents: agentChangeEmitter.event,
-          listPromptFiles: async () => agentFiles,
+          listPromptFiles: () => Promise.resolve(agentFiles),
         }) as IPromptsService,
         createMockToolsService(),
         new NullLogService(),
@@ -3870,7 +3870,7 @@ suite("ChatTipService", () => {
         } as Partial<ICommandService> as ICommandService,
         storageService,
         createMockPromptsService([], [], {
-          listPromptFiles: async () => instructionFiles,
+          listPromptFiles: () => Promise.resolve(instructionFiles),
         }) as IPromptsService,
         createMockToolsService(),
         new NullLogService(),

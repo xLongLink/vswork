@@ -41,7 +41,7 @@ suite("NewChatVoiceTargetService", () => {
     return upcastPartial<INewChatVoiceComposer>({
       onDidFocus: Event.None,
       routesWhileSessionActive,
-      sendQuery: async () => true,
+      sendQuery: () => Promise.resolve(true),
       prefillInput: () => undefined,
       focus: () => undefined,
     });

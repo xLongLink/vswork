@@ -61,7 +61,7 @@ suite("AgentsModeService", () => {
   );
   const configurationCache: IConfigurationCache = {
     needsCaching: () => false,
-    read: async () => "",
+    read: () => Promise.resolve(""),
     write: async () => {},
     remove: async () => {},
   };
@@ -602,7 +602,7 @@ suite("AgentsModeService", () => {
       folderLocationService.registerProvider(
         {
           id: "worktrees",
-          provideLocations: async () => [],
+          provideLocations: () => Promise.resolve([]),
           resolveLocation: async (_primary, location) =>
             location.path.includes(".worktrees/")
               ? {

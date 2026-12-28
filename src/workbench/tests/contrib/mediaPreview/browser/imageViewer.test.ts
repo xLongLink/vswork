@@ -358,11 +358,17 @@ suite("ImageViewer", () => {
     const jpegUrl = createImageDataUrl(40, 20, "image/jpeg");
     const jpeg = toBytes(jpegUrl);
 
-    const pngCopy = await copy(pngUrl, "image/png", async () => png);
-    const jpegCopy = await copy(jpegUrl, "image/jpeg", async () => jpeg);
-    const mislabeledCopy = await copy(jpegUrl, "image/png", async () => jpeg);
+    const pngCopy = await copy(pngUrl, "image/png", () => Promise.resolve(png));
+    const jpegCopy = await copy(jpegUrl, "image/jpeg", () =>
+      Promise.resolve(jpeg),
+    );
+    const mislabeledCopy = await copy(jpegUrl, "image/png", () =>
+      Promise.resolve(jpeg),
+    );
     webWorkerService.fail = true;
-    const fallbackCopy = await copy(jpegUrl, "image/jpeg", async () => jpeg);
+    const fallbackCopy = await copy(jpegUrl, "image/jpeg", () =>
+      Promise.resolve(jpeg),
+    );
 
     assert.deepStrictEqual(
       {

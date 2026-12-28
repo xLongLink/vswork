@@ -178,8 +178,8 @@ class TestRtcPeerConnection extends mock<IGptLivePeerConnection>() {
     return this.channel;
   }
 
-  override async createOffer(): Promise<RTCSessionDescriptionInit> {
-    return { type: "offer", sdp: "offer-sdp" };
+  override createOffer(): Promise<RTCSessionDescriptionInit> {
+    return Promise.resolve({ type: "offer", sdp: "offer-sdp" });
   }
 
   override async setLocalDescription(): Promise<void> {}
@@ -2965,8 +2965,8 @@ suite("VoiceClientService", () => {
   test("does not fall back when a configured GPT-Live model is unavailable", async () => {
     const service = store.add(
       new (class extends TestGptLiveVoiceClientService {
-        protected override async _executeGptLiveSessionCommand(): Promise<GptLiveSessionCommandResult> {
-          return { available: false };
+        protected override _executeGptLiveSessionCommand(): Promise<GptLiveSessionCommandResult> {
+          return Promise.resolve({ available: false });
         }
       })(
         new TestRtcPeerConnection(),

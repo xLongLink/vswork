@@ -207,7 +207,7 @@ class TestConfigurationResolverService extends AbstractVariableResolverService {
       getSelectedText: () => undefined,
       getLineNumber: () => undefined,
       getColumnNumber: () => undefined,
-      getExtension: async () => undefined,
+      getExtension: () => Promise.resolve(undefined),
     });
   }
 }
@@ -308,7 +308,7 @@ class TestCustomizationHarnessService extends mock<ICustomizationHarnessService>
       marketplaceManagementProvider: this.marketplaceManagementProvider,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () => [],
+        provideChatSessionCustomizations: () => Promise.resolve([]),
         getWorkspaceGroupId: (_sessionResource, resource) =>
           resource.path.startsWith("/workspace/") ? "workspace" : undefined,
         provideSourceFolders: async (_sessionResource, type) => {
@@ -579,17 +579,18 @@ suite("CustomizationMigrationService", () => {
     ): ICustomizationMarketplaceManagementProvider => ({
       onDidChange,
       onDidChangeMarketplaces: Event.None,
-      list: async () => [],
-      add: async (_sessionResource, source) => ({
-        name: source,
-        source,
-        isDefault: false,
-        managed: false,
-        available: true,
-      }),
-      queryMarketplace: async () => ({ items: [], total: 0 }),
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      list: () => Promise.resolve([]),
+      add: (_sessionResource, source) =>
+        Promise.resolve({
+          name: source,
+          source,
+          isDefault: false,
+          managed: false,
+          available: true,
+        }),
+      queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     });
     harnessService.marketplaceManagementProvider = createProvider(
       firstProviderChanges.event,
@@ -1060,7 +1061,7 @@ suite("CustomizationMigrationService", () => {
     harnessService.marketplaceManagementProvider = {
       onDidChange: Event.None,
       onDidChangeMarketplaces: Event.None,
-      list: async () => providerMarketplaces,
+      list: () => Promise.resolve(providerMarketplaces),
       add: async (_sessionResource, source) => {
         addedSources.push(source);
         if (source.startsWith("https://")) {
@@ -1076,9 +1077,9 @@ suite("CustomizationMigrationService", () => {
         providerMarketplaces.push(marketplace);
         return marketplace;
       },
-      queryMarketplace: async () => ({ items: [], total: 0 }),
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     };
     const service = store.add(
       new (class extends BaseCustomizationMigrationService {
@@ -1214,9 +1215,9 @@ suite("CustomizationMigrationService", () => {
       add: async () => {
         throw new Error("Unexpected add");
       },
-      queryMarketplace: async () => ({ items: [], total: 0 }),
-      remove: async () => ({ removed: true }),
-      refresh: async () => [],
+      queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
+      remove: () => Promise.resolve({ removed: true }),
+      refresh: () => Promise.resolve([]),
     };
     const promptsService = store.add(
       new TestPromptsService([
@@ -2047,8 +2048,8 @@ suite("CustomizationMigrationService", () => {
         })();
       const globalConfigurationService =
         new (class extends mock<IMcpCopilotGlobalConfigurationService>() {
-          override async getConfigurationResource() {
-            return currentTarget;
+          override getConfigurationResource() {
+            return Promise.resolve(currentTarget);
           }
         })();
       const service = store.add(
@@ -2242,8 +2243,8 @@ suite("CustomizationMigrationService", () => {
       })();
     const globalConfigurationService =
       new (class extends mock<IMcpCopilotGlobalConfigurationService>() {
-        override async getConfigurationResource() {
-          return targetUri;
+        override getConfigurationResource() {
+          return Promise.resolve(targetUri);
         }
       })();
     const service = store.add(
@@ -2433,8 +2434,8 @@ suite("CustomizationMigrationService", () => {
       })();
     const globalConfigurationService =
       new (class extends mock<IMcpCopilotGlobalConfigurationService>() {
-        override async getConfigurationResource() {
-          return targetUri;
+        override getConfigurationResource() {
+          return Promise.resolve(targetUri);
         }
       })();
     const service = store.add(
@@ -2665,8 +2666,8 @@ suite("CustomizationMigrationService", () => {
       })();
     const globalConfigurationService =
       new (class extends mock<IMcpCopilotGlobalConfigurationService>() {
-        override async getConfigurationResource() {
-          return targetUri;
+        override getConfigurationResource() {
+          return Promise.resolve(targetUri);
         }
       })();
     const service = store.add(

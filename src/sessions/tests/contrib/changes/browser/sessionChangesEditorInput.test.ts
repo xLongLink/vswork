@@ -184,7 +184,7 @@ suite("SessionChangesEditorInput", () => {
 
     let firstModelReferenceDisposed = false;
     instantiationService.stubInstance(MultiDiffEditorInput, {
-      getViewModel: async () => viewModel,
+      getViewModel: () => Promise.resolve(viewModel),
       dispose: () => (firstModelReferenceDisposed = true),
     });
 

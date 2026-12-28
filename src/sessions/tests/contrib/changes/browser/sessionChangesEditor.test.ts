@@ -1866,7 +1866,7 @@ suite("SessionChangesEditor chat changes loading", () => {
         URI.parse("session-changes:/x"),
       ),
     );
-    input.getViewModel = async () => viewModel;
+    input.getViewModel = () => Promise.resolve(viewModel);
     input.clear = () => {};
     const otherViewModel = store.add(
       widget.createViewModel({ documents: ValueWithChangeEvent.const([]) }),
@@ -1877,7 +1877,7 @@ suite("SessionChangesEditor chat changes loading", () => {
         URI.parse("session-changes:/x?other"),
       ),
     );
-    otherInput.getViewModel = async () => otherViewModel;
+    otherInput.getViewModel = () => Promise.resolve(otherViewModel);
     otherInput.clear = () => {};
     const shown = (selector: string) => {
       const element = parent.querySelector<HTMLElement>(selector);
@@ -2161,7 +2161,7 @@ suite("SessionChangesEditor chat changes loading", () => {
         URI.parse("session-changes:/x"),
       ),
     );
-    input.getViewModel = async () => viewModel;
+    input.getViewModel = () => Promise.resolve(viewModel);
     input.clear = () => {};
     const state = () => ({
       shown: widget.viewModel.get() === viewModel,

@@ -290,7 +290,7 @@ suite("FetchWebPageTool effective paths", () => {
         _serviceBrand: undefined,
         isEnabled: () => false,
         getCached: () => undefined,
-        assess: async () => undefined,
+        assess: () => Promise.resolve(undefined),
       });
       const service = store.add(
         instantiationService.createInstance(LanguageModelToolsService),

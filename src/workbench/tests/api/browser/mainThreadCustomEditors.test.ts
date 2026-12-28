@@ -440,7 +440,7 @@ suite("MainThreadCustomEditors", () => {
 
   test("custom text navigation resolves only after its editor and invalidates Outline capability on disposal", async () => {
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
     });
@@ -467,13 +467,13 @@ suite("MainThreadCustomEditors", () => {
 
   test("only custom text editors restore documents independently of retained webviews", async () => {
     const text = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
     });
     const textInput = text.createInput().input;
     await textInput.resolve();
     const binary = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
     });
     const binaryInput = binary.createInput().input;
     await binaryInput.resolve();
@@ -492,7 +492,7 @@ suite("MainThreadCustomEditors", () => {
 
   test("unregistering a text provider removes navigation from still-open panels", async () => {
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
     });
@@ -512,7 +512,7 @@ suite("MainThreadCustomEditors", () => {
     const navigationRequested = new DeferredPromise<CancellationToken>();
     const navigation = new DeferredPromise<{ selection: undefined }>();
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
       resolveNavigation: (_handle, token) => {
@@ -534,13 +534,13 @@ suite("MainThreadCustomEditors", () => {
 
   test("binary custom editors and custom text diff panels do not resolve navigation", async () => {
     const binary = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       capabilities: { supportsNavigation: true },
     });
     const binaryInput = binary.createInput().input;
     await binaryInput.resolve();
     const text = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true, supportsInlineDiff: true },
     });
@@ -563,7 +563,7 @@ suite("MainThreadCustomEditors", () => {
 
   test("navigation errors leave the custom panel intact without a text-editor fallback", async () => {
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
       resolveNavigation: async () => {
@@ -583,7 +583,7 @@ suite("MainThreadCustomEditors", () => {
     const navigationRequested = new DeferredPromise<string>();
     const navigation = new DeferredPromise<{ selection: undefined }>();
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
       resolveNavigation: (handle) => {
@@ -618,7 +618,7 @@ suite("MainThreadCustomEditors", () => {
       result: DeferredPromise<boolean>;
     }[] = [];
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       capabilities: { supportsOutline: true },
       resolveOutline: (handle, token) => {
         pending.push({ handle, token, result: new DeferredPromise<boolean>() });
@@ -687,7 +687,7 @@ suite("MainThreadCustomEditors", () => {
 
   test("custom editor pane accepts missing options when switching back to an open editor", async () => {
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
     });
@@ -723,7 +723,7 @@ suite("MainThreadCustomEditors", () => {
   test("custom editor pane exposes live navigation selections for editor type switches", async () => {
     let handle: string | undefined;
     const fixture = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
       resolveNavigation: async (panelHandle) => {
@@ -785,7 +785,7 @@ suite("MainThreadCustomEditors", () => {
 
   test("creates the document before resolving the editor and disposes it with the editor", async () => {
     const customEditors = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
     });
 
     const { input } = customEditors.createInput();
@@ -809,7 +809,7 @@ suite("MainThreadCustomEditors", () => {
 
   test("saves a readonly document as another file by copying it, replacing an existing file", async () => {
     const customEditors = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
     });
 
     const { input } = customEditors.createInput();
@@ -837,7 +837,7 @@ suite("MainThreadCustomEditors", () => {
 
   test("sets an error page instead of rejecting when the extension fails to resolve the editor", async () => {
     const customEditors = createCustomEditors({
-      createCustomDocument: async () => ({ editable: false }),
+      createCustomDocument: () => Promise.resolve({ editable: false }),
       resolveCustomEditor: async () => {
         throw new Error("Could not render the editor");
       },

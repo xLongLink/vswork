@@ -160,8 +160,8 @@ suite("ExtensionManagementService - publisher trust dialog", () => {
     instantiationService.stub(IExtensionGalleryService, <
       Partial<IExtensionGalleryService>
     >{
-      getManifest: async () => manifest,
-      getExtensions: async () => otherExtensions,
+      getManifest: () => Promise.resolve(manifest),
+      getExtensions: () => Promise.resolve(otherExtensions),
     });
     instantiationService.stub(IDialogService, <Partial<IDialogService>>{
       prompt: async <T>(prompt: IPrompt<T>) => {

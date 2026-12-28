@@ -127,7 +127,7 @@ suite("PromptToolsCodeLensProvider", () => {
       customAgentTarget: Target.GitHubCopilot,
       itemProvider: {
         onDidChange: Event.None,
-        provideChatSessionCustomizations: async () => [],
+        provideChatSessionCustomizations: () => Promise.resolve([]),
         provideAgentFileTools: async (
           _resource: URI,
           token: CancellationToken,

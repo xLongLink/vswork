@@ -118,7 +118,7 @@ suite("ExternalUriOpenerService", () => {
             id: "disabled-id",
             label: "disabled",
             canOpen: async () => ExternalUriOpenerPriority.None,
-            openExternalUri: async () => true,
+            openExternalUri: () => Promise.resolve(true),
           };
           yield {
             id: "enabled-id",
@@ -163,8 +163,8 @@ suite("ExternalUriOpenerService", () => {
             id: "other-id",
             label: "other",
             canOpen: async () => ExternalUriOpenerPriority.Default,
-            openExternalUri: async () => {
-              return true;
+            openExternalUri: () => {
+              return Promise.resolve(true);
             },
           };
           yield {
@@ -216,7 +216,7 @@ suite("ExternalUriOpenerService", () => {
                 yield {
                   id,
                   label: id,
-                  canOpen: async () => priority,
+                  canOpen: () => Promise.resolve(priority),
                   openExternalUri: async (openedHref, context) => {
                     opened.push(`${id}:${openedHref}`);
                     sourceHrefs.push(context.sourceHref);
@@ -316,13 +316,13 @@ suite("ExternalUriOpenerService", () => {
               id: "optional",
               label: "optional",
               canOpen: async () => ExternalUriOpenerPriority.Option,
-              openExternalUri: async () => true,
+              openExternalUri: () => Promise.resolve(true),
             };
             yield {
               id: "enabled",
               label: "enabled",
               canOpen: async () => ExternalUriOpenerPriority.Default,
-              openExternalUri: async () => true,
+              openExternalUri: () => Promise.resolve(true),
             };
           }
         })(),
@@ -364,7 +364,7 @@ suite("ExternalUriOpenerService", () => {
               canOpen: async () => {
                 throw new CancellationError();
               },
-              openExternalUri: async () => true,
+              openExternalUri: () => Promise.resolve(true),
             };
             yield {
               id: "failing",
@@ -372,7 +372,7 @@ suite("ExternalUriOpenerService", () => {
               canOpen: async () => {
                 throw failure;
               },
-              openExternalUri: async () => true,
+              openExternalUri: () => Promise.resolve(true),
             };
           }
         })(),
@@ -420,8 +420,8 @@ suite("ExternalUriOpenerService", () => {
                 yield {
                   id,
                   label: `Label ${id}`,
-                  canOpen: async () => priority,
-                  openExternalUri: async () => true,
+                  canOpen: () => Promise.resolve(priority),
+                  openExternalUri: () => Promise.resolve(true),
                 };
               }
             }
@@ -596,7 +596,7 @@ suite("ExternalUriOpenerService", () => {
                 priority: ExternalUriOpenerPriority.Preferred,
                 targetUri: URI.parse("command:evil"),
               }),
-              openExternalUri: async () => true,
+              openExternalUri: () => Promise.resolve(true),
             };
           }
         })(),
@@ -627,7 +627,7 @@ suite("ExternalUriOpenerService", () => {
                 priority: ExternalUriOpenerPriority.Preferred,
                 targetUri: URI.parse("HTTPS://example.com"),
               }),
-              openExternalUri: async () => true,
+              openExternalUri: () => Promise.resolve(true),
             };
           }
         })(),

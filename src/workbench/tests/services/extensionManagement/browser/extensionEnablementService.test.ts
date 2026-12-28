@@ -3037,7 +3037,7 @@ suite("ExtensionEnablementService Test", () => {
     const provider = disposableStore.add(
       canonicalUris.registerCanonicalUriProvider({
         scheme: "vscode-vfs",
-        provideCanonicalUri: async () => fork,
+        provideCanonicalUri: () => Promise.resolve(fork),
       }),
     );
     await resolved;
@@ -3094,7 +3094,7 @@ suite("ExtensionEnablementService Test", () => {
     disposableStore.add(
       canonicalUris.registerCanonicalUriProvider({
         scheme: "vscode-vfs",
-        provideCanonicalUri: async () => fork,
+        provideCanonicalUri: () => Promise.resolve(fork),
       }),
     );
     await registeredAgain;

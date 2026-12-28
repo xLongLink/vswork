@@ -64,8 +64,8 @@ suite("Chat customization actions", () => {
     instantiation.stub(
       IChatWidgetService,
       new (class extends mock<IChatWidgetService>() {
-        override async revealWidget(): Promise<IChatWidget | undefined> {
-          return available ? widget : undefined;
+        override revealWidget(): Promise<IChatWidget | undefined> {
+          return Promise.resolve(available ? widget : undefined);
         }
       })(),
     );

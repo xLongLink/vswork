@@ -152,7 +152,8 @@ suite("FolderLocationPersistenceContribution", () => {
       },
       resolveLocation:
         options.resolveLocation ??
-        (async () => (providerAvailable ? resolvedLocation : undefined)),
+        (() =>
+          Promise.resolve(providerAvailable ? resolvedLocation : undefined)),
     } as unknown as IWorkspaceFolderLocationService;
 
     const contribution = ds.add(

@@ -560,7 +560,7 @@ async function renderWorkspaceEditor(
           {
             updateWorkspace: async () =>
               target.kind === "edit" ? target.workspace : AGENTS,
-            createWorkspace: async () => AGENTS,
+            createWorkspace: () => Promise.resolve(AGENTS),
           },
         ),
       );

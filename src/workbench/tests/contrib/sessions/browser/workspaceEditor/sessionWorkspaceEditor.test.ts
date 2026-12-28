@@ -3337,7 +3337,9 @@ suite("SessionWorkspaceEditor", () => {
       const editor = disposables.add(
         instantiationService.createInstance(
           SessionWorkspaceEditor,
-          upcastPartial<IEditorGroup>({ closeEditor: async () => true }),
+          upcastPartial<IEditorGroup>({
+            closeEditor: () => Promise.resolve(true),
+          }),
         ),
       );
       editor.create(container);

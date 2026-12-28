@@ -246,8 +246,8 @@ suite("ChatEditingCodeEditorIntegration", () => {
       moves: [],
       identical: false,
       quitEarly: false,
-      keep: async () => true,
-      undo: async () => true,
+      keep: () => Promise.resolve(true),
+      undo: () => Promise.resolve(true),
     };
     const diffInfo = observableValue("diff", diff);
     const reviewMode = observableValue("reviewMode", true);

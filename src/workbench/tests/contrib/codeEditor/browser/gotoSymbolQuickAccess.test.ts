@@ -200,8 +200,8 @@ suite("GotoSymbolQuickAccessProvider", () => {
         override canCreateOutline() {
           return true;
         }
-        override async createOutline() {
-          return outline;
+        override createOutline() {
+          return Promise.resolve(outline);
         }
       })(),
     );

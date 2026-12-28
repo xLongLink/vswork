@@ -55,13 +55,13 @@ suite("AgentPluginRepositoryService", () => {
     return {
       _serviceBrand: undefined,
       cloneRepository: async () => {},
-      pull: async () => false,
+      pull: () => Promise.resolve(false),
       checkout: async () => {},
       checkoutCommit: async () => {},
-      revParse: async () => "",
+      revParse: () => Promise.resolve(""),
       fetch: async () => {},
       fetchRepository: async () => {},
-      revListCount: async () => 0,
+      revListCount: () => Promise.resolve(0),
       ...overrides,
     };
   }
@@ -1046,16 +1046,20 @@ suite("AgentPluginRepositoryService", () => {
     let repoExists = false;
     let cloneCount = 0;
     let pullCount = 0;
-    const service = createService(async () => repoExists, undefined, {
-      cloneRepository: async () => {
-        cloneCount++;
-        repoExists = true;
+    const service = createService(
+      () => Promise.resolve(repoExists),
+      undefined,
+      {
+        cloneRepository: async () => {
+          cloneCount++;
+          repoExists = true;
+        },
+        pull: async () => {
+          pullCount++;
+          return false;
+        },
       },
-      pull: async () => {
-        pullCount++;
-        return false;
-      },
-    });
+    );
     const plugin = createPlugin("microsoft/vscode", "plugins/myPlugin");
 
     await service.ensureRepository(plugin.marketplaceReference, {
@@ -1245,7 +1249,7 @@ suite("AgentPluginRepositoryService", () => {
     let clonedRef: string | undefined;
     const instantiationService = store.add(new TestInstantiationService());
     instantiationService.stub(ICommandService, {
-      executeCommand: async () => undefined,
+      executeCommand: () => Promise.resolve(undefined),
     } as unknown as ICommandService);
     instantiationService.stub(IEnvironmentService, {
       cacheHome: URI.file("/cache"),
@@ -1254,8 +1258,8 @@ suite("AgentPluginRepositoryService", () => {
       currentProfile: { agentPluginsHome: URI.file("/cache/agentPlugins") },
     } as unknown as IUserDataProfileService);
     instantiationService.stub(IFileService, {
-      exists: async () => false,
-      createFolder: async () => undefined,
+      exists: () => Promise.resolve(false),
+      createFolder: () => Promise.resolve(undefined),
     } as unknown as IFileService);
     instantiationService.stub(ILogService, new NullLogService());
     instantiationService.stub(INotificationService, {
@@ -1414,8 +1418,8 @@ suite("AgentPluginRepositoryService", () => {
     // Track whether the repo exists (set to true after the first clone completes)
     let repoExists = false;
     const fileService = {
-      exists: async (_resource: URI) => repoExists,
-      createFolder: async () => undefined,
+      exists: (_resource: URI) => Promise.resolve(repoExists),
+      createFolder: () => Promise.resolve(undefined),
     } as unknown as IFileService;
 
     const progressService = {
@@ -1426,7 +1430,7 @@ suite("AgentPluginRepositoryService", () => {
     } as unknown as IProgressService;
 
     instantiationService.stub(ICommandService, {
-      executeCommand: async () => undefined,
+      executeCommand: () => Promise.resolve(undefined),
     } as unknown as ICommandService);
     instantiationService.stub(
       IPluginGitService,
@@ -1572,7 +1576,7 @@ suite("AgentPluginRepositoryService", () => {
 
       const instantiationService = store.add(new TestInstantiationService());
       instantiationService.stub(ICommandService, {
-        executeCommand: async () => undefined,
+        executeCommand: () => Promise.resolve(undefined),
       } as unknown as ICommandService);
       instantiationService.stub(IPluginGitService, stubPluginGit());
       instantiationService.stub(IEnvironmentService, {
@@ -1582,7 +1586,7 @@ suite("AgentPluginRepositoryService", () => {
         currentProfile: { agentPluginsHome: URI.file("/cache/agentPlugins") },
       } as unknown as IUserDataProfileService);
       instantiationService.stub(IFileService, {
-        exists: async () => true,
+        exists: () => Promise.resolve(true),
       } as unknown as IFileService);
       instantiationService.stub(ILogService, new NullLogService());
       instantiationService.stub(INotificationService, {
@@ -1850,7 +1854,7 @@ suite("AgentPluginRepositoryService", () => {
     ) {
       const instantiationService = store.add(new TestInstantiationService());
       instantiationService.stub(ICommandService, {
-        executeCommand: async () => undefined,
+        executeCommand: () => Promise.resolve(undefined),
       } as unknown as ICommandService);
       instantiationService.stub(IPluginGitService, stubPluginGit());
       instantiationService.stub(IEnvironmentService, {
@@ -1860,11 +1864,11 @@ suite("AgentPluginRepositoryService", () => {
         currentProfile: { agentPluginsHome: URI.file("/cache/agentPlugins") },
       } as unknown as IUserDataProfileService);
       instantiationService.stub(IFileService, {
-        exists: async () => true,
+        exists: () => Promise.resolve(true),
         del: async (resource: URI) => {
           onDel(resource);
         },
-        createFolder: async () => undefined,
+        createFolder: () => Promise.resolve(undefined),
         resolve: async (resource: URI) =>
           options?.resolve?.(resource) ?? { children: [] },
       } as unknown as IFileService);
@@ -1973,7 +1977,7 @@ suite("AgentPluginRepositoryService", () => {
     test("does not throw when delete fails", async () => {
       const instantiationService = store.add(new TestInstantiationService());
       instantiationService.stub(ICommandService, {
-        executeCommand: async () => undefined,
+        executeCommand: () => Promise.resolve(undefined),
       } as unknown as ICommandService);
       instantiationService.stub(IPluginGitService, stubPluginGit());
       instantiationService.stub(IEnvironmentService, {
@@ -1983,12 +1987,12 @@ suite("AgentPluginRepositoryService", () => {
         currentProfile: { agentPluginsHome: URI.file("/cache/agentPlugins") },
       } as unknown as IUserDataProfileService);
       instantiationService.stub(IFileService, {
-        exists: async () => true,
+        exists: () => Promise.resolve(true),
         del: async () => {
           throw new Error("permission denied");
         },
-        createFolder: async () => undefined,
-        resolve: async () => ({ children: [] }),
+        createFolder: () => Promise.resolve(undefined),
+        resolve: () => Promise.resolve({ children: [] }),
       } as unknown as IFileService);
       instantiationService.stub(ILogService, new NullLogService());
       instantiationService.stub(INotificationService, {

@@ -89,7 +89,7 @@ suite("NativeIssueService additional repositories", () => {
         })(),
     });
     instantiationService.stub(IExtensionManagementService, {
-      getInstalled: async () => extensions,
+      getInstalled: () => Promise.resolve(extensions),
     });
     instantiationService.stub(IWorkbenchExtensionEnablementService, {
       isEnabled: () => true,
@@ -98,7 +98,7 @@ suite("NativeIssueService additional repositories", () => {
       isWorkspaceTrusted: () => true,
     });
     instantiationService.stub(IWorkbenchAssignmentService, {
-      getCurrentExperiments: async () => [],
+      getCurrentExperiments: () => Promise.resolve([]),
     });
     instantiationService.stub(IAuthenticationService, {
       getSessions: async (provider) => {
@@ -107,7 +107,7 @@ suite("NativeIssueService additional repositories", () => {
       },
     });
     instantiationService.stub(IIntegrityService, {
-      isPure: async () => ({ isPure: true, proof: [] }),
+      isPure: () => Promise.resolve({ isPure: true, proof: [] }),
     });
     instantiationService.stub(IWorkbenchEnvironmentService, {
       isSessionsWindow: false,

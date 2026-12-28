@@ -168,7 +168,7 @@ suite("OnboardingTryoutService", () => {
       registerTryout();
       registerPresentation(async () => ({
         kind: "ready",
-        run: async () => ({ kind }),
+        run: () => Promise.resolve({ kind }),
       }));
 
       await service.run("test.tryout", CancellationToken.None, {
@@ -290,10 +290,12 @@ suite("OnboardingTryoutService", () => {
       /sensitive failure detail/,
     );
     failed.dispose();
-    registerPresentation(async () => ({
-      kind: "unavailable",
-      message: "sensitive availability detail",
-    }));
+    registerPresentation(() =>
+      Promise.resolve({
+        kind: "unavailable",
+        message: "sensitive availability detail",
+      }),
+    );
     await service.run("test.tryout");
 
     assert.deepStrictEqual(
@@ -399,7 +401,10 @@ suite("OnboardingTryoutService", () => {
       registerPresentation(async (context) => {
         contexts.push(context);
         context.store.add(toDisposable(() => disposed++));
-        return { kind: "ready", run: async () => ({ kind: "executed" }) };
+        return {
+          kind: "ready",
+          run: () => Promise.resolve({ kind: "executed" }),
+        };
       });
 
       await assert.rejects(
@@ -427,7 +432,7 @@ suite("OnboardingTryoutService", () => {
   test("does not report a launch when preparation is cancelled", async () => {
     const { service, telemetry } = createService();
     registerTryout();
-    registerPresentation(async () => ({ kind: "cancelled" }));
+    registerPresentation(() => Promise.resolve({ kind: "cancelled" }));
     await service.run("test.tryout");
 
     assert.deepStrictEqual(telemetry.snapshot, [
@@ -472,7 +477,7 @@ suite("OnboardingTryoutService", () => {
       registerTryout();
       registerPresentation(async () => ({
         kind: "ready",
-        run: async () => ({ kind: "opened" }),
+        run: () => Promise.resolve({ kind: "opened" }),
       }));
       await service.run("test.tryout");
 
@@ -490,7 +495,10 @@ suite("OnboardingTryoutService", () => {
     let prepared = 0;
     registerPresentation(async () => {
       prepared++;
-      return { kind: "ready", run: async () => ({ kind: "executed" }) };
+      return {
+        kind: "ready",
+        run: () => Promise.resolve({ kind: "executed" }),
+      };
     });
     registerTryout();
 
@@ -528,7 +536,7 @@ suite("OnboardingTryoutService", () => {
     store.add(onboardingPresentationRegistry.register(automatic));
     registerPresentation(async () => ({
       kind: "ready",
-      run: async () => ({ kind: "executed" }),
+      run: () => Promise.resolve({ kind: "executed" }),
     }));
     registerTryout();
 
@@ -670,7 +678,10 @@ suite("OnboardingTryoutService", () => {
         void firstStarted.complete();
         return firstPreparation.p;
       }
-      return { kind: "ready", run: async () => ({ kind: "executed" }) };
+      return {
+        kind: "ready",
+        run: () => Promise.resolve({ kind: "executed" }),
+      };
     });
 
     const first = service.run("test.tryout", cancellation.token);

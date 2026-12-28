@@ -210,13 +210,14 @@ suite("PullRequestMutationService", () => {
     const query = new PullRequestQueryService(
       transport,
       {
-        getCapabilities: async () => ({
-          graphql: true,
-          reviewThreads: true,
-          mergeQueue: false,
-          mergeQueueRemovals: false,
-          checkContextRequiredness: false,
-        }),
+        getCapabilities: () =>
+          Promise.resolve({
+            graphql: true,
+            reviewThreads: true,
+            mergeQueue: false,
+            mergeQueueRemovals: false,
+            checkContextRequiredness: false,
+          }),
       },
       server.createEndpointService(),
     );

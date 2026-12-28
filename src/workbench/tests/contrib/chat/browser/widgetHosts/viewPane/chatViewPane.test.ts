@@ -1092,7 +1092,7 @@ suite("ChatViewPane session transitions", () => {
       progressService: {
         withProgress: (_: unknown, task: () => Promise<unknown>) => task(),
       },
-      chatService: { acquireOrLoadSession: async () => nextRef },
+      chatService: { acquireOrLoadSession: () => Promise.resolve(nextRef) },
       chatSessionsService: {
         canResolveChatSession: async () => {
           if (firstActivation) {
@@ -1207,7 +1207,9 @@ suite("ChatViewPane session transitions", () => {
           }
           return { modelRef: rig.nextRef };
         },
-        chatService: { acquireOrLoadSession: async () => savedReference },
+        chatService: {
+          acquireOrLoadSession: () => Promise.resolve(savedReference),
+        },
       });
       rig.pane.applyModel();
       const restoration = rig.pane.restoringSession;
@@ -1873,7 +1875,7 @@ suite("ChatViewPane session transitions", () => {
       const focused: string[] = [];
       Object.assign(rig.pane, {
         chatService: { acquireOrLoadSession: () => acquiring.p },
-        acquireDefaultNewSession: async () => ({ modelRef: freshRef }),
+        acquireDefaultNewSession: () => Promise.resolve({ modelRef: freshRef }),
         updateViewState: () => {},
       });
       Object.assign(rig.widget, { focusInput: () => focused.push("chat") });

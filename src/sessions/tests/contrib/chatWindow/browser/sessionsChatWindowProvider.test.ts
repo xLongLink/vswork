@@ -1390,7 +1390,7 @@ suite("Sessions chat window provider", () => {
     editorGroups.push(
       upcastPartial<IEditorGroup>({
         contains: (editor) => editor === subagent.input,
-        closeEditor: async () => false,
+        closeEditor: () => Promise.resolve(false),
       }),
     );
 

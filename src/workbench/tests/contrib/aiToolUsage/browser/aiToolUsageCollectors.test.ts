@@ -63,8 +63,8 @@ suite("AI Tool Usage - ScmCollector", () => {
         baseRef ? { id: baseRef, name: baseRef } : undefined,
       ),
       historyItemRemoteRef: constObservable(undefined),
-      resolveHistoryItemRefsCommonAncestor: async () => "base",
-      provideHistoryItems: async () => commits,
+      resolveHistoryItemRefsCommonAncestor: () => Promise.resolve("base"),
+      provideHistoryItems: () => Promise.resolve(commits),
     });
     const provider = upcastPartial<ISCMProvider>({
       providerId: "git",

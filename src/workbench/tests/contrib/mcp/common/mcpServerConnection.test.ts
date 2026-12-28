@@ -213,7 +213,7 @@ suite("Workbench - MCP - ServerConnection", () => {
     };
     const received: (McpServerPolicyValues | undefined)[] = [];
     let currentTransport = transport;
-    host.resolvePolicyVariables = async () => resolvedValues;
+    host.resolvePolicyVariables = () => Promise.resolve(resolvedValues);
     host.start = (_collection, _definition, _launch, options) => {
       received.push(options?.policyValues);
       currentTransport = store.add(new TestMcpMessageTransport());

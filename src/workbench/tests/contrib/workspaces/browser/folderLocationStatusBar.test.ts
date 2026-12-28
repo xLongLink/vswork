@@ -1344,7 +1344,7 @@ suite("FolderLocationStatusBarContribution", () => {
         ): IWorkspaceFolderLocationProvider => ({
           id,
           label,
-          provideLocations: async () => locations,
+          provideLocations: () => Promise.resolve(locations),
           resolveLocation: async (_primary, uri) =>
             locations.find((candidate) => extUri.isEqual(candidate.uri, uri)),
         });

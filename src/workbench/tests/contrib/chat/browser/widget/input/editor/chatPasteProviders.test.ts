@@ -406,7 +406,9 @@ suite("Chat Paste Providers", () => {
       const transfer = new VSDataTransfer();
       transfer.append(
         "image/png",
-        createFileDataTransferItem("image.png", undefined, async () => png),
+        createFileDataTransferItem("image.png", undefined, () =>
+          Promise.resolve(png),
+        ),
       );
       const session = await provider.provideDocumentPasteEdits(
         model,

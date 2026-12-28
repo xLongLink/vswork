@@ -57,7 +57,9 @@ suite("Browser screenshot actions", () => {
     });
     instantiationService.stub(
       IChatWidgetService,
-      upcastPartial<IChatWidgetService>({ revealWidget: async () => widget }),
+      upcastPartial<IChatWidgetService>({
+        revealWidget: () => Promise.resolve(widget),
+      }),
     );
     instantiationService.stub(
       IChatService,

@@ -249,7 +249,7 @@ suite("NewChatWidget new worktree placement", () => {
       _newWorktree: upcastPartial<NewWorktreeChoice>({
         isAvailable: () => newWorktree.isAvailable,
         isResolved: () => newWorktree.isResolved,
-        setSelected: async () => true,
+        setSelected: () => Promise.resolve(true),
       }),
       notificationService: upcastPartial<INotificationService>({
         warn: (message) => {

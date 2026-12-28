@@ -2134,14 +2134,15 @@ suite("SpotlightPresentation", () => {
           ...scenario.presentation,
           payload: {
             steps: [],
-            resolveSteps: async () => [
-              {
-                id: "resolved",
-                targetId: "test.spotlight.resolvedTarget",
-                title: "Resolved step",
-                description: "Selected variation",
-              },
-            ],
+            resolveSteps: () =>
+              Promise.resolve([
+                {
+                  id: "resolved",
+                  targetId: "test.spotlight.resolvedTarget",
+                  title: "Resolved step",
+                  description: "Selected variation",
+                },
+              ]),
           },
         },
       },

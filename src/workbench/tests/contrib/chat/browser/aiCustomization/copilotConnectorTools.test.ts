@@ -113,13 +113,13 @@ class TestConnectorsService extends mock<ICopilotConnectorsService>() {
     return this.catalog;
   }
 
-  override async authorize(): Promise<AuthenticationSession> {
-    return {
+  override authorize(): Promise<AuthenticationSession> {
+    return Promise.resolve({
       id: "session",
       accessToken: "token",
       account: { id: "octocat", label: "octocat" },
       scopes: [],
-    };
+    });
   }
 
   override async connect(name: string): Promise<void> {

@@ -75,8 +75,8 @@ suite("Async", () => {
     test("cancel disposes result", function () {
       const store = new DisposableStore();
 
-      const promise = async.createCancelablePromise(async (_token) => {
-        return store;
+      const promise = async.createCancelablePromise((_token) => {
+        return Promise.resolve(store);
       });
       promise.then(
         (_) => assert.ok(false),

@@ -229,19 +229,19 @@ suite("ExtensionsViews Tests", () => {
       canInstall() {
         return Promise.resolve(true);
       },
-      async getExtensionsControlManifest() {
-        return {
+      getExtensionsControlManifest() {
+        return Promise.resolve({
           malicious: [],
           deprecated: {},
           search: [],
           publisherMapping: {},
-        };
+        });
       },
       async getTargetPlatform() {
         return getTargetPlatform(platform, arch);
       },
-      async updateMetadata(local) {
-        return local;
+      updateMetadata(local) {
+        return Promise.resolve(local);
       },
     });
     instantiationService.stub(IRemoteAgentService, RemoteAgentService);
@@ -359,11 +359,11 @@ suite("ExtensionsViews Tests", () => {
     instantiationService.stub(IExtensionGalleryService, <
       Partial<IExtensionGalleryService>
     >{
-      query: async () => {
-        return queryPage;
+      query: () => {
+        return Promise.resolve(queryPage);
       },
-      getCompatibleExtension: async (gallery) => {
-        return gallery;
+      getCompatibleExtension: (gallery) => {
+        return Promise.resolve(gallery);
       },
       getExtensions: async (infos) => {
         const result: IGalleryExtension[] = [];
@@ -378,7 +378,7 @@ suite("ExtensionsViews Tests", () => {
         return result;
       },
       isEnabled: () => true,
-      isExtensionCompatible: async () => true,
+      isExtensionCompatible: () => Promise.resolve(true),
     });
 
     instantiationService.stub(IViewDescriptorService, {

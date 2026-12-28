@@ -2238,8 +2238,12 @@ suite("AutomationTools", () => {
       runAt: "2099-01-01T10:00:00.000Z",
     };
     const scheduled = new (class extends FakeScheduledChatsService {
-      override async scheduleRequest(): Promise<ScheduledChatSubmission> {
-        return { status: "unknown", pending, message: "Acknowledgement lost" };
+      override scheduleRequest(): Promise<ScheduledChatSubmission> {
+        return Promise.resolve({
+          status: "unknown",
+          pending,
+          message: "Acknowledgement lost",
+        });
       }
     })(service);
     const tool = createConfigureAutomationTool(

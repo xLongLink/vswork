@@ -752,7 +752,8 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async () => (available ? fork : undefined),
+            provideCanonicalUri: () =>
+              Promise.resolve(available ? fork : undefined),
           }),
         );
         const testObject = await initializeTestObject();
@@ -788,7 +789,8 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async () => (available ? fork : undefined),
+            provideCanonicalUri: () =>
+              Promise.resolve(available ? fork : undefined),
           }),
         );
         const testObject = await initializeTestObject();
@@ -847,8 +849,8 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async () =>
-              sourceAvailable ? base : undefined,
+            provideCanonicalUri: () =>
+              Promise.resolve(sourceAvailable ? base : undefined),
           }),
         );
         const recovering = new DeferredPromise<void>();
@@ -1895,7 +1897,7 @@ suite("Workspace Trust", () => {
           ),
       );
       instantiationService.stub(IRemoteAuthorityResolverService, {
-        getCanonicalURI: async (uri) => uri,
+        getCanonicalURI: (uri) => Promise.resolve(uri),
         resolveAuthority: async (authority) => ({
           authority: {
             authority,

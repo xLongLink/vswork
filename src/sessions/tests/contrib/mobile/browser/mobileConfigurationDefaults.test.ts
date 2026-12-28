@@ -71,7 +71,7 @@ suite("Mobile configuration defaults", () => {
             },
           }),
           upcastPartial<IExtensionService>({
-            whenInstalledExtensionsRegistered: async () => true,
+            whenInstalledExtensionsRegistered: () => Promise.resolve(true),
           }),
           upcastPartial<WorkspaceService>({
             reloadConfiguration: async () => {

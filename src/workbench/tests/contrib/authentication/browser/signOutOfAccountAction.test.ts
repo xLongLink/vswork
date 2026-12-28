@@ -60,7 +60,7 @@ suite("SignOutOfAccountAction", () => {
       },
     });
     instantiationService.stub(IDialogService, {
-      confirm: async () => ({ confirmed: true }),
+      confirm: () => Promise.resolve({ confirmed: true }),
     });
     instantiationService.stub(IDefaultAccountService, {
       currentDefaultAccount: defaultAccount,

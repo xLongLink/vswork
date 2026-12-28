@@ -79,7 +79,7 @@ for (const host of ["node", "worker"] as const) {
 
     function createTask(
       name: string,
-      callback: CustomExecution["callback"] = async () => pty,
+      callback: CustomExecution["callback"] = () => Promise.resolve(pty),
     ): Task {
       return new Task(
         { type: "testTask", name },

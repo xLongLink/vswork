@@ -214,13 +214,13 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       getInstalledWorkspaceExtensions() {
         return Promise.resolve([]);
       },
-      async getExtensionsControlManifest() {
-        return {
+      getExtensionsControlManifest() {
+        return Promise.resolve({
           malicious: [],
           deprecated: {},
           search: [],
           publisherMapping: {},
-        };
+        });
       },
       async updateMetadata(
         local: Mutable<ILocalExtension>,
@@ -1069,7 +1069,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(
       IWorkbenchExtensionManagementService,
       "getExtensionsControlManifest",
-      async () => report,
+      () => Promise.resolve(report),
     );
     instantiationService.stubPromise(
       IExtensionGalleryService,
@@ -1989,7 +1989,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       origin: ExtensionBlockingOrigin.Policy,
       scope: ExtensionBlockingScope.Extension,
     });
-    const installFromGallery = sinon.spy(async () => local);
+    const installFromGallery = sinon.spy(() => Promise.resolve(local));
     instantiationService.stub(
       IWorkbenchExtensionManagementService,
       "installFromGallery",

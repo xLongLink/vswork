@@ -129,7 +129,7 @@ suite("ModePickerActionItem Add Context", () => {
     instantiation.stub(
       IWorkbenchAssignmentService,
       upcastPartial<IWorkbenchAssignmentService>({
-        getTreatment: async () => undefined,
+        getTreatment: () => Promise.resolve(undefined),
         onDidRefetchAssignments: Event.None,
       }),
     );
@@ -729,7 +729,7 @@ suite("ModePickerActionItem host Ask", () => {
             NullTelemetryService,
             NullOpenerService,
             upcastPartial<IWorkbenchAssignmentService>({
-              getTreatment: async () => undefined,
+              getTreatment: () => Promise.resolve(undefined),
               onDidRefetchAssignments: Event.None,
             }),
           ),

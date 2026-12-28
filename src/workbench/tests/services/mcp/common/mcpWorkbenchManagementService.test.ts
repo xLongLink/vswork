@@ -221,7 +221,7 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
       [
         IMcpGalleryService,
         upcastPartial<IMcpGalleryService>({
-          getMcpServersFromGallery: async () => [],
+          getMcpServersFromGallery: () => Promise.resolve([]),
         }),
       ],
       [IUserDataProfileService, profileService],

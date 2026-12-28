@@ -731,8 +731,8 @@ suite("NativeRecordingService", () => {
           }
         }
         const devices = new (class extends mock<MediaDevices>() {
-          override async getDisplayMedia(): Promise<MediaStream> {
-            return stream;
+          override getDisplayMedia(): Promise<MediaStream> {
+            return Promise.resolve(stream);
           }
         })();
         const service = store.add(

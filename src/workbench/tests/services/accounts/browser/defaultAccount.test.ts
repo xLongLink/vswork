@@ -206,7 +206,7 @@ suite("DefaultAccountProvider", () => {
         : jsonResponse({ forceRemoteSettingsRefresh: true }),
     );
     const provider = await createProvider(requestService, {}, {}, undefined, {
-      getSessions: async () => sessions,
+      getSessions: () => Promise.resolve(sessions),
     });
     assert.strictEqual(
       provider.defaultAccount?.entitlementsData?.copilot_plan,
@@ -752,7 +752,7 @@ suite("DefaultAccountProvider", () => {
       {},
       "https://api.github.com/copilot_internal/managed_settings",
       {
-        getSessions: async () => sessions,
+        getSessions: () => Promise.resolve(sessions),
       },
     );
 
@@ -822,7 +822,7 @@ suite("DefaultAccountProvider", () => {
       {},
       "https://api.github.com/copilot_internal/managed_settings",
       {
-        getSessions: async () => sessions,
+        getSessions: () => Promise.resolve(sessions),
       },
     );
     const responses: IManagedSettingsResponse[] = [
@@ -873,7 +873,7 @@ suite("DefaultAccountProvider", () => {
       {},
       "https://api.github.com/copilot_internal/managed_settings",
       {
-        getSessions: async () => sessions,
+        getSessions: () => Promise.resolve(sessions),
       },
     );
 
@@ -973,7 +973,7 @@ suite("DefaultAccountProvider", () => {
       { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true },
       {},
       undefined,
-      { getSessions: async () => sessions },
+      { getSessions: () => Promise.resolve(sessions) },
       undefined,
       undefined,
       changed.event,
@@ -1055,7 +1055,7 @@ suite("DefaultAccountProvider", () => {
       jsonResponse({ chat_enabled: false }),
     );
     const provider = await createProvider(requestService, {}, {}, undefined, {
-      getSessions: async () => sessions,
+      getSessions: () => Promise.resolve(sessions),
     });
 
     assert.deepStrictEqual(
@@ -1170,7 +1170,7 @@ suite("DefaultAccountProvider", () => {
         throw new Error(`Unexpected request: ${options.callSite}`);
       });
       const provider = await createProvider(requestService, {}, {}, undefined, {
-        getSessions: async () => sessions,
+        getSessions: () => Promise.resolve(sessions),
       });
       const accountService = disposables.add(
         new DefaultAccountService(TestProductService),
@@ -1390,7 +1390,7 @@ suite("DefaultAccountProvider", () => {
       {},
       undefined,
       {
-        getSessions: async () => (signedIn ? sessions : []),
+        getSessions: () => Promise.resolve(signedIn ? sessions : []),
       },
     );
     assert.ok(provider.defaultAccount);
@@ -1888,7 +1888,7 @@ suite("DefaultAccountProvider", () => {
       {},
       {},
       undefined,
-      { getSessions: async () => sessions },
+      { getSessions: () => Promise.resolve(sessions) },
       undefined,
       storage,
     );
@@ -1922,7 +1922,7 @@ suite("DefaultAccountProvider", () => {
       {},
       "",
       {
-        getSessions: async () => authenticationSessions,
+        getSessions: () => Promise.resolve(authenticationSessions),
         onDidChangeSessions: sessionChanges.event,
       },
     );
@@ -2006,7 +2006,7 @@ suite("DefaultAccountProvider", () => {
       {},
       "",
       {
-        getSessions: async () => authenticationSessions,
+        getSessions: () => Promise.resolve(authenticationSessions),
         onDidChangeSessions: sessionChanges.event,
       },
     );
@@ -2138,7 +2138,7 @@ suite("DefaultAccountProvider", () => {
         {},
         {},
         undefined,
-        { getSessions: async () => [selected] },
+        { getSessions: () => Promise.resolve([selected]) },
         configuration,
       );
       outcomes.push({
@@ -2184,7 +2184,7 @@ suite("DefaultAccountProvider", () => {
       {},
       undefined,
       {
-        getSessions: async () => [selected, otherHost, broader],
+        getSessions: () => Promise.resolve([selected, otherHost, broader]),
       },
       enterpriseConfiguration(),
     );
@@ -2621,7 +2621,7 @@ suite("DefaultAccountProvider", () => {
       {},
       undefined,
       {
-        getSessions: async () => [currentSession],
+        getSessions: () => Promise.resolve([currentSession]),
         onDidChangeSessions: sessionChanges.event,
       },
       enterpriseConfiguration(),
@@ -2765,7 +2765,7 @@ suite("DefaultAccountProvider", () => {
         {},
         undefined,
         {
-          getSessions: async () => (signedIn ? sessions : []),
+          getSessions: () => Promise.resolve(signedIn ? sessions : []),
         },
       );
       assert.ok(provider.defaultAccount);
@@ -2906,8 +2906,8 @@ suite("DefaultAccountProvider", () => {
     instantiationService.stub(IAuthenticationService, {
       declaredProviders: [],
       isAuthenticationProviderRegistered: () => true,
-      getAccounts: async () => [],
-      getSessions: async () => [],
+      getAccounts: () => Promise.resolve([]),
+      getSessions: () => Promise.resolve([]),
       onDidChangeDeclaredProviders: Event.None,
       onDidChangeSessions: Event.None,
       onDidRegisterAuthenticationProvider: Event.None,
@@ -2941,8 +2941,8 @@ suite("DefaultAccountProvider", () => {
       _serviceBrand: undefined,
       managedSettings: nativeManagedSettings,
       onDidChangeManagedSettings,
-      initialize: async () => nativeManagedSettings,
-      updatePolicyDefinitions: async () => nativeManagedSettings,
+      initialize: () => Promise.resolve(nativeManagedSettings),
+      updatePolicyDefinitions: () => Promise.resolve(nativeManagedSettings),
     });
     instantiationService.stub(IFileManagedSettingsService, {
       _serviceBrand: undefined,
@@ -2950,7 +2950,7 @@ suite("DefaultAccountProvider", () => {
       managedSettings: fileManagedSettings,
       onDidChangeRawManagedSettings: Event.None,
       onDidChangeManagedSettings: Event.None,
-      initialize: async () => fileManagedSettings,
+      initialize: () => Promise.resolve(fileManagedSettings),
     });
 
     const config = {
@@ -3055,8 +3055,8 @@ suite("DefaultAccountProvider sign in scopes", () => {
     instantiationService.stub(IAuthenticationService, {
       declaredProviders: [],
       isAuthenticationProviderRegistered: () => true,
-      getAccounts: async () => [],
-      getSessions: async () => [],
+      getAccounts: () => Promise.resolve([]),
+      getSessions: () => Promise.resolve([]),
       createSession: async (
         _providerId: string,
         scopes: readonly string[],

@@ -76,7 +76,10 @@ suite("ChatSubmitRequestHandlerService", () => {
     );
     const continued = await service.tryHandle(request);
     const handling = store.add(
-      service.register({ id: "handling", tryHandle: async () => true }),
+      service.register({
+        id: "handling",
+        tryHandle: () => Promise.resolve(true),
+      }),
     );
     const handled = await service.tryHandle(request);
     holding.dispose();

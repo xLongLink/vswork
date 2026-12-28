@@ -534,8 +534,8 @@ suite("AICustomizationDiscoveryPage", () => {
       new (class extends mock<IAICustomizationItemsModel>() {
         override getActiveItemSource(): IAICustomizationItemSource {
           return new (class extends mock<IAICustomizationItemSource>() {
-            override async fetchProviderItems() {
-              return providerItems;
+            override fetchProviderItems() {
+              return Promise.resolve(providerItems);
             }
           })();
         }
@@ -4433,8 +4433,8 @@ suite("AICustomizationDiscoveryPage", () => {
     let cacheToken = cancellation.token;
     const connectorsService =
       new (class extends mock<ICopilotConnectorsService>() {
-        override async getConnectorsSnapshot() {
-          return { connectors, cacheToken };
+        override getConnectorsSnapshot() {
+          return Promise.resolve({ connectors, cacheToken });
         }
       })();
     const fixture = createPage(

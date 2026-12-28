@@ -455,7 +455,7 @@ suite("TerminalSandboxService - network domains", () => {
       undefined,
       CancellationToken.None,
       {
-        createTerminal: async () => terminal,
+        createTerminal: () => Promise.resolve(terminal),
         focusTerminal: async () => {},
       },
     );
@@ -519,7 +519,7 @@ suite("TerminalSandboxService - network domains", () => {
       undefined,
       CancellationToken.None,
       {
-        createTerminal: async () => terminal,
+        createTerminal: () => Promise.resolve(terminal),
         focusTerminal: async () => {},
       },
     );
@@ -576,7 +576,7 @@ suite("TerminalSandboxService - network domains", () => {
       undefined,
       CancellationToken.None,
       {
-        createTerminal: async () => terminal,
+        createTerminal: () => Promise.resolve(terminal),
         focusTerminal: async () => {},
         onDidFinishCommand: () => hostCommandFinished.event,
       },
@@ -613,7 +613,7 @@ suite("TerminalSandboxService - network domains", () => {
         undefined,
         CancellationToken.None,
         {
-          createTerminal: async () => terminal,
+          createTerminal: () => Promise.resolve(terminal),
           focusTerminal: async () => {},
         },
       );

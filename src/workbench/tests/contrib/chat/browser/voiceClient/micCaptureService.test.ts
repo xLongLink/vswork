@@ -38,7 +38,9 @@ suite("MicCaptureService", () => {
       typeof globalThis;
     Object.defineProperties(targetWindow, {
       navigator: {
-        value: { mediaDevices: { getUserMedia: async () => stream } },
+        value: {
+          mediaDevices: { getUserMedia: () => Promise.resolve(stream) },
+        },
       },
       AudioContext: {
         value: class extends mock<AudioContext>() {
@@ -144,7 +146,7 @@ suite("MicCaptureService", () => {
       navigator: {
         value: {
           mediaDevices: {
-            getUserMedia: async () => stream,
+            getUserMedia: () => Promise.resolve(stream),
           },
         },
       },

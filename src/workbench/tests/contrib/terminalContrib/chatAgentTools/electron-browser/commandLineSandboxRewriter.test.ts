@@ -26,7 +26,7 @@ suite("CommandLineSandboxRewriter", () => {
     commands: ITerminalSandboxCommand[] = [],
   ): TreeSitterCommandParser =>
     ({
-      extractCommands: async () => commands,
+      extractCommands: () => Promise.resolve(commands),
     }) as unknown as TreeSitterCommandParser;
 
   const stubSandboxService = (
@@ -35,15 +35,15 @@ suite("CommandLineSandboxRewriter", () => {
     instantiationService = workbenchInstantiationService({}, store);
     instantiationService.stub(ITerminalSandboxService, {
       _serviceBrand: undefined,
-      isEnabled: async () => false,
-      isSandboxAllowNetworkEnabled: async () => false,
-      wrapCommand: async (command, _requestUnsandboxedExecution) => {
-        return {
+      isEnabled: () => Promise.resolve(false),
+      isSandboxAllowNetworkEnabled: () => Promise.resolve(false),
+      wrapCommand: (command, _requestUnsandboxedExecution) => {
+        return Promise.resolve({
           command,
           isSandboxWrapped: false,
-        };
+        });
       },
-      getSandboxConfigPath: async () => "/tmp/sandbox.json",
+      getSandboxConfigPath: () => Promise.resolve("/tmp/sandbox.json"),
       checkForSandboxingPrereqs: async () => ({
         enabled: false,
         sandboxConfigPath: undefined,
@@ -228,11 +228,12 @@ suite("CommandLineSandboxRewriter", () => {
           requiresAllowNetworkConfirmation: true,
         };
       },
-      checkForSandboxingPrereqs: async () => ({
-        enabled: true,
-        sandboxConfigPath: "/tmp/sandbox.json",
-        failedCheck: undefined,
-      }),
+      checkForSandboxingPrereqs: () =>
+        Promise.resolve({
+          enabled: true,
+          sandboxConfigPath: "/tmp/sandbox.json",
+          failedCheck: undefined,
+        }),
     });
 
     const rewriter = store.add(

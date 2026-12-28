@@ -55,7 +55,7 @@ suite("MainThreadWorkspace", () => {
       onDidChangeLocation: Event.None,
       onDidChangeLocations: Event.None,
       onDidChangeProviders: Event.None,
-      getLocations: async () => [],
+      getLocations: () => Promise.resolve([]),
       getFolderLocations: async (folder) => [
         { uri: folder.uri, label: folder.name, icon: Codicon.folder },
       ],
@@ -445,7 +445,7 @@ suite("MainThreadWorkspace", () => {
         onDidChangeLocation: Event.None,
         onDidChangeLocations: Event.map(changes.event, () => undefined),
         onDidChangeProviders: Event.None,
-        getLocations: async () => [],
+        getLocations: () => Promise.resolve([]),
         // ignores the cancellation token on purpose
         getFolderLocations: () => {
           const request = new DeferredPromise<IFolderLocation[]>();

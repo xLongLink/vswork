@@ -152,7 +152,7 @@ suite("Webview service worker", () => {
             : [...clients],
       },
     };
-    const caches = { ...storage, open: async () => cache };
+    const caches = { ...storage, open: () => Promise.resolve(cache) };
     // This fixture runs a single worker with no competing scopes.
     const locks = navigator.locks ?? {
       request: (

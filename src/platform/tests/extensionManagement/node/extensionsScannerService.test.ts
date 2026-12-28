@@ -85,8 +85,8 @@ class ExtensionsScannerService
     );
   }
 
-  protected async getTranslations(_language: string): Promise<Translations> {
-    return translations;
+  protected getTranslations(_language: string): Promise<Translations> {
+    return Promise.resolve(translations);
   }
 }
 

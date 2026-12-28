@@ -294,7 +294,9 @@ suite("Chat implicit custom editor context", () => {
       uri: URI.file("/workspace/document.md"),
       handle: 1,
     };
-    const fixture = setupContext({ contextForResource: async () => context });
+    const fixture = setupContext({
+      contextForResource: () => Promise.resolve(context),
+    });
     await timeout(0);
     assert.deepStrictEqual(fixture.values(), [
       { value: context, isSelection: false },

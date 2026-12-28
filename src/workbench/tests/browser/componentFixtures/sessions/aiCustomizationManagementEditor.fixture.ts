@@ -413,7 +413,7 @@ class FixtureConfigurationResolverService extends AbstractVariableResolverServic
       getSelectedText: () => undefined,
       getLineNumber: () => undefined,
       getColumnNumber: () => undefined,
-      getExtension: async () => undefined,
+      getExtension: () => Promise.resolve(undefined),
     });
   }
 }
@@ -866,8 +866,8 @@ function createMockPromptsService(
           extension: toExtensionInfo(f) as never,
         }));
     }
-    override async listAgentInstructions() {
-      return agentInstructions;
+    override listAgentInstructions() {
+      return Promise.resolve(agentInstructions);
     }
     override async listPromptFilesForStorage(
       type: PromptsType,
@@ -1062,18 +1062,18 @@ function createFixtureMarketplaceOperations(
       resolved: true,
       items: marketplaces,
     });
-    override async add(source: string) {
-      return {
+    override add(source: string) {
+      return Promise.resolve({
         id: source,
         label: source,
         source,
         isDefault: false,
         managed: false,
         available: true,
-      };
+      });
     }
-    override async remove() {
-      return { removed: true };
+    override remove() {
+      return Promise.resolve({ removed: true });
     }
     override refresh() {
       return Promise.resolve([]);
@@ -3189,17 +3189,18 @@ async function renderEditor(
       ? {
           onDidChange: Event.None,
           onDidChangeMarketplaces: Event.None,
-          list: async () => [],
-          add: async (_sessionResource, source) => ({
-            name: "vscode-team-kit",
-            source,
-            isDefault: false,
-            managed: false,
-            available: true,
-          }),
-          queryMarketplace: async () => ({ items: [], total: 0 }),
-          remove: async () => ({ removed: true }),
-          refresh: async () => [],
+          list: () => Promise.resolve([]),
+          add: (_sessionResource, source) =>
+            Promise.resolve({
+              name: "vscode-team-kit",
+              source,
+              isDefault: false,
+              managed: false,
+              available: true,
+            }),
+          queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
+          remove: () => Promise.resolve({ removed: true }),
+          refresh: () => Promise.resolve([]),
         }
       : undefined;
   const fixtureMarketplace = (
@@ -3355,8 +3356,8 @@ async function renderEditor(
     canvases: constObservable([]),
     definitionProvider: {
       onDidChangeDefinitions: Event.None,
-      async listCanvases() {
-        return copilotCanvasDefinitions;
+      listCanvases() {
+        return Promise.resolve(copilotCanvasDefinitions);
       },
       async openCanvas(canvas, instanceId) {
         ctx.container.dataset.openedCanvas = `${canvas.extensionId}:${canvas.canvasId}:${instanceId}`;
@@ -4257,7 +4258,8 @@ async function renderEditor(
                   restrictedByCustomizationPolicy: false,
                 },
               }),
-              migrate: async () => ({ migratedCount: 0, failures: [] }),
+              migrate: () =>
+                Promise.resolve({ migratedCount: 0, failures: [] }),
             }
           : mcpServerMigrationProvider;
       const activeDescriptor = harnessService.findHarnessById(
@@ -4748,8 +4750,8 @@ async function renderEditor(
           override readonly whenInitialLocalMcpServersLoaded =
             Promise.resolve();
           override readonly local = allMcpServers;
-          override async queryLocal() {
-            return allMcpServers;
+          override queryLocal() {
+            return Promise.resolve(allMcpServers);
           }
           override async queryGallery(options?: {
             text?: string;
@@ -4764,16 +4766,16 @@ async function renderEditor(
               : galleryServers;
             return {
               firstPage: { items, hasMore: false },
-              async getNextPage() {
-                return { items: [], hasMore: false };
+              getNextPage() {
+                return Promise.resolve({ items: [], hasMore: false });
               },
             };
           }
           override canInstall() {
             return true as const;
           }
-          override async install(server: IWorkbenchMcpServer) {
-            return server;
+          override install(server: IWorkbenchMcpServer) {
+            return Promise.resolve(server);
           }
         })(),
       );
@@ -4844,8 +4846,8 @@ async function renderEditor(
             new Set(["Figma@copilot", "Stripe@copilot"]),
           );
           override readonly onDidChangeMarketplaces = Event.None;
-          override async fetchMarketplacePlugins() {
-            return marketplacePlugins;
+          override fetchMarketplacePlugins() {
+            return Promise.resolve(marketplacePlugins);
           }
         })(),
       );
@@ -6347,8 +6349,8 @@ async function renderMcpBrowseMode(
           > {
             return {
               firstPage: { items: galleryServers, hasMore: false },
-              async getNextPage() {
-                return { items: [], hasMore: false };
+              getNextPage() {
+                return Promise.resolve({ items: [], hasMore: false });
               },
             };
           }
@@ -7444,8 +7446,8 @@ function makeMarketplacePluginItem(
       Object.assign(
         createFixtureMarketplaceOperations([marketplace], [entry]),
         {
-          resolvePluginContents:
-            async (): Promise<ICustomizationPluginContents> => ({
+          resolvePluginContents: (): Promise<ICustomizationPluginContents> =>
+            Promise.resolve({
               agents: [
                 {
                   name: "Triage",

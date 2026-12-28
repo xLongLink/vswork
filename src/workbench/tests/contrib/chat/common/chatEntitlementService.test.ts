@@ -986,7 +986,7 @@ suite("ChatEntitlementRequests with a Microsoft default account", () => {
     instantiationService.stub(ILifecycleService, {});
     instantiationService.stub(IStorageService, storageService);
     instantiationService.stub(IDefaultAccountService, {
-      getDefaultAccount: async () => defaultAccount,
+      getDefaultAccount: () => Promise.resolve(defaultAccount),
       currentDefaultAccount: defaultAccount,
       onDidChangeDefaultAccount: Event.None,
       getDefaultAccountAuthenticationProvider: () => ({

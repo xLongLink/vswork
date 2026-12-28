@@ -54,8 +54,8 @@ suite("Agent Plugin Commands", () => {
     const instantiationService = store.add(new TestInstantiationService());
     const provider: ICustomizationPluginUpdateProvider = {
       onDidChangeUpdates: Event.None,
-      checkForUpdates: async () => [],
-      refreshAndCheckForUpdates: async () => [],
+      checkForUpdates: () => Promise.resolve([]),
+      refreshAndCheckForUpdates: () => Promise.resolve([]),
       update: async () => {
         throw new Error("The command must not update every plugin");
       },
@@ -153,9 +153,11 @@ suite("Agent Plugin Commands", () => {
   });
 
   test("reports current Copilot plugins as up to date", async () => {
-    const { run, notifications } = setupCommands(async () => [
-      { name: "docs", marketplace: "tools", success: true, changed: false },
-    ]);
+    const { run, notifications } = setupCommands(() =>
+      Promise.resolve([
+        { name: "docs", marketplace: "tools", success: true, changed: false },
+      ]),
+    );
 
     await run();
 
@@ -187,21 +189,23 @@ suite("Agent Plugin Commands", () => {
   });
 
   test("reports SDK failures and manifest warnings without treating them as up to date", async () => {
-    const { run, notifications } = setupCommands(async () => [
-      {
-        name: "broken",
-        marketplace: "tools",
-        success: false,
-        error: "Not permitted",
-      },
-      {
-        name: "docs",
-        marketplace: "tools",
-        success: true,
-        changed: false,
-        warnings: ["Ignored a manifest field"],
-      },
-    ]);
+    const { run, notifications } = setupCommands(() =>
+      Promise.resolve([
+        {
+          name: "broken",
+          marketplace: "tools",
+          success: false,
+          error: "Not permitted",
+        },
+        {
+          name: "docs",
+          marketplace: "tools",
+          success: true,
+          changed: false,
+          warnings: ["Ignored a manifest field"],
+        },
+      ]),
+    );
 
     await run();
 
@@ -220,9 +224,9 @@ suite("Agent Plugin Commands", () => {
   });
 
   test("does not claim plugins are up to date when an older runtime omits whether they changed", async () => {
-    const { run, notifications } = setupCommands(async () => [
-      { name: "docs", marketplace: "tools", success: true },
-    ]);
+    const { run, notifications } = setupCommands(() =>
+      Promise.resolve([{ name: "docs", marketplace: "tools", success: true }]),
+    );
 
     await run();
 

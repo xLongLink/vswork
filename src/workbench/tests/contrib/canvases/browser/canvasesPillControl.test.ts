@@ -48,7 +48,9 @@ suite("CanvasesPillControl", () => {
     );
     instantiationService.stub(
       ICommandService,
-      upcastPartial<ICommandService>({ executeCommand: async () => undefined }),
+      upcastPartial<ICommandService>({
+        executeCommand: () => Promise.resolve(undefined),
+      }),
     );
     instantiationService.stub(
       INotificationService,

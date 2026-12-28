@@ -73,7 +73,7 @@ suite("SessionsWorkspaceSelectionTelemetry", () => {
           return selection;
         },
         onDidChangeWorkspaceSelection: selectionChanged.event,
-        animatePrompt: async () => false,
+        animatePrompt: () => Promise.resolve(false),
         showPromptOptions: () => false,
       }),
     );

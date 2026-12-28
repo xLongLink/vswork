@@ -2227,7 +2227,7 @@ suite("ChatModelConfigurationStore", () => {
       Object.create(ChatInputPart.prototype),
       {
         _modelConfigStore: editor,
-        _requestProgrammaticLanguageModel: async () => true,
+        _requestProgrammaticLanguageModel: () => Promise.resolve(true),
       },
     );
 

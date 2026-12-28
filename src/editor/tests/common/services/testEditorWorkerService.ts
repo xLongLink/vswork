@@ -31,16 +31,14 @@ export class TestEditorWorkerService implements IEditorWorkerService {
   canComputeUnicodeHighlights(_uri: URI): boolean {
     return false;
   }
-  async computedUnicodeHighlights(
-    _uri: URI,
-  ): Promise<IUnicodeHighlightsResult> {
-    return {
+  computedUnicodeHighlights(_uri: URI): Promise<IUnicodeHighlightsResult> {
+    return Promise.resolve({
       ranges: [],
       hasMore: false,
       ambiguousCharacterCount: 0,
       invisibleCharacterCount: 0,
       nonBasicAsciiCharacterCount: 0,
-    };
+    });
   }
   computeDiff(
     _original: URI,

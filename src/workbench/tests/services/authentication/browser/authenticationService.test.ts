@@ -40,7 +40,7 @@ function createProvider(
     onDidChangeSessions: new Emitter<AuthenticationSessionsChangeEvent>().event,
     id: "test",
     label: "Test",
-    getSessions: async () => [],
+    getSessions: () => Promise.resolve([]),
     createSession: async () => createSession(),
     removeSession: async () => {},
     ...overrides,
@@ -627,7 +627,7 @@ suite("AuthenticationService", () => {
       const emitter = new Emitter<AuthenticationSessionsChangeEvent>();
       const provider = createProvider({
         onDidChangeSessions: emitter.event,
-        getSessions: async () => [],
+        getSessions: () => Promise.resolve([]),
       });
       authenticationService.registerAuthenticationProvider(
         provider.id,

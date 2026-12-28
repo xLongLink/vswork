@@ -182,8 +182,8 @@ suite("DynamicAuthProvider", () => {
       }
     })();
     const extHostUrls = new (class extends mock<IExtHostUrlsService>() {
-      override async createAppUri(uri: URI): Promise<URI> {
-        return uri;
+      override createAppUri(uri: URI): Promise<URI> {
+        return Promise.resolve(uri);
       }
     })();
     const initData = new (class extends mock<IExtHostInitDataService>() {

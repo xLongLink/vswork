@@ -19,13 +19,13 @@ suite("RemotePty", () => {
     resizes: [number, number][],
   ): Promise<RemotePty> {
     const channel = {
-      start: async () => undefined,
+      start: () => Promise.resolve(undefined),
       resize: (_id: number, cols: number, rows: number) => {
         resizes.push([cols, rows]);
       },
     } as unknown as RemoteTerminalChannelClient;
     const remoteAgentService = {
-      getEnvironment: async () => ({}),
+      getEnvironment: () => Promise.resolve({}),
     } as unknown as IRemoteAgentService;
     const logService: ITerminalLogService = new (class extends NullLogService {
       readonly _logBrand = undefined;

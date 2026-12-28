@@ -126,10 +126,10 @@ class TestBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
     return this.known;
   }
 
-  async getPreferredGroup(
+  getPreferredGroup(
     preferredGroup?: PreferredGroup,
   ): Promise<PreferredGroup | undefined> {
-    return preferredGroup;
+    return Promise.resolve(preferredGroup);
   }
 
   registerOpenHandler(_handler: IBrowserViewOpenHandler): IDisposable {

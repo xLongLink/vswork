@@ -276,8 +276,8 @@ class MockSessionStore implements ISessionsManagementService {
     return this._sessions.get(resource.toString());
   }
 
-  async resolveSessionResource(resource: URI): Promise<URI> {
-    return resource;
+  resolveSessionResource(resource: URI): Promise<URI> {
+    return Promise.resolve(resource);
   }
 
   getSessionForChatResource(

@@ -202,8 +202,8 @@ suite("Extension Blocked Message", () => {
         return true;
       }
 
-      override async getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
-        return { malicious: [], deprecated: {}, search: [] };
+      override getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
+        return Promise.resolve({ malicious: [], deprecated: {}, search: [] });
       }
 
       override async isExtensionCompatible(): Promise<boolean> {

@@ -212,7 +212,7 @@ class TestMcpGalleryService extends mock<IMcpGalleryService>() {
     await this.queryBarrier?.p;
     return {
       firstPage: { items: this.queryItems, hasMore: false },
-      getNextPage: async () => ({ items: [], hasMore: false }),
+      getNextPage: () => Promise.resolve({ items: [], hasMore: false }),
     };
   }
 
@@ -566,7 +566,7 @@ suite("McpWorkbenchService", () => {
       [
         IRemoteAgentService,
         upcastPartial<IRemoteAgentService>({
-          getEnvironment: async () => null,
+          getEnvironment: () => Promise.resolve(null),
         }),
       ],
       [IConfigurationService, configurationService],

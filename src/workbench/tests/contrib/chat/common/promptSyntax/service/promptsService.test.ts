@@ -3891,15 +3891,15 @@ suite("PromptsService", () => {
       ]);
 
       const provider = {
-        providePromptFiles: async (
+        providePromptFiles: (
           _context: IPromptFileContext,
           _token: CancellationToken,
         ) => {
-          return [
+          return Promise.resolve([
             {
               uri: agentUri,
             },
-          ];
+          ]);
         },
       };
 
@@ -4242,9 +4242,8 @@ suite("PromptsService", () => {
         extension,
         PromptsType.instructions,
         {
-          providePromptFiles: async () => [
-            { uri, when: "chatSessionType == local" },
-          ],
+          providePromptFiles: () =>
+            Promise.resolve([{ uri, when: "chatSessionType == local" }]),
         },
       );
 
@@ -4314,7 +4313,8 @@ suite("PromptsService", () => {
         extension,
         PromptsType.instructions,
         {
-          providePromptFiles: async () => [{ uri, when: "myFeature.enabled" }],
+          providePromptFiles: () =>
+            Promise.resolve([{ uri, when: "myFeature.enabled" }]),
         },
       );
 
@@ -5138,15 +5138,15 @@ suite("PromptsService", () => {
     ]);
 
     const provider = {
-      providePromptFiles: async (
+      providePromptFiles: (
         _context: IPromptFileContext,
         _token: CancellationToken,
       ) => {
-        return [
+        return Promise.resolve([
           {
             uri: instructionUri,
           },
-        ];
+        ]);
       },
     };
 
@@ -5265,30 +5265,32 @@ suite("PromptsService", () => {
         extension,
         PromptsType.agent,
         {
-          providePromptFiles: async () => [{ uri: agentUri, sessionTypes }],
+          providePromptFiles: () =>
+            Promise.resolve([{ uri: agentUri, sessionTypes }]),
         },
       ),
       extensionCustomizations.registerPromptFileProvider(
         extension,
         PromptsType.instructions,
         {
-          providePromptFiles: async () => [
-            { uri: instructionUri, sessionTypes },
-          ],
+          providePromptFiles: () =>
+            Promise.resolve([{ uri: instructionUri, sessionTypes }]),
         },
       ),
       extensionCustomizations.registerPromptFileProvider(
         extension,
         PromptsType.prompt,
         {
-          providePromptFiles: async () => [{ uri: promptUri, sessionTypes }],
+          providePromptFiles: () =>
+            Promise.resolve([{ uri: promptUri, sessionTypes }]),
         },
       ),
       extensionCustomizations.registerPromptFileProvider(
         extension,
         PromptsType.skill,
         {
-          providePromptFiles: async () => [{ uri: skillUri, sessionTypes }],
+          providePromptFiles: () =>
+            Promise.resolve([{ uri: skillUri, sessionTypes }]),
         },
       ),
     ];
@@ -5337,15 +5339,15 @@ suite("PromptsService", () => {
     ]);
 
     const provider = {
-      providePromptFiles: async (
+      providePromptFiles: (
         _context: IPromptFileContext,
         _token: CancellationToken,
       ) => {
-        return [
+        return Promise.resolve([
           {
             uri: promptUri,
           },
-        ];
+        ]);
       },
     };
 
@@ -5405,15 +5407,15 @@ suite("PromptsService", () => {
     ]);
 
     const provider = {
-      providePromptFiles: async (
+      providePromptFiles: (
         _context: IPromptFileContext,
         _token: CancellationToken,
       ) => {
-        return [
+        return Promise.resolve([
           {
             uri: skillUri,
           },
-        ];
+        ]);
       },
     };
 
@@ -6187,11 +6189,11 @@ suite("PromptsService", () => {
       ]);
 
       const provider = {
-        providePromptFiles: async (
+        providePromptFiles: (
           _context: IPromptFileContext,
           _token: CancellationToken,
         ) => {
-          return [{ uri: extensionSkillUri }];
+          return Promise.resolve([{ uri: extensionSkillUri }]);
         },
       };
 
@@ -6870,11 +6872,11 @@ suite("PromptsService", () => {
       ]);
 
       const provider = {
-        providePromptFiles: async (
+        providePromptFiles: (
           _context: IPromptFileContext,
           _token: CancellationToken,
         ) => {
-          return [{ uri: providerSkillUri }];
+          return Promise.resolve([{ uri: providerSkillUri }]);
         },
       };
 
@@ -7109,11 +7111,11 @@ suite("PromptsService", () => {
       });
 
       const provider = {
-        providePromptFiles: async (
+        providePromptFiles: (
           _context: IPromptFileContext,
           _token: CancellationToken,
         ) => {
-          return [{ uri: providerSkillUri }];
+          return Promise.resolve([{ uri: providerSkillUri }]);
         },
       };
 
@@ -7820,7 +7822,7 @@ suite("PromptsService", () => {
         format: PluginFormat.Copilot,
         label: "my-plugin",
         enablement,
-        remove: async () => true,
+        remove: () => Promise.resolve(true),
         hooks: observableValue("testPluginHooks", []),
         commands: observableValue("testPluginCommands", []),
         skills: observableValue<readonly IAgentPluginSkill[]>(
@@ -7890,7 +7892,7 @@ suite("PromptsService", () => {
         format: PluginFormat.Copilot,
         label: "devtools",
         enablement,
-        remove: async () => true,
+        remove: () => Promise.resolve(true),
         hooks: observableValue("testPluginHooks", []),
         commands: observableValue("testPluginCommands", []),
         skills: observableValue<readonly IAgentPluginSkill[]>(
@@ -7975,7 +7977,7 @@ suite("PromptsService", () => {
         format: PluginFormat.Copilot,
         label: "datadog",
         enablement,
-        remove: async () => true,
+        remove: () => Promise.resolve(true),
         hooks: observableValue("testPluginHooks", []),
         commands: observableValue("testPluginCommands", []),
         skills: observableValue<readonly IAgentPluginSkill[]>(
@@ -8410,7 +8412,7 @@ suite("PromptsService", () => {
           format: PluginFormat.Copilot,
           label: basename(URI.file(path)),
           enablement,
-          remove: async () => true,
+          remove: () => Promise.resolve(true),
           hooks,
           commands,
           skills,
@@ -8929,7 +8931,7 @@ suite("PromptsService", () => {
           format: PluginFormat.Copilot,
           label: basename(URI.file(path)),
           enablement,
-          remove: async () => true,
+          remove: () => Promise.resolve(true),
           hooks,
           commands,
           skills,

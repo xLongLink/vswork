@@ -632,7 +632,7 @@ suite("SessionsVoiceNewComposerContribution", () => {
     return {
       onDidFocus: Event.None,
       routesWhileSessionActive,
-      sendQuery: async () => true,
+      sendQuery: () => Promise.resolve(true),
       prefillInput: () => {},
       focus: () => {},
       getVoiceModels: () => [],
@@ -1024,8 +1024,8 @@ suite("SessionsVoiceNewComposerContribution", () => {
     })();
     const sessionsService = new (class extends mock<ISessionsService>() {
       readonly activeSession = constObservable(activeSession);
-      override async openNewSession() {
-        return { session: undefined, trustDeclined: true };
+      override openNewSession() {
+        return Promise.resolve({ session: undefined, trustDeclined: true });
       }
     })();
     const targetSession = observableValue<URI | undefined>(

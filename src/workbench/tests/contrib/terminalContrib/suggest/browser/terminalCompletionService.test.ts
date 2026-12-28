@@ -381,18 +381,19 @@ suite("TerminalCompletionService", () => {
             "array",
             {
               id: "array",
-              provideCompletions: async () => [
-                {
-                  label: "safe",
-                  provider: "array",
-                  replacementRange: undefined,
-                },
-                {
-                  label: "bad\rcommand\r",
-                  provider: "array",
-                  replacementRange: undefined,
-                },
-              ],
+              provideCompletions: () =>
+                Promise.resolve([
+                  {
+                    label: "safe",
+                    provider: "array",
+                    replacementRange: undefined,
+                  },
+                  {
+                    label: "bad\rcommand\r",
+                    provider: "array",
+                    replacementRange: undefined,
+                  },
+                ]),
             },
           ),
         );
@@ -402,20 +403,21 @@ suite("TerminalCompletionService", () => {
             "list",
             {
               id: "list",
-              provideCompletions: async () => ({
-                items: [
-                  {
-                    label: { label: "bad\x1bname" },
-                    provider: "list",
-                    replacementRange: undefined,
-                  },
-                  {
-                    label: "also-safe",
-                    provider: "list",
-                    replacementRange: undefined,
-                  },
-                ],
-              }),
+              provideCompletions: () =>
+                Promise.resolve({
+                  items: [
+                    {
+                      label: { label: "bad\x1bname" },
+                      provider: "list",
+                      replacementRange: undefined,
+                    },
+                    {
+                      label: "also-safe",
+                      provider: "list",
+                      replacementRange: undefined,
+                    },
+                  ],
+                }),
             },
           ),
         );

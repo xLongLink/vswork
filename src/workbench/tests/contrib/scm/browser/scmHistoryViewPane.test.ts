@@ -168,10 +168,8 @@ suite("SCMHistoryTreeDataSource", () => {
   setup(() => {
     historyItemChanges = [];
     const historyProvider = new (class extends mock<ISCMHistoryProvider>() {
-      override async provideHistoryItemChanges(): Promise<
-        ISCMHistoryItemChange[]
-      > {
-        return historyItemChanges;
+      override provideHistoryItemChanges(): Promise<ISCMHistoryItemChange[]> {
+        return Promise.resolve(historyItemChanges);
       }
     })();
     const provider = new (class extends mock<ISCMProvider>() {
@@ -547,10 +545,10 @@ suite("SCMHistoryTreeDataSource", () => {
       override hasChildren(): boolean {
         return enabled;
       }
-      override async getChildren(): Promise<
+      override getChildren(): Promise<
         readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[]
       > {
-        return enabled ? children : [];
+        return Promise.resolve(enabled ? children : []);
       }
     })();
     const dataSource = store.add(

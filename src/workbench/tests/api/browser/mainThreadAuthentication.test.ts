@@ -307,14 +307,15 @@ suite("MainThreadAuthentication", () => {
         extHostRpc.set(
           ExtHostContext.ExtHostAuthentication,
           upcastPartial<ExtHostAuthenticationShape>({
-            $getSessions: async () => [
-              {
-                id: sessionId,
-                accessToken: "test-token",
-                scopes: [],
-                account: { id: "account", label: "Account" },
-              },
-            ],
+            $getSessions: () =>
+              Promise.resolve([
+                {
+                  id: sessionId,
+                  accessToken: "test-token",
+                  scopes: [],
+                  account: { id: "account", label: "Account" },
+                },
+              ]),
           }),
         );
         return {

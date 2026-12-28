@@ -640,7 +640,7 @@ suite("Chat Microsoft sign-in probe service", () => {
         isWorkspaceTrusted: () => true,
       });
       i.stub(IWorkspaceTrustRequestService, {
-        requestWorkspaceTrust: async () => true,
+        requestWorkspaceTrust: () => Promise.resolve(true),
       });
       i.stub(ILayoutService, {});
       const shown = new DeferredPromise<boolean>();
@@ -1073,7 +1073,7 @@ suite("Chat setup strategy", () => {
       undefined as never,
       { error() {} } as never,
       { revealWidget() {} } as never,
-      { requestWorkspaceTrust: async () => true } as never,
+      { requestWorkspaceTrust: () => Promise.resolve(true) } as never,
       {
         getDefaultAccountAuthenticationProvider: () => ({ enterprise: false }),
       } as never,
@@ -1195,7 +1195,7 @@ suite("Chat setup dialog cancellation", () => {
       undefined as never,
       undefined as never,
       { revealWidget() {} } as never,
-      { requestWorkspaceTrust: async () => true } as never,
+      { requestWorkspaceTrust: () => Promise.resolve(true) } as never,
       {
         getDefaultAccountAuthenticationProvider: () => ({ enterprise: false }),
       } as never,
@@ -1245,7 +1245,9 @@ suite("Chat setup dialog telemetry", () => {
       update: async () => {},
     });
     const controller = new Lazy(() =>
-      upcastPartial<ChatSetupController>({ setup: async () => undefined }),
+      upcastPartial<ChatSetupController>({
+        setup: () => Promise.resolve(undefined),
+      }),
     );
     instantiationService.stub(ITelemetryService, {
       telemetryLevel: TelemetryLevel.USAGE,
@@ -1263,7 +1265,7 @@ suite("Chat setup dialog telemetry", () => {
       isWorkspaceTrusted: () => true,
     });
     instantiationService.stub(IWorkspaceTrustRequestService, {
-      requestWorkspaceTrust: async () => true,
+      requestWorkspaceTrust: () => Promise.resolve(true),
     });
     instantiationService.stub(IDefaultAccountService, {
       currentDefaultAccount: accountAvailable

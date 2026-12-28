@@ -196,12 +196,13 @@ suite("GitHubResourceDetails", () => {
     let refresh = async (_fragment: string, _number: number) => {};
     const client = upcastPartial<IGitHubClient>({
       credentials: upcastPartial<IGitHubClient["credentials"]>({
-        getCredential: async (cancellationToken) => ({
-          account: { host: "api.github.com", accountId: "test" },
-          token: "token",
-          generation: 1,
-          cancellationToken,
-        }),
+        getCredential: (cancellationToken) =>
+          Promise.resolve({
+            account: { host: "api.github.com", accountId: "test" },
+            token: "token",
+            generation: 1,
+            cancellationToken,
+          }),
       }),
       query: upcastPartial<IGitHubClient["query"]>({
         subscribeIssue: (ref, options) => {
@@ -654,12 +655,13 @@ suite("GitHubResourceDetails", () => {
     const account = { host: "api.github.com", accountId: "test" };
     const credentials = upcastPartial<IGitHubCredentials>({
       onDidInvalidate: Event.None,
-      getCredential: async (cancellationToken) => ({
-        account,
-        token: "token",
-        generation: 1,
-        cancellationToken,
-      }),
+      getCredential: (cancellationToken) =>
+        Promise.resolve({
+          account,
+          token: "token",
+          generation: 1,
+          cancellationToken,
+        }),
       handleRequestError: () => {},
     });
     const release = new DeferredPromise<Response>();
@@ -1171,15 +1173,16 @@ suite("GitHubResourceDetails", () => {
     const warnings: string[] = [];
     const client = upcastPartial<IGitHubClient>({
       credentials: upcastPartial<IGitHubClient["credentials"]>({
-        getCredential: async (cancellationToken) => ({
-          account: {
-            host: "github.enterprise.example",
-            accountId: "enterprise",
-          },
-          token: "token",
-          generation: 1,
-          cancellationToken,
-        }),
+        getCredential: (cancellationToken) =>
+          Promise.resolve({
+            account: {
+              host: "github.enterprise.example",
+              accountId: "enterprise",
+            },
+            token: "token",
+            generation: 1,
+            cancellationToken,
+          }),
       }),
       query: upcastPartial<IGitHubClient["query"]>({
         subscribeIssue: () => {
@@ -1240,12 +1243,13 @@ suite("GitHubResourceDetails", () => {
         const warnings: string[] = [];
         const client = upcastPartial<IGitHubClient>({
           credentials: upcastPartial<IGitHubClient["credentials"]>({
-            getCredential: async (cancellationToken) => ({
-              account: { host: "api.github.com", accountId: "test" },
-              token: "token",
-              generation: 1,
-              cancellationToken,
-            }),
+            getCredential: (cancellationToken) =>
+              Promise.resolve({
+                account: { host: "api.github.com", accountId: "test" },
+                token: "token",
+                generation: 1,
+                cancellationToken,
+              }),
           }),
           pullRequests: upcastPartial<IGitHubClient["pullRequests"]>({
             subscribePullRequest: () =>
@@ -1388,12 +1392,13 @@ suite("GitHubResourceDetails", () => {
     const client = upcastPartial<IGitHubClient>({
       credentials: upcastPartial<IGitHubClient["credentials"]>({
         onDidInvalidate: Event.None,
-        getCredential: async (cancellationToken: CancellationToken) => ({
-          account: { host: "api.github.com", accountId: "test" },
-          token: "token",
-          generation: 1,
-          cancellationToken,
-        }),
+        getCredential: (cancellationToken: CancellationToken) =>
+          Promise.resolve({
+            account: { host: "api.github.com", accountId: "test" },
+            token: "token",
+            generation: 1,
+            cancellationToken,
+          }),
       }),
       query: upcastPartial<IGitHubClient["query"]>({
         subscribeIssue: () =>
@@ -1678,12 +1683,13 @@ suite("GitHubResourceDetails", () => {
       const client = upcastPartial<IGitHubClient>({
         credentials: upcastPartial<IGitHubClient["credentials"]>({
           onDidInvalidate: Event.None,
-          getCredential: async (cancellationToken: CancellationToken) => ({
-            account: { host: "api.github.com", accountId: "test" },
-            token: "token",
-            generation: 1,
-            cancellationToken,
-          }),
+          getCredential: (cancellationToken: CancellationToken) =>
+            Promise.resolve({
+              account: { host: "api.github.com", accountId: "test" },
+              token: "token",
+              generation: 1,
+              cancellationToken,
+            }),
         }),
         pullRequests: upcastPartial<IGitHubClient["pullRequests"]>({
           subscribePullRequest: (_ref, options) => {
@@ -1795,12 +1801,13 @@ suite("GitHubResourceDetails", () => {
       new ImmortalReference(
         upcastPartial<IGitHubClient>({
           credentials: upcastPartial<IGitHubClient["credentials"]>({
-            getCredential: async (cancellationToken) => ({
-              account: { host: "api.github.com", accountId: "test" },
-              token: "token",
-              generation: 1,
-              cancellationToken,
-            }),
+            getCredential: (cancellationToken) =>
+              Promise.resolve({
+                account: { host: "api.github.com", accountId: "test" },
+                token: "token",
+                generation: 1,
+                cancellationToken,
+              }),
           }),
           pullRequests: upcastPartial<IGitHubClient["pullRequests"]>({
             subscribePullRequest: () =>
@@ -1880,12 +1887,13 @@ suite("GitHubResourceDetails", () => {
     const client = upcastPartial<IGitHubClient>({
       credentials: upcastPartial<IGitHubClient["credentials"]>({
         onDidInvalidate: Event.None,
-        getCredential: async (cancellationToken: CancellationToken) => ({
-          account: { host: "api.github.com", accountId: "test" },
-          token: "token",
-          generation: 1,
-          cancellationToken,
-        }),
+        getCredential: (cancellationToken: CancellationToken) =>
+          Promise.resolve({
+            account: { host: "api.github.com", accountId: "test" },
+            token: "token",
+            generation: 1,
+            cancellationToken,
+          }),
       }),
       query: upcastPartial<IGitHubClient["query"]>({
         subscribeIssue: () =>

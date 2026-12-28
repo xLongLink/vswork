@@ -329,8 +329,8 @@ suite("Connector presentation", () => {
       override async disconnect(): Promise<void> {
         await result.p;
       }
-      override async getConnectors(): Promise<readonly ICopilotConnector[]> {
-        return connectors;
+      override getConnectors(): Promise<readonly ICopilotConnector[]> {
+        return Promise.resolve(connectors);
       }
     })();
     const detail = disposables.add(
@@ -439,8 +439,8 @@ suite("Connector presentation", () => {
         override disconnect(_name: string, token: CancellationToken) {
           return run(token);
         }
-        override async getConnectors() {
-          return connectors;
+        override getConnectors() {
+          return Promise.resolve(connectors);
         }
       })();
       const detail = disposables.add(
