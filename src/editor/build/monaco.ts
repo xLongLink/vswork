@@ -24,6 +24,7 @@ import * as i18n from "../../../build/lib/i18n.ts";
 import * as standalone from "./standalone.ts";
 import { applyMonacoConditionals } from "./monacoConditionals.ts";
 import { compileEditor } from "./compilation.ts";
+import { parseObject } from "./json.ts";
 import { nls } from "../../../build/lib/nls.ts";
 import * as monacoapi from "./monaco-api.ts";
 import * as fs from "fs";
@@ -210,7 +211,7 @@ function finalEditorResources() {
     readFiles("src/editor/packaging/package.json")
       .pipe(
         through(function (data: File) {
-          const json = JSON.parse(data.contents.toString());
+          const json = parseObject(data.contents.toString());
           json.private = false;
 
           setUnsetField(json, "dependencies", {

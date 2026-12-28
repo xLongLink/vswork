@@ -21,7 +21,7 @@ export const RECIPE_PATH = path.join(
 );
 const DECLARATION_PATH = path.join(import.meta.dirname, "../src/monaco.d.ts");
 
-function logErr(message: any, ...rest: unknown[]): void {
+function logErr(message: unknown, ...rest: unknown[]): void {
   buildLog(style("yellow", "[monaco.d.ts]"), message, ...rest);
 }
 
@@ -293,21 +293,11 @@ function format(text: string, endl: string): string {
     let indent = 0;
     for (let i = 0; i < lines.length; i++) {
       let line = lines[i].replace(/\s$/, "");
-      let repeat = false;
       let lineIndent = 0;
-      do {
-        repeat = false;
-        if (line.substring(0, 4) === "    ") {
-          line = line.substring(4);
-          lineIndent++;
-          repeat = true;
-        }
-        if (line.charAt(0) === "\t") {
-          line = line.substring(1);
-          lineIndent++;
-          repeat = true;
-        }
-      } while (repeat);
+      while (line.startsWith("    ") || line.startsWith("\t")) {
+        line = line.slice(line[0] === "\t" ? 1 : 4);
+        lineIndent++;
+      }
 
       if (line.length === 0) {
         continue;
@@ -436,9 +426,9 @@ function generateDeclarationFile(
   const enums: IEnumEntry[] = [];
   let version: string | null = null;
 
-  lines.forEach((line) => {
+  for (const line of lines) {
     if (failed) {
-      return;
+      break;
     }
 
     const m0 = line.match(/^\/\/dtsv=(\d+)$/);
@@ -453,8 +443,7 @@ function generateDeclarationFile(
       if (!sourceFile) {
         logErr(`While handling ${line}`);
         logErr(`Cannot find ${moduleId}`);
-        failed = true;
-        return;
+        return null;
       }
 
       const importName = generateUsageImport(moduleId);
@@ -487,7 +476,7 @@ function generateDeclarationFile(
           ),
         );
       });
-      return;
+      continue;
     }
 
     const m2 = line.match(/^\s*#includeAll\(([^;)]*)(;[^)]*)?\):(.*)$/);
@@ -497,8 +486,7 @@ function generateDeclarationFile(
       if (!sourceFile) {
         logErr(`While handling ${line}`);
         logErr(`Cannot find ${moduleId}`);
-        failed = true;
-        return;
+        return null;
       }
 
       const importName = generateUsageImport(moduleId);
@@ -544,11 +532,11 @@ function generateDeclarationFile(
           ),
         );
       });
-      return;
+      continue;
     }
 
     result.push(line);
-  });
+  }
 
   if (failed) {
     return null;
@@ -666,35 +654,30 @@ class CacheEntry {
 
 export class DeclarationResolver {
   public readonly ts: typeof import("typescript");
-  private _sourceFileCache: { [moduleId: string]: CacheEntry | null };
+  private readonly _sourceFileCache = new Map<string, CacheEntry>();
   private readonly _fsProvider: FSProvider;
 
   constructor(fsProvider: FSProvider) {
     this._fsProvider = fsProvider;
     this.ts = ts;
-    this._sourceFileCache = Object.create(null);
   }
 
   public invalidateCache(moduleId: string): void {
-    this._sourceFileCache[moduleId] = null;
+    this._sourceFileCache.delete(moduleId);
   }
 
   public getDeclarationSourceFile(moduleId: string): ts.SourceFile | null {
-    if (this._sourceFileCache[moduleId]) {
+    const cached = this._sourceFileCache.get(moduleId);
+    if (cached) {
       // Since we cannot trust file watching to invalidate the cache, check also the mtime
       const fileName = this._getFileName(moduleId);
       const mtime = this._fsProvider.statSync(fileName).mtime.getTime();
-      if (this._sourceFileCache[moduleId].mtime !== mtime) {
-        this._sourceFileCache[moduleId] = null;
-      }
+      if (cached.mtime === mtime) return cached.sourceFile;
+      this.invalidateCache(moduleId);
     }
-    if (!this._sourceFileCache[moduleId]) {
-      this._sourceFileCache[moduleId] =
-        this._getDeclarationSourceFile(moduleId);
-    }
-    return this._sourceFileCache[moduleId]
-      ? this._sourceFileCache[moduleId].sourceFile
-      : null;
+    const entry = this._getDeclarationSourceFile(moduleId);
+    if (entry) this._sourceFileCache.set(moduleId, entry);
+    return entry?.sourceFile ?? null;
   }
 
   private _getFileName(moduleId: string): string {
