@@ -43,11 +43,10 @@ class MonarchStackElementFactory {
   }
 
   private readonly _maxCacheDepth: number;
-  private readonly _entries: { [stackElementId: string]: MonarchStackElement };
+  private readonly _entries = new Map<string, MonarchStackElement>();
 
   constructor(maxCacheDepth: number) {
     this._maxCacheDepth = maxCacheDepth;
-    this._entries = Object.create(null);
   }
 
   public create(
@@ -64,12 +63,12 @@ class MonarchStackElementFactory {
     }
     stackElementId += state;
 
-    let result = this._entries[stackElementId];
+    let result = this._entries.get(stackElementId);
     if (result) {
       return result;
     }
     result = new MonarchStackElement(parent, state);
-    this._entries[stackElementId] = result;
+    this._entries.set(stackElementId, result);
     return result;
   }
 }
@@ -130,7 +129,10 @@ class MonarchStackElement {
   }
 
   public popall(): MonarchStackElement {
-    let result: MonarchStackElement = this;
+    let result = this.parent;
+    if (!result) {
+      return this;
+    }
     while (result.parent) {
       result = result.parent;
     }
@@ -182,11 +184,10 @@ class MonarchLineStateFactory {
   }
 
   private readonly _maxCacheDepth: number;
-  private readonly _entries: { [stackElementId: string]: MonarchLineState };
+  private readonly _entries = new Map<string, MonarchLineState>();
 
   constructor(maxCacheDepth: number) {
     this._maxCacheDepth = maxCacheDepth;
-    this._entries = Object.create(null);
   }
 
   public create(
@@ -203,12 +204,12 @@ class MonarchLineStateFactory {
     }
     const stackElementId = MonarchStackElement.getStackElementId(stack);
 
-    let result = this._entries[stackElementId];
+    let result = this._entries.get(stackElementId);
     if (result) {
       return result;
     }
     result = new MonarchLineState(stack, null);
-    this._entries[stackElementId] = result;
+    this._entries.set(stackElementId, result);
     return result;
   }
 }
@@ -481,7 +482,7 @@ export class MonarchTokenizer
   private readonly _standaloneThemeService: IStandaloneThemeService;
   private readonly _languageId: string;
   private readonly _lexer: monarchCommon.ILexer;
-  private readonly _embeddedLanguages: { [languageId: string]: boolean };
+  private readonly _embeddedLanguages = new Set<string>();
   public embeddedLoaded: Promise<void>;
   private _maxTokenizationLineLength: number;
 
@@ -498,7 +499,6 @@ export class MonarchTokenizer
     this._standaloneThemeService = standaloneThemeService;
     this._languageId = languageId;
     this._lexer = lexer;
-    this._embeddedLanguages = Object.create(null);
     this.embeddedLoaded = Promise.resolve(undefined);
 
     // Set up listening for embedded modes
@@ -511,7 +511,7 @@ export class MonarchTokenizer
         let isOneOfMyEmbeddedModes = false;
         for (let i = 0, len = e.changedLanguages.length; i < len; i++) {
           const language = e.changedLanguages[i];
-          if (this._embeddedLanguages[language]) {
+          if (this._embeddedLanguages.has(language)) {
             isOneOfMyEmbeddedModes = true;
             break;
           }
@@ -546,8 +546,8 @@ export class MonarchTokenizer
   }
 
   public getLoadStatus(): ILoadStatus {
-    const promises: Thenable<any>[] = [];
-    for (const nestedLanguageId in this._embeddedLanguages) {
+    const promises: Thenable<unknown>[] = [];
+    for (const nestedLanguageId of this._embeddedLanguages) {
       const tokenizationSupport =
         languages.TokenizationRegistry.get(nestedLanguageId);
       if (tokenizationSupport) {
@@ -891,8 +891,7 @@ export class MonarchTokenizer
         action = action.test(matched, matches, state, pos === lineLength);
       }
 
-      let result:
-        monarchCommon.FuzzyAction | monarchCommon.FuzzyAction[] | null = null;
+      let result: string | monarchCommon.FuzzyAction[] | null = null;
       // set the result: either a string or an array of actions
       if (typeof action === "string" || Array.isArray(action)) {
         result = action;
@@ -1128,7 +1127,6 @@ export class MonarchTokenizer
         if (result === "@rematch") {
           pos -= matched.length;
           matched = ""; // better set the next state too..
-          matches = null;
           result = "";
 
           // Even though `@rematch` was specified, if `nextEmbedded` also specified,
@@ -1157,11 +1155,8 @@ export class MonarchTokenizer
 
         // return the result (and check for brace matching)
         // todo: for efficiency we could pre-sanitize tokenPostfix and substitutions
-        let tokenType: string | null = null;
-        if (
-          monarchCommon.isString(result) &&
-          result.indexOf("@brackets") === 0
-        ) {
+        let tokenType: string;
+        if (result.startsWith("@brackets")) {
           const rest = result.substr("@brackets".length);
           const bracket = findBracket(this._lexer, matched);
           if (!bracket) {
@@ -1202,7 +1197,7 @@ export class MonarchTokenizer
       languages.TokenizationRegistry.getOrCreate(languageId)?.catch(
         onUnexpectedError,
       );
-      this._embeddedLanguages[languageId] = true;
+      this._embeddedLanguages.add(languageId);
     }
 
     const tokenizationSupport = languages.TokenizationRegistry.get(languageId);

@@ -30,8 +30,8 @@ export interface ILexerMin {
   unicode: boolean;
   usesEmbedded: boolean;
   defaultToken: string;
-  stateNames: { [stateName: string]: any };
-  [attr: string]: any;
+  stateNames: Record<string, unknown>;
+  [attr: string]: unknown;
 }
 
 export interface ILexer extends ILexerMin {
@@ -176,17 +176,25 @@ export function substituteMatches(
   let stateMatches: string[] | null = null;
   return str.replace(
     re,
-    function (full, sub?, dollar?, hash?, n?, s?, attr?, _ofs?, _total?) {
-      if (!empty(dollar)) {
+    function (
+      _full,
+      _sub: string,
+      dollar?: string,
+      hash?: string,
+      n?: string,
+      s?: string,
+      attr?: string,
+    ) {
+      if (dollar) {
         return "$"; // $$
       }
-      if (!empty(hash)) {
+      if (hash) {
         return fixCase(lexer, id); // default $#
       }
-      if (!empty(n) && n < matches.length) {
-        return fixCase(lexer, matches[n]); // $n
+      if (n && Number(n) < matches.length) {
+        return fixCase(lexer, matches[Number(n)]); // $n
       }
-      if (!empty(attr) && lexer && typeof lexer[attr] === "string") {
+      if (attr && typeof lexer[attr] === "string") {
         return lexer[attr]; //@attribute
       }
       if (stateMatches === null) {
@@ -194,8 +202,8 @@ export function substituteMatches(
         stateMatches = state.split(".");
         stateMatches.unshift(state);
       }
-      if (!empty(s) && s < stateMatches.length) {
-        return fixCase(lexer, stateMatches[s]); //$Sn
+      if (s && Number(s) < stateMatches.length) {
+        return fixCase(lexer, stateMatches[Number(s)]); //$Sn
       }
       return "";
     },
@@ -214,14 +222,15 @@ export function substituteMatchesRe(
 ): string {
   const re = /\$[sS](\d\d?)/g;
   let stateMatches: string[] | null = null;
-  return str.replace(re, function (full, s) {
+  return str.replace(re, function (_full, s: string) {
     if (stateMatches === null) {
       // split state on demand
       stateMatches = state.split(".");
       stateMatches.unshift(state);
     }
-    if (!empty(s) && s < stateMatches.length) {
-      return escapeRegExpCharacters(fixCase(lexer, stateMatches[s])); //$Sn
+    const index = Number(s);
+    if (index < stateMatches.length) {
+      return escapeRegExpCharacters(fixCase(lexer, stateMatches[index])); //$Sn
     }
     return "";
   });

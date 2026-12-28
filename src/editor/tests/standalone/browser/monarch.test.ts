@@ -79,7 +79,7 @@ suite("Monarch", () => {
           tokenizer: {
             root: [
               [
-                `(\"\"\")${SQL_QUERY_START}`,
+                `(""")${SQL_QUERY_START}`,
                 [
                   { token: "string.quote" },
                   {
@@ -202,7 +202,7 @@ suite("Monarch", () => {
           tokenizer: {
             root: [
               [
-                `(\"\"\")${SQL_QUERY_START}`,
+                `(""")${SQL_QUERY_START}`,
                 [
                   { token: "string.quote" },
                   {
@@ -514,6 +514,40 @@ suite("Monarch", () => {
     const actualTokens = getTokens(tokenizer, lines);
     assert.deepStrictEqual(actualTokens, [[new Token(0, "ham.test", "test")]]);
 
+    disposables.dispose();
+  });
+
+  test("Included rules resolve regex attributes and case-insensitive keyword lists", () => {
+    const disposables = new DisposableStore();
+    const tokenizer = disposables.add(
+      createMonarchTokenizer(
+        disposables.add(new LanguageService()),
+        "test",
+        {
+          ignoreCase: true,
+          identifier: /[a-z]+/,
+          keywords: ["Let"],
+          tokenizer: {
+            root: [{ include: "@words" }],
+            words: [
+              [
+                /@identifier/,
+                { cases: { "@keywords": "keyword", "@default": "identifier" } },
+              ],
+              [/\s+/, ""],
+            ],
+          },
+        },
+        new StandaloneConfigurationService(new NullLogService()),
+      ),
+    );
+    assert.deepStrictEqual(getTokens(tokenizer, ["LET variable"]), [
+      [
+        new Token(0, "keyword.test", "test"),
+        new Token(3, "", "test"),
+        new Token(4, "identifier.test", "test"),
+      ],
+    ]);
     disposables.dispose();
   });
 

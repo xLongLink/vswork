@@ -49,7 +49,7 @@ export interface IMonarchLanguage {
   /**
    * Other keys that can be referred to by the tokenizer.
    */
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**
@@ -104,7 +104,7 @@ export interface IExpandedMonarchLanguageAction {
   /**
    * map from string to ILanguageAction
    */
-  cases?: Object;
+  cases?: object;
   /**
    * token class (ie. css class) (or "@brackets" or "@rematch")
    */
