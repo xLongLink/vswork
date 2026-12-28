@@ -15,6 +15,7 @@ import { Readable } from "stream";
 import { through, merge, mapStreamSync } from "../../../build/lib/streams.ts";
 import * as util from "../../../build/lib/util.ts";
 import { getVersion } from "../../../build/lib/getVersion.ts";
+import { nodeModuleGlobs } from "../../../build/config/nodeModules.ts";
 import * as task from "../../../build/lib/task.ts";
 import { inlineMeta } from "../../../build/lib/inlineMeta.ts";
 import { computeNLSMetadataHash } from "../../../build/lib/nlsMetadata.ts";
@@ -500,20 +501,7 @@ function packageTask(
       .pipe(toPackagedLayout(productionDependencies))
       // filter out unnecessary files, no source maps in server build
       .pipe(filter(["**", "!**/package-lock.json", "!**/*.{js,css}.map"]))
-      .pipe(
-        util.cleanNodeModules(
-          path.join(import.meta.dirname, "../../../build", ".moduleignore"),
-        ),
-      )
-      .pipe(
-        util.cleanNodeModules(
-          path.join(
-            import.meta.dirname,
-            "../../../build",
-            `.moduleignore.${process.platform}`,
-          ),
-        ),
-      );
+      .pipe(filter(nodeModuleGlobs()));
     const deps = cleanedDeps
       .pipe(filter(getRipgrepExcludeFilter(platform, arch)))
       .pipe(util.updateDependencySourceMaps());

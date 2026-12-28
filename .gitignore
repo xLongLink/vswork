@@ -22,7 +22,8 @@ src/core/src/browser/ui/codicons/codicon/codicon.ttf
 /src/core/src/common/jsonc-parser.js
 /out*/
 /src/extensions/**/out/
-build/node_modules
+/build/**/*.js.map
+/build/lib/policies/policyDto.*
 src/desktop/packaging/darwin/.dmgbuild
 coverage/
 !/src/agents/tests/node/e2e/coverage/

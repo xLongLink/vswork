@@ -7,10 +7,8 @@ import fs from "fs";
 import path from "path";
 import * as jsoncParser from "jsonc-parser";
 import { licenseSections } from "./licenses.ts";
-import {
-  getProductionDependencies,
-  moduleIgnorePatterns,
-} from "./dependencies.ts";
+import { getProductionDependencies } from "./dependencies.ts";
+import { nodeModuleGlobs } from "../config/nodeModules.ts";
 import {
   type IExtensionDefinition,
   ensureBuiltInExtension,
@@ -329,19 +327,11 @@ export async function packageLocalExtensions(
     }
   }
   if (!forWeb) {
-    const rules = [".moduleignore", `.moduleignore.${process.platform}`].map(
-      (file) => path.join(root, "build", file),
-    );
     for (const {
       folder,
       destination,
     } of getSharedExtensionDependencyFolders()) {
-      copySharedDependency(
-        folder,
-        destination,
-        path.join(root, ".build"),
-        rules,
-      );
+      copySharedDependency(folder, destination, path.join(root, ".build"));
     }
   }
   await Promise.all(tasks);
@@ -362,7 +352,7 @@ const unusedTypeScriptLibFiles = new Set([
  * relative to the package folder) of the TypeScript that they share. They use only `package.json`
  * and the files in `lib`, and of those neither the compiler (`tsc`), nor the `typescriptServices`
  * bundle, nor the type declarations other than the standard library's, `typescript.d.ts` and
- * `protocol.d.ts`. `.moduleignore` leaves out more of them when the product is packaged.
+ * `protocol.d.ts`. Packaging filters remove additional files.
  */
 export function isPackagedTypeScriptFile(relativePath: string): boolean {
   const [first, second, ...rest] = relativePath.split("/");
@@ -431,16 +421,13 @@ function getSharedExtensionDependencyFolders(): {
   return [...result].map(([destination, folder]) => ({ folder, destination }));
 }
 
+const includeDependency = createGlobFilter(nodeModuleGlobs(), false);
+
 export function copySharedDependency(
   folder: string,
   destination: string,
   output: string,
-  rules: string[],
 ) {
-  const filters = rules.map((rule) => {
-    const { excludes, includes } = moduleIgnorePatterns(rule);
-    return createGlobFilter(["**", ...excludes, ...includes], false);
-  });
   for (const file of fs.globSync("**/*", {
     cwd: folder,
     exclude: ["**/{test,tests}/**"],
@@ -458,7 +445,7 @@ export function copySharedDependency(
       continue;
     }
     const packaged = `${destination}/${relative}`;
-    if (filters.every((matches) => matches(packaged))) {
+    if (includeDependency(packaged)) {
       copyExtensionFile(source, output, packaged, "dependency");
     }
   }

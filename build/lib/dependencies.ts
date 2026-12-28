@@ -11,22 +11,6 @@ import { createRequire } from "node:module";
 
 const root = fs.realpathSync(path.resolve(import.meta.dirname, "../.."));
 
-export function moduleIgnorePatterns(rulePath: string) {
-  const rules = fs
-    .readFileSync(rulePath, "utf8")
-    .split(/\r?\n/g)
-    .map((line) => line.trim())
-    .filter((line) => line && !/^#/.test(line));
-
-  const excludes = rules
-    .filter((line) => !/^!/.test(line))
-    .map((line) => `!**/node_modules/${line}`);
-  const includes = rules
-    .filter((line) => /^!/.test(line))
-    .map((line) => `**/node_modules/${line.substr(1)}`);
-  return { excludes, includes };
-}
-
 export interface IProductionDependency {
   readonly folder: string;
   readonly source: string;

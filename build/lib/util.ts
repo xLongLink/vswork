@@ -3,14 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { moduleIgnorePatterns } from "./dependencies.ts";
 import {
   through,
   type ThroughStream,
   mapStreamSync,
   mapStream,
 } from "./streams.ts";
-import { filter as _filter, matchesFile } from "./fileTransforms.ts";
+import { matchesFile } from "./fileTransforms.ts";
 import path from "path";
 import fs from "fs";
 import { BuildFile } from "./buildFiles.ts";
@@ -44,11 +43,6 @@ export function toFileUri(filePath: string): string {
   }
 
   return "file://" + filePath.replace(/\\/g, "/");
-}
-
-export function cleanNodeModules(rulePath: string): NodeJS.ReadWriteStream {
-  const { excludes, includes } = moduleIgnorePatterns(rulePath);
-  return _filter(["**", ...excludes, ...includes]);
 }
 
 export function loadSourcemaps(): NodeJS.ReadWriteStream {
