@@ -3007,8 +3007,8 @@ suite("VoiceClientService", () => {
   test("does not fall back or expose provider errors when configured GPT-Live availability throws", async () => {
     const service = store.add(
       new (class extends TestGptLiveVoiceClientService {
-        protected override async _executeGptLiveSessionCommand(): Promise<GptLiveSessionCommandResult> {
-          throw new Error("secret-key");
+        protected override _executeGptLiveSessionCommand(): Promise<GptLiveSessionCommandResult> {
+          return Promise.reject(new Error("secret-key"));
         }
       })(
         new TestRtcPeerConnection(),
@@ -3041,8 +3041,8 @@ suite("VoiceClientService", () => {
   test("keeps hosted fallback when GPT-Live availability throws without configuration", async () => {
     const service = store.add(
       new (class extends TestGptLiveVoiceClientService {
-        protected override async _executeGptLiveSessionCommand(): Promise<GptLiveSessionCommandResult> {
-          throw new Error("provider unavailable");
+        protected override _executeGptLiveSessionCommand(): Promise<GptLiveSessionCommandResult> {
+          return Promise.reject(new Error("provider unavailable"));
         }
       })(
         new TestRtcPeerConnection(),

@@ -70,8 +70,8 @@ suite("ChatImageCarouselService helpers", () => {
     return new DefaultChatAttachmentWidgetRegistry(
       screenshotTool,
       upcastPartial<IFileService>({
-        readFile: async () => {
-          throw new Error("Attached images are in memory");
+        readFile: () => {
+          return Promise.reject(new Error("Attached images are in memory"));
         },
       }),
       store.add(new NullLogService()),
@@ -419,8 +419,10 @@ suite("ChatImageCarouselService helpers", () => {
       );
       const result = await collectCarouselSections(
         [firstRequest, firstResponse, secondRequest],
-        async () => {
-          throw new Error("Referenced images should be loaded lazily");
+        () => {
+          return Promise.reject(
+            new Error("Referenced images should be loaded lazily"),
+          );
         },
       );
 
@@ -825,8 +827,8 @@ suite("ChatImageCarouselService helpers", () => {
         }),
       ]);
 
-      const sections = await collectCarouselSections([request], async () => {
-        throw new Error("Images should load lazily");
+      const sections = await collectCarouselSections([request], () => {
+        return Promise.reject(new Error("Images should load lazily"));
       });
 
       assert.deepStrictEqual(sections[0].images, [
@@ -994,8 +996,8 @@ suite("ChatImageCarouselService helpers", () => {
           }),
           upcastPartial<ICommandService>({ executeCommand }),
           upcastPartial<IFileService>({
-            readFile: async () => {
-              throw new Error("Attached images are in memory");
+            readFile: () => {
+              return Promise.reject(new Error("Attached images are in memory"));
             },
           }),
           upcastPartial<IChatSessionsService>({}),
@@ -1184,8 +1186,8 @@ suite("ChatImageCarouselService helpers", () => {
           }),
           upcastPartial<ICommandService>({ executeCommand }),
           upcastPartial<IFileService>({
-            readFile: async () => {
-              throw new Error("Attached images are in memory");
+            readFile: () => {
+              return Promise.reject(new Error("Attached images are in memory"));
             },
           }),
           upcastPartial<IChatSessionsService>({}),
@@ -1266,8 +1268,8 @@ suite("ChatImageCarouselService helpers", () => {
         }),
         upcastPartial<ICommandService>({ executeCommand }),
         upcastPartial<IFileService>({
-          readFile: async () => {
-            throw new Error("Images should load lazily");
+          readFile: () => {
+            return Promise.reject(new Error("Images should load lazily"));
           },
         }),
         upcastPartial<IChatSessionsService>({}),
@@ -1330,8 +1332,8 @@ suite("ChatImageCarouselService helpers", () => {
         }),
         upcastPartial<ICommandService>({ executeCommand }),
         upcastPartial<IFileService>({
-          readFile: async () => {
-            throw new Error("Images should load lazily");
+          readFile: () => {
+            return Promise.reject(new Error("Images should load lazily"));
           },
         }),
         upcastPartial<IChatSessionsService>({}),
@@ -1379,8 +1381,8 @@ suite("ChatImageCarouselService helpers", () => {
         upcastPartial<IChatWidgetService>({ getWidgetBySessionResource }),
         upcastPartial<ICommandService>({ executeCommand }),
         upcastPartial<IFileService>({
-          readFile: async () => {
-            throw new Error("Images should load lazily");
+          readFile: () => {
+            return Promise.reject(new Error("Images should load lazily"));
           },
         }),
         upcastPartial<IChatSessionsService>({}),
@@ -1454,8 +1456,8 @@ suite("ChatImageCarouselService helpers", () => {
         }),
         upcastPartial<ICommandService>({ executeCommand }),
         upcastPartial<IFileService>({
-          readFile: async () => {
-            throw new Error("Images should load lazily");
+          readFile: () => {
+            return Promise.reject(new Error("Images should load lazily"));
           },
         }),
         upcastPartial<IChatSessionsService>({
@@ -1534,8 +1536,8 @@ suite("ChatImageCarouselService helpers", () => {
         }),
         upcastPartial<ICommandService>({ executeCommand }),
         upcastPartial<IFileService>({
-          readFile: async () => {
-            throw new Error("Images should load lazily");
+          readFile: () => {
+            return Promise.reject(new Error("Images should load lazily"));
           },
         }),
         upcastPartial<IChatSessionsService>({

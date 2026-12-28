@@ -372,8 +372,8 @@ suite("Sessions - New chat user-perceived TTFP", () => {
       const h = createHarness(newSession);
       const { input } = createInput(
         h,
-        createSend(h, newSession, async () => {
-          throw new Error("dispatch failed");
+        createSend(h, newSession, () => {
+          return Promise.reject(new Error("dispatch failed"));
         }),
       );
       assert.deepStrictEqual(

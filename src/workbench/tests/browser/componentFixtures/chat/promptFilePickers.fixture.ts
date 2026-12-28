@@ -234,11 +234,11 @@ async function renderPromptFilePickerFixture({
       return promptsState.agentInstructionFiles;
     }
 
-    override async parseNew(
+    override parseNew(
       _uri: URI,
       _token: CancellationToken,
     ): Promise<ParsedPromptFile> {
-      throw new Error("Not implemented");
+      return Promise.reject(new Error("Not implemented"));
     }
 
     override getDisabledPromptFiles(_type: PromptsType): ResourceSet {

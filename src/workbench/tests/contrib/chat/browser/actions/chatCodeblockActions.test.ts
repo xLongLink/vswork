@@ -341,8 +341,8 @@ suite("Chat code-block action telemetry", () => {
 
     test(`does not report a failed ${method} clipboard write`, async () => {
       instantiationService.stub(IClipboardService, {
-        writeText: async () => {
-          throw new Error("clipboard failure");
+        writeText: () => {
+          return Promise.reject(new Error("clipboard failure"));
         },
       });
       await assert.rejects(async () => {
@@ -487,8 +487,8 @@ suite("Chat code-block action telemetry", () => {
 
   test("propagates failed bulk edits without reporting acceptance", async () => {
     instantiationService.stub(IBulkEditService, {
-      apply: async () => {
-        throw new Error("edit failure");
+      apply: () => {
+        return Promise.reject(new Error("edit failure"));
       },
     });
     await assert.rejects(
@@ -517,8 +517,8 @@ suite("Chat code-block action telemetry", () => {
 
   test("propagates new-file failures without reporting acceptance", async () => {
     instantiationService.stub(IEditorService, {
-      openEditor: async () => {
-        throw new Error("open failure");
+      openEditor: () => {
+        return Promise.reject(new Error("open failure"));
       },
     });
     await assert.rejects(

@@ -440,8 +440,8 @@ suite("MobileFileContext", () => {
   });
 
   test("picker failures are visible and restore input focus", async () => {
-    const fixture = createFixture([], async () => {
-      throw new Error("Picker unavailable");
+    const fixture = createFixture([], () => {
+      return Promise.reject(new Error("Picker unavailable"));
     });
     assert.deepStrictEqual(
       {

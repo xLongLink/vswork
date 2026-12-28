@@ -670,8 +670,8 @@ suite("ExternalUriOpenerService", () => {
                 priority: ExternalUriOpenerPriority.Preferred,
                 targetUri: mappedUri,
               }),
-              openExternalUri: async () => {
-                throw new Error("should not be called");
+              openExternalUri: () => {
+                return Promise.reject(new Error("should not be called"));
               },
             };
           }

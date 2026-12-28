@@ -640,8 +640,8 @@ for (const remote of [false, true]) {
 
     test("never retries an uncertain connection mutation", async () => {
       const fixture = await setup({
-        fetch: async () => {
-          throw new Error("Connection lost");
+        fetch: () => {
+          return Promise.reject(new Error("Connection lost"));
         },
       });
       await assert.rejects(

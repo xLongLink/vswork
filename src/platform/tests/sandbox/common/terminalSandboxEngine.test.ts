@@ -169,11 +169,15 @@ suite("TerminalSandboxEngine", () => {
       setSandboxSetting(AgentSandboxSettingId.AgentSandboxAllowNetwork, true);
       const host = createHost({
         getOS: async () => OperatingSystem.Windows,
-        getRuntimeInfo: async () => {
-          throw new Error("Windows must not resolve a sandbox runtime");
+        getRuntimeInfo: () => {
+          return Promise.reject(
+            new Error("Windows must not resolve a sandbox runtime"),
+          );
         },
-        checkSandboxDependencies: async () => {
-          throw new Error("Windows must not probe sandbox dependencies");
+        checkSandboxDependencies: () => {
+          return Promise.reject(
+            new Error("Windows must not probe sandbox dependencies"),
+          );
         },
       });
       const engine = store.add(

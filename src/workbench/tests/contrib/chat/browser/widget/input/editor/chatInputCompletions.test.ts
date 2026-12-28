@@ -799,8 +799,8 @@ suite("SlashCommandCompletions fork variants", () => {
       }
       return upcastPartial<IChatSession>({
         forkSession: this.supportsFork
-          ? async () => {
-              throw new Error("Not implemented");
+          ? () => {
+              return Promise.reject(new Error("Not implemented"));
             }
           : undefined,
       });

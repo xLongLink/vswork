@@ -422,8 +422,8 @@ suite("Debug - Utils", () => {
         () =>
           stopSessionsAndWaitForEnd(
             [session],
-            async () => {
-              throw new Error("cannot stop");
+            () => {
+              return Promise.reject(new Error("cannot stop"));
             },
             onDidEndSession.event,
             hasEnded,

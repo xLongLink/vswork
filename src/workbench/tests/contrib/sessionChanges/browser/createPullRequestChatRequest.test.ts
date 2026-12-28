@@ -174,8 +174,8 @@ suite("CreatePullRequestChatRequest", () => {
 
   test("stale preparation prevents both sending and changing Agent Merge settings", async () => {
     const fixture = setup({
-      validate: async () => {
-        throw new Error("Reopen Create PR");
+      validate: () => {
+        return Promise.reject(new Error("Reopen Create PR"));
       },
     });
     await assert.rejects(
@@ -290,8 +290,8 @@ suite("CreatePullRequestChatRequest", () => {
 
   test("send failures propagate without follow-up configuration writes", async () => {
     const fixture = setup({
-      send: async () => {
-        throw new Error("Request rejected");
+      send: () => {
+        return Promise.reject(new Error("Request rejected"));
       },
     });
     await assert.rejects(

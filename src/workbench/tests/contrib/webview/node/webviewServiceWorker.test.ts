@@ -67,8 +67,8 @@ suite("Webview service worker", () => {
           }
           return ["vscode-resource-cache-1"];
         },
-        delete: async () => {
-          throw new Error("Cache storage is unavailable");
+        delete: () => {
+          return Promise.reject(new Error("Cache storage is unavailable"));
         },
       }).activate();
 
@@ -479,8 +479,8 @@ suite("Webview service worker", () => {
   test("failed cache writes release Electron body slots without failing the response", async () => {
     const worker = startWorker({
       ...createResourceCache(),
-      put: async () => {
-        throw new Error("Quota exceeded");
+      put: () => {
+        return Promise.reject(new Error("Quota exceeded"));
       },
     });
     const view = worker.addWebview("view", (request) =>

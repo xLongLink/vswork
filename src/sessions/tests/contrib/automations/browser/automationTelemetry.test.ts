@@ -29,8 +29,8 @@ suite("Automation telemetry", () => {
       withAutomationDialogPersistenceTelemetry(
         telemetryService,
         "update",
-        async () => {
-          throw new Error("storage unavailable");
+        () => {
+          return Promise.reject(new Error("storage unavailable"));
         },
       ),
       /storage unavailable/,

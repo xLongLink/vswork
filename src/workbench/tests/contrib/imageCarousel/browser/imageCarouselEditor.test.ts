@@ -199,8 +199,8 @@ suite("ImageCarouselEditor", () => {
         },
       ],
       _fileService: upcastPartial<IFileService>({
-        readFile: async () => {
-          throw new Error("Image unavailable");
+        readFile: () => {
+          return Promise.reject(new Error("Image unavailable"));
         },
       }),
       _fileDialogService: upcastPartial<IFileDialogService>({

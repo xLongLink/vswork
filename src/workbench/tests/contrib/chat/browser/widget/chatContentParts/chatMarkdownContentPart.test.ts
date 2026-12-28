@@ -383,8 +383,8 @@ suite("ChatMarkdownContentPart", () => {
       registerRenderer: () => ({ dispose: () => {} }),
       hasCodeBlockRenderer: (identifier) =>
         identifier.toLowerCase() === "mermaid",
-      renderOutputPart: async () => {
-        throw new Error("Unexpected output render");
+      renderOutputPart: () => {
+        return Promise.reject(new Error("Unexpected output render"));
       },
       renderCodeBlock: async (identifier, data) => {
         renderedCodeBlockOutputs.push({
@@ -742,8 +742,10 @@ suite("ChatMarkdownContentPart", () => {
           chatSessionsService.registerChatSessionContentProvider(
             "chat-session",
             {
-              provideChatSessionContent: async () => {
-                throw new Error("Unexpected session resolution");
+              provideChatSessionContent: () => {
+                return Promise.reject(
+                  new Error("Unexpected session resolution"),
+                );
               },
               resolveChatResponseUri: (_resource, href) =>
                 rewriteAgentHostLinkTarget(href, authority),
@@ -809,8 +811,8 @@ suite("ChatMarkdownContentPart", () => {
   test("transforms accumulated response Markdown while preserving link text", () => {
     disposables.add(
       chatSessionsService.registerChatSessionContentProvider("chat-session", {
-        provideChatSessionContent: async () => {
-          throw new Error("Unexpected session resolution");
+        provideChatSessionContent: () => {
+          return Promise.reject(new Error("Unexpected session resolution"));
         },
         resolveChatResponseUri: (_resource, href) =>
           rewriteAgentHostLinkTarget(href, "my-host"),
@@ -926,8 +928,8 @@ suite("ChatMarkdownContentPart", () => {
   test("preserves absolute Windows targets for newly created file links", () => {
     disposables.add(
       chatSessionsService.registerChatSessionContentProvider("chat-session", {
-        provideChatSessionContent: async () => {
-          throw new Error("Unexpected session resolution");
+        provideChatSessionContent: () => {
+          return Promise.reject(new Error("Unexpected session resolution"));
         },
         resolveChatResponseUri: (_resource, href) =>
           rewriteAgentHostLinkTarget(href, "windows-host"),
@@ -986,8 +988,8 @@ suite("ChatMarkdownContentPart", () => {
       useFileService(fileService);
       disposables.add(
         chatSessionsService.registerChatSessionContentProvider("chat-session", {
-          provideChatSessionContent: async () => {
-            throw new Error("Unexpected session resolution");
+          provideChatSessionContent: () => {
+            return Promise.reject(new Error("Unexpected session resolution"));
           },
           resolveChatResponseUri: (_resource, href, kind) =>
             kind === "image" && resolveImage

@@ -426,8 +426,8 @@ suite("PluginMarketplaceService", () => {
     });
     instantiationService.stub(ILogService, new NullLogService());
     instantiationService.stub(IWorkbenchGitHubService, {
-      acquireAnonymousApiClient: async () => {
-        throw new Error("Unexpected GitHub request");
+      acquireAnonymousApiClient: () => {
+        return Promise.reject(new Error("Unexpected GitHub request"));
       },
     });
     instantiationService.stub(

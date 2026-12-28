@@ -274,8 +274,10 @@ suite("Dictation onboarding", () => {
               device("audioinput", "studio", ""),
               device("audioinput", "built-in", ""),
             ],
-      getUserMedia: async (): Promise<MediaStream> => {
-        throw new Error("Automatic onboarding must not acquire a stream");
+      getUserMedia: (): Promise<MediaStream> => {
+        return Promise.reject(
+          new Error("Automatic onboarding must not acquire a stream"),
+        );
       },
     });
     const instantiationService = workbenchInstantiationService(

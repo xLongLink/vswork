@@ -66,20 +66,16 @@ suite("Browser Duplicate Tab", () => {
       })(),
     );
     const source = disposables.add(
-      instantiationService.createInstance(
-        BrowserEditorInput,
-        data,
-        async () => {
-          throw new Error("Should not resolve source");
-        },
-      ),
+      instantiationService.createInstance(BrowserEditorInput, data, () => {
+        return Promise.reject(new Error("Should not resolve source"));
+      }),
     );
     const duplicate = disposables.add(
       instantiationService.createInstance(
         BrowserEditorInput,
         { id: "duplicate" },
-        async () => {
-          throw new Error("Should not resolve duplicate");
+        () => {
+          return Promise.reject(new Error("Should not resolve duplicate"));
         },
       ),
     );

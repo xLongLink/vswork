@@ -50,8 +50,8 @@ suite("Notebook cell toolbars", () => {
   ) {
     const instantiationService = setupInstantiationService(disposables);
     const commandService = new (class extends mock<ICommandService>() {
-      override async executeCommand<T>(): Promise<T> {
-        throw new Error("Unexpected command execution");
+      override executeCommand<T>(): Promise<T> {
+        return Promise.reject(new Error("Unexpected command execution"));
       }
     })();
     const executeCommand = sinon

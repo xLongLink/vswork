@@ -48,12 +48,9 @@ suite("Workbench - MCP - Telemetry", () => {
     assert.deepStrictEqual(
       {
         hashed: await hashMcpTelemetryValue("acme-internal-server"),
-        failed: await hashMcpTelemetryValue(
-          "acme-internal-server",
-          async () => {
-            throw new Error("Digest unavailable");
-          },
-        ),
+        failed: await hashMcpTelemetryValue("acme-internal-server", () => {
+          return Promise.reject(new Error("Digest unavailable"));
+        }),
       },
       {
         hashed:

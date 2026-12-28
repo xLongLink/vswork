@@ -564,8 +564,8 @@ suite("AgentPluginRepositoryService", () => {
             ),
           undefined,
           {
-            cloneRepository: async () => {
-              throw new Error("Unexpected reclone");
+            cloneRepository: () => {
+              return Promise.reject(new Error("Unexpected reclone"));
             },
           },
           undefined,
@@ -626,8 +626,8 @@ suite("AgentPluginRepositoryService", () => {
         },
       },
       {
-        del: async () => {
-          throw new Error("Must preserve legacy caches");
+        del: () => {
+          return Promise.reject(new Error("Must preserve legacy caches"));
         },
       },
       storage,
@@ -1988,8 +1988,8 @@ suite("AgentPluginRepositoryService", () => {
       } as unknown as IUserDataProfileService);
       instantiationService.stub(IFileService, {
         exists: () => Promise.resolve(true),
-        del: async () => {
-          throw new Error("permission denied");
+        del: () => {
+          return Promise.reject(new Error("permission denied"));
         },
         createFolder: () => Promise.resolve(undefined),
         resolve: () => Promise.resolve({ children: [] }),

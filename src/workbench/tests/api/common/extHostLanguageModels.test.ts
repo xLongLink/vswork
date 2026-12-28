@@ -65,8 +65,8 @@ suite("ExtHostLanguageModels reasoning capabilities", () => {
     store.add(
       host.registerLanguageModelChatProvider(extension, "test", {
         provideLanguageModelChatInformation: () => Promise.resolve(models),
-        provideLanguageModelChatResponse: async () => {
-          throw new Error("Unexpected model request");
+        provideLanguageModelChatResponse: () => {
+          return Promise.reject(new Error("Unexpected model request"));
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -179,8 +179,8 @@ suite("ExtHostLanguageModels request model resolution", () => {
               capabilities: {},
             },
           ]),
-        provideLanguageModelChatResponse: async () => {
-          throw new Error("Unexpected model request");
+        provideLanguageModelChatResponse: () => {
+          return Promise.reject(new Error("Unexpected model request"));
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -301,8 +301,8 @@ suite("ExtHostLanguageModels provider disposal", () => {
   ): vscode.LanguageModelChatProvider {
     return {
       provideLanguageModelChatInformation: () => models,
-      provideLanguageModelChatResponse: async () => {
-        throw new Error("Unexpected model request");
+      provideLanguageModelChatResponse: () => {
+        return Promise.reject(new Error("Unexpected model request"));
       },
       provideTokenCount: () => Promise.resolve(0),
     };

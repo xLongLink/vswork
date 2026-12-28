@@ -59,11 +59,11 @@ class MockTerminalBackendContribution
       whenReady: Promise.resolve(),
       setReady: () => {},
       onDidRequestDetach: Event.None,
-      attachToProcess: async () => {
-        throw new Error("Not supported");
+      attachToProcess: () => {
+        return Promise.reject(new Error("Not supported"));
       },
-      attachToRevivedProcess: async () => {
-        throw new Error("Not supported");
+      attachToRevivedProcess: () => {
+        return Promise.reject(new Error("Not supported"));
       },
       listProcesses: () => Promise.resolve([]),
       getProfiles: () => Promise.resolve([]),

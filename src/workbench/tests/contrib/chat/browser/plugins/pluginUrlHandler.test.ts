@@ -130,8 +130,10 @@ suite("PluginUrlHandler", () => {
     instantiationService.stub(IWorkspaceTrustManagementService, {
       isWorkspaceTrusted: () => false,
       onDidChangeTrust: Event.None,
-      setWorkspaceTrust: async () => {
-        throw new Error("Plugin links must not trust the workspace");
+      setWorkspaceTrust: () => {
+        return Promise.reject(
+          new Error("Plugin links must not trust the workspace"),
+        );
       },
     });
     instantiationService.stub(IWorkbenchEnvironmentService, {

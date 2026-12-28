@@ -218,12 +218,12 @@ export class TestNativeHostService implements INativeHostService {
     _folderLocation: IWindowFolderLocation | undefined,
     _options?: INativeHostOptions,
   ): Promise<void> {}
-  async getCursorScreenPoint(): Promise<{
+  getCursorScreenPoint(): Promise<{
     readonly point: IPoint;
     readonly display: IRectangle;
     readonly workArea: IRectangle;
   }> {
-    throw new Error("Method not implemented.");
+    return Promise.reject(new Error("Method not implemented."));
   }
   async positionWindow(
     _position: IRectangle,
@@ -252,20 +252,20 @@ export class TestNativeHostService implements INativeHostService {
   async saveWindowSplash(_value: IPartsSplash): Promise<void> {}
   async setBackgroundThrottling(_throttling: boolean): Promise<void> {}
   async focusWindow(_options?: INativeHostOptions): Promise<void> {}
-  async showMessageBox(
+  showMessageBox(
     _options: Electron.MessageBoxOptions,
   ): Promise<Electron.MessageBoxReturnValue> {
-    throw new Error("Method not implemented.");
+    return Promise.reject(new Error("Method not implemented."));
   }
-  async showSaveDialog(
+  showSaveDialog(
     _options: Electron.SaveDialogOptions,
   ): Promise<Electron.SaveDialogReturnValue> {
-    throw new Error("Method not implemented.");
+    return Promise.reject(new Error("Method not implemented."));
   }
-  async showOpenDialog(
+  showOpenDialog(
     _options: Electron.OpenDialogOptions,
   ): Promise<Electron.OpenDialogReturnValue> {
-    throw new Error("Method not implemented.");
+    return Promise.reject(new Error("Method not implemented."));
   }
   async pickFileFolderAndOpen(
     _options: INativeOpenDialogOptions,
@@ -291,8 +291,8 @@ export class TestNativeHostService implements INativeHostService {
   async getOSStatistics(): Promise<IOSStatistics> {
     return Object.create(null);
   }
-  async getFreeDiskSpace(): Promise<number> {
-    throw new Error("Method not implemented.");
+  getFreeDiskSpace(): Promise<number> {
+    return Promise.reject(new Error("Method not implemented."));
   }
   getOSVirtualMachineHint(): Promise<number> {
     return Promise.resolve(0);
@@ -306,8 +306,8 @@ export class TestNativeHostService implements INativeHostService {
   hasWSLFeatureInstalled(): Promise<boolean> {
     return Promise.resolve(false);
   }
-  async getProcessId(): Promise<number> {
-    throw new Error("Method not implemented.");
+  getProcessId(): Promise<number> {
+    return Promise.reject(new Error("Method not implemented."));
   }
   async killProcess(): Promise<void> {}
   async setDocumentEdited(_edited: boolean): Promise<void> {}
@@ -449,11 +449,11 @@ export class TestNativeHostService implements INativeHostService {
   }
   readonly onDidProgressZipFile = Event.None;
   async cancelZipFile(_operationId: string): Promise<void> {}
-  async profileRenderer(): Promise<any> {
-    throw new Error();
+  profileRenderer(): Promise<any> {
+    return Promise.reject(new Error());
   }
-  async startTracing(): Promise<void> {
-    throw new Error();
+  startTracing(): Promise<void> {
+    return Promise.reject(new Error());
   }
   getScreenshot(_rect?: IRectangle): Promise<VSBuffer | undefined> {
     return Promise.resolve(undefined);

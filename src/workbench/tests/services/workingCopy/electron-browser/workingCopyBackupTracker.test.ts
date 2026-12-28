@@ -488,10 +488,8 @@ suite("WorkingCopyBackupTracker (native)", function () {
         this._register(accessor.workingCopyService.registerWorkingCopy(this));
       }
 
-      override async backup(
-        _token: CancellationToken,
-      ): Promise<IWorkingCopyBackup> {
-        throw new Error("unable to backup");
+      override backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
+        return Promise.reject(new Error("unable to backup"));
       }
     }
 
@@ -527,10 +525,8 @@ suite("WorkingCopyBackupTracker (native)", function () {
       override capabilities =
         WorkingCopyCapabilities.Untitled | WorkingCopyCapabilities.Scratchpad;
 
-      override async backup(
-        _token: CancellationToken,
-      ): Promise<IWorkingCopyBackup> {
-        throw new Error("unable to backup");
+      override backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
+        return Promise.reject(new Error("unable to backup"));
       }
 
       override isDirty(): boolean {

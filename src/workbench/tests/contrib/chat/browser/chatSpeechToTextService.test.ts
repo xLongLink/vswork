@@ -1378,8 +1378,8 @@ suite("ChatSpeechToTextService", () => {
     };
     service._languageModelsService = {
       selectLanguageModels: () => new Promise<string[]>(() => {}),
-      sendChatRequest: async () => {
-        throw new Error("Unexpected request");
+      sendChatRequest: () => {
+        return Promise.reject(new Error("Unexpected request"));
       },
     };
     service._chatUtilityModelService = store.add(

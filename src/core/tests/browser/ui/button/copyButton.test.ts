@@ -91,8 +91,8 @@ suite("CopyButton", () => {
   test("propagates copy failures without showing success", async () => {
     const button = store.add(
       new CopyButton(container, {
-        copy: async () => {
-          throw new Error("Clipboard unavailable");
+        copy: () => {
+          return Promise.reject(new Error("Clipboard unavailable"));
         },
       }),
     );

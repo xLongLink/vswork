@@ -107,8 +107,8 @@ suite("Customization migration result tool", () => {
     const cleared: URI[] = [];
     const tool = new CustomizationMigrationResultTool(
       new (class extends mock<ICustomizationMigrationTelemetryService>() {
-        override async reportAgentMigrationResult(): Promise<void> {
-          throw new Error("Invalid result");
+        override reportAgentMigrationResult(): Promise<void> {
+          return Promise.reject(new Error("Invalid result"));
         }
       })(),
       new (class extends mock<IAgentHostActiveClientService>() {

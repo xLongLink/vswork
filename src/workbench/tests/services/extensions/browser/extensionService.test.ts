@@ -783,8 +783,8 @@ suite("BrowserExtensionService", () => {
         extensionsProposedApi,
         () => Promise.resolve(localExtensions),
         () => Promise.resolve(scannedRemoteExtensions),
-        async () => {
-          throw new Error("Not expected");
+        () => {
+          return Promise.reject(new Error("Not expected"));
         },
         instantiationService,
         new (mock<IRemoteAgentService>())(),

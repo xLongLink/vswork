@@ -1529,8 +1529,8 @@ suite("AgentsWindowInvitationOnboarding", () => {
     const h = createHarness();
     await assert.rejects(
       h.runner.runWithHandoff(
-        async () => {
-          throw new Error("handoff failed");
+        () => {
+          return Promise.reject(new Error("handoff failed"));
         },
         h.resolveSession,
         CancellationToken.None,

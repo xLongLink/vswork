@@ -293,8 +293,8 @@ suite("PluginAutoUpdate", () => {
 
   test("swallows errors from updateAllPlugins", async () => {
     const { state } = createContribution({
-      updateAllImpl: async () => {
-        throw new Error("boom");
+      updateAllImpl: () => {
+        return Promise.reject(new Error("boom"));
       },
     });
 
@@ -344,8 +344,8 @@ suite("PluginAutoUpdate", () => {
 
   test("clears the flag even when updateAllPlugins throws", async () => {
     const { state } = createContribution({
-      updateAllImpl: async () => {
-        throw new Error("boom");
+      updateAllImpl: () => {
+        return Promise.reject(new Error("boom"));
       },
     });
 

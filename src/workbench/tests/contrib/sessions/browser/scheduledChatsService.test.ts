@@ -1613,8 +1613,8 @@ suite("Scheduled chat handoffs", () => {
         options,
         "chat/call",
         undefined,
-        async () => {
-          throw new Error("Live configuration is unavailable");
+        () => {
+          return Promise.reject(new Error("Live configuration is unavailable"));
         },
       );
       assert.deepStrictEqual(
@@ -2238,8 +2238,8 @@ suite("Scheduled chat handoffs", () => {
     fixture.sendNow = true;
     await assert.rejects(
       () =>
-        fixture.scheduledDraft.reschedule($("div"), async () => {
-          throw new Error("Dispatch failed");
+        fixture.scheduledDraft.reschedule($("div"), () => {
+          return Promise.reject(new Error("Dispatch failed"));
         }),
       /Dispatch failed/,
     );

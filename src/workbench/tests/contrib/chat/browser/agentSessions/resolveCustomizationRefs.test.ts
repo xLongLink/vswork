@@ -2061,8 +2061,8 @@ suite("resolveCustomizationRefs - built-in skills", () => {
       }),
     ]);
     const throwingResolver = {
-      async resolveAsync() {
-        throw new Error("no workspace folder");
+      resolveAsync() {
+        return Promise.reject(new Error("no workspace folder"));
       },
     } as unknown as IConfigurationResolverService;
 

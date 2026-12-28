@@ -136,17 +136,15 @@ class TestBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
     return Disposable.None;
   }
 
-  async createBrowserView(
+  createBrowserView(
     _options: IBrowserViewWorkbenchCreateOptions,
     _editorOpenOptions?: IBrowserViewEditorOpenOptions,
   ): Promise<BrowserEditorInput> {
-    throw new Error("Not implemented for this test.");
+    return Promise.reject(new Error("Not implemented for this test."));
   }
 
-  async createExternalBrowserView(
-    _initialUrl: string,
-  ): Promise<IBrowserViewModel> {
-    throw new Error("Not implemented for this test.");
+  createExternalBrowserView(_initialUrl: string): Promise<IBrowserViewModel> {
+    return Promise.reject(new Error("Not implemented for this test."));
   }
 
   getOrCreateLazy(data: IBrowserEditorInputData): BrowserEditorInput {
@@ -193,15 +191,11 @@ suite("BrowserEditorInput", () => {
 
   function createInput(data: IBrowserEditorInputData): BrowserEditorInput {
     const input = disposables.add(
-      instantiationService.createInstance(
-        BrowserEditorInput,
-        data,
-        async () => {
-          throw new Error(
-            "Unexpected model resolution in BrowserEditorInput test.",
-          );
-        },
-      ),
+      instantiationService.createInstance(BrowserEditorInput, data, () => {
+        return Promise.reject(
+          new Error("Unexpected model resolution in BrowserEditorInput test."),
+        );
+      }),
     );
     browserViewWorkbenchService.input = input;
     return input;

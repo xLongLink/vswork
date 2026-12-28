@@ -3647,8 +3647,8 @@ suite("GitHubTransport", () => {
 
   test("reports unknown download network codes without exposing thrown content", async () => {
     const transport = disposables.add(
-      new GitHubTransport(async () => {
-        throw new Error("secret-token");
+      new GitHubTransport(() => {
+        return Promise.reject(new Error("secret-token"));
       }),
     );
     await assert.rejects(

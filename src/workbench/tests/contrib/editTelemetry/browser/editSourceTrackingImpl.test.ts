@@ -2131,8 +2131,8 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => false,
           release: () => {},
         }),
-        prepareFlush: async () => {
-          throw new Error("Agent Host unavailable");
+        prepareFlush: () => {
+          return Promise.reject(new Error("Agent Host unavailable"));
         },
       };
       const context = setup(undefined, markerService);
@@ -2175,8 +2175,8 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => true,
           release: () => {},
         }),
-        prepareFlush: async () => {
-          throw new Error("Agent Host unavailable");
+        prepareFlush: () => {
+          return Promise.reject(new Error("Agent Host unavailable"));
         },
       };
       const context = setup(undefined, markerService);
@@ -2218,8 +2218,8 @@ suite("Edit Source Tracking Windows", () => {
           isSuppressed: () => true,
           release: () => {},
         }),
-        prepareFlush: async () => {
-          throw new Error("Agent Host unavailable");
+        prepareFlush: () => {
+          return Promise.reject(new Error("Agent Host unavailable"));
         },
       };
       const context = setup(undefined, markerService);

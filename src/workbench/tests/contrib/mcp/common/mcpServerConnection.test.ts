@@ -176,8 +176,10 @@ suite("Workbench - MCP - ServerConnection", () => {
       "${NODE}/bin/node": "/host/bin/node",
     };
     const received: (McpServerPolicyValues | undefined)[] = [];
-    host.resolvePolicyVariables = async () => {
-      throw new Error("start must not depend on a prior resolution call");
+    host.resolvePolicyVariables = () => {
+      return Promise.reject(
+        new Error("start must not depend on a prior resolution call"),
+      );
     };
     host.start = (_collection, _definition, _launch, options) => {
       received.push(options?.policyValues);

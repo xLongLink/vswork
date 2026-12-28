@@ -486,8 +486,8 @@ suite("ChatDebugServiceImpl", () => {
         "vscode-chat-session://local/error-session",
       );
       const provider: IChatDebugLogProvider = {
-        provideChatDebugLog: async () => {
-          throw new Error("boom");
+        provideChatDebugLog: () => {
+          return Promise.reject(new Error("boom"));
         },
       };
 

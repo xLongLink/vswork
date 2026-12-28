@@ -1649,8 +1649,8 @@ suite("BrowserViewWorkbenchService", () => {
     events.fire([{ type: "snapshot", windowId: 1, views: [] }, []]);
     store.add(
       service.registerNetworkProxyProvider({
-        acquire: async () => {
-          throw new Error("extension host exited");
+        acquire: () => {
+          return Promise.reject(new Error("extension host exited"));
         },
         release: () => {},
       }),
@@ -1675,8 +1675,8 @@ suite("BrowserViewWorkbenchService", () => {
       createService("ssh-remote+host");
     store.add(
       service.registerNetworkProxyProvider({
-        acquire: async () => {
-          throw new Error("extension host exited");
+        acquire: () => {
+          return Promise.reject(new Error("extension host exited"));
         },
         release: () => {},
       }),

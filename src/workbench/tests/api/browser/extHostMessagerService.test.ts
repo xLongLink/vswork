@@ -495,12 +495,7 @@ suite("ExtHostMessageService", function () {
         emptyNotificationService,
         emptyCommandService,
         new (class extends mock<IDialogService>() {
-          override prompt({
-            type,
-            message,
-            buttons,
-            cancelButton,
-          }: IPrompt<any>) {
+          override prompt({ buttons, cancelButton }: IPrompt<any>) {
             assert.strictEqual(buttons!.length, 0);
             assert.ok(cancelButton);
             return Promise.resolve({

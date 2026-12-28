@@ -375,8 +375,8 @@ suite("ChatCollapsibleInputOutputContentPart", () => {
     })();
     const fileService = store.add(
       new (class extends TestFileService {
-        override async readFile(): Promise<never> {
-          throw new Error("Image unavailable");
+        override readFile(): Promise<never> {
+          return Promise.reject(new Error("Image unavailable"));
         }
       })(),
     );

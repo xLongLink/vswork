@@ -1702,8 +1702,8 @@ suite("ExtHostAuthentication", () => {
       );
       const requests = getRequests("context-provider", "3_accessRequests");
       assert.strictEqual(requests.length, 1);
-      provider.createSession = async () => {
-        throw new Error("Account creation failed");
+      provider.createSession = () => {
+        return Promise.reject(new Error("Account creation failed"));
       };
 
       await assert.rejects(

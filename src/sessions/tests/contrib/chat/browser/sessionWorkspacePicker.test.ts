@@ -347,29 +347,29 @@ function createMockProvider(
     moveChat: async () => {},
     canMoveSessionUnder: () => false,
     moveSessionUnder: async () => {},
-    createNewChat: async () => {
-      throw new Error("Not implemented");
+    createNewChat: () => {
+      return Promise.reject(new Error("Not implemented"));
     },
     getNestedChatWorkspaceSupport: () => undefined,
-    resolveNestedChatFolder: async () => {
-      throw new Error("Not implemented");
+    resolveNestedChatFolder: () => {
+      return Promise.reject(new Error("Not implemented"));
     },
     getNestedChatBranches: () => Promise.resolve([]),
-    applyNestedChatWorkspace: async () => {
-      throw new Error("Not implemented");
+    applyNestedChatWorkspace: () => {
+      return Promise.reject(new Error("Not implemented"));
     },
-    forkChat: async () => {
-      throw new Error("Not implemented");
+    forkChat: () => {
+      return Promise.reject(new Error("Not implemented"));
     },
-    createSideChat: async () => {
-      throw new Error("Not implemented");
+    createSideChat: () => {
+      return Promise.reject(new Error("Not implemented"));
     },
-    sendRequest: async (
+    sendRequest: (
       _sessionId: string,
       _chatResource: URI,
       _options: ISendRequestOptions,
     ) => {
-      throw new Error("Not implemented");
+      return Promise.reject(new Error("Not implemented"));
     },
   };
   if (

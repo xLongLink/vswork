@@ -1029,8 +1029,8 @@ suite("TunnelProxy", () => {
     // A failed tunnel - whether the remote agent itself is unreachable or
     // the remote reports (via the handshake) that the target host:port is
     // unreachable - surfaces here as a rejected connect function.
-    const failingConnect: ITunnelConnectFn = async () => {
-      throw new Error("connect ECONNREFUSED 127.0.0.1:9999");
+    const failingConnect: ITunnelConnectFn = () => {
+      return Promise.reject(new Error("connect ECONNREFUSED 127.0.0.1:9999"));
     };
     const failProxy = ds.add(
       new TunnelProxy(failingConnect, new NullLogService()),

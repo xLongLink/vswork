@@ -1529,8 +1529,8 @@ suite("Changes View Actions", () => {
 
   test("the Branch row drops its submenu and the error is reported when its branches fail to load", async () => {
     const selection: ISessionChangesetBaseBranchSelection = {
-      getCandidates: async () => {
-        throw new Error("Git failed");
+      getCandidates: () => {
+        return Promise.reject(new Error("Git failed"));
       },
       setBaseBranch: async () => {},
     };

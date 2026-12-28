@@ -159,7 +159,6 @@ import {
 import { IChatRequestVariableEntry } from "../../../chat/common/attachments/chatVariableEntries.js";
 import { IAgentHostFilterService } from "../../common/agentHostFilter.js";
 import {
-  IChatViewOptions,
   INewSessionDraftHost,
   INewSessionTarget,
   INewSessionViewOptions,

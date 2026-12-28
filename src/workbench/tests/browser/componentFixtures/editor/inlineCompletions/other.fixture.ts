@@ -455,7 +455,6 @@ function renderGutterMenu({
   container,
   disposableStore,
   theme,
-  focus,
 }: ComponentFixtureContext): void {
   container.style.width = "250px";
   container.style.height = "280px";

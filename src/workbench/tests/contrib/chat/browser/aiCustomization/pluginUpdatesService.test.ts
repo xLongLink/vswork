@@ -111,8 +111,8 @@ suite("PluginUpdatesService", () => {
   });
 
   test("reports a failed check as an error instead of up to date", async () => {
-    const { service } = createService(async () => {
-      throw new Error("This chat is not active.");
+    const { service } = createService(() => {
+      return Promise.reject(new Error("This chat is not active."));
     });
     await service.check();
     const { checks, loading, error } = service.state.get();
@@ -312,8 +312,8 @@ suite("PluginUpdatesService", () => {
   test("never applies an update after a failed check", async () => {
     const { service, updates } = createService(
       () => Promise.resolve([]),
-      async () => {
-        throw new Error("Chat is not active");
+      () => {
+        return Promise.reject(new Error("Chat is not active"));
       },
       [manualMarketplace],
     );

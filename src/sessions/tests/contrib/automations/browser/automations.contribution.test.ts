@@ -736,8 +736,8 @@ suite("Automations Contribution", () => {
         run: automationRun,
         sessionResource: automationRun.sessionResource!,
       };
-      state.openSession = async () => {
-        throw new Error("Session unavailable");
+      state.openSession = () => {
+        return Promise.reject(new Error("Session unavailable"));
       };
       await run();
       await state.choices[0].run();

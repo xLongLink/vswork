@@ -605,8 +605,10 @@ suite("ChatMcpAppModel", () => {
     const start = async () => {
       starts++;
     };
-    const fixture = createFixture(McpServerStatus.Stopped, async () => {
-      throw new Error("MCP server not connected: verification");
+    const fixture = createFixture(McpServerStatus.Stopped, () => {
+      return Promise.reject(
+        new Error("MCP server not connected: verification"),
+      );
     });
     fixture.setServer(McpServerStatus.Stopped, { enabled: true, start });
     await waitForState(
@@ -750,8 +752,8 @@ suite("ChatMcpAppModel", () => {
   });
 
   test("does not retry after disposal", async () => {
-    const fixture = createFixture(McpServerStatus.AuthRequired, async () => {
-      throw new Error("Authentication required");
+    const fixture = createFixture(McpServerStatus.AuthRequired, () => {
+      return Promise.reject(new Error("Authentication required"));
     });
     await waitForState(
       fixture.model.loadState,

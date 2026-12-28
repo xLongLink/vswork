@@ -219,29 +219,28 @@ class Point {
   }
 
   test("Can Accept Inline Edit", async function () {
-    await runTest(
-      async ({ context, model, editor, editorViewModel }, provider, view) => {
-        provider.add(
-          `getLength2D(): number {
+    await runTest(async ({ model, editor }, provider, view) => {
+      provider.add(
+        `getLength2D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y);
 	}`,
-          `getLength3D(): number {
+        `getLength3D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
 	}`,
-        );
+      );
 
-        await model.trigger();
-        await timeout(10000);
-        assert.deepStrictEqual(view.getAndClearViewStates(), [
-          undefined,
-          "\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n",
-        ]);
+      await model.trigger();
+      await timeout(10000);
+      assert.deepStrictEqual(view.getAndClearViewStates(), [
+        undefined,
+        "\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n",
+      ]);
 
-        Promise.resolve(model.accept()).catch(onUnexpectedError);
+      Promise.resolve(model.accept()).catch(onUnexpectedError);
 
-        assert.deepStrictEqual(
-          editor.getValue(),
-          `
+      assert.deepStrictEqual(
+        editor.getValue(),
+        `
 class Point {
 	constructor(public x: number, public y: number) {}
 
@@ -254,14 +253,13 @@ class Point {
 	}
 }
 `,
-        );
-      },
-    );
+      );
+    });
   });
 
   test("Can Type Inline Edit", async function () {
     await runTest(
-      async ({ context, model, editor, editorViewModel }, provider, view) => {
+      async ({ model, editor, editorViewModel }, provider, view) => {
         provider.add(
           `getLength2D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y);
@@ -294,7 +292,7 @@ class Point {
 
   test("Inline Edit Is Correctly Shifted When Typing", async function () {
     await runTest(
-      async ({ context, model, editor, editorViewModel }, provider, view) => {
+      async ({ model, editor, editorViewModel }, provider, view) => {
         provider.add("Ü", "{x: this.x, y: this.y}");
         await model.trigger();
         await timeout(10000);
@@ -314,7 +312,7 @@ class Point {
 
   test("Inline Edit Stays On Unrelated Edit", async function () {
     await runTest(
-      async ({ context, model, editor, editorViewModel }, provider, view) => {
+      async ({ model, editor, editorViewModel }, provider, view) => {
         provider.add(
           `getLength2D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y);

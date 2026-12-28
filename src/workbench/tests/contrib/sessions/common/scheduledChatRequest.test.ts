@@ -51,8 +51,8 @@ suite("Scheduled chat request", () => {
         reads.push(`${resource.path}:${range?.startLineNumber}`);
         return "captured selection";
       },
-      async () => {
-        throw new Error("Unexpected image file read");
+      () => {
+        return Promise.reject(new Error("Unexpected image file read"));
       },
     );
     assert.deepStrictEqual(
@@ -147,8 +147,8 @@ suite("Scheduled chat request", () => {
           : uri.toString() === dirty.toString()
             ? "unsaved changes"
             : "new buffer",
-      async () => {
-        throw new Error("Unexpected disk read");
+      () => {
+        return Promise.reject(new Error("Unexpected disk read"));
       },
       (uri) => uri.toString() === dirty.toString(),
     );

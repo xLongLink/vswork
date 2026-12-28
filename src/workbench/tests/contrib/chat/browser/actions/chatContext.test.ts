@@ -279,8 +279,8 @@ suite("ChatContext", () => {
     }
 
     test("clipboard read errors propagate to the context picker", async () => {
-      const { pick } = createPick(false, async () => {
-        throw new Error("Clipboard access denied");
+      const { pick } = createPick(false, () => {
+        return Promise.reject(new Error("Clipboard access denied"));
       });
       await assert.rejects(pick.asAttachment(), /Clipboard access denied/);
     });

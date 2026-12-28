@@ -566,9 +566,11 @@ suite("ForkConversationAction", () => {
       }),
     );
     const action = new (class extends ForkConversationAction {
-      protected override async _openForkedSession(): Promise<void> {
-        throw new Error(
-          "The forked chat did not appear, so it was most likely never created.",
+      protected override _openForkedSession(): Promise<void> {
+        return Promise.reject(
+          new Error(
+            "The forked chat did not appear, so it was most likely never created.",
+          ),
         );
       }
     })();

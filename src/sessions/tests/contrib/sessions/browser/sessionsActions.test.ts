@@ -872,9 +872,11 @@ suite("Sessions - Actions", () => {
         override async markUnread(session: ISession): Promise<void> {
           markedUnread.push(session.mainChat.get().resource.toString());
         }
-        override async markAllRead(): Promise<void> {
-          throw new Error(
-            "Session row action must not use the aggregate read operation",
+        override markAllRead(): Promise<void> {
+          return Promise.reject(
+            new Error(
+              "Session row action must not use the aggregate read operation",
+            ),
           );
         }
       })(),

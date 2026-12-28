@@ -831,8 +831,8 @@ suite("Workbench - RunTestTool", () => {
       const extension = ds.add(new TestTestCollection());
       extension.resolveHandler = () => {};
       const { collection } = useCollection(extension);
-      collection.expand = async () => {
-        throw new Error("Discovery connection failed");
+      collection.expand = () => {
+        return Promise.reject(new Error("Discovery connection failed"));
       };
       const result = await invoke({ files: ["/workspace/a.ts"] });
       assert.deepStrictEqual(
@@ -1914,8 +1914,10 @@ suite("Workbench - RunTestTool", () => {
       useFile();
       const results = ds.add(new Emitter<ResultChangeEvent>());
       resultService.onResultsChanged = results.event;
-      testService.runTests = async () => {
-        throw new Error("Runner could not load /workspace/generated/a.js");
+      testService.runTests = () => {
+        return Promise.reject(
+          new Error("Runner could not load /workspace/generated/a.js"),
+        );
       };
       const result = await invoke({ files: ["/workspace/a.ts"] });
       assert.deepStrictEqual(

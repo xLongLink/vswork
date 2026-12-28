@@ -4342,9 +4342,11 @@ suite("NewChatWidget", () => {
                 ? {
                     id,
                     connectionStatus: constObservable({ kind: "disconnected" }),
-                    connect: async () => {
-                      throw new Error(
-                        "tunnel relay connect timed out after 30000ms",
+                    connect: () => {
+                      return Promise.reject(
+                        new Error(
+                          "tunnel relay connect timed out after 30000ms",
+                        ),
                       );
                     },
                   }
@@ -7722,8 +7724,8 @@ suite("NewChatWidget", () => {
     }
 
     test("does not replace a missing selected session with another grant", async () => {
-      const state = createProfileHarness(selectedSession, async () => {
-        throw new Error("Unexpected profile request");
+      const state = createProfileHarness(selectedSession, () => {
+        return Promise.reject(new Error("Unexpected profile request"));
       });
       state.sessions.pop();
 

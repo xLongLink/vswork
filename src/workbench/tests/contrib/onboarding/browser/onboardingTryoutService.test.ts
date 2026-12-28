@@ -282,8 +282,8 @@ suite("OnboardingTryoutService", () => {
   test("does not report starts or sensitive details for failed and unavailable attempts", async () => {
     const { service, telemetry } = createService();
     registerTryout();
-    const failed = registerPresentation(async () => {
-      throw new Error("sensitive failure detail");
+    const failed = registerPresentation(() => {
+      return Promise.reject(new Error("sensitive failure detail"));
     });
     await assert.rejects(
       service.run("test.tryout"),
@@ -887,15 +887,15 @@ suite("OnboardingTryoutService", () => {
   test("propagates preparation and execution failures instead of claiming success", async () => {
     const { service } = createService();
     registerTryout();
-    const registration = registerPresentation(async () => {
-      throw new Error("preparation failed");
+    const registration = registerPresentation(() => {
+      return Promise.reject(new Error("preparation failed"));
     });
     await assert.rejects(service.run("test.tryout"), /preparation failed/);
     registration.dispose();
     registerPresentation(async () => ({
       kind: "ready",
-      run: async () => {
-        throw new Error("execution failed");
+      run: () => {
+        return Promise.reject(new Error("execution failed"));
       },
     }));
     await assert.rejects(service.run("test.tryout"), /execution failed/);

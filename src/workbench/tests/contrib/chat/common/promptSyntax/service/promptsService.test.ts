@@ -3969,8 +3969,8 @@ suite("PromptsService", () => {
           extension,
           PromptsType.instructions,
           {
-            providePromptFiles: async () => {
-              throw new Error("provider failed");
+            providePromptFiles: () => {
+              return Promise.reject(new Error("provider failed"));
             },
           },
         ),

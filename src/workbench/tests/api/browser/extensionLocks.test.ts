@@ -240,8 +240,8 @@ suite("ExtensionLocks", () => {
     logOutcome(
       log,
       "rejecting",
-      lock.withLock(async () => {
-        throw new Error("rejected");
+      lock.withLock(() => {
+        return Promise.reject(new Error("rejected"));
       }),
     );
     logOutcome(
@@ -269,8 +269,8 @@ suite("ExtensionLocks", () => {
     const log: string[] = [];
     const { lock } = createExtensionHost(
       new (class extends mock<IExtensionLockService>() {
-        override async acquire(): Promise<void> {
-          throw new Error("the lock service failed");
+        override acquire(): Promise<void> {
+          return Promise.reject(new Error("the lock service failed"));
         }
         override async release(): Promise<void> {
           log.push("the request is released");

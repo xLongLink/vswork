@@ -140,8 +140,10 @@ suite("ChatAttachmentResolveService", () => {
           id: browserId,
           associatedResource,
         },
-        async () => {
-          throw new Error("Unexpected browser editor resolution.");
+        () => {
+          return Promise.reject(
+            new Error("Unexpected browser editor resolution."),
+          );
         },
       ),
     );

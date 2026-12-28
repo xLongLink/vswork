@@ -401,8 +401,10 @@ suite("extractImagesFromChatResponse", () => {
         },
       }),
     ]);
-    const result = await extractImagesFromChatResponse(response, async () => {
-      throw new Error("Referenced images should load lazily in the carousel");
+    const result = await extractImagesFromChatResponse(response, () => {
+      return Promise.reject(
+        new Error("Referenced images should load lazily in the carousel"),
+      );
     });
 
     assert.deepStrictEqual(

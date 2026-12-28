@@ -1296,8 +1296,8 @@ suite("IssueFormService", () => {
     } = createSubmissionService(false, false, {
       attachments: [attachedFile(attachment)],
     });
-    data.getGitHubAccessToken = async () => {
-      throw new Error("Authentication provider unavailable");
+    data.getGitHubAccessToken = () => {
+      return Promise.reject(new Error("Authentication provider unavailable"));
     };
     const result = await service.submitIssue(
       host,

@@ -376,8 +376,8 @@ class TestWorkbenchMcpManagementService extends mock<IWorkbenchMcpManagementServ
     return local;
   }
 
-  override async updateMetadata(): Promise<IWorkbenchLocalMcpServer> {
-    throw new Error("Not supported");
+  override updateMetadata(): Promise<IWorkbenchLocalMcpServer> {
+    return Promise.reject(new Error("Not supported"));
   }
 
   override async uninstall(): Promise<void> {}
@@ -1276,8 +1276,8 @@ suite("McpWorkbenchService", () => {
           },
         }),
         upcastPartial<ITextModelService>({
-          createModelReference: async () => {
-            throw new Error("No editor model");
+          createModelReference: () => {
+            return Promise.reject(new Error("No editor model"));
           },
         }),
         logService,
@@ -3328,8 +3328,8 @@ suite("McpWorkbenchService", () => {
           },
         }),
         upcastPartial<ITextModelService>({
-          createModelReference: async () => {
-            throw new Error("No editor model");
+          createModelReference: () => {
+            return Promise.reject(new Error("No editor model"));
           },
         }),
         logService,

@@ -126,8 +126,8 @@ suite("CanvasesPillControl", () => {
     const failing = createControl({
       owner,
       canvases,
-      closeCanvas: async () => {
-        throw new Error("provider unavailable");
+      closeCanvas: () => {
+        return Promise.reject(new Error("provider unavailable"));
       },
     });
     const unsupported = createControl({ owner, canvases });

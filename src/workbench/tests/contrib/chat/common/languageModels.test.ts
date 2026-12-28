@@ -196,11 +196,11 @@ suite("LanguageModels", function () {
           }));
           return modelMetadataAndIdentifier;
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -360,11 +360,11 @@ suite("LanguageModels", function () {
           }
           return [];
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -431,8 +431,8 @@ suite("LanguageModels", function () {
             result: defer.p,
           };
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -746,11 +746,11 @@ suite("LanguageModels", function () {
             identifier: `${m.vendor}/${m.id}`,
           }));
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -991,11 +991,11 @@ suite("LanguageModels", function () {
             identifier: "agent-host-copilotcli:openrouter/aion-labs/aion-3.0",
           },
         ],
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -1073,11 +1073,11 @@ suite("LanguageModels", function () {
             identifier: "copilot/gpt-5",
           },
         ],
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -1152,11 +1152,11 @@ suite("LanguageModels", function () {
             identifier: "copilotcli/auto",
           },
         ],
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -1477,11 +1477,11 @@ suite("LanguageModels", function () {
                 byokModelIdentifier,
               },
             })),
-          sendChatRequest: async () => {
-            throw new Error();
+          sendChatRequest: () => {
+            return Promise.reject(new Error());
           },
-          provideTokenCount: async () => {
-            throw new Error();
+          provideTokenCount: () => {
+            return Promise.reject(new Error());
           },
         }),
       );
@@ -1715,8 +1715,8 @@ suite("LanguageModels - Model Change Events", function () {
             },
           },
         ],
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -1784,8 +1784,8 @@ suite("LanguageModels - Model Change Events", function () {
             },
           },
         ],
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -1824,8 +1824,8 @@ suite("LanguageModels - Model Change Events", function () {
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: emitter.event,
         provideLanguageModelChatInfo: () => Promise.resolve([]),
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -1864,8 +1864,8 @@ suite("LanguageModels - Model Change Events", function () {
             },
           },
         ],
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -1913,8 +1913,8 @@ suite("LanguageModels - Model Change Events", function () {
             void started.complete();
             return discovery.p;
           },
-          sendChatRequest: async () => {
-            throw new Error();
+          sendChatRequest: () => {
+            return Promise.reject(new Error());
           },
           provideTokenCount: () => Promise.resolve(0),
         }),
@@ -2000,8 +2000,8 @@ suite("LanguageModels - Model Change Events", function () {
           void started.complete();
           return discovery.p;
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -2024,8 +2024,8 @@ suite("LanguageModels - Model Change Events", function () {
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None,
         provideLanguageModelChatInfo: () => Promise.resolve(models),
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
         provideTokenCount: () => Promise.resolve(0),
       }),
@@ -2092,8 +2092,8 @@ suite("LanguageModels - Model Change Events", function () {
               },
             },
           ],
-          sendChatRequest: async () => {
-            throw new Error();
+          sendChatRequest: () => {
+            return Promise.reject(new Error());
           },
           provideTokenCount: () => Promise.resolve(0),
         }),
@@ -2153,11 +2153,11 @@ suite("LanguageModels - Model Change Events", function () {
             },
           ];
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -2184,11 +2184,11 @@ suite("LanguageModels - Model Change Events", function () {
       languageModelsService.registerLanguageModelProvider("test-vendor", {
         onDidChange: Event.None,
         provideLanguageModelChatInfo: () => Promise.resolve([]),
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -2232,11 +2232,11 @@ suite("LanguageModels - Model Change Events", function () {
           return { dispose: () => {} };
         },
         provideLanguageModelChatInfo: () => Promise.resolve(models),
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -2290,11 +2290,11 @@ suite("LanguageModels - Model Change Events", function () {
           return { dispose: () => {} };
         },
         provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -2354,11 +2354,11 @@ suite("LanguageModels - Model Change Events", function () {
           return { dispose: () => {} };
         },
         provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -2410,11 +2410,11 @@ suite("LanguageModels - Model Change Events", function () {
           return { dispose: () => {} };
         },
         provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -2501,11 +2501,11 @@ suite("LanguageModels - Model Change Events", function () {
             ];
           }
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -2842,8 +2842,8 @@ suite("LanguageModels - Per-Model Configuration", function () {
           void defer.complete(undefined);
           return { stream: stream.asyncIterable, result: defer.p };
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -3084,11 +3084,11 @@ suite(
             }
             return [];
           },
-          sendChatRequest: async () => {
-            throw new Error();
+          sendChatRequest: () => {
+            return Promise.reject(new Error());
           },
-          provideTokenCount: async () => {
-            throw new Error();
+          provideTokenCount: () => {
+            return Promise.reject(new Error());
           },
         }),
       );
@@ -3253,11 +3253,11 @@ suite("LanguageModels - Duplicate configuration-only groups", () => {
             },
           },
         ],
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -3738,11 +3738,11 @@ suite("LanguageModels - Provider Group Detail Fallback", function () {
             },
           ];
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -3829,11 +3829,11 @@ suite("LanguageModels - Provider Group Detail Fallback", function () {
             },
           ];
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -3922,11 +3922,11 @@ suite("LanguageModels - Provider Group Detail Fallback", function () {
             },
           ];
         },
-        sendChatRequest: async () => {
-          throw new Error();
+        sendChatRequest: () => {
+          return Promise.reject(new Error());
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -4050,8 +4050,8 @@ suite("LanguageModels - Provider Deprecation Notice", function () {
           stream: AsyncIterableObject.EMPTY,
           result: Promise.resolve(undefined),
         }),
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -4343,8 +4343,8 @@ suite("LanguageModels - provider usage telemetry", function () {
           void defer.complete();
           return { stream: stream.asyncIterable, result: defer.p };
         },
-        provideTokenCount: async () => {
-          throw new Error();
+        provideTokenCount: () => {
+          return Promise.reject(new Error());
         },
       }),
     );
@@ -4516,11 +4516,11 @@ suite("LanguageModels - pin telemetry", function () {
               } satisfies ILanguageModelChatMetadata,
             },
           ],
-          sendChatRequest: async () => {
-            throw new Error();
+          sendChatRequest: () => {
+            return Promise.reject(new Error());
           },
-          provideTokenCount: async () => {
-            throw new Error();
+          provideTokenCount: () => {
+            return Promise.reject(new Error());
           },
         }),
       );

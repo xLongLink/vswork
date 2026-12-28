@@ -32,8 +32,8 @@ suite("Artifact file storage", () => {
   test("a failure before replacement leaves storage and the published state unchanged", async () => {
     const storage = new FileArtifactIntegrationStorage(resource, {
       ...fs,
-      rename: async () => {
-        throw new Error("Rename failed");
+      rename: () => {
+        return Promise.reject(new Error("Rename failed"));
       },
     });
     const ledger = new ArtifactIntegrationStore(

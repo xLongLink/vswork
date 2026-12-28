@@ -1032,11 +1032,11 @@ suite("SessionModelSelection", () => {
                 },
               ];
             },
-            sendChatRequest: async () => {
-              throw new Error("Unexpected model request");
+            sendChatRequest: () => {
+              return Promise.reject(new Error("Unexpected model request"));
             },
-            provideTokenCount: async () => {
-              throw new Error("Unexpected token count");
+            provideTokenCount: () => {
+              return Promise.reject(new Error("Unexpected token count"));
             },
           }),
         );

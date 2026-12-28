@@ -563,8 +563,8 @@ suite("InstallFromSourceAction", () => {
 
   test(`shows the harness's installation errors as notifications`, async () => {
     const fixture = createFixture(
-      new TestPluginOperations(async () => {
-        throw new Error("The plugin is invalid");
+      new TestPluginOperations(() => {
+        return Promise.reject(new Error("The plugin is invalid"));
       }),
     );
     const shown = Event.toPromise(fixture.showEmitter.event);

@@ -56,8 +56,10 @@ suite("Agent Plugin Commands", () => {
       onDidChangeUpdates: Event.None,
       checkForUpdates: () => Promise.resolve([]),
       refreshAndCheckForUpdates: () => Promise.resolve([]),
-      update: async () => {
-        throw new Error("The command must not update every plugin");
+      update: () => {
+        return Promise.reject(
+          new Error("The command must not update every plugin"),
+        );
       },
     };
     instantiationService.stub(
@@ -71,8 +73,8 @@ suite("Agent Plugin Commands", () => {
         });
         override checkAndApply =
           checkAndApply ??
-          (async () => {
-            throw new Error("Unexpected update");
+          (() => {
+            return Promise.reject(new Error("Unexpected update"));
           });
       })(),
     );
@@ -167,8 +169,8 @@ suite("Agent Plugin Commands", () => {
   });
 
   test("asks for a Copilot CLI chat instead of updating every plugin when none is selected", async () => {
-    const { run, legacyUpdates, notifications } = setupCommands(async () => {
-      throw new Error("Unexpected update");
+    const { run, legacyUpdates, notifications } = setupCommands(() => {
+      return Promise.reject(new Error("Unexpected update"));
     }, false);
 
     await run();

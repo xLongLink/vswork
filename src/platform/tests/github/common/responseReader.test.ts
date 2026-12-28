@@ -173,8 +173,8 @@ suite("Response readers", () => {
     );
     cancelResponseBody(
       {
-        cancel: async () => {
-          throw new Error("Cancellation failed");
+        cancel: () => {
+          return Promise.reject(new Error("Cancellation failed"));
         },
       },
       log,

@@ -86,9 +86,11 @@ suite("RemoteTerminalChannelClient", () => {
       new TestContextService(),
     );
     instantiationService.stub(IConfigurationResolverService, {
-      resolveAsync: async () => {
-        throw new Error(
-          "No configuration variables are resolved by this focused request test",
+      resolveAsync: () => {
+        return Promise.reject(
+          new Error(
+            "No configuration variables are resolved by this focused request test",
+          ),
         );
       },
     });

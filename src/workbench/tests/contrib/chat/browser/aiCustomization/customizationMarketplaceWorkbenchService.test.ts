@@ -619,8 +619,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       onDidChange: Event.None,
       onDidChangeMarketplaces: Event.None,
       list: () => Promise.resolve(marketplaces),
-      add: async () => {
-        throw new Error("Unexpected add");
+      add: () => {
+        return Promise.reject(new Error("Unexpected add"));
       },
       queryMarketplace: async (_session, marketplace) => ({
         items: [
@@ -1389,8 +1389,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
       {
-        async query() {
-          throw new Error("Feed retrieval must not search");
+        query() {
+          return Promise.reject(new Error("Feed retrieval must not search"));
         },
         async getFeed(_session, id) {
           requests.push(id);
@@ -1472,8 +1472,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
       {
-        async query() {
-          throw new Error("Unexpected search");
+        query() {
+          return Promise.reject(new Error("Unexpected search"));
         },
         getFeed(_session, _feedId, token) {
           requestCount++;
@@ -1567,8 +1567,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       })(),
       new (class extends mock<ICopilotConnectorsService>() {})(),
       {
-        async query() {
-          throw new Error("Unexpected search");
+        query() {
+          return Promise.reject(new Error("Unexpected search"));
         },
         getFeed(_session, feedId) {
           const result =
@@ -1800,8 +1800,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
         })(),
         new (class extends mock<ICopilotConnectorsService>() {})(),
         {
-          async query() {
-            throw new Error("Unexpected search");
+          query() {
+            return Promise.reject(new Error("Unexpected search"));
           },
           getFeed(_session, _feedId, token) {
             tokens.push(token);

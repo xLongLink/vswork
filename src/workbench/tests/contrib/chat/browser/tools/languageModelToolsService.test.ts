@@ -4545,8 +4545,8 @@ suite("LanguageModelToolsService", () => {
       "mcp_private_errorTool",
       {
         prepareToolInvocation: () => Promise.resolve({}),
-        invoke: async () => {
-          throw new Error("Tool error");
+        invoke: () => {
+          return Promise.reject(new Error("Tool error"));
         },
       },
       {
@@ -4606,8 +4606,8 @@ suite("LanguageModelToolsService", () => {
     const { service, chatService } = createTestToolsService(store, {
       telemetryService,
       serviceCtor: class extends LanguageModelToolsService {
-        protected override async hashToolId(): Promise<string> {
-          throw new Error("Digest unavailable");
+        protected override hashToolId(): Promise<string> {
+          return Promise.reject(new Error("Digest unavailable"));
         }
       },
     });
@@ -5190,8 +5190,8 @@ suite("LanguageModelToolsService", () => {
       store,
       toolData.id,
       {
-        invoke: async () => {
-          throw new Error("Tool execution failed");
+        invoke: () => {
+          return Promise.reject(new Error("Tool execution failed"));
         },
       },
       toolData,

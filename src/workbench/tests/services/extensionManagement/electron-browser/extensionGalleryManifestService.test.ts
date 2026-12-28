@@ -1253,10 +1253,8 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       IAuthenticationService,
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getSessions(): Promise<
-          readonly AuthenticationSession[]
-        > {
-          throw new Error("Auth service unavailable");
+        override getSessions(): Promise<readonly AuthenticationSession[]> {
+          return Promise.reject(new Error("Auth service unavailable"));
         }
       })(),
     );
@@ -1282,8 +1280,8 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       new (class extends mock<IDefaultAccountService>() {
         override readonly onDidChangeDefaultAccount =
           onDidChangeDefaultAccount.event;
-        override async getDefaultAccount(): Promise<IDefaultAccount> {
-          throw new Error("Account service unavailable");
+        override getDefaultAccount(): Promise<IDefaultAccount> {
+          return Promise.reject(new Error("Account service unavailable"));
         }
       })(),
     );

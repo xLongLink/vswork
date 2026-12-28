@@ -994,8 +994,8 @@ suite("OAuth", () => {
     test("fetchDynamicRegistration should handle response.json() failure", async () => {
       fetchStub.resolves({
         ok: true,
-        json: async () => {
-          throw new Error("JSON parsing failed");
+        json: () => {
+          return Promise.reject(new Error("JSON parsing failed"));
         },
       });
 
@@ -1015,8 +1015,8 @@ suite("OAuth", () => {
     test("fetchDynamicRegistration should handle response.text() failure for error cases", async () => {
       fetchStub.resolves({
         ok: false,
-        text: async () => {
-          throw new Error("Text parsing failed");
+        text: () => {
+          return Promise.reject(new Error("Text parsing failed"));
         },
       });
 
@@ -1227,8 +1227,8 @@ suite("OAuth", () => {
       fetchStub.resolves({
         status: 500,
         statusText: "Internal Server Error",
-        text: async () => {
-          throw new Error("Cannot read response");
+        text: () => {
+          return Promise.reject(new Error("Cannot read response"));
         },
       });
 
@@ -2109,8 +2109,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2159,8 +2159,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2168,8 +2168,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2313,8 +2313,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2366,8 +2366,8 @@ suite("OAuth", () => {
         status: 500,
         text: () => Promise.resolve("Internal Server Error"),
         statusText: "Internal Server Error",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2404,8 +2404,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2414,8 +2414,8 @@ suite("OAuth", () => {
         status: 500,
         text: () => Promise.resolve("Internal Server Error"),
         statusText: "Internal Server Error",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2457,8 +2457,8 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 200,
-        json: async () => {
-          throw new Error("Invalid JSON");
+        json: () => {
+          return Promise.reject(new Error("Invalid JSON"));
         },
         text: () => Promise.resolve("Invalid JSON"),
         statusText: "OK",
@@ -2606,8 +2606,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2635,12 +2635,12 @@ suite("OAuth", () => {
 
       fetchStub.resolves({
         status: 500,
-        text: async () => {
-          throw new Error("Cannot read text");
+        text: () => {
+          return Promise.reject(new Error("Cannot read text"));
         },
         statusText: "Internal Server Error",
-        json: async () => {
-          throw new Error("Cannot read json");
+        json: () => {
+          return Promise.reject(new Error("Cannot read json"));
         },
       });
 
@@ -2679,8 +2679,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 
@@ -2688,8 +2688,8 @@ suite("OAuth", () => {
         status: 404,
         text: () => Promise.resolve("Not Found"),
         statusText: "Not Found",
-        json: async () => {
-          throw new Error("Not JSON");
+        json: () => {
+          return Promise.reject(new Error("Not JSON"));
         },
       });
 

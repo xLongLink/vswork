@@ -182,8 +182,8 @@ suite("Customization marketplace install telemetry", () => {
           installKind: "configuredPlugin",
           origin: "search",
         },
-        async () => {
-          throw new Error("private installation error");
+        () => {
+          return Promise.reject(new Error("private installation error"));
         },
       ),
       /private installation error/,
@@ -199,8 +199,8 @@ suite("Customization marketplace install telemetry", () => {
           installKind: "mcpGallery",
           origin: "browseFallback",
         },
-        async () => {
-          throw new Error("private cancellation error");
+        () => {
+          return Promise.reject(new Error("private cancellation error"));
         },
         cancellation.token,
       ),

@@ -71,7 +71,7 @@ suite("Suggest Widget Model", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, context, model }) => {
+      async ({ editor, context, model }) => {
         let last: boolean | undefined = undefined;
         const history = new Array<boolean>();
         const d = autorun((reader) => {
@@ -117,7 +117,7 @@ suite("Suggest Widget Model", () => {
         suggest: { preview: true },
         quickSuggestions: { other: "on", comments: "off", strings: "off" },
       },
-      async ({ editor, editorViewModel, context, model }) => {
+      async ({ editor, context }) => {
         context.keyboardType("h");
         const suggestController = editor.getContribution(
           SuggestController.ID,

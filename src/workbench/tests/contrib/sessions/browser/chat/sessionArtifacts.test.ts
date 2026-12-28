@@ -1965,8 +1965,8 @@ suite("Session Artifacts", () => {
       false,
       upcastPartial<IWorkbenchGitHubService>({
         onDidChangeDefaultClient: Event.None,
-        acquireDefaultAccountClient: async () => {
-          throw new Error("offline");
+        acquireDefaultAccountClient: () => {
+          return Promise.reject(new Error("offline"));
         },
       }),
     );
@@ -3123,8 +3123,8 @@ suite("Session Artifacts", () => {
     const action =
       harness.presentation.referenceSections.get()[0].entries[0]
         .toolbarActions![0];
-    harness.setWriteText(async () => {
-      throw new Error("Clipboard unavailable");
+    harness.setWriteText(() => {
+      return Promise.reject(new Error("Clipboard unavailable"));
     });
     await assert.rejects(async () => {
       await action.run();
@@ -3222,8 +3222,8 @@ suite("Session Artifacts", () => {
     });
     await updated.run();
     states.push(state());
-    harness.setWriteText(async () => {
-      throw new Error("Clipboard unavailable");
+    harness.setWriteText(() => {
+      return Promise.reject(new Error("Clipboard unavailable"));
     });
     await assert.rejects(async () => {
       await updated.run();
@@ -3233,8 +3233,8 @@ suite("Session Artifacts", () => {
     const slowWrite = new DeferredPromise<void>();
     harness.setWriteText(() => slowWrite.p);
     const slowCopy = updated.run();
-    harness.setWriteText(async () => {
-      throw new Error("Clipboard unavailable");
+    harness.setWriteText(() => {
+      return Promise.reject(new Error("Clipboard unavailable"));
     });
     await assert.rejects(async () => {
       await updated.run();

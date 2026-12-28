@@ -159,8 +159,8 @@ suite("ChatTerminalToolExplanation", () => {
     let supported = false;
     instantiationService.stub(IChatSideChatService, {
       canAskInSideChat: () => supported,
-      askInSideChat: async () => {
-        throw new Error("Unavailable");
+      askInSideChat: () => {
+        return Promise.reject(new Error("Unavailable"));
       },
     });
     const error = sinon.spy();

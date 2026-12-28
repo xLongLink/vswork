@@ -323,8 +323,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("a fresh cache from a different scope is not retained when refetch fails", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService);
     const cachedPolicy = {
@@ -359,8 +359,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("a cache from a different scope is not retained by forced refresh failure or retry blocking", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
@@ -585,8 +585,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("failed forced refresh retains cached managed settings when no rejection is known", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(false);
@@ -610,8 +610,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("failed forced refresh blocks without treating cached settings as fresh", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(true);
@@ -643,8 +643,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("retry after a failed forced refresh stays forced and blocked", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(true);
@@ -679,8 +679,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("automatic refreshes stop after failure while explicit retry bypasses the guard", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(true);
@@ -713,8 +713,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("settings without a refresh requirement do not latch failures", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService);
     const cachedPolicy = createCachedPolicy(false);
@@ -964,8 +964,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("managed settings source change preserves a prior blocked state", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const changed = disposables.add(new Emitter<ManagedSettingsData>());
     const provider = await createProvider(
@@ -1002,8 +1002,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("managed-settings failure guard is scoped to the account", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
@@ -1019,8 +1019,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("forced managed-settings attempt uses only the selected authentication session", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,
@@ -1514,8 +1514,8 @@ suite("DefaultAccountProvider", () => {
     }));
 
   test("native false disables a cached server refresh requirement", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: false,
@@ -1717,8 +1717,8 @@ suite("DefaultAccountProvider", () => {
   });
 
   test("re-enabled refresh requirement restores the prior blocked state", async () => {
-    const requestService = new TestRequestService(async () => {
-      throw new Error("managed settings unavailable");
+    const requestService = new TestRequestService(() => {
+      return Promise.reject(new Error("managed settings unavailable"));
     });
     const client = createPolicyClient(requestService, {
       [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true,

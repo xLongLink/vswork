@@ -723,8 +723,8 @@ export class TestWorkspaceTrustManagementService
     this.trustedUris = new ResourceSet(folders);
   }
 
-  async setUrisTrust(_uris: URI[], _trusted: boolean): Promise<void> {
-    throw new Error("Method not implemented.");
+  setUrisTrust(_uris: URI[], _trusted: boolean): Promise<void> {
+    return Promise.reject(new Error("Method not implemented."));
   }
 
   canSetParentFolderTrust(): boolean {
@@ -739,8 +739,8 @@ export class TestWorkspaceTrustManagementService
     return true;
   }
 
-  async resolveWorkspaceTrust(): Promise<void> {
-    throw new Error("Method not implemented.");
+  resolveWorkspaceTrust(): Promise<void> {
+    return Promise.reject(new Error("Method not implemented."));
   }
 
   isWorkspaceTrusted(): boolean {
@@ -808,18 +808,18 @@ export class TestWorkspaceTrustRequestService
     return this.requestOpenUrisHandler(uris);
   }
 
-  async completeOpenFilesTrustRequest(
+  completeOpenFilesTrustRequest(
     _result: WorkspaceTrustUriResponse,
     _saveResponse: boolean,
   ): Promise<void> {
-    throw new Error("Method not implemented.");
+    return Promise.reject(new Error("Method not implemented."));
   }
 
-  async completeResourcesTrustRequest(
+  completeResourcesTrustRequest(
     _uri: URI,
     _result: WorkspaceTrustUriResponse,
   ): Promise<void> {
-    throw new Error("Method not implemented.");
+    return Promise.reject(new Error("Method not implemented."));
   }
 
   async requestResourcesTrust(
@@ -832,8 +832,8 @@ export class TestWorkspaceTrustRequestService
     throw new Error("Method not implemented.");
   }
 
-  async completeWorkspaceTrustRequest(_trusted?: boolean): Promise<void> {
-    throw new Error("Method not implemented.");
+  completeWorkspaceTrustRequest(_trusted?: boolean): Promise<void> {
+    return Promise.reject(new Error("Method not implemented."));
   }
 
   async requestWorkspaceTrust(

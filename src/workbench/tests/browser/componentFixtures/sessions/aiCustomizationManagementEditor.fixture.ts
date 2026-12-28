@@ -7339,16 +7339,16 @@ function renderEmbeddedPluginDetail(
       reg.defineInstance(
         IFileService,
         new (class extends mock<IFileService>() {
-          override async readFile(): Promise<IFileContent> {
-            throw new Error("Fixture README not found");
+          override readFile(): Promise<IFileContent> {
+            return Promise.reject(new Error("Fixture README not found"));
           }
         })(),
       );
       reg.defineInstance(
         IRequestService,
         new (class extends mock<IRequestService>() {
-          override async request(): Promise<IRequestContext> {
-            throw new Error("Fixture request unavailable");
+          override request(): Promise<IRequestContext> {
+            return Promise.reject(new Error("Fixture request unavailable"));
           }
         })(),
       );

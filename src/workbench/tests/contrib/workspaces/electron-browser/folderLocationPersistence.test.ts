@@ -621,8 +621,8 @@ suite("FolderLocationPersistenceContribution", () => {
       const fixture = createFixture({
         persisted,
         resolveLocation: () => new Promise(() => {}),
-        setFolderLocation: async () => {
-          throw new Error("failed");
+        setFolderLocation: () => {
+          return Promise.reject(new Error("failed"));
         },
       });
       await timeout(FOLDER_LOCATION_RESOLUTION_TIMEOUT + 1);

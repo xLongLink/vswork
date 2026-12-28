@@ -117,7 +117,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider, inlineSuggest: { enabled: false } },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ context }) => {
         context.keyboardType("foo");
         await timeout(1000);
 
@@ -133,7 +133,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ model, context }) => {
         context.keyboardType("foo");
         provider.setReturnValue({
           insertText: "foobar",
@@ -158,7 +158,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider, inlineSuggest: { enabled: true } },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ context }) => {
         context.keyboardType("foo");
 
         provider.setReturnValue({
@@ -183,7 +183,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ model, context }) => {
         provider.setReturnValue({
           insertText: "foobar",
           range: new Range(1, 1, 1, 4),
@@ -220,7 +220,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("  ");
         provider.setReturnValue({
           insertText: "foo",
@@ -250,7 +250,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("\t\t");
         provider.setReturnValue({
           insertText: "foo",
@@ -280,7 +280,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("buzz  ");
         provider.setReturnValue({
           insertText: "foo",
@@ -307,7 +307,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context, logger }) => {
+      async ({ model, context, logger }) => {
         context.keyboardType("foo");
         provider.setReturnValue({
           insertText: "foobar1",
@@ -364,7 +364,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ model, context }) => {
         Promise.resolve(model.trigger()).catch(onUnexpectedError);
 
         context.keyboardType("f");
@@ -392,7 +392,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider, inlineSuggest: { enabled: true } },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ context }) => {
         context.keyboardType("foo");
 
         provider.setReturnValue({
@@ -424,7 +424,7 @@ suite("Inline Completions", () => {
       await withAsyncTestCodeEditorAndInlineCompletionsModel(
         "",
         { fakeClock: true, provider },
-        async ({ editor, editorViewModel, model, context }) => {
+        async ({ model, context }) => {
           provider.setReturnValue({ insertText: "foobar" });
           context.keyboardType("foo");
           Promise.resolve(model.trigger()).catch(onUnexpectedError);
@@ -457,13 +457,7 @@ suite("Inline Completions", () => {
     });
 
     async function setupScenario(
-      {
-        editor,
-        editorViewModel,
-        model,
-        context,
-        store,
-      }: IWithAsyncTestCodeEditorAndInlineCompletionsModel,
+      { model, context }: IWithAsyncTestCodeEditorAndInlineCompletionsModel,
       provider: MockInlineCompletionsProvider,
     ): Promise<void> {
       assert.deepStrictEqual(context.getAndClearViewStates(), [""]);
@@ -582,7 +576,7 @@ suite("Inline Completions", () => {
       await withAsyncTestCodeEditorAndInlineCompletionsModel(
         "",
         { fakeClock: true, provider },
-        async ({ editor, editorViewModel, model, context }) => {
+        async ({ model, context }) => {
           context.keyboardType("fooba");
 
           provider.setReturnValue({
@@ -622,7 +616,7 @@ suite("Inline Completions", () => {
       await withAsyncTestCodeEditorAndInlineCompletionsModel(
         "",
         { fakeClock: true, provider },
-        async ({ editor, editorViewModel, model, context }) => {
+        async ({ model, context }) => {
           provider.setReturnValue({
             insertText: "foobar",
             range: new Range(1, 1, 1, 4),
@@ -668,7 +662,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ model, context }) => {
         context.keyboardType("h");
         provider.setReturnValue(
           { insertText: "helloworld", range: new Range(1, 1, 1, 2) },
@@ -701,7 +695,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider, inlineSuggest: { enabled: true } },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ context }) => {
         context.keyboardType("hello\n");
         context.cursorLeft();
         context.keyboardType("x");
@@ -756,7 +750,7 @@ suite("Inline Completions", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("buzz\nbaz");
         provider.setReturnValue({
           insertText: "bazz",
@@ -795,7 +789,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("console\nconsole\n");
         editor.setSelections([
           new Selection(1, 1000, 1, 1000),
@@ -821,7 +815,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("console.log()\nconsole.log\n");
         editor.setSelections([
           new Selection(1, 12, 1, 12),
@@ -847,7 +841,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("console.log()\nconsole.warn\n");
         editor.setSelections([
           new Selection(1, 12, 1, 12),
@@ -885,7 +879,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("let\nlet\n");
         editor.setSelections([
           new Selection(1, 1000, 1, 1000),
@@ -912,7 +906,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("for ()\nfor \n");
         editor.setSelections([
           new Selection(1, 5, 1, 5),
@@ -942,7 +936,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType(`console.log()\nconsole.warnnnn\n`);
         editor.setSelections([
           new Selection(1, 12, 1, 12),
@@ -972,7 +966,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider, inlineSuggest: { enabled: true } },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("foo");
         provider.setReturnValue({
           insertText: "foobar",
@@ -1023,7 +1017,7 @@ suite("Multi Cursor Support", () => {
     await withAsyncTestCodeEditorAndInlineCompletionsModel(
       "",
       { fakeClock: true, provider, inlineSuggest: { enabled: true } },
-      async ({ editor, editorViewModel, model, context }) => {
+      async ({ editor, model, context }) => {
         context.keyboardType("foo");
         provider.setReturnValue({
           insertText: "foobar",

@@ -159,8 +159,8 @@ suite("MobileImageViewer", () => {
 
   test("opens on the requested image, reports read and decode errors, and closes on Escape", async () => {
     const viewer = store.add(
-      new MobileImageViewer(container, args, async () => {
-        throw new Error("not found");
+      new MobileImageViewer(container, args, () => {
+        return Promise.reject(new Error("not found"));
       }),
     );
     let closed = 0;
@@ -196,8 +196,8 @@ suite("MobileImageViewer", () => {
       container.dir = direction;
       container.style.cssText = "width: 390px; height: 640px; contain: layout;";
       const viewer = store.add(
-        new MobileImageViewer(container, args, async () => {
-          throw new Error("not found");
+        new MobileImageViewer(container, args, () => {
+          return Promise.reject(new Error("not found"));
         }),
       );
       const track = container.querySelector<HTMLElement>(
@@ -248,8 +248,8 @@ suite("MobileImageViewer", () => {
           },
           startIndex: 0,
         },
-        async () => {
-          throw new Error("Expected inline media");
+        () => {
+          return Promise.reject(new Error("Expected inline media"));
         },
       ),
     );

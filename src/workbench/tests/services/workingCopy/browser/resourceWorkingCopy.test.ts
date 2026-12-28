@@ -37,8 +37,8 @@ suite("ResourceWorkingCopy", function () {
     isDirty(): boolean {
       return false;
     }
-    async backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
-      throw new Error("Method not implemented.");
+    backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
+      return Promise.reject(new Error("Method not implemented."));
     }
     save(_options?: ISaveOptions): Promise<boolean> {
       return Promise.resolve(false);

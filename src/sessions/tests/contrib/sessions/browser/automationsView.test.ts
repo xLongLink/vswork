@@ -7794,8 +7794,8 @@ suite("AutomationsCardsWidget", () => {
           });
         }
 
-        override async writeFile(): Promise<IFileStatWithMetadata> {
-          throw new Error("Unexpected write");
+        override writeFile(): Promise<IFileStatWithMetadata> {
+          return Promise.reject(new Error("Unexpected write"));
         }
       })(),
     );

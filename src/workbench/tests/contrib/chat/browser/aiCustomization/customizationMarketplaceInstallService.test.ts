@@ -3381,8 +3381,8 @@ suite("CustomizationMarketplaceInstallService", () => {
       const fixture = await createFixture();
       const candidate = connectorResource();
       await fixture.service.install(candidate);
-      fixture.connectorsService.onDisconnect = async () => {
-        throw new Error("Disconnect failed");
+      fixture.connectorsService.onDisconnect = () => {
+        return Promise.reject(new Error("Disconnect failed"));
       };
       await assert.rejects(
         fixture.service.uninstall(candidate),

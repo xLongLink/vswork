@@ -366,8 +366,10 @@ export async function withAsyncTestCodeEditorAndInlineCompletionsModel<T>(
             },
           } as any);
           options.serviceCollection.set(IBulkEditService, {
-            apply: async () => {
-              throw new Error("IBulkEditService.apply not implemented");
+            apply: () => {
+              return Promise.reject(
+                new Error("IBulkEditService.apply not implemented"),
+              );
             },
             hasPreviewHandler: () => {
               throw new Error(

@@ -93,8 +93,8 @@ suite("ExtHostTask", () => {
       TaskScope.Workspace,
       "test",
       "test",
-      new CustomExecution(async () => {
-        throw new Error("Discovery must not execute the task");
+      new CustomExecution(() => {
+        return Promise.reject(new Error("Discovery must not execute the task"));
       }),
     );
   }

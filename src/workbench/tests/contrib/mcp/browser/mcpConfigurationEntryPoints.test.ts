@@ -293,11 +293,15 @@ suite("MCP configuration entry points", () => {
           FileOperationResult.FILE_NOT_FOUND,
         );
       },
-      createFile: async () => {
-        throw new Error("The destination UI must not create files");
+      createFile: () => {
+        return Promise.reject(
+          new Error("The destination UI must not create files"),
+        );
       },
-      writeFile: async () => {
-        throw new Error("The destination UI must not write files");
+      writeFile: () => {
+        return Promise.reject(
+          new Error("The destination UI must not write files"),
+        );
       },
     });
     instantiation.stub(IEditorService, {});
@@ -1678,8 +1682,8 @@ suite("MCP configuration entry points", () => {
             getActiveDescriptor: () =>
               upcastDeepPartial<IHarnessDescriptor>({
                 mcpConfigurationProvider: {
-                  addGlobal: async () => {
-                    throw new Error("Provider failed");
+                  addGlobal: () => {
+                    return Promise.reject(new Error("Provider failed"));
                   },
                 },
               }),

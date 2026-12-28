@@ -153,8 +153,8 @@ suite("NativeCustomizationMarketplaceService", () => {
     services.stub(
       IMcpGalleryService,
       new (class extends mock<IMcpGalleryService>() {
-        override async queryPage(): Promise<never> {
-          throw new Error("MCP registry unavailable");
+        override queryPage(): Promise<never> {
+          return Promise.reject(new Error("MCP registry unavailable"));
         }
       })(),
     );

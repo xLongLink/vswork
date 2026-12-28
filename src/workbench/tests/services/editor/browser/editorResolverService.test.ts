@@ -600,7 +600,7 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: new TestFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
@@ -703,13 +703,13 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: new TestFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
           ),
         }),
-        createUntitledEditorInput: ({ resource, options }, _group) => ({
+        createUntitledEditorInput: ({ resource }, _group) => ({
           editor: new TestFileEditorInput(
             resource ? resource : URI.from({ scheme: Schemas.untitled }),
             UNTITLED_TEST_EDITOR_INPUT_ID,
@@ -778,7 +778,7 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: constructDisposableFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
@@ -798,7 +798,7 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: constructDisposableFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
@@ -847,14 +847,14 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: constructDisposableFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
             disposables,
           ),
         }),
-        createDiffEditorInput: ({ modified, original, options }, _group) => ({
+        createDiffEditorInput: ({ modified, original }, _group) => ({
           editor: accessor.instantiationService.createInstance(
             DiffEditorInput,
             "name",
@@ -1460,14 +1460,14 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: constructDisposableFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
             disposables,
           ),
         }),
-        createDiffEditorInput: ({ modified, original, options }, _group) => {
+        createDiffEditorInput: ({ modified, original }, _group) => {
           diffOneCounter++;
           return {
             editor: accessor.instantiationService.createInstance(
@@ -1501,13 +1501,13 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: new TestFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
           ),
         }),
-        createDiffEditorInput: ({ modified, original, options }, _group) => {
+        createDiffEditorInput: ({ modified, original }, _group) => {
           diffTwoCounter++;
           return {
             editor: accessor.instantiationService.createInstance(
@@ -1541,13 +1541,13 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: new TestFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
           ),
         }),
-        createDiffEditorInput: ({ modified, original, options }, _group) => {
+        createDiffEditorInput: ({ modified, original }, _group) => {
           defaultDiffCounter++;
           return {
             editor: accessor.instantiationService.createInstance(
@@ -1734,7 +1734,7 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: new TestFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
@@ -2790,7 +2790,7 @@ suite("EditorResolverService", () => {
       testEditorInfo,
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: new TestFileEditorInput(
             URI.parse(resource.toString()),
             TEST_EDITOR_INPUT_ID,
@@ -2804,7 +2804,7 @@ suite("EditorResolverService", () => {
       testEditorInfo,
       {},
       {
-        createDiffEditorInput: ({ modified, original, options }, _group) => ({
+        createDiffEditorInput: ({ modified, original }, _group) => ({
           editor: accessor.instantiationService.createInstance(
             DiffEditorInput,
             "name",
@@ -3037,14 +3037,14 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: constructDisposableFileEditorInput(
             URI.parse(resource.toString()),
             CUSTOM_EDITOR_INPUT_ID,
             disposables,
           ),
         }),
-        createDiffEditorInput: ({ modified, original, options }, _group) => ({
+        createDiffEditorInput: ({ modified, original }, _group) => ({
           editor: accessor.instantiationService.createInstance(
             DiffEditorInput,
             "name",
@@ -3123,14 +3123,14 @@ suite("EditorResolverService", () => {
       },
       {},
       {
-        createEditorInput: ({ resource, options }, _group) => ({
+        createEditorInput: ({ resource }, _group) => ({
           editor: constructDisposableFileEditorInput(
             URI.parse(resource.toString()),
             CUSTOM_EDITOR_INPUT_ID,
             disposables,
           ),
         }),
-        createDiffEditorInput: ({ modified, original, options }, _group) => ({
+        createDiffEditorInput: ({ modified, original }, _group) => ({
           editor: accessor.instantiationService.createInstance(
             DiffEditorInput,
             "name",

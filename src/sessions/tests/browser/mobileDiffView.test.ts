@@ -78,8 +78,8 @@ suite("MobileDiffView resource presentation", () => {
         { diff },
         upcastPartial<ITextFileService>({}),
         language,
-        async () => {
-          throw new Error("Snapshot expired");
+        () => {
+          return Promise.reject(new Error("Snapshot expired"));
         },
       ),
     );

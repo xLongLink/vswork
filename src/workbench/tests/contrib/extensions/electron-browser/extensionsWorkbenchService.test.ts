@@ -1191,13 +1191,9 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       CancellationToken.None,
     );
     const afterOmitted = extension.deprecationInfo;
-    instantiationService.stub(
-      IExtensionGalleryService,
-      "getExtensions",
-      async () => {
-        throw new Error("Gallery unavailable");
-      },
-    );
+    instantiationService.stub(IExtensionGalleryService, "getExtensions", () => {
+      return Promise.reject(new Error("Gallery unavailable"));
+    });
     await assert.rejects(
       testObject.getExtensions(
         [{ id: local.identifier.id }],

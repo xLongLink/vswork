@@ -500,20 +500,20 @@ class TestSessionsProvider extends mock<ISessionsProvider>() {
   override async createNewChat(): Promise<IChat> {
     return this._session.mainChat.get();
   }
-  override async forkChat(
+  override forkChat(
     _sessionId: string,
     _sourceChat: URI,
     _turnId: string,
   ): Promise<IChat> {
-    throw new Error("not implemented");
+    return Promise.reject(new Error("not implemented"));
   }
-  override async createSideChat(
+  override createSideChat(
     _sessionId: string,
     _sourceChat: URI,
     _turnId: string,
     _selection?: ISideChatSelection,
   ): Promise<IChat> {
-    throw new Error("not implemented");
+    return Promise.reject(new Error("not implemented"));
   }
 }
 
@@ -13166,8 +13166,8 @@ suite("SessionsManagementService", () => {
       status: constObservable(SessionStatus.Untitled),
     });
     const provider = new (class extends TestSessionsProvider {
-      override async createNewChat(): Promise<IChat> {
-        throw new Error("create failed");
+      override createNewChat(): Promise<IChat> {
+        return Promise.reject(new Error("create failed"));
       }
     })(session);
     const { service } = createSessionsManagementService(
@@ -15333,8 +15333,8 @@ suite("SessionsManagementService", () => {
         { query: "Test" },
         {
           providerId: "test",
-          onSessionCreated: async () => {
-            throw new Error("Preparation failed");
+          onSessionCreated: () => {
+            return Promise.reject(new Error("Preparation failed"));
           },
         },
       ),
@@ -21575,8 +21575,8 @@ suite("SessionsManagementService", () => {
     test("a failed background send of a slot is reported on its end event, not as a notification", async () => {
       const provider = disposables.add(
         new (class extends DraftsProvider {
-          override async prepareNewSession(): Promise<never> {
-            throw new Error("setup failed");
+          override prepareNewSession(): Promise<never> {
+            return Promise.reject(new Error("setup failed"));
           }
         })([draft("a1"), draft("a2")]),
       );
@@ -22234,8 +22234,8 @@ suite("SessionsManagementService", () => {
       });
 
       test("keeps the original resource when a provider throws", async () => {
-        const service = serviceWithResolver(async () => {
-          throw new Error("host unavailable");
+        const service = serviceWithResolver(() => {
+          return Promise.reject(new Error("host unavailable"));
         });
 
         // Failure must degrade to today's behaviour, never block the open.

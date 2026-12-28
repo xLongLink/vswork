@@ -485,8 +485,8 @@ suite("ChatSessionArchiveNudge", () => {
     success.cleanupSettings.click();
     await Promise.resolve();
     const failure = createWidget({
-      onOpenCleanupSettings: async () => {
-        throw new Error("Settings unavailable");
+      onOpenCleanupSettings: () => {
+        return Promise.reject(new Error("Settings unavailable"));
       },
     });
     failure.cleanupSettings.click();

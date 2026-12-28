@@ -4402,8 +4402,8 @@ suite("Sessions - View Menu", () => {
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
     setUnexpectedErrorHandler((error) => errors.push(error));
     try {
-      menu.setCanOpenSession(async () => {
-        throw new Error("trust failed");
+      menu.setCanOpenSession(() => {
+        return Promise.reject(new Error("trust failed"));
       });
       await pick("vscode");
       await pick("first");

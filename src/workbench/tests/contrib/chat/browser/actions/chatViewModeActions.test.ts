@@ -283,8 +283,8 @@ suite("Chat View Mode", () => {
       ChatProgressVerbosity.Compact,
     );
     const failingConfiguration = new (class extends TestConfigurationService {
-      override async updateValue(): Promise<void> {
-        throw new Error("Cannot write chat settings");
+      override updateValue(): Promise<void> {
+        return Promise.reject(new Error("Cannot write chat settings"));
       }
     })();
     store.add(failingConfiguration.onDidChangeConfigurationEmitter);

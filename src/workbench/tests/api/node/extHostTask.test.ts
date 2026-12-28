@@ -290,8 +290,8 @@ for (const host of ["node", "worker"] as const) {
 
     test("a failed callback releases its startup reservation when the task ends", async () => {
       const h = createService();
-      const task = createTask("failed", async () => {
-        throw new Error("callback failed");
+      const task = createTask("failed", () => {
+        return Promise.reject(new Error("callback failed"));
       });
       const registration = h.register(provider(task));
       await h.provide(registration.handle);

@@ -288,7 +288,6 @@ import { PromptsDebugContribution } from "./promptsDebugContribution.js";
 import { ChatCustomizationFileTelemetryContribution } from "./promptSyntax/customizationFileTelemetry.js";
 import { PromptLanguageFeaturesProvider } from "./promptSyntax/promptFileContributions.js";
 import {
-  ChatSpeechToTextService,
   DICTATION_MAI_MODEL_ID,
   DictationSettingId,
   IChatSpeechToTextService,

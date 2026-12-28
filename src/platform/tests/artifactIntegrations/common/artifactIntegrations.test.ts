@@ -4234,8 +4234,8 @@ suite("Artifact Integrations", () => {
                 prepare: async () => ({
                   kind: "ready",
                   value: {
-                    run: async () => {
-                      throw new Error("Unknown effect");
+                    run: () => {
+                      return Promise.reject(new Error("Unknown effect"));
                     },
                   },
                 }),

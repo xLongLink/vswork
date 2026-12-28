@@ -987,10 +987,9 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       ),
     );
     await contribution.processExperimentalSettings([firstSetting], false);
-    contribution.workbenchAssignmentService.getTreatmentWithAssignment =
-      async () => {
-        throw new Error("unavailable");
-      };
+    contribution.workbenchAssignmentService.getTreatmentWithAssignment = () => {
+      return Promise.reject(new Error("unavailable"));
+    };
     await contribution.processExperimentalSettings([firstSetting], true);
     assert.deepStrictEqual(
       {

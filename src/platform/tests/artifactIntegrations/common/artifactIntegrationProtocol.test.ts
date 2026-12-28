@@ -105,8 +105,8 @@ suite("Artifact Integration Protocol", () => {
           scopes: ["read"],
         };
       },
-      invoke: async () => {
-        throw new Error("Not invoked by these tests");
+      invoke: () => {
+        return Promise.reject(new Error("Not invoked by these tests"));
       },
       getRuns: () => Promise.resolve({ runs: [] }),
       acquireDetails: async () => {

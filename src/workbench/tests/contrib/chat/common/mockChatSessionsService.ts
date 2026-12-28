@@ -498,34 +498,34 @@ export class MockChatSessionsService implements IChatSessionsService {
     return constObservable(undefined);
   }
 
-  async createSideChat(
+  createSideChat(
     _sessionResource: URI,
     _turnId: string,
     _token: CancellationToken,
     _selection?: IChatSideChatSelection,
   ): Promise<IChatSessionItem> {
-    throw new Error("Not implemented");
+    return Promise.reject(new Error("Not implemented"));
   }
 
-  async forkChatSession(
+  forkChatSession(
     _sessionResource: URI,
     _request: IChatSessionRequestHistoryItem | undefined,
     _token: CancellationToken,
     _options?: IChatSessionForkOptions,
   ): Promise<IChatSessionItem> {
-    throw new Error("Not implemented");
+    return Promise.reject(new Error("Not implemented"));
   }
 
   sessionSupportsRename(_sessionResource: URI): boolean {
     return false;
   }
 
-  async renameChatSession(
+  renameChatSession(
     _sessionResource: URI,
     _title: string,
     _token: CancellationToken,
   ): Promise<void> {
-    throw new Error("Not implemented");
+    return Promise.reject(new Error("Not implemented"));
   }
 
   getContentProviderSchemes(): string[] {

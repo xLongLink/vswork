@@ -429,11 +429,11 @@ suite("PluginInstallService", () => {
           getInstallUri: () => {
             throw new Error();
           },
-          ensure: async () => {
-            throw new Error();
+          ensure: () => {
+            return Promise.reject(new Error());
           },
-          update: async () => {
-            throw new Error();
+          update: () => {
+            return Promise.reject(new Error());
           },
           getLabel: (d) => (d as { path: string }).path || ".",
         },
@@ -853,8 +853,8 @@ suite("PluginInstallService", () => {
       // Override ensureRepository to throw
       const instantiationService = store.add(new TestInstantiationService());
       const repoService = {
-        ensureRepository: async () => {
-          throw new Error("clone failed");
+        ensureRepository: () => {
+          return Promise.reject(new Error("clone failed"));
         },
         getPluginInstallUri: () => URI.file("/x"),
         getPluginSourceInstallUri: () => URI.file("/x"),
@@ -1391,8 +1391,8 @@ suite("PluginInstallService", () => {
       const installed = { pluginUri: URI.file("/cache/old-sha"), plugin };
       const { service, state } = createService({
         installedPlugins: [installed],
-        onEnsurePluginSource: async () => {
-          throw new Error("Clone failed");
+        onEnsurePluginSource: () => {
+          return Promise.reject(new Error("Clone failed"));
         },
       });
 
@@ -1853,8 +1853,8 @@ suite("PluginInstallService", () => {
       const { service, state } = createService({
         installedPlugins: [installed],
         fetchedMarketplacePlugins: [plugin],
-        onUpdatePluginSource: async () => {
-          throw new Error("Pull failed");
+        onUpdatePluginSource: () => {
+          return Promise.reject(new Error("Pull failed"));
         },
       });
 

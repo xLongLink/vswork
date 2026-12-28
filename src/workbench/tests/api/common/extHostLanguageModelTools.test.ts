@@ -68,8 +68,8 @@ suite("ExtHostLanguageModelTools request model resolution", () => {
                 capabilities: {},
               },
             ]),
-          provideLanguageModelChatResponse: async () => {
-            throw new Error("Unexpected model request");
+          provideLanguageModelChatResponse: () => {
+            return Promise.reject(new Error("Unexpected model request"));
           },
           provideTokenCount: () => Promise.resolve(0),
         },

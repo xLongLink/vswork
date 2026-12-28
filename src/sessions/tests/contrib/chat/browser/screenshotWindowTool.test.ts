@@ -171,8 +171,8 @@ suite("Sessions - Screenshot Window tool", () => {
       describe(await invoke(() => Promise.resolve(undefined))),
       describe(await invoke(async () => VSBuffer.alloc(0))),
       describe(
-        await invoke(async () => {
-          throw new Error("Capture failed");
+        await invoke(() => {
+          return Promise.reject(new Error("Capture failed"));
         }),
       ),
     ];

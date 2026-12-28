@@ -415,8 +415,8 @@ suite("AgentPlugin enablement", () => {
     );
     const plugin = makePlugin(URI.file("/plugins/direct"), "direct");
     service.setDefaultEnabled(plugin.uri.toString(), false);
-    plugin.setEnabled = async () => {
-      throw new Error("runtime refused");
+    plugin.setEnabled = () => {
+      return Promise.reject(new Error("runtime refused"));
     };
     await assert.rejects(
       setAgentPluginEnablement(

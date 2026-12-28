@@ -19,10 +19,7 @@ import {
   Sizing as GridViewSizing,
   GridLocation,
 } from "./gridview.js";
-import type {
-  SplitView,
-  AutoSizing as SplitViewAutoSizing,
-} from "../splitview/splitview.js";
+import type { AutoSizing as SplitViewAutoSizing } from "../splitview/splitview.js";
 
 export type { IViewSize };
 export { LayoutPriority, Orientation, orthogonal } from "./gridview.js";

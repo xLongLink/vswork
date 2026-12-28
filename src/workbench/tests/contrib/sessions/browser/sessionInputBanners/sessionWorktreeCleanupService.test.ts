@@ -1594,8 +1594,10 @@ suite("SessionWorktreeCleanupService", () => {
             cleaned.push(worktree);
           },
           managedWorktreeExists: () => Promise.resolve(false),
-          onArchive: async () => {
-            throw new Error("Must not archive a fabricated session");
+          onArchive: () => {
+            return Promise.reject(
+              new Error("Must not archive a fabricated session"),
+            );
           },
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
@@ -1649,8 +1651,10 @@ suite("SessionWorktreeCleanupService", () => {
                 checked.push(worktree);
                 return exists;
               },
-              cleanupManagedWorktree: async () => {
-                throw new Error("Must not schedule discovered cleanup again");
+              cleanupManagedWorktree: () => {
+                return Promise.reject(
+                  new Error("Must not schedule discovered cleanup again"),
+                );
               },
             },
           ),
@@ -1706,8 +1710,10 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         {
           listManagedWorktrees: () => Promise.resolve(inventory),
-          managedWorktreeExists: async () => {
-            throw new Error("Unscheduled inventory rows must not be retained");
+          managedWorktreeExists: () => {
+            return Promise.reject(
+              new Error("Unscheduled inventory rows must not be retained"),
+            );
           },
         },
       ),
@@ -1787,8 +1793,8 @@ suite("SessionWorktreeCleanupService", () => {
         {
           listManagedWorktrees: () => Promise.resolve(inventory),
           managedWorktreeExists: () => Promise.resolve(true),
-          cleanupManagedWorktree: async () => {
-            throw new Error("Scheduling failed");
+          cleanupManagedWorktree: () => {
+            return Promise.reject(new Error("Scheduling failed"));
           },
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
@@ -3520,8 +3526,8 @@ suite("SessionWorktreeCleanupService", () => {
           dialogService: upcastPartial<IDialogService>({
             confirm: () => Promise.resolve({ confirmed: true }),
           }),
-          onArchive: async () => {
-            throw new Error("Must not archive again");
+          onArchive: () => {
+            return Promise.reject(new Error("Must not archive again"));
           },
           onCleanup: async (_session, retry) => {
             calls.push(retry);
@@ -3670,8 +3676,8 @@ suite("SessionWorktreeCleanupService", () => {
         undefined,
         Event.None,
         {
-          onCleanup: async () => {
-            throw new Error("host disconnected");
+          onCleanup: () => {
+            return Promise.reject(new Error("host disconnected"));
           },
         },
       ),

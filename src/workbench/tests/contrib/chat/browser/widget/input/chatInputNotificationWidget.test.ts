@@ -1792,8 +1792,8 @@ suite("ChatInputNotificationWidget", () => {
     const result = await runSwitchAction({
       schema: { properties: { thinkingLevel: { enum: ["high"] } } },
       config: { thinkingLevel: "high" },
-      applyModelConfiguration: async () => {
-        throw new Error("storage failed");
+      applyModelConfiguration: () => {
+        return Promise.reject(new Error("storage failed"));
       },
     });
 

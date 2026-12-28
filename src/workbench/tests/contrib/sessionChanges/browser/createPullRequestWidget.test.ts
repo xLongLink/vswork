@@ -2035,8 +2035,8 @@ suite("CreatePullRequestWidget", () => {
 
   test("manual creation remains available after preparation fails", async () => {
     const { widget, submissions } = createWidget({
-      prepare: async () => {
-        throw new Error("Offline");
+      prepare: () => {
+        return Promise.reject(new Error("Offline"));
       },
     });
     await widget.ready;
@@ -2226,8 +2226,8 @@ suite("CreatePullRequestWidget", () => {
 
   test("creation errors keep the form editable without losing input", async () => {
     const { widget, created } = createWidget({
-      create: async () => {
-        throw new Error("Push rejected");
+      create: () => {
+        return Promise.reject(new Error("Push rejected"));
       },
     });
     await widget.ready;
@@ -3136,8 +3136,8 @@ suite("CreatePullRequestWidget", () => {
   for (const action of ["create", "sendToChat"] as const) {
     test(`failed ${action} preserves text after dismissal and reopening`, async () => {
       const { host, anchor, contextView, errors } = createContextView();
-      const fail = async () => {
-        throw new Error("Submission failed");
+      const fail = () => {
+        return Promise.reject(new Error("Submission failed"));
       };
       const creation: ISessionPullRequestCreation = {
         operationId: "create-pr",

@@ -48,8 +48,8 @@ suite("CanvasView", () => {
       enabled: constObservable(true),
       // Like a restored pin that has not reconnected yet, the canvas cannot be attached.
       isPresentable: () => false,
-      resolveCanvasModel: async () => {
-        throw new Error("No canvas page should be requested");
+      resolveCanvasModel: () => {
+        return Promise.reject(new Error("No canvas page should be requested"));
       },
     });
     instantiationService.stub(IAccessibilityService, {

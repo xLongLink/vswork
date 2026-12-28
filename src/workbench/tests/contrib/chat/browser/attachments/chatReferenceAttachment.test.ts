@@ -236,8 +236,8 @@ suite("ChatReferenceAttachment", () => {
       stalled.listSessions = () =>
         new Promise<IAgentSessionMetadata[]>(() => {});
       const failing = new FakeConnection([]);
-      failing.listSessions = async () => {
-        throw new Error("host unavailable");
+      failing.listSessions = () => {
+        return Promise.reject(new Error("host unavailable"));
       };
       const log = new TraceLog();
 

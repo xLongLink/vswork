@@ -203,8 +203,10 @@ suite("ChatSessionsService - async activation", () => {
 
   function registerProvider(type = sessionType): IDisposable {
     const provider = service.registerChatSessionContentProvider(type, {
-      provideChatSessionContent: async () => {
-        throw new Error("Content is not requested during activation");
+      provideChatSessionContent: () => {
+        return Promise.reject(
+          new Error("Content is not requested during activation"),
+        );
       },
     });
     return store.add(toDisposable(() => provider.dispose()));
@@ -453,8 +455,10 @@ suite("ChatSessionsService - async activation", () => {
           calls.push("fallback");
           store.add(
             service.registerChatSessionContentProvider(sessionType, {
-              provideChatSessionContent: async () => {
-                throw new Error("Content is not requested during activation");
+              provideChatSessionContent: () => {
+                return Promise.reject(
+                  new Error("Content is not requested during activation"),
+                );
               },
             }),
           );

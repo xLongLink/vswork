@@ -1365,8 +1365,8 @@ suite("PinnedCanvasService", () => {
   test("opens a restoring canvas again when its shown pin is selected again or its session is replaced", async () => {
     const canvas = createCanvas("plan");
     const { harness, entry, sessions, chat } = createRestoredHarness(canvas, {
-      openCanvas: async () => {
-        throw new Error("Connection closed.");
+      openCanvas: () => {
+        return Promise.reject(new Error("Connection closed."));
       },
     });
 
@@ -1813,8 +1813,10 @@ suite("PinnedCanvasService", () => {
     const { harness, entry, chat } = createRestoredHarness(
       createCanvas("plan"),
       {
-        openCanvas: async () => {
-          throw new Error("Canvases are disabled for this session.");
+        openCanvas: () => {
+          return Promise.reject(
+            new Error("Canvases are disabled for this session."),
+          );
         },
       },
     );

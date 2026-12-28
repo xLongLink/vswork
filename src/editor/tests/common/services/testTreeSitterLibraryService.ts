@@ -44,7 +44,9 @@ export class TestTreeSitterLibraryService implements ITreeSitterLibraryService {
     return null;
   }
 
-  async createQuery(_language: Language, _querySource: string): Promise<Query> {
-    throw new Error("not implemented in TestTreeSitterLibraryService");
+  createQuery(_language: Language, _querySource: string): Promise<Query> {
+    return Promise.reject(
+      new Error("not implemented in TestTreeSitterLibraryService"),
+    );
   }
 }

@@ -289,9 +289,9 @@ suite("Chat artifact integration extension bridge", () => {
             },
           };
         },
-        recover: async () => {
-          throw new Error(
-            "Extension resource actions must not recover prompts",
+        recover: () => {
+          return Promise.reject(
+            new Error("Extension resource actions must not recover prompts"),
           );
         },
       },

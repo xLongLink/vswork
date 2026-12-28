@@ -24,7 +24,6 @@ import {
 import { URI } from "@vswork/core/common/uri.js";
 import {
   GITHUB_REMOTE_FILE_SCHEME,
-  IChat,
   ISession,
   ISessionFolder,
 } from "../../../services/sessions/common/session.js";

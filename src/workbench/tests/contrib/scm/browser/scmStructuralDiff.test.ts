@@ -1436,7 +1436,7 @@ suite("SCM structural diff tree", () => {
       const expectedRight =
         container.getBoundingClientRect().right - (modernUI ? 8 : 15);
       const expectedCenter = expectedRight - 8;
-      const results = cases.map(({ letter, count, uri }) => {
+      const results = cases.map(({ letter, uri }) => {
         const fileContents = createRow(0);
         const fileListRow = fileContents.parentElement;
         assert.ok(fileListRow);

@@ -3571,11 +3571,11 @@ export class TestWorkspacesService implements IWorkspacesService {
   onDidChangeRecentlyOpened: IWorkspacesService["onDidChangeRecentlyOpened"] =
     Event.None;
 
-  async createUntitledWorkspace(
+  createUntitledWorkspace(
     _folders?: IWorkspaceFolderCreationData[],
     _remoteAuthority?: string,
   ): Promise<IWorkspaceIdentifier> {
-    throw new Error("Method not implemented.");
+    return Promise.reject(new Error("Method not implemented."));
   }
   async deleteUntitledWorkspace(
     _workspace: IWorkspaceIdentifier,
@@ -3589,13 +3589,11 @@ export class TestWorkspacesService implements IWorkspacesService {
   getDirtyWorkspaces(): Promise<(IFolderBackupInfo | IWorkspaceBackupInfo)[]> {
     return Promise.resolve([]);
   }
-  async enterWorkspace(_path: URI): Promise<IEnterWorkspaceResult | undefined> {
-    throw new Error("Method not implemented.");
+  enterWorkspace(_path: URI): Promise<IEnterWorkspaceResult | undefined> {
+    return Promise.reject(new Error("Method not implemented."));
   }
-  async getWorkspaceIdentifier(
-    _workspacePath: URI,
-  ): Promise<IWorkspaceIdentifier> {
-    throw new Error("Method not implemented.");
+  getWorkspaceIdentifier(_workspacePath: URI): Promise<IWorkspaceIdentifier> {
+    return Promise.reject(new Error("Method not implemented."));
   }
 }
 
@@ -3625,10 +3623,8 @@ export class TestTerminalInstanceService implements ITerminalInstanceService {
   ): ITerminalInstance {
     throw new Error("Method not implemented.");
   }
-  async getBackend(
-    _remoteAuthority?: string,
-  ): Promise<ITerminalBackend | undefined> {
-    throw new Error("Method not implemented.");
+  getBackend(_remoteAuthority?: string): Promise<ITerminalBackend | undefined> {
+    return Promise.reject(new Error("Method not implemented."));
   }
   didRegisterBackend(_backend: ITerminalBackend): void {
     throw new Error("Method not implemented.");
@@ -3682,8 +3678,8 @@ export class TestTerminalEditorService implements ITerminalEditorService {
   focusActiveInstance(): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  async focusInstance(_instance: ITerminalInstance): Promise<void> {
-    throw new Error("Method not implemented.");
+  focusInstance(_instance: ITerminalInstance): Promise<void> {
+    return Promise.reject(new Error("Method not implemented."));
   }
   getInstanceFromResource(
     _resource: URI | undefined,
@@ -3791,8 +3787,8 @@ export class TestTerminalGroupService implements ITerminalGroupService {
   focusActiveInstance(): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  async focusInstance(_instance: ITerminalInstance): Promise<void> {
-    throw new Error("Method not implemented.");
+  focusInstance(_instance: ITerminalInstance): Promise<void> {
+    return Promise.reject(new Error("Method not implemented."));
   }
   getInstanceFromResource(
     _resource: URI | undefined,
@@ -4269,8 +4265,8 @@ export class TestWebExtensionsScannerService implements IWebExtensionsScannerSer
   scanExtensionsUnderDevelopment(): Promise<IExtension[]> {
     return Promise.resolve([]);
   }
-  async copyExtensions(): Promise<void> {
-    throw new Error("Method not implemented.");
+  copyExtensions(): Promise<void> {
+    return Promise.reject(new Error("Method not implemented."));
   }
   scanExistingExtension(
     _extensionLocation: URI,

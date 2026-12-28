@@ -180,8 +180,8 @@ suite("SessionBrowserViewController", () => {
       const input = store.add(
         new BrowserEditorInput(
           { id: "page" },
-          async () => {
-            throw new Error("Not needed");
+          () => {
+            return Promise.reject(new Error("Not needed"));
           },
           upcastPartial<IThemeService>({}),
           NullTelemetryService,

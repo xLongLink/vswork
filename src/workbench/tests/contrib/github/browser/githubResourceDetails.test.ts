@@ -915,8 +915,8 @@ suite("GitHubResourceDetails", () => {
       const target = { owner: "microsoft", repo: "vscode", number: 1 };
       const original = await resolver.resolveIssue(target);
       await timeout(60_000);
-      setRefresh(async () => {
-        throw new Error("offline");
+      setRefresh(() => {
+        return Promise.reject(new Error("offline"));
       });
       await resolver.resolveIssue(target);
       assert.deepStrictEqual(

@@ -179,8 +179,8 @@ suite("Workbench - Test Service", () => {
     }
 
     test("propagates expansion errors instead of reporting completed empty discovery", async () => {
-      const { ident, service } = createExpandableCollection(async () => {
-        throw new Error("Discovery failed");
+      const { ident, service } = createExpandableCollection(() => {
+        return Promise.reject(new Error("Discovery failed"));
       });
       await assert.rejects(async () => {
         for await (const _batch of testsInFile(

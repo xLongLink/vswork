@@ -176,8 +176,8 @@ suite("BrowserResourceService", () => {
   });
 
   test("read failures are propagated rather than cached as successful resources", async () => {
-    const { service, reads } = createService(undefined, async () => {
-      throw new Error("Access denied");
+    const { service, reads } = createService(undefined, () => {
+      return Promise.reject(new Error("Access denied"));
     });
     store.add(service.registerScheme(resource.scheme));
     await assert.rejects(service.resolve(resource)!, /Access denied/);

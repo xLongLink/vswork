@@ -3423,8 +3423,8 @@ suite("Automation dialog creation", () => {
       unreachable.container.querySelector<HTMLButtonElement>(
         '[role="switch"]',
       )!;
-    unreachable.setRefresh(async () => {
-      throw new Error("Sign in to GitHub.com");
+    unreachable.setRefresh(() => {
+      return Promise.reject(new Error("Sign in to GitHub.com"));
     });
     unreachableToggle.click();
     await timeout(0);
@@ -6459,8 +6459,8 @@ suite("Automation dialog creation", () => {
 
   test("a current save failure replaces an obsolete repository selection failure", async () => {
     const dialog = openDialog({
-      commit: async () => {
-        throw new Error("Create failed");
+      commit: () => {
+        return Promise.reject(new Error("Create failed"));
       },
     });
     dialog.setPrompt("Review changes");

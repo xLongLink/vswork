@@ -608,8 +608,8 @@ suite("Chat window", () => {
     state.setLayoutMode(ChatWindowLayoutMode.ChatOnly);
     const failed = editor();
     await assert.rejects(
-      window.restoreMainPartEditor(failed, async () => {
-        throw new Error("failed");
+      window.restoreMainPartEditor(failed, () => {
+        return Promise.reject(new Error("failed"));
       }),
     );
     main.group.open(failed);

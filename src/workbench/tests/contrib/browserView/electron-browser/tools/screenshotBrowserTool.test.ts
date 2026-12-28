@@ -46,8 +46,10 @@ suite("ScreenshotBrowserTool", () => {
       const sharedModel = upcastPartial<IBrowserViewModel>({
         ...model,
         sharingState: BrowserViewSharingState.Shared,
-        captureScreenshot: async () => {
-          throw new Error("Must not capture a disallowed page");
+        captureScreenshot: () => {
+          return Promise.reject(
+            new Error("Must not capture a disallowed page"),
+          );
         },
       });
       const input = upcastPartial<BrowserEditorInput>({

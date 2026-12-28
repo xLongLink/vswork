@@ -229,8 +229,8 @@ suite("CustomizationsPanelDataSource", () => {
           name: "Server",
           enabled: false,
           status: McpServerStatus.Stopped,
-          setEnabled: async () => {
-            throw new Error("Rejected by host");
+          setEnabled: () => {
+            return Promise.reject(new Error("Rejected by host"));
           },
         }),
       ],

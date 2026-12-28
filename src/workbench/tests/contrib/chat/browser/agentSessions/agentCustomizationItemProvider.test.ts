@@ -2292,8 +2292,8 @@ suite("AgentCustomizationItemProvider", () => {
       }
     }
     const sources = makeSources();
-    sources[1].getExtensionPromptFiles = async () => {
-      throw new Error("Extension discovery failed");
+    sources[1].getExtensionPromptFiles = () => {
+      return Promise.reject(new Error("Extension discovery failed"));
     };
     const log = new TestLogService();
     const provider = disposables.add(

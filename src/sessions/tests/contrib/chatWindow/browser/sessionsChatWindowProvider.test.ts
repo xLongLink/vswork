@@ -3173,8 +3173,8 @@ suite("Sessions chat window provider", () => {
         provider: constObservable(restoring),
         windows,
         // The windows fail to open, before they resolve their chats
-        open: async () => {
-          throw new Error("The window failed to open");
+        open: () => {
+          return Promise.reject(new Error("The window failed to open"));
         },
         terminalsShown: () => false,
         chatPart: () => undefined,

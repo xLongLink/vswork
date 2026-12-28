@@ -1213,8 +1213,8 @@ suite("CustomizationMigrationService", () => {
         listCalls++;
         throw new Error("Marketplace inventory unavailable");
       },
-      add: async () => {
-        throw new Error("Unexpected add");
+      add: () => {
+        return Promise.reject(new Error("Unexpected add"));
       },
       queryMarketplace: () => Promise.resolve({ items: [], total: 0 }),
       remove: () => Promise.resolve({ removed: true }),

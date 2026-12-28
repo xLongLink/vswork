@@ -1196,8 +1196,8 @@ suite("Sessions - Session management actions", () => {
     );
     const completion = new DeferredPromise<void>();
     enabled.managementService.archiveSession = async () => completion.p;
-    failed.managementService.archiveSession = async () => {
-      throw new Error("Archive failed");
+    failed.managementService.archiveSession = () => {
+      return Promise.reject(new Error("Archive failed"));
     };
 
     const archive = enabled.instantiationService.invokeFunction((accessor) =>

@@ -61,8 +61,8 @@ suite("BaseIssueReporterService", () => {
   function createReporter(
     searchGitHubIssues: IIssueFormService["searchGitHubIssues"] = () =>
       Promise.resolve([currentIssue]),
-    fetcher: typeof fetch = async () => {
-      throw new Error("Unexpected duplicate search");
+    fetcher: typeof fetch = () => {
+      return Promise.reject(new Error("Unexpected duplicate search"));
     },
     submission: {
       accessToken?: string;

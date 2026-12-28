@@ -2892,8 +2892,8 @@ suite("PromptFilesLocator", () => {
       ]);
       instantiationService.stub(ISearchService, {
         schemeHasFileSearchProvider: () => false,
-        async fileSearch() {
-          throw new Error("FileSearchProvider not available");
+        fileSearch() {
+          return Promise.reject(new Error("FileSearchProvider not available"));
         },
       });
       const locator = instantiationService.createInstance(PromptFilesLocator);
@@ -2922,8 +2922,8 @@ suite("PromptFilesLocator", () => {
       ]);
       instantiationService.stub(ISearchService, {
         schemeHasFileSearchProvider: () => false,
-        async fileSearch() {
-          throw new Error("FileSearchProvider not available");
+        fileSearch() {
+          return Promise.reject(new Error("FileSearchProvider not available"));
         },
       });
       const locator = instantiationService.createInstance(PromptFilesLocator);

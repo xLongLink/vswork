@@ -410,8 +410,8 @@ suite("ChatArtifactPillSource", () => {
   test("unresolvable memory and failed saves surface errors", async () => {
     const harness = createSource((instantiationService) => {
       instantiationService.stub(IFileDialogService, {
-        defaultFilePath: async () => {
-          throw new Error("Save failed");
+        defaultFilePath: () => {
+          return Promise.reject(new Error("Save failed"));
         },
       });
     });

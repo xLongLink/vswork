@@ -1532,8 +1532,10 @@ suite("Code Review Contributions", () => {
         override getSession(): ISession | undefined {
           return session;
         }
-        override async sendNewChatRequest(): Promise<void> {
-          throw new Error("Cannot start a session that is no longer pending");
+        override sendNewChatRequest(): Promise<void> {
+          return Promise.reject(
+            new Error("Cannot start a session that is no longer pending"),
+          );
         }
         override async createNewChatInSession(
           _session: ISession,

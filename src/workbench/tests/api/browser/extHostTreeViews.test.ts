@@ -262,8 +262,8 @@ suite("ExtHostTreeView", function () {
   });
 
   test("drag transfer is released when the provider rejects", async () => {
-    const state = await prepareDragTransfer(async () => {
-      throw new Error("Expected drag provider failure");
+    const state = await prepareDragTransfer(() => {
+      return Promise.reject(new Error("Expected drag provider failure"));
     });
     await assert.rejects(
       testObject.$handleDrag(

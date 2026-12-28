@@ -2041,8 +2041,8 @@ suite("Async", () => {
         reject(new Error("error"));
       });
 
-      const p3 = async.Promises.withAsyncBody(async (_resolve, _reject) => {
-        throw new Error("error");
+      const p3 = async.Promises.withAsyncBody((_resolve, _reject) => {
+        return Promise.reject(new Error("error"));
       });
 
       const r1 = await p1;

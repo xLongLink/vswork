@@ -8,6 +8,7 @@ import * as path from "path";
 import product from "../../product.json" with { type: "json" };
 import type { BuildTarget } from "./targets.ts";
 import { mobileDirectory } from "../../src/sessions/build/mobile.ts";
+import { isJsonObject } from "../../src/extensions/build/json.mts";
 
 const REPO_ROOT = path.dirname(path.dirname(import.meta.dirname));
 
@@ -38,10 +39,10 @@ async function scanBuiltinExtensions(extensionsRoot: string, required = false) {
       continue;
     }
     try {
-      const packageJSON = JSON.parse(
+      const packageJSON: unknown = JSON.parse(
         fs.readFileSync(packageJSONPath, "utf8"),
-      ) as Parameters<typeof isWebExtension>[0];
-      if (!isWebExtension(packageJSON)) {
+      );
+      if (!isJsonObject(packageJSON) || !isWebExtension(packageJSON)) {
         continue;
       }
       const children = fs

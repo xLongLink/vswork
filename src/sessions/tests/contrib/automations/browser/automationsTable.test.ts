@@ -1034,8 +1034,8 @@ suite("Automations modal table", () => {
         "modal",
       );
       await assert.rejects(
-        handOffAutomationCatalogueRefresh(automations, "modal", async () => {
-          throw new Error("failed");
+        handOffAutomationCatalogueRefresh(automations, "modal", () => {
+          return Promise.reject(new Error("failed"));
         }),
       );
       registerAutomationCatalogueRefresh(

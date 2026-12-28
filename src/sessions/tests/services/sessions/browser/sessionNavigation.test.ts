@@ -1672,8 +1672,8 @@ suite("SessionsNavigation", () => {
     nav.setCurrentDraftId("saved");
     store.setActiveSession(session);
     const before = recency.entries.map(getRecencyEntryKey);
-    store.savedDraftOpener = async () => {
-      throw new Error("Draft unavailable");
+    store.savedDraftOpener = () => {
+      return Promise.reject(new Error("Draft unavailable"));
     };
     await nav.goBack();
     assert.deepStrictEqual(

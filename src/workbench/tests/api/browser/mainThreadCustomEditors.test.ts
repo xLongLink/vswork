@@ -566,8 +566,8 @@ suite("MainThreadCustomEditors", () => {
       createCustomDocument: () => Promise.resolve({ editable: false }),
       textEditor: true,
       capabilities: { supportsNavigation: true },
-      resolveNavigation: async () => {
-        throw new Error("navigation failed");
+      resolveNavigation: () => {
+        return Promise.reject(new Error("navigation failed"));
       },
     });
     const { input, webview } = fixture.createInput();
@@ -838,8 +838,8 @@ suite("MainThreadCustomEditors", () => {
   test("sets an error page instead of rejecting when the extension fails to resolve the editor", async () => {
     const customEditors = createCustomEditors({
       createCustomDocument: () => Promise.resolve({ editable: false }),
-      resolveCustomEditor: async () => {
-        throw new Error("Could not render the editor");
+      resolveCustomEditor: () => {
+        return Promise.reject(new Error("Could not render the editor"));
       },
     });
 

@@ -214,9 +214,11 @@ suite("Extension Blocked Message", () => {
         return compatibleExtension ?? null;
       }
 
-      override async getManifest(): Promise<never> {
-        throw new Error(
-          "Blocked compatible extensions must be rejected before fetching the manifest.",
+      override getManifest(): Promise<never> {
+        return Promise.reject(
+          new Error(
+            "Blocked compatible extensions must be rejected before fetching the manifest.",
+          ),
         );
       }
     })();

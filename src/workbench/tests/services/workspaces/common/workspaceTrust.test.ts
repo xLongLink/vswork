@@ -1524,8 +1524,8 @@ suite("Workspace Trust", () => {
         store.add(
           canonicalUriService.registerCanonicalUriProvider({
             scheme: "vscode-vfs",
-            provideCanonicalUri: async () => {
-              throw new Error("Unable to fetch pull request");
+            provideCanonicalUri: () => {
+              return Promise.reject(new Error("Unable to fetch pull request"));
             },
           }),
         );

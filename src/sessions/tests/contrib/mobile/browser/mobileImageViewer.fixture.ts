@@ -84,8 +84,8 @@ export default defineThemedFixtureGroup(
                 },
                 startIndex: 0,
               },
-              async () => {
-                throw new Error("Expected inline media");
+              () => {
+                return Promise.reject(new Error("Expected inline media"));
               },
             );
           }),

@@ -81,13 +81,9 @@ suite("Onboarding presentation isolation", () => {
 
   test("a failed presentation releases its window for later work", async () => {
     await assert.rejects(
-      runWithOnboardingPresentation(
-        mainWindow,
-        CancellationToken.None,
-        async () => {
-          throw new Error("Failed");
-        },
-      ),
+      runWithOnboardingPresentation(mainWindow, CancellationToken.None, () => {
+        return Promise.reject(new Error("Failed"));
+      }),
       /Failed/,
     );
     assert.strictEqual(

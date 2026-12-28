@@ -234,8 +234,8 @@ suite("AutomationRunner", () => {
   test("unavailable or disconnected hosts cannot dispatch locally", async () => {
     for (const exists of [true, false]) {
       const { runner, calls, errors } = setup(
-        async () => {
-          throw new Error("Must not dispatch");
+        () => {
+          return Promise.reject(new Error("Must not dispatch"));
         },
         false,
         exists,
@@ -255,8 +255,8 @@ suite("AutomationRunner", () => {
 
   test("deleted definitions are reported correctly on a readable host without creation permission", async () => {
     const { runner, calls, errors } = setup(
-      async () => {
-        throw new Error("Must not dispatch");
+      () => {
+        return Promise.reject(new Error("Must not dispatch"));
       },
       true,
       false,
@@ -271,8 +271,8 @@ suite("AutomationRunner", () => {
   });
 
   test("explains how to recover an automation without a selected host", async () => {
-    const { runner, calls, errors } = setup(async () => {
-      throw new Error("Must not dispatch");
+    const { runner, calls, errors } = setup(() => {
+      return Promise.reject(new Error("Must not dispatch"));
     });
     const operation = runner.runOnce({
       ...automation,
@@ -344,8 +344,8 @@ suite("AutomationRunner", () => {
     test(`reports actionable ${scenario.name} guidance for missing and cached definitions`, async () => {
       for (const exists of [false, true]) {
         const { runner, calls, errors } = setup(
-          async () => {
-            throw new Error("Must not dispatch");
+          () => {
+            return Promise.reject(new Error("Must not dispatch"));
           },
           true,
           exists,
@@ -366,8 +366,8 @@ suite("AutomationRunner", () => {
   test("pre-cancelled requests do not reach the host", async () => {
     const token = disposables.add(new CancellationTokenSource());
     token.cancel();
-    const { runner, calls } = setup(async () => {
-      throw new Error("Must not dispatch");
+    const { runner, calls } = setup(() => {
+      return Promise.reject(new Error("Must not dispatch"));
     });
     const operation = runner.runOnce(automation, token.token);
     assert.deepStrictEqual(await operation.whenDispatched, {
@@ -399,8 +399,8 @@ suite("AutomationRunner", () => {
   });
 
   test("reports dispatch failures without synthesizing a browser run", async () => {
-    const { runner, errors } = setup(async () => {
-      throw new Error("Host rejected the request");
+    const { runner, errors } = setup(() => {
+      return Promise.reject(new Error("Host rejected the request"));
     });
     const operation = runner.runOnce(automation);
     assert.deepStrictEqual(await operation.whenDispatched, {

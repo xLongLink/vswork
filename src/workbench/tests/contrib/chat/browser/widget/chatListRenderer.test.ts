@@ -31113,11 +31113,11 @@ suite("ChatListRenderer", () => {
       _serviceBrand: undefined,
       registerRenderer: () => toDisposable(() => {}),
       hasCodeBlockRenderer: () => false,
-      renderOutputPart: async () => {
-        throw new Error("Unexpected output render");
+      renderOutputPart: () => {
+        return Promise.reject(new Error("Unexpected output render"));
       },
-      renderCodeBlock: async () => {
-        throw new Error("Unexpected code block render");
+      renderCodeBlock: () => {
+        return Promise.reject(new Error("Unexpected code block render"));
       },
     });
     instantiationService.stub(
