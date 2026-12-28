@@ -100,7 +100,6 @@
 				jschardet: new URL('../../../node_modules/jschardet/dist/jschardet.min.js', baseUrl).href
 			}
 		}
-		// FileAccess resolves test assets from src, but generated crypto is emitted only to the output tree.
 
 		// ---- CSS tricks
 
@@ -177,7 +176,7 @@
 
 		// set up require
 
-		globalThis._VSCODE_FILE_ROOT = new URL('../../../src', baseUrl).href;
+		globalThis._VSCODE_FILE_ROOT = new URL(`../../../${out}`, baseUrl).href;
 		globalThis.require = {
 			paths: {
 				xterm: new URL('../../../node_modules/xterm', baseUrl).href,
