@@ -93,7 +93,7 @@ export function testRepeatedActionAndExtractPositions(
 
       if (actualStops.length > 1000) {
         throw new Error(
-          `Endless loop detected involving position ${editor.getPosition()}!`,
+          `Endless loop detected involving position ${String(editor.getPosition())}!`,
         );
       }
     }

@@ -41,156 +41,148 @@ import { ITextResourceConfigurationService } from "../../../common/services/text
 const MAX_COMPUTATION_TIME_SETTING = "diffEditor.maxComputationTime";
 
 /**
- * Computes structural diffs. The name is plural so that it does not merge with the {@link StructuralDiff} interface.
+ * The text diff did not complete within its time budget. Its changes are incomplete, so providers cannot classify them.
  */
-export namespace StructuralDiffs {
-  /**
-   * The text diff did not complete within its time budget. Its changes are incomplete, so providers cannot classify them.
-   */
-  export class TimeoutError extends Error {
-    constructor(maxComputationTimeMs: number) {
-      super(
-        `Cannot compute a structural diff without a complete text diff: it did not complete within ${maxComputationTimeMs} ms. Increase "${MAX_COMPUTATION_TIME_SETTING}" to allow more time.`,
-      );
-    }
+class TimeoutError extends Error {
+  constructor(maxComputationTimeMs: number) {
+    super(
+      `Cannot compute a structural diff without a complete text diff: it did not complete within ${maxComputationTimeMs} ms. Increase "${MAX_COMPUTATION_TIME_SETTING}" to allow more time.`,
+    );
+  }
+}
+
+/**
+ * Computes textual changes and asks providers in selector order for a structural interpretation.
+ *
+ * The text diff is limited by the `diffEditor.maxComputationTime` setting, because the editor worker
+ * is shared and is not protected by the usual size limits for diffs. A text diff that exceeds the
+ * limit rejects with a {@link TimeoutError}.
+ *
+ * A provider that fails is reported and skipped, and so is a result that violates the requirements of the provider
+ * API. Each such failure is also passed to `onProviderError`, so that callers can tell failures from providers that
+ * supply no result.
+ */
+async function compute(
+  workerService: IEditorWorkerService,
+  configurationService: ITextResourceConfigurationService,
+  registry: LanguageFeatureRegistry<StructuralDiffProvider>,
+  originalModel: ITextModel,
+  modifiedModel: ITextModel,
+  token: CancellationToken,
+  onProviderError?: (error: unknown) => void,
+): Promise<StructuralDiffResult | undefined> {
+  if (
+    token.isCancellationRequested ||
+    originalModel.isDisposed() ||
+    modifiedModel.isDisposed()
+  ) {
+    throw new CancellationError();
   }
 
-  /**
-   * Computes textual changes and asks providers in selector order for a structural interpretation.
-   *
-   * The text diff is limited by the `diffEditor.maxComputationTime` setting, because the editor worker
-   * is shared and is not protected by the usual size limits for diffs. A text diff that exceeds the
-   * limit rejects with a {@link TimeoutError}.
-   *
-   * A provider that fails is reported and skipped, and so is a result that violates the requirements of the provider
-   * API. Each such failure is also passed to `onProviderError`, so that callers can tell failures from providers that
-   * supply no result.
-   */
-  export async function compute(
-    workerService: IEditorWorkerService,
-    configurationService: ITextResourceConfigurationService,
-    registry: LanguageFeatureRegistry<StructuralDiffProvider>,
-    originalModel: ITextModel,
-    modifiedModel: ITextModel,
-    token: CancellationToken,
-    onProviderError?: (error: unknown) => void,
-  ): Promise<StructuralDiffResult | undefined> {
+  const providers = registry.ordered(modifiedModel);
+  if (providers.length === 0) {
+    return undefined;
+  }
+
+  const originalVersion = originalModel.getVersionId();
+  const modifiedVersion = modifiedModel.getVersionId();
+  const disposables = new DisposableStore();
+  const source = disposables.add(new CancellationTokenSource(token));
+  for (const model of new Set([originalModel, modifiedModel])) {
+    disposables.add(model.onDidChangeContent(() => source.cancel()));
+    disposables.add(model.onWillDispose(() => source.cancel()));
+    disposables.add(model.onDidChangeLanguage(() => source.cancel()));
+  }
+  const checkCancellation = () => {
     if (
-      token.isCancellationRequested ||
-      originalModel.isDisposed() ||
-      modifiedModel.isDisposed()
+      source.token.isCancellationRequested ||
+      originalModel.getVersionId() !== originalVersion ||
+      modifiedModel.getVersionId() !== modifiedVersion
     ) {
       throw new CancellationError();
     }
+  };
 
-    const providers = registry.ordered(modifiedModel);
-    if (providers.length === 0) {
-      return undefined;
+  try {
+    const maxComputationTimeMs = clampedInt(
+      configurationService.getValue<unknown>(
+        modifiedModel.uri,
+        MAX_COMPUTATION_TIME_SETTING,
+      ),
+      diffEditorDefaultOptions.maxComputationTime,
+      0,
+      Constants.MAX_SAFE_SMALL_INTEGER,
+    );
+    const textDiff = await raceCancellationError(
+      workerService.computeDiff(
+        originalModel.uri,
+        modifiedModel.uri,
+        {
+          ignoreTrimWhitespace: false,
+          maxComputationTimeMs,
+          computeMoves: false,
+        },
+        "advanced",
+      ),
+      source.token,
+    );
+    checkCancellation();
+    if (!textDiff) {
+      throw new Error(
+        "Cannot compute a structural diff without a complete text diff",
+      );
+    }
+    if (textDiff.quitEarly) {
+      throw new TimeoutError(maxComputationTimeMs);
     }
 
-    const originalVersion = originalModel.getVersionId();
-    const modifiedVersion = modifiedModel.getVersionId();
-    const disposables = new DisposableStore();
-    const source = disposables.add(new CancellationTokenSource(token));
-    for (const model of new Set([originalModel, modifiedModel])) {
-      disposables.add(model.onDidChangeContent(() => source.cancel()));
-      disposables.add(model.onWillDispose(() => source.cancel()));
-      disposables.add(model.onDidChangeLanguage(() => source.cancel()));
-    }
-    const checkCancellation = () => {
-      if (
-        source.token.isCancellationRequested ||
-        originalModel.getVersionId() !== originalVersion ||
-        modifiedModel.getVersionId() !== modifiedVersion
-      ) {
-        throw new CancellationError();
-      }
+    // As in the diff editor, a change can include short unchanged text, which keeps rewritten text from splitting
+    // into many small changes.
+    const context: StructuralDiffContext = {
+      changes: textDiff.changes.flatMap((change) =>
+        (change.innerChanges ?? [change.toRangeMapping()]).map((mapping) => ({
+          originalRange: clampRange(originalModel, mapping.originalRange),
+          modifiedRange: clampRange(modifiedModel, mapping.modifiedRange),
+        })),
+      ),
     };
-
-    try {
-      const maxComputationTimeMs = clampedInt(
-        configurationService.getValue<unknown>(
-          modifiedModel.uri,
-          MAX_COMPUTATION_TIME_SETTING,
-        ),
-        diffEditorDefaultOptions.maxComputationTime,
-        0,
-        Constants.MAX_SAFE_SMALL_INTEGER,
-      );
-      const textDiff = await raceCancellationError(
-        workerService.computeDiff(
-          originalModel.uri,
-          modifiedModel.uri,
-          {
-            ignoreTrimWhitespace: false,
-            maxComputationTimeMs,
-            computeMoves: false,
-          },
-          "advanced",
-        ),
-        source.token,
-      );
+    for (const provider of providers) {
       checkCancellation();
-      if (!textDiff) {
-        throw new Error(
-          "Cannot compute a structural diff without a complete text diff",
-        );
-      }
-      if (textDiff.quitEarly) {
-        throw new TimeoutError(maxComputationTimeMs);
-      }
-
-      // As in the diff editor, a change can include short unchanged text, which keeps rewritten text from splitting
-      // into many small changes.
-      const context: StructuralDiffContext = {
-        changes: textDiff.changes.flatMap((change) =>
-          (change.innerChanges ?? [change.toRangeMapping()]).map((mapping) => ({
-            originalRange: clampRange(originalModel, mapping.originalRange),
-            modifiedRange: clampRange(modifiedModel, mapping.modifiedRange),
-          })),
-        ),
-      };
-      for (const provider of providers) {
-        checkCancellation();
-        try {
-          const result = await raceCancellationError(
-            Promise.resolve(
-              provider.provideStructuralDiff(
-                originalModel,
-                modifiedModel,
-                context,
-                source.token,
-              ),
-            ),
-            source.token,
-          );
-          checkCancellation();
-          if (result) {
-            validateStructuralDiff(
-              result,
-              context,
+      try {
+        const result = await raceCancellationError(
+          Promise.resolve(
+            provider.provideStructuralDiff(
               originalModel,
               modifiedModel,
-            );
-            return { ...result, context };
-          }
-        } catch (error) {
-          if (
-            source.token.isCancellationRequested ||
-            isCancellationError(error)
-          ) {
-            throw new CancellationError();
-          }
-          onUnexpectedExternalError(error);
-          onProviderError?.(error);
+              context,
+              source.token,
+            ),
+          ),
+          source.token,
+        );
+        checkCancellation();
+        if (result) {
+          validateStructuralDiff(result, context, originalModel, modifiedModel);
+          return { ...result, context };
         }
+      } catch (error) {
+        if (
+          source.token.isCancellationRequested ||
+          isCancellationError(error)
+        ) {
+          throw new CancellationError();
+        }
+        onUnexpectedExternalError(error);
+        onProviderError?.(error);
       }
-      return undefined;
-    } finally {
-      disposables.dispose();
     }
+    return undefined;
+  } finally {
+    disposables.dispose();
   }
 }
+
+export const StructuralDiffs = { compute, TimeoutError };
 
 type Side = "original" | "modified";
 

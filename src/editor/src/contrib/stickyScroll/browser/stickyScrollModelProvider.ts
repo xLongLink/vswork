@@ -66,8 +66,8 @@ export class StickyModelProvider
   extends Disposable
   implements IStickyModelProvider
 {
-  private _modelProviders: IStickyModelCandidateProvider<any>[] = [];
-  private _modelPromise: CancelablePromise<any | null> | null = null;
+  private _modelProviders: IStickyModelCandidateProvider<unknown>[] = [];
+  private _modelPromise: CancelablePromise<unknown> | null = null;
   private _updateScheduler: Delayer<StickyModel | null> = this._register(
     new Delayer<StickyModel | null>(300),
   );

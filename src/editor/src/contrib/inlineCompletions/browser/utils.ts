@@ -30,7 +30,7 @@ import {
 import { getPositionOffsetTransformerFromTextModel } from "../../../common/core/text/getPositionOffsetTransformerFromTextModel.js";
 import { ITextModel } from "../../../common/model.js";
 
-const array: ReadonlyArray<any> = [];
+const array: ReadonlyArray<never> = [];
 export function getReadonlyEmptyArray<T>(): readonly T[] {
   return array;
 }

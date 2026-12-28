@@ -109,7 +109,7 @@ suite("SnippetParser", () => {
 
   function assertMarker(
     input: TextmateSnippet | Marker[] | string,
-    ...ctors: Function[]
+    ...ctors: (abstract new (...args: never[]) => Marker)[]
   ) {
     let marker: Marker[];
     if (input instanceof TextmateSnippet) {
@@ -132,7 +132,7 @@ suite("SnippetParser", () => {
   function assertTextAndMarker(
     value: string,
     escaped: string,
-    ...ctors: Function[]
+    ...ctors: (abstract new (...args: never[]) => Marker)[]
   ) {
     assertText(value, escaped);
     assertMarker(value, ...ctors);
@@ -406,11 +406,9 @@ suite("SnippetParser", () => {
       const snippet2 = new SnippetParser().parse(input2);
 
       function checkCheckChildren(marker1: Marker, marker2: Marker) {
-        assert.ok(
-          marker1 instanceof Object.getPrototypeOf(marker2).constructor,
-        );
-        assert.ok(
-          marker2 instanceof Object.getPrototypeOf(marker1).constructor,
+        assert.strictEqual(
+          Object.getPrototypeOf(marker1),
+          Object.getPrototypeOf(marker2),
         );
 
         assert.strictEqual(marker1.children.length, marker2.children.length);

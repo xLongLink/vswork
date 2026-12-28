@@ -28,7 +28,7 @@ export type LogEntryData = IEventFetchEnd;
 
 export interface IDocumentEventDataSetChangeReason {
   sourceId: "TextModel.setChangeReason";
-  source: "inlineSuggestion.accept" | "snippet" | string;
+  source: string;
 }
 
 interface IDocumentEventFetchStart {
@@ -63,7 +63,10 @@ export function formatRecordableLogEntry<T extends IRecordableLogEntry>(
     " @@ " +
     JSON.stringify({
       ...entry,
-      modelUri: (entry as any).modelUri?.toString(),
+      modelUri:
+        "modelUri" in entry && URI.isUri(entry.modelUri)
+          ? entry.modelUri.toString()
+          : undefined,
       sourceId: undefined,
     })
   );

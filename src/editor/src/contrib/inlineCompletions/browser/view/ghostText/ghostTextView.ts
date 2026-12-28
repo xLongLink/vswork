@@ -94,7 +94,7 @@ import {
 export interface IGhostTextWidgetData {
   readonly ghostText: GhostText | GhostTextReplacement;
   readonly warning: GhostTextWidgetWarning | undefined;
-  handleInlineCompletionShown(viewData: InlineCompletionViewData): void;
+  handleInlineCompletionShown: (viewData: InlineCompletionViewData) => void;
 }
 
 export class GhostTextWidgetWarning {
@@ -257,11 +257,9 @@ export class GhostTextView extends Disposable {
                     color: "orange",
                   },
                   ref: (dom) => {
-                    (
-                      dom as any as WidgetDomElement
-                    ).ghostTextViewWarningWidgetData = {
+                    warningWidgetData.set(dom, {
                       range: Range.fromPositions(state.position),
-                    };
+                    });
                   },
                 },
                 [
@@ -290,8 +288,8 @@ export class GhostTextView extends Disposable {
   public static getWarningWidgetContext(
     domNode: HTMLElement,
   ): { range: Range } | undefined {
-    const data = (domNode as any as WidgetDomElement)
-      .ghostTextViewWarningWidgetData;
+    const data = warningWidgetData.get(domNode);
+
     if (data) {
       return data;
     } else if (domNode.parentElement) {
@@ -409,9 +407,8 @@ export class GhostTextView extends Disposable {
       },
     );
 
-    const cursorColumn = this._editor
-      .getSelection()
-      ?.getStartPosition().column!;
+    const cursorColumn =
+      this._editor.getSelection()?.getStartPosition().column ?? 1;
     const disjointInlineTexts = inlineTextsWithTokens.filter(
       (inline) => inline.text !== "",
     );
@@ -546,11 +543,7 @@ class GhostTextAttachedData {
   constructor(public readonly owner: GhostTextView) {}
 }
 
-interface WidgetDomElement {
-  ghostTextViewWarningWidgetData?: {
-    range: Range;
-  };
-}
+const warningWidgetData = new WeakMap<HTMLElement, { range: Range }>();
 
 function computeGhostTextViewData(
   ghostText: GhostText | GhostTextReplacement,

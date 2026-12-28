@@ -24,6 +24,7 @@ import {
   ITraceLogEntry,
   ITraceLogger,
 } from "@vswork/core/tests/common/virtualScheduling/index.js";
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { IAccessibilitySignalService } from "@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js";
 import {
   IDefaultAccountService,
@@ -361,12 +362,13 @@ export async function withAsyncTestCodeEditorAndInlineCompletionsModel<T>(
             ILanguageFeaturesService,
             languageFeaturesService,
           );
-          options.serviceCollection.set(IAccessibilitySignalService, {
-            playSignal: async () => {},
-            isSoundEnabled(_signal: unknown) {
-              return false;
-            },
-          } as any);
+          options.serviceCollection.set(
+            IAccessibilitySignalService,
+            new (class extends mock<IAccessibilitySignalService>() {
+              override playSignal = () => Promise.resolve();
+              override isSoundEnabled = () => false;
+            })(),
+          );
           options.serviceCollection.set(IBulkEditService, {
             apply: () => {
               return Promise.reject(

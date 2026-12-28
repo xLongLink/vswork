@@ -71,7 +71,7 @@ const _defaultOptions: ISnippetInsertOptions = {
 export class SnippetController2 implements IEditorContribution {
   public static readonly ID = "snippetController2";
 
-  static get(editor: ICodeEditor): SnippetController2 | null {
+  static get(this: void, editor: ICodeEditor): SnippetController2 | null {
     return editor.getContribution<SnippetController2>(SnippetController2.ID);
   }
 
@@ -161,7 +161,7 @@ export class SnippetController2 implements IEditorContribution {
       );
     } catch (e) {
       this.cancel();
-      this._logService.error(e);
+      this._logService.error(e instanceof Error ? e : String(e));
       this._logService.error("snippet_error");
       this._logService.error("insert_edits=", edits);
       this._logService.error(
@@ -184,7 +184,7 @@ export class SnippetController2 implements IEditorContribution {
       );
     } catch (e) {
       this.cancel();
-      this._logService.error(e);
+      this._logService.error(e instanceof Error ? e : String(e));
       this._logService.error("snippet_error");
       this._logService.error("insert_template=", template);
       this._logService.error(

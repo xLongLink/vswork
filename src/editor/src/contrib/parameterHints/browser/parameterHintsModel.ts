@@ -27,32 +27,30 @@ export interface TriggerContext {
   readonly triggerCharacter?: string;
 }
 
-namespace ParameterHintState {
-  export const enum Type {
-    Default,
-    Active,
-    Pending,
-  }
-
-  export const Default = { type: Type.Default } as const;
-
-  export class Pending {
-    readonly type = Type.Pending;
-    constructor(
-      readonly request: CancelablePromise<
-        languages.SignatureHelpResult | undefined | null
-      >,
-      readonly previouslyActiveHints: languages.SignatureHelp | undefined,
-    ) {}
-  }
-
-  export class Active {
-    readonly type = Type.Active;
-    constructor(readonly hints: languages.SignatureHelp) {}
-  }
-
-  export type State = typeof Default | Pending | Active;
+const enum HintStateType {
+  Default,
+  Active,
+  Pending,
 }
+
+const Default = { type: HintStateType.Default } as const;
+
+class Pending {
+  readonly type = HintStateType.Pending;
+  constructor(
+    readonly request: CancelablePromise<
+      languages.SignatureHelpResult | undefined | null
+    >,
+    readonly previouslyActiveHints: languages.SignatureHelp | undefined,
+  ) {}
+}
+
+class Active {
+  readonly type = HintStateType.Active;
+  constructor(readonly hints: languages.SignatureHelp) {}
+}
+
+type ParameterHintState = typeof Default | Pending | Active;
 
 export class ParameterHintsModel extends Disposable {
   private static readonly DEFAULT_DELAY = 120; // ms
@@ -66,7 +64,7 @@ export class ParameterHintsModel extends Disposable {
   private readonly providers: LanguageFeatureRegistry<languages.SignatureHelpProvider>;
 
   private triggerOnType = false;
-  private _state: ParameterHintState.State = ParameterHintState.Default;
+  private _state: ParameterHintState = Default;
   private _pendingTriggers: TriggerContext[] = [];
 
   private readonly _lastSignatureHelpResult = this._register(
@@ -106,7 +104,7 @@ export class ParameterHintsModel extends Disposable {
     this._register(
       this.editor.onDidChangeModelContent((_e) => this.onModelContentChange()),
     );
-    this._register(this.providers.onDidChange(this.onModelChanged, this));
+    this._register(this.providers.onDidChange(() => this.onModelChanged()));
     this._register(this.editor.onDidType((text) => this.onDidType(text)));
 
     this.onEditorConfigurationChange();
@@ -116,15 +114,15 @@ export class ParameterHintsModel extends Disposable {
   private get state() {
     return this._state;
   }
-  private set state(value: ParameterHintState.State) {
-    if (this._state.type === ParameterHintState.Type.Pending) {
+  private set state(value: ParameterHintState) {
+    if (this._state.type === HintStateType.Pending) {
       this._state.request.cancel();
     }
     this._state = value;
   }
 
   cancel(silent: boolean = false): void {
-    this.state = ParameterHintState.Default;
+    this.state = Default;
 
     this.throttledDelayer.cancel();
 
@@ -150,7 +148,7 @@ export class ParameterHintsModel extends Disposable {
   }
 
   public next(): void {
-    if (this.state.type !== ParameterHintState.Type.Active) {
+    if (this.state.type !== HintStateType.Active) {
       return;
     }
 
@@ -169,7 +167,7 @@ export class ParameterHintsModel extends Disposable {
   }
 
   public previous(): void {
-    if (this.state.type !== ParameterHintState.Type.Active) {
+    if (this.state.type !== HintStateType.Active) {
       return;
     }
 
@@ -190,11 +188,11 @@ export class ParameterHintsModel extends Disposable {
   }
 
   private updateActiveSignature(activeSignature: number) {
-    if (this.state.type !== ParameterHintState.Type.Active) {
+    if (this.state.type !== HintStateType.Active) {
       return;
     }
 
-    this.state = new ParameterHintState.Active({
+    this.state = new Active({
       ...this.state.hints,
       activeSignature,
     });
@@ -203,8 +201,8 @@ export class ParameterHintsModel extends Disposable {
 
   private async doTrigger(triggerId: number): Promise<boolean> {
     const isRetrigger =
-      this.state.type === ParameterHintState.Type.Active ||
-      this.state.type === ParameterHintState.Type.Pending;
+      this.state.type === HintStateType.Active ||
+      this.state.type === HintStateType.Pending;
     const activeSignatureHelp = this.getLastActiveHints();
     this.cancel(true);
 
@@ -230,7 +228,7 @@ export class ParameterHintsModel extends Disposable {
     const model = this.editor.getModel();
     const position = this.editor.getPosition();
 
-    this.state = new ParameterHintState.Pending(
+    this.state = new Pending(
       createCancelablePromise((token) =>
         provideSignatureHelp(
           this.providers,
@@ -263,14 +261,14 @@ export class ParameterHintsModel extends Disposable {
         this.cancel();
         return false;
       } else {
-        this.state = new ParameterHintState.Active(result.value);
+        this.state = new Active(result.value);
         this._lastSignatureHelpResult.value = result;
         this._onChangedHints.fire(this.state.hints);
         return true;
       }
     } catch (error) {
       if (triggerId === this.triggerId) {
-        this.state = ParameterHintState.Default;
+        this.state = Default;
       }
       onUnexpectedError(error);
       return false;
@@ -279,9 +277,9 @@ export class ParameterHintsModel extends Disposable {
 
   private getLastActiveHints(): languages.SignatureHelp | undefined {
     switch (this.state.type) {
-      case ParameterHintState.Type.Active:
+      case HintStateType.Active:
         return this.state.hints;
-      case ParameterHintState.Type.Pending:
+      case HintStateType.Pending:
         return this.state.previouslyActiveHints;
       default:
         return undefined;
@@ -290,8 +288,8 @@ export class ParameterHintsModel extends Disposable {
 
   private get isTriggered(): boolean {
     return (
-      this.state.type === ParameterHintState.Type.Active ||
-      this.state.type === ParameterHintState.Type.Pending ||
+      this.state.type === HintStateType.Active ||
+      this.state.type === HintStateType.Pending ||
       this.throttledDelayer.isTriggered()
     );
   }

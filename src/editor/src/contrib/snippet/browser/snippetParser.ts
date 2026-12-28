@@ -173,16 +173,11 @@ export abstract class Marker {
   }
 
   get snippet(): TextmateSnippet | undefined {
-    let candidate: Marker = this;
-    while (true) {
-      if (!candidate) {
-        return undefined;
-      }
-      if (candidate instanceof TextmateSnippet) {
-        return candidate;
-      }
+    if (this instanceof TextmateSnippet) return this;
+    let candidate = this.parent;
+    while (candidate && !(candidate instanceof TextmateSnippet))
       candidate = candidate.parent;
-    }
+    return candidate;
   }
 
   toString(): string {
@@ -225,7 +220,7 @@ export abstract class TransformableMarker extends Marker {
 }
 
 export class Placeholder extends TransformableMarker {
-  static compareByIndex(a: Placeholder, b: Placeholder): number {
+  static compareByIndex(this: void, a: Placeholder, b: Placeholder): number {
     if (a.index === b.index) {
       return 0;
     } else if (a.isFinalTabstop) {
@@ -261,7 +256,7 @@ export class Placeholder extends TransformableMarker {
       transformString = this.transform.toTextmateString();
     }
     if (this.children.length === 0 && !this.transform) {
-      return `\$${this.index}`;
+      return `$${this.index}`;
     } else if (this.children.length === 0) {
       return `\${${this.index}${transformString}}`;
     } else if (this.choice) {
@@ -308,7 +303,7 @@ export class Choice extends Marker {
 
   clone(): Choice {
     const ret = new Choice();
-    this.options.forEach(ret.appendChild, ret);
+    this.options.forEach((option) => ret.appendChild(option));
     return ret;
   }
 }
@@ -317,11 +312,14 @@ export class Transform extends Marker {
   regexp: RegExp = new RegExp("");
 
   resolve(value: string): string {
-    const _this = this;
     let didMatch = false;
-    let ret = value.replace(this.regexp, function () {
+    let ret = value.replace(this.regexp, (...args: unknown[]) => {
       didMatch = true;
-      return _this._replace(Array.prototype.slice.call(arguments, 0, -2));
+      return this._replace(
+        args
+          .slice(0, -2)
+          .map((group) => (typeof group === "string" ? group : "")),
+      );
     });
     // when the regex didn't match and when the transform has
     // else branches, then run those
@@ -895,7 +893,7 @@ export class SnippetParser {
 
         // fallback
         parent.appendChild(new Text("${" + index! + ":"));
-        placeholder.children.forEach(parent.appendChild, parent);
+        placeholder.children.forEach((child) => parent.appendChild(child));
         return true;
       }
     } else if (placeholder.index > 0 && this._accept(TokenType.Pipe)) {
@@ -1010,7 +1008,7 @@ export class SnippetParser {
 
         // fallback
         parent.appendChild(new Text("${" + name! + ":"));
-        variable.children.forEach(parent.appendChild, parent);
+        variable.children.forEach((child) => parent.appendChild(child));
         return true;
       }
     } else if (this._accept(TokenType.Forwardslash)) {

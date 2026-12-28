@@ -347,10 +347,7 @@ export class AcceptInlineCompletion extends EditorAction {
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
     if (controller) {
@@ -393,10 +390,7 @@ export class AcceptInlineCompletionAlternativeAction extends EditorAction {
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
     if (controller) {
@@ -449,10 +443,7 @@ export class JumpToNextInlineEdit extends EditorAction {
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, editor: ICodeEditor): void {
     const controller = InlineCompletionsController.get(editor);
     if (controller) {
       controller.jump();
@@ -490,10 +481,7 @@ export class HideInlineCompletion extends EditorAction {
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
     transaction((tx) => {
@@ -597,10 +585,16 @@ export class DevExtractReproSample extends EditorAction {
     });
   }
 
-  public override async run(
+  public override run(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-  ): Promise<any> {
+  ): Promise<{ reproCase: string } | undefined>;
+  public override run(
+    accessor: ServicesAccessor,
+    editor: ICodeEditor,
+    args: unknown,
+  ): void;
+  public override async run(accessor: ServicesAccessor, editor: ICodeEditor) {
     const clipboardService = accessor.get(IClipboardService);
 
     const controller = InlineCompletionsController.get(editor);

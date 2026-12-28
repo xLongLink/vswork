@@ -809,8 +809,11 @@ export class InlineEditsGutterIndicator extends Disposable {
                   backgroundColor: this._gutterIndicatorStyles.map(
                     (v) => v.background,
                   ),
-                  ["--vscodeIconForeground" as any]:
-                    this._gutterIndicatorStyles.map((v) => v.foreground),
+                  ...{
+                    "--vscodeIconForeground": this._gutterIndicatorStyles.map(
+                      (v) => v.foreground,
+                    ),
+                  },
                   border: this._gutterIndicatorStyles.map(
                     (v) => `1px solid ${v.border}`,
                   ),
@@ -919,11 +922,9 @@ function getRotationFromDirection(
 
 function withStyles<T extends HTMLElement>(
   element: T,
-  styles: { [key: string]: string },
+  styles: Partial<CSSStyleDeclaration>,
 ): T {
-  for (const key in styles) {
-    element.style[key as any] = styles[key];
-  }
+  Object.assign(element.style, styles);
   return element;
 }
 

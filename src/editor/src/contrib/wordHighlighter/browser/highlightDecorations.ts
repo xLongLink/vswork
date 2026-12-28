@@ -201,7 +201,7 @@ registerThemingParticipant((theme, collector) => {
   const selectionHighlight = theme.getColor(editorSelectionHighlight);
   if (selectionHighlight) {
     collector.addRule(
-      `.monaco-editor .selectionHighlight { background-color: ${selectionHighlight.transparent(0.5)}; }`,
+      `.monaco-editor .selectionHighlight { background-color: ${selectionHighlight.transparent(0.5).toString()}; }`,
     );
   }
 });

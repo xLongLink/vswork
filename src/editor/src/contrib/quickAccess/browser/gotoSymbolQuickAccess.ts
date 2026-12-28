@@ -89,7 +89,7 @@ export abstract class AbstractGotoSymbolQuickAccessProvider extends AbstractEdit
     private readonly _languageFeaturesService: ILanguageFeaturesService,
     @IOutlineModelService
     private readonly _outlineModelService: IOutlineModelService,
-    options: IGotoSymbolQuickAccessProviderOptions = Object.create(null),
+    options: IGotoSymbolQuickAccessProviderOptions = {},
   ) {
     super(options);
 

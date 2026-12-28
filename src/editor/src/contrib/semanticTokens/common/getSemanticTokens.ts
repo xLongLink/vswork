@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { onUnexpectedExternalError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -101,7 +102,9 @@ export async function getDocumentSemanticTokens(
   // the first result which threw an error (!!)
   for (const result of results) {
     if (result.error) {
-      throw result.error;
+      throw result.error instanceof Error
+        ? result.error
+        : new Error(toErrorMessage(result.error), { cause: result.error });
     }
     if (result.tokens) {
       return result;

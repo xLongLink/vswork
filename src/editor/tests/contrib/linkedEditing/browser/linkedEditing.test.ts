@@ -34,14 +34,14 @@ const mockFileSelector = { scheme: "test" };
 const timeout = 30;
 
 interface TestEditor {
-  setPosition(pos: Position): Promise<any>;
-  setSelection(sel: IRange): Promise<any>;
+  setPosition(pos: Position): Promise<unknown>;
+  setSelection(sel: IRange): Promise<unknown>;
   executeEdits(edits: ISingleEditOperation[]): Promise<unknown>;
   trigger(
     source: string | null | undefined,
     handlerId: string,
-    payload: any,
-  ): Promise<any>;
+    payload: unknown,
+  ): Promise<unknown>;
   undo(): void;
   redo(): void;
 }
@@ -159,7 +159,7 @@ suite("linked editing", () => {
           trigger(
             source: string | null | undefined,
             handlerId: string,
-            payload: any,
+            payload: unknown,
           ) {
             if (handlerId === Handler.Type || handlerId === Handler.Paste) {
               editor.trigger(source, handlerId, payload);

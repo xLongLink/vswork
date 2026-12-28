@@ -377,12 +377,15 @@ class ModelSemanticColoring extends Disposable {
           );
         }
       },
-      (err) => {
+      (err: unknown) => {
         const isExpectedError =
-          err &&
-          (errors.isCancellationError(err) ||
-            (typeof err.message === "string" &&
-              err.message.indexOf("busy") !== -1));
+          errors.isCancellationError(err) ||
+          (typeof err === "object" &&
+            err !== null &&
+            "message" in err &&
+            typeof err.message === "string" &&
+            err.message.includes("busy"));
+
         if (!isExpectedError) {
           errors.onUnexpectedError(err);
         }

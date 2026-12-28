@@ -41,8 +41,8 @@ export class CommitCharacterController {
     this._disposables.add(
       widget.onDidShow(() => this._onItem(widget.getFocusedItem())),
     );
-    this._disposables.add(widget.onDidFocus(this._onItem, this));
-    this._disposables.add(widget.onDidHide(this.reset, this));
+    this._disposables.add(widget.onDidFocus((item) => this._onItem(item)));
+    this._disposables.add(widget.onDidHide(() => this.reset()));
 
     this._disposables.add(
       editor.onWillType((text) => {

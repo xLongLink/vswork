@@ -24,7 +24,9 @@ suite("computeGhostText", () => {
       tempModel.getPositionAt(rangeEndOffset),
     );
     const options = ["prefix", "subword"] as const;
-    const result = {} as any;
+    const result: Partial<
+      Record<(typeof options)[number], string | undefined>
+    > = {};
     for (const option of options) {
       result[option] = computeGhostText(
         new TextReplacement(range, suggestion),

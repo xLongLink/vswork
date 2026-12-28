@@ -3,10 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  onUnexpectedError,
-  BugIndicatingError,
-} from "@vswork/core/common/errors.js";
+import { BugIndicatingError } from "@vswork/core/common/errors.js";
 import {
   IObservable,
   ITransaction,
@@ -69,8 +66,8 @@ import { TextModelValueReference } from "./textModelValueReference.js";
 
 export type InlineSuggestionItem = InlineEditItem | InlineCompletionItem;
 
-export namespace InlineSuggestionItem {
-  export function create(
+export const InlineSuggestionItem = {
+  create(
     data: InlineSuggestData,
     textModel: TextModelValueReference,
     shouldDiffEdit: boolean = true, // TODO@benibenj it should only be created once and hence not meeded to be passed here
@@ -84,8 +81,8 @@ export namespace InlineSuggestionItem {
     } else {
       return InlineEditItem.create(data, textModel, shouldDiffEdit);
     }
-  }
-}
+  },
+};
 
 export type InlineSuggestionAction =
   IInlineSuggestionActionEdit | IInlineSuggestionActionJumpTo;
@@ -250,16 +247,14 @@ abstract class InlineSuggestionItemBase {
   ) {
     const insertText =
       this.action?.kind === "edit" ? this.action.textReplacement.text : ""; // TODO@hediet support insertText === undefined
-    this._data
-      .reportInlineEditShown(
-        commandService,
-        insertText,
-        viewKind,
-        viewData,
-        this.computeEditKind(model),
-        timeWhenShown,
-      )
-      ?.catch(onUnexpectedError);
+    return this._data.reportInlineEditShown(
+      commandService,
+      insertText,
+      viewKind,
+      viewData,
+      this.computeEditKind(model),
+      timeWhenShown,
+    );
   }
 
   public reportPartialAccept(

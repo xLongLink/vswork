@@ -94,7 +94,7 @@ export function provideInlineCompletions(
     onUnexpectedExternalError(
       new Error(
         `Inline completions: cyclic yield-to dependency detected.` +
-          ` Path: ${foundCycles.map((s) => (s.toString ? s.toString() : "" + s)).join(" -> ")}`,
+          ` Path: ${foundCycles.map((s) => String(s)).join(" -> ")}`,
       ),
     );
   }

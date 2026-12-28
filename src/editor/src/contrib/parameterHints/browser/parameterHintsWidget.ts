@@ -297,7 +297,7 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
       hints.signatures.length;
 
     if (activeParameter) {
-      let labelToAnnounce = "";
+      let labelToAnnounce: string;
       const param = signature.parameters[activeParameterIndex];
       if (Array.isArray(param.label)) {
         labelToAnnounce = signature.label.substring(
