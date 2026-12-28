@@ -35,17 +35,27 @@ function sendInitializeRequest(
 function serverConnection(socket: net.Socket) {
   socket.on("data", (data: Buffer) => {
     const str = data.toString().split("\r\n")[2];
-    const request = JSON.parse(str);
-    const response: any = {
+    const request: unknown = JSON.parse(str);
+    assert.ok(
+      request &&
+        typeof request === "object" &&
+        "seq" in request &&
+        typeof request.seq === "number" &&
+        "command" in request &&
+        typeof request.command === "string" &&
+        "arguments" in request &&
+        request.arguments &&
+        typeof request.arguments === "object" &&
+        "adapterID" in request.arguments,
+    );
+    const response: DebugProtocol.Response = {
+      success: request.arguments.adapterID === "test",
       seq: request.seq,
       request_seq: request.seq,
       type: "response",
       command: request.command,
     };
-    if (request.arguments.adapterID === "test") {
-      response.success = true;
-    } else {
-      response.success = false;
+    if (!response.success) {
       response.message = "failed";
     }
 

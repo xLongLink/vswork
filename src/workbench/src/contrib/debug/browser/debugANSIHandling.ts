@@ -798,7 +798,7 @@ registerThemingParticipant((theme, collector) => {
         // this uses the default contrast ratio of 4 (from the terminal),
         // we may want to make this configurable in the future, but this is
         // good to keep things sane to start with.
-        return `--vscode-debug-ansi-${color.replaceAll(".", "-")}:${bg ? bg.ensureConstrast(actual, 4) : actual}`;
+        return `--vscode-debug-ansi-${color.replaceAll(".", "-")}:${String(bg ? bg.ensureConstrast(actual, 4) : actual)}`;
       })
       .filter(isDefined);
 

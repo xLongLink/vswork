@@ -27,11 +27,11 @@ import {
 } from "../../../../src/contrib/debug/common/replModel.js";
 import { createTestSession } from "./callStack.test.js";
 import { createMockDebugModel } from "./mockDebugModel.js";
-import { MockDebugAdapter, MockRawSession } from "../common/mockDebug.js";
+import { MockDebugAdapter } from "../common/mockDebug.js";
 
 suite("Debug - REPL", () => {
   let model: DebugModel;
-  let rawSession: MockRawSession;
+
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
   const configurationService = new TestConfigurationService({
     debug: { console: { collapseIdenticalLines: true } },
@@ -39,7 +39,6 @@ suite("Debug - REPL", () => {
 
   setup(() => {
     model = createMockDebugModel(disposables);
-    rawSession = new MockRawSession();
   });
 
   test("repl output", () => {
@@ -176,17 +175,33 @@ suite("Debug - REPL", () => {
     assert.strictEqual(child3.getReplElements().length, 1);
   });
 
+  function attachAdapter(session: ReturnType<typeof createTestSession>) {
+    const adapter = new MockDebugAdapter();
+    const raw = disposables.add(
+      new RawDebugSession(
+        adapter,
+        undefined!,
+        "",
+        "",
+        undefined!,
+        undefined!,
+        undefined!,
+        undefined!,
+      ),
+    );
+    session.initializeForTest(raw);
+  }
   test("repl expressions", async () => {
     const session = disposables.add(createTestSession(model));
     assert.strictEqual(session.getReplElements().length, 0);
     model.addSession(session);
 
-    session.raw = <any>rawSession;
+    attachAdapter(session);
     const thread = new Thread(session, "mockthread", 1);
     const stackFrame = new StackFrame(
       thread,
       1,
-      <any>undefined,
+      session.getSource({ name: "app.js", path: "/app.js" }),
       "app.js",
       "normal",
       { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 10 },
@@ -213,20 +228,7 @@ suite("Debug - REPL", () => {
     const session = disposables.add(createTestSession(model));
     model.addSession(session);
 
-    const adapter = new MockDebugAdapter();
-    const raw = disposables.add(
-      new RawDebugSession(
-        adapter,
-        undefined!,
-        "",
-        "",
-        undefined!,
-        undefined!,
-        undefined!,
-        undefined!,
-      ),
-    );
-    session.initializeForTest(raw);
+    attachAdapter(session);
 
     await session.addReplExpression(undefined, "before.1");
     assert.strictEqual(session.getReplElements().length, 3);
@@ -392,7 +394,7 @@ suite("Debug - REPL", () => {
     assert.strictEqual(elements[0].count, 3);
   });
 
-  test("repl filter", async () => {
+  test("repl filter", () => {
     const session = disposables.add(createTestSession(model));
     const repl = new ReplModel(configurationService);
     const replFilter = new ReplFilter();

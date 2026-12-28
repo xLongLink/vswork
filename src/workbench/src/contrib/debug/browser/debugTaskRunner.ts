@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -232,28 +235,28 @@ export class DebugTaskRunner implements IDisposable {
       await this.viewsService.openView(Markers.MARKERS_VIEW_ID, true);
       return Promise.resolve(TaskRunResult.Failure);
     } catch (err) {
+      const message = getErrorMessage(err);
       const taskConfigureAction = this.taskService.configureAction();
-      const choiceMap: { [key: string]: number } = JSON.parse(
-        this.storageService.get(
+      const choiceMap: { [key: string]: number } =
+        this.storageService.getObject<Record<string, number>>(
           DEBUG_TASK_ERROR_CHOICE_KEY,
           StorageScope.WORKSPACE,
-          "{}",
-        ),
-      );
+          {},
+        );
 
-      let choice: DebugChoice | -1 = -1;
+      let choice: DebugChoice | -1;
       enum DebugChoice {
         DebugAnyway = 0,
         ConfigureTask = 1,
         Cancel = 2,
       }
-      if (choiceMap[err.message] !== undefined) {
-        choice = choiceMap[err.message];
+      if (choiceMap[message] !== undefined) {
+        choice = choiceMap[message];
       } else {
         const { result, checkboxChecked } =
           await this.dialogService.prompt<DebugChoice>({
             type: severity.Error,
-            message: err.message,
+            message: message,
             buttons: [
               {
                 label: nls.localize(
@@ -279,7 +282,7 @@ export class DebugTaskRunner implements IDisposable {
           });
         choice = result;
         if (checkboxChecked) {
-          choiceMap[err.message] = choice;
+          choiceMap[message] = choice;
           this.storageService.store(
             DEBUG_TASK_ERROR_CHOICE_KEY,
             JSON.stringify(choiceMap),
@@ -424,13 +427,10 @@ export class DebugTaskRunner implements IDisposable {
       });
 
     const result = new Promise<IRunnerTaskSummary | null>((resolve, reject) => {
-      taskDonePromise.then(
-        (result) => {
-          taskStarted = true;
-          resolve(result);
-        },
-        (error) => reject(error),
-      );
+      taskDonePromise.then((result) => {
+        taskStarted = true;
+        resolve(result);
+      }, reject);
 
       store.add(
         token.onCancellationRequested(() => {
@@ -455,7 +455,11 @@ export class DebugTaskRunner implements IDisposable {
                   "The task '{0}' has not exited and doesn't have a 'problemMatcher' defined. Make sure to define a problem matcher for watch tasks.",
                   typeof taskId === "string" ? taskId : JSON.stringify(taskId),
                 );
-                reject({ severity: severity.Error, message: errorMessage });
+                reject(
+                  Object.assign(new Error(errorMessage), {
+                    severity: severity.Error,
+                  }),
+                );
               }
             }, waitTime),
           );

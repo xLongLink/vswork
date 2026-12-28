@@ -196,16 +196,15 @@ class BrowserExtensionHostDebugService
 
     const extensionTestsPath = this.findArgument("extensionTestsPath", args);
     if (!debugWorkspace && !extensionTestsPath) {
-      const lastExtensionDevelopmentWorkspace = this.storageService.get(
-        BrowserExtensionHostDebugService.LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY,
-        StorageScope.PROFILE,
-      );
-      if (lastExtensionDevelopmentWorkspace) {
-        try {
-          const serializedWorkspace: {
-            workspaceUri?: UriComponents;
-            folderUri?: UriComponents;
-          } = JSON.parse(lastExtensionDevelopmentWorkspace);
+      try {
+        const serializedWorkspace = this.storageService.getObject<{
+          workspaceUri?: UriComponents;
+          folderUri?: UriComponents;
+        }>(
+          BrowserExtensionHostDebugService.LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY,
+          StorageScope.PROFILE,
+        );
+        if (serializedWorkspace) {
           if (serializedWorkspace.workspaceUri) {
             debugWorkspace = {
               workspaceUri: URI.revive(serializedWorkspace.workspaceUri),
@@ -215,9 +214,9 @@ class BrowserExtensionHostDebugService
               folderUri: URI.revive(serializedWorkspace.folderUri),
             };
           }
-        } catch {
-          // ignore
         }
+      } catch {
+        // ignore
       }
     }
 

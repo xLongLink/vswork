@@ -90,38 +90,26 @@ export class Debugger implements IDebugger, IDebuggerMetadata {
      * if existing non-structured properties on the destination should be overwritten or not. Defaults to true (overwrite).
      */
     function mixin(
-      destination: any,
-      source: any,
+      destination: unknown,
+      source: unknown,
       overwrite: boolean,
       level = 0,
-    ): any {
-      if (!isObject(destination)) {
-        return source;
+    ): void {
+      function isRecord(value: unknown): value is Record<string, unknown> {
+        return isObject(value);
       }
-
-      if (isObject(source)) {
-        Object.keys(source).forEach((key) => {
-          if (key !== "__proto__") {
-            if (isObject(destination[key]) && isObject(source[key])) {
-              mixin(destination[key], source[key], overwrite, level + 1);
-            } else {
-              if (Reflect.has(destination, key)) {
-                if (overwrite) {
-                  if (level === 0 && key === "type") {
-                    // don't merge the 'type' property
-                  } else {
-                    destination[key] = source[key];
-                  }
-                }
-              } else {
-                destination[key] = source[key];
-              }
-            }
-          }
-        });
+      if (!isRecord(destination) || !isRecord(source)) return;
+      for (const key of Object.keys(source)) {
+        if (key === "__proto__") continue;
+        if (isObject(destination[key]) && isObject(source[key])) {
+          mixin(destination[key], source[key], overwrite, level + 1);
+        } else if (
+          !Reflect.has(destination, key) ||
+          (overwrite && (level !== 0 || key !== "type"))
+        ) {
+          destination[key] = source[key];
+        }
       }
-
-      return destination;
     }
 
     // only if not already merged
@@ -316,10 +304,12 @@ export class Debugger implements IDebugger, IDebuggerMetadata {
     ].join(eol);
 
     // fix formatting
-    const editorConfig = this.configurationService.getValue<any>();
+    const editorConfig = this.configurationService.getValue<{
+      editor?: { insertSpaces: boolean; tabSize: number };
+    }>();
     if (editorConfig.editor && editorConfig.editor.insertSpaces) {
-      content = content.replace(
-        new RegExp("\t", "g"),
+      content = content.replaceAll(
+        "\t",
         " ".repeat(editorConfig.editor.tabSize),
       );
     }

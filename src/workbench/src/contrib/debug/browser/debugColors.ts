@@ -343,19 +343,19 @@ export function registerColors() {
     collector.addRule(`
 			/* Text colour of the call stack row's filename */
 			.debug-pane .debug-call-stack .monaco-list-row:not(.selected) .stack-frame > .file .file-name {
-				color: ${listDeemphasizedForegroundColor}
+				color: ${String(listDeemphasizedForegroundColor)}
 			}
 
 			/* Line & column number "badge" for selected call stack row */
 			.debug-pane .monaco-list-row.selected .line-number {
-				background-color: ${badgeBackgroundColor};
-				color: ${badgeForegroundColor};
+				background-color: ${String(badgeBackgroundColor)};
+				color: ${String(badgeForegroundColor)};
 			}
 
 			/* Line & column number "badge" for unselected call stack row (basically all other rows) */
 			.debug-pane .line-number {
-				background-color: ${badgeBackgroundColor.transparent(0.6)};
-				color: ${badgeForegroundColor.transparent(0.6)};
+				background-color: ${String(badgeBackgroundColor.transparent(0.6))};
+				color: ${String(badgeForegroundColor.transparent(0.6))};
 			}
 
 			/* State "badge" displaying the active session's current state.
@@ -363,8 +363,8 @@ export function registerColors() {
 			*/
 			.debug-pane .debug-call-stack .thread > .state.label,
 			.debug-pane .debug-call-stack .session > .state.label {
-				background-color: ${debugViewStateLabelBackgroundColor};
-				color: ${debugViewStateLabelForegroundColor};
+				background-color: ${String(debugViewStateLabelBackgroundColor)};
+				color: ${String(debugViewStateLabelForegroundColor)};
 			}
 
 			/* State "badge" displaying the active session's current state.
@@ -373,32 +373,32 @@ export function registerColors() {
 			*/
 			.debug-pane .debug-call-stack .thread > .state.label.exception,
 			.debug-pane .debug-call-stack .session > .state.label.exception {
-				background-color: ${debugViewExceptionLabelBackgroundColor};
-				color: ${debugViewExceptionLabelForegroundColor};
+				background-color: ${String(debugViewExceptionLabelBackgroundColor)};
+				color: ${String(debugViewExceptionLabelForegroundColor)};
 			}
 
 			/* Info "badge" shown when the debugger pauses due to a thrown exception. */
 			.debug-pane .call-stack-state-message > .label.exception {
-				background-color: ${debugViewExceptionLabelBackgroundColor};
-				color: ${debugViewExceptionLabelForegroundColor};
+				background-color: ${String(debugViewExceptionLabelBackgroundColor)};
+				color: ${String(debugViewExceptionLabelForegroundColor)};
 			}
 
 			/* Animation of changed values in Debug viewlet */
 			@keyframes debugViewletValueChanged {
-				0%   { background-color: ${debugViewValueChangedHighlightColor.transparent(0)} }
-				5%   { background-color: ${debugViewValueChangedHighlightColor.transparent(0.9)} }
-				100% { background-color: ${debugViewValueChangedHighlightColor.transparent(0.3)} }
+				0%   { background-color: ${String(debugViewValueChangedHighlightColor.transparent(0))} }
+				5%   { background-color: ${String(debugViewValueChangedHighlightColor.transparent(0.9))} }
+				100% { background-color: ${String(debugViewValueChangedHighlightColor.transparent(0.3))} }
 			}
 
 			.debug-pane .monaco-list-row .expression .value.changed {
-				background-color: ${debugViewValueChangedHighlightColor.transparent(0.3)};
+				background-color: ${String(debugViewValueChangedHighlightColor.transparent(0.3))};
 				animation-name: debugViewletValueChanged;
 				animation-duration: 1s;
 				animation-fill-mode: forwards;
 			}
 
 			.monaco-list-row .expression .lazy-button:hover {
-				background-color: ${toolbarHoverBackgroundColor}
+				background-color: ${String(toolbarHoverBackgroundColor)}
 			}
 		`);
 
@@ -407,7 +407,7 @@ export function registerColors() {
     if (contrastBorderColor) {
       collector.addRule(`
 			.debug-pane .line-number {
-				border: 1px solid ${contrastBorderColor};
+				border: 1px solid ${String(contrastBorderColor)};
 			}
 			`);
     }
@@ -416,8 +416,8 @@ export function registerColors() {
     if (isHighContrast(theme.type)) {
       collector.addRule(`
 			.debug-pane .line-number {
-				background-color: ${badgeBackgroundColor};
-				color: ${badgeForegroundColor};
+				background-color: ${String(badgeBackgroundColor)};
+				color: ${String(badgeForegroundColor)};
 			}`);
     }
 
@@ -431,37 +431,37 @@ export function registerColors() {
 
     collector.addRule(`
 			.monaco-workbench .monaco-list-row .expression .name {
-				color: ${tokenNameColor};
+				color: ${String(tokenNameColor)};
 			}
 
 			.monaco-workbench .monaco-list-row .expression .type {
-				color: ${tokenTypeColor};
+				color: ${String(tokenTypeColor)};
 			}
 
 			.monaco-workbench .monaco-list-row .expression .value,
 			.monaco-workbench .debug-hover-widget .value {
-				color: ${tokenValueColor};
+				color: ${String(tokenValueColor)};
 			}
 
 			.monaco-workbench .monaco-list-row .expression .value.string,
 			.monaco-workbench .debug-hover-widget .value.string {
-				color: ${tokenStringColor};
+				color: ${String(tokenStringColor)};
 			}
 
 			.monaco-workbench .monaco-list-row .expression .value.boolean,
 			.monaco-workbench .debug-hover-widget .value.boolean {
-				color: ${tokenBooleanColor};
+				color: ${String(tokenBooleanColor)};
 			}
 
 			.monaco-workbench .monaco-list-row .expression .error,
 			.monaco-workbench .debug-hover-widget .error,
 			.monaco-workbench .debug-pane .debug-variables .scope .error {
-				color: ${tokenErrorColor};
+				color: ${String(tokenErrorColor)};
 			}
 
 			.monaco-workbench .monaco-list-row .expression .value.number,
 			.monaco-workbench .debug-hover-widget .value.number {
-				color: ${tokenNumberColor};
+				color: ${String(tokenNumberColor)};
 			}
 		`);
 
@@ -485,27 +485,27 @@ export function registerColors() {
 
     collector.addRule(`
 			.repl .repl-input-wrapper {
-				border-top: 1px solid ${debugConsoleInputBorderColor};
+				border-top: 1px solid ${String(debugConsoleInputBorderColor)};
 			}
 
 			.monaco-workbench .repl .repl-tree .output .expression .value.info {
-				color: ${debugConsoleInfoForegroundColor};
+				color: ${String(debugConsoleInfoForegroundColor)};
 			}
 
 			.monaco-workbench .repl .repl-tree .output .expression .value.warn {
-				color: ${debugConsoleWarningForegroundColor};
+				color: ${String(debugConsoleWarningForegroundColor)};
 			}
 
 			.monaco-workbench .repl .repl-tree .output .expression .value.error {
-				color: ${debugConsoleErrorForegroundColor};
+				color: ${String(debugConsoleErrorForegroundColor)};
 			}
 
 			.monaco-workbench .repl .repl-tree .output .expression .source {
-				color: ${debugConsoleSourceForegroundColor};
+				color: ${String(debugConsoleSourceForegroundColor)};
 			}
 
 			.monaco-workbench .repl .repl-tree .monaco-tl-contents .arrow {
-				color: ${debugConsoleInputIconForegroundColor};
+				color: ${String(debugConsoleInputIconForegroundColor)};
 			}
 		`);
 
@@ -529,21 +529,21 @@ export function registerColors() {
     const debugIconStartColor = theme.getColor(debugIconStartForeground);
     if (debugIconStartColor) {
       collector.addRule(
-        `.monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStart)} { color: ${debugIconStartColor}; }`,
+        `.monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStart)} { color: ${String(debugIconStartColor)}; }`,
       );
     }
 
     const debugIconPauseColor = theme.getColor(debugIconPauseForeground);
     if (debugIconPauseColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugPause)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugPause)} { color: ${debugIconPauseColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugPause)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugPause)} { color: ${String(debugIconPauseColor)}; }`,
       );
     }
 
     const debugIconStopColor = theme.getColor(debugIconStopForeground);
     if (debugIconStopColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStop)},.monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStop)} { color: ${debugIconStopColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStop)},.monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStop)} { color: ${String(debugIconStopColor)}; }`,
       );
     }
 
@@ -552,49 +552,49 @@ export function registerColors() {
     );
     if (debugIconDisconnectColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugDisconnect)},.monaco-workbench .debug-view-content ${ThemeIcon.asCSSSelector(icons.debugDisconnect)}, .monaco-workbench .debug-toolbar ${ThemeIcon.asCSSSelector(icons.debugDisconnect)}, .monaco-workbench .command-center-center ${ThemeIcon.asCSSSelector(icons.debugDisconnect)} { color: ${debugIconDisconnectColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugDisconnect)},.monaco-workbench .debug-view-content ${ThemeIcon.asCSSSelector(icons.debugDisconnect)}, .monaco-workbench .debug-toolbar ${ThemeIcon.asCSSSelector(icons.debugDisconnect)}, .monaco-workbench .command-center-center ${ThemeIcon.asCSSSelector(icons.debugDisconnect)} { color: ${String(debugIconDisconnectColor)}; }`,
       );
     }
 
     const debugIconRestartColor = theme.getColor(debugIconRestartForeground);
     if (debugIconRestartColor) {
       collector.addRule(
-        `.monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugRestart)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugRestartFrame)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugRestart)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugRestartFrame)} { color: ${debugIconRestartColor}; }`,
+        `.monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugRestart)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugRestartFrame)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugRestart)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugRestartFrame)} { color: ${String(debugIconRestartColor)}; }`,
       );
     }
 
     const debugIconStepOverColor = theme.getColor(debugIconStepOverForeground);
     if (debugIconStepOverColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepOver)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepOver)} { color: ${debugIconStepOverColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepOver)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepOver)} { color: ${String(debugIconStepOverColor)}; }`,
       );
     }
 
     const debugIconStepIntoColor = theme.getColor(debugIconStepIntoForeground);
     if (debugIconStepIntoColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepInto)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepInto)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepInto)} { color: ${debugIconStepIntoColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepInto)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepInto)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepInto)} { color: ${String(debugIconStepIntoColor)}; }`,
       );
     }
 
     const debugIconStepOutColor = theme.getColor(debugIconStepOutForeground);
     if (debugIconStepOutColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepOut)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepOut)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepOut)} { color: ${debugIconStepOutColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepOut)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepOut)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepOut)} { color: ${String(debugIconStepOutColor)}; }`,
       );
     }
 
     const debugIconContinueColor = theme.getColor(debugIconContinueForeground);
     if (debugIconContinueColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugContinue)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugContinue)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugReverseContinue)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugReverseContinue)} { color: ${debugIconContinueColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugContinue)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugContinue)}, .monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugReverseContinue)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugReverseContinue)} { color: ${String(debugIconContinueColor)}; }`,
       );
     }
 
     const debugIconStepBackColor = theme.getColor(debugIconStepBackForeground);
     if (debugIconStepBackColor) {
       collector.addRule(
-        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepBack)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepBack)} { color: ${debugIconStepBackColor}; }`,
+        `.monaco-workbench .part > .title > .title-actions .action-label${ThemeIcon.asCSSSelector(icons.debugStepBack)}, .monaco-workbench ${ThemeIcon.asCSSSelector(icons.debugStepBack)} { color: ${String(debugIconStepBackColor)}; }`,
       );
     }
   });

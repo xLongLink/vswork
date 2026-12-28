@@ -91,7 +91,6 @@ interface IOutputReplElementTemplateData {
   countContainer: HTMLElement;
   value: HTMLElement;
   source: SourceWidget;
-  getReplElementSource(): IReplElementSource | undefined;
   elementDisposable: DisposableStore;
 }
 
@@ -252,25 +251,26 @@ export class ReplOutputElementRenderer implements ITreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): IOutputReplElementTemplateData {
-    const data: IOutputReplElementTemplateData = Object.create(null);
     container.classList.add("output");
     const expression = dom.append(
       container,
       $(".output.expression.value-and-source"),
     );
 
-    data.container = container;
-    data.countContainer = dom.append(expression, $(".count-badge-wrapper"));
-    data.count = new CountBadge(
-      data.countContainer,
-      {},
-      defaultCountBadgeStyles,
-    );
-    data.value = dom.append(expression, $("span.value.label"));
-    data.source = this.instaService.createInstance(SourceWidget, expression);
-    data.elementDisposable = new DisposableStore();
+    const countContainer = dom.append(expression, $(".count-badge-wrapper"));
+    const count = new CountBadge(countContainer, {}, defaultCountBadgeStyles);
+    const value = dom.append(expression, $("span.value.label"));
+    const source = this.instaService.createInstance(SourceWidget, expression);
+    const elementDisposable = new DisposableStore();
 
-    return data;
+    return {
+      container,
+      countContainer,
+      count,
+      value,
+      source,
+      elementDisposable,
+    };
   }
 
   renderElement(
@@ -310,7 +310,6 @@ export class ReplOutputElementRenderer implements ITreeRenderer<
             : "info",
     );
     templateData.source.setSource(element.sourceData);
-    templateData.getReplElementSource = () => element.sourceData;
   }
 
   private setElementCount(
@@ -511,7 +510,10 @@ export class ReplDelegate extends CachedListVirtualDelegate<IReplElement> {
   ): number {
     const lineHeight = this.replOptions.replConfiguration.lineHeight;
     const countNumberOfLines = (str: string) => str.match(/\n/g)?.length ?? 0;
-    const hasValue = (e: any): e is { value: string } =>
+    const hasValue = (e: unknown): e is { value: string } =>
+      typeof e === "object" &&
+      e !== null &&
+      "value" in e &&
       typeof e.value === "string";
 
     if (hasValue(element) && !isNestedVariable(element)) {
@@ -557,8 +559,10 @@ export class ReplDelegate extends CachedListVirtualDelegate<IReplElement> {
   }
 }
 
-function isDebugSession(obj: any): obj is IDebugSession {
-  return typeof obj.getReplElements === "function";
+function isDebugSession(
+  obj: IDebugSession | IReplElement,
+): obj is IDebugSession {
+  return "getReplElements" in obj && typeof obj.getReplElements === "function";
 }
 
 export class ReplDataSource implements IAsyncDataSource<

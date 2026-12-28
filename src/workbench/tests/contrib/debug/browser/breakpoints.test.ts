@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ITextFileService } from "../../../../src/services/textfile/common/textfiles.js";
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import assert from "assert";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { dispose } from "@vswork/core/common/lifecycle.js";
@@ -696,7 +698,7 @@ suite("Debug - Breakpoints", () => {
     const model1 = disposables.add(
       new DebugModel(
         debugStorage1,
-        <any>{ isDirty: (_e: any) => false },
+        upcastPartial<ITextFileService>({ isDirty: () => false }),
         mockUriIdentityService,
         new NullLogService(),
       ),
@@ -718,7 +720,7 @@ suite("Debug - Breakpoints", () => {
     const model2 = disposables.add(
       new DebugModel(
         disposables.add(new MockDebugStorage(storage2)),
-        <any>{ isDirty: (_e: any) => false },
+        upcastPartial<ITextFileService>({ isDirty: () => false }),
         mockUriIdentityService,
         new NullLogService(),
       ),

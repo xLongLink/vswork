@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import {
@@ -208,24 +211,25 @@ export class CallStackWidget extends Disposable {
       toDisposable(() => container.classList.remove(WIDGET_CLASS_NAME)),
     );
 
+    const renderers = [
+      instantiationService.createInstance(
+        FrameCodeRenderer,
+        containingEditor,
+        this.layoutEmitter.event,
+      ),
+      instantiationService.createInstance(MissingCodeRenderer),
+      instantiationService.createInstance(CustomRenderer),
+      instantiationService.createInstance(SkippedRenderer, (i) =>
+        this.loadFrame(i),
+      ),
+    ];
     this.list = this._register(
       instantiationService.createInstance(
         WorkbenchList,
         "TestResultStackWidget",
         container,
         new StackDelegate(),
-        [
-          instantiationService.createInstance(
-            FrameCodeRenderer,
-            containingEditor,
-            this.layoutEmitter.event,
-          ),
-          instantiationService.createInstance(MissingCodeRenderer),
-          instantiationService.createInstance(CustomRenderer),
-          instantiationService.createInstance(SkippedRenderer, (i) =>
-            this.loadFrame(i),
-          ),
-        ],
+        renderers,
         {
           multipleSelectionSupport: false,
           mouseSupport: false,
@@ -834,7 +838,7 @@ class SkippedRenderer implements IListRenderer<ListItem, ISkippedTemplateData> {
             localize(
               "failedToLoadFrames",
               "Failed to load stack frames: {0}",
-              e.message,
+              getErrorMessage(e),
             ),
           );
         });
@@ -880,11 +884,9 @@ class ClickToLocationContribution
     const clickLinkGesture = this._register(new ClickLinkGesture(editor));
 
     this._register(
-      clickLinkGesture.onMouseMoveOrRelevantKeyDown(
-        ([mouseEvent, keyboardEvent]) => {
-          this.onMove(mouseEvent);
-        },
-      ),
+      clickLinkGesture.onMouseMoveOrRelevantKeyDown(([mouseEvent]) => {
+        this.onMove(mouseEvent);
+      }),
     );
     this._register(
       clickLinkGesture.onExecute((e) => {

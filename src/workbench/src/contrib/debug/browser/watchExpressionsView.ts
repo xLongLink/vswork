@@ -185,6 +185,17 @@ export class WatchExpressionsView
       WatchExpressionsRenderer,
       this.expressionRenderer,
     );
+    const renderers = [
+      expressionsRenderer,
+      this.instantiationService.createInstance(
+        VariablesRenderer,
+        this.expressionRenderer,
+      ),
+      this.instantiationService.createInstance(
+        VisualizedVariableRenderer,
+        this.expressionRenderer,
+      ),
+    ];
     this.tree = this.instantiationService.createInstance(
       WorkbenchAsyncDataTree<
         IDebugService | IExpression,
@@ -194,17 +205,7 @@ export class WatchExpressionsView
       "WatchExpressions",
       treeContainer,
       new WatchExpressionsDelegate(),
-      [
-        expressionsRenderer,
-        this.instantiationService.createInstance(
-          VariablesRenderer,
-          this.expressionRenderer,
-        ),
-        this.instantiationService.createInstance(
-          VisualizedVariableRenderer,
-          this.expressionRenderer,
-        ),
-      ],
+      renderers,
       this.instantiationService.createInstance(WatchExpressionsDataSource),
       {
         accessibilityProvider: new WatchExpressionsAccessibilityProvider(),
@@ -419,8 +420,13 @@ class WatchExpressionsDelegate implements IListVirtualDelegate<IExpression> {
   }
 }
 
-function isDebugService(element: any): element is IDebugService {
-  return typeof element.getConfigurationManager === "function";
+function isDebugService(
+  element: IDebugService | IExpression,
+): element is IDebugService {
+  return (
+    "getConfigurationManager" in element &&
+    typeof element.getConfigurationManager === "function"
+  );
 }
 
 class WatchExpressionsDataSource extends AbstractExpressionDataSource<
@@ -779,7 +785,14 @@ class WatchExpressionsDragAndDrop implements ITreeDragAndDrop<IExpression> {
   constructor(private debugService: IDebugService) {}
   onDragStart?(data: IDragAndDropData, originalEvent: DragEvent): void {
     if (data instanceof ElementsDragAndDropData) {
-      originalEvent.dataTransfer!.setData("text/plain", data.elements[0].name);
+      const element: unknown = data.elements[0];
+      if (
+        element &&
+        typeof element === "object" &&
+        "name" in element &&
+        typeof element.name === "string"
+      )
+        originalEvent.dataTransfer?.setData("text/plain", element.name);
     }
   }
 

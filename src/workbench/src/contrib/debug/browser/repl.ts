@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
 import { IHistoryNavigationWidget } from "@vswork/core/browser/history.js";
@@ -167,7 +170,9 @@ const FILTER_HISTORY_STORAGE_KEY = "debug.repl.filterHistory";
 const FILTER_VALUE_STORAGE_KEY = "debug.repl.filterValue";
 const DECORATION_KEY = "replinputdecoration";
 
-function revealLastElement(tree: WorkbenchAsyncDataTree<any, any, any>) {
+function revealLastElement(
+  tree: WorkbenchAsyncDataTree<IDebugSession, IReplElement, FuzzyScore>,
+) {
   tree.scrollTop = tree.scrollHeight - tree.renderHeight;
   // tree.scrollTop = 1e6;
 }
@@ -280,12 +285,10 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
     this.history = this._register(
       new HistoryNavigator(
         new Set(
-          JSON.parse(
-            this.storageService.get(
-              HISTORY_STORAGE_KEY,
-              StorageScope.WORKSPACE,
-              "[]",
-            ),
+          this.storageService.getObject<string[]>(
+            HISTORY_STORAGE_KEY,
+            StorageScope.WORKSPACE,
+            [],
           ),
         ),
         100,
@@ -675,7 +678,7 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
 				}
 
 				.repl .repl-input-wrapper .monaco-editor .lines-content {
-					background-color: ${replInputBackground};
+					background-color: ${String(replInputBackground)};
 				}
 			`;
       const cssFontFamily =
@@ -751,7 +754,9 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
         } catch (err) {
           // Ignore error because this may happen multiple times while refreshing,
           // then changing the root may fail. Log to help with debugging if needed.
-          this.logService.error(err);
+          this.logService.error(
+            err instanceof Error ? err : getErrorMessage(err),
+          );
         }
         revealLastElement(this.tree);
       }
@@ -1013,28 +1018,29 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
     );
     this.replDataSource = new ReplDataSource();
 
+    const renderers = [
+      this.instantiationService.createInstance(
+        ReplVariablesRenderer,
+        expressionRenderer,
+      ),
+      this.instantiationService.createInstance(
+        ReplOutputElementRenderer,
+        expressionRenderer,
+      ),
+      new ReplEvaluationInputsRenderer(),
+      this.instantiationService.createInstance(
+        ReplGroupRenderer,
+        expressionRenderer,
+      ),
+      new ReplEvaluationResultsRenderer(expressionRenderer),
+      new ReplRawObjectsRenderer(expressionRenderer),
+    ];
     const tree = (this.tree = this.instantiationService.createInstance(
       WorkbenchAsyncDataTree<IDebugSession, IReplElement, FuzzyScore>,
       "DebugRepl",
       this.treeContainer,
       this.replDelegate,
-      [
-        this.instantiationService.createInstance(
-          ReplVariablesRenderer,
-          expressionRenderer,
-        ),
-        this.instantiationService.createInstance(
-          ReplOutputElementRenderer,
-          expressionRenderer,
-        ),
-        new ReplEvaluationInputsRenderer(),
-        this.instantiationService.createInstance(
-          ReplGroupRenderer,
-          expressionRenderer,
-        ),
-        new ReplEvaluationResultsRenderer(expressionRenderer),
-        new ReplRawObjectsRenderer(expressionRenderer),
-      ],
+      renderers,
       this.replDataSource,
       {
         filter: this.filter,

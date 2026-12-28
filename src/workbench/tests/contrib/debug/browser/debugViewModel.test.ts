@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { MockContextKeyService } from "@vswork/platform/tests/keybinding/common/mockKeybindingService.js";
@@ -20,7 +21,7 @@ import { MockSession } from "../common/mockDebug.js";
 
 suite("Debug - View Model", () => {
   let model: ViewModel;
-  let contextKeyService: MockContextKeyService;
+  let contextKeyService: IContextKeyService;
 
   setup(() => {
     contextKeyService = new MockContextKeyService();
@@ -85,7 +86,7 @@ suite("Debug - View Model", () => {
     disposables.add(model.onDidFocusSession(() => focusEventCount++));
 
     const stackDepth = () =>
-      contextKeyService.getContextKeyValue(
+      contextKeyService.getContextKeyValue<boolean>(
         CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES.key,
       );
     const states = [stackDepth()];
@@ -135,7 +136,7 @@ suite("Debug - View Model", () => {
     model.setFocus(undefined, thread, session, false);
 
     const stackDepth = () =>
-      contextKeyService.getContextKeyValue(
+      contextKeyService.getContextKeyValue<boolean>(
         CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES.key,
       );
     const states = [stackDepth()];
@@ -154,7 +155,7 @@ suite("Debug - View Model", () => {
     secondThread.stoppedDetails = { totalFrames: 2 };
 
     const stackDepth = () =>
-      contextKeyService.getContextKeyValue(
+      contextKeyService.getContextKeyValue<boolean>(
         CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES.key,
       );
     const states = [stackDepth()];

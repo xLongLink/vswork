@@ -584,7 +584,7 @@ function collectConsoleOutput(session: IDebugSession): string | undefined {
     }
     if (text.length > remaining) {
       chunks.push(text.slice(text.length - remaining));
-      totalChars = MAX_DEBUG_SESSION_CONSOLE_CHARS;
+
       break;
     }
     chunks.push(text);

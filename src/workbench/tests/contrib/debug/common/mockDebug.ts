@@ -89,7 +89,7 @@ export class MockDebugService implements IDebugService {
     throw new Error("not implemented");
   }
 
-  sendAllBreakpoints(_session?: IDebugSession): Promise<any> {
+  sendAllBreakpoints(_session?: IDebugSession): Promise<void> {
     throw new Error("not implemented");
   }
 
@@ -97,7 +97,7 @@ export class MockDebugService implements IDebugService {
     _modelUri: uri,
     _sourceModified?: boolean,
     _session?: IDebugSession,
-  ): Promise<any> {
+  ): Promise<void> {
     throw new Error("not implemented");
   }
 
@@ -124,7 +124,7 @@ export class MockDebugService implements IDebugService {
     throw new Error("not implemented");
   }
 
-  removeBreakpoints(): Promise<any> {
+  removeBreakpoints(): Promise<void> {
     throw new Error("not implemented");
   }
 
@@ -206,11 +206,11 @@ export class MockDebugService implements IDebugService {
     return Promise.resolve(true);
   }
 
-  restartSession(): Promise<any> {
+  restartSession(): Promise<void> {
     throw new Error("not implemented");
   }
 
-  stopSession(): Promise<any> {
+  stopSession(): Promise<void> {
     throw new Error("not implemented");
   }
 
@@ -224,7 +224,7 @@ export class MockDebugService implements IDebugService {
 
   sourceIsNotAvailable(_uri: uri): void {}
 
-  tryToAutoFocusStackFrame(_thread: IThread): Promise<any> {
+  tryToAutoFocusStackFrame(_thread: IThread): Promise<void> {
     throw new Error("not implemented");
   }
 
@@ -485,7 +485,10 @@ export class MockSession implements IDebugSession {
   ): DebugProtocol.Breakpoint | undefined {
     throw new Error("Method not implemented.");
   }
-  customRequest(_request: string, _args: any): Promise<DebugProtocol.Response> {
+  customRequest(
+    _request: string,
+    _args: unknown,
+  ): Promise<DebugProtocol.Response> {
     throw new Error("Method not implemented.");
   }
   stackTrace(
@@ -584,10 +587,10 @@ export class MockSession implements IDebugSession {
     throw new Error("Method not implemented.");
   }
 
-  terminate(restart = false): Promise<void> {
+  terminate(_restart = false): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  disconnect(restart = false): Promise<void> {
+  disconnect(_restart = false): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
@@ -673,15 +676,15 @@ export class MockRawSession {
     return Promise.resolve(null!);
   }
 
-  custom(_request: string, _args: any): Promise<DebugProtocol.Response> {
+  custom(_request: string, _args: unknown): Promise<DebugProtocol.Response> {
     throw new Error("not implemented");
   }
 
-  terminate(restart = false): Promise<DebugProtocol.TerminateResponse> {
+  terminate(_restart = false): Promise<DebugProtocol.TerminateResponse> {
     throw new Error("not implemented");
   }
 
-  disconnect(): Promise<any> {
+  disconnect(): Promise<void> {
     throw new Error("not implemented");
   }
 
@@ -809,9 +812,18 @@ export class MockDebugAdapter extends AbstractDebugAdapter {
       setTimeout(() => {
         const request = message as DebugProtocol.Request;
         switch (request.command) {
-          case "evaluate":
-            this.evaluate(request, request.arguments);
+          case "evaluate": {
+            const args: unknown = request.arguments;
+            if (
+              !args ||
+              typeof args !== "object" ||
+              !("expression" in args) ||
+              typeof args.expression !== "string"
+            )
+              throw new Error("Invalid evaluate request");
+            this.evaluate(request, { ...args, expression: args.expression });
             return;
+          }
         }
         this.sendResponseBody(request, {});
       }, 0);
@@ -823,7 +835,7 @@ export class MockDebugAdapter extends AbstractDebugAdapter {
     }
   }
 
-  sendResponseBody(request: DebugProtocol.Request, body: any) {
+  sendResponseBody(request: DebugProtocol.Request, body: unknown) {
     const response: DebugProtocol.Response = {
       seq: ++this.seq,
       type: "response",
@@ -835,7 +847,7 @@ export class MockDebugAdapter extends AbstractDebugAdapter {
     this.acceptMessage(response);
   }
 
-  sendEventBody(event: string, body: any) {
+  sendEventBody(event: string, body: unknown) {
     const response: DebugProtocol.Event = {
       seq: ++this.seq,
       type: "event",
@@ -855,7 +867,7 @@ export class MockDebugAdapter extends AbstractDebugAdapter {
     return deferred.p;
   }
 
-  sendRequestBody(command: string, args: any) {
+  sendRequestBody(command: string, args: unknown) {
     const response: DebugProtocol.Request = {
       seq: ++this.seq,
       type: "request",

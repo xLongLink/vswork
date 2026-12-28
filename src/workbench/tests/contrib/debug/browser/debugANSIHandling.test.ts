@@ -706,7 +706,7 @@ suite("Debug - ANSI Handling", () => {
       assert.strictEqual(
         0,
         child.classList.length,
-        `Invalid color code "38;2;4;4" should not add a class (classes found: ${child.classList}).`,
+        `Invalid color code "38;2;4;4" should not add a class (classes found: ${String(child.classList)}).`,
       );
       assert(
         !child.style.color,
@@ -719,7 +719,7 @@ suite("Debug - ANSI Handling", () => {
       assert.strictEqual(
         0,
         child.classList.length,
-        `Nonexistent color code "48;2;150;300;5" should not add a class (classes found: ${child.classList}).`,
+        `Nonexistent color code "48;2;150;300;5" should not add a class (classes found: ${String(child.classList)}).`,
       );
     });
 
@@ -732,7 +732,7 @@ suite("Debug - ANSI Handling", () => {
       assert.strictEqual(
         1,
         child.classList.length,
-        `Color code with extra items "48;2;100;42;77;99;200;75" should add one and only one class. (classes found: ${child.classList}).`,
+        `Color code with extra items "48;2;100;42;77;99;200;75" should add one and only one class. (classes found: ${String(child.classList)}).`,
       );
       assertInlineColor(
         child,
@@ -1548,7 +1548,7 @@ suite("Debug - ANSI Handling", () => {
           );
           assert(
             font10.classList.contains("code-font-10"),
-            `font 10 class NOT found after switch to font 10 with ANSI code 20m (${font10.classList})`,
+            `font 10 class NOT found after switch to font 10 with ANSI code 20m (${String(font10.classList)})`,
           );
         },
         (defaultfont) => {
@@ -2345,9 +2345,8 @@ suite("Debug - ANSI Handling", () => {
     for (let red = 0; red <= 5; red++) {
       for (let green = 0; green <= 5; green++) {
         for (let blue = 0; blue <= 5; blue++) {
-          const colorOut: any = calcANSI8bitColor(
-            16 + red * 36 + green * 6 + blue,
-          );
+          const colorOut = calcANSI8bitColor(16 + red * 36 + green * 6 + blue);
+          assert(colorOut);
           assert(
             colorOut.r === Math.round(red * (255 / 5)),
             "Incorrect red value encountered for color",
@@ -2366,7 +2365,8 @@ suite("Debug - ANSI Handling", () => {
 
     // All grays
     for (let i = 232; i <= 255; i++) {
-      const grayOut: any = calcANSI8bitColor(i);
+      const grayOut = calcANSI8bitColor(i);
+      assert(grayOut);
       assert(grayOut.r === grayOut.g);
       assert(grayOut.r === grayOut.b);
       assert(grayOut.r === Math.round(((i - 232) / 23) * 255));

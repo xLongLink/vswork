@@ -152,7 +152,7 @@ export class ExceptionWidget extends ZoneWidget {
         nls.localize("close", "Close"),
         ThemeIcon.asClassName(widgetClose),
         true,
-        async () => {
+        () => {
           const contribution =
             this.editor.getContribution<IDebugEditorContribution>(
               EDITOR_CONTRIBUTION_ID,

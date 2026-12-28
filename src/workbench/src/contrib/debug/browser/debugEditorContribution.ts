@@ -1037,7 +1037,7 @@ export class DebugEditorContribution implements IDebugEditorContribution {
 
     this.editor.focus();
 
-    const insertLine = (position: Position): Promise<any> => {
+    const insertLine = (position: Position): Promise<unknown> => {
       // Check if there are more characters on a line after a "configurations": [, if yes enter a newline
       if (
         model.getLineLastNonWhitespaceColumn(position.lineNumber) >

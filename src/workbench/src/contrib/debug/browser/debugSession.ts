@@ -8,6 +8,7 @@ import * as aria from "@vswork/core/browser/ui/aria/aria.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import {
+  asPromise,
   Queue,
   RunOnceScheduler,
   raceTimeout,
@@ -16,7 +17,11 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { onUnexpectedError, canceled } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+  canceled,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { normalizeDriveLetter } from "@vswork/core/common/labels.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
@@ -101,6 +106,10 @@ import { INewReplElementData, ReplModel } from "../common/replModel.js";
 import { RawDebugSession } from "./rawDebugSession.js";
 
 const TRIGGERED_BREAKPOINT_MAX_DELAY = 1500;
+
+function isTelemetryData(data: unknown): data is Record<string, unknown> {
+  return typeof data === "object" && data !== null;
+}
 
 export class DebugSession implements IDebugSession {
   parentSession: IDebugSession | undefined;
@@ -403,7 +412,7 @@ export class DebugSession implements IDebugSession {
   }
 
   get capabilities(): DebugProtocol.Capabilities {
-    return this.raw ? this.raw.capabilities : Object.create(null);
+    return this.raw?.capabilities ?? {};
   }
 
   //---- events
@@ -832,7 +841,7 @@ export class DebugSession implements IDebugSession {
             const dap = await bp.toDAP(this);
             return { dap, bp };
           } catch (e) {
-            return { bp, message: e.message };
+            return { bp, message: getErrorMessage(e) };
           }
         }),
       );
@@ -844,7 +853,7 @@ export class DebugSession implements IDebugSession {
         let i = 0;
         for (const dap of converted) {
           if (!dap.dap) {
-            data.set(dap.bp.getId(), dap.message);
+            data.set(dap.bp.getId(), { verified: false, message: dap.message });
           } else if (i < response.body.breakpoints.length) {
             data.set(dap.bp.getId(), response.body.breakpoints[i++]);
           }
@@ -931,7 +940,7 @@ export class DebugSession implements IDebugSession {
 
   customRequest(
     request: string,
-    args: any,
+    args: unknown,
   ): Promise<DebugProtocol.Response | undefined> {
     if (!this.raw) {
       throw new Error(
@@ -1668,7 +1677,9 @@ export class DebugSession implements IDebugSession {
               await this.raw.configurationDone();
             } catch (e) {
               // Disconnect the debug session on configuration done error #10596
-              this.notificationService.error(e);
+              this.notificationService.error(
+                e instanceof Error ? e : getErrorMessage(e),
+              );
               this.raw?.disconnect({})?.catch(onUnexpectedError);
             }
           }
@@ -1737,7 +1748,6 @@ export class DebugSession implements IDebugSession {
 
         let affectedThreads: number[] | Promise<number[]>;
         if (!allThreads) {
-          affectedThreads = [event.body.threadId];
           if (this.threadIds.includes(event.body.threadId)) {
             affectedThreads = [event.body.threadId];
           } else {
@@ -1773,7 +1783,7 @@ export class DebugSession implements IDebugSession {
 
     const outputQueue = new Queue<void>();
     this.rawListeners.add(
-      this.raw.onDidOutput(async (event) => {
+      this.raw.onDidOutput((event) => {
         const outputSeverity =
           event.body.category === "stderr"
             ? Severity.Error
@@ -1820,7 +1830,7 @@ export class DebugSession implements IDebugSession {
 
               resolved.forEach((child) => {
                 // Since we can not display multiple trees in a row, we are displaying these variables one after the other (ignoring their names)
-                (<any>child).name = null;
+                child.name = "";
                 this.appendToRepl(
                   {
                     output: "",
@@ -1835,75 +1845,78 @@ export class DebugSession implements IDebugSession {
             ?.catch(onUnexpectedError);
           return;
         }
-        outputQueue
-          .queue(async () => {
-            if (!event.body || !this.raw) {
-              return;
-            }
+        const appendOutput = () => {
+          if (!event.body || !this.raw) {
+            return;
+          }
 
-            if (event.body.category === "telemetry") {
-              // only log telemetry events from debug adapter if the debug extension provided the telemetry key
-              // and the user opted in telemetry
-              const telemetryEndpoint =
-                this.raw.dbgr.getCustomTelemetryEndpoint();
-              if (
-                telemetryEndpoint &&
-                this.telemetryService.telemetryLevel !== TelemetryLevel.NONE
-              ) {
-                // __GDPR__TODO__ We're sending events in the name of the debug extension and we can not ensure that those are declared correctly.
-                let data = event.body.data;
-                if (!telemetryEndpoint.sendErrorTelemetry && event.body.data) {
-                  data = filterExceptionsFromTelemetry(event.body.data);
-                }
-
-                this.customEndpointTelemetryService.publicLog(
-                  telemetryEndpoint,
-                  event.body.output,
-                  data,
-                );
-              }
-
-              return;
-            }
-
-            // Make sure to append output in the correct order by properly waiting on preivous promises #33822
-            const source =
-              event.body.source && event.body.line
-                ? {
-                    lineNumber: event.body.line,
-                    column: event.body.column ? event.body.column : 1,
-                    source: this.getSource(event.body.source),
-                  }
-                : undefined;
-
+          if (event.body.category === "telemetry") {
+            // only log telemetry events from debug adapter if the debug extension provided the telemetry key
+            // and the user opted in telemetry
+            const telemetryEndpoint =
+              this.raw.dbgr.getCustomTelemetryEndpoint();
             if (
-              event.body.group === "start" ||
-              event.body.group === "startCollapsed"
+              telemetryEndpoint &&
+              this.telemetryService.telemetryLevel !== TelemetryLevel.NONE
             ) {
-              const expanded = event.body.group === "start";
-              this.repl.startGroup(
-                this,
-                event.body.output || "",
-                expanded,
-                source,
-              );
-              return;
-            }
-            if (event.body.group === "end") {
-              this.repl.endGroup();
-              if (!event.body.output) {
-                // Only return if the end event does not have additional output in it
+              // __GDPR__TODO__ We're sending events in the name of the debug extension and we can not ensure that those are declared correctly.
+              const data: unknown = event.body.data;
+              if (data !== undefined && !isTelemetryData(data)) {
                 return;
               }
-            }
 
-            if (typeof event.body.output === "string") {
-              this.appendToRepl(
-                { output: event.body.output, sev: outputSeverity, source },
-                event.body.category === "important",
+              this.customEndpointTelemetryService.publicLog(
+                telemetryEndpoint,
+                event.body.output,
+                !telemetryEndpoint.sendErrorTelemetry && data
+                  ? filterExceptionsFromTelemetry(data)
+                  : data,
               );
             }
-          })
+
+            return;
+          }
+
+          // Make sure to append output in the correct order by properly waiting on preivous promises #33822
+          const source =
+            event.body.source && event.body.line
+              ? {
+                  lineNumber: event.body.line,
+                  column: event.body.column ? event.body.column : 1,
+                  source: this.getSource(event.body.source),
+                }
+              : undefined;
+
+          if (
+            event.body.group === "start" ||
+            event.body.group === "startCollapsed"
+          ) {
+            const expanded = event.body.group === "start";
+            this.repl.startGroup(
+              this,
+              event.body.output || "",
+              expanded,
+              source,
+            );
+            return;
+          }
+          if (event.body.group === "end") {
+            this.repl.endGroup();
+            if (!event.body.output) {
+              // Only return if the end event does not have additional output in it
+              return;
+            }
+          }
+
+          if (typeof event.body.output === "string") {
+            this.appendToRepl(
+              { output: event.body.output, sev: outputSeverity, source },
+              event.body.category === "important",
+            );
+          }
+        };
+        outputQueue
+          .queue(() => asPromise(appendOutput))
           ?.catch(onUnexpectedError);
       }),
     );
@@ -2052,7 +2065,7 @@ export class DebugSession implements IDebugSession {
       }),
     );
     this.rawListeners.add(
-      this.raw.onDidInvalidated(async (event) => {
+      this.raw.onDidInvalidated((event) => {
         const areas = event.body.areas || ["all"];
         // If invalidated event only requires to update variables or watch, do that, otherwise refetch threads https://github.com/microsoft/vscode/issues/106745
         if (
@@ -2066,7 +2079,7 @@ export class DebugSession implements IDebugSession {
           const details = this.stoppedDetails.slice();
           this.stoppedDetails.length = 0;
           if (details.length) {
-            await Promise.all(details.map((d) => this.handleStop(d)));
+            details.forEach((d) => this.handleStop(d));
           } else if (!this.fetchThreadsScheduler.value.isScheduled()) {
             // threads are fetched as a side-effect of processing the stopped
             // event(s), but if there are none, schedule a thread update manually (#282777)
@@ -2086,7 +2099,7 @@ export class DebugSession implements IDebugSession {
     );
   }
 
-  private async handleStop(event: IRawStoppedDetails) {
+  private handleStop(event: IRawStoppedDetails) {
     this.passFocusScheduler.cancel();
     this.stoppedDetails.push(event);
 
@@ -2263,7 +2276,7 @@ export class DebugSession implements IDebugSession {
         });
       });
 
-    const results: Promise<any>[] = [];
+    const results: Promise<unknown>[] = [];
     urisToResend.forEach((uri) =>
       results.push(
         this.debugService.sendBreakpoints(URI.parse(uri), undefined, this),

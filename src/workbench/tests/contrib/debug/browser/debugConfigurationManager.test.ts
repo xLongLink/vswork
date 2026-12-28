@@ -134,7 +134,9 @@ suite("debugConfigurationManager", () => {
         CancellationToken.None,
       );
     assert.strictEqual(
-      (resultConfig as any).configurationResolved,
+      resultConfig &&
+        "configurationResolved" in resultConfig &&
+        resultConfig.configurationResolved,
       true,
       "Configuration should be updated by test provider",
     );
@@ -184,7 +186,9 @@ suite("debugConfigurationManager", () => {
       );
     assert.strictEqual(resultConfig!.type, secondProviderType);
     assert.strictEqual(
-      (resultConfig as any).configurationResolved,
+      resultConfig &&
+        "configurationResolved" in resultConfig &&
+        resultConfig.configurationResolved,
       true,
       "Configuration should be updated by test provider",
     );

@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  handleAsync,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import * as aria from "@vswork/core/browser/ui/aria/aria.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { distinct } from "@vswork/core/common/arrays.js";
@@ -249,7 +253,7 @@ export class DebugService implements IDebugService {
       this.fileService.onDidFilesChange((e) => this.onFileChanges(e)),
     );
     this.disposables.add(
-      this.lifecycleService.onWillShutdown(this.dispose, this),
+      this.lifecycleService.onWillShutdown(() => this.dispose()),
     );
 
     this.disposables.add(
@@ -745,9 +749,11 @@ export class DebugService implements IDebugService {
       return result;
     } catch (err) {
       // make sure to get out of initializing state, and propagate the result
-      this.notificationService.error(err);
+      this.notificationService.error(
+        err instanceof Error ? err : getErrorMessage(err),
+      );
       this.endInitializingState();
-      return Promise.reject(err);
+      throw err;
     }
   }
 
@@ -993,8 +999,14 @@ export class DebugService implements IDebugService {
           this.debugStorage.storeChosenEnvironments(this.chosenEnvironments);
         }
         return result;
-      } catch (err) {
-        if (err && err.message) {
+      } catch (err: unknown) {
+        if (
+          err &&
+          typeof err === "object" &&
+          "message" in err &&
+          typeof err.message === "string" &&
+          err.message
+        ) {
           await this.showError(err.message);
         } else if (
           this.contextService.getWorkbenchState() === WorkbenchState.EMPTY
@@ -1131,7 +1143,7 @@ export class DebugService implements IDebugService {
       this._onDidNewSession.fire(session);
 
       return true;
-    } catch (error) {
+    } catch (error: unknown) {
       if (errors.isCancellationError(error)) {
         // don't show 'canceled' error messages to the user #7906
         return false;
@@ -1153,8 +1165,13 @@ export class DebugService implements IDebugService {
         return false;
       }
 
-      const errorMessage = error instanceof Error ? error.message : error;
-      if (error.showUser !== false) {
+      const errorMessage = getErrorMessage(error);
+      if (!(
+        error &&
+        typeof error === "object" &&
+        "showUser" in error &&
+        error.showUser === false
+      )) {
         // Only show the error when showUser is either not defined, or is true #128484
         await this.showError(
           errorMessage,
@@ -1208,7 +1225,7 @@ export class DebugService implements IDebugService {
       if (this.viewModel.focusedSession === session) {
         await this.focusStackFrame(undefined);
       }
-      return Promise.reject(err);
+      throw err;
     }
   }
 
@@ -1286,7 +1303,9 @@ export class DebugService implements IDebugService {
               session.configuration.postDebugTask,
             );
           } catch (err) {
-            this.notificationService.error(err);
+            this.notificationService.error(
+              err instanceof Error ? err : getErrorMessage(err),
+            );
           }
         }
         this.endInitializingState();
@@ -1376,7 +1395,7 @@ export class DebugService implements IDebugService {
 
   async restartSession(
     session: IDebugSession,
-    restartData?: any,
+    restartData?: unknown,
   ): Promise<void> {
     if (session.saveBeforeRestart) {
       await saveAllBeforeDebugStart(
@@ -1550,8 +1569,12 @@ export class DebugService implements IDebugService {
               await this.launchOrAttachToSession(session, shouldFocus);
               this._onDidNewSession.fire(session);
               c(true);
-            } catch (error) {
-              e(error);
+            } catch (error: unknown) {
+              e(
+                error instanceof Error
+                  ? error
+                  : new Error(getErrorMessage(error), { cause: error }),
+              );
             }
           }),
           300,
@@ -1564,7 +1587,7 @@ export class DebugService implements IDebugService {
     session: IDebugSession | undefined,
     disconnect = false,
     suspend = false,
-  ): Promise<any> {
+  ): Promise<void> {
     if (session) {
       return disconnect
         ? session.disconnect(undefined, suspend)
@@ -1580,7 +1603,7 @@ export class DebugService implements IDebugService {
       this.cancelTokens(undefined);
     }
 
-    return Promise.all(
+    await Promise.all(
       sessions.map((s) =>
         disconnect ? s.disconnect(undefined, suspend) : s.terminate(),
       ),
@@ -1605,9 +1628,10 @@ export class DebugService implements IDebugService {
       try {
         return await dbg.substituteVariables(folder, config);
       } catch (err) {
-        if (err.message !== errors.canceledName) {
+        const message = getErrorMessage(err);
+        if (message !== errors.canceledName) {
           this.showError(
-            err.message,
+            message,
             undefined,
             !!launch?.getConfiguration(config.name),
           )?.catch(errors.onUnexpectedError);

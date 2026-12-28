@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { IQuickPickSeparator } from "@vswork/platform/quickinput/common/quickInput.js";
 import {
   PickerQuickAccessProvider,
@@ -90,7 +93,9 @@ export class StartDebugQuickAccessProvider extends PickerQuickAccessProvider<IPi
                 startedByUser: true,
               });
             } catch (error) {
-              this.notificationService.error(error);
+              this.notificationService.error(
+                error instanceof Error ? error : getErrorMessage(error),
+              );
             }
           },
         };
@@ -170,7 +175,9 @@ export class StartDebugQuickAccessProvider extends PickerQuickAccessProvider<IPi
                 startedByUser: true,
               });
             } catch (error) {
-              this.notificationService.error(error);
+              this.notificationService.error(
+                error instanceof Error ? error : getErrorMessage(error),
+              );
             }
           },
         });

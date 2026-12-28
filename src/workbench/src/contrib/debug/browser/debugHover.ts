@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { FuzzyScore } from "@vswork/core/common/filters.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -137,7 +138,7 @@ export class DebugHoverWidget implements IContentWidget {
   private safeTriangle?: dom.SafeTriangle;
   private showCancellationSource?: CancellationTokenSource;
   private domNode!: HTMLElement;
-  private tree!: AsyncDataTree<IExpression, IExpression, any>;
+  private tree!: AsyncDataTree<IExpression, IExpression, FuzzyScore>;
   private showAtPosition: Position | null;
   private positionPreference: ContentWidgetPositionPreference[];
   private readonly highlightDecorations: IEditorDecorationsCollection;
@@ -209,21 +210,22 @@ export class DebugHoverWidget implements IContentWidget {
     );
     const dataSource =
       this.instantiationService.createInstance(DebugHoverDataSource);
+    const renderers = [
+      this.instantiationService.createInstance(
+        VariablesRenderer,
+        this.expressionRenderer,
+      ),
+      this.instantiationService.createInstance(
+        VisualizedVariableRenderer,
+        this.expressionRenderer,
+      ),
+    ];
     this.tree = this.instantiationService.createInstance(
-      WorkbenchAsyncDataTree<IExpression, IExpression, any>,
+      WorkbenchAsyncDataTree<IExpression, IExpression, FuzzyScore>,
       "DebugHover",
       this.treeContainer,
       new DebugHoverDelegate(),
-      [
-        this.instantiationService.createInstance(
-          VariablesRenderer,
-          this.expressionRenderer,
-        ),
-        this.instantiationService.createInstance(
-          VisualizedVariableRenderer,
-          this.expressionRenderer,
-        ),
-      ],
+      renderers,
       dataSource,
       {
         accessibilityProvider: new DebugHoverAccessibilityProvider(),
@@ -432,13 +434,13 @@ export class DebugHoverWidget implements IContentWidget {
       className: "hoverHighlight",
     });
 
-  private async doShow(
+  private doShow(
     session: IDebugSession | undefined,
     position: Position,
     expression: IExpression,
     focus: boolean,
     mouseEvent: IMouseEvent | undefined,
-  ): Promise<void> {
+  ): void {
     if (!this.domNode) {
       this.create();
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { join, normalize } from "@vswork/core/common/path.js";
 import * as platform from "@vswork/core/common/platform.js";
@@ -242,7 +243,7 @@ suite("Debug - Debugger", () => {
       (content) => {
         assert.strictEqual(content, expected);
       },
-      (err) => assert.fail(err),
+      (err: unknown) => assert.fail(getErrorMessage(err)),
     );
   });
 

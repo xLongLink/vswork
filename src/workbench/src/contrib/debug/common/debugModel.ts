@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import {
   DeferredPromise,
@@ -327,7 +330,7 @@ export class ExpressionContainer implements IExpressionContainer {
           0,
           "",
           undefined,
-          e.message,
+          getErrorMessage(e),
           0,
           0,
           undefined,
@@ -406,7 +409,7 @@ export class ExpressionContainer implements IExpressionContainer {
       }
       return false;
     } catch (e) {
-      this.value = e.message || "";
+      this.value = getErrorMessage(e) || "";
       this.reference = 0;
       this.memoryReference = undefined;
       return false;
@@ -483,7 +486,7 @@ export class VisualizedExpression implements IExpression {
       await this.visualizer.editTreeItem(this.treeId, this.treeItem, newValue);
       return true;
     } catch (e) {
-      this.errorMessage = e.message;
+      this.errorMessage = getErrorMessage(e);
       return false;
     }
   }
@@ -635,7 +638,7 @@ export class Variable extends ExpressionContainer implements IExpression {
       );
       handleSetResponse(this, response);
     } catch (err) {
-      this.errorMessage = err.message;
+      this.errorMessage = getErrorMessage(err);
     }
   }
 
@@ -784,7 +787,7 @@ export class StackFrame implements IStackFrame {
               );
             });
           },
-          (err) => [new ErrorScope(this, 0, err.message)],
+          (err) => [new ErrorScope(this, 0, getErrorMessage(err))],
         );
     }
 
@@ -1039,7 +1042,7 @@ export class Thread implements IThread {
       });
     } catch (err) {
       if (this.stoppedDetails) {
-        this.stoppedDetails.framesErrorMessage = err.message;
+        this.stoppedDetails.framesErrorMessage = getErrorMessage(err);
       }
 
       return [];
@@ -1472,9 +1475,8 @@ export class Breakpoint extends BaseBreakpoint implements IBreakpoint {
   }
 
   get adapterData(): unknown {
-    return this.data && this.data.source && this.data.source.adapterData
-      ? this.data.source.adapterData
-      : this._adapterData;
+    const adapterData: unknown = this.data?.source?.adapterData;
+    return adapterData || this._adapterData;
   }
 
   get endLineNumber(): number | undefined {
@@ -1552,28 +1554,28 @@ export class Breakpoint extends BaseBreakpoint implements IBreakpoint {
 
   update(data: IBreakpointUpdateData): void {
     if (
-      data.hasOwnProperty("lineNumber") &&
+      Object.hasOwn(data, "lineNumber") &&
       !isUndefinedOrNull(data.lineNumber)
     ) {
       this._lineNumber = data.lineNumber;
     }
-    if (data.hasOwnProperty("column")) {
+    if (Object.hasOwn(data, "column")) {
       this._column = data.column;
     }
-    if (data.hasOwnProperty("condition")) {
+    if (Object.hasOwn(data, "condition")) {
       this.condition = data.condition;
     }
-    if (data.hasOwnProperty("hitCondition")) {
+    if (Object.hasOwn(data, "hitCondition")) {
       this.hitCondition = data.hitCondition;
     }
-    if (data.hasOwnProperty("logMessage")) {
+    if (Object.hasOwn(data, "logMessage")) {
       this.logMessage = data.logMessage;
     }
-    if (data.hasOwnProperty("mode")) {
+    if (Object.hasOwn(data, "mode")) {
       this.mode = data.mode;
       this.modeLabel = data.modeLabel;
     }
-    if (data.hasOwnProperty("triggeredBy")) {
+    if (Object.hasOwn(data, "triggeredBy")) {
       this.triggeredBy = data.triggeredBy;
       this.sessionsDidTrigger = undefined;
     }

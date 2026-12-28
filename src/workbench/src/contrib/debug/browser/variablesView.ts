@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
@@ -219,6 +222,18 @@ export class VariablesView extends ViewPane implements IDebugViewWithVariables {
     const expressionRenderer = this.instantiationService.createInstance(
       DebugExpressionRenderer,
     );
+    const renderers = [
+      this.instantiationService.createInstance(
+        VariablesRenderer,
+        expressionRenderer,
+      ),
+      this.instantiationService.createInstance(
+        VisualizedVariableRenderer,
+        expressionRenderer,
+      ),
+      new ScopesRenderer(),
+      new ScopeErrorRenderer(),
+    ];
     this.tree = this.instantiationService.createInstance(
       WorkbenchAsyncDataTree<
         IStackFrame | null,
@@ -228,18 +243,7 @@ export class VariablesView extends ViewPane implements IDebugViewWithVariables {
       "VariablesView",
       treeContainer,
       new VariablesDelegate(),
-      [
-        this.instantiationService.createInstance(
-          VariablesRenderer,
-          expressionRenderer,
-        ),
-        this.instantiationService.createInstance(
-          VisualizedVariableRenderer,
-          expressionRenderer,
-        ),
-        new ScopesRenderer(),
-        new ScopeErrorRenderer(),
-      ],
+      renderers,
       this.instantiationService.createInstance(VariablesDataSource),
       {
         accessibilityProvider: new VariablesAccessibilityProvider(),
@@ -527,7 +531,7 @@ function getContextForVariableMenuBase(
   return getContextForVariable(parentContext, variable, additionalContext);
 }
 
-function isStackFrame(obj: any): obj is IStackFrame {
+function isStackFrame(obj: unknown): obj is IStackFrame {
   return obj instanceof StackFrame;
 }
 
@@ -661,16 +665,16 @@ export class VisualizedVariableRenderer extends AbstractExpressionsRenderer {
    * Registers a helper that rerenders the tree when visualization is requested
    * or cancelled./
    */
-  public static rendererOnVisualizationRange(
+  public static rendererOnVisualizationRange<TInput, TFilter>(
     model: IViewModel,
-    tree: AsyncDataTree<any, any, any>,
+    tree: AsyncDataTree<TInput, IExpression, TFilter>,
   ): IDisposable {
     return model.onDidChangeVisualization(({ original }) => {
       if (!tree.hasNode(original)) {
         return;
       }
 
-      const parent: IExpression = tree.getParentElement(original);
+      const parent = tree.getParentElement(original);
       tree.updateChildren(parent, false, false)?.catch(onUnexpectedError);
     });
   }
@@ -1173,7 +1177,9 @@ async function tryInstallHexEditor(
     );
     return true;
   } catch (error) {
-    notificationService.error(error);
+    notificationService.error(
+      error instanceof Error ? error : getErrorMessage(error),
+    );
     return false;
   }
 }
@@ -1201,7 +1207,7 @@ CommandsRegistry.registerCommand({
     description: ADD_TO_WATCH_LABEL,
   },
   id: ADD_TO_WATCH_ID,
-  handler: async (accessor: ServicesAccessor, context: IVariablesContext) => {
+  handler: (accessor: ServicesAccessor, context: IVariablesContext) => {
     const debugService = accessor.get(IDebugService);
     Promise.resolve(
       debugService.addWatchExpression(context.variable.evaluateName),

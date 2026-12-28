@@ -182,12 +182,8 @@ const nullAdapterManager: IAdapterManager = {
     return Disposable.None;
   },
   unregisterDebugAdapterDescriptorFactory(): void {},
-  async substituteVariables(
-    _debugType: string,
-    _folder: undefined,
-    config: IConfig,
-  ) {
-    return config;
+  substituteVariables(_debugType: string, _folder: undefined, config: IConfig) {
+    return Promise.resolve(config);
   },
   runInTerminal() {
     return Promise.resolve(undefined);
@@ -316,8 +312,8 @@ export class NullDebugService implements IDebugService {
 export class NullDebugVisualizerService implements IDebugVisualizerService {
   declare readonly _serviceBrand: undefined;
 
-  async getApplicableFor(): Promise<IReference<DebugVisualizer[]>> {
-    return { object: [], dispose() {} };
+  getApplicableFor(): Promise<IReference<DebugVisualizer[]>> {
+    return Promise.resolve({ object: [], dispose() {} });
   }
   register(): IDisposable {
     return Disposable.None;

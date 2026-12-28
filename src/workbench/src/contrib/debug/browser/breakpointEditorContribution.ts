@@ -1421,13 +1421,13 @@ registerThemingParticipant((theme, collector) => {
 			${ThemeIcon.asCSSSelector(icons.debugBreakpointHint)}:not([class*='codicon-debug-breakpoint']):not([class*='codicon-debug-stackframe']),
 			${ThemeIcon.asCSSSelector(icons.breakpoint.regular)}${ThemeIcon.asCSSSelector(icons.debugStackframeFocused)}::after,
 			${ThemeIcon.asCSSSelector(icons.breakpoint.regular)}${ThemeIcon.asCSSSelector(icons.debugStackframe)}::after {
-				color: ${debugIconBreakpointColor} !important;
+				color: ${String(debugIconBreakpointColor)} !important;
 			}
 		}`);
 
     collector.addRule(`${scope} {
 			${ThemeIcon.asCSSSelector(icons.breakpoint.pending)} {
-				color: ${debugIconBreakpointColor} !important;
+				color: ${String(debugIconBreakpointColor)} !important;
 				font-size: 12px !important;
 			}
 		}`);
@@ -1439,7 +1439,7 @@ registerThemingParticipant((theme, collector) => {
   if (debugIconBreakpointDisabledColor) {
     collector.addRule(`${scope} {
 			${icons.allBreakpoints.map((b) => ThemeIcon.asCSSSelector(b.disabled)).join(",\n		")} {
-				color: ${debugIconBreakpointDisabledColor};
+				color: ${String(debugIconBreakpointDisabledColor)};
 			}
 		}`);
   }
@@ -1450,7 +1450,7 @@ registerThemingParticipant((theme, collector) => {
   if (debugIconBreakpointUnverifiedColor) {
     collector.addRule(`${scope} {
 			${icons.allBreakpoints.map((b) => ThemeIcon.asCSSSelector(b.unverified)).join(",\n		")} {
-				color: ${debugIconBreakpointUnverifiedColor};
+				color: ${String(debugIconBreakpointUnverifiedColor)};
 			}
 		}`);
   }
@@ -1461,11 +1461,11 @@ registerThemingParticipant((theme, collector) => {
   if (debugIconBreakpointCurrentStackframeForegroundColor) {
     collector.addRule(`
 		.monaco-editor .debug-top-stack-frame-column {
-			color: ${debugIconBreakpointCurrentStackframeForegroundColor} !important;
+			color: ${String(debugIconBreakpointCurrentStackframeForegroundColor)} !important;
 		}
 		${scope} {
 			${ThemeIcon.asCSSSelector(icons.debugStackframe)} {
-				color: ${debugIconBreakpointCurrentStackframeForegroundColor} !important;
+				color: ${String(debugIconBreakpointCurrentStackframeForegroundColor)} !important;
 			}
 		}
 		`);
@@ -1477,7 +1477,7 @@ registerThemingParticipant((theme, collector) => {
   if (debugIconBreakpointStackframeFocusedColor) {
     collector.addRule(`${scope} {
 			${ThemeIcon.asCSSSelector(icons.debugStackframeFocused)} {
-				color: ${debugIconBreakpointStackframeFocusedColor} !important;
+				color: ${String(debugIconBreakpointStackframeFocusedColor)} !important;
 			}
 		}`);
   }
