@@ -81,7 +81,7 @@ export class OutlineViewState implements IOutlineViewState {
     let data;
     try {
       data = JSON.parse(raw);
-    } catch (e) {
+    } catch {
       return;
     }
     this.followCursor = data.followCursor;

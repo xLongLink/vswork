@@ -343,8 +343,8 @@ export function createSessionsWorkbenchFixture(
     IWorkbenchAssignmentService,
     new (class extends mock<IWorkbenchAssignmentService>() {
       override readonly onDidRefetchAssignments = Event.None;
-      override async getTreatment() {
-        return undefined;
+      override getTreatment() {
+        return Promise.resolve(undefined);
       }
     })(),
   );

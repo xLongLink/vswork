@@ -35,7 +35,7 @@ suite("Async", () => {
             canceled += 1;
           }),
         );
-        return new Promise((resolve) => {
+        return new Promise((_resolve) => {
           /*never*/
         });
       });
@@ -75,7 +75,7 @@ suite("Async", () => {
     test("cancel disposes result", function () {
       const store = new DisposableStore();
 
-      const promise = async.createCancelablePromise(async (token) => {
+      const promise = async.createCancelablePromise(async (_token) => {
         return store;
       });
       promise.then(
@@ -105,7 +105,7 @@ suite("Async", () => {
       order.push("afterCreate");
 
       const promise = cancellablePromise
-        .then(undefined, (err) => null)
+        .then(undefined, (_err) => null)
         .then(() => order.push("finally"));
 
       cancellablePromise.cancel();
@@ -139,7 +139,7 @@ suite("Async", () => {
       order.push("afterCreate");
 
       const promise = cancellablePromise
-        .then(undefined, (err) => null)
+        .then(undefined, (_err) => null)
         .then(() => order.push("finally"));
 
       cancellablePromise.cancel();
@@ -175,7 +175,7 @@ suite("Async", () => {
       order.push("afterCreate");
 
       const promise = cancellablePromise
-        .then(undefined, (err) => null)
+        .then(undefined, (_err) => null)
         .then(() => order.push("finally"));
 
       return promise.then(() =>
@@ -190,7 +190,7 @@ suite("Async", () => {
     });
 
     test("get inner result", async function () {
-      const promise = async.createCancelablePromise((token) => {
+      const promise = async.createCancelablePromise((_token) => {
         return async.timeout(12).then((_) => 1234);
       });
 
@@ -448,7 +448,7 @@ suite("Async", () => {
         }
 
         const settled = await results;
-        const recovered = await throttler.queue(async () => 2);
+        const recovered = await throttler.queue(() => Promise.resolve(2));
         assert.deepStrictEqual(
           { settled, queuedCalls, recovered },
           {
@@ -500,7 +500,7 @@ suite("Async", () => {
       try {
         await Promise.all(promises);
         assert.fail("should fail");
-      } catch (err) {
+      } catch {
         assert.strictEqual(factoryCalls, 0);
       }
     });
@@ -622,7 +622,7 @@ suite("Async", () => {
         try {
           await promise;
           assert.fail("SHOULD NOT BE HERE");
-        } catch (err) {
+        } catch {
           // OK
         }
       });
@@ -650,7 +650,9 @@ suite("Async", () => {
           () => false,
           isCancellationError,
         );
-        const result = await throttledDelayer.trigger(async () => 42);
+        const result = await throttledDelayer.trigger(() =>
+          Promise.resolve(42),
+        );
         assert.deepStrictEqual(
           {
             retainedAfterCancel,
@@ -1810,7 +1812,7 @@ suite("Async", () => {
     assert.strictEqual(r3, "hello");
   });
 
-  test("IntervalCounter", async () => {
+  test("IntervalCounter", () => {
     let now = 0;
     const counter = new async.IntervalCounter(5, () => now);
 
@@ -2031,7 +2033,7 @@ suite("Async", () => {
 
   suite("Promises.withAsyncBody", () => {
     test("basics", async () => {
-      const p1 = async.Promises.withAsyncBody(async (resolve, reject) => {
+      const p1 = async.Promises.withAsyncBody(async (resolve, _reject) => {
         resolve(1);
       });
 
@@ -2039,7 +2041,7 @@ suite("Async", () => {
         reject(new Error("error"));
       });
 
-      const p3 = async.Promises.withAsyncBody(async (resolve, reject) => {
+      const p3 = async.Promises.withAsyncBody(async (_resolve, _reject) => {
         throw new Error("error");
       });
 
@@ -2217,7 +2219,7 @@ suite("Async", () => {
       assertArrayEquals(handled, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     });
 
-    test("do not accept too much work", async () => {
+    test("do not accept too much work", () => {
       const handled: number[] = [];
       const handler = (units: readonly number[]) => handled.push(...units);
 
@@ -2248,7 +2250,7 @@ suite("Async", () => {
       assert.strictEqual(worker.pending, 2);
     });
 
-    test("do not accept too much work (account for max chunk size", async () => {
+    test("do not accept too much work (account for max chunk size", () => {
       const handled: number[] = [];
       const handler = (units: readonly number[]) => handled.push(...units);
 
@@ -2272,7 +2274,7 @@ suite("Async", () => {
       assert.strictEqual(worker.pending, 5);
     });
 
-    test("disposed", async () => {
+    test("disposed", () => {
       const handled: number[] = [];
       const handler = (units: readonly number[]) => handled.push(...units);
 
@@ -2449,7 +2451,7 @@ suite("Async", () => {
           assert.strictEqual(item, 1);
           throw new Error();
         }
-      } catch (e) {}
+      } catch {}
 
       assert.strictEqual(calledOnReturn, true);
     });
@@ -2772,7 +2774,7 @@ suite("Async", () => {
     });
 
     test("empty producer", async () => {
-      const producer = new async.AsyncIterableProducer<number>((emitter) => {
+      const producer = new async.AsyncIterableProducer<number>((_emitter) => {
         // Don't emit anything
       });
 
@@ -2786,7 +2788,7 @@ suite("Async", () => {
 
     test("async executor resolves without emitting", async () => {
       const producer = new async.AsyncIterableProducer<number>(
-        async (emitter) => {
+        async (_emitter) => {
           await async.timeout(1);
           // Don't emit anything
         },
@@ -3201,7 +3203,7 @@ suite("Async", () => {
       const collected: number[] = [];
 
       await reader.readWhile(
-        (value) => true,
+        (_value) => true,
         async (value) => {
           collected.push(value);
         },
@@ -3215,7 +3217,7 @@ suite("Async", () => {
       const collected: number[] = [];
 
       await reader.readWhile(
-        (value) => false, // Always false
+        (_value) => false, // Always false
         async (value) => {
           collected.push(value);
         },

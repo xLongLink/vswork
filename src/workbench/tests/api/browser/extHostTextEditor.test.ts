@@ -100,7 +100,7 @@ suite("ExtHostTextEditor", () => {
       1,
     );
 
-    await editor.value.edit((edit) => {});
+    await editor.value.edit((_edit) => {});
     assert.strictEqual(applyCount, 0);
 
     await editor.value.edit((edit) => {

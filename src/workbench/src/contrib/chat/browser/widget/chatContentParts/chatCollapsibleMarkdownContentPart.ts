@@ -66,7 +66,7 @@ export class ChatCollapsibleMarkdownContentPart extends ChatCollapsibleContentPa
   }
 
   hasSameContent(
-    other: IChatRendererContent,
+    _other: IChatRendererContent,
     _followingContent: IChatRendererContent[],
     _element: ChatTreeItem,
   ): boolean {

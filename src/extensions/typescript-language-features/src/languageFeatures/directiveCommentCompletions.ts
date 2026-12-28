@@ -61,7 +61,7 @@ class DirectiveCommentCompletionProvider
 
     const line = document.lineAt(position.line).text;
     const prefix = line.slice(0, position.character);
-    const match = prefix.match(/^\s*\/\/+\s?(@[a-zA-Z\-]*)?$/);
+    const match = prefix.match(/^\s*\/\/+\s?(@[a-zA-Z-]*)?$/);
     if (match) {
       const directives = this.client.apiVersion.gte(API.v390)
         ? tsDirectives390

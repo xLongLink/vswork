@@ -1737,7 +1737,7 @@ CommandsRegistry.registerCommand(
           { resource },
         );
       },
-      update: (computed: number, limited: number | false) => {},
+      update: (_computed: number, _limited: number | false) => {},
     };
 
     const indentRangeProvider = new IndentRangeProvider(

@@ -97,7 +97,7 @@ function pipeLoggingToParent(): void {
       if (process.send) {
         process.send(arg);
       }
-    } catch (error) {
+    } catch {
       // Can happen if the parent channel is closed meanwhile
     }
   }
@@ -219,7 +219,7 @@ function terminateWhenParentTerminates(): void {
     setInterval(function () {
       try {
         process.kill(parentPid, 0); // throws an exception if the main process doesn't exist anymore.
-      } catch (e) {
+      } catch {
         process.exit();
       }
     }, 5000);

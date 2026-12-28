@@ -40,7 +40,7 @@ class AsciiContentSegmenter implements IContentSegmenter {
     return this._content[index];
   }
 
-  getSegmentData(index: number): Intl.SegmentData | undefined {
+  getSegmentData(_index: number): Intl.SegmentData | undefined {
     return undefined;
   }
 }

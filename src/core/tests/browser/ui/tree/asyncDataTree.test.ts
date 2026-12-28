@@ -67,7 +67,7 @@ class Renderer implements ICompressibleTreeRenderer<
     templateData.textContent =
       element.element.id + (element.element.suffix || "");
   }
-  disposeTemplate(templateData: HTMLElement): void {
+  disposeTemplate(_templateData: HTMLElement): void {
     // noop
   }
   renderCompressedElements(
@@ -95,7 +95,7 @@ class VirtualDelegate implements IListVirtualDelegate<Element> {
   getHeight() {
     return 20;
   }
-  getTemplateId(element: Element): string {
+  getTemplateId(_element: Element): string {
     return "default";
   }
 }
@@ -449,7 +449,7 @@ suite("AsyncDataTree", function () {
     assert(aNodeUpdated1.collapsed);
     assert.equal(aNodeUpdated1.children.length, 0);
     let didCheckNoChildren = false;
-    const event = tree.onDidChangeCollapseState((e) => {
+    const event = tree.onDidChangeCollapseState((_e) => {
       const child = container.querySelector(".monaco-list-row:nth-child(2)");
       assert.equal(child, null);
       didCheckNoChildren = true;
@@ -522,7 +522,7 @@ suite("AsyncDataTree", function () {
     assert(aNodeUpdated1.collapsed);
     assert.equal(aNodeUpdated1.children.length, 1);
     let didCheckSameChildren = false;
-    const event = tree.onDidChangeCollapseState((e) => {
+    const event = tree.onDidChangeCollapseState((_e) => {
       const child = container.querySelector(".monaco-list-row:nth-child(2)");
       assert.equal(child?.textContent, "b");
       didCheckSameChildren = true;
@@ -1323,7 +1323,7 @@ suite("AsyncDataTree", function () {
       ],
     });
 
-    const collapseByDefault = (element: Element) => false;
+    const collapseByDefault = (_element: Element) => false;
 
     const tree = store.add(
       new CompressibleAsyncDataTree<Element, Element>(
@@ -1432,7 +1432,7 @@ suite("AsyncDataTree", function () {
     const dataSource = new DataSource();
     const compressionDelegate =
       new (class implements ITreeCompressionDelegate<Element> {
-        isIncompressible(element: Element): boolean {
+        isIncompressible(_element: Element): boolean {
           return true;
         }
       })();

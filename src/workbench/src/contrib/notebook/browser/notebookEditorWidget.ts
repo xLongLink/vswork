@@ -2633,7 +2633,7 @@ export class NotebookEditorWidget
   layout(
     dimension: DOM.Dimension,
     shadowElement?: HTMLElement,
-    position?: DOM.IDomPosition,
+    _position?: DOM.IDomPosition,
   ): void {
     if (!shadowElement && !this._shadowElement) {
       this._dimension = dimension;
@@ -2836,7 +2836,7 @@ export class NotebookEditorWidget
       }
     });
 
-    this._renderedEditors.forEach((editor, cell) => {
+    this._renderedEditors.forEach((editor, _cell) => {
       const controller = InlineCompletionsController.get(editor);
       if (controller?.model.get()?.inlineEditState.get()) {
         editor.render(true);
@@ -3229,7 +3229,7 @@ export class NotebookEditorWidget
   async layoutNotebookCell(
     cell: ICellViewModel,
     height: number,
-    context?: CellLayoutContext,
+    _context?: CellLayoutContext,
   ): Promise<void> {
     return this._cellLayoutManager?.layoutNotebookCell(cell, height);
   }

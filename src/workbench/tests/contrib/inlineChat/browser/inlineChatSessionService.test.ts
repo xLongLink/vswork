@@ -387,8 +387,8 @@ suite("InlineChatSessionService", () => {
 
     const chatAgentService = instantiationService.get(IChatAgentService);
     const agent: IChatAgentImplementation = {
-      async invoke() {
-        return {};
+      invoke() {
+        return Promise.resolve({});
       },
     };
     store.add(
@@ -939,7 +939,7 @@ suite("Inline Chat panel handoff", () => {
 
   test("failed acquisition preserves inline chat and never falls back to Local", async () => {
     const fixture = createHandoff();
-    fixture.setAcquisition(async () => undefined);
+    fixture.setAcquisition(() => Promise.resolve(undefined));
     await assert.rejects(
       continueInPanelChat(fixture.services, fixture.session),
       /Could not start the selected chat session/,
@@ -967,7 +967,7 @@ suite("Inline Chat panel handoff", () => {
       [ChatConfiguration.EditorLocalAgentEnabled]: false,
     };
     const hidden = createHandoff({ settings, localHidden: true });
-    hidden.setAcquisition(async () => undefined);
+    hidden.setAcquisition(() => Promise.resolve(undefined));
     await assert.rejects(
       continueInPanelChat(hidden.services, hidden.session),
       /Could not start the selected chat session/,

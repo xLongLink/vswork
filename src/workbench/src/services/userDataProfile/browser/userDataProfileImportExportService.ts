@@ -266,7 +266,7 @@ export class UserDataProfileImportExportService
                 .createInstance(ExtensionsResource)
                 .copy(from, profile, false);
             }
-          } catch (error) {
+          } catch {
             if (profile) {
               await this.userDataProfilesService.removeProfile(profile);
               profile = undefined;
@@ -332,7 +332,7 @@ export class UserDataProfileImportExportService
           });
           try {
             await creationPromise;
-          } catch (error) {
+          } catch {
             if (profile) {
               await this.userDataProfilesService.removeProfile(profile);
               profile = undefined;
@@ -530,7 +530,7 @@ export class UserDataProfileImportExportService
             PROFILES_CATEGORY.value,
           ),
         },
-        async (progress) => {
+        async (_progress) => {
           const id = await this.pickProfileContentHandler(profile.name);
           if (!id) {
             return;
@@ -618,7 +618,7 @@ export class UserDataProfileImportExportService
 
     try {
       profileTemplate = JSON.parse(profileContent);
-    } catch (error) {
+    } catch {
       throw new Error(
         localize("invalid profile content", "This profile is not valid."),
       );
@@ -885,7 +885,7 @@ class FileUserDataProfileContentHandler implements IUserDataProfileContentHandle
   async saveProfile(
     name: string,
     content: string,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<ISaveProfileResult | null> {
     const link = await this.fileDialogService.showSaveDialog({
       title: localize("export profile dialog", "Save Profile"),

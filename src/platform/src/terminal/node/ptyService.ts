@@ -420,7 +420,7 @@ export class PtyService extends Disposable implements IPtyService {
   async reviveTerminalProcesses(
     workspaceId: string,
     state: ISerializedTerminalState[],
-    dateTimeFormatLocale: string,
+    _dateTimeFormatLocale: string,
   ) {
     const promises: Promise<void>[] = [];
     for (const terminal of state) {
@@ -824,7 +824,7 @@ export class PtyService extends Disposable implements IPtyService {
           wslExecutable,
           ["-e", "wslpath", original],
           {},
-          (error, stdout, stderr) => {
+          (error, stdout, _stderr) => {
             c(
               error
                 ? original
@@ -851,7 +851,7 @@ export class PtyService extends Disposable implements IPtyService {
             wslExecutable,
             ["-e", "wslpath", "-w", original],
             {},
-            (error, stdout, stderr) => {
+            (error, stdout, _stderr) => {
               c(error ? original : stdout.trim());
             },
           );
@@ -1460,8 +1460,8 @@ class PersistentTerminalProcess extends Disposable {
 
   sendCommandResult(
     reqId: number,
-    isError: boolean,
-    serializedPayload: unknown,
+    _isError: boolean,
+    _serializedPayload: unknown,
   ): void {
     const data = this._pendingCommands.get(reqId);
     if (!data) {

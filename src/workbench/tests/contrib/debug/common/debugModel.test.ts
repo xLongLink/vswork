@@ -235,7 +235,7 @@ suite("DebugModel", () => {
         const storage = disposable.add(new TestStorageService());
         const model = new DebugModel(
           disposable.add(new MockDebugStorage(storage)),
-          upcastPartial<ITextFileService>({ isDirty: (e: unknown) => false }),
+          upcastPartial<ITextFileService>({ isDirty: (_e: unknown) => false }),
           undefined!,
           new NullLogService(),
         );

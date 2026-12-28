@@ -37,13 +37,13 @@ suite("ResourceWorkingCopy", function () {
     isDirty(): boolean {
       return false;
     }
-    async backup(token: CancellationToken): Promise<IWorkingCopyBackup> {
+    async backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
       throw new Error("Method not implemented.");
     }
-    async save(options?: ISaveOptions): Promise<boolean> {
-      return false;
+    save(_options?: ISaveOptions): Promise<boolean> {
+      return Promise.resolve(false);
     }
-    async revert(options?: IRevertOptions): Promise<void> {}
+    async revert(_options?: IRevertOptions): Promise<void> {}
   }
 
   const disposables = new DisposableStore();
@@ -101,7 +101,7 @@ suite("ResourceWorkingCopy", function () {
     });
   });
 
-  test("dispose, isDisposed", async () => {
+  test("dispose, isDisposed", () => {
     assert.strictEqual(workingCopy.isDisposed(), false);
 
     let disposedEvent = false;

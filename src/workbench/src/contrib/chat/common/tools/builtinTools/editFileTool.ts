@@ -190,8 +190,8 @@ export class EditTool implements IToolImpl {
   }
 
   async prepareToolInvocation(
-    context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _context: IToolInvocationPreparationContext,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     return {
       presentation: ToolInvocationPresentation.Hidden,

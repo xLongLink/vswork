@@ -627,7 +627,7 @@ suite("MobileRepositoryPicker", () => {
 
   test("shows an empty state without accepting a nonexistent result", async () => {
     const { picker, container } = createPicker();
-    const result = picker.pickRepository(async () => []);
+    const result = picker.pickRepository(() => Promise.resolve([]));
     await clock.tickAsync(0);
     key(getInput(container), "Enter");
     const state = {

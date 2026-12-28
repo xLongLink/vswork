@@ -97,7 +97,7 @@ suite("IndexTreeModel", () => {
     }));
 
   test("deep insert", () =>
-    withSmartSplice((options) => {
+    withSmartSplice((_options) => {
       const list: ITreeNode<number>[] = [];
       const model = new IndexTreeModel<number>("test", -1);
       const disposable = bindListToModel(list, model);

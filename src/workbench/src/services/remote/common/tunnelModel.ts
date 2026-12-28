@@ -261,8 +261,8 @@ export function isCandidatePort(candidate: any): candidate is CandidatePort {
 export class PortsAttributes extends Disposable {
   private static SETTING = "remote.portsAttributes";
   private static DEFAULTS = "remote.otherPortsAttributes";
-  private static RANGE = /^(\d+)\-(\d+)$/;
-  private static HOST_AND_PORT = /^([a-z0-9\-]+):(\d{1,5})$/;
+  private static RANGE = /^(\d+)-(\d+)$/;
+  private static HOST_AND_PORT = /^([a-z0-9-]+):(\d{1,5})$/;
   private portsAttributes: PortAttributes[] = [];
   private defaultPortAttributes: Attributes | undefined;
   private _onDidChangeAttributes = this._register(new Emitter<void>());
@@ -438,7 +438,7 @@ export class PortsAttributes extends Disposable {
           let regTest: RegExp | undefined = undefined;
           try {
             regTest = RegExp(attributesKey);
-          } catch (e) {
+          } catch {
             // The user entered an invalid regular expression.
           }
           if (regTest) {
@@ -767,7 +767,7 @@ export class TunnelModel extends Disposable {
 
   private async onTunnelClosed(
     address: { host: string; port: number },
-    reason: TunnelCloseReason,
+    _reason: TunnelCloseReason,
   ) {
     const key = makeAddress(address.host, address.port);
     if (this.forwarded.delete(key)) {

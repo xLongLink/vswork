@@ -2838,7 +2838,7 @@ export class SearchView extends ViewPane {
     includePatternText?: string,
     completed?: ISearchComplete,
     shouldDoFinalRefresh = true,
-    keywords?: AISearchKeyword[],
+    _keywords?: AISearchKeyword[],
   ) {
     this.state = SearchUIState.Idle;
 

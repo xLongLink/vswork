@@ -140,7 +140,7 @@ export class BrowserIssueService implements IWorkbenchIssueService {
         githubAccessToken = session?.accessToken ?? "";
         githubAuthorization =
           session && toGitHubAuthorizationContext("github", session);
-      } catch (e) {
+      } catch {
         // Ignore
       }
 
@@ -149,7 +149,7 @@ export class BrowserIssueService implements IWorkbenchIssueService {
       let isInstallationPure = true;
       try {
         isInstallationPure = (await this.integrityService.isPure()).isPure;
-      } catch (e) {
+      } catch {
         // Ignore
       }
 

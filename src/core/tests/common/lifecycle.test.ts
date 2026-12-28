@@ -585,7 +585,7 @@ suite("Reference Collection", () => {
       this._count++;
       return key.length;
     }
-    protected destroyReferencedObject(key: string, object: number): void {
+    protected destroyReferencedObject(_key: string, _object: number): void {
       this._count--;
     }
   }

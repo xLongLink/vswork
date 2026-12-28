@@ -556,7 +556,6 @@ export type ModifiedBaseRangeState =
   | ModifiedBaseRangeStateBase
   | ModifiedBaseRangeStateInput1
   | ModifiedBaseRangeStateInput2
-  | ModifiedBaseRangeStateInput2
   | ModifiedBaseRangeStateBoth
   | ModifiedBaseRangeStateUnrecognized;
 

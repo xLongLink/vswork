@@ -151,8 +151,8 @@ suite("Sessions - Account Menu", () => {
         new (class extends mock<IDefaultAccountService>() {
           override readonly onDidChangeDefaultAccount = Event.None;
           override readonly currentDefaultAccount = null;
-          override async getDefaultAccount() {
-            return null;
+          override getDefaultAccount() {
+            return Promise.resolve(null);
           }
         })(),
       );

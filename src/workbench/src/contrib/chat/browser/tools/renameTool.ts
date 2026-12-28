@@ -168,7 +168,7 @@ export class RenameTool extends Disposable implements IToolImpl {
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     const input = invocation.parameters as IRenameToolInput;
 

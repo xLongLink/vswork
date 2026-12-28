@@ -74,7 +74,7 @@ suite("RPCProtocol", () => {
   });
 
   test("simple call without result", function (done) {
-    delegate = (a1: number, a2: number) => {};
+    delegate = (_a1: number, _a2: number) => {};
     bProxy.$m(4, 1).then((res: number) => {
       assert.strictEqual(res, undefined);
       done(null);
@@ -98,7 +98,7 @@ suite("RPCProtocol", () => {
   });
 
   test("returning a buffer", function (done) {
-    delegate = (a1: number, a2: number) => {
+    delegate = (_a1: number, _a2: number) => {
       const b = VSBuffer.alloc(4);
       b.buffer[0] = 1;
       b.buffer[1] = 2;
@@ -120,10 +120,10 @@ suite("RPCProtocol", () => {
     delegate = (a1: number, a2: number) => a1 + a2;
     const p = bProxy.$m(4, CancellationToken.Cancelled);
     p.then(
-      (res: number) => {
+      (_res: number) => {
         assert.fail("should not receive result");
       },
-      (err) => {
+      (_err) => {
         assert.ok(true);
         done(null);
       },
@@ -144,8 +144,8 @@ suite("RPCProtocol", () => {
   test("cancelling a call via CancellationToken quickly", function (done) {
     // this is an implementation which, when cancellation is triggered, will return 7
     delegate = (a1: number, token: CancellationToken) => {
-      return new Promise((resolve, reject) => {
-        const disposable = token.onCancellationRequested((e) => {
+      return new Promise((resolve, _reject) => {
+        const disposable = token.onCancellationRequested((_e) => {
           disposable.dispose();
           resolve(7);
         });
@@ -157,7 +157,7 @@ suite("RPCProtocol", () => {
       (res: number) => {
         assert.strictEqual(res, 7);
       },
-      (err) => {
+      (_err) => {
         assert.fail("should not receive error");
       },
     ).finally(done);
@@ -211,13 +211,13 @@ suite("RPCProtocol", () => {
   });
 
   test("throwing an error", function (done) {
-    delegate = (a1: number, a2: number) => {
+    delegate = (_a1: number, _a2: number) => {
       throw new Error(`nope`);
     };
     bProxy
       .$m(4, 1)
       .then(
-        (res) => {
+        (_res) => {
           assert.fail("unexpected");
         },
         (err) => {
@@ -228,13 +228,13 @@ suite("RPCProtocol", () => {
   });
 
   test("error promise", function (done) {
-    delegate = (a1: number, a2: number) => {
+    delegate = (_a1: number, _a2: number) => {
       return Promise.reject(undefined);
     };
     bProxy
       .$m(4, 1)
       .then(
-        (res) => {
+        (_res) => {
           assert.fail("unexpected");
         },
         (err) => {
@@ -245,7 +245,7 @@ suite("RPCProtocol", () => {
   });
 
   test("issue #60450: Converting circular structure to JSON", function (done) {
-    delegate = (a1: number, a2: number) => {
+    delegate = (_a1: number, _a2: number) => {
       const circular = <any>{};
       circular.self = circular;
       return circular;
@@ -256,7 +256,7 @@ suite("RPCProtocol", () => {
         (res) => {
           assert.strictEqual(res, null);
         },
-        (err) => {
+        (_err) => {
           assert.fail("unexpected");
         },
       )
@@ -264,14 +264,14 @@ suite("RPCProtocol", () => {
   });
 
   test("issue #72798: null errors are hard to digest", function (done) {
-    delegate = (a1: number, a2: number) => {
+    delegate = (_a1: number, _a2: number) => {
       // eslint-disable-next-line no-throw-literal
       throw { what: "what" };
     };
     bProxy
       .$m(4, 1)
       .then(
-        (res) => {
+        (_res) => {
           assert.fail("unexpected");
         },
         (err) => {
@@ -304,7 +304,7 @@ suite("RPCProtocol", () => {
   test("SerializableObjectWithBuffers is correctly transferred", function (done) {
     delegate = (
       a1: SerializableObjectWithBuffers<{ string: string; buff: VSBuffer }>,
-      a2: number,
+      _a2: number,
     ) => {
       return new SerializableObjectWithBuffers({
         string: a1.value.string + " world",

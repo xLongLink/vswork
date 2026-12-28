@@ -184,10 +184,7 @@ class MementoKeyValueStorage implements IKeyValueStorage {
     );
   }
 
-  async getValue<T>(
-    key: string,
-    defaultValue?: T | undefined,
-  ): Promise<T | undefined> {
+  async getValue<T>(key: string, defaultValue?: T): Promise<T | undefined> {
     const value = (await this.mementoObj[key]) as T | undefined;
 
     return value || defaultValue;

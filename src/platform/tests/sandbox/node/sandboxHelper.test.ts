@@ -71,7 +71,7 @@ suite("SandboxHelperService", () => {
         error: "No permissions to create namespace",
       }),
       undefined,
-      async () => true,
+      () => Promise.resolve(true),
     );
 
     deepStrictEqual(result, {

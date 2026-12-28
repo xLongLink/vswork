@@ -127,7 +127,7 @@ suite("SearchModel", () => {
     instantiationService = new TestInstantiationService();
     instantiationService.stub(ITelemetryService, NullTelemetryService);
     instantiationService.stub(ILabelService, {
-      getUriBasenameLabel: (uri: URI) => "",
+      getUriBasenameLabel: (_uri: URI) => "",
     });
     instantiationService.stub(INotebookService, {
       getNotebookTextModels: () => [],
@@ -165,7 +165,7 @@ suite("SearchModel", () => {
         query: ISearchQuery,
         token?: CancellationToken,
         onProgress?: (result: ISearchProgressItem) => void,
-        notebookURIs?: ResourceSet,
+        _notebookURIs?: ResourceSet,
       ): Promise<ISearchComplete> {
         return new Promise((resolve) => {
           queueMicrotask(() => {
@@ -175,8 +175,8 @@ suite("SearchModel", () => {
         });
       },
       fileSearch(
-        query: IFileQuery,
-        token?: CancellationToken,
+        _query: IFileQuery,
+        _token?: CancellationToken,
       ): Promise<ISearchComplete> {
         return new Promise((resolve) => {
           queueMicrotask(() => {
@@ -188,7 +188,7 @@ suite("SearchModel", () => {
         query: ISearchQuery,
         token?: CancellationToken,
         onProgress?: (result: ISearchProgressItem) => void,
-        notebookURIs?: ResourceSet,
+        _notebookURIs?: ResourceSet,
       ): Promise<ISearchComplete> {
         return new Promise((resolve) => {
           queueMicrotask(() => {
@@ -199,8 +199,8 @@ suite("SearchModel", () => {
       },
       textSearchSplitSyncAsync(
         query: ITextQuery,
-        token?: CancellationToken | undefined,
-        onProgress?: ((result: ISearchProgressItem) => void) | undefined,
+        token?: CancellationToken,
+        onProgress?: (result: ISearchProgressItem) => void,
       ): {
         syncResults: ISearchComplete;
         asyncResults: Promise<ISearchComplete>;
@@ -224,17 +224,17 @@ suite("SearchModel", () => {
   function searchServiceWithError(error: Error): ISearchService {
     return <ISearchService>{
       textSearch(
-        query: ISearchQuery,
-        token?: CancellationToken,
-        onProgress?: (result: ISearchProgressItem) => void,
+        _query: ISearchQuery,
+        _token?: CancellationToken,
+        _onProgress?: (result: ISearchProgressItem) => void,
       ): Promise<ISearchComplete> {
         return new Promise((resolve, reject) => {
           reject(error);
         });
       },
       fileSearch(
-        query: IFileQuery,
-        token?: CancellationToken,
+        _query: IFileQuery,
+        _token?: CancellationToken,
       ): Promise<ISearchComplete> {
         return new Promise((resolve, reject) => {
           queueMicrotask(() => {
@@ -243,19 +243,19 @@ suite("SearchModel", () => {
         });
       },
       aiTextSearch(
-        query: ISearchQuery,
-        token?: CancellationToken,
-        onProgress?: (result: ISearchProgressItem) => void,
-        notebookURIs?: ResourceSet,
+        _query: ISearchQuery,
+        _token?: CancellationToken,
+        _onProgress?: (result: ISearchProgressItem) => void,
+        _notebookURIs?: ResourceSet,
       ): Promise<ISearchComplete> {
         return new Promise((resolve, reject) => {
           reject(error);
         });
       },
       textSearchSplitSyncAsync(
-        query: ITextQuery,
-        token?: CancellationToken | undefined,
-        onProgress?: ((result: ISearchProgressItem) => void) | undefined,
+        _query: ITextQuery,
+        _token?: CancellationToken,
+        _onProgress?: (result: ISearchProgressItem) => void,
       ): {
         syncResults: ISearchComplete;
         asyncResults: Promise<ISearchComplete>;
@@ -311,8 +311,8 @@ suite("SearchModel", () => {
       aiTextSearch(
         query: IAITextQuery,
         token?: CancellationToken,
-        onProgress?: (result: ISearchProgressItem) => void,
-        notebookURIs?: ResourceSet,
+        _onProgress?: (result: ISearchProgressItem) => void,
+        _notebookURIs?: ResourceSet,
       ): Promise<ISearchComplete> {
         const disposable = token?.onCancellationRequested(() =>
           tokenSource.cancel(),
@@ -328,8 +328,8 @@ suite("SearchModel", () => {
       },
       textSearchSplitSyncAsync(
         query: ITextQuery,
-        token?: CancellationToken | undefined,
-        onProgress?: ((result: ISearchProgressItem) => void) | undefined,
+        token?: CancellationToken,
+        _onProgress?: (result: ISearchProgressItem) => void,
       ): {
         syncResults: ISearchComplete;
         asyncResults: Promise<ISearchComplete>;
@@ -363,9 +363,9 @@ suite("SearchModel", () => {
   ): ISearchService {
     return <ISearchService>{
       textSearchSplitSyncAsync(
-        query: ITextQuery,
-        token?: CancellationToken | undefined,
-        onProgress?: ((result: ISearchProgressItem) => void) | undefined,
+        _query: ITextQuery,
+        _token?: CancellationToken,
+        _onProgress?: (result: ISearchProgressItem) => void,
       ): {
         syncResults: ISearchComplete;
         asyncResults: Promise<ISearchComplete>;
@@ -1023,7 +1023,7 @@ suite("SearchModel", () => {
     assert.ok(testObject.searchResult.isEmpty());
   });
 
-  test("Search Model: Previous search is cancelled when new search is called", async () => {
+  test("Search Model: Previous search is cancelled when new search is called", () => {
     const tokenSource = new CancellationTokenSource();
     store.add(tokenSource);
     instantiationService.stub(

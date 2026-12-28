@@ -172,9 +172,9 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
         // Fallback to resolving against the initial cwd, removing any relative directory prefixes
         if (linkCandidates.length === 0) {
           linkCandidates.push(parsedLink.path.text);
-          if (parsedLink.path.text.match(/^(\.\.[\/\\])+/)) {
+          if (parsedLink.path.text.match(/^(\.\.[/\\])+/)) {
             linkCandidates.push(
-              parsedLink.path.text.replace(/^(\.\.[\/\\])+/, ""),
+              parsedLink.path.text.replace(/^(\.\.[/\\])+/, ""),
             );
           }
         }
@@ -182,7 +182,7 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
 
       // If any candidates end with special characters that are likely to not be part of the
       // link, add a candidate excluding them.
-      const specialEndCharRegex = /[\[\]"'\.]$/;
+      const specialEndCharRegex = /[[\]"'.]$/;
       const trimRangeMap: Map<string, number> = new Map();
       const specialEndLinkCandidates: string[] = [];
       for (const candidate of linkCandidates) {

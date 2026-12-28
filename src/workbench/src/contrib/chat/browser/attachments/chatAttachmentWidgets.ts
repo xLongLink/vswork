@@ -3342,8 +3342,8 @@ export class SCMHistoryItemChangeAttachmentWidget extends AbstractChatAttachment
   protected override async openResource(
     resource: URI,
     options: IOpenEditorOptions,
-    isDirectory?: boolean,
-    range?: IRange,
+    _isDirectory?: boolean,
+    _range?: IRange,
   ): Promise<void> {
     const attachment = this.attachment as ISCMHistoryItemChangeVariableEntry;
     const historyItem = attachment.historyItem;
@@ -3417,8 +3417,8 @@ export class SCMHistoryItemChangeRangeAttachmentWidget extends AbstractChatAttac
   protected override async openResource(
     resource: URI,
     options: IOpenEditorOptions,
-    isDirectory?: boolean,
-    range?: IRange,
+    _isDirectory?: boolean,
+    _range?: IRange,
   ): Promise<void> {
     const attachment = this
       .attachment as ISCMHistoryItemChangeRangeVariableEntry;

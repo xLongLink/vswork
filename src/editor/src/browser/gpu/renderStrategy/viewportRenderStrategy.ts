@@ -164,30 +164,30 @@ export class ViewportRenderStrategy extends BaseRenderStrategy {
   //    cleared and uploaded to the GPU.
 
   public override onConfigurationChanged(
-    e: ViewConfigurationChangedEvent,
+    _e: ViewConfigurationChangedEvent,
   ): boolean {
     return true;
   }
 
   public override onDecorationsChanged(
-    e: ViewDecorationsChangedEvent,
+    _e: ViewDecorationsChangedEvent,
   ): boolean {
     return true;
   }
 
-  public override onTokensChanged(e: ViewTokensChangedEvent): boolean {
+  public override onTokensChanged(_e: ViewTokensChangedEvent): boolean {
     return true;
   }
 
-  public override onLinesDeleted(e: ViewLinesDeletedEvent): boolean {
+  public override onLinesDeleted(_e: ViewLinesDeletedEvent): boolean {
     return true;
   }
 
-  public override onLinesInserted(e: ViewLinesInsertedEvent): boolean {
+  public override onLinesInserted(_e: ViewLinesInsertedEvent): boolean {
     return true;
   }
 
-  public override onLinesChanged(e: ViewLinesChangedEvent): boolean {
+  public override onLinesChanged(_e: ViewLinesChangedEvent): boolean {
     return true;
   }
 
@@ -208,17 +208,17 @@ export class ViewportRenderStrategy extends BaseRenderStrategy {
     return true;
   }
 
-  public override onThemeChanged(e: ViewThemeChangedEvent): boolean {
+  public override onThemeChanged(_e: ViewThemeChangedEvent): boolean {
     return true;
   }
 
   public override onLineMappingChanged(
-    e: ViewLineMappingChangedEvent,
+    _e: ViewLineMappingChangedEvent,
   ): boolean {
     return true;
   }
 
-  public override onZonesChanged(e: ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(_e: ViewZonesChangedEvent): boolean {
     return true;
   }
 
@@ -591,7 +591,7 @@ export class ViewportRenderStrategy extends BaseRenderStrategy {
     return visibleObjectCount;
   }
 
-  draw(pass: GPURenderPassEncoder, viewportData: ViewportData): void {
+  draw(pass: GPURenderPassEncoder, _viewportData: ViewportData): void {
     if (this._visibleObjectCount <= 0) {
       throw new BugIndicatingError("Attempt to draw 0 objects");
     }

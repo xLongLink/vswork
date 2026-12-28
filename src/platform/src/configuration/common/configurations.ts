@@ -69,7 +69,7 @@ export class DefaultConfiguration extends Disposable {
 
   protected onDidUpdateConfiguration(
     properties: string[],
-    defaultsOverrides?: boolean,
+    _defaultsOverrides?: boolean,
   ): void {
     this.updateConfigurationModel(
       properties,

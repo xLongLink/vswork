@@ -668,7 +668,7 @@ suite("File Service", () => {
     const service = disposables.add(new FileService(new NullLogService()));
 
     const provider = new (class extends NullFileSystemProvider {
-      override async stat(resource: URI): Promise<IStat> {
+      override async stat(_resource: URI): Promise<IStat> {
         return {
           mtime: Date.now(),
           ctime: Date.now(),
@@ -677,7 +677,7 @@ suite("File Service", () => {
         };
       }
 
-      override readFile(resource: URI): Promise<Uint8Array> {
+      override readFile(_resource: URI): Promise<Uint8Array> {
         if (async) {
           return timeout(5, CancellationToken.None).then(() => {
             throw new Error("failed");
@@ -687,7 +687,7 @@ suite("File Service", () => {
         throw new Error("failed");
       }
 
-      override open(resource: URI, opts: IFileOpenOptions): Promise<number> {
+      override open(_resource: URI, _opts: IFileOpenOptions): Promise<number> {
         if (async) {
           return timeout(5, CancellationToken.None).then(() => {
             throw new Error("failed");
@@ -698,9 +698,9 @@ suite("File Service", () => {
       }
 
       override readFileStream(
-        resource: URI,
-        opts: IFileReadStreamOptions,
-        token: CancellationToken,
+        _resource: URI,
+        _opts: IFileReadStreamOptions,
+        _token: CancellationToken,
       ): ReadableStreamEvents<Uint8Array> {
         if (async) {
           const stream = newWriteableStream<Uint8Array>((chunk) => chunk[0]);
@@ -791,7 +791,7 @@ suite("File Service", () => {
     let readFileStreamReady: DeferredPromise<void> | undefined = undefined;
 
     const provider = new (class extends NullFileSystemProvider {
-      override async stat(resource: URI): Promise<IStat> {
+      override async stat(_resource: URI): Promise<IStat> {
         return {
           mtime: Date.now(),
           ctime: Date.now(),
@@ -1166,7 +1166,7 @@ suite("File Service", () => {
         IFileSystemProviderWithFileAtomicWriteCapability,
         IFileSystemProviderWithFileAtomicDeleteCapability
     {
-      override async stat(resource: URI): Promise<IStat> {
+      override async stat(_resource: URI): Promise<IStat> {
         return {
           type: FileType.File,
           ctime: Date.now(),
@@ -1186,9 +1186,9 @@ suite("File Service", () => {
       }
 
       override readFileStream(
-        resource: URI,
-        opts: IFileReadStreamOptions,
-        token: CancellationToken,
+        _resource: URI,
+        _opts: IFileReadStreamOptions,
+        _token: CancellationToken,
       ): ReadableStreamEvents<Uint8Array> {
         return newWriteableStream<Uint8Array>((chunk) => chunk[0]);
       }
@@ -1287,8 +1287,8 @@ suite("File Service", () => {
           return { type: FileType.File, ctime: 0, mtime: 0, size: 0 };
         }
 
-        override async open(): Promise<number> {
-          return 1;
+        override open(): Promise<number> {
+          return Promise.resolve(1);
         }
 
         override async write(

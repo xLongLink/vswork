@@ -310,7 +310,7 @@ flakySuite("FileSearchEngine", () => {
         }
       },
       () => {},
-      (error, complete) => {
+      (error, _complete) => {
         assert.ok(!error);
         assert.strictEqual(count, 1);
         done();

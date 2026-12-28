@@ -1331,7 +1331,7 @@ suite("SessionComparisonTool", () => {
         },
         context: { sessionResource: judgeResource },
       },
-      async () => 0,
+      () => Promise.resolve(0),
       progress,
       CancellationToken.None,
     );
@@ -1721,7 +1721,7 @@ async function invoke(
       originatingChatResource,
       context: sessionResource ? { sessionResource } : undefined,
     },
-    async () => 0,
+    () => Promise.resolve(0),
     progress,
     CancellationToken.None,
   );

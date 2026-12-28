@@ -153,7 +153,7 @@ export class TestCodeEditor extends CodeEditorWidget implements ICodeEditor {
   ): EditorConfiguration {
     return new TestConfiguration(options);
   }
-  protected override _createView(viewModel: ViewModel): [View, boolean] {
+  protected override _createView(_viewModel: ViewModel): [View, boolean] {
     // Never create a view
     return [null! as View, false];
   }
@@ -208,16 +208,16 @@ class TestEditorDomElement {
   parentElement: IContextKeyServiceTarget | null = null;
   ownerDocument = document;
   document = document;
-  setAttribute(attr: string, value: string): void {}
-  removeAttribute(attr: string): void {}
-  hasAttribute(attr: string): boolean {
+  setAttribute(_attr: string, _value: string): void {}
+  removeAttribute(_attr: string): void {}
+  hasAttribute(_attr: string): boolean {
     return false;
   }
-  getAttribute(attr: string): string | undefined {
+  getAttribute(_attr: string): string | undefined {
     return undefined;
   }
-  addEventListener(event: string): void {}
-  removeEventListener(event: string): void {}
+  addEventListener(_event: string): void {}
+  removeEventListener(_event: string): void {}
 }
 
 export interface TestCodeEditorCreationOptions

@@ -638,7 +638,7 @@ CommandsRegistry.registerCommand({
   handler: async (
     accessor: ServicesAccessor,
     _: string,
-    context: CallStackContext | unknown,
+    _context: CallStackContext | unknown,
   ) => {
     const debugService = accessor.get(IDebugService);
     goToTopOfCallStack(debugService);
@@ -650,7 +650,7 @@ CommandsRegistry.registerCommand({
   handler: async (
     accessor: ServicesAccessor,
     _: string,
-    context: CallStackContext | unknown,
+    _context: CallStackContext | unknown,
   ) => {
     const debugService = accessor.get(IDebugService);
     await goToBottomOfCallStack(debugService);
@@ -662,7 +662,7 @@ CommandsRegistry.registerCommand({
   handler: async (
     accessor: ServicesAccessor,
     _: string,
-    context: CallStackContext | unknown,
+    _context: CallStackContext | unknown,
   ) => {
     const debugService = accessor.get(IDebugService);
     navigateCallStack(debugService, false)?.catch(onUnexpectedError);
@@ -674,7 +674,7 @@ CommandsRegistry.registerCommand({
   handler: async (
     accessor: ServicesAccessor,
     _: string,
-    context: CallStackContext | unknown,
+    _context: CallStackContext | unknown,
   ) => {
     const debugService = accessor.get(IDebugService);
     navigateCallStack(debugService, true)?.catch(onUnexpectedError);
@@ -704,7 +704,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: async (
     accessor: ServicesAccessor,
     _: string,
-    context: CallStackContext | unknown,
+    _context: CallStackContext | unknown,
   ) => {
     changeDebugConsoleFocus(accessor, true)?.catch(onUnexpectedError);
   },
@@ -719,7 +719,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: async (
     accessor: ServicesAccessor,
     _: string,
-    context: CallStackContext | unknown,
+    _context: CallStackContext | unknown,
   ) => {
     changeDebugConsoleFocus(accessor, false)?.catch(onUnexpectedError);
   },
@@ -871,7 +871,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: async (
     accessor: ServicesAccessor,
     _: string,
-    context: CallStackContext | unknown,
+    _context: CallStackContext | unknown,
   ) => {
     const quickInputService = accessor.get(IQuickInputService);
     const debugService = accessor.get(IDebugService);

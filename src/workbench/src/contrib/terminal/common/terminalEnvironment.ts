@@ -54,7 +54,7 @@ export async function preparePathForShell(
     originalPath = resource.fsPath;
     // Apply backend OS-specific formatting to the path since URI.fsPath uses the frontend's OS
     if (isWindowsFrontend && os !== OperatingSystem.Windows) {
-      originalPath = originalPath.replace(/\\/g, "\/");
+      originalPath = originalPath.replace(/\\/g, "/");
       if (
         os === OperatingSystem.Linux &&
         resource.scheme === Schemas.file &&

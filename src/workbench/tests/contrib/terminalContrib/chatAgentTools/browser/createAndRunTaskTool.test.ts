@@ -114,7 +114,7 @@ suite("CreateAndRunTaskTool", () => {
         context: undefined,
         originatingChatResource: URI.parse("vscode-chat-session://test"),
       }),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -141,7 +141,7 @@ suite("CreateAndRunTaskTool", () => {
 
     const result = await tool.invoke(
       invocation(),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -171,7 +171,7 @@ suite("CreateAndRunTaskTool", () => {
 
     const result = await tool.invoke(
       invocation(),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -202,7 +202,7 @@ suite("CreateAndRunTaskTool", () => {
           workingDirectory: workspaceFolder,
         },
       }),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -242,7 +242,7 @@ suite("CreateAndRunTaskTool", () => {
           workingDirectory: remoteWorkspace,
         },
       }),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.Cancelled,
     );

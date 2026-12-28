@@ -20,7 +20,7 @@ import { ILogService, NullLogService } from "../../../src/log/common/log.js";
 import { FolderLocationsMainService } from "../../../src/windows/electron-main/folderLocationsMainService.js";
 
 class PermissionDeniedFileSystemProvider extends InMemoryFileSystemProvider {
-  override async stat(resource: URI): Promise<IStat> {
+  override async stat(_resource: URI): Promise<IStat> {
     throw createFileSystemProviderError(
       "denied",
       FileSystemProviderErrorCode.NoPermissions,

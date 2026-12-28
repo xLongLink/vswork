@@ -62,7 +62,7 @@ class ExtendedTestFileService extends TestFileService {
 
   override async readFile(
     resource: URI,
-    options?: IReadFileOptions | undefined,
+    _options?: IReadFileOptions,
   ): Promise<IFileContent> {
     const content = this.uriToContentMap.get(resource);
     if (content === undefined) {
@@ -2182,7 +2182,7 @@ suite("FetchWebPageTool", () => {
             super(webContentMap);
           }
           override async extract(
-            uris: URI[],
+            _uris: URI[],
           ): Promise<WebContentExtractResult[]> {
             return [
               { status: "ok", result: "Success content" },
@@ -2224,7 +2224,7 @@ suite("FetchWebPageTool", () => {
             super(new ResourceMap<string>());
           }
           override async extract(
-            uris: URI[],
+            _uris: URI[],
           ): Promise<WebContentExtractResult[]> {
             return [{ status: "redirect", toURI: redirectURI }];
           }

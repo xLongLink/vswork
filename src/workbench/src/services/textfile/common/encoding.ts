@@ -388,7 +388,7 @@ async function guessEncodingByBuffer(
           }
         : undefined,
     );
-  } catch (error) {
+  } catch {
     return null; // jschardet throws for unknown encodings (https://github.com/microsoft/vscode/issues/239928)
   }
 

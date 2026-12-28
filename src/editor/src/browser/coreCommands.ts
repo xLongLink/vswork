@@ -366,7 +366,7 @@ abstract class EditorOrNativeTextInputCommand {
     target.addImplementation(
       1000,
       "generic-dom-input-textarea",
-      (accessor: ServicesAccessor, args: unknown) => {
+      (_accessor: ServicesAccessor, _args: unknown) => {
         // Only if focused on an element that allows for entering text
         const activeElement = getActiveElement();
         if (activeElement && isEditableElement(activeElement)) {
@@ -623,7 +623,7 @@ export namespace CoreNavigationCommands {
           viewModel: IViewModel,
           primary: CursorState,
           prevColumnSelectData: IColumnSelectData,
-          args: Partial<BaseCommandOptions>,
+          _args: Partial<BaseCommandOptions>,
         ): IColumnSelectResult {
           return ColumnSelection.columnSelectLeft(
             viewModel.cursorConfig,
@@ -655,7 +655,7 @@ export namespace CoreNavigationCommands {
           viewModel: IViewModel,
           primary: CursorState,
           prevColumnSelectData: IColumnSelectData,
-          args: Partial<BaseCommandOptions>,
+          _args: Partial<BaseCommandOptions>,
         ): IColumnSelectResult {
           return ColumnSelection.columnSelectRight(
             viewModel.cursorConfig,
@@ -678,7 +678,7 @@ export namespace CoreNavigationCommands {
       viewModel: IViewModel,
       primary: CursorState,
       prevColumnSelectData: IColumnSelectData,
-      args: Partial<BaseCommandOptions>,
+      _args: Partial<BaseCommandOptions>,
     ): IColumnSelectResult {
       return ColumnSelection.columnSelectUp(
         viewModel.cursorConfig,
@@ -731,7 +731,7 @@ export namespace CoreNavigationCommands {
       viewModel: IViewModel,
       primary: CursorState,
       prevColumnSelectData: IColumnSelectData,
-      args: Partial<BaseCommandOptions>,
+      _args: Partial<BaseCommandOptions>,
     ): IColumnSelectResult {
       return ColumnSelection.columnSelectDown(
         viewModel.cursorConfig,
@@ -2503,7 +2503,7 @@ export namespace CoreNavigationCommands {
       }
       this.runCoreEditorCommand(viewModel, args);
     }
-    public runCoreEditorCommand(viewModel: IViewModel, args: unknown): void {
+    public runCoreEditorCommand(viewModel: IViewModel, _args: unknown): void {
       viewModel.model.pushStackElement();
       viewModel.setCursorStates("keyboard", CursorChangeReason.Explicit, [
         CursorMoveCommands.selectAll(
@@ -2627,7 +2627,7 @@ export namespace CoreEditingCommands {
       public runCoreEditingCommand(
         editor: ICodeEditor,
         viewModel: IViewModel,
-        args: unknown,
+        _args: unknown,
       ): void {
         editor.pushUndoStop();
         editor.executeCommands(
@@ -2662,7 +2662,7 @@ export namespace CoreEditingCommands {
       public runCoreEditingCommand(
         editor: ICodeEditor,
         viewModel: IViewModel,
-        args: unknown,
+        _args: unknown,
       ): void {
         editor.pushUndoStop();
         editor.executeCommands(
@@ -2698,7 +2698,7 @@ export namespace CoreEditingCommands {
       public runCoreEditingCommand(
         editor: ICodeEditor,
         viewModel: IViewModel,
-        args: unknown,
+        _args: unknown,
       ): void {
         editor.pushUndoStop();
         editor.executeCommands(
@@ -2740,7 +2740,7 @@ export namespace CoreEditingCommands {
       public runCoreEditingCommand(
         editor: ICodeEditor,
         viewModel: IViewModel,
-        args: unknown,
+        _args: unknown,
       ): void {
         const [shouldPushStackElementBefore, commands] =
           DeleteOperations.deleteLeft(
@@ -2783,7 +2783,7 @@ export namespace CoreEditingCommands {
       public runCoreEditingCommand(
         editor: ICodeEditor,
         viewModel: IViewModel,
-        args: unknown,
+        _args: unknown,
       ): void {
         const [shouldPushStackElementBefore, commands] =
           DeleteOperations.deleteRight(
@@ -2811,7 +2811,7 @@ export namespace CoreEditingCommands {
     public runEditorCommand(
       accessor: ServicesAccessor,
       editor: ICodeEditor,
-      args: unknown,
+      _args: unknown,
     ): void | Promise<void> {
       if (
         !editor.hasModel() ||
@@ -2833,7 +2833,7 @@ export namespace CoreEditingCommands {
     public runEditorCommand(
       accessor: ServicesAccessor,
       editor: ICodeEditor,
-      args: unknown,
+      _args: unknown,
     ): void | Promise<void> {
       if (
         !editor.hasModel() ||

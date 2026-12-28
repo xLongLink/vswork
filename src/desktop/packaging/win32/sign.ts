@@ -22,7 +22,7 @@ class Temp {
     for (const file of this._files) {
       try {
         fs.unlinkSync(file);
-      } catch (err) {
+      } catch {
         // noop
       }
     }

@@ -495,7 +495,7 @@ suite("AuthenticationQueryService Integration Tests", () => {
     accountQuery.mcpServer("mcp2").setAccessAllowed(false, "MCP 2");
 
     let mcpCount = 0;
-    accountQuery.mcpServers().forEach((mcpQuery) => {
+    accountQuery.mcpServers().forEach((_mcpQuery) => {
       mcpCount++;
     });
 

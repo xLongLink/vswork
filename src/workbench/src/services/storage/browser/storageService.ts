@@ -337,8 +337,8 @@ export class BrowserStorageService extends AbstractStorageService {
   }
 
   protected async switchToWorkspace(
-    toWorkspace: IAnyWorkspaceIdentifier,
-    preserveData: boolean,
+    _toWorkspace: IAnyWorkspaceIdentifier,
+    _preserveData: boolean,
   ): Promise<void> {
     throw new Error("Migrating storage is currently unsupported in Web");
   }

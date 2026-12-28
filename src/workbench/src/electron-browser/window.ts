@@ -382,7 +382,7 @@ export class NativeWindow extends BaseWindow {
     // Shared Process crash reported from main
     ipcRenderer.on(
       "vscode:reportSharedProcessCrash",
-      (event: unknown, ...argsRaw: unknown[]) => {
+      (_event: unknown, ..._argsRaw: unknown[]) => {
         this.notificationService.prompt(
           Severity.Error,
           localize(

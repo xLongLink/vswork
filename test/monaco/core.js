@@ -6,7 +6,7 @@
 import * as monaco from "monaco-editor-core";
 
 self.MonacoEnvironment = {
-  getWorkerUrl: function (moduleId, label) {
+  getWorkerUrl: function (_moduleId, _label) {
     return "./editorWebWorkerMain.bundle.js";
   },
 };

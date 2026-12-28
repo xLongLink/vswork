@@ -81,7 +81,7 @@ async function readPalette(
       parameters: {},
       context: undefined,
     },
-    async () => 0,
+    () => Promise.resolve(0),
     { report: () => {} },
     token,
   );

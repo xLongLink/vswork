@@ -384,7 +384,7 @@ suite("SessionsListFilters", () => {
       new SessionsWorktreeOpener(
         shown,
         () => sessions,
-        async () => true,
+        () => Promise.resolve(true),
         (session) => opened.push(session.sessionId),
         Event.None,
         upcastPartial<IUriIdentityService>({
@@ -610,7 +610,7 @@ suite("SessionsListFilters", () => {
       new SessionsWorktreeOpener(
         shown,
         () => sessions,
-        async () => true,
+        () => Promise.resolve(true),
         (session) => opened.push(session.sessionId),
         Event.None,
         upcastPartial<IUriIdentityService>({

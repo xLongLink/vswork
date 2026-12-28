@@ -829,7 +829,7 @@ export class KeybindingsEditor
       this.keybindingsTable.onContextMenu((e) => this.onContextMenu(e)),
     );
     this._register(
-      this.keybindingsTable.onDidChangeFocus((e) => this.onFocusChange()),
+      this.keybindingsTable.onDidChangeFocus((_e) => this.onFocusChange()),
     );
     this._register(
       this.keybindingsTable.onDidFocus(() => {

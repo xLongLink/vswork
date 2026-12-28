@@ -228,7 +228,7 @@ suite("AgentPlugin format detection", () => {
     let removeCount = 0;
     const discovery = createDiscovery();
     discovery.start(mockEnablementModel);
-    await discovery.setRemoveAndRefresh(uri, async () => true);
+    await discovery.setRemoveAndRefresh(uri, () => Promise.resolve(true));
 
     const staleDiscoveryBarrier = new DeferredPromise<void>();
     const staleRefresh = discovery.setRemoveAndRefreshAfter(

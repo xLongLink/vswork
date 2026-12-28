@@ -35,8 +35,8 @@ class TestCommandsQuickAccessProvider extends AbstractCommandsQuickAccessProvide
     return false;
   }
 
-  protected async getAdditionalCommandPicks(): Promise<ICommandQuickPick[]> {
-    return [];
+  protected getAdditionalCommandPicks(): Promise<ICommandQuickPick[]> {
+    return Promise.resolve([]);
   }
 
   async getPicks(filter: string): Promise<string[]> {

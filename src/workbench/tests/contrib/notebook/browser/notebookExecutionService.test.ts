@@ -80,7 +80,7 @@ suite("NotebookExecutionService", () => {
     instantiationService.stub(
       INotebookLoggingService,
       new (class extends mock<INotebookLoggingService>() {
-        override debug(category: string, output: string): void {
+        override debug(_category: string, _output: string): void {
           //
         }
       })(),
@@ -107,7 +107,7 @@ suite("NotebookExecutionService", () => {
         override getKernels(notebook: INotebookTextModelLike) {
           return kernelService.getMatchingKernel(notebook);
         }
-        override addMostRecentKernel(kernel: INotebookKernel): void {}
+        override addMostRecentKernel(_kernel: INotebookKernel): void {}
       })(),
     );
 
@@ -148,7 +148,7 @@ suite("NotebookExecutionService", () => {
   // });
 
   test("cell is not runnable when no kernel is selected", async () => {
-    await withTestNotebook([], async (viewModel, textModel, disposables) => {
+    await withTestNotebook([], async (viewModel, textModel, _disposables) => {
       const executionService = instantiationService.createInstance(
         NotebookExecutionService,
       );
@@ -303,11 +303,11 @@ class TestNotebookKernel implements INotebookKernel {
   preloadProvides: string[] = [];
   supportedLanguages: string[] = [];
   provideVariables(
-    notebookUri: URI,
-    parentId: number | undefined,
-    kind: "named" | "indexed",
-    start: number,
-    token: CancellationToken,
+    _notebookUri: URI,
+    _parentId: number | undefined,
+    _kind: "named" | "indexed",
+    _start: number,
+    _token: CancellationToken,
   ): AsyncIterableProducer<VariablesResult> {
     return AsyncIterableProducer.EMPTY;
   }

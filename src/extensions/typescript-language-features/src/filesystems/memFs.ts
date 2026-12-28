@@ -108,7 +108,7 @@ export class MemFs implements vscode.FileSystemProvider {
       const dir = this.getParent(uri);
       dir.contents.delete(basename(uri.path));
       this._emitter.fire([{ type: vscode.FileChangeType.Deleted, uri }]);
-    } catch (e) {}
+    } catch {}
   }
 
   createDirectory(uri: vscode.Uri): void {
@@ -168,7 +168,7 @@ export class MemFs implements vscode.FileSystemProvider {
 
   readonly onDidChangeFile: vscode.Event<vscode.FileChangeEvent[]> =
     this._emitter.event;
-  private readonly watchers = new Map<string, Set<Symbol>>();
+  private readonly watchers = new Map<string, Set<symbol>>();
 
   watch(resource: vscode.Uri): vscode.Disposable {
     if (!this.watchers.has(resource.path)) {

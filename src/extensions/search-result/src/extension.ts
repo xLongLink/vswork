@@ -7,7 +7,7 @@ import * as vscode from "vscode";
 import * as pathUtils from "path";
 
 const FILE_LINE_REGEX = /^(\S.*):$/;
-const RESULT_LINE_REGEX = /^(\s+)(\d+)(: |  )(\s*)(.*)$/;
+const RESULT_LINE_REGEX = /^(\s+)(\d+)(: | {2})(\s*)(.*)$/;
 const ELISION_REGEX = /\u27ea ([0-9]+) characters skipped \u27eb/g;
 const SEARCH_RESULT_SELECTOR = { language: "search-result", exclusive: true };
 const DIRECTIVES = [
@@ -210,7 +210,7 @@ function relativePathToUri(
   }
 
   if (pathUtils.isAbsolute(path)) {
-    if (/^[\\\/]Untitled-\d*$/.test(path)) {
+    if (/^[\\/]Untitled-\d*$/.test(path)) {
       return vscode.Uri.file(path.slice(1)).with({
         scheme: "untitled",
         path: path.slice(1),

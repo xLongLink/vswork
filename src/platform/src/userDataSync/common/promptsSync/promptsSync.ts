@@ -178,7 +178,7 @@ export class PromptsSynchronizer
 
   protected async getMergeResult(
     resourcePreview: IPromptsResourcePreview,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IMergeResult> {
     return resourcePreview.previewResult;
   }
@@ -187,7 +187,7 @@ export class PromptsSynchronizer
     resourcePreview: IPromptsResourcePreview,
     resource: URI,
     content: string | null | undefined,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAcceptResult> {
     /* Accept local resource */
     if (
@@ -323,7 +323,7 @@ export class PromptsSynchronizer
       // Delete the preview
       try {
         await this.fileService.del(previewResource);
-      } catch (e) {
+      } catch {
         /* ignore */
       }
     }
@@ -663,7 +663,7 @@ export class PromptsSynchronizer
       if (Object.keys(local).length) {
         return true;
       }
-    } catch (error) {
+    } catch {
       /* ignore error */
     }
     return false;

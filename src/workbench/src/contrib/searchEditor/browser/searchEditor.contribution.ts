@@ -903,7 +903,7 @@ registerAction2(
         ],
       });
     }
-    run(accessor: ServicesAccessor, ...args: unknown[]) {
+    run(accessor: ServicesAccessor, ..._args: unknown[]) {
       return openSearchEditor(accessor);
     }
   },

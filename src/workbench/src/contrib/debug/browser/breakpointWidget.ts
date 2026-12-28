@@ -850,7 +850,7 @@ class AcceptBreakpointWidgetInputAction extends EditorCommand {
     });
   }
 
-  runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor): void {
+  runEditorCommand(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     accessor.get(IPrivateBreakpointWidgetService).close(true);
   }
 }
@@ -873,7 +873,7 @@ class CloseBreakpointWidgetCommand extends EditorCommand {
   runEditorCommand(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: unknown,
+    _args: unknown,
   ): void {
     const debugContribution =
       editor.getContribution<IBreakpointEditorContribution>(

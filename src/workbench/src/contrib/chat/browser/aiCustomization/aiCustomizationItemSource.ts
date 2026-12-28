@@ -774,7 +774,7 @@ export class EmptyItemProviderItemSource
   }
 
   fetchAICustomizationItems(
-    promptType: PromptsType,
+    _promptType: PromptsType,
   ): Promise<IAICustomizationListItem[]> {
     return Promise.resolve([]);
   }

@@ -424,11 +424,11 @@ function createMockMcpGalleryManifestService(): IMcpGalleryManifestService {
       McpGalleryManifestStatus.Unavailable;
     override readonly onDidChangeMcpGalleryManifestStatus = Event.None;
     override readonly onDidChangeMcpGalleryManifest = Event.None;
-    override async getMcpGalleryManifest() {
-      return null;
+    override getMcpGalleryManifest() {
+      return Promise.resolve(null);
     }
-    override async getDefaultMcpGalleryManifest() {
-      return null;
+    override getDefaultMcpGalleryManifest() {
+      return Promise.resolve(null);
     }
   })();
 }
@@ -457,17 +457,17 @@ function createMockAICustomizationItemsModel(): IAICustomizationItemsModel {
   const itemSource = new (class extends mock<IAICustomizationItemSource>() {
     override readonly sessionResource = LocalChatSessionUri.getNewSessionUri();
     override readonly onDidAICustomizationItemsChange = Event.None;
-    override async fetchProviderItems() {
-      return [];
+    override fetchProviderItems() {
+      return Promise.resolve([]);
     }
-    override async fetchAICustomizationItems(_promptType: PromptsType) {
-      return [];
+    override fetchAICustomizationItems(_promptType: PromptsType) {
+      return Promise.resolve([]);
     }
-    override async fetchSourceFolders(_promptType: PromptsType) {
-      return [];
+    override fetchSourceFolders(_promptType: PromptsType) {
+      return Promise.resolve([]);
     }
-    override async fetchSectionNotices(_promptType: PromptsType) {
-      return [];
+    override fetchSectionNotices(_promptType: PromptsType) {
+      return Promise.resolve([]);
     }
   })();
 
@@ -554,8 +554,8 @@ function createMockAgentHostCustomizationService(
       return mcpServers;
     }
     override addMcpServer() {}
-    override async authenticateMcpServer() {
-      return true;
+    override authenticateMcpServer() {
+      return Promise.resolve(true);
     }
   })();
 }
@@ -728,7 +728,7 @@ function createFixtureFileContent(file: IFixtureFile): string {
   return `${headerLines.join("\n")}## Overview\n\nUse **${file.name ?? "this customization"}** when you need consistent AI guidance.\n\n- Review the active change\n- Preserve existing conventions\n- Explain the reasoning clearly\n\n\`\`\`ts\nconst ready = true;\n\`\`\`\n`;
 }
 
-function createInstructionFileContent(file: IAgentInstructionFile): string {
+function createInstructionFileContent(_file: IAgentInstructionFile): string {
   return `---\ndescription: ${JSON.stringify("Repository-level instructions")}\napplyTo: ${JSON.stringify("**/*")}\n---\n\n## Overview\n\nThese instructions apply across the workspace.\n`;
 }
 
@@ -1041,11 +1041,11 @@ function createFixturePluginOperations(
       items: plugins,
     });
     override readonly enablementScopes = ["global", "workspace"] as const;
-    override async install() {
-      return undefined;
+    override install() {
+      return Promise.resolve(undefined);
     }
-    override async update() {
-      return [];
+    override update() {
+      return Promise.resolve([]);
     }
     override async setEnabled() {}
     override async uninstall() {}
@@ -1075,8 +1075,8 @@ function createFixtureMarketplaceOperations(
     override async remove() {
       return { removed: true };
     }
-    override async refresh() {
-      return [];
+    override refresh() {
+      return Promise.resolve([]);
     }
     override async query(
       _marketplaceId: string,
@@ -4231,8 +4231,8 @@ async function renderEditor(
           new FixtureConfigurationResolverService(),
           mcpService,
           new (class extends mock<IMcpCopilotGlobalConfigurationService>() {
-            override async getConfigurationResource() {
-              return undefined;
+            override getConfigurationResource() {
+              return Promise.resolve(undefined);
             }
           })(),
           new (class extends mock<IWorkspaceContextService>() {
@@ -4323,8 +4323,8 @@ async function renderEditor(
         IChatSessionsService,
         new (class extends mock<IChatSessionsService>() {
           override readonly onDidChangeCustomizations = Event.None;
-          override async getCustomizations() {
-            return undefined;
+          override getCustomizations() {
+            return Promise.resolve(undefined);
           }
           override getRegisteredChatSessionItemProviders() {
             return [];
@@ -4351,8 +4351,8 @@ async function renderEditor(
       reg.defineInstance(
         IAutomationDialogService,
         new (class extends mock<IAutomationDialogService>() {
-          override async showAutomationDialog() {
-            return undefined;
+          override showAutomationDialog() {
+            return Promise.resolve(undefined);
           }
         })(),
       );
@@ -4703,8 +4703,8 @@ async function renderEditor(
           override get lastFocusedWidget() {
             return undefined;
           }
-          override async reveal() {
-            return false;
+          override reveal() {
+            return Promise.resolve(false);
           }
         })(),
       );
@@ -6336,8 +6336,8 @@ async function renderMcpBrowseMode(
           override readonly whenInitialLocalMcpServersLoaded =
             Promise.resolve();
           override readonly local: IWorkbenchMcpServer[] = [];
-          override async queryLocal() {
-            return [];
+          override queryLocal() {
+            return Promise.resolve([]);
           }
           override canInstall() {
             return true as const;
@@ -6532,8 +6532,8 @@ function makeInstalledPlugin(
       },
     ]);
     override readonly mcpServerDefinitions = constObservable([]);
-    override async remove() {
-      return true;
+    override remove() {
+      return Promise.resolve(true);
     }
   })();
 }
@@ -7225,8 +7225,8 @@ function renderEmbeddedMcpDetail(
       reg.defineInstance(
         IEditorService,
         new (class extends mock<IEditorService>() {
-          override async openEditor() {
-            return undefined;
+          override openEditor() {
+            return Promise.resolve(undefined);
           }
         })(),
       );

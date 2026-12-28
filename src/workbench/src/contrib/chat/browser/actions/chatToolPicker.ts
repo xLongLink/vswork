@@ -250,7 +250,7 @@ export async function showToolsPicker(
   source: string,
   description?: string,
   getToolsEntries?: () => ToolAndToolSetEnablementMap,
-  model?: ILanguageModelChatMetadata | undefined,
+  model?: ILanguageModelChatMetadata,
   token?: CancellationToken,
 ): Promise<ToolAndToolSetEnablementMap | undefined> {
   const quickPickService = accessor.get(IQuickInputService);

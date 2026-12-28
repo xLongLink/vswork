@@ -112,7 +112,7 @@ const azdGenerators: Record<string, Fig.Generator> = {
     },
   },
   listTemplatesFiltered: {
-    custom: async (tokens, executeCommand, generatorContext) => {
+    custom: async (tokens, executeCommand, _generatorContext) => {
       // Find if there's a -f or --filter flag in the tokens
       let filterValue: string | undefined;
       for (let i = 0; i < tokens.length; i++) {

@@ -877,7 +877,7 @@ abstract class AbstractLaunch implements ILaunch {
       type?: string | undefined;
       suppressInitialConfigs?: boolean | undefined;
     },
-    token?: CancellationToken | undefined,
+    token?: CancellationToken,
   ): Promise<{ editor: IEditorPane | null; created: boolean }>;
 
   constructor(

@@ -36,7 +36,7 @@ export class LogsDataCleaner extends Disposable {
           );
           const oldSessions = allSessions
             .sort()
-            .filter((d, i) => d.name !== currentLog);
+            .filter((d, _i) => d.name !== currentLog);
           const toDelete = oldSessions.slice(
             0,
             Math.max(0, oldSessions.length - 49),

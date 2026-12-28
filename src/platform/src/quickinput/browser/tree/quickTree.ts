@@ -97,7 +97,7 @@ export class QuickTree<T extends IQuickTreeItem>
     );
     // Sync active items with tree focus changes
     this._register(
-      ui.tree.tree.onDidChangeFocus((e) => {
+      ui.tree.tree.onDidChangeFocus((_e) => {
         this._activeItems.set(ui.tree.getActiveItems() as T[], undefined);
       }),
     );
@@ -219,7 +219,7 @@ export class QuickTree<T extends IQuickTreeItem>
         }),
       );
       this.visibleDisposables.add(
-        this.ui.tree.onDidChangeCheckboxState((e) => {
+        this.ui.tree.onDidChangeCheckboxState((_e) => {
           const checkAllState = getParentNodeState([
             ...this.ui.tree.tree.getNode().children,
           ]);

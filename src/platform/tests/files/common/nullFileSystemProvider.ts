@@ -48,65 +48,65 @@ export class NullFileSystemProvider implements IFileSystemProvider {
     this._onDidChangeCapabilities.fire();
   }
 
-  watch(resource: URI, opts: IWatchOptions): IDisposable {
+  watch(_resource: URI, _opts: IWatchOptions): IDisposable {
     return this.disposableFactory();
   }
-  async stat(resource: URI): Promise<IStat> {
+  async stat(_resource: URI): Promise<IStat> {
     return undefined!;
   }
-  async mkdir(resource: URI): Promise<void> {
-    return undefined;
+  mkdir(_resource: URI): Promise<void> {
+    return Promise.resolve(undefined);
   }
-  async readdir(resource: URI): Promise<[string, FileType][]> {
+  async readdir(_resource: URI): Promise<[string, FileType][]> {
     return undefined!;
   }
-  async delete(resource: URI, opts: IFileDeleteOptions): Promise<void> {
-    return undefined;
+  delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
+    return Promise.resolve(undefined);
   }
-  async rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
-    return undefined;
+  rename(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
+    return Promise.resolve(undefined);
   }
-  async copy(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
-    return undefined;
+  copy(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
+    return Promise.resolve(undefined);
   }
-  async readFile(resource: URI): Promise<Uint8Array> {
+  async readFile(_resource: URI): Promise<Uint8Array> {
     return undefined!;
   }
   readFileStream(
-    resource: URI,
-    opts: IFileReadStreamOptions,
-    token: CancellationToken,
+    _resource: URI,
+    _opts: IFileReadStreamOptions,
+    _token: CancellationToken,
   ): ReadableStreamEvents<Uint8Array> {
     return undefined!;
   }
-  async writeFile(
-    resource: URI,
-    content: Uint8Array,
-    opts: IFileWriteOptions,
+  writeFile(
+    _resource: URI,
+    _content: Uint8Array,
+    _opts: IFileWriteOptions,
   ): Promise<void> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
-  async open(resource: URI, opts: IFileOpenOptions): Promise<number> {
+  async open(_resource: URI, _opts: IFileOpenOptions): Promise<number> {
     return undefined!;
   }
-  async close(fd: number): Promise<void> {
-    return undefined;
+  close(_fd: number): Promise<void> {
+    return Promise.resolve(undefined);
   }
   async read(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
+    _fd: number,
+    _pos: number,
+    _data: Uint8Array,
+    _offset: number,
+    _length: number,
   ): Promise<number> {
     return undefined!;
   }
   async write(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
+    _fd: number,
+    _pos: number,
+    _data: Uint8Array,
+    _offset: number,
+    _length: number,
   ): Promise<number> {
     return undefined!;
   }

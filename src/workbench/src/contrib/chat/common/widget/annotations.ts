@@ -489,7 +489,7 @@ export function extractVulnerabilitiesFromText(text: string): {
           },
         }),
       );
-    } catch (err) {
+    } catch {
       // Something went wrong with encoding this text, just ignore it
     }
     newText =

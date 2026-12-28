@@ -881,7 +881,7 @@ export class CellOutputContainer extends CellContentPart {
     }
   }
 
-  viewUpdateShowOutputs(initRendering: boolean): void {
+  viewUpdateShowOutputs(_initRendering: boolean): void {
     if (this._hasStaleOutputs) {
       this._hasStaleOutputs = false;
       this._outputEntries.forEach((entry) => {

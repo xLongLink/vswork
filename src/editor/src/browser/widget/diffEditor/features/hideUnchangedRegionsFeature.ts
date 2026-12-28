@@ -71,7 +71,7 @@ export class HideUnchangedRegionsFeature extends Disposable {
     ) => IDiffEditorBreadcrumbsSource
   >(this, () => ({
     dispose() {},
-    getBreadcrumbItems(startRange, reader) {
+    getBreadcrumbItems(_startRange, _reader) {
       return [];
     },
     getAt: () => [],
@@ -718,7 +718,7 @@ class CollapsedCodeOverlayWidget extends ViewZoneOverlayWidget {
         const mouseUpListener = addDisposableListener(
           window,
           "mouseup",
-          (e) => {
+          (_e) => {
             if (!didMove) {
               if (this._compactControl && this._isFullyRevealed()) {
                 this._unchangedRegion.collapseAll(undefined);
@@ -786,7 +786,7 @@ class CollapsedCodeOverlayWidget extends ViewZoneOverlayWidget {
         const mouseUpListener = addDisposableListener(
           window,
           "mouseup",
-          (e) => {
+          (_e) => {
             this._unchangedRegion.isDragged.set(undefined, undefined);
 
             if (!didMove) {

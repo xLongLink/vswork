@@ -360,7 +360,7 @@ export class ToolTerminalCreator {
         );
       } else {
         store.add(
-          instance.capabilities.onDidAddCommandDetectionCapability((e) => {
+          instance.capabilities.onDidAddCommandDetectionCapability((_e) => {
             siNoneTimer.clear();
             // When command detection lights up, allow up to 200ms for the rich command
             // detection sequence to come in before declaring it as basic shell

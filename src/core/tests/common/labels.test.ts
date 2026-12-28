@@ -674,7 +674,7 @@ suite("Labels", () => {
       getWorkspace() {
         return { folders: [{ uri: winFolder }] };
       },
-      getWorkspaceFolder(resource) {
+      getWorkspaceFolder(_resource) {
         return { uri: winFolder };
       },
     };
@@ -706,7 +706,7 @@ suite("Labels", () => {
       getWorkspace() {
         return { folders: [{ uri: nixFolder }] };
       },
-      getWorkspaceFolder(resource) {
+      getWorkspaceFolder(_resource) {
         return { uri: nixFolder };
       },
     };

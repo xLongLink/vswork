@@ -1359,7 +1359,7 @@ export class QuickPick<
     }
   }
 
-  accept(inBackground?: boolean | undefined): void {
+  accept(inBackground?: boolean): void {
     if (inBackground && !this._canAcceptInBackground) {
       return; // needs to be enabled
     }

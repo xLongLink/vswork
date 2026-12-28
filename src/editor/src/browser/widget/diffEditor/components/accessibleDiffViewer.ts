@@ -1020,7 +1020,7 @@ export class AccessibleDiffViewerModelFromEditors implements IAccessibleDiffView
     return this.editors.modified.getOptions();
   }
 
-  modifiedReveal(range?: Range | undefined): void {
+  modifiedReveal(range?: Range): void {
     if (range) {
       this.editors.modified.revealRange(range);
       this.editors.modified.setSelection(range);

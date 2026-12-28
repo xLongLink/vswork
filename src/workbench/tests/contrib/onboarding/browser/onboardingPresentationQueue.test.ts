@@ -94,7 +94,7 @@ suite("Onboarding presentation isolation", () => {
       await runWithOnboardingPresentation(
         mainWindow,
         CancellationToken.None,
-        async () => "ready",
+        () => Promise.resolve("ready"),
       ),
       "ready",
     );

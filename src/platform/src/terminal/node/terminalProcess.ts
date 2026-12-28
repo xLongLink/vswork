@@ -589,7 +589,7 @@ export class TerminalProcess
         this._logService.trace("node-pty.IPty#kill");
         this._ptyProcess.kill();
       }
-    } catch (ex) {
+    } catch {
       // Swallow, the pty has already been killed
     }
     this._onProcessExit.fire(this._exitCode || 0);
@@ -873,7 +873,7 @@ export class TerminalProcess
     }
   }
 
-  async setUnicodeVersion(version: "6" | "11"): Promise<void> {
+  async setUnicodeVersion(_version: "6" | "11"): Promise<void> {
     // No-op
   }
 
@@ -919,7 +919,7 @@ export class TerminalProcess
       this._logService.trace("node-pty.IPty#pid");
       try {
         return await fs.promises.readlink(`/proc/${this._ptyProcess.pid}/cwd`);
-      } catch (error) {
+      } catch {
         return this._initialCwd;
       }
     }

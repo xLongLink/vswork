@@ -96,7 +96,7 @@ export class WorkspacesMainService implements AddFirstParameterToFunctions<
 
   readonly onDidChangeRecentlyOpened: Event<void>;
 
-  getRecentlyOpened(windowId: number): Promise<IRecentlyOpened> {
+  getRecentlyOpened(_windowId: number): Promise<IRecentlyOpened> {
     return this.workspacesHistoryMainService.getRecentlyOpened();
   }
 
@@ -108,7 +108,7 @@ export class WorkspacesMainService implements AddFirstParameterToFunctions<
     return this.workspacesHistoryMainService.removeRecentlyOpened(paths);
   }
 
-  clearRecentlyOpened(windowId: number): Promise<void> {
+  clearRecentlyOpened(_windowId: number): Promise<void> {
     return this.workspacesHistoryMainService.clearRecentlyOpened();
   }
 

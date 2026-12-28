@@ -329,7 +329,7 @@ suite("GlobalStateSync", () => {
     key: string,
     value: string,
     client: UserDataSyncClient,
-    profile?: IUserDataProfile,
+    _profile?: IUserDataProfile,
   ): void {
     const storageService = client.instantiationService.get(IStorageService);
     storageService.store(key, value, StorageScope.PROFILE, StorageTarget.USER);

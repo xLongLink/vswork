@@ -269,8 +269,8 @@ export class UserDataSyncClient extends Disposable {
     );
 
     this.instantiationService.stub(IExtensionManagementService, {
-      async getInstalled() {
-        return [];
+      getInstalled() {
+        return Promise.resolve([]);
       },
       onDidInstallExtensions: new Emitter<readonly InstallExtensionResult[]>()
         .event,
@@ -300,8 +300,8 @@ export class UserDataSyncClient extends Disposable {
       isEnabled() {
         return true;
       },
-      async getCompatibleExtension() {
-        return null;
+      getCompatibleExtension() {
+        return Promise.resolve(null);
       },
     });
 
@@ -444,21 +444,19 @@ export class UserDataSyncTestServer implements IRequestService {
   async resolveProxy(url: string): Promise<string | undefined> {
     return url;
   }
-  async lookupAuthorization(
-    authInfo: AuthInfo,
-  ): Promise<Credentials | undefined> {
-    return undefined;
+  lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
+    return Promise.resolve(undefined);
   }
-  async lookupKerberosAuthorization(url: string): Promise<string | undefined> {
-    return undefined;
+  lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
-  async loadCertificates(): Promise<string[]> {
-    return [];
+  loadCertificates(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 
   async request(
     options: IRequestOptions,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IRequestContext> {
     if (this._requests.length === this.rateLimit) {
       return this.toResponse(
@@ -578,7 +576,7 @@ export class UserDataSyncTestServer implements IRequestService {
     return this.toResponse(501);
   }
 
-  private async getManifest(headers?: IHeaders): Promise<IRequestContext> {
+  private async getManifest(_headers?: IHeaders): Promise<IRequestContext> {
     if (this.session) {
       const latest: Record<ServerResource, string> = Object.create({});
       this.data.forEach((value, key) => (latest[key] = value.ref));
@@ -707,7 +705,7 @@ export class UserDataSyncTestServer implements IRequestService {
     return this.toResponse(200, {}, collectionId);
   }
 
-  async clear(headers?: IHeaders): Promise<IRequestContext> {
+  async clear(_headers?: IHeaders): Promise<IRequestContext> {
     this.collections.clear();
     this.data.clear();
     this.session = null;
@@ -747,7 +745,7 @@ export class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
     return keys;
   }
 
-  async resolveFormattingOptions(file?: URI): Promise<FormattingOptions> {
+  async resolveFormattingOptions(_file?: URI): Promise<FormattingOptions> {
     return { eol: "\n", insertSpaces: false, tabSize: 4 };
   }
 }

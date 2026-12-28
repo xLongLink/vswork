@@ -1286,7 +1286,7 @@ export class ExtensionEditor extends EditorPane {
       );
 
       return webview;
-    } catch (e) {
+    } catch {
       const p = append(container, $("p.nocontent"));
       p.textContent = noContentCopy;
       return p;
@@ -1919,7 +1919,7 @@ class AdditionalDetailsWidget extends Disposable {
           ThemeIcon.fromId(Codicon.repo.id),
           URI.parse(extension.repository),
         ]);
-      } catch (error) {
+      } catch {
         /* Ignore */
       }
     }
@@ -1930,7 +1930,7 @@ class AdditionalDetailsWidget extends Disposable {
           ThemeIcon.fromId(Codicon.issues.id),
           URI.parse(extension.supportUrl),
         ]);
-      } catch (error) {
+      } catch {
         /* Ignore */
       }
     }
@@ -1941,7 +1941,7 @@ class AdditionalDetailsWidget extends Disposable {
           ThemeIcon.fromId(Codicon.linkExternal.id),
           URI.parse(extension.licenseUrl),
         ]);
-      } catch (error) {
+      } catch {
         /* Ignore */
       }
     }

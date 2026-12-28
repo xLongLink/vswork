@@ -5804,8 +5804,8 @@ suite("Chat window grid", () => {
       override contains() {
         return moved.length > 0;
       }
-      override async openEditor() {
-        return undefined;
+      override openEditor() {
+        return Promise.resolve(undefined);
       }
     })();
     const main = new (class extends mock<IContentPart>() {

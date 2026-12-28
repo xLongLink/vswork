@@ -9,7 +9,7 @@ import { withTestCodeEditor } from "../../../browser/testCodeEditor.js";
 import { ZoneWidget } from "../../../../src/contrib/zoneWidget/browser/zoneWidget.js";
 
 class TestZoneWidget extends ZoneWidget {
-  protected _fillContainer(container: HTMLElement): void {}
+  protected _fillContainer(_container: HTMLElement): void {}
 }
 
 suite("ZoneWidget", () => {

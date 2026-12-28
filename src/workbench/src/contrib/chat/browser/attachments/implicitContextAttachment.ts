@@ -246,7 +246,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
         dom.addDisposableListener(
           contextNode,
           dom.EventType.CLICK,
-          handleAsync(async (e) => {
+          handleAsync(async (_e) => {
             if (!context.enabled && !isSelection) {
               await this.convertToRegularAttachment(context);
             }

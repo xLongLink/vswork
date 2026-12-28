@@ -1538,7 +1538,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
       for (const element of itemOrItems) {
         await tree.expand(element, false);
       }
-    } catch (e) {
+    } catch {
       // The extension could have changed the tree during the reveal.
       // Because of that, we ignore errors.
     }
@@ -1675,11 +1675,11 @@ class TreeViewIdentityProvider implements IIdentityProvider<ITreeItem> {
 }
 
 class TreeViewDelegate implements IListVirtualDelegate<ITreeItem> {
-  getHeight(element: ITreeItem): number {
+  getHeight(_element: ITreeItem): number {
     return TreeRenderer.ITEM_HEIGHT;
   }
 
-  getTemplateId(element: ITreeItem): string {
+  getTemplateId(_element: ITreeItem): string {
     return TreeRenderer.TREE_TEMPLATE_ID;
   }
 }
@@ -2952,7 +2952,7 @@ export class CustomTreeViewDragAndDrop implements ITreeDragAndDrop<ITreeItem> {
       return false;
     }
     const dragContainersSupportedType = Array.from(types).some(
-      (value, index) => {
+      (value, _index) => {
         if (value === this.treeMimeType) {
           return true;
         } else {

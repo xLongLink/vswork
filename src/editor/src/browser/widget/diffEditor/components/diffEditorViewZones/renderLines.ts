@@ -141,7 +141,7 @@ export class LineSource {
   constructor(
     public readonly lineTokens: LineTokens[],
     public readonly lineBreakData: (ModelLineProjectionData | null)[] = lineTokens.map(
-      (t) => null,
+      (_t) => null,
     ),
     public readonly mightContainNonBasicASCII: boolean = true,
     public readonly mightContainRTL: boolean = true,

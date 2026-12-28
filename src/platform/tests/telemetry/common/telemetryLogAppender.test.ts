@@ -32,25 +32,25 @@ class TestTelemetryLogger extends AbstractLogger implements ILogger {
     }
   }
 
-  debug(message: string, ...args: unknown[]): void {
+  debug(message: string, ..._args: unknown[]): void {
     if (this.canLog(LogLevel.Debug)) {
       this.logs.push(message);
     }
   }
 
-  info(message: string, ...args: unknown[]): void {
+  info(message: string, ..._args: unknown[]): void {
     if (this.canLog(LogLevel.Info)) {
       this.logs.push(message);
     }
   }
 
-  warn(message: string | Error, ...args: unknown[]): void {
+  warn(message: string | Error, ..._args: unknown[]): void {
     if (this.canLog(LogLevel.Warning)) {
       this.logs.push(message.toString());
     }
   }
 
-  error(message: string, ...args: unknown[]): void {
+  error(message: string, ..._args: unknown[]): void {
     if (this.canLog(LogLevel.Error)) {
       this.logs.push(message);
     }
@@ -108,7 +108,7 @@ export class TestTelemetryLoggerService implements ILoggerService {
 suite("TelemetryLogAdapter", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("Do not Log Telemetry if log level is not trace", async () => {
+  test("Do not Log Telemetry if log level is not trace", () => {
     const testLoggerService = new TestTelemetryLoggerService(DEFAULT_LOG_LEVEL);
     const testInstantiationService = new TestInstantiationService();
     const testObject = new TelemetryLogAppender(
@@ -128,7 +128,7 @@ suite("TelemetryLogAdapter", () => {
     testInstantiationService.dispose();
   });
 
-  test("Log Telemetry if log level is trace", async () => {
+  test("Log Telemetry if log level is trace", () => {
     const testLoggerService = new TestTelemetryLoggerService(LogLevel.Trace);
     const testInstantiationService = new TestInstantiationService();
     const testObject = new TelemetryLogAppender(

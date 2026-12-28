@@ -677,7 +677,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
       return this.textFileService.read(uri, { acceptTextOnly: true }).then(
         (content) =>
           getHashedRemotesFromConfig(content.value, stripEndingDotGit),
-        (err) => [], // ignore missing or binary file
+        (_err) => [], // ignore missing or binary file
       );
     });
   }
@@ -1592,7 +1592,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
             if (workspaces.indexOf(workspace.folders[0].uri.toString()) > -1) {
               tags.aiGenerated = true;
             }
-          } catch (e) {
+          } catch {
             // Ignore errors when resolving file contents
           }
         }
@@ -1744,7 +1744,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
                       .read(uri, { acceptTextOnly: true })
                       .then(contentHandler);
                   },
-                  (err) => {
+                  (_err) => {
                     // Ignore missing file
                   },
                 );
@@ -1844,7 +1844,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
                   }
                 }
               }
-            } catch (e) {
+            } catch {
               // Ignore errors when resolving file or parsing file contents
             }
           },
@@ -1880,7 +1880,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
                   }
                 }
               }
-            } catch (e) {
+            } catch {
               // Ignore errors when resolving file or parsing file contents
             }
           },
@@ -1920,7 +1920,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
                   }
                 }
               }
-            } catch (e) {
+            } catch {
               // Ignore errors when resolving maven dependencies
             }
           },
@@ -1942,7 +1942,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
                 GradleDependencyCompactRegex,
                 tags,
               );
-            } catch (e) {
+            } catch {
               // Ignore errors when resolving gradle dependencies
             }
           },
@@ -1959,7 +1959,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
                 tags["workspace.java.android"] = true;
               }
             },
-            (err) => {
+            (_err) => {
               // Ignore errors when resolving android
             },
           );

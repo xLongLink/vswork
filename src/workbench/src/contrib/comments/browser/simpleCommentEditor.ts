@@ -166,7 +166,7 @@ export class SimpleCommentEditor extends CodeEditorWidget {
     );
 
     this._register(
-      this.onDidChangeModelContent((e) =>
+      this.onDidChangeModelContent((_e) =>
         this._commentEditorEmpty.set(!this.getModel()?.getValueLength()),
       ),
     );

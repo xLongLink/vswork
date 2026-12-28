@@ -253,7 +253,7 @@ export class QuickInputTreeController extends Disposable {
       case QuickPickFocus.Second: {
         this._tree.scrollTop = 0;
         let isSecondItem = false;
-        this._tree.focusFirst(undefined, (e) => {
+        this._tree.focusFirst(undefined, (_e) => {
           if (isSecondItem) {
             return true;
           }

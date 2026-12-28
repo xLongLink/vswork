@@ -1072,7 +1072,7 @@ export class BrowserMain extends Disposable {
           VSBuffer.fromString(JSON.stringify(emptyWorkspace, null, "\t")),
           { overwrite: false },
         );
-      } catch (error) {
+      } catch {
         // ignore if workspace file already exists
       }
     }

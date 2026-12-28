@@ -92,7 +92,7 @@ suite("InstallFromSourceAction", () => {
     constructor(
       private readonly installPlugin: (
         source: CustomizationPluginInstallSource,
-      ) => Promise<string | undefined> = async () => undefined,
+      ) => Promise<string | undefined> = () => Promise.resolve(undefined),
       private readonly validate?: (source: string) => string | undefined,
     ) {
       super();
@@ -325,7 +325,9 @@ suite("InstallFromSourceAction", () => {
 
   test("waits for the harness to list the installed plugin and reveals it in the installing session", async () => {
     const contentUri = URI.file("/plugins/example");
-    const operations = new TestPluginOperations(async () => "plugin-id");
+    const operations = new TestPluginOperations(() =>
+      Promise.resolve("plugin-id"),
+    );
     const fixture = createFixture(operations, { skipReveal: false });
     fixture.inputBox.value = "owner/repo";
     fixture.acceptEmitter.fire();
@@ -394,7 +396,7 @@ suite("InstallFromSourceAction", () => {
 
   test("does not navigate when skipReveal is true", async () => {
     const fixture = createFixture(
-      new TestPluginOperations(async () => "plugin-id"),
+      new TestPluginOperations(() => Promise.resolve("plugin-id")),
       { skipReveal: true },
     );
     fixture.inputBox.value = "owner/repo";

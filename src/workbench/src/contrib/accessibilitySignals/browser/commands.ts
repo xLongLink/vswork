@@ -54,7 +54,7 @@ export class ShowSignalSoundHelp extends Action2 {
     ];
     const items: (IQuickPickItem & { signal: AccessibilitySignal })[] =
       AccessibilitySignal.allAccessibilitySignals
-        .map((signal, idx) => ({
+        .map((signal, _idx) => ({
           label: userGestureSignals.includes(signal)
             ? `${signal.name} (${configurationService.getValue(signal.settingsKey + ".sound")})`
             : signal.name,
@@ -209,7 +209,7 @@ export class ShowAccessibilityAnnouncementHelp extends Action2 {
     const items: (IQuickPickItem & { signal: AccessibilitySignal })[] =
       AccessibilitySignal.allAccessibilitySignals
         .filter((c) => !!c.legacyAnnouncementSettingsKey)
-        .map((signal, idx) => ({
+        .map((signal, _idx) => ({
           label: userGestureSignals.includes(signal)
             ? `${signal.name} (${configurationService.getValue(signal.settingsKey + ".announcement")})`
             : signal.name,

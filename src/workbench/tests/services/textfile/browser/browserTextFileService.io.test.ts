@@ -115,7 +115,7 @@ if (isWeb) {
       try {
         await fileProvider.readFile(URI.file(fsPath));
         return true;
-      } catch (e) {
+      } catch {
         return false;
       }
     }
@@ -146,7 +146,7 @@ if (isWeb) {
         const buffer = await readFile(fsPath);
 
         return detectEncodingByBOMFromBuffer(buffer.slice(0, 3), 3);
-      } catch (error) {
+      } catch {
         return null; // ignore errors (like file not found)
       }
     }

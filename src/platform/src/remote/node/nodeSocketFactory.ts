@@ -15,7 +15,7 @@ import { ISocketFactory } from "../common/remoteSocketFactoryService.js";
 
 export const nodeSocketFactory =
   new (class implements ISocketFactory<RemoteConnectionType.WebSocket> {
-    supports(connectTo: WebSocketRemoteConnection): boolean {
+    supports(_connectTo: WebSocketRemoteConnection): boolean {
       return true;
     }
 

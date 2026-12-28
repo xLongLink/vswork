@@ -22,15 +22,15 @@ export class NoOpWorkspaceTagsService implements IWorkspaceTagsService {
   }
 
   async getTelemetryWorkspaceId(
-    workspace: IWorkspace,
-    state: WorkbenchState,
+    _workspace: IWorkspace,
+    _state: WorkbenchState,
   ): Promise<string | undefined> {
     return undefined;
   }
 
   getHashedRemotesFromUri(
-    workspaceUri: URI,
-    stripEndingDotGit?: boolean,
+    _workspaceUri: URI,
+    _stripEndingDotGit?: boolean,
   ): Promise<string[]> {
     return Promise.resolve([]);
   }

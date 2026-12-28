@@ -7,7 +7,7 @@ import * as vscode from "vscode";
 import { getLocation, Location, parse } from "jsonc-parser";
 import { provideInstalledExtensionProposals } from "./extensionsProposals";
 
-const OVERRIDE_IDENTIFIER_REGEX = /\[([^\[\]]*)\]/g;
+const OVERRIDE_IDENTIFIER_REGEX = /\[([^[\]]*)\]/g;
 
 export class SettingsDocument {
   constructor(private document: vscode.TextDocument) {}
@@ -60,7 +60,7 @@ export class SettingsDocument {
         ignoredExtensions = parse(this.document.getText())[
           "settingsSync.ignoredExtensions"
         ];
-      } catch (e) {
+      } catch {
         /* ignore error */
       }
       const range = this.getReplaceRange(location, position);
@@ -83,7 +83,7 @@ export class SettingsDocument {
         alreadyConfigured = Object.keys(
           parse(this.document.getText())["remote.extensionKind"],
         );
-      } catch (e) {
+      } catch {
         /* ignore error */
       }
       const range = this.getReplaceRange(location, position);
@@ -149,7 +149,7 @@ export class SettingsDocument {
       return completions;
     }
 
-    let range = this.document.getWordRangeAtPosition(pos, /\$\{[^"\}]*\}?/);
+    let range = this.document.getWordRangeAtPosition(pos, /\$\{[^"}]*\}?/);
     if (
       !range ||
       range.start.isEqual(pos) ||
@@ -353,7 +353,7 @@ export class SettingsDocument {
       return completions;
     }
 
-    let range = this.document.getWordRangeAtPosition(pos, /\$\{[^"\}]*\}?/);
+    let range = this.document.getWordRangeAtPosition(pos, /\$\{[^"}]*\}?/);
     if (
       !range ||
       range.start.isEqual(pos) ||
@@ -689,25 +689,25 @@ export class SettingsDocument {
   ): vscode.CompletionItem[] {
     return [
       this.newSnippetCompletionItem({
-        label: '\"3000\"',
+        label: '"3000"',
         documentation: "Single Port Attribute",
         range,
         snippet:
-          '\n  \"${1:3000}\": {\n    \"label\": \"${2:Application}\",\n    \"onAutoForward\": \"${3:openPreview}\"\n  }\n',
+          '\n  "${1:3000}": {\n    "label": "${2:Application}",\n    "onAutoForward": "${3:openPreview}"\n  }\n',
       }),
       this.newSnippetCompletionItem({
-        label: '\"5000-6000\"',
+        label: '"5000-6000"',
         documentation: "Ranged Port Attribute",
         range,
         snippet:
-          '\n  \"${1:40000-55000}\": {\n    \"onAutoForward\": \"${2:ignore}\"\n  }\n',
+          '\n  "${1:40000-55000}": {\n    "onAutoForward": "${2:ignore}"\n  }\n',
       }),
       this.newSnippetCompletionItem({
-        label: '\".+\\\\/server.js\"',
+        label: '".+\\\\/server.js"',
         documentation: "Command Match Port Attribute",
         range,
         snippet:
-          '\n  \"${1:.+\\\\/server.js\}\": {\n    \"label\": \"${2:Application}\",\n    \"onAutoForward\": \"${3:openPreview}\"\n  }\n',
+          '\n  "${1:.+\\\\/server.js}": {\n    "label": "${2:Application}",\n    "onAutoForward": "${3:openPreview}"\n  }\n',
       }),
     ];
   }

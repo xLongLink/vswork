@@ -49,7 +49,7 @@ export interface IAccessibilitySignalService {
   getEnabledState(
     signal: AccessibilitySignal,
     userGesture: boolean,
-    modality?: AccessibilityModality | undefined,
+    modality?: AccessibilityModality,
   ): IValueWithChangeEvent<boolean>;
   getDelayMs(
     signal: AccessibilitySignal,
@@ -185,7 +185,7 @@ export class AccessibilitySignalService
   public getEnabledState(
     signal: AccessibilitySignal,
     userGesture: boolean,
-    modality?: AccessibilityModality | undefined,
+    modality?: AccessibilityModality,
   ): IValueWithChangeEvent<boolean> {
     return new ValueWithChangeEventFromObservable(
       this._signalEnabledState.get({ signal, userGesture, modality }),

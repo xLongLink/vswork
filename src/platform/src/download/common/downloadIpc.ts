@@ -12,7 +12,7 @@ import { IDownloadService } from "./download.js";
 export class DownloadServiceChannel implements IServerChannel {
   constructor(private readonly service: IDownloadService) {}
 
-  listen(_: unknown, event: string, arg?: any): Event<any> {
+  listen(_: unknown, _event: string, _arg?: any): Event<any> {
     throw new Error("Invalid listen");
   }
 

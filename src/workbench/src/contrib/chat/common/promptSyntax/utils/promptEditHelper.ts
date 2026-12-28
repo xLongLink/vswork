@@ -6,7 +6,7 @@
 import { ITextModel } from "@vswork/editor/common/model.js";
 import { ISequenceValue } from "../promptFileParser.js";
 
-const isSimpleNameRegex = /^[\w\/\.-]+$/;
+const isSimpleNameRegex = /^[\w/.-]+$/;
 
 export function formatArrayValue(
   name: string,
@@ -21,7 +21,7 @@ export function formatArrayValue(
   return isSimpleNameRegex.test(name) ? name : `'${name.replace(/'/g, `''`)}'`;
 }
 
-export type QuotePreference = `'` | '\"' | "";
+export type QuotePreference = `'` | '"' | "";
 
 export function getQuotePreference(
   arrayValue: ISequenceValue,

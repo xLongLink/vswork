@@ -67,8 +67,8 @@ export class ResultCodeEditorView extends CodeEditorView {
         if (this.checkboxesVisible.read(reader)) {
           store.add(
             new EditorGutter(this.editor, this.htmlElements.gutterDiv, {
-              getIntersectingGutterItems: (range, reader) => [],
-              createView: (item, target) => {
+              getIntersectingGutterItems: (_range, _reader) => [],
+              createView: (_item, _target) => {
                 throw new BugIndicatingError();
               },
             }),

@@ -208,7 +208,7 @@ class TestChannel implements IServerChannel {
     }
   }
 
-  listen(_: unknown, event: string, arg?: any): Event<any> {
+  listen(_: unknown, event: string, _arg?: any): Event<any> {
     switch (event) {
       case "onPong":
         return this.service.onPong;

@@ -248,7 +248,7 @@ suite("RunSubagentTool", () => {
     };
   }
 
-  const countTokens = async () => 0;
+  const countTokens = () => Promise.resolve(0);
   const noProgress: ToolProgress = { report() {} };
 
   for (const tools of [undefined, ["*"], [], ["tool1"]]) {
@@ -1667,7 +1667,7 @@ suite("RunSubagentTool", () => {
       );
     }
 
-    const countTokens = async () => 0;
+    const countTokens = () => Promise.resolve(0);
     const noProgress: ToolProgress = { report() {} };
     const notAllowed = (agentName: string) =>
       `Requested agent '${agentName}' is not allowed by the current agent.`;
@@ -2707,7 +2707,7 @@ suite("RunSubagentTool", () => {
       };
     }
 
-    const countTokens = async () => 0;
+    const countTokens = () => Promise.resolve(0);
     const noProgress: ToolProgress = { report() {} };
 
     test("writes the running credit total onto the subagent toolSpecificData", async () => {

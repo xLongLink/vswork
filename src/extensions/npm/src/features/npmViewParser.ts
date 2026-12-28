@@ -36,7 +36,7 @@ export function parseNpmViewOutput(
       time: version ? content.time?.[version] : undefined,
       homepage: content.homepage,
     };
-  } catch (e) {
+  } catch {
     return undefined;
   }
 }

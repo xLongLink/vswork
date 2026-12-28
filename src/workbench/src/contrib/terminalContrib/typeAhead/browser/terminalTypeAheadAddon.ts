@@ -94,7 +94,7 @@ const core = (terminal: Terminal): IXtermCore => {
 };
 const hasPendingWrites = (terminal: Terminal) =>
   core(terminal)._writeBuffer._pendingData > 0;
-const flushOutput = (terminal: Terminal) => {
+const flushOutput = (_terminal: Terminal) => {
   // TODO: Flushing output is not possible anymore without async
 };
 

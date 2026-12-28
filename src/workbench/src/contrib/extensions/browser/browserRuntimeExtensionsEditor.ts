@@ -18,13 +18,13 @@ export class RuntimeExtensionsEditor extends AbstractRuntimeExtensionsEditor {
   }
 
   protected _getUnresponsiveProfile(
-    extensionId: ExtensionIdentifier,
+    _extensionId: ExtensionIdentifier,
   ): IExtensionHostProfile | undefined {
     return undefined;
   }
 
   protected _createSlowExtensionAction(
-    element: IRuntimeExtension,
+    _element: IRuntimeExtension,
   ): Action | null {
     return null;
   }

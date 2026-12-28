@@ -832,7 +832,7 @@ async function processResourceRequest(event, requestUrlComponents) {
   let range;
   const rangeHeader = event.request.headers.get("range");
   if (rangeHeader) {
-    const bytes = rangeHeader.match(/^bytes\=(\d+)\-(\d+)?$/);
+    const bytes = rangeHeader.match(/^bytes=(\d+)-(\d+)?$/);
     if (bytes) {
       range = {
         start: Number(bytes[1]),

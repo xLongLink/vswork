@@ -184,7 +184,7 @@ for (const [, name, color] of colors
 for (const match of associations
   .toString()
   .matchAll(
-    /\.icon-(?:set|partial)\(['"]([\w-\.+]+)['"],\s*['"]([\w-]+)['"],\s*(@[\w-]+)\)/g,
+    /\.icon-(?:set|partial)\(['"]([\w-.+]+)['"],\s*['"]([\w-]+)['"],\s*(@[\w-]+)\)/g,
   )) {
   const pattern = match[1];
   let def = "_" + match[2];

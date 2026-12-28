@@ -8,18 +8,18 @@ import { IndentAction } from "../../../../src/common/languages/languageConfigura
 export const javascriptOnEnterRules = [
   {
     // e.g. /** | */
-    beforeText: /^\s*\/\*\*(?!\/)([^\*]|\*(?!\/))*$/,
+    beforeText: /^\s*\/\*\*(?!\/)([^*]|\*(?!\/))*$/,
     afterText: /^\s*\*\/$/,
     action: { indentAction: IndentAction.IndentOutdent, appendText: " * " },
   },
   {
     // e.g. /** ...|
-    beforeText: /^\s*\/\*\*(?!\/)([^\*]|\*(?!\/))*$/,
+    beforeText: /^\s*\/\*\*(?!\/)([^*]|\*(?!\/))*$/,
     action: { indentAction: IndentAction.None, appendText: " * " },
   },
   {
     // e.g.  * ...|
-    beforeText: /^(\t|[ ])*[ ]\*([ ]([^\*]|\*(?!\/))*)?$/,
+    beforeText: /^(\t|[ ])*[ ]\*([ ]([^*]|\*(?!\/))*)?$/,
     previousLineText: /(?=^(\s*(\/\*\*|\*)).*)(?=(?!(\s*\*\/)))/,
     action: { indentAction: IndentAction.None, appendText: "* " },
   },
@@ -45,13 +45,13 @@ export const javascriptOnEnterRules = [
   },
   // Indent when pressing enter from inside ()
   {
-    beforeText: /^.*\([^\)]*$/,
+    beforeText: /^.*\([^)]*$/,
     afterText: /^\s*\).*$/,
     action: { indentAction: IndentAction.IndentOutdent, appendText: "\t" },
   },
   // Indent when pressing enter from inside {}
   {
-    beforeText: /^.*\{[^\}]*$/,
+    beforeText: /^.*\{[^}]*$/,
     afterText: /^\s*\}.*$/,
     action: { indentAction: IndentAction.IndentOutdent, appendText: "\t" },
   },
@@ -65,7 +65,7 @@ export const javascriptOnEnterRules = [
 
 export const phpOnEnterRules = [
   {
-    beforeText: /^\s*\/\*\*(?!\/)([^\*]|\*(?!\/))*$/,
+    beforeText: /^\s*\/\*\*(?!\/)([^*]|\*(?!\/))*$/,
     afterText: /^\s*\*\/$/,
     action: {
       indentAction: IndentAction.IndentOutdent,
@@ -73,28 +73,28 @@ export const phpOnEnterRules = [
     },
   },
   {
-    beforeText: /^\s*\/\*\*(?!\/)([^\*]|\*(?!\/))*$/,
+    beforeText: /^\s*\/\*\*(?!\/)([^*]|\*(?!\/))*$/,
     action: {
       indentAction: IndentAction.None,
       appendText: " * ",
     },
   },
   {
-    beforeText: /^(\t|(\ \ ))*\ \*(\ ([^\*]|\*(?!\/))*)?$/,
+    beforeText: /^(\t|(  ))* \*( ([^*]|\*(?!\/))*)?$/,
     action: {
       indentAction: IndentAction.None,
       appendText: "* ",
     },
   },
   {
-    beforeText: /^(\t|(\ \ ))*\ \*\/\s*$/,
+    beforeText: /^(\t|(  ))* \*\/\s*$/,
     action: {
       indentAction: IndentAction.None,
       removeText: 1,
     },
   },
   {
-    beforeText: /^(\t|(\ \ ))*\ \*[^/]*\*\/\s*$/,
+    beforeText: /^(\t|(  ))* \*[^/]*\*\/\s*$/,
     action: {
       indentAction: IndentAction.None,
       removeText: 1,

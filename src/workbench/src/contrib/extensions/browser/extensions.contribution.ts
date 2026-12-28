@@ -3541,7 +3541,7 @@ Registry.as<IConfigurationMigrationRegistry>(
      * Returning `[]` is a no-op, used when the value is already in the new format
      * (`'on'`/`'off'`) or unset.
      */
-    migrateFn: (value, accessor) => {
+    migrateFn: (value, _accessor) => {
       if (value === undefined || value === "on" || value === "off") {
         return [];
       }

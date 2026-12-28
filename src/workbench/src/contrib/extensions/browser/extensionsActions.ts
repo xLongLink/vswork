@@ -1196,7 +1196,7 @@ export class InstallAction extends ExtensionAction {
         toExtensionDescription(extension),
       )
     ) {
-      return new Promise<IExtensionDescription | null>((c, e) => {
+      return new Promise<IExtensionDescription | null>((c, _e) => {
         const disposable = this.runtimeExtensionService.onDidChangeExtensions(
           async () => {
             const runningExtension =
@@ -1865,7 +1865,7 @@ export class ToggleAutoUpdateForExtensionAction extends ExtensionAction {
       }),
     );
     this._register(
-      allowedExtensionsService.onDidChangeAllowedExtensionsConfigValue((e) =>
+      allowedExtensionsService.onDidChangeAllowedExtensionsConfigValue((_e) =>
         this.update(),
       ),
     );
@@ -2831,7 +2831,7 @@ export class InstallAnotherVersionAction extends ExtensionAction {
       return;
     }
 
-    const picks = allVersions.map((v, i) => {
+    const picks = allVersions.map((v, _i) => {
       return {
         id: v.version,
         label: v.version,
@@ -4292,7 +4292,7 @@ export abstract class AbstractConfigureRecommendedExtensionsAction extends Actio
           content: content.value.toString(),
         };
       },
-      (err) => {
+      (_err) => {
         return this.textFileService
           .write(extensionsFileResource, ExtensionsConfigurationInitialContent)
           .then(() => {

@@ -1396,7 +1396,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
       if (extesionsToFetch.length) {
         this.extensionsWorkbenchService
           .getExtensions(extesionsToFetch, CancellationToken.None)
-          .catch((e) => null /*ignore error*/);
+          .catch((_e) => null /*ignore error*/);
       }
     }
 

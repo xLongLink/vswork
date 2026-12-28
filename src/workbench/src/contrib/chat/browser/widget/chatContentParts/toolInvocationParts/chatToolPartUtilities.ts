@@ -339,7 +339,7 @@ function getMarkdownValue(
 ): string | undefined {
   return (typeof content === "string" ? content : content?.value)
     ?.replaceAll("&nbsp;", " ")
-    .replace(/\\[\\`*_{}\[\]()#+\-!~]/g, (escaped) => escaped.slice(1));
+    .replace(/\\[\\`*_{}[\]()#+\-!~]/g, (escaped) => escaped.slice(1));
 }
 
 /**

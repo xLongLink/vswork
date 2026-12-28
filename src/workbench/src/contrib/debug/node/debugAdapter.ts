@@ -385,7 +385,7 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
       this.serverProcess.on("error", (err) => {
         this._onError.fire(err);
       });
-      this.serverProcess.on("exit", (code, signal) => {
+      this.serverProcess.on("exit", (code, _signal) => {
         this._onExit.fire(code);
       });
 

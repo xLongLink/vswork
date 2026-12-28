@@ -842,7 +842,7 @@ export class DefaultAccountUpdateContribution
           StorageScope.APPLICATION,
         );
       }
-    } catch (error) {
+    } catch {
       // Silently ignore errors - if we can't get the account, we don't disable background updates
     }
   }

@@ -167,7 +167,7 @@ export abstract class BaseFileWorkingCopyManager<
     let saveSuccess = false;
     try {
       saveSuccess = await workingCopy.save();
-    } catch (error) {
+    } catch {
       // Ignore
     }
 

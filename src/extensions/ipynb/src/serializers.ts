@@ -431,7 +431,7 @@ function convertOutputMimeToJupyterOutput(mime: string, value: Uint8Array) {
     } else {
       return textDecoder.decode(value);
     }
-  } catch (ex) {
+  } catch {
     return "";
   }
 }

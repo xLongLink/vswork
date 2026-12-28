@@ -725,7 +725,7 @@ suite("extractCdPrefix", () => {
 
     suite("unsupported patterns", () => {
       test("should return undefined for path with escaped space", () =>
-        t("cd /some/path\ with\ spaces && npm install", undefined, undefined));
+        t("cd /some/path with spaces && npm install", undefined, undefined));
     });
   });
 

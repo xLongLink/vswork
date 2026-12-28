@@ -324,7 +324,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
 
   const alwaysEmptySupport: CompletionItemProvider = {
     _debugDisplayName: "test",
-    provideCompletionItems(doc, pos): CompletionList {
+    provideCompletionItems(_doc, _pos): CompletionList {
       return {
         incomplete: false,
         suggestions: [],
@@ -538,7 +538,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
           // make sure completionModel starts here!
           model.trigger({ auto: true });
         },
-        (event) => {
+        (_event) => {
           return assertEvent(
             model.onDidSuggest,
             () => {
@@ -894,7 +894,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
           editor.setPosition({ lineNumber: 1, column: 1 });
           editor.trigger("keyboard", Handler.Type, { text: "foo." });
         },
-        (event) => {
+        (_event) => {
           assert.strictEqual(triggerCharacter, ".");
         },
       );
@@ -1584,7 +1584,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
         {
           _debugDisplayName: "test",
           triggerCharacters: ["."],
-          provideCompletionItems(doc, pos, ctx) {
+          provideCompletionItems(doc, pos, _ctx) {
             return {
               suggestions: [
                 {
@@ -1655,7 +1655,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
   test("Snippets gone from IntelliSense #173244", function () {
     const snippetProvider: CompletionItemProvider = {
       _debugDisplayName: "test",
-      provideCompletionItems(doc, pos, ctx) {
+      provideCompletionItems(doc, pos, _ctx) {
         return {
           suggestions: [
             {
@@ -1684,7 +1684,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
         {
           _debugDisplayName: "test",
           triggerCharacters: ["."],
-          provideCompletionItems(doc, pos, ctx) {
+          provideCompletionItems(doc, pos, _ctx) {
             return {
               suggestions: [
                 {

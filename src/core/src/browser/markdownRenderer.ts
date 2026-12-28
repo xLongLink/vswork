@@ -573,7 +573,7 @@ function rewriteRenderedLinks(
           // absolute or relative local path, or file: uri
           href = resolveWithBaseUri(URI.from(markdown.baseUri), href);
         }
-      } catch (err) {}
+      } catch {}
 
       const uri = URI.revive(markdown.uris?.[href]) ?? URI.parse(href);
       if (!matchesSomeScheme(uri, Schemas.http, Schemas.https, Schemas.data)) {
@@ -747,7 +747,7 @@ function uriMassage(markdown: IMarkdownString, part: string): string {
   let data: unknown;
   try {
     data = parse(decodeURIComponent(part));
-  } catch (e) {
+  } catch {
     // ignore
   }
   if (!data) {
@@ -800,7 +800,7 @@ function postProcessCodeBlockLanguageId(lang: string | undefined): string {
     return "";
   }
 
-  const parts = lang.split(/[\s+|:|,|\{|\?]/, 1);
+  const parts = lang.split(/[\s+|:|,|{|?]/, 1);
   if (parts.length) {
     return parts[0];
   }
@@ -916,7 +916,7 @@ export const allowedMarkdownHtmlAttributes = Object.freeze<
     shouldKeep: (element, data) => {
       if (element.tagName === "SPAN") {
         if (data.attrName === "style") {
-          return /^(color\:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(background-color\:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(display\:inline-block;)?(border-radius:[0-9]+px;)?$/.test(
+          return /^(color:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(background-color:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(display:inline-block;)?(border-radius:[0-9]+px;)?$/.test(
             data.attrValue,
           );
         }
@@ -931,7 +931,7 @@ export const allowedMarkdownHtmlAttributes = Object.freeze<
     shouldKeep: (element, data) => {
       if (element.tagName === "SPAN") {
         if (data.attrName === "class") {
-          return /^codicon codicon-[a-z\-]+( codicon-modifier-[a-z\-]+)?$/.test(
+          return /^codicon codicon-[a-z-]+( codicon-modifier-[a-z-]+)?$/.test(
             data.attrValue,
           );
         }
@@ -1192,7 +1192,7 @@ const linkFormatter = ({ text, href }: marked.Tokens.Link): string => {
       const uri = URI.parse(href);
       return text.trim() || basename(uri);
     }
-  } catch (e) {
+  } catch {
     return text.trim() || pathBasename(href);
   }
   return text;
@@ -1334,7 +1334,7 @@ function hasLinkTextAndStartOfLinkTarget(str: string): boolean {
 }
 
 function hasStartOfLinkTargetAndNoLinkText(str: string): boolean {
-  return !!str.match(/^[^\[]*\]\([^\)]*$/);
+  return !!str.match(/^[^[]*\]\([^)]*$/);
 }
 
 function completeBlockquotePattern(
@@ -1646,7 +1646,7 @@ function completeTable(tokens: marked.Token[]): marked.Token[] | undefined {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (typeof numCols === "undefined" && line.match(/^\s*\|/)) {
-      const line1Matches = line.match(/(\|[^\|]+)(?=\||$)/g);
+      const line1Matches = line.match(/(\|[^|]+)(?=\||$)/g);
       if (line1Matches) {
         numCols = line1Matches.length;
       }

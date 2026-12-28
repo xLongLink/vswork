@@ -408,7 +408,7 @@ suite("ChatModelsWidget", () => {
       );
     });
 
-    test("with no configurable vendors: no actions are returned", async () => {
+    test("with no configurable vendors: no actions are returned", () => {
       const actions = buildAddModelsDropdownActions([], true, () =>
         assert.fail("vendor run should not be called"),
       );

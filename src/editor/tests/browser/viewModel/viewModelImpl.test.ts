@@ -99,7 +99,7 @@ suite("ViewModel", () => {
 
       viewLineCount.push(viewModel.getLineCount());
       const eventHandler = new (class extends ViewEventHandler {
-        override handleEvents(events: ViewEvent[]): void {
+        override handleEvents(_events: ViewEvent[]): void {
           // Access the view model
           viewLineCount.push(viewModel.getLineCount());
         }
@@ -129,7 +129,7 @@ suite("ViewModel", () => {
     // Add a nasty listener which modifies the model during the model change event
     let isFirst = true;
     disposables.add(
-      ed1.onDidChangeModelContent((e) => {
+      ed1.onDidChangeModelContent((_e) => {
         if (isFirst) {
           isFirst = false;
           // delete the \n
@@ -145,7 +145,7 @@ suite("ViewModel", () => {
 
   test("issue #44805: No visible lines via API call", () => {
     const text = ["line1", "line2", "line3"];
-    testViewModel(text, {}, (viewModel, model) => {
+    testViewModel(text, {}, (viewModel, _model) => {
       assert.strictEqual(viewModel.getLineCount(), 3);
       viewModel.setHiddenAreas([new Range(1, 1, 3, 1)]);
       assert.ok(viewModel.getVisibleRanges() !== null);
@@ -182,7 +182,7 @@ suite("ViewModel", () => {
     emptySelectionClipboard: boolean,
     expected: string | string[],
   ): void {
-    testViewModel(text, {}, (viewModel, model) => {
+    testViewModel(text, {}, (viewModel, _model) => {
       const actual = viewModel.getPlainTextToCopy(
         ranges,
         emptySelectionClipboard,
@@ -454,7 +454,7 @@ suite("ViewModel", () => {
         wordWrap: "wordWrapColumn",
         wordWrapColumn: 5,
       },
-      (viewModel, model) => {
+      (viewModel, _model) => {
         assert.deepStrictEqual(
           new Position(3, 1),
           viewModel.modifyPosition(new Position(3, 2), -1),
@@ -645,7 +645,7 @@ suite("ViewModel", () => {
       for (let i = 1; i <= 10; i++) {
         text.push(`line${i}`);
       }
-      testViewModel(text, {}, (viewModel, model) => {
+      testViewModel(text, {}, (viewModel, _model) => {
         // Source A hides a large range [1-8].
         // Source B hides small ranges [2-3] and [5-6] that are subsumed by A.
         // mergeLineRangeArray has a bug where it advances both pointers after

@@ -96,7 +96,7 @@ suite("ModifiedFilesConfirmationTool", () => {
         selectedCustomButton: "Move Changes",
         context: undefined,
       },
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => undefined },
       CancellationToken.None,
     );

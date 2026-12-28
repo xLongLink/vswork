@@ -1253,7 +1253,7 @@ export class Model
     } catch (err) {
       // Handle unsafe repository
       const unsafeRepositoryMatch =
-        /^fatal: detected dubious ownership in repository at \'([^']+)\'[\s\S]*git config --global --add safe\.directory '?([^'\n]+)'?$/m.exec(
+        /^fatal: detected dubious ownership in repository at '([^']+)'[\s\S]*git config --global --add safe\.directory '?([^'\n]+)'?$/m.exec(
           err.stderr,
         );
       if (unsafeRepositoryMatch && unsafeRepositoryMatch.length === 3) {

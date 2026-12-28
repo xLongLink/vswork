@@ -137,7 +137,7 @@ class PersistedMenuHideState implements IDisposable {
         "{}",
       );
       this._data = JSON.parse(raw);
-    } catch (err) {
+    } catch {
       this._data = Object.create(null);
     }
 
@@ -693,7 +693,7 @@ class MenuImpl implements IMenu {
         }),
       );
       lazyListener.add(
-        hiddenStates.onDidChange((e) => {
+        hiddenStates.onDidChange((_e) => {
           this._onDidChange.fire({
             menu: this,
             isStructuralChange: true,
@@ -715,7 +715,7 @@ class MenuImpl implements IMenu {
   }
 
   getActions(
-    options?: IMenuActionOptions | undefined,
+    options?: IMenuActionOptions,
   ): [string, (MenuItemAction | SubmenuItemAction)[]][] {
     return this._menuInfo.createActionGroups(options);
   }

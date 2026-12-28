@@ -169,7 +169,7 @@ export class SearchService implements IRawSearchService {
     EngineClass: {
       new (
         config: IFileQuery,
-        numThreads?: number | undefined,
+        numThreads?: number,
       ): ISearchEngine<IRawFileMatch>;
     },
     config: IFileQuery,
@@ -291,7 +291,7 @@ export class SearchService implements IRawSearchService {
         () => {
           cacheRow.resolved = true;
         },
-        (err) => {
+        (_err) => {
           delete cache.resultsToSearchCache[config.filePattern || ""];
         },
       );
@@ -568,10 +568,8 @@ export class SearchService implements IRawSearchService {
         // Do nothing
       }
       then<TResult1 = C, TResult2 = never>(
-        resolve?:
-          ((value: C) => TResult1 | Promise<TResult1>) | undefined | null,
-        reject?:
-          ((reason: any) => TResult2 | Promise<TResult2>) | undefined | null,
+        resolve?: ((value: C) => TResult1 | Promise<TResult1>) | null,
+        reject?: ((reason: any) => TResult2 | Promise<TResult2>) | null,
       ): Promise<TResult1 | TResult2> {
         return promise.then(resolve, reject);
       }

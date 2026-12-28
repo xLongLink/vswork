@@ -270,8 +270,8 @@ function renderBar(
         ISessionsManagementService,
         new (class extends mock<ISessionsManagementService>() {
           override async renameChat() {}
-          override async deleteChat() {
-            return true;
+          override deleteChat() {
+            return Promise.resolve(true);
           }
         })(),
       );

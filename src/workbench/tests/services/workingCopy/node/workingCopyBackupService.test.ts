@@ -550,7 +550,9 @@ suite("Streamed working copy backups", () => {
     );
     stream.error(new Error("interrupted"));
     await Promise.all([failedWrite, failedMigration, queued]);
-    const retry = await service.withBackupPathTransition(async () => "ready");
+    const retry = await service.withBackupPathTransition(() =>
+      Promise.resolve("ready"),
+    );
     const restored = await service.resolve(identifier);
     assert.ok(restored);
     assert.deepStrictEqual(
@@ -589,7 +591,9 @@ suite("Streamed working copy backups", () => {
       bufferToReadable(VSBuffer.fromString("after failure")),
       2,
     );
-    const result = await service.withBackupPathTransition(async () => "ready");
+    const result = await service.withBackupPathTransition(() =>
+      Promise.resolve("ready"),
+    );
     assert.deepStrictEqual(
       {
         result,

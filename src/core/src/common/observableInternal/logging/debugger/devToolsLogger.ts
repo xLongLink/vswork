@@ -74,7 +74,7 @@ export class DevToolsLogger implements IObservableLogger {
     () => {
       return {
         notifications: {
-          setDeclarationIdFilter: (declarationIds) => {},
+          setDeclarationIdFilter: (_declarationIds) => {},
           logObservableValue: (observableId) => {
             console.log("logObservableValue", observableId);
           },
@@ -530,7 +530,7 @@ export class DevToolsLogger implements IObservableLogger {
   handleAutorunDependencyChanged(
     autorun: AutorunObserver,
     observable: IObservable<any>,
-    change: unknown,
+    _change: unknown,
   ): void {
     const info = this._getAutorunInfo(autorun);
     if (!info) {
@@ -539,7 +539,7 @@ export class DevToolsLogger implements IObservableLogger {
 
     info.changedObservables.add(observable);
   }
-  handleAutorunStarted(autorun: AutorunObserver): void {}
+  handleAutorunStarted(_autorun: AutorunObserver): void {}
   handleAutorunFinished(autorun: AutorunObserver): void {
     const info = this._getAutorunInfo(autorun);
     if (!info) {
@@ -556,7 +556,7 @@ export class DevToolsLogger implements IObservableLogger {
   handleDerivedDependencyChanged(
     derived: Derived<any>,
     observable: IObservable<any>,
-    change: unknown,
+    _change: unknown,
   ): void {
     const info = this._getObservableInfo(derived);
     if (info) {

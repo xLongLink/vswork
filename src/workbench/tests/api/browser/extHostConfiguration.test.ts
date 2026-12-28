@@ -394,17 +394,17 @@ suite("ExtHostConfiguration", function () {
     try {
       testObject.get = null;
       assert.fail("This should be readonly");
-    } catch (e) {}
+    } catch {}
 
     try {
       testObject.farboo.config0 = false;
       assert.fail("This should be readonly");
-    } catch (e) {}
+    } catch {}
 
     try {
       testObject.farboo.farboo1 = "hello";
       assert.fail("This should be readonly");
-    } catch (e) {}
+    } catch {}
   });
 
   test("inspect in no workspace context", function () {
@@ -1093,9 +1093,9 @@ suite("ExtHostConfiguration", function () {
   test("update/error-state not OK", function () {
     const shape = new (class extends mock<MainThreadConfigurationShape>() {
       override $updateConfigurationOption(
-        target: ConfigurationTarget,
-        key: string,
-        value: any,
+        _target: ConfigurationTarget,
+        _key: string,
+        _value: any,
       ): Promise<any> {
         return Promise.reject(new Error("Unknown Key")); // something !== OK
       }
@@ -1106,7 +1106,7 @@ suite("ExtHostConfiguration", function () {
       .update("", true, false)
       .then(
         () => assert.ok(false),
-        (err) => {
+        (_err) => {
           /* expecting rejection */
         },
       );

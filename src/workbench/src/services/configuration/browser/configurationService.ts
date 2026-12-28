@@ -751,7 +751,7 @@ export class WorkspaceService
           if (!result.isDirectory) {
             continue;
           }
-        } catch (e) {
+        } catch {
           /* Ignore */
         }
         storedFoldersToAdd.push(
@@ -2145,7 +2145,7 @@ export class WorkspaceService
     });
     try {
       await Promises.settled(joiners);
-    } catch (error) {
+    } catch {
       /* Ignore */
     }
   }

@@ -1489,7 +1489,7 @@ export function registerChatActions() {
           f1: true,
         });
       }
-      async run(accessor: ServicesAccessor, ...args: unknown[]) {
+      async run(accessor: ServicesAccessor, ..._args: unknown[]) {
         const historyService = accessor.get(IChatWidgetHistoryService);
         historyService.clearHistory();
       }
@@ -1638,7 +1638,7 @@ export function registerChatActions() {
           ],
         });
       }
-      run(accessor: ServicesAccessor, ...args: unknown[]) {
+      run(accessor: ServicesAccessor, ..._args: unknown[]) {
         const widgetService = accessor.get(IChatWidgetService);
         widgetService.lastFocusedWidget?.focusInput();
       }

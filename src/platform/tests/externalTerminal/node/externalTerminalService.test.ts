@@ -63,7 +63,7 @@ suite("ExternalTerminalService", () => {
     const testShell = "cmd";
     const testCwd = "path/to/workspace";
     const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
+      spawn: (command: any, args: any, _opts: any) => {
         strictEqual(
           args[args.length - 1],
           WindowsExternalTerminalService.getDefaultTerminalWindows(),
@@ -185,7 +185,7 @@ suite("ExternalTerminalService", () => {
   test(`MacTerminalService - uses terminal from configuration`, (done) => {
     const testCwd = "path/to/workspace";
     const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
+      spawn: (command: any, args: any, _opts: any) => {
         strictEqual(args[1], mockConfig.terminal.external.osxExec);
         done();
         return {
@@ -206,7 +206,7 @@ suite("ExternalTerminalService", () => {
   test(`MacTerminalService - uses default terminal when configuration.terminal.external.osxExec is undefined`, (done) => {
     const testCwd = "path/to/workspace";
     const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
+      spawn: (command: any, args: any, _opts: any) => {
         strictEqual(args[1], DEFAULT_TERMINAL_OSX);
         done();
         return {
@@ -291,7 +291,7 @@ suite("ExternalTerminalService", () => {
       .then((defaultTerminalLinux) => {
         const testCwd = "path/to/workspace";
         const mockSpawner: any = {
-          spawn: (command: any, args: any, opts: any) => {
+          spawn: (command: any, _args: any, _opts: any) => {
             strictEqual(command, defaultTerminalLinux);
             done();
             return {

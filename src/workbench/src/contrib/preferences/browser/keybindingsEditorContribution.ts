@@ -76,7 +76,7 @@ class DefineKeybindingEditorContribution
         this._editor,
       ),
     );
-    this._register(this._editor.onDidChangeModel((e) => this._update()));
+    this._register(this._editor.onDidChangeModel((_e) => this._update()));
     this._update();
   }
 

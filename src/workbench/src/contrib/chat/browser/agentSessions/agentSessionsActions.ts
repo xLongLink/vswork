@@ -1413,7 +1413,7 @@ export class DeleteAllLocalSessionsAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor, ...args: unknown[]) {
+  async run(accessor: ServicesAccessor, ..._args: unknown[]) {
     const chatService = accessor.get(IChatService);
     const widgetService = accessor.get(IChatWidgetService);
     const dialogService = accessor.get(IDialogService);

@@ -145,7 +145,7 @@ export class ExpressionContainer implements IExpressionContainer {
     this.adoptLazyResponse(dummyVar);
   }
 
-  protected adoptLazyResponse(response: DebugProtocol.Variable): void {}
+  protected adoptLazyResponse(_response: DebugProtocol.Variable): void {}
 
   getChildren(): Promise<IExpression[]> {
     if (!this.children) {

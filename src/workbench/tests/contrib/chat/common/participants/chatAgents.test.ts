@@ -36,7 +36,7 @@ class TestingContextKeyService extends MockContextKeyService {
     this._contextMatchesRulesReturnsTrue = true;
   }
 
-  public override contextMatchesRules(rules: ContextKeyExpression): boolean {
+  public override contextMatchesRules(_rules: ContextKeyExpression): boolean {
     return this._contextMatchesRulesReturnsTrue;
   }
 }
@@ -53,7 +53,7 @@ suite("ChatAgents", function () {
     );
   });
 
-  test("registerAgent", async () => {
+  test("registerAgent", () => {
     assert.strictEqual(chatAgentService.getAgents().length, 0);
 
     const agentRegistration = chatAgentService.registerAgent(
@@ -72,7 +72,7 @@ suite("ChatAgents", function () {
     assert.strictEqual(chatAgentService.getAgents().length, 0);
   });
 
-  test("agent when clause", async () => {
+  test("agent when clause", () => {
     assert.strictEqual(chatAgentService.getAgents().length, 0);
 
     store.add(

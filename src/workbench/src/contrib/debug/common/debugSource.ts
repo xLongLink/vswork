@@ -200,7 +200,7 @@ export function getUriFromSource(
 
   try {
     return _getUriFromSource(path);
-  } catch (err) {
+  } catch {
     logService.error("Invalid path from debug adapter: " + path);
     return _getUriFromSource("/invalidDebugSource");
   }

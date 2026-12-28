@@ -273,7 +273,7 @@ suite("ComputeAutomaticInstructions", () => {
                   await findFilesInLocation(child.resource, results);
                 }
               }
-            } catch (error) {
+            } catch {
               // folder doesn't exist
             }
             return results;

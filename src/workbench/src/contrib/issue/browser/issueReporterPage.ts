@@ -35,7 +35,7 @@ const reviewGuidanceLabel = localize(
   {
     key: "reviewGuidanceLabel",
     comment: [
-      '{Locked="<a href=\"https://github.com/microsoft/vscode/wiki/Submitting-Bugs-and-Suggestions\" target=\"_blank\">"}',
+      '{Locked="<a href="https://github.com/microsoft/vscode/wiki/Submitting-Bugs-and-Suggestions" target="_blank">"}',
       '{Locked="</a>"}',
     ],
   },

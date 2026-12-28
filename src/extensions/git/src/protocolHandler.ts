@@ -19,8 +19,7 @@ const schemes = isWindows
   ? new Set(["git", "http", "https", "ssh"])
   : new Set(["file", "git", "http", "https", "ssh"]);
 
-const refRegEx =
-  /^$|[~\^:\\\*\s\[\]]|^-|^\.|\/\.|\.\.|\.lock\/|\.lock$|\/$|\.$/;
+const refRegEx = /^$|[~^:\\*\s[\]]|^-|^\.|\/\.|\.\.|\.lock\/|\.lock$|\/$|\.$/;
 
 export class GitProtocolHandler implements UriHandler {
   private disposables: Disposable[] = [];
@@ -71,7 +70,7 @@ export class GitProtocolHandler implements UriHandler {
 
       // Handle SSH Uri
       // Ex: git@github.com:microsoft/vscode.git
-      rawUri = rawUri.replace(/^(git@[^\/:]+)(:)/i, "ssh://$1/");
+      rawUri = rawUri.replace(/^(git@[^/:]+)(:)/i, "ssh://$1/");
 
       cloneUri = Uri.parse(rawUri, true);
 
@@ -84,7 +83,7 @@ export class GitProtocolHandler implements UriHandler {
       if (typeof ref === "string" && refRegEx.test(ref)) {
         throw new Error("Invalid reference.");
       }
-    } catch (ex) {
+    } catch {
       this.logger.warn(
         "[GitProtocolHandler][clone] Invalid URI:" + uri.toString(),
       );

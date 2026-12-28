@@ -143,7 +143,7 @@ export class IssueQuickAccess extends PickerQuickAccessProvider<IPickerQuickAcce
 
   private _createPick(
     filter: string,
-    action?: MenuItemAction | SubmenuItemAction | undefined,
+    action?: MenuItemAction | SubmenuItemAction,
     extension?: IExtensionDescription,
   ): IPickerQuickAccessItem | undefined {
     const buttons = [

@@ -265,7 +265,7 @@ export class RemoteStorageService extends AbstractStorageService {
 
   protected async switchToWorkspace(
     toWorkspace: IAnyWorkspaceIdentifier,
-    preserveData: boolean,
+    _preserveData: boolean,
   ): Promise<void> {
     const oldWorkspaceStorage = this.workspaceStorage;
     const oldItems = oldWorkspaceStorage?.items ?? new Map();

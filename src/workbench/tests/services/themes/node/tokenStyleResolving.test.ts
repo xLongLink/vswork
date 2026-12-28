@@ -198,7 +198,7 @@ suite("Themes - TokenStyleResolving", () => {
     });
   });
 
-  test("resolveScopes", async () => {
+  test("resolveScopes", () => {
     const themeData = ColorThemeData.createLoadedEmptyTheme("test", "test");
 
     const customTokenColors: ITokenColorCustomizations = {
@@ -319,7 +319,7 @@ suite("Themes - TokenStyleResolving", () => {
     );
   });
 
-  test("resolveScopes - match most specific", async () => {
+  test("resolveScopes - match most specific", () => {
     const themeData = ColorThemeData.createLoadedEmptyTheme("test", "test");
 
     const customTokenColors: ITokenColorCustomizations = {
@@ -356,7 +356,7 @@ suite("Themes - TokenStyleResolving", () => {
     );
   });
 
-  test("rule matching", async () => {
+  test("rule matching", () => {
     const themeData = ColorThemeData.createLoadedEmptyTheme("test", "test");
     themeData.setCustomColors({ "editor.foreground": "#000000" });
     themeData.setCustomSemanticTokenColors({
@@ -390,7 +390,7 @@ suite("Themes - TokenStyleResolving", () => {
     });
   });
 
-  test("super type", async () => {
+  test("super type", () => {
     const registry = getTokenClassificationRegistry();
 
     registry.registerTokenType(
@@ -440,7 +440,7 @@ suite("Themes - TokenStyleResolving", () => {
     });
   });
 
-  test("language", async () => {
+  test("language", () => {
     try {
       const themeData = ColorThemeData.createLoadedEmptyTheme("test", "test");
       themeData.setCustomColors({ "editor.foreground": "#000000" });
@@ -478,7 +478,7 @@ suite("Themes - TokenStyleResolving", () => {
     }
   });
 
-  test("language - scope resolving", async () => {
+  test("language - scope resolving", () => {
     const registry = getTokenClassificationRegistry();
 
     const numberOfDefaultRules = registry.getTokenStylingDefaultRules().length;

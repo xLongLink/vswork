@@ -211,7 +211,7 @@ for (const spec of upstreamSpecs) {
   for (const [search, replacement] of replaceStrings) {
     content = content.replaceAll(search, replacement.replaceAll("\n", eol));
   }
-  content = content.replace(/^(?:  ){1,20}/gm, (spaces) =>
+  content = content.replace(/^(?: {2}){1,20}/gm, (spaces) =>
     "\t".repeat(spaces.length / 2),
   );
   for (const [search, replacement] of specSpecificReplaceStrings.get(spec) ??

@@ -65,11 +65,7 @@ export class NotebookCellsLayout implements IRangeMap {
 
   /**
    */
-  splice(
-    index: number,
-    deleteCount: number,
-    items?: IItem[] | undefined,
-  ): void {
+  splice(index: number, deleteCount: number, items?: IItem[]): void {
     const inserts = items ?? [];
     // Perform the splice operation on the items array.
     this._items.splice(index, deleteCount, ...inserts);
@@ -317,7 +313,7 @@ export class NotebookCellListView<T> extends ListView<T> {
   protected override _rerender(
     renderTop: number,
     renderHeight: number,
-    inSmoothScrolling?: boolean | undefined,
+    inSmoothScrolling?: boolean,
   ): void {
     this._renderingStack++;
     super._rerender(renderTop, renderHeight, inSmoothScrolling);

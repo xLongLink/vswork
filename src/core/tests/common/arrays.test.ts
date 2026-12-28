@@ -496,7 +496,7 @@ suite("Arrays", () => {
           [1],
         );
         assert.deepStrictEqual(
-          queue1.takeWhile((x) => true),
+          queue1.takeWhile((_x) => true),
           [7, 6],
         );
       });
@@ -512,7 +512,7 @@ suite("Arrays", () => {
           [1],
         );
         assert.deepStrictEqual(
-          queue1.takeFromEndWhile((x) => true),
+          queue1.takeFromEndWhile((_x) => true),
           [9, 8],
         );
       });
@@ -591,8 +591,8 @@ suite("Arrays", () => {
       test("TakeWhile 1", () => testMonotonous(array, (value) => value <= 1));
       test("TakeWhile 2", () => testMonotonous(array, (value) => value < 5));
       test("TakeWhile 3", () => testMonotonous(array, (value) => value <= 5));
-      test("TakeWhile 4", () => testMonotonous(array, (value) => true));
-      test("TakeWhile 5", () => testMonotonous(array, (value) => false));
+      test("TakeWhile 4", () => testMonotonous(array, (_value) => true));
+      test("TakeWhile 5", () => testMonotonous(array, (_value) => false));
 
       const array2 = [1, 1, 1, 2, 5, 5, 7, 8, 8, 9, 9, 9, 9, 10, 10];
 

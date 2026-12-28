@@ -183,7 +183,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   ),
   primary: KeyCode.UpArrow,
   secondary: [KeyMod.Alt | KeyCode.UpArrow],
-  handler: (accessor) => {
+  handler: (_accessor) => {
     Promise.resolve(lastFocusedWidget?.showPreviousValue()).catch(
       onUnexpectedError,
     );
@@ -200,7 +200,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   ),
   primary: KeyCode.DownArrow,
   secondary: [KeyMod.Alt | KeyCode.DownArrow],
-  handler: (accessor) => {
+  handler: (_accessor) => {
     Promise.resolve(lastFocusedWidget?.showNextValue()).catch(
       onUnexpectedError,
     );

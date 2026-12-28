@@ -40,7 +40,7 @@ export class DiskFileSystemProviderChannel extends AbstractDiskFileSystemProvide
     super(provider, logService);
   }
 
-  protected override getUriTransformer(ctx: unknown): IURITransformer {
+  protected override getUriTransformer(_ctx: unknown): IURITransformer {
     return DefaultURITransformer;
   }
 

@@ -220,7 +220,7 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
                 await this.workspacesService.deleteUntitledWorkspace(
                   workspaceIdentifier,
                 );
-              } catch (error) {
+              } catch {
                 // ignore
               }
 

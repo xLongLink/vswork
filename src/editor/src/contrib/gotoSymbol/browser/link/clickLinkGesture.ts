@@ -255,7 +255,7 @@ export class ClickLinkGesture extends Disposable {
         this._onDidChangeCursorSelection(e),
       ),
     );
-    this._register(this._editor.onDidChangeModel((e) => this._resetHandler()));
+    this._register(this._editor.onDidChangeModel((_e) => this._resetHandler()));
     this._register(
       this._editor.onDidChangeModelContent(() => this._resetHandler()),
     );

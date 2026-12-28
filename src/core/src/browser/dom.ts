@@ -2002,7 +2002,7 @@ export function reset(
   append(parent, ...children);
 }
 
-const SELECTOR_REGEX = /([\w\-]+)?(#([\w\-]+))?((\.([\w\-]+))*)/;
+const SELECTOR_REGEX = /([\w-]+)?(#([\w-]+))?((\.([\w-]+))*)/;
 
 export enum Namespace {
   HTML = "http://www.w3.org/1999/xhtml",
@@ -3059,7 +3059,7 @@ type TagToRecord<TTag> =
 type Child = HTMLElement | string | Record<string, HTMLElement>;
 
 const H_REGEX =
-  /(?<tag>[\w\-]+)?(?:#(?<id>[\w\-]+))?(?<class>(?:\.(?:[\w\-]+))*)(?:@(?<name>(?:[\w\_])+))?/;
+  /(?<tag>[\w-]+)?(?:#(?<id>[\w-]+))?(?<class>(?:\.(?:[\w-]+))*)(?:@(?<name>(?:[\w_])+))?/;
 
 /**
  * A helper function to create nested dom nodes.

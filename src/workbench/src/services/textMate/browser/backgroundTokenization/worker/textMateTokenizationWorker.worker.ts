@@ -119,7 +119,7 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
     onigurumaWASMUri: string,
   ): Promise<TMGrammarFactory> {
     const host = {
-      logTrace: (msg: string) => {
+      logTrace: (_msg: string) => {
         /* console.log(msg) */
       },
       logError: (msg: string, err: unknown) => console.error(msg, err),

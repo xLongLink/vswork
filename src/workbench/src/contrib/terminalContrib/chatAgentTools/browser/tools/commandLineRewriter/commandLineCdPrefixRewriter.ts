@@ -33,8 +33,8 @@ export class CommandLineCdPrefixRewriter
     );
     if (extracted) {
       // Normalize trailing slashes
-      let cdDirPath = extracted.directory.replace(/(?:[\\\/])$/, "");
-      let cwdFsPath = options.cwd.fsPath.replace(/(?:[\\\/])$/, "");
+      let cdDirPath = extracted.directory.replace(/(?:[\\/])$/, "");
+      let cwdFsPath = options.cwd.fsPath.replace(/(?:[\\/])$/, "");
       // Case-insensitive comparison on Windows
       if (options.os === OperatingSystem.Windows) {
         cdDirPath = cdDirPath.toLowerCase();

@@ -92,7 +92,7 @@ class Renderer implements ICompressibleTreeRenderer<
   ): void {
     templateData.textContent = element.element.name;
   }
-  disposeTemplate(templateData: HTMLElement): void {
+  disposeTemplate(_templateData: HTMLElement): void {
     // noop
   }
   renderCompressedElements(
@@ -124,7 +124,7 @@ class VirtualDelegate implements IListVirtualDelegate<ExplorerItem> {
   getHeight() {
     return 20;
   }
-  getTemplateId(element: ExplorerItem): string {
+  getTemplateId(_element: ExplorerItem): string {
     return "default";
   }
 }
@@ -250,7 +250,7 @@ suite("Find Provider - ExplorerView", () => {
     instantiationService.stub(ISearchService, {
       fileSearch(
         query: IFileQuery,
-        token?: CancellationToken,
+        _token?: CancellationToken,
       ): Promise<ISearchComplete> {
         const filePattern =
           query.filePattern

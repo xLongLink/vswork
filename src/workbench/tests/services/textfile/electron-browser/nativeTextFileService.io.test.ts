@@ -108,7 +108,7 @@ suite("Files - NativeTextFileService i/o", function () {
     try {
       await fileProvider.readFile(URI.file(fsPath));
       return true;
-    } catch (e) {
+    } catch {
       return false;
     }
   }
@@ -139,7 +139,7 @@ suite("Files - NativeTextFileService i/o", function () {
       const buffer = await readFile(fsPath);
 
       return detectEncodingByBOMFromBuffer(buffer.slice(0, 3), 3);
-    } catch (error) {
+    } catch {
       return null; // ignore errors (like file not found)
     }
   }

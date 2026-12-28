@@ -555,14 +555,14 @@ export abstract class AbstractSessionFileWatcher
   }
 
   protected getRecursiveWatcherOptions(
-    environmentService: IEnvironmentService,
+    _environmentService: IEnvironmentService,
   ): IRecursiveWatcherOptions | undefined {
     return undefined; // subclasses can override
   }
 
   protected getExtraExcludes(
-    environmentService: IEnvironmentService,
-    opts: IWatchOptions,
+    _environmentService: IEnvironmentService,
+    _opts: IWatchOptions,
   ): string[] | undefined {
     return undefined; // subclasses can override
   }

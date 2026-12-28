@@ -119,7 +119,7 @@ export class PromptDocumentSemanticTokensProvider implements DocumentSemanticTok
     return { tokenTypes: ["variable"], tokenModifiers: [] };
   }
 
-  releaseDocumentSemanticTokens(resultId: string | undefined): void {
+  releaseDocumentSemanticTokens(_resultId: string | undefined): void {
     // No caching/result management needed for the simple, stateless implementation.
   }
 }

@@ -164,7 +164,7 @@ suite("OpenBrowserTool", () => {
         parameters: { url: "https://example.com", forceNew: true },
         context: { sessionResource: URI.parse("chat:session") },
       }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );
@@ -208,7 +208,7 @@ suite("OpenBrowserTool", () => {
           sandboxNetworkRestrictions: restrictions,
         },
       }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );
@@ -274,7 +274,7 @@ suite("OpenBrowserTool", () => {
         parameters,
         context: { sessionResource: URI.parse("chat:session") },
       }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );
@@ -358,7 +358,7 @@ suite("OpenBrowserTool", () => {
             sessionResource: URI.parse("agent-host-copilotcli:/test"),
           },
         }),
-        async () => 0,
+        () => Promise.resolve(0),
         upcastPartial<ToolProgress>({ report: () => {} }),
         CancellationToken.None,
       );
@@ -472,7 +472,7 @@ suite("OpenBrowserTool", () => {
           parameters: { url: "http://localhost:3000/" },
           context: { sessionResource: URI.parse("chat:session") },
         }),
-        async () => 0,
+        () => Promise.resolve(0),
         upcastPartial<ToolProgress>({ report: () => {} }),
         CancellationToken.None,
       );
@@ -555,7 +555,7 @@ suite("OpenBrowserTool", () => {
         chatRequestId: "request",
         subAgentInvocationId: "subagent-call",
       }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );
@@ -606,7 +606,7 @@ suite("OpenBrowserTool", () => {
     allowed = false;
     const result = await tool.invoke(
       upcastPartial<IToolInvocation>({ parameters }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );

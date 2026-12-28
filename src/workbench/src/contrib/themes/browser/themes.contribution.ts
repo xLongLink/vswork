@@ -1229,7 +1229,7 @@ registerAction2(
         null,
         "\t",
       );
-      contents = contents.replace(/\"__/g, '//"');
+      contents = contents.replace(/"__/g, '//"');
 
       const editorService = accessor.get(IEditorService);
       return editorService.openEditor({

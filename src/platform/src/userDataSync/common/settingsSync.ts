@@ -294,7 +294,7 @@ export class SettingsSynchroniser
 
   protected async getMergeResult(
     resourcePreview: ISettingsResourcePreview,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IMergeResult> {
     const formatUtils = await this.getFormattingOptions();
     const ignoredSettings = await this.getIgnoredSettings();
@@ -317,7 +317,7 @@ export class SettingsSynchroniser
     resourcePreview: ISettingsResourcePreview,
     resource: URI,
     content: string | null | undefined,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAcceptResult> {
     const formattingOptions = await this.getFormattingOptions();
     const ignoredSettings = await this.getIgnoredSettings();
@@ -461,7 +461,7 @@ export class SettingsSynchroniser
     // Delete the preview
     try {
       await this.fileService.del(this.previewResource);
-    } catch (e) {
+    } catch {
       /* ignore */
     }
 

@@ -64,7 +64,7 @@ export class AiRelatedInformationService implements IAiRelatedInformationService
   async getRelatedInformation(
     query: string,
     types: RelatedInformationType[],
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<RelatedInformationResult[]> {
     if (this._providers.size === 0) {
       throw new Error("No related information providers registered");
@@ -95,7 +95,7 @@ export class AiRelatedInformationService implements IAiRelatedInformationService
           const result = await provider.provideAiRelatedInformation(query, t);
           // double filter just in case
           return result.filter((r) => types.includes(r.type));
-        } catch (e) {
+        } catch {
           // logged in extension host
         }
         return [];

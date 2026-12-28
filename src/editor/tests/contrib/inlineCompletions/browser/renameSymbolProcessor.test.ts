@@ -38,8 +38,7 @@ function assertDefined<T>(value: T | undefined | null): asserts value is T {
 
 suite("renameSymbolProcessor", () => {
   // This got copied from the TypeScript language configuration.
-  const wordPattern =
-    /(-?\d*\.\d\w*)|([^\`\@\~\!\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>/\?\s]+)/;
+  const wordPattern = /(-?\d*\.\d\w*)|([^`@~!%^&*()\-=+[{\]}\\|;:'",.<>/?\s]+)/;
 
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 

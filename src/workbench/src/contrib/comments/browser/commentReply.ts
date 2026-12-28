@@ -618,7 +618,7 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 
   private createCommentWidgetEditorActions(
     container: HTMLElement,
-    model: ITextModel,
+    _model: ITextModel,
   ) {
     const editorMenu = this._commentMenus.getCommentEditorActions(
       this._contextKeyService,

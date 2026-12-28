@@ -467,7 +467,7 @@ function isSameUriIgnoringQueryAndFragment(uri: URI, node: AXNode): boolean {
       parsed.authority === uri.authority &&
       parsed.path === uri.path
     );
-  } catch (e) {
+  } catch {
     return false;
   }
 }

@@ -196,7 +196,7 @@ suite("Workbench parts", () => {
     minimumHeight: number = 50;
     maximumHeight: number = 50;
 
-    override layout(width: number, height: number): void {
+    override layout(_width: number, _height: number): void {
       throw new Error("Method not implemented.");
     }
 
@@ -306,7 +306,7 @@ suite("Workbench parts", () => {
       );
     }
 
-    protected override createTitleArea(parent: HTMLElement): HTMLElement {
+    protected override createTitleArea(_parent: HTMLElement): HTMLElement {
       return null!;
     }
 

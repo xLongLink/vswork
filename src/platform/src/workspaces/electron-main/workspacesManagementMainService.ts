@@ -188,7 +188,7 @@ export class WorkspacesManagementMainService
       if (contents instanceof Promise) {
         return contents.then(
           (value) => this.doResolveWorkspace(uri, value),
-          (error) => undefined /* invalid workspace */,
+          (_error) => undefined /* invalid workspace */,
         );
       } else {
         return this.doResolveWorkspace(uri, contents);

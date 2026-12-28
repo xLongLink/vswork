@@ -183,11 +183,11 @@ import { asCssVariable } from "@vswork/platform/theme/common/colorUtils.js";
 export class ExplorerDelegate implements IListVirtualDelegate<ExplorerItem> {
   static readonly ITEM_HEIGHT = 22;
 
-  getHeight(element: ExplorerItem): number {
+  getHeight(_element: ExplorerItem): number {
     return ExplorerDelegate.ITEM_HEIGHT;
   }
 
-  getTemplateId(element: ExplorerItem): string {
+  getTemplateId(_element: ExplorerItem): string {
     return FilesRenderer.ID;
   }
 }
@@ -1273,7 +1273,7 @@ export class FilesRenderer
               if (templateData.currentContext) {
                 this.updateWidth(templateData.currentContext);
               }
-            } catch (e) {
+            } catch {
               // noop since the element might no longer be in the tree, no update of width necessary
             }
           },

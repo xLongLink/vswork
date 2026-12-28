@@ -273,7 +273,7 @@ async function withAsyncTestCodeEditorAndInlineCompletionsModel(
           IAccessibilitySignalService,
           {
             playSignal: async () => {},
-            isSoundEnabled(signal: unknown) {
+            isSoundEnabled(_signal: unknown) {
               return false;
             },
           } as any,

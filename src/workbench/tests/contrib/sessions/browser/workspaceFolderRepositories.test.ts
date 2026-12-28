@@ -502,7 +502,7 @@ suite("WorkspaceFolderRepositories", () => {
     );
   });
 
-  test("keeps the sessions it lists as the window follows a session to another location of its folder, such as a worktree, and lists only the folders once the folder is saved as a workspace", async () => {
+  test("keeps the sessions it lists as the window follows a session to another location of its folder, such as a worktree, and lists only the folders once the folder is saved as a workspace", () => {
     const repository = URI.file("/work/repo");
     const worktree = URI.file("/work/trees/feature");
     let state = WorkbenchState.FOLDER;
@@ -663,7 +663,7 @@ suite("WorkspaceFolderRepositories", () => {
     );
   });
 
-  test(`scopes to the window's workspace file only while it is a scoped workspace window, so its sessions are matched by the file they record`, async () => {
+  test(`scopes to the window's workspace file only while it is a scoped workspace window, so its sessions are matched by the file they record`, () => {
     let state = WorkbenchState.FOLDER;
     let scope: URI | undefined = URI.file("/workspace");
     let mode = WorkbenchMode.Editor;
@@ -763,7 +763,7 @@ suite("WorkspaceFolderRepositories", () => {
     );
   });
 
-  test(`lists every session while the workbench is about all sessions or in the Agents mode, such as in Agents mode, and only its folders' sessions again after`, async () => {
+  test(`lists every session while the workbench is about all sessions or in the Agents mode, such as in Agents mode, and only its folders' sessions again after`, () => {
     let scope: URI | undefined = URI.file("/workspace");
     let mode = WorkbenchMode.Editor;
     const onDidChangeWorkbenchScope = store.add(new Emitter<URI | undefined>());

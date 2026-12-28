@@ -59,8 +59,8 @@ export class PromptCodeActionProvider implements CodeActionProvider {
   async provideCodeActions(
     model: ITextModel,
     range: Range | Selection,
-    context: CodeActionContext,
-    token: CancellationToken,
+    _context: CodeActionContext,
+    _token: CancellationToken,
   ): Promise<CodeActionList | undefined> {
     const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
     if (!promptType || promptType === PromptsType.instructions) {

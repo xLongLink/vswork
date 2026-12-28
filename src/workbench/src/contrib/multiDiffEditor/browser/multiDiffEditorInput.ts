@@ -356,7 +356,7 @@ export class MultiDiffEditorInput
     };
   }
 
-  public setLanguageId(languageId: string, source?: string | undefined): void {
+  public setLanguageId(languageId: string, source?: string): void {
     const activeDiffItem = this._viewModel.requireValue().activeDiffItem.get();
     const value = activeDiffItem?.documentDiffItem;
     if (!value) {
@@ -615,7 +615,7 @@ export class MultiDiffEditorInput
 
   override async save(
     group: number,
-    options?: ISaveOptions | undefined,
+    options?: ISaveOptions,
   ): Promise<EditorInput> {
     await this.doSaveOrRevert("save", group, options);
     return this;

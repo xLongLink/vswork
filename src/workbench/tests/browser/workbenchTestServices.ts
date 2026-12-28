@@ -864,7 +864,7 @@ export function workbenchInstantiationService(
   instantiationService.stub(IAccessibilityService, accessibilityService);
   instantiationService.stub(IAccessibilitySignalService, {
     playSignal: async () => {},
-    isSoundEnabled(signal: unknown) {
+    isSoundEnabled(_signal: unknown) {
       return false;
     },
   });
@@ -1374,7 +1374,7 @@ export class TestProgressService implements IProgressService {
       | IProgressNotificationOptions
       | IProgressCompositeOptions,
     task: (progress: IProgress<IProgressStep>) => Promise<any>,
-    onDidCancel?: ((choice?: number | undefined) => void) | undefined,
+    _onDidCancel?: (choice?: number) => void,
   ): Promise<any> {
     return task(Progress.None);
   }
@@ -1410,14 +1410,14 @@ export class TestMenuService implements IMenuService {
   }
 
   getMenuActions(
-    id: MenuId,
-    contextKeyService: IContextKeyService,
-    options?: IMenuActionOptions,
+    _id: MenuId,
+    _contextKeyService: IContextKeyService,
+    _options?: IMenuActionOptions,
   ): [string, Array<MenuItemAction | SubmenuItemAction>][] {
     return [];
   }
 
-  getMenuContexts(id: MenuId): ReadonlySet<string> {
+  getMenuContexts(_id: MenuId): ReadonlySet<string> {
     return new Set<string>();
   }
 
@@ -1462,8 +1462,8 @@ export class TestFileDialogService implements IFileDialogService {
     this.fileToSave = path;
   }
   pickFileToSave(
-    defaultUri: URI,
-    availableFileSystems?: string[],
+    _defaultUri: URI,
+    _availableFileSystems?: string[],
   ): Promise<URI | undefined> {
     return Promise.resolve(this.fileToSave);
   }
@@ -1479,7 +1479,7 @@ export class TestFileDialogService implements IFileDialogService {
     this.confirmResult = result;
   }
   showSaveConfirm(
-    fileNamesOrResources: (string | URI)[],
+    _fileNamesOrResources: (string | URI)[],
   ): Promise<ConfirmResult> {
     return Promise.resolve(this.confirmResult);
   }
@@ -1570,7 +1570,7 @@ export class TestLayoutService implements IWorkbenchLayoutService {
   async setEditorHidden(_hidden: boolean): Promise<void> {}
   async setSideBarHidden(_hidden: boolean): Promise<void> {}
   async setAuxiliaryBarHidden(_hidden: boolean): Promise<void> {}
-  setPartHidden(_hidden: boolean, part: Parts): void {}
+  setPartHidden(_hidden: boolean, _part: Parts): void {}
   isSecondarySideBarVisible(): boolean {
     return false;
   }
@@ -1591,7 +1591,7 @@ export class TestLayoutService implements IWorkbenchLayoutService {
   }
   setEditorHiddenByChat(_hidden: boolean): void {}
   toggleMaximizedAuxiliaryBar(): void {}
-  setAuxiliaryBarMaximized(maximized: boolean): boolean {
+  setAuxiliaryBarMaximized(_maximized: boolean): boolean {
     return false;
   }
   isAuxiliaryBarMaximized(): boolean {
@@ -1646,20 +1646,26 @@ export class TestLayoutService implements IWorkbenchLayoutService {
     _sizeChangeWidth: number,
     _sizeChangeHeight: number,
   ): void {}
-  getSize(part: Parts): IViewSize {
+  getSize(_part: Parts): IViewSize {
     throw new Error("Method not implemented.");
   }
-  setSize(part: Parts, size: IViewSize): void {
+  setSize(_part: Parts, _size: IViewSize): void {
     throw new Error("Method not implemented.");
   }
-  registerPart(part: Part): IDisposable {
+  registerPart(_part: Part): IDisposable {
     return Disposable.None;
   }
-  isWindowMaximized(targetWindow: Window) {
+  isWindowMaximized(_targetWindow: Window) {
     return false;
   }
-  updateWindowMaximizedState(targetWindow: Window, maximized: boolean): void {}
-  getVisibleNeighborPart(part: Parts, direction: Direction): Parts | undefined {
+  updateWindowMaximizedState(
+    _targetWindow: Window,
+    _maximized: boolean,
+  ): void {}
+  getVisibleNeighborPart(
+    _part: Parts,
+    _direction: Direction,
+  ): Parts | undefined {
     return undefined;
   }
   focus() {}
@@ -1769,30 +1775,30 @@ export class TestPaneCompositeService
   }
 
   getPinnedPaneCompositeIds(
-    viewContainerLocation: ViewContainerLocation,
+    _viewContainerLocation: ViewContainerLocation,
   ): string[] {
     throw new Error("Method not implemented.");
   }
 
   getVisiblePaneCompositeIds(
-    viewContainerLocation: ViewContainerLocation,
+    _viewContainerLocation: ViewContainerLocation,
   ): string[] {
     throw new Error("Method not implemented.");
   }
 
-  getPaneCompositeIds(viewContainerLocation: ViewContainerLocation): string[] {
+  getPaneCompositeIds(_viewContainerLocation: ViewContainerLocation): string[] {
     throw new Error("Method not implemented.");
   }
 
   getPinnedViewContainers(
-    viewContainerLocation: ViewContainerLocation,
+    _viewContainerLocation: ViewContainerLocation,
   ): IPinnedViewContainerState[] {
     throw new Error("Method not implemented.");
   }
 
   setWindowPinnedViewContainers(
-    viewContainerLocation: ViewContainerLocation,
-    pinnedViewContainers: readonly IPinnedViewContainerState[] | undefined,
+    _viewContainerLocation: ViewContainerLocation,
+    _pinnedViewContainers: readonly IPinnedViewContainerState[] | undefined,
   ): void {
     throw new Error("Method not implemented.");
   }
@@ -1825,8 +1831,8 @@ export class TestSideBarPart implements IPaneCompositePart {
   onDidChangePinnedViewContainers = Event.None;
 
   openPaneComposite(
-    id: string,
-    focus?: boolean,
+    _id: string,
+    _focus?: boolean,
   ): Promise<IPaneComposite | undefined> {
     return Promise.resolve(undefined);
   }
@@ -1842,10 +1848,10 @@ export class TestSideBarPart implements IPaneCompositePart {
   getDefaultViewletId(): string {
     return "workbench.view.explorer";
   }
-  getPaneComposite(id: string): PaneCompositeDescriptor | undefined {
+  getPaneComposite(_id: string): PaneCompositeDescriptor | undefined {
     return undefined;
   }
-  getProgressIndicator(id: string) {
+  getProgressIndicator(_id: string) {
     return undefined;
   }
   hideActivePaneComposite(): void {}
@@ -1866,7 +1872,7 @@ export class TestSideBarPart implements IPaneCompositePart {
     return [];
   }
   setWindowPinnedViewContainers(): void {}
-  layout(width: number, height: number, top: number, left: number): void {}
+  layout(_width: number, _height: number, _top: number, _left: number): void {}
 }
 
 export class TestPanelPart implements IPaneCompositePart {
@@ -1884,10 +1890,10 @@ export class TestPanelPart implements IPaneCompositePart {
   readonly partId = Parts.AUXILIARYBAR_PART;
   readonly registryId = PaneCompositeExtensions.Auxiliary;
 
-  async openPaneComposite(id?: string, focus?: boolean): Promise<undefined> {
-    return undefined;
+  openPaneComposite(_id?: string, _focus?: boolean): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
-  getPaneComposite(id: string): any {
+  getPaneComposite(_id: string): any {
     return activeViewlet;
   }
   getPaneComposites() {
@@ -1909,16 +1915,16 @@ export class TestPanelPart implements IPaneCompositePart {
   getActivePaneComposite(): IPaneComposite {
     return activeViewlet;
   }
-  setPanelEnablement(id: string, enabled: boolean): void {}
+  setPanelEnablement(_id: string, _enabled: boolean): void {}
   dispose() {}
-  getProgressIndicator(id: string) {
+  getProgressIndicator(_id: string) {
     return null!;
   }
   hideActivePaneComposite(): void {}
   getLastActivePaneCompositeId(): string {
     return undefined!;
   }
-  layout(width: number, height: number, top: number, left: number): void {}
+  layout(_width: number, _height: number, _top: number, _left: number): void {}
 }
 
 export class TestViewsService implements IViewsService {
@@ -1929,22 +1935,22 @@ export class TestViewsService implements IViewsService {
     visible: boolean;
     location: ViewContainerLocation;
   }>().event;
-  isViewContainerVisible(id: string): boolean {
+  isViewContainerVisible(_id: string): boolean {
     return true;
   }
-  isViewContainerActive(id: string): boolean {
+  isViewContainerActive(_id: string): boolean {
     return true;
   }
   getVisibleViewContainer(): ViewContainer | null {
     return null;
   }
   openViewContainer(
-    id: string,
-    focus?: boolean,
+    _id: string,
+    _focus?: boolean,
   ): Promise<IPaneComposite | null> {
     return Promise.resolve(null);
   }
-  closeViewContainer(id: string): void {}
+  closeViewContainer(_id: string): void {}
 
   onDidChangeViewVisibilityEmitter = new Emitter<{
     id: string;
@@ -1953,26 +1959,23 @@ export class TestViewsService implements IViewsService {
   onDidChangeViewVisibility = this.onDidChangeViewVisibilityEmitter.event;
   onDidChangeFocusedViewEmitter = new Emitter<void>();
   onDidChangeFocusedView = this.onDidChangeFocusedViewEmitter.event;
-  isViewVisible(id: string): boolean {
+  isViewVisible(_id: string): boolean {
     return true;
   }
-  getActiveViewWithId<T extends IView>(id: string): T | null {
+  getActiveViewWithId<T extends IView>(_id: string): T | null {
     return null;
   }
-  getViewWithId<T extends IView>(id: string): T | null {
+  getViewWithId<T extends IView>(_id: string): T | null {
     return null;
   }
-  openView<T extends IView>(
-    id: string,
-    focus?: boolean | undefined,
-  ): Promise<T | null> {
+  openView<T extends IView>(_id: string, _focus?: boolean): Promise<T | null> {
     return Promise.resolve(null);
   }
-  closeView(id: string): void {}
-  getViewProgressIndicator(id: string) {
+  closeView(_id: string): void {}
+  getViewProgressIndicator(_id: string) {
     return null!;
   }
-  getActiveViewPaneContainerWithId(id: string) {
+  getActiveViewPaneContainerWithId(_id: string) {
     return null;
   }
   getFocusedViewName(): string {
@@ -2029,29 +2032,29 @@ export class TestEditorGroupsService implements IEditorGroupsService {
     return this.groups.length;
   }
 
-  getPart(group: number | IEditorGroup): IEditorPart {
+  getPart(_group: number | IEditorGroup): IEditorPart {
     return this;
   }
-  saveWorkingSet(name: string): IEditorWorkingSet {
+  saveWorkingSet(_name: string): IEditorWorkingSet {
     throw new Error("Method not implemented.");
   }
   getWorkingSets(): IEditorWorkingSet[] {
     throw new Error("Method not implemented.");
   }
   applyWorkingSet(
-    workingSet: IEditorWorkingSet | "empty",
-    options?: IEditorWorkingSetOptions,
+    _workingSet: IEditorWorkingSet | "empty",
+    _options?: IEditorWorkingSetOptions,
   ): Promise<boolean> {
     throw new Error("Method not implemented.");
   }
   readonly isApplyingWorkingSet = false;
   readonly onDidChangeApplyingWorkingSet = Event.None;
   resolveWorkingSet(
-    workingSet: IEditorWorkingSet,
+    _workingSet: IEditorWorkingSet,
   ): IResolvedEditorWorkingSet | undefined {
     throw new Error("Method not implemented.");
   }
-  deleteWorkingSet(workingSet: IEditorWorkingSet): Promise<boolean> {
+  deleteWorkingSet(_workingSet: IEditorWorkingSet): Promise<boolean> {
     throw new Error("Method not implemented.");
   }
   getGroups(_order?: GroupsOrder): readonly IEditorGroup[] {
@@ -2130,13 +2133,13 @@ export class TestEditorGroupsService implements IEditorGroupsService {
   ): IEditorGroup {
     throw new Error("not implemented");
   }
-  centerLayout(active: boolean): void {}
+  centerLayout(_active: boolean): void {}
   isLayoutCentered(): boolean {
     return false;
   }
   createEditorDropTarget(
-    container: HTMLElement,
-    delegate: IEditorDropTargetDelegate,
+    _container: HTMLElement,
+    _delegate: IEditorDropTargetDelegate,
   ): IDisposable {
     return Disposable.None;
   }
@@ -2145,18 +2148,18 @@ export class TestEditorGroupsService implements IEditorGroupsService {
   ): IDisposable {
     throw new Error("not implemented");
   }
-  getScopedInstantiationService(part: IEditorPart): IInstantiationService {
+  getScopedInstantiationService(_part: IEditorPart): IInstantiationService {
     throw new Error("Method not implemented.");
   }
 
   partOptions!: IEditorPartOptions;
-  enforcePartOptions(options: IEditorPartOptions): IDisposable {
+  enforcePartOptions(_options: IEditorPartOptions): IDisposable {
     return Disposable.None;
   }
 
   readonly mainPart = this;
   readonly activeModalEditorPart: IModalEditorPart | undefined = undefined;
-  registerEditorPart(part: any): IDisposable {
+  registerEditorPart(_part: any): IDisposable {
     return Disposable.None;
   }
   createAuxiliaryEditorPart(): Promise<IAuxiliaryEditorPart> {
@@ -2224,10 +2227,10 @@ export class TestEditorGroupView implements IEditorGroupView {
   getIndexOfEditor(_editor: EditorInput): number {
     return -1;
   }
-  isFirst(editor: EditorInput): boolean {
+  isFirst(_editor: EditorInput): boolean {
     return false;
   }
-  isLast(editor: EditorInput): boolean {
+  isLast(_editor: EditorInput): boolean {
     return false;
   }
   openEditor(
@@ -2260,7 +2263,7 @@ export class TestEditorGroupView implements IEditorGroupView {
   isSelected(_editor: EditorInput): boolean {
     return false;
   }
-  contains(candidate: EditorInput | IUntypedEditorInput): boolean {
+  contains(_candidate: EditorInput | IUntypedEditorInput): boolean {
     return false;
   }
   moveEditor(
@@ -2285,26 +2288,26 @@ export class TestEditorGroupView implements IEditorGroupView {
     _editors: EditorInputWithOptions[],
     _target: IEditorGroup,
   ): void {}
-  async closeEditor(
+  closeEditor(
     _editor?: EditorInput,
-    options?: ICloseEditorOptions,
+    _options?: ICloseEditorOptions,
   ): Promise<boolean> {
-    return true;
+    return Promise.resolve(true);
   }
-  async closeEditors(
+  closeEditors(
     _editors: EditorInput[] | ICloseEditorsFilter,
-    options?: ICloseEditorOptions,
+    _options?: ICloseEditorOptions,
   ): Promise<boolean> {
-    return true;
+    return Promise.resolve(true);
   }
-  closeAllEditors(options?: ICloseAllEditorsOptions): any {
+  closeAllEditors(_options?: ICloseAllEditorsOptions): any {
     return true;
   }
   async replaceEditors(_editors: IEditorReplacement[]): Promise<void> {}
   pinEditor(_editor?: EditorInput): void {}
-  stickEditor(editor?: EditorInput | undefined): void {}
-  unstickEditor(editor?: EditorInput | undefined): void {}
-  lock(locked: boolean): void {}
+  stickEditor(_editor?: EditorInput): void {}
+  unstickEditor(_editor?: EditorInput): void {}
+  lock(_locked: boolean): void {}
   focus(): void {}
   get scopedContextKeyService(): IContextKeyService {
     throw new Error("not implemented");
@@ -2338,21 +2341,21 @@ export class TestEditorGroupAccessor implements IEditorGroupsView {
   onDidChangeEditorPartOptions = Event.None;
   onDidVisibilityChange = Event.None;
 
-  getGroup(identifier: number): IEditorGroupView | undefined {
+  getGroup(_identifier: number): IEditorGroupView | undefined {
     throw new Error("Method not implemented.");
   }
-  getGroups(order: GroupsOrder): IEditorGroupView[] {
+  getGroups(_order: GroupsOrder): IEditorGroupView[] {
     throw new Error("Method not implemented.");
   }
-  activateGroup(identifier: number | IEditorGroupView): IEditorGroupView {
+  activateGroup(_identifier: number | IEditorGroupView): IEditorGroupView {
     throw new Error("Method not implemented.");
   }
-  restoreGroup(identifier: number | IEditorGroupView): IEditorGroupView {
+  restoreGroup(_identifier: number | IEditorGroupView): IEditorGroupView {
     throw new Error("Method not implemented.");
   }
   addGroup(
-    location: number | IEditorGroupView,
-    direction: GroupDirection,
+    _location: number | IEditorGroupView,
+    _direction: GroupDirection,
   ): IEditorGroupView {
     throw new Error("Method not implemented.");
   }
@@ -2367,39 +2370,39 @@ export class TestEditorGroupAccessor implements IEditorGroupsView {
     return location;
   }
   mergeGroup(
-    group: number | IEditorGroupView,
-    target: number | IEditorGroupView,
-    options?: IMergeGroupOptions | undefined,
+    _group: number | IEditorGroupView,
+    _target: number | IEditorGroupView,
+    _options?: IMergeGroupOptions,
   ): boolean {
     throw new Error("Method not implemented.");
   }
   moveGroup(
-    group: number | IEditorGroupView,
-    location: number | IEditorGroupView,
-    direction: GroupDirection,
+    _group: number | IEditorGroupView,
+    _location: number | IEditorGroupView,
+    _direction: GroupDirection,
   ): IEditorGroupView {
     throw new Error("Method not implemented.");
   }
   copyGroup(
-    group: number | IEditorGroupView,
-    location: number | IEditorGroupView,
-    direction: GroupDirection,
+    _group: number | IEditorGroupView,
+    _location: number | IEditorGroupView,
+    _direction: GroupDirection,
   ): IEditorGroupView {
     throw new Error("Method not implemented.");
   }
-  removeGroup(group: number | IEditorGroupView): void {
+  removeGroup(_group: number | IEditorGroupView): void {
     throw new Error("Method not implemented.");
   }
   arrangeGroups(
-    arrangement: GroupsArrangement,
-    target?: number | IEditorGroupView | undefined,
+    _arrangement: GroupsArrangement,
+    _target?: number | IEditorGroupView,
   ): void {
     throw new Error("Method not implemented.");
   }
-  toggleMaximizeGroup(group: number | IEditorGroupView): void {
+  toggleMaximizeGroup(_group: number | IEditorGroupView): void {
     throw new Error("Method not implemented.");
   }
-  toggleExpandGroup(group: number | IEditorGroupView): void {
+  toggleExpandGroup(_group: number | IEditorGroupView): void {
     throw new Error("Method not implemented.");
   }
 }
@@ -2442,7 +2445,7 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
   visibleEditorPanes: readonly IVisibleEditorPane[] = [];
   visibleTextEditorControls = [];
   getVisibleTextEditorControls(
-    order: EditorsOrder,
+    _order: EditorsOrder,
   ): readonly (IEditor | IDiffEditor)[] {
     return this.visibleTextEditorControls;
   }
@@ -2452,7 +2455,7 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
   constructor(private editorGroupService?: IEditorGroupsService) {
     super();
   }
-  createScoped(editorGroupsContainer: IEditorGroupsContainer): IEditorService {
+  createScoped(_editorGroupsContainer: IEditorGroupsContainer): IEditorService {
     return this;
   }
   getEditors() {
@@ -2476,8 +2479,8 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
   ): Promise<ITextDiffEditorPane | undefined>;
   async openEditor(
     editor: EditorInput | IUntypedEditorInput,
-    optionsOrGroup?: IEditorOptions | PreferredGroup,
-    group?: PreferredGroup,
+    _optionsOrGroup?: IEditorOptions | PreferredGroup,
+    _group?: PreferredGroup,
   ): Promise<IEditorPane | undefined> {
     // openEditor takes ownership of the input, register it to the TestEditorService
     // so it's not marked as leaked during tests.
@@ -2487,12 +2490,12 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
     return undefined;
   }
   async closeEditor(
-    editor: IEditorIdentifier,
-    options?: ICloseEditorOptions,
+    _editor: IEditorIdentifier,
+    _options?: ICloseEditorOptions,
   ): Promise<void> {}
   async closeEditors(
-    editors: IEditorIdentifier[],
-    options?: ICloseEditorOptions,
+    _editors: IEditorIdentifier[],
+    _options?: ICloseEditorOptions,
   ): Promise<void> {}
   doResolveEditorOpenRequest(
     editor: EditorInput | IUntypedEditorInput,
@@ -2520,21 +2523,21 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
     return Promise.resolve(undefined);
   }
   save(
-    editors: IEditorIdentifier[],
-    options?: ISaveEditorsOptions,
+    _editors: IEditorIdentifier[],
+    _options?: ISaveEditorsOptions,
   ): Promise<ISaveEditorsResult> {
     throw new Error("Method not implemented.");
   }
-  saveAll(options?: ISaveEditorsOptions): Promise<ISaveEditorsResult> {
+  saveAll(_options?: ISaveEditorsOptions): Promise<ISaveEditorsResult> {
     throw new Error("Method not implemented.");
   }
   revert(
-    editors: IEditorIdentifier[],
-    options?: IRevertOptions,
+    _editors: IEditorIdentifier[],
+    _options?: IRevertOptions,
   ): Promise<boolean> {
     throw new Error("Method not implemented.");
   }
-  revertAll(options?: IRevertAllEditorsOptions): Promise<boolean> {
+  revertAll(_options?: IRevertAllEditorsOptions): Promise<boolean> {
     throw new Error("Method not implemented.");
   }
 }
@@ -2690,7 +2693,7 @@ export class TestWillShutdownEvent implements WillShutdownEvent {
 
   join(
     promise: Promise<void> | (() => Promise<void>),
-    joiner: IWillShutdownEventJoiner,
+    _joiner: IWillShutdownEventJoiner,
   ): void {
     this.value.push(typeof promise === "function" ? promise() : promise);
   }
@@ -2735,7 +2738,7 @@ export class TestTextResourceConfigurationService implements ITextResourceConfig
     resource: URI,
     key: string,
     value: any,
-    configurationTarget?: ConfigurationTarget,
+    _configurationTarget?: ConfigurationTarget,
   ): Promise<void> {
     return this.configurationService.updateValue(key, value);
   }
@@ -2944,34 +2947,32 @@ export class TestHostService implements IHostService {
 
   async focus(): Promise<void> {}
   async moveTop(): Promise<void> {}
-  async getCursorScreenPoint(): Promise<undefined> {
-    return undefined;
+  getCursorScreenPoint(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
 
-  async getWindows(options: unknown) {
-    return [];
+  getWindows(_options: unknown) {
+    return Promise.resolve([]);
   }
 
   async openWindow(
-    arg1?: IOpenEmptyWindowOptions | IWindowOpenable[],
-    arg2?: IOpenWindowOptions,
+    _arg1?: IOpenEmptyWindowOptions | IWindowOpenable[],
+    _arg2?: IOpenWindowOptions,
   ): Promise<void> {}
 
   async toggleFullScreen(): Promise<void> {}
 
-  async getScreenshot(rect?: IRectangle): Promise<VSBuffer | undefined> {
-    return undefined;
+  getScreenshot(_rect?: IRectangle): Promise<VSBuffer | undefined> {
+    return Promise.resolve(undefined);
   }
 
-  async getNativeWindowHandle(
-    _windowId: number,
-  ): Promise<VSBuffer | undefined> {
-    return undefined;
+  getNativeWindowHandle(_windowId: number): Promise<VSBuffer | undefined> {
+    return Promise.resolve(undefined);
   }
 
   async showToast(
     _options: IToastOptions,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IToastResult> {
     return { supported: false, clicked: false };
   }
@@ -3076,7 +3077,7 @@ export function registerTestEditor(
     }
 
     class EditorsObserverTestEditorInputSerializer implements IEditorSerializer {
-      canSerialize(editorInput: EditorInput): boolean {
+      canSerialize(_editorInput: EditorInput): boolean {
         return true;
       }
 
@@ -3243,39 +3244,39 @@ export class TestFileEditorInput
         other.options?.override === undefined)
     );
   }
-  setPreferredResource(resource: URI): void {}
-  async setEncoding(encoding: string) {}
+  setPreferredResource(_resource: URI): void {}
+  async setEncoding(_encoding: string) {}
   getEncoding() {
     return undefined;
   }
-  setPreferredName(name: string): void {}
-  setPreferredDescription(description: string): void {}
-  setPreferredEncoding(encoding: string) {}
-  setPreferredContents(contents: string): void {}
-  setLanguageId(languageId: string, source?: string) {}
-  setPreferredLanguageId(languageId: string) {}
+  setPreferredName(_name: string): void {}
+  setPreferredDescription(_description: string): void {}
+  setPreferredEncoding(_encoding: string) {}
+  setPreferredContents(_contents: string): void {}
+  setLanguageId(_languageId: string, _source?: string) {}
+  setPreferredLanguageId(_languageId: string) {}
   setForceOpenAsBinary(): void {}
   setFailToOpen(): void {
     this.fails = true;
   }
   override async save(
-    groupId: GroupIdentifier,
-    options?: ISaveOptions,
+    _groupId: GroupIdentifier,
+    _options?: ISaveOptions,
   ): Promise<EditorInput | undefined> {
     this.gotSaved = true;
     this.dirty = false;
     return this;
   }
   override async saveAs(
-    groupId: GroupIdentifier,
-    options?: ISaveOptions,
+    _groupId: GroupIdentifier,
+    _options?: ISaveOptions,
   ): Promise<EditorInput | undefined> {
     this.gotSavedAs = true;
     return this;
   }
   override async revert(
-    group: GroupIdentifier,
-    options?: IRevertOptions,
+    _group: GroupIdentifier,
+    _options?: IRevertOptions,
   ): Promise<void> {
     this.gotReverted = true;
     this.gotSaved = false;
@@ -3382,7 +3383,7 @@ export class TestEditorPart
     }
   }
 
-  registerEditorPart(part: IEditorPart): IDisposable {
+  registerEditorPart(_part: IEditorPart): IDisposable {
     return Disposable.None;
   }
 
@@ -3398,39 +3399,39 @@ export class TestEditorPart
     throw new Error("Method not implemented.");
   }
 
-  getScopedInstantiationService(part: IEditorPart): IInstantiationService {
+  getScopedInstantiationService(_part: IEditorPart): IInstantiationService {
     throw new Error("Method not implemented.");
   }
 
-  getPart(group: number | IEditorGroup): IEditorPart {
+  getPart(_group: number | IEditorGroup): IEditorPart {
     return this;
   }
 
-  saveWorkingSet(name: string): IEditorWorkingSet {
+  saveWorkingSet(_name: string): IEditorWorkingSet {
     throw new Error("Method not implemented.");
   }
   getWorkingSets(): IEditorWorkingSet[] {
     throw new Error("Method not implemented.");
   }
   applyWorkingSet(
-    workingSet: IEditorWorkingSet | "empty",
-    options?: IEditorWorkingSetOptions,
+    _workingSet: IEditorWorkingSet | "empty",
+    _options?: IEditorWorkingSetOptions,
   ): Promise<boolean> {
     throw new Error("Method not implemented.");
   }
   readonly isApplyingWorkingSet = false;
   readonly onDidChangeApplyingWorkingSet = Event.None;
   resolveWorkingSet(
-    workingSet: IEditorWorkingSet,
+    _workingSet: IEditorWorkingSet,
   ): IResolvedEditorWorkingSet | undefined {
     throw new Error("Method not implemented.");
   }
-  deleteWorkingSet(workingSet: IEditorWorkingSet): Promise<boolean> {
+  deleteWorkingSet(_workingSet: IEditorWorkingSet): Promise<boolean> {
     throw new Error("Method not implemented.");
   }
 
   registerContextKeyProvider<T extends ContextKeyValue>(
-    provider: IEditorGroupContextKeyProvider<T>,
+    _provider: IEditorGroupContextKeyProvider<T>,
   ): IDisposable {
     throw new Error("Method not implemented.");
   }
@@ -3569,30 +3570,28 @@ export class TestWorkspacesService implements IWorkspacesService {
   onDidChangeRecentlyOpened = Event.None;
 
   async createUntitledWorkspace(
-    folders?: IWorkspaceFolderCreationData[],
-    remoteAuthority?: string,
+    _folders?: IWorkspaceFolderCreationData[],
+    _remoteAuthority?: string,
   ): Promise<IWorkspaceIdentifier> {
     throw new Error("Method not implemented.");
   }
   async deleteUntitledWorkspace(
-    workspace: IWorkspaceIdentifier,
+    _workspace: IWorkspaceIdentifier,
   ): Promise<void> {}
-  async addRecentlyOpened(recents: IRecent[]): Promise<void> {}
-  async removeRecentlyOpened(workspaces: URI[]): Promise<void> {}
+  async addRecentlyOpened(_recents: IRecent[]): Promise<void> {}
+  async removeRecentlyOpened(_workspaces: URI[]): Promise<void> {}
   async clearRecentlyOpened(): Promise<void> {}
   async getRecentlyOpened(): Promise<IRecentlyOpened> {
     return { files: [], workspaces: [] };
   }
-  async getDirtyWorkspaces(): Promise<
-    (IFolderBackupInfo | IWorkspaceBackupInfo)[]
-  > {
-    return [];
+  getDirtyWorkspaces(): Promise<(IFolderBackupInfo | IWorkspaceBackupInfo)[]> {
+    return Promise.resolve([]);
   }
-  async enterWorkspace(path: URI): Promise<IEnterWorkspaceResult | undefined> {
+  async enterWorkspace(_path: URI): Promise<IEnterWorkspaceResult | undefined> {
     throw new Error("Method not implemented.");
   }
   async getWorkspaceIdentifier(
-    workspacePath: URI,
+    _workspacePath: URI,
   ): Promise<IWorkspaceIdentifier> {
     throw new Error("Method not implemented.");
   }
@@ -3604,32 +3603,32 @@ export class TestTerminalInstanceService implements ITerminalInstanceService {
   declare readonly _serviceBrand: undefined;
 
   convertProfileToShellLaunchConfig(
-    shellLaunchConfigOrProfile?: IShellLaunchConfig | ITerminalProfile,
-    cwd?: string | URI,
+    _shellLaunchConfigOrProfile?: IShellLaunchConfig | ITerminalProfile,
+    _cwd?: string | URI,
   ): IShellLaunchConfig {
     throw new Error("Method not implemented.");
   }
   preparePathForTerminalAsync(
-    path: string,
-    executable: string | undefined,
-    title: string,
-    shellType: TerminalShellType,
-    remoteAuthority: string | undefined,
+    _path: string,
+    _executable: string | undefined,
+    _title: string,
+    _shellType: TerminalShellType,
+    _remoteAuthority: string | undefined,
   ): Promise<string> {
     throw new Error("Method not implemented.");
   }
   createInstance(
-    options: ICreateTerminalOptions,
-    target: TerminalLocation,
+    _options: ICreateTerminalOptions,
+    _target: TerminalLocation,
   ): ITerminalInstance {
     throw new Error("Method not implemented.");
   }
   async getBackend(
-    remoteAuthority?: string,
+    _remoteAuthority?: string,
   ): Promise<ITerminalBackend | undefined> {
     throw new Error("Method not implemented.");
   }
-  didRegisterBackend(backend: ITerminalBackend): void {
+  didRegisterBackend(_backend: ITerminalBackend): void {
     throw new Error("Method not implemented.");
   }
   getRegisteredBackends(): IterableIterator<ITerminalBackend> {
@@ -3647,45 +3646,45 @@ export class TestTerminalEditorService implements ITerminalEditorService {
   onDidChangeActiveInstance = Event.None;
   onDidChangeInstances = Event.None;
   openEditor(
-    instance: ITerminalInstance,
-    editorOptions?: TerminalEditorLocation,
+    _instance: ITerminalInstance,
+    _editorOptions?: TerminalEditorLocation,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  detachInstance(instance: ITerminalInstance): void {
+  detachInstance(_instance: ITerminalInstance): void {
     throw new Error("Method not implemented.");
   }
   splitInstance(
-    instanceToSplit: ITerminalInstance,
-    shellLaunchConfig?: IShellLaunchConfig,
+    _instanceToSplit: ITerminalInstance,
+    _shellLaunchConfig?: IShellLaunchConfig,
   ): Promise<ITerminalInstance> {
     throw new Error("Method not implemented.");
   }
-  revealActiveEditor(preserveFocus?: boolean): Promise<void> {
+  revealActiveEditor(_preserveFocus?: boolean): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  resolveResource(instance: ITerminalInstance): URI {
+  resolveResource(_instance: ITerminalInstance): URI {
     throw new Error("Method not implemented.");
   }
   reviveInput(
-    deserializedInput: IDeserializedTerminalEditorInput,
+    _deserializedInput: IDeserializedTerminalEditorInput,
   ): TerminalEditorInput {
     throw new Error("Method not implemented.");
   }
-  getInputFromResource(resource: URI): TerminalEditorInput {
+  getInputFromResource(_resource: URI): TerminalEditorInput {
     throw new Error("Method not implemented.");
   }
-  setActiveInstance(instance: ITerminalInstance): void {
+  setActiveInstance(_instance: ITerminalInstance): void {
     throw new Error("Method not implemented.");
   }
   focusActiveInstance(): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  async focusInstance(instance: ITerminalInstance): Promise<void> {
+  async focusInstance(_instance: ITerminalInstance): Promise<void> {
     throw new Error("Method not implemented.");
   }
   getInstanceFromResource(
-    resource: URI | undefined,
+    _resource: URI | undefined,
   ): ITerminalInstance | undefined {
     throw new Error("Method not implemented.");
   }
@@ -3721,41 +3720,43 @@ export class TestTerminalGroupService implements ITerminalGroupService {
   onDidChangeInstanceCapability = Event.None;
   onDidChangeActiveInstance = Event.None;
   onDidChangeInstances = Event.None;
-  createGroup(instance?: any): ITerminalGroup {
+  createGroup(_instance?: any): ITerminalGroup {
     throw new Error("Method not implemented.");
   }
-  getGroupForInstance(instance: ITerminalInstance): ITerminalGroup | undefined {
+  getGroupForInstance(
+    _instance: ITerminalInstance,
+  ): ITerminalGroup | undefined {
     throw new Error("Method not implemented.");
   }
   moveGroup(
-    source: ITerminalInstance | ITerminalInstance[],
-    target: ITerminalInstance,
+    _source: ITerminalInstance | ITerminalInstance[],
+    _target: ITerminalInstance,
   ): void {
     throw new Error("Method not implemented.");
   }
-  moveGroupToEnd(source: ITerminalInstance | ITerminalInstance[]): void {
+  moveGroupToEnd(_source: ITerminalInstance | ITerminalInstance[]): void {
     throw new Error("Method not implemented.");
   }
   moveInstance(
-    source: ITerminalInstance,
-    target: ITerminalInstance,
-    side: "before" | "after",
+    _source: ITerminalInstance,
+    _target: ITerminalInstance,
+    _side: "before" | "after",
   ): void {
     throw new Error("Method not implemented.");
   }
-  unsplitInstance(instance: ITerminalInstance): void {
+  unsplitInstance(_instance: ITerminalInstance): void {
     throw new Error("Method not implemented.");
   }
-  joinInstances(instances: ITerminalInstance[]): void {
+  joinInstances(_instances: ITerminalInstance[]): void {
     throw new Error("Method not implemented.");
   }
-  instanceIsSplit(instance: ITerminalInstance): boolean {
+  instanceIsSplit(_instance: ITerminalInstance): boolean {
     throw new Error("Method not implemented.");
   }
   getGroupLabels(): string[] {
     throw new Error("Method not implemented.");
   }
-  setActiveGroupByIndex(index: number): void {
+  setActiveGroupByIndex(_index: number): void {
     throw new Error("Method not implemented.");
   }
   setActiveGroupToNext(): void {
@@ -3764,13 +3765,13 @@ export class TestTerminalGroupService implements ITerminalGroupService {
   setActiveGroupToPrevious(): void {
     throw new Error("Method not implemented.");
   }
-  setActiveInstanceByIndex(terminalIndex: number): void {
+  setActiveInstanceByIndex(_terminalIndex: number): void {
     throw new Error("Method not implemented.");
   }
-  setContainer(container: HTMLElement): void {
+  setContainer(_container: HTMLElement): void {
     throw new Error("Method not implemented.");
   }
-  showPanel(focus?: boolean): Promise<void> {
+  showPanel(_focus?: boolean): Promise<void> {
     throw new Error("Method not implemented.");
   }
   hidePanel(): void {
@@ -3782,17 +3783,17 @@ export class TestTerminalGroupService implements ITerminalGroupService {
   focusHover(): void {
     throw new Error("Method not implemented.");
   }
-  setActiveInstance(instance: ITerminalInstance): void {
+  setActiveInstance(_instance: ITerminalInstance): void {
     throw new Error("Method not implemented.");
   }
   focusActiveInstance(): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  async focusInstance(instance: ITerminalInstance): Promise<void> {
+  async focusInstance(_instance: ITerminalInstance): Promise<void> {
     throw new Error("Method not implemented.");
   }
   getInstanceFromResource(
-    resource: URI | undefined,
+    _resource: URI | undefined,
   ): ITerminalInstance | undefined {
     throw new Error("Method not implemented.");
   }
@@ -3832,12 +3833,12 @@ export class TestTerminalProfileService implements ITerminalProfileService {
     throw new Error("Method not implemented.");
   }
   getContributedDefaultProfile(
-    shellLaunchConfig: IShellLaunchConfig,
+    _shellLaunchConfig: IShellLaunchConfig,
   ): Promise<IExtensionTerminalProfile | undefined> {
     throw new Error("Method not implemented.");
   }
   registerContributedProfile(
-    args: IRegisterContributedProfileArgs,
+    _args: IRegisterContributedProfileArgs,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
@@ -3847,19 +3848,22 @@ export class TestTerminalProfileService implements ITerminalProfileService {
     return Disposable.None;
   }
   getContributedProfileProvider(
-    extensionIdentifier: string,
-    id: string,
+    _extensionIdentifier: string,
+    _id: string,
   ): ITerminalProfileProvider | undefined {
     throw new Error("Method not implemented.");
   }
   registerTerminalProfileProvider(
-    extensionIdentifier: string,
-    id: string,
-    profileProvider: ITerminalProfileProvider,
+    _extensionIdentifier: string,
+    _id: string,
+    _profileProvider: ITerminalProfileProvider,
   ): IDisposable {
     throw new Error("Method not implemented.");
   }
-  overrideDefaultProfile(extensionIdentifier: string, id: string): IDisposable {
+  overrideDefaultProfile(
+    _extensionIdentifier: string,
+    _id: string,
+  ): IDisposable {
     return Disposable.None;
   }
 }
@@ -3867,25 +3871,23 @@ export class TestTerminalProfileService implements ITerminalProfileService {
 export class TestTerminalProfileResolverService implements ITerminalProfileResolverService {
   _serviceBrand: undefined;
   defaultProfileName = "";
-  resolveIcon(shellLaunchConfig: IShellLaunchConfig): void {}
+  resolveIcon(_shellLaunchConfig: IShellLaunchConfig): void {}
   async resolveShellLaunchConfig(
-    shellLaunchConfig: IShellLaunchConfig,
-    options: IShellLaunchConfigResolveOptions,
+    _shellLaunchConfig: IShellLaunchConfig,
+    _options: IShellLaunchConfigResolveOptions,
   ): Promise<void> {}
   async getDefaultProfile(
-    options: IShellLaunchConfigResolveOptions,
+    _options: IShellLaunchConfigResolveOptions,
   ): Promise<ITerminalProfile> {
     return { path: "/default", profileName: "Default", isDefault: true };
   }
-  async getDefaultShell(
-    options: IShellLaunchConfigResolveOptions,
-  ): Promise<string> {
-    return "/default";
+  getDefaultShell(_options: IShellLaunchConfigResolveOptions): Promise<string> {
+    return Promise.resolve("/default");
   }
-  async getDefaultShellArgs(
-    options: IShellLaunchConfigResolveOptions,
+  getDefaultShellArgs(
+    _options: IShellLaunchConfigResolveOptions,
   ): Promise<string | string[]> {
-    return [];
+    return Promise.resolve([]);
   }
   getDefaultIcon(): TerminalIcon & ThemeIcon {
     return Codicon.terminal;
@@ -3893,15 +3895,15 @@ export class TestTerminalProfileResolverService implements ITerminalProfileResol
   async getEnvironment(): Promise<IProcessEnvironment> {
     return env;
   }
-  getSafeConfigValue(key: string, os: OperatingSystem): unknown | undefined {
+  getSafeConfigValue(_key: string, _os: OperatingSystem): unknown | undefined {
     return undefined;
   }
-  getSafeConfigValueFullKey(key: string): unknown | undefined {
+  getSafeConfigValueFullKey(_key: string): unknown | undefined {
     return undefined;
   }
   createProfileFromShellAndShellArgs(
-    shell?: unknown,
-    shellArgs?: unknown,
+    _shell?: unknown,
+    _shellArgs?: unknown,
   ): Promise<string | ITerminalProfile> {
     throw new Error("Method not implemented.");
   }
@@ -3950,8 +3952,8 @@ export class TestQuickInputService implements IQuickInputService {
   ): Promise<T>;
   async pick<T extends IQuickPickItem>(
     picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
-    options?: Omit<IPickOptions<T>, "canPickMany">,
-    token?: CancellationToken,
+    _options?: Omit<IPickOptions<T>, "canPickMany">,
+    _token?: CancellationToken,
   ): Promise<T | undefined> {
     if (Array.isArray(picks)) {
       return <any>{
@@ -3966,7 +3968,7 @@ export class TestQuickInputService implements IQuickInputService {
 
   async input(
     options?: IInputOptions,
-    token?: CancellationToken,
+    _token?: CancellationToken,
   ): Promise<string> {
     return options ? "resolved" + options.prompt : "resolved";
   }
@@ -3992,7 +3994,7 @@ export class TestQuickInputService implements IQuickInputService {
   toggle(): void {
     throw new Error("not implemented.");
   }
-  navigate(next: boolean, quickNavigate?: IQuickNavigateConfiguration): void {
+  navigate(_next: boolean, _quickNavigate?: IQuickNavigateConfiguration): void {
     throw new Error("not implemented.");
   }
   accept(): Promise<void> {
@@ -4005,7 +4007,7 @@ export class TestQuickInputService implements IQuickInputService {
     throw new Error("not implemented.");
   }
   setAlignment(
-    alignment: "top" | "center" | { top: number; left: number },
+    _alignment: "top" | "center" | { top: number; left: number },
   ): void {
     throw new Error("not implemented.");
   }
@@ -4017,14 +4019,14 @@ export class TestQuickInputService implements IQuickInputService {
 class TestLanguageDetectionService implements ILanguageDetectionService {
   declare readonly _serviceBrand: undefined;
 
-  isEnabledForLanguage(languageId: string): boolean {
+  isEnabledForLanguage(_languageId: string): boolean {
     return false;
   }
-  async detectLanguage(
-    resource: URI,
-    supportedLangs?: string[] | undefined,
+  detectLanguage(
+    _resource: URI,
+    _supportedLangs?: string[],
   ): Promise<string | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 }
 
@@ -4034,27 +4036,30 @@ export class TestRemoteAgentService implements IRemoteAgentService {
   getConnection(): IRemoteAgentConnection | null {
     return null;
   }
-  async getEnvironment(): Promise<IRemoteAgentEnvironment | null> {
-    return null;
+  getEnvironment(): Promise<IRemoteAgentEnvironment | null> {
+    return Promise.resolve(null);
   }
-  async getRawEnvironment(): Promise<IRemoteAgentEnvironment | null> {
-    return null;
+  getRawEnvironment(): Promise<IRemoteAgentEnvironment | null> {
+    return Promise.resolve(null);
   }
-  async getExtensionHostExitInfo(
-    reconnectionToken: string,
+  getExtensionHostExitInfo(
+    _reconnectionToken: string,
   ): Promise<IExtensionHostExitInfo | null> {
-    return null;
+    return Promise.resolve(null);
   }
-  async getDiagnosticInfo(
-    options: IDiagnosticInfoOptions,
+  getDiagnosticInfo(
+    _options: IDiagnosticInfoOptions,
   ): Promise<IDiagnosticInfo | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
-  async updateTelemetryLevel(telemetryLevel: TelemetryLevel): Promise<void> {}
-  async logTelemetry(eventName: string, data?: ITelemetryData): Promise<void> {}
+  async updateTelemetryLevel(_telemetryLevel: TelemetryLevel): Promise<void> {}
+  async logTelemetry(
+    _eventName: string,
+    _data?: ITelemetryData,
+  ): Promise<void> {}
   async flushTelemetry(): Promise<void> {}
-  async getRoundTripTime(): Promise<number | undefined> {
-    return undefined;
+  getRoundTripTime(): Promise<number | undefined> {
+    return Promise.resolve(undefined);
   }
   async endConnection(): Promise<void> {}
 }
@@ -4072,40 +4077,40 @@ export class TestRemoteExtensionsScannerService implements IRemoteExtensionsScan
 export class TestWorkbenchExtensionEnablementService implements IWorkbenchExtensionEnablementService {
   _serviceBrand: undefined;
   onEnablementChanged = Event.None;
-  getEnablementState(extension: IExtension): EnablementState {
+  getEnablementState(_extension: IExtension): EnablementState {
     return EnablementState.EnabledGlobally;
   }
   getEnablementStates(
-    extensions: IExtension[],
-    workspaceTypeOverrides?: { trusted?: boolean | undefined } | undefined,
+    _extensions: IExtension[],
+    _workspaceTypeOverrides?: { trusted?: boolean | undefined },
   ): EnablementState[] {
     return [];
   }
   getDependenciesEnablementStates(
-    extension: IExtension,
+    _extension: IExtension,
   ): [IExtension, EnablementState][] {
     return [];
   }
-  canChangeEnablement(extension: IExtension): boolean {
+  canChangeEnablement(_extension: IExtension): boolean {
     return true;
   }
-  canChangeWorkspaceEnablement(extension: IExtension): boolean {
+  canChangeWorkspaceEnablement(_extension: IExtension): boolean {
     return true;
   }
-  isEnabled(extension: IExtension): boolean {
+  isEnabled(_extension: IExtension): boolean {
     return true;
   }
-  isEnabledEnablementState(enablementState: EnablementState): boolean {
+  isEnabledEnablementState(_enablementState: EnablementState): boolean {
     return true;
   }
-  isDisabledGlobally(extension: IExtension): boolean {
+  isDisabledGlobally(_extension: IExtension): boolean {
     return false;
   }
-  async setEnablement(
-    extensions: IExtension[],
-    state: EnablementState,
+  setEnablement(
+    _extensions: IExtension[],
+    _state: EnablementState,
   ): Promise<boolean[]> {
-    return [];
+    return Promise.resolve([]);
   }
   async updateExtensionsEnablementsWhenWorkspaceTrustChanges(): Promise<void> {}
 }
@@ -4127,75 +4132,70 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
   onDidEnableExtensions = Event.None;
   preferPreReleases = true;
   installVSIX(
-    location: URI,
-    manifest: Readonly<IRelaxedExtensionManifest>,
-    installOptions?: InstallOptions | undefined,
+    _location: URI,
+    _manifest: Readonly<IRelaxedExtensionManifest>,
+    _installOptions?: InstallOptions,
   ): Promise<ILocalExtension> {
     throw new Error("Method not implemented.");
   }
-  installFromLocation(location: URI): Promise<ILocalExtension> {
+  installFromLocation(_location: URI): Promise<ILocalExtension> {
     throw new Error("Method not implemented.");
   }
   installGalleryExtensions(
-    extensions: InstallExtensionInfo[],
+    _extensions: InstallExtensionInfo[],
   ): Promise<InstallExtensionResult[]> {
     throw new Error("Method not implemented.");
   }
   async updateFromGallery(
     gallery: IGalleryExtension,
     extension: ILocalExtension,
-    installOptions?: InstallOptions | undefined,
+    _installOptions?: InstallOptions,
   ): Promise<ILocalExtension> {
     return extension;
   }
-  zip(extension: ILocalExtension): Promise<URI> {
+  zip(_extension: ILocalExtension): Promise<URI> {
     throw new Error("Method not implemented.");
   }
-  getManifest(vsix: URI): Promise<Readonly<IRelaxedExtensionManifest>> {
+  getManifest(_vsix: URI): Promise<Readonly<IRelaxedExtensionManifest>> {
     throw new Error("Method not implemented.");
   }
-  install(
-    vsix: URI,
-    options?: InstallOptions | undefined,
-  ): Promise<ILocalExtension> {
+  install(_vsix: URI, _options?: InstallOptions): Promise<ILocalExtension> {
     throw new Error("Method not implemented.");
   }
   isAllowed(): true | IMarkdownString {
     return true;
   }
-  async canInstall(extension: IGalleryExtension): Promise<true> {
-    return true;
+  canInstall(_extension: IGalleryExtension): Promise<true> {
+    return Promise.resolve(true);
   }
   installFromGallery(
-    extension: IGalleryExtension,
-    options?: InstallOptions | undefined,
+    _extension: IGalleryExtension,
+    _options?: InstallOptions,
   ): Promise<ILocalExtension> {
     throw new Error("Method not implemented.");
   }
   uninstall(
-    extension: ILocalExtension,
-    options?: UninstallOptions | undefined,
+    _extension: ILocalExtension,
+    _options?: UninstallOptions,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  uninstallExtensions(extensions: UninstallExtensionInfo[]): Promise<void> {
+  uninstallExtensions(_extensions: UninstallExtensionInfo[]): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  async getInstalled(
-    type?: ExtensionType | undefined,
-  ): Promise<ILocalExtension[]> {
-    return [];
+  getInstalled(_type?: ExtensionType): Promise<ILocalExtension[]> {
+    return Promise.resolve([]);
   }
   getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
     throw new Error("Method not implemented.");
   }
   async updateMetadata(
     local: ILocalExtension,
-    metadata: Partial<Metadata>,
+    _metadata: Partial<Metadata>,
   ): Promise<ILocalExtension> {
     return local;
   }
-  registerParticipant(pariticipant: IExtensionManagementParticipant): void {}
+  registerParticipant(_pariticipant: IExtensionManagementParticipant): void {}
   async getTargetPlatform(): Promise<TargetPlatform> {
     return TargetPlatform.UNDEFINED;
   }
@@ -4213,8 +4213,8 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
     throw new Error("Not Supported");
   }
   whenProfileChanged(
-    from: IUserDataProfile,
-    to: IUserDataProfile,
+    _from: IUserDataProfile,
+    _to: IUserDataProfile,
   ): Promise<void> {
     throw new Error("Not Supported");
   }
@@ -4230,15 +4230,15 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
   getExtensions(): Promise<IResourceExtension[]> {
     throw new Error("Method not implemented.");
   }
-  resetPinnedStateForAllUserExtensions(pinned: boolean): Promise<void> {
+  resetPinnedStateForAllUserExtensions(_pinned: boolean): Promise<void> {
     throw new Error("Method not implemented.");
   }
   getInstallableServers(
-    extension: IGalleryExtension,
+    _extension: IGalleryExtension,
   ): Promise<IExtensionManagementServer[]> {
     throw new Error("Method not implemented.");
   }
-  isPublisherTrusted(extension: IGalleryExtension): boolean {
+  isPublisherTrusted(_extension: IGalleryExtension): boolean {
     return false;
   }
   getTrustedPublishers() {
@@ -4247,64 +4247,60 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
   trustPublishers(): void {}
   untrustPublishers(): void {}
   async requestPublisherTrust(
-    extensions: InstallExtensionInfo[],
+    _extensions: InstallExtensionInfo[],
   ): Promise<void> {}
 }
 
 export class TestWebExtensionsScannerService implements IWebExtensionsScannerService {
   _serviceBrand: undefined;
   onDidChangeProfile = Event.None;
-  async scanSystemExtensions(): Promise<IExtension[]> {
-    return [];
+  scanSystemExtensions(): Promise<IExtension[]> {
+    return Promise.resolve([]);
   }
-  async scanUserExtensions(): Promise<IScannedExtension[]> {
-    return [];
+  scanUserExtensions(): Promise<IScannedExtension[]> {
+    return Promise.resolve([]);
   }
-  async scanExtensionsUnderDevelopment(): Promise<IExtension[]> {
-    return [];
+  scanExtensionsUnderDevelopment(): Promise<IExtension[]> {
+    return Promise.resolve([]);
   }
   async copyExtensions(): Promise<void> {
     throw new Error("Method not implemented.");
   }
   scanExistingExtension(
-    extensionLocation: URI,
-    extensionType: ExtensionType,
+    _extensionLocation: URI,
+    _extensionType: ExtensionType,
   ): Promise<IScannedExtension | null> {
     throw new Error("Method not implemented.");
   }
   addExtension(
-    location: URI,
-    metadata?:
-      | Partial<
-          IGalleryMetadata & {
-            isApplicationScoped: boolean;
-            isMachineScoped: boolean;
-            isBuiltin: boolean;
-            isSystem: boolean;
-            updated: boolean;
-            preRelease: boolean;
-            installedTimestamp: number;
-          }
-        >
-      | undefined,
+    _location: URI,
+    _metadata?: Partial<
+      IGalleryMetadata & {
+        isApplicationScoped: boolean;
+        isMachineScoped: boolean;
+        isBuiltin: boolean;
+        isSystem: boolean;
+        updated: boolean;
+        preRelease: boolean;
+        installedTimestamp: number;
+      }
+    >,
   ): Promise<IExtension> {
     throw new Error("Method not implemented.");
   }
   addExtensionFromGallery(
-    galleryExtension: IGalleryExtension,
-    metadata?:
-      | Partial<
-          IGalleryMetadata & {
-            isApplicationScoped: boolean;
-            isMachineScoped: boolean;
-            isBuiltin: boolean;
-            isSystem: boolean;
-            updated: boolean;
-            preRelease: boolean;
-            installedTimestamp: number;
-          }
-        >
-      | undefined,
+    _galleryExtension: IGalleryExtension,
+    _metadata?: Partial<
+      IGalleryMetadata & {
+        isApplicationScoped: boolean;
+        isMachineScoped: boolean;
+        isBuiltin: boolean;
+        isSystem: boolean;
+        updated: boolean;
+        preRelease: boolean;
+        installedTimestamp: number;
+      }
+    >,
   ): Promise<IExtension> {
     throw new Error("Method not implemented.");
   }
@@ -4312,14 +4308,14 @@ export class TestWebExtensionsScannerService implements IWebExtensionsScannerSer
     throw new Error("Method not implemented.");
   }
   updateMetadata(
-    extension: IScannedExtension,
-    metaData: Partial<Metadata>,
-    profileLocation: URI,
+    _extension: IScannedExtension,
+    _metaData: Partial<Metadata>,
+    _profileLocation: URI,
   ): Promise<IScannedExtension> {
     throw new Error("Method not implemented.");
   }
   scanExtensionManifest(
-    extensionLocation: URI,
+    _extensionLocation: URI,
   ): Promise<Readonly<IRelaxedExtensionManifest> | null> {
     throw new Error("Method not implemented.");
   }
@@ -4353,7 +4349,7 @@ export class TestContextMenuService implements IContextMenuService {
   readonly onDidHideContextMenu = Event.None;
 
   showContextMenu(
-    delegate: IContextMenuDelegate | IContextMenuMenuDelegate,
+    _delegate: IContextMenuDelegate | IContextMenuMenuDelegate,
   ): void {
     throw new Error("Method not implemented.");
   }
@@ -4371,27 +4367,23 @@ export class TestChatWidgetService implements IChatWidgetService {
   onDidChangeFocusedWidget = Event.None;
   onDidChangeFocusedSession = Event.None;
 
-  async reveal(widget: IChatWidget, preserveFocus?: boolean): Promise<boolean> {
-    return false;
+  reveal(_widget: IChatWidget, _preserveFocus?: boolean): Promise<boolean> {
+    return Promise.resolve(false);
   }
   revealRequest(): void {}
-  async revealWidget(
-    preserveFocus?: boolean,
-  ): Promise<IChatWidget | undefined> {
-    return undefined;
+  revealWidget(_preserveFocus?: boolean): Promise<IChatWidget | undefined> {
+    return Promise.resolve(undefined);
   }
-  registerWidgetRevealer(revealer: IChatWidgetRevealer): IDisposable {
+  registerWidgetRevealer(_revealer: IChatWidgetRevealer): IDisposable {
     return Disposable.None;
   }
-  async revealChatView(
-    preserveFocus?: boolean,
-  ): Promise<IChatWidget | undefined> {
-    return undefined;
+  revealChatView(_preserveFocus?: boolean): Promise<IChatWidget | undefined> {
+    return Promise.resolve(undefined);
   }
   getAllWidgets(): ReadonlyArray<IChatWidget> {
     return [];
   }
-  getWidgetByInputUri(uri: URI): IChatWidget | undefined {
+  getWidgetByInputUri(_uri: URI): IChatWidget | undefined {
     return undefined;
   }
   openSession(sessionResource: URI): Promise<IChatWidget | undefined>;
@@ -4400,22 +4392,22 @@ export class TestChatWidgetService implements IChatWidgetService {
     target?: PreferredGroup,
     options?: IChatEditorOptions,
   ): Promise<IChatWidget | undefined>;
-  async openSession(
-    sessionResource: unknown,
-    target?: unknown,
-    options?: unknown,
+  openSession(
+    _sessionResource: unknown,
+    _target?: unknown,
+    _options?: unknown,
   ): Promise<IChatWidget | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
-  getWidgetBySessionResource(sessionResource: URI): IChatWidget | undefined {
+  getWidgetBySessionResource(_sessionResource: URI): IChatWidget | undefined {
     return undefined;
   }
   getWidgetsByLocations(
-    location: ChatAgentLocation,
+    _location: ChatAgentLocation,
   ): ReadonlyArray<IChatWidget> {
     return [];
   }
-  register(newWidget: IChatWidget): IDisposable {
+  register(_newWidget: IChatWidget): IDisposable {
     return Disposable.None;
   }
 }

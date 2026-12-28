@@ -56,7 +56,7 @@ async function addCellAndRun(code: string, notebook: vscode.NotebookDocument) {
   );
   try {
     await event;
-  } catch (e) {
+  } catch {
     const result = notebook.cellAt(notebook.cellCount - 1);
     assert.fail(
       `Notebook change event was not triggered after executing newly added cell. Initial Cell count: ${initialCellCount}. Current cell count: ${notebook.cellCount}. execution summary: ${JSON.stringify(result.executionSummary)}`,

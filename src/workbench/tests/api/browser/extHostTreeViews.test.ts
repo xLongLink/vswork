@@ -98,7 +98,7 @@ suite("ExtHostTreeView", function () {
     onRefresh = new Emitter<{ [treeItemHandle: string]: ITreeItem }>();
 
     override async $registerTreeViewDataProvider(
-      treeViewId: string,
+      _treeViewId: string,
     ): Promise<void> {}
 
     override $refresh(
@@ -111,14 +111,14 @@ suite("ExtHostTreeView", function () {
     }
 
     override $reveal(
-      treeViewId: string,
-      itemInfo: { item: ITreeItem; parentChain: ITreeItem[] } | undefined,
-      options: IRevealOptions,
+      _treeViewId: string,
+      _itemInfo: { item: ITreeItem; parentChain: ITreeItem[] } | undefined,
+      _options: IRevealOptions,
     ): Promise<void> {
       return Promise.resolve();
     }
 
-    override $disposeTree(treeViewId: string): Promise<void> {
+    override $disposeTree(_treeViewId: string): Promise<void> {
       return Promise.resolve();
     }
   }
@@ -655,7 +655,7 @@ suite("ExtHostTreeView", function () {
   });
 
   test("refresh a parent node", () => {
-    return new Promise((c, e) => {
+    return new Promise((c, _e) => {
       store.add(
         target.onRefresh.event((actuals) => {
           assert.deepStrictEqual(["0/0:b"], Object.keys(actuals));

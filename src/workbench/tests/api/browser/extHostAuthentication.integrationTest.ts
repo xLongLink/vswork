@@ -167,19 +167,22 @@ class TestAuthUsageService implements IAuthenticationUsageService {
   initializeExtensionUsageCache(): Promise<void> {
     return Promise.resolve();
   }
-  extensionUsesAuth(extensionId: string): Promise<boolean> {
+  extensionUsesAuth(_extensionId: string): Promise<boolean> {
     return Promise.resolve(false);
   }
-  readAccountUsages(providerId: string, accountName: string): IAccountUsage[] {
+  readAccountUsages(
+    _providerId: string,
+    _accountName: string,
+  ): IAccountUsage[] {
     return [];
   }
-  removeAccountUsage(providerId: string, accountName: string): void {}
+  removeAccountUsage(_providerId: string, _accountName: string): void {}
   addAccountUsage(
-    providerId: string,
-    accountName: string,
-    scopes: ReadonlyArray<string>,
-    extensionId: string,
-    extensionName: string,
+    _providerId: string,
+    _accountName: string,
+    _scopes: ReadonlyArray<string>,
+    _extensionId: string,
+    _extensionName: string,
   ): void {}
 }
 

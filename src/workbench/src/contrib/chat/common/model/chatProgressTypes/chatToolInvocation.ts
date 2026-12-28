@@ -559,7 +559,7 @@ export class ChatToolInvocation implements IChatToolInvocation {
 
   private _setCompleted(
     result: IToolResult | undefined,
-    postConfirmed?: ConfirmedReason | undefined,
+    postConfirmed?: ConfirmedReason,
   ) {
     this._recordCompletion();
     if (

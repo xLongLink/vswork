@@ -149,7 +149,7 @@ const SUBDOMAIN_REQUIRED_TLDS = new Set([
 ]);
 
 const SCHEME_REGEX = /^([a-z][a-z0-9+\-.]*):/i;
-const JAVASCRIPT_QUERY_REGEX = /^javascript:[^;=().\"]*$/i;
+const JAVASCRIPT_QUERY_REGEX = /^javascript:[^;=()."]*$/i;
 const USERINFO_WITH_PASSWORD_REGEX = /^[^\s:@/?#]+:[^\s@/?#]+@/;
 const HOST_CHARS_REGEX = /^[a-zA-Z0-9\-._~%]+$/;
 const PORT_REGEX = /^\d+$/;

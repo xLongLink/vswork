@@ -595,7 +595,7 @@ export class EditSessionsContribution
             super(showOutputChannelCommand);
           }
 
-          run(accessor: ServicesAccessor, ...args: unknown[]) {
+          run(accessor: ServicesAccessor, ..._args: unknown[]) {
             const outputChannel = accessor.get(IOutputService);
             void outputChannel.showChannel(editSessionsLogId);
           }
@@ -887,7 +887,7 @@ export class EditSessionsContribution
             });
           }
 
-          async run(accessor: ServicesAccessor): Promise<void> {
+          async run(_accessor: ServicesAccessor): Promise<void> {
             const cancellationTokenSource = new CancellationTokenSource();
             await that.progressService.withProgress(
               {
@@ -1717,7 +1717,7 @@ export class EditSessionsContribution
             super(openLocalFolderCommand);
           }
 
-          async run(accessor: ServicesAccessor): Promise<URI | undefined> {
+          async run(_accessor: ServicesAccessor): Promise<URI | undefined> {
             const selection = await that.fileDialogService.showOpenDialog({
               title: localize(
                 "continueEditSession.openLocalFolder.title.v2",
@@ -1788,46 +1788,48 @@ export class EditSessionsContribution
       }),
     );
 
-    const command = await new Promise<string | undefined>((resolve, reject) => {
-      disposables.add(
-        quickPick.onDidHide(() => {
-          disposables.dispose();
-          resolve(undefined);
-        }),
-      );
+    const command = await new Promise<string | undefined>(
+      (resolve, _reject) => {
+        disposables.add(
+          quickPick.onDidHide(() => {
+            disposables.dispose();
+            resolve(undefined);
+          }),
+        );
 
-      disposables.add(
-        quickPick.onDidAccept((e) => {
-          const selection = quickPick.activeItems[0].command;
+        disposables.add(
+          quickPick.onDidAccept((_e) => {
+            const selection = quickPick.activeItems[0].command;
 
-          if (selection === installAdditionalContinueOnOptionsCommand.id) {
-            void this.commandService.executeCommand(
-              installAdditionalContinueOnOptionsCommand.id,
-            );
-          } else {
-            resolve(selection);
-            quickPick.hide();
-          }
-        }),
-      );
-
-      quickPick.show();
-
-      disposables.add(
-        quickPick.onDidTriggerItemButton(async (e) => {
-          if (e.item.documentation !== undefined) {
-            const uri = URI.isUri(e.item.documentation)
-              ? URI.parse(e.item.documentation)
-              : await this.commandService.executeCommand<URI>(
-                  e.item.documentation,
-                );
-            if (uri) {
-              void this.openerService.open(uri, { openExternal: true });
+            if (selection === installAdditionalContinueOnOptionsCommand.id) {
+              void this.commandService.executeCommand(
+                installAdditionalContinueOnOptionsCommand.id,
+              );
+            } else {
+              resolve(selection);
+              quickPick.hide();
             }
-          }
-        }),
-      );
-    });
+          }),
+        );
+
+        quickPick.show();
+
+        disposables.add(
+          quickPick.onDidTriggerItemButton(async (e) => {
+            if (e.item.documentation !== undefined) {
+              const uri = URI.isUri(e.item.documentation)
+                ? URI.parse(e.item.documentation)
+                : await this.commandService.executeCommand<URI>(
+                    e.item.documentation,
+                  );
+              if (uri) {
+                void this.openerService.open(uri, { openExternal: true });
+              }
+            }
+          }),
+        );
+      },
+    );
 
     quickPick.dispose();
 

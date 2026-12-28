@@ -1210,7 +1210,7 @@ export abstract class Workbench
         if (Array.isArray(storedFontInfo)) {
           FontMeasurements.restoreFontInfo(mainWindow, storedFontInfo);
         }
-      } catch (err) {
+      } catch {
         /* ignore */
       }
     }
@@ -2329,7 +2329,7 @@ export abstract class Workbench
   protected _onWillHideAuxiliaryBar(_hidden: boolean): void {}
 
   protected _applyAuxiliaryBarVisibility(
-    hidden: boolean,
+    _hidden: boolean,
     _source?: "resize",
   ): void {
     // Skipped before the grid exists: during startup the layout controller (a

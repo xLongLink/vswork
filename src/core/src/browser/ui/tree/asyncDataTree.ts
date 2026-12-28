@@ -1978,7 +1978,7 @@ export class AsyncDataTree<
   }
 
   protected shouldAutoExpandSingleChild(
-    node: IAsyncDataTreeNode<TInput, T>,
+    _node: IAsyncDataTreeNode<TInput, T>,
   ): boolean {
     return this.autoExpandSingleChildren;
   }

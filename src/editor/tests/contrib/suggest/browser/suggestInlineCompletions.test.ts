@@ -80,8 +80,8 @@ suite("Suggest Inline Completions", function () {
             provideCompletionItems(
               model: ITextModel,
               position: Position,
-              context: CompletionContext,
-              token: CancellationToken,
+              _context: CompletionContext,
+              _token: CancellationToken,
             ): ProviderResult<CompletionList> {
               const word = model.getWordUntilPosition(position);
               const range = new Range(

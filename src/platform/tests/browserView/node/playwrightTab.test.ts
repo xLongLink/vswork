@@ -32,20 +32,20 @@ class TestPage extends mock<PlaywrightPage>() {
     return this.currentUrl;
   }
 
-  override async consoleMessages() {
-    return [];
+  override consoleMessages() {
+    return Promise.resolve([]);
   }
 
-  override async pageErrors() {
-    return [];
+  override pageErrors() {
+    return Promise.resolve([]);
   }
 
-  override async title(): Promise<string> {
-    return "Private page";
+  override title(): Promise<string> {
+    return Promise.resolve("Private page");
   }
 
-  override async ariaSnapshot(): Promise<string> {
-    return "Private page content";
+  override ariaSnapshot(): Promise<string> {
+    return Promise.resolve("Private page content");
   }
 }
 
@@ -134,7 +134,7 @@ suite("PlaywrightTab", () => {
     page.dialogsOnEvaluation.push("alert");
 
     const result = await tab
-      .safeRunAgainstPage(async () => "clicked")
+      .safeRunAgainstPage(() => Promise.resolve("clicked"))
       .catch((error) => error.name);
 
     assert.deepStrictEqual(
@@ -176,7 +176,9 @@ suite("PlaywrightTab", () => {
   test("an action that opens no dialog waits for one evaluation per frame", async () => {
     const { page, tab } = createDialogTab();
 
-    const result = await tab.safeRunAgainstPage(async () => "clicked");
+    const result = await tab.safeRunAgainstPage(() =>
+      Promise.resolve("clicked"),
+    );
 
     assert.deepStrictEqual(
       { result, evaluations: page.evaluations },

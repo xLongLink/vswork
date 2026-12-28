@@ -3094,7 +3094,7 @@ suite("AutomationsCardsWidget", () => {
     );
   });
 
-  test("local follow-up progress overrides stale history but completion waits for authoritative history", async () => {
+  test("local follow-up progress overrides stale history but completion waits for authoritative history", () => {
     const {
       widget,
       automationService,
@@ -4013,7 +4013,7 @@ suite("AutomationsCardsWidget", () => {
   }
 
   for (const chatEnabled of [true, false]) {
-    test(`header manual split button supports toolbar navigation and import (chat enabled: ${chatEnabled})`, async () => {
+    test(`header manual split button supports toolbar navigation and import (chat enabled: ${chatEnabled})`, () => {
       const {
         actionFactories,
         automationService,
@@ -8349,7 +8349,7 @@ suite("AutomationsCardsWidget", () => {
     );
   });
 
-  test("empty-state Create with Agent button tracks chat readiness without a dropdown", async () => {
+  test("empty-state Create with Agent button tracks chat readiness without a dropdown", () => {
     const { automationService, commandService, contextKeyService, widget } =
       setup();
     const execute = stub(commandService, "executeCommand").resolves();
@@ -8661,7 +8661,7 @@ suite("AutomationsCardsWidget", () => {
       );
     });
 
-    test(`registered Accessible View suppresses disconnected hosts ${hasSavedAutomations ? "with" : "without"} saved automations`, async () => {
+    test(`registered Accessible View suppresses disconnected hosts ${hasSavedAutomations ? "with" : "without"} saved automations`, () => {
       const { automationService, instantiationService } = setup();
       automationService.setAutomations(
         hasSavedAutomations ? [automation()] : [],
@@ -13763,8 +13763,8 @@ suite("AutomationsCustomViewContribution — context key", () => {
     services.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override async openEditor() {
-          return undefined;
+        override openEditor() {
+          return Promise.resolve(undefined);
         }
       })(),
     );

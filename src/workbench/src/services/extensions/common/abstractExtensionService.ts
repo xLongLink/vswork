@@ -1481,7 +1481,7 @@ export abstract class AbstractExtensionService
           },
         );
       }
-    } catch (err) {
+    } catch {
       // maybe this wasn't an extension host crash and it was a permanent disconnection
     }
   }
@@ -1757,7 +1757,7 @@ export abstract class AbstractExtensionService
   private _safeInvokeIsEnabled(extension: IExtension): boolean {
     try {
       return this._extensionEnablementService.isEnabled(extension);
-    } catch (err) {
+    } catch {
       return false;
     }
   }

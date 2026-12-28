@@ -41,7 +41,7 @@ export class MainThreadLocalization
           language,
         );
       return uri;
-    } catch (e) {
+    } catch {
       return undefined;
     }
   }

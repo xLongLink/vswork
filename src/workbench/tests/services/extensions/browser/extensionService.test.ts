@@ -848,7 +848,7 @@ suite("ExtensionService", () => {
         createExtensionHost(
           runningLocations: ExtensionRunningLocationTracker,
           runningLocation: ExtensionRunningLocation,
-          isInitialStart: boolean,
+          _isInitialStart: boolean,
         ): IExtensionHost | null {
           return new (class extends mock<IExtensionHost>() {
             override runningLocation = runningLocation;
@@ -893,17 +893,17 @@ suite("ExtensionService", () => {
     public remoteExtHostIsReady = true;
     public localExtHostIsReady = true;
     protected _pickExtensionHostKind(
-      extensionId: ExtensionIdentifier,
-      extensionKinds: ExtensionKind[],
-      isInstalledLocally: boolean,
-      isInstalledRemotely: boolean,
-      preference: ExtensionRunningPreference,
+      _extensionId: ExtensionIdentifier,
+      _extensionKinds: ExtensionKind[],
+      _isInstalledLocally: boolean,
+      _isInstalledRemotely: boolean,
+      _preference: ExtensionRunningPreference,
     ): ExtensionHostKind | null {
       throw new Error("Method not implemented.");
     }
     protected override _doCreateExtensionHostManager(
       extensionHost: IExtensionHost,
-      initialActivationEvents: string[],
+      _initialActivationEvents: string[],
     ): IExtensionHostManager {
       const order = this.order;
       const stopSteps = this.stopSteps;
@@ -956,17 +956,17 @@ suite("ExtensionService", () => {
       // Return empty iterable - no extensions to resolve in tests
     }
     protected _scanSingleExtension(
-      extension: IExtension,
+      _extension: IExtension,
     ): Promise<IExtensionDescription | null> {
       throw new Error("Method not implemented.");
     }
-    protected _onExtensionHostExit(code: number): Promise<void> {
+    protected _onExtensionHostExit(_code: number): Promise<void> {
       throw new Error("Method not implemented.");
     }
     public readonly resolveAuthorityResults: (ResolverResult | Error)[] = [];
     public resolveAuthorityAttempts = 0;
     protected async _resolveAuthority(
-      remoteAuthority: string,
+      _remoteAuthority: string,
     ): Promise<ResolverResult> {
       this.resolveAuthorityAttempts++;
       const result = this.resolveAuthorityResults.shift();
@@ -1040,7 +1040,7 @@ suite("ExtensionService", () => {
     );
   });
 
-  teardown(async () => {
+  teardown(() => {
     disposables.dispose();
   });
 

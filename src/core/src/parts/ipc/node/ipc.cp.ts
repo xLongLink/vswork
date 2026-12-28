@@ -37,7 +37,7 @@ export class Server<TContext extends string> extends IPCServer<TContext> {
         send: (r) => {
           try {
             process.send?.((<Buffer>r.buffer).toString("base64"));
-          } catch (e) {
+          } catch {
             /* not much to do */
           }
         },

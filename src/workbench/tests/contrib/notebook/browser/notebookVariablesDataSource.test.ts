@@ -55,7 +55,7 @@ suite("NotebookVariableDataSource", () => {
   })();
 
   const kernelService = new (class extends mock<INotebookKernelService>() {
-    override getMatchingKernel(notebook: NotebookTextModel) {
+    override getMatchingKernel(_notebook: NotebookTextModel) {
       return { selected: kernel, all: [], suggestions: [], hidden: [] };
     }
   })();

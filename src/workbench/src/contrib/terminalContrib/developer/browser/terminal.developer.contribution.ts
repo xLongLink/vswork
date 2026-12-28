@@ -236,27 +236,30 @@ registerTerminalAction({
       );
       let commandDetectedRegistered = false;
       store.add(
-        Event.runAndSubscribe(instance.capabilities.onDidAddCapability, (e) => {
-          if (commandDetectedRegistered) {
-            return;
-          }
-          const commandDetection = instance.capabilities.get(
-            TerminalCapability.CommandDetection,
-          );
-          if (!commandDetection) {
-            return;
-          }
-          store.add(
-            commandDetection.promptInputModel.onDidChangeInput((e) => {
-              events.push({
-                type: "promptInputChange",
-                data: commandDetection.promptInputModel.getCombinedString(),
-              });
-              timer.trigger(endRecording)?.catch(onUnexpectedError);
-            }),
-          );
-          commandDetectedRegistered = true;
-        }),
+        Event.runAndSubscribe(
+          instance.capabilities.onDidAddCapability,
+          (_e) => {
+            if (commandDetectedRegistered) {
+              return;
+            }
+            const commandDetection = instance.capabilities.get(
+              TerminalCapability.CommandDetection,
+            );
+            if (!commandDetection) {
+              return;
+            }
+            store.add(
+              commandDetection.promptInputModel.onDidChangeInput((_e) => {
+                events.push({
+                  type: "promptInputChange",
+                  data: commandDetection.promptInputModel.getCombinedString(),
+                });
+                timer.trigger(endRecording)?.catch(onUnexpectedError);
+              }),
+            );
+            commandDetectedRegistered = true;
+          },
+        ),
       );
     });
   },
@@ -456,7 +459,7 @@ class DevModeContribution extends Disposable implements ITerminalContribution {
         this._state = DevModeContributionState.WaitingForCapability;
         this._activeDevModeDisposables.value =
           this._ctx.instance.capabilities.onDidAddCommandDetectionCapability(
-            (e) => {
+            (_e) => {
               this._updateDevMode();
             },
           );

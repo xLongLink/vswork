@@ -181,8 +181,8 @@ suite("AgentsConfigurationService", () => {
         override readonly onDidChangeManagedSettingsFreshness = Event.None;
         override readonly managedSettingsFreshness =
           MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
-        override async getDefaultAccount() {
-          return null;
+        override getDefaultAccount() {
+          return Promise.resolve(null);
         }
       })();
     const policyService = disposables.add(

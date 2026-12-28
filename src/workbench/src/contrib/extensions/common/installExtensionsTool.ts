@@ -62,7 +62,7 @@ export class InstallExtensionsTool implements IToolImpl {
 
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const parameters = context.parameters as InputParams;
     return {
@@ -89,7 +89,7 @@ export class InstallExtensionsTool implements IToolImpl {
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     const input = invocation.parameters as InputParams;
     const installed = this.extensionsWorkbenchService.local.filter((e) =>

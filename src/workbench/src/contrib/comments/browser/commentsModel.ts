@@ -265,7 +265,7 @@ export class CommentsModel extends Disposable implements ICommentsModel {
       );
     }
 
-    commentThreadsByResource.forEach((v, i, m) => {
+    commentThreadsByResource.forEach((v, _i, _m) => {
       resourceCommentThreads.push(v);
     });
 

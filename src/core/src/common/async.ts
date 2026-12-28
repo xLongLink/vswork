@@ -90,15 +90,15 @@ export function createCancelablePromise<T>(
     then<
       TResult1 = T,
       TResult2 = never,
-    >(resolve?: ((value: T) => TResult1 | Promise<TResult1>) | undefined | null, reject?: ((reason: unknown) => TResult2 | Promise<TResult2>) | undefined | null): Promise<TResult1 | TResult2> {
+    >(resolve?: ((value: T) => TResult1 | Promise<TResult1>) | null, reject?: ((reason: unknown) => TResult2 | Promise<TResult2>) | null): Promise<TResult1 | TResult2> {
       return promise.then(resolve, reject);
     }
     catch<
       TResult = never,
-    >(reject?: ((reason: unknown) => TResult | Promise<TResult>) | undefined | null): Promise<T | TResult> {
+    >(reject?: ((reason: unknown) => TResult | Promise<TResult>) | null): Promise<T | TResult> {
       return this.then(undefined, reject);
     }
-    finally(onfinally?: (() => void) | undefined | null): Promise<T> {
+    finally(onfinally?: (() => void) | null): Promise<T> {
       return promise.finally(onfinally);
     }
   })();
@@ -596,7 +596,7 @@ export class Barrier {
 
   constructor() {
     this._isOpen = false;
-    this._promise = new Promise<boolean>((c, e) => {
+    this._promise = new Promise<boolean>((c, _e) => {
       this._completePromise = c;
     });
   }
@@ -1673,7 +1673,7 @@ export let _runWhenIdle: (
     typeof safeGlobal.requestIdleCallback !== "function" ||
     typeof safeGlobal.cancelIdleCallback !== "function"
   ) {
-    _runWhenIdle = (_targetWindow, runner, timeout?) => {
+    _runWhenIdle = (_targetWindow, runner, _timeout?) => {
       setTimeout0(() => {
         if (disposed) {
           return;

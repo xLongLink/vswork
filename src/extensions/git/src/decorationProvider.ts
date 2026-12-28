@@ -387,7 +387,7 @@ class GitIncomingChangesFileDecorationProvider implements FileDecorationProvider
         currentHistoryItemRemoteRef.id,
       );
       return changes;
-    } catch (err) {
+    } catch {
       return [];
     }
   }

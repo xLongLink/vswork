@@ -533,7 +533,7 @@ export class CodeActionController
         this._actionWidgetService.hide(false);
         currentDecorations.clear();
       },
-      onHide: (didCancel?) => {
+      onHide: (_didCancel?) => {
         this._editor?.focus();
         currentDecorations.clear();
       },

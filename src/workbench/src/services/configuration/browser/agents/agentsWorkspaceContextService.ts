@@ -199,7 +199,7 @@ export class AgentsWorkspaceContextService
   }
 
   public isCurrentWorkspace(
-    workspaceIdOrFolder:
+    _workspaceIdOrFolder:
       IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI,
   ): boolean {
     return false;

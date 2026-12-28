@@ -1006,10 +1006,10 @@ export function createListHarness(
     IWorkbenchAssignmentService,
     new (class extends mock<IWorkbenchAssignmentService>() {
       override readonly onDidRefetchAssignments = Event.None;
-      override async getTreatment<
-        T extends string | number | boolean,
-      >(): Promise<T | undefined> {
-        return undefined;
+      override getTreatment<T extends string | number | boolean>(): Promise<
+        T | undefined
+      > {
+        return Promise.resolve(undefined);
       }
     })(),
   );

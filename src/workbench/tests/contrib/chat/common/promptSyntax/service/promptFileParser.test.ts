@@ -17,7 +17,7 @@ import {
 suite("PromptFileParser", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("agent", async () => {
+  test("agent", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       /* 01 */ "---",
@@ -136,7 +136,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.header.tools, ["tool1", "tool2"]);
   });
 
-  test("mode with handoff", async () => {
+  test("mode with handoff", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       /* 01 */ "---",
@@ -337,7 +337,7 @@ suite("PromptFileParser", () => {
     ]);
   });
 
-  test("mode with handoff and showContinueOn per handoff", async () => {
+  test("mode with handoff and showContinueOn per handoff", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       /* 01 */ "---",
@@ -378,7 +378,7 @@ suite("PromptFileParser", () => {
     ]);
   });
 
-  test("showContinueOn defaults to undefined when not specified per handoff", async () => {
+  test("showContinueOn defaults to undefined when not specified per handoff", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       /* 01 */ "---",
@@ -396,7 +396,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.header.handOffs[0].showContinueOn, undefined);
   });
 
-  test("handoff with whitespace-only label is skipped", async () => {
+  test("handoff with whitespace-only label is skipped", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       /* 01 */ "---",
@@ -417,7 +417,7 @@ suite("PromptFileParser", () => {
     ]);
   });
 
-  test("instructions", async () => {
+  test("instructions", () => {
     const uri = URI.parse("file:///test/prompt1.md");
     const content = [
       /* 01 */ "---",
@@ -485,7 +485,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.header.applyTo, "*.ts");
   });
 
-  test("prompt file", async () => {
+  test("prompt file", () => {
     const uri = URI.parse("file:///test/prompt2.md");
     const content = [
       /* 01 */ "---",
@@ -596,7 +596,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.header.tools, ["search", "terminal"]);
   });
 
-  test("ignores links and variables inside inline code and fenced code blocks", async () => {
+  test("ignores links and variables inside inline code and fenced code blocks", () => {
     const uri = URI.parse("file:///test/prompt3.md");
     const content = [
       "---",
@@ -629,7 +629,7 @@ suite("PromptFileParser", () => {
     );
   });
 
-  test("ignores references in multiple inline code spans on the same line", async () => {
+  test("ignores references in multiple inline code spans on the same line", () => {
     const uri = URI.parse("file:///test/prompt-inline.md");
     const content = [
       "---",
@@ -653,7 +653,7 @@ suite("PromptFileParser", () => {
     );
   });
 
-  test("handles fenced code block without language specifier", async () => {
+  test("handles fenced code block without language specifier", () => {
     const uri = URI.parse("file:///test/prompt-fence.md");
     const content = [
       "---",
@@ -678,7 +678,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.body.variableReferences, []);
   });
 
-  test("handles multiple fenced code blocks", async () => {
+  test("handles multiple fenced code blocks", () => {
     const uri = URI.parse("file:///test/prompt-multi-fence.md");
     const content = [
       "---",
@@ -703,7 +703,7 @@ suite("PromptFileParser", () => {
     );
   });
 
-  test("unclosed fenced code block ignores all remaining lines", async () => {
+  test("unclosed fenced code block ignores all remaining lines", () => {
     const uri = URI.parse("file:///test/prompt-unclosed.md");
     const content = [
       "---",
@@ -724,7 +724,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.body.fileReferences, []);
   });
 
-  test("adjacent inline code does not suppress outside references", async () => {
+  test("adjacent inline code does not suppress outside references", () => {
     const uri = URI.parse("file:///test/prompt-adjacent.md");
     const content = [
       "---",
@@ -750,7 +750,7 @@ suite("PromptFileParser", () => {
     );
   });
 
-  test("indented fenced code block is still detected", async () => {
+  test("indented fenced code block is still detected", () => {
     const uri = URI.parse("file:///test/prompt-indent.md");
     const content = [
       "---",
@@ -770,7 +770,7 @@ suite("PromptFileParser", () => {
     );
   });
 
-  test("fenced code block with 4 backticks", async () => {
+  test("fenced code block with 4 backticks", () => {
     const uri = URI.parse("file:///test/prompt-4tick.md");
     const content = [
       "---",
@@ -791,7 +791,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.body.fileReferences, []);
   });
 
-  test("fenced code block with tilde fence (~~~)", async () => {
+  test("fenced code block with tilde fence (~~~)", () => {
     const uri = URI.parse("file:///test/prompt-tilde.md");
     const content = [
       "---",
@@ -816,7 +816,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.body.variableReferences, []);
   });
 
-  test("agent with agents", async () => {
+  test("agent with agents", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       "---",
@@ -833,7 +833,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.header.agents, ["subagent1", "subagent2"]);
   });
 
-  test("agent with empty agents array", async () => {
+  test("agent with empty agents array", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       "---",
@@ -849,7 +849,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.header.agents, []);
   });
 
-  test("agent with wildcard agents", async () => {
+  test("agent with wildcard agents", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       "---",
@@ -865,7 +865,7 @@ suite("PromptFileParser", () => {
     assert.deepEqual(result.header.agents, ["*"]);
   });
 
-  test("agent without agents (undefined)", async () => {
+  test("agent without agents (undefined)", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       "---",
@@ -1124,7 +1124,7 @@ suite("PromptFileParser", () => {
     });
   });
 
-  test("userInvocable getter reads user-invocable attribute", async () => {
+  test("userInvocable getter reads user-invocable attribute", () => {
     const uri = URI.parse("file:///test/test.agent.md");
 
     // user-invocable works
@@ -1248,7 +1248,7 @@ suite("PromptFileParser", () => {
     );
   });
 
-  test("agent with unquoted description containing colon-space", async () => {
+  test("agent with unquoted description containing colon-space", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       "---",

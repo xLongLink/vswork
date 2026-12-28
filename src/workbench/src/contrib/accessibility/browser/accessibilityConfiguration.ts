@@ -1552,7 +1552,7 @@ Registry.as<IConfigurationMigrationRegistry>(
 ).registerConfigurationMigrations([
   {
     key: "audioCues.volume",
-    migrateFn: (value, accessor) => {
+    migrateFn: (value, _accessor) => {
       return [
         ["accessibility.signalOptions.volume", { value }],
         ["audioCues.volume", { value: undefined }],
@@ -1710,7 +1710,7 @@ Registry.as<IConfigurationMigrationRegistry>(
 ).registerConfigurationMigrations([
   {
     key: "accessibility.signals.chatResponsePending",
-    migrateFn: (value, accessor) => {
+    migrateFn: (value, _accessor) => {
       return [
         ["accessibility.signals.progress", { value }],
         ["accessibility.signals.chatResponsePending", { value: undefined }],

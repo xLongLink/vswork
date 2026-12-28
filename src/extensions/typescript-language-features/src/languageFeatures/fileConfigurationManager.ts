@@ -436,7 +436,7 @@ export default class FileConfigurationManager extends Disposable {
       workspaceFolder &&
       patterns?.map((p) => {
         // Normalization rules: https://github.com/microsoft/TypeScript/pull/49578
-        const isRelative = /^\.\.?($|[\/\\])/.test(p);
+        const isRelative = /^\.\.?($|[/\\])/.test(p);
         // In TypeScript < 5.3, the first path component cannot be a wildcard, so we need to prefix
         // it with a path root (e.g. `/` or `c:\`)
         const wildcardPrefix = this.client.apiVersion.gte(API.v540)

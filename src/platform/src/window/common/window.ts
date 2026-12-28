@@ -478,8 +478,8 @@ export const enum CustomTitleBarVisibility {
 }
 
 export function hasCustomTitlebar(
-  configurationService: IConfigurationService,
-  titleBarStyle?: TitlebarStyle,
+  _configurationService: IConfigurationService,
+  _titleBarStyle?: TitlebarStyle,
 ): boolean {
   // Returns if it possible to have a custom title bar in the curren session
   // Does not imply that the title bar is visible

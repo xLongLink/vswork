@@ -1053,7 +1053,7 @@ export class UserDataSyncService
         profileSynchronizer.onDidChangeStatus((e) => this.setStatus(e)),
       );
       disposables.add(
-        profileSynchronizer.onDidChangeConflicts((conflicts) =>
+        profileSynchronizer.onDidChangeConflicts((_conflicts) =>
           this.updateConflicts(),
         ),
       );

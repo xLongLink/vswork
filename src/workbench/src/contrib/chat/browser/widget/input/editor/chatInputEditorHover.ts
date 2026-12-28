@@ -157,7 +157,7 @@ export class ChatAgentHoverParticipant implements IEditorHoverParticipant<ChatAg
     return new RenderedHoverParts([renderedHoverPart]);
   }
 
-  public getAccessibleContent(hoverPart: ChatAgentHoverPart): string {
+  public getAccessibleContent(_hoverPart: ChatAgentHoverPart): string {
     return nls.localize(
       "hoverAccessibilityChatAgent",
       "There is a chat agent hover part here.",

@@ -318,8 +318,8 @@ function createBrowserViewService(
     override getKnownBrowserViews() {
       return known;
     }
-    override async getPreferredGroup() {
-      return undefined;
+    override getPreferredGroup() {
+      return Promise.resolve(undefined);
     }
   })();
 }
@@ -331,8 +331,8 @@ function registerSessionChatPillFixtureServices(
   registration.defineInstance(
     IExternalUriOpenerService,
     new (class extends mock<IExternalUriOpenerService>() {
-      override async getOpener() {
-        return undefined;
+      override getOpener() {
+        return Promise.resolve(undefined);
       }
     })(),
   );
@@ -368,8 +368,8 @@ function registerSessionChatPillFixtureServices(
   registration.defineInstance(
     ISessionChangesService,
     new (class extends mock<ISessionChangesService>() {
-      override async openChangesEditor(): Promise<undefined> {
-        return undefined;
+      override openChangesEditor(): Promise<undefined> {
+        return Promise.resolve(undefined);
       }
     })(),
   );

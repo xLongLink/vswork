@@ -37,7 +37,7 @@ export async function getManifest(
 
   try {
     return JSON.parse(data.toString("utf8"));
-  } catch (err) {
+  } catch {
     throw new ExtensionManagementError(
       localize(
         "invalidManifest",

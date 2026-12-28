@@ -114,7 +114,7 @@ export class UserDataSyncEnablementService
     }
   }
 
-  getResourceSyncStateVersion(resource: SyncResource): string | undefined {
+  getResourceSyncStateVersion(_resource: SyncResource): string | undefined {
     return undefined;
   }
 

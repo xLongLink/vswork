@@ -78,7 +78,7 @@ class TestCommandDetectionCapability extends CommandDetectionCapability {
 
 class TestSearchService extends SearchService {
   private _searchResult: ISearchComplete | undefined;
-  override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+  override async fileSearch(_query: IFileQuery): Promise<ISearchComplete> {
     return this._searchResult!;
   }
   setSearchResult(result: ISearchComplete) {

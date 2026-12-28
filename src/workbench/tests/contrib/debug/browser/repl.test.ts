@@ -260,7 +260,7 @@ suite("Debug - REPL", () => {
     );
   });
 
-  test("repl groups", async () => {
+  test("repl groups", () => {
     const session = disposables.add(createTestSession(model));
     const repl = new ReplModel(configurationService);
 

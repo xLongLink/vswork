@@ -197,8 +197,8 @@ suite("AICustomizationItemsModel", () => {
       const providerA: ICustomizationItemProvider = {
         onDidChange: providerA_didChange.event,
         provideChatSessionCustomizations: (
-          sessionResource: URI,
-          token: CancellationToken,
+          _sessionResource: URI,
+          _token: CancellationToken,
         ) => {
           providerA_callCount++;
           return Promise.resolve(providerA_items.slice());
@@ -211,8 +211,8 @@ suite("AICustomizationItemsModel", () => {
       const providerB: ICustomizationItemProvider = {
         onDidChange: Event.None,
         provideChatSessionCustomizations: (
-          sessionResource: URI,
-          token: CancellationToken,
+          _sessionResource: URI,
+          _token: CancellationToken,
         ) => Promise.resolve([]),
       };
       descriptorA = createDescriptor("A", providerA);
@@ -1180,7 +1180,7 @@ suite("AICustomizationItemsModel", () => {
       await whenLoaded;
     });
 
-    test("reading the plugin count keeps the harness operations acquired until the model is disposed", async () => {
+    test("reading the plugin count keeps the harness operations acquired until the model is disposed", () => {
       const model = instaService.createInstance(AICustomizationItemsModel);
       model.getPluginCount().get();
       model.getPluginCount().get();
@@ -1209,8 +1209,8 @@ suite("AICustomizationItemsModel", () => {
       const providerWithSync: ICustomizationItemProvider = {
         onDidChange: providerA_didChange.event,
         provideChatSessionCustomizations: (
-          sessionResource: URI,
-          token: CancellationToken,
+          _sessionResource: URI,
+          _token: CancellationToken,
         ) => {
           providerA_callCount++;
           return Promise.resolve(providerA_items.slice());
@@ -1264,8 +1264,8 @@ suite("AICustomizationItemsModel", () => {
       const providerWithSync: ICustomizationItemProvider = {
         onDidChange: providerA_didChange.event,
         provideChatSessionCustomizations: (
-          sessionResource: URI,
-          token: CancellationToken,
+          _sessionResource: URI,
+          _token: CancellationToken,
         ) => {
           providerA_callCount++;
           return Promise.resolve(providerA_items.slice());
@@ -1317,8 +1317,8 @@ suite("AICustomizationItemsModel", () => {
       const provider: ICustomizationItemProvider = {
         onDidChange: providerDidChange.event,
         provideChatSessionCustomizations: (
-          sessionResource: URI,
-          token: CancellationToken,
+          _sessionResource: URI,
+          _token: CancellationToken,
         ) => Promise.resolve(providerItems.slice()),
       };
       const descriptor: IHarnessDescriptor = {

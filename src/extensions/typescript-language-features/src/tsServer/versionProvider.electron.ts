@@ -80,7 +80,7 @@ export class DiskTypeScriptVersionProvider implements ITypeScriptVersionProvider
 
     vscode.window.showErrorMessage(
       vscode.l10n.t(
-        "VS Code\'s tsserver was deleted by another application such as a misbehaving virus detection tool. Please reinstall VS Code.",
+        "VS Code's tsserver was deleted by another application such as a misbehaving virus detection tool. Please reinstall VS Code.",
       ),
     );
     throw new Error("Could not find bundled tsserver.js");
@@ -255,7 +255,7 @@ export class DiskTypeScriptVersionProvider implements ITypeScriptVersionProvider
     let desc: any;
     try {
       desc = JSON.parse(contents);
-    } catch (err) {
+    } catch {
       return undefined;
     }
     if (!desc?.version) {

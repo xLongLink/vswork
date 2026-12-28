@@ -638,7 +638,7 @@ suite("Artifact Integration Groups", () => {
     const widget = store.add(
       instantiation.createInstance(
         ChatPillsWidget,
-        { pills: derived((reader) => [group.pill]) },
+        { pills: derived((_reader) => [group.pill]) },
         undefined,
       ),
     );

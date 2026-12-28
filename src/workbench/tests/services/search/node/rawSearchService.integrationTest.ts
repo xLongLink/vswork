@@ -537,7 +537,7 @@ flakySuite("RawSearchService", () => {
             path.normalize("/some/where/bcb"),
             path.normalize("/some/where/bbc"),
           ]);
-        } catch (e) {}
+        } catch {}
       })
       .then(() => {
         return service.clearCache("x");

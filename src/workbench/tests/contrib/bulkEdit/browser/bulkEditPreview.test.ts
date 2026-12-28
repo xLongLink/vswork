@@ -28,8 +28,8 @@ suite("BulkEditPreview", function () {
   setup(function () {
     const fileService: IFileService = new (class extends mock<IFileService>() {
       override onDidFilesChange = Event.None;
-      override async exists() {
-        return true;
+      override exists() {
+        return Promise.resolve(true);
       }
     })();
 

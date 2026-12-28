@@ -1149,7 +1149,7 @@ class WorkspaceMcpResourceManagementService extends AbstractMcpResourceManagemen
   }
 
   override canInstall(
-    server: IGalleryMcpServer | IInstallableMcpServer,
+    _server: IGalleryMcpServer | IInstallableMcpServer,
   ): true | IMarkdownString {
     throw new Error("Not supported");
   }

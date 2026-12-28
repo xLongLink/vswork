@@ -144,7 +144,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const configurationService = accessor.get(IConfigurationService);
       const newValue = !configurationService.getValue<boolean>(
         "diffEditor.hideUnchangedRegions.enabled",
@@ -234,7 +234,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const activeEditor = accessor.get(IEditorService).activeEditorPane;
       if (!activeEditor) {
         return;
@@ -273,7 +273,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const activeEditor = accessor.get(IEditorService).activeEditorPane;
       if (!activeEditor) {
         return;

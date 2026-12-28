@@ -178,8 +178,8 @@ suite("WorkbenchAssignmentService polling", () => {
       IExtensionService,
       new (class extends mock<IExtensionService>() {
         override readonly onDidChangeExtensionsStatus = Event.None;
-        override async getExtension() {
-          return undefined;
+        override getExtension() {
+          return Promise.resolve(undefined);
         }
       })(),
     );

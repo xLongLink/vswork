@@ -592,7 +592,7 @@ export class MainThreadEditorTabs implements MainThreadEditorTabsShape {
     groupId: number,
     editorIndex: number,
     oldEditorIndex: number,
-    editor: EditorInput,
+    _editor: EditorInput,
   ) {
     const tabs = this._groupLookup.get(groupId)?.tabs;
     // Something wrong with the model state so we rebuild
@@ -826,7 +826,7 @@ export class MainThreadEditorTabs implements MainThreadEditorTabsShape {
 
   async $closeGroup(
     groupIds: number[],
-    preserveFocus?: boolean,
+    _preserveFocus?: boolean,
   ): Promise<boolean> {
     const groupCloseResults: boolean[] = [];
     for (const groupId of groupIds) {

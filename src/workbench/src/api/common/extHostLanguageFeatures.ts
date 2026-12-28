@@ -3509,7 +3509,7 @@ export class ExtHostLanguageFeatures
     extension: IExtensionDescription,
     selector: vscode.DocumentSelector,
     provider: vscode.HoverProvider,
-    extensionId?: ExtensionIdentifier,
+    _extensionId?: ExtensionIdentifier,
   ): vscode.Disposable {
     const handle = this._addNewAdapter(
       new HoverAdapter(this._documents, provider),
@@ -3557,7 +3557,7 @@ export class ExtHostLanguageFeatures
     extension: IExtensionDescription,
     selector: vscode.DocumentSelector,
     provider: vscode.EvaluatableExpressionProvider,
-    extensionId?: ExtensionIdentifier,
+    _extensionId?: ExtensionIdentifier,
   ): vscode.Disposable {
     const handle = this._addNewAdapter(
       new EvaluatableExpressionAdapter(this._documents, provider),
@@ -3596,7 +3596,7 @@ export class ExtHostLanguageFeatures
     extension: IExtensionDescription,
     selector: vscode.DocumentSelector,
     provider: vscode.InlineValuesProvider,
-    extensionId?: ExtensionIdentifier,
+    _extensionId?: ExtensionIdentifier,
   ): vscode.Disposable {
     const eventHandle =
       typeof provider.onDidChangeInlineValues === "function"
@@ -4744,7 +4744,7 @@ export class ExtHostLanguageFeatures
     let result = this._createDisposable(handle);
 
     if (eventHandle !== undefined) {
-      const subscription = provider.onDidChangeInlayHints!((uri) =>
+      const subscription = provider.onDidChangeInlayHints!((_uri) =>
         this._proxy.$emitInlayHintsEvent(eventHandle),
       );
       result = Disposable.from(result, subscription);

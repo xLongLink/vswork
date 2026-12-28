@@ -119,7 +119,7 @@ export class TrustedDomainsFileSystemProvider
     this.fileService.registerProvider(TRUSTED_DOMAINS_SCHEMA, this);
   }
 
-  stat(resource: URI): Promise<IStat> {
+  stat(_resource: URI): Promise<IStat> {
     return Promise.resolve(TRUSTED_DOMAINS_STAT);
   }
 
@@ -156,7 +156,7 @@ export class TrustedDomainsFileSystemProvider
   writeFile(
     resource: URI,
     content: Uint8Array,
-    opts: IFileWriteOptions,
+    _opts: IFileWriteOptions,
   ): Promise<void> {
     try {
       const trustedDomainsContent = VSBuffer.wrap(content).toString();
@@ -174,26 +174,26 @@ export class TrustedDomainsFileSystemProvider
         StorageScope.APPLICATION,
         StorageTarget.USER,
       );
-    } catch (err) {}
+    } catch {}
 
     return Promise.resolve();
   }
 
-  watch(resource: URI, opts: IWatchOptions): IDisposable {
+  watch(_resource: URI, _opts: IWatchOptions): IDisposable {
     return {
       dispose() {},
     };
   }
-  mkdir(resource: URI): Promise<void> {
+  mkdir(_resource: URI): Promise<void> {
     return Promise.resolve(undefined!);
   }
-  readdir(resource: URI): Promise<[string, FileType][]> {
+  readdir(_resource: URI): Promise<[string, FileType][]> {
     return Promise.resolve(undefined!);
   }
-  delete(resource: URI, opts: IFileDeleteOptions): Promise<void> {
+  delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
     return Promise.resolve(undefined!);
   }
-  rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
+  rename(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
     return Promise.resolve(undefined!);
   }
 }

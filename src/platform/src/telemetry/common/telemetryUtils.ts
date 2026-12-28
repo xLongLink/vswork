@@ -386,15 +386,15 @@ function anonymizeFilePaths(
 
   // Match node_modules or node_modules.asar at any position in the path, capturing the node_modules/... suffix
   const nodeModulesRegex =
-    /(?:^|[\\\/])((node_modules|node_modules\.asar)[\\\/].*)$/;
+    /(?:^|[\\/])((node_modules|node_modules\.asar)[\\/].*)$/;
   // Match VS Code extension paths:
   // 1. User extensions: .vscode/extensions/, .vscode-insiders/extensions/, .vscode-server/extensions/, .vscode-server-insiders/extensions/, etc.
   // 2. Built-in extensions: resources/app/extensions/
   // Capture everything from the vscode folder or resources/app/extensions onwards
   const vscodeExtensionsPathRegex =
-    /^(.*?)((?:\.vscode(?:-[a-z]+)*|resources[\\\/]app)[\\\/]extensions[\\\/].*)$/i;
+    /^(.*?)((?:\.vscode(?:-[a-z]+)*|resources[\\/]app)[\\/]extensions[\\/].*)$/i;
   const fileRegex =
-    /(file:\/\/)?([a-zA-Z]:(\\\\|\\|\/)|(\\\\|\\|\/))?([\w\-\._@]+(\\\\|\\|\/))+[\w\-\._@]*/g;
+    /(file:\/\/)?([a-zA-Z]:(\\\\|\\|\/)|(\\\\|\\|\/))?([\w\-._@]+(\\\\|\\|\/))+[\w\-._@]*/g;
   let lastIndex = 0;
   updatedStack = "";
 
@@ -453,13 +453,13 @@ function anonymizeFilePaths(
 const userDataRegexes = [
   { label: "URL", regex: /[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^\s]*/ },
   // Also matches truncated or mistyped keys, which are still sensitive.
-  { label: "Google API Key", regex: /AIza[0-9A-Za-z_\-]{20,}/ },
+  { label: "Google API Key", regex: /AIza[0-9A-Za-z_-]{20,}/ },
   {
     label: "JWT",
     regex:
       /eyJ[0eXAiOiJKV1Qi|hbGci|a-zA-Z0-9\-_]+\.[a-zA-Z0-9\-_]+\.[a-zA-Z0-9\-_]+/,
   },
-  { label: "Slack Token", regex: /xox[pbar]\-[A-Za-z0-9]/ },
+  { label: "Slack Token", regex: /xox[pbar]-[A-Za-z0-9]/ },
   {
     label: "GitHub Token",
     regex:
@@ -473,13 +473,13 @@ const userDataRegexes = [
   {
     label: "CLI Credentials",
     regex:
-      /((login|psexec|(certutil|psexec)\.exe).{1,50}(\s-u(ser(name)?)?\s+.{3,100})?\s-(admin|user|vm|root)?p(ass(word)?)?\s+["']?[^$\-\/\s]|(^|[\s\r\n\\])net(\.exe)?.{1,5}(user\s+|share\s+\/user:| user -? secrets ? set) \s + [^ $\s \/])/,
+      /((login|psexec|(certutil|psexec)\.exe).{1,50}(\s-u(ser(name)?)?\s+.{3,100})?\s-(admin|user|vm|root)?p(ass(word)?)?\s+["']?[^$\-/\s]|(^|[\s\r\n\\])net(\.exe)?.{1,5}(user\s+|share\s+\/user:| user -? secrets ? set) \s + [^ $\s /])/,
   },
   // Short password flags such as `plink -pw`, `openssl -pass`, `cmdkey /pass:`, and `sshpass -p`. MSBuild's `/p:` property flag is intentionally not matched.
   {
     label: "CLI Password Flag",
     regex:
-      /(?:^|[\s"'`])(?:--?(?:pw|pass)(?:\s+|=)|\/pass:|sshpass\s+-p\s*)["']?[^\s"'$\-]/i,
+      /(?:^|[\s"'`])(?:--?(?:pw|pass)(?:\s+|=)|\/pass:|sshpass\s+-p\s*)["']?[^\s"'$-]/i,
   },
   // `user:password` credentials passed with `-u` or `--user`, such as curl. Short options may be attached (`-uuser:password`). Numeric `uid:gid` pairs are not matched.
   {
@@ -501,7 +501,7 @@ const userDataRegexes = [
  * valid in folder names. Otherwise matching stops at the first quote.
  */
 const oneDriveOrganizationRegex =
-  /OneDrive - (?:[^\\\/\r\n"<>|:*?]+(?=[\\\/])|[^\\\/\r\n"'`]+)/g;
+  /OneDrive - (?:[^\\/\r\n"<>|:*?]+(?=[\\/])|[^\\/\r\n"'`]+)/g;
 
 /**
  * Redacts a value if it contains commonly leaked PII.

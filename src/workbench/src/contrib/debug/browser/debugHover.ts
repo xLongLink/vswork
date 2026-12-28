@@ -626,7 +626,7 @@ class DebugHoverDataSource extends AbstractExpressionDataSource<
 }
 
 class DebugHoverDelegate implements IListVirtualDelegate<IExpression> {
-  getHeight(element: IExpression): number {
+  getHeight(_element: IExpression): number {
     return 18;
   }
 

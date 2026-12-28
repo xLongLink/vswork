@@ -629,7 +629,7 @@ export abstract class SimpleFindReplaceWidget extends Widget {
     // Find History with update delayer
     this._updateFindHistoryDelayer = new Delayer<void>(500);
 
-    this.oninput(this._findInput.domNode, (e) => {
+    this.oninput(this._findInput.domNode, (_e) => {
       this.foundMatch = this.onInputChanged();
       this.updateButtons(this.foundMatch);
       this._delayedUpdateFindHistory();
@@ -869,7 +869,7 @@ export abstract class SimpleFindReplaceWidget extends Widget {
     // Replace History with update delayer
     this._updateReplaceHistoryDelayer = new Delayer<void>(500);
 
-    this.oninput(this._replaceInput.domNode, (e) => {
+    this.oninput(this._replaceInput.domNode, (_e) => {
       this._delayedUpdateReplaceHistory();
     });
 
@@ -1030,7 +1030,7 @@ export abstract class SimpleFindReplaceWidget extends Widget {
     return this._isVisible;
   }
 
-  private _onStateChanged(e: FindReplaceStateChangedEvent): void {
+  private _onStateChanged(_e: FindReplaceStateChangedEvent): void {
     this._updateButtons();
     this._updateMatchesCount();
   }

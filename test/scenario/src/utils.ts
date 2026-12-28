@@ -28,7 +28,7 @@ export function suiteLogsPath(
 ): string {
   return join(
     dirname(options.logsPath),
-    `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, "_")}`,
+    `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9-]/gi, "_")}`,
   );
 }
 
@@ -38,7 +38,7 @@ export function suiteCrashPath(
 ): string {
   return join(
     dirname(options.crashesPath),
-    `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, "_")}`,
+    `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9-]/gi, "_")}`,
   );
 }
 

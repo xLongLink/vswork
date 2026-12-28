@@ -255,7 +255,7 @@ export namespace CustomExecutionDTO {
   }
 
   export function from(
-    value: vscode.CustomExecution,
+    _value: vscode.CustomExecution,
   ): tasks.ICustomExecutionDTO {
     return {
       customExecution: "customExecution",
@@ -508,9 +508,9 @@ class TaskExecutionImpl implements vscode.TaskExecution {
     this.#tasks.terminateTask(this)?.catch(onUnexpectedError);
   }
 
-  public fireDidStartProcess(value: tasks.ITaskProcessStartedDTO): void {}
+  public fireDidStartProcess(_value: tasks.ITaskProcessStartedDTO): void {}
 
-  public fireDidEndProcess(value: tasks.ITaskProcessEndedDTO): void {}
+  public fireDidEndProcess(_value: tasks.ITaskProcessEndedDTO): void {}
 
   public get terminal(): vscode.Terminal | undefined {
     return this._terminal;
@@ -831,7 +831,7 @@ export abstract class ExtHostTaskBase
     let execution;
     try {
       execution = await this.getTaskExecution(value.execution.id);
-    } catch (error) {
+    } catch {
       // The task execution is not available anymore
       return;
     }
@@ -849,7 +849,7 @@ export abstract class ExtHostTaskBase
     let execution;
     try {
       execution = await this.getTaskExecution(value.execution.id);
-    } catch (error) {
+    } catch {
       // The task execution is not available anymore
       return;
     }
@@ -1124,8 +1124,8 @@ export abstract class ExtHostTaskBase
 
   public abstract $findExecutable(
     command: string,
-    cwd?: string | undefined,
-    paths?: string[] | undefined,
+    cwd?: string,
+    paths?: string[],
   ): Promise<string | undefined>;
 }
 
@@ -1241,8 +1241,8 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
   }
 
   public async $resolveVariables(
-    uriComponents: UriComponents,
-    toResolve: {
+    _uriComponents: UriComponents,
+    _toResolve: {
       process?: { name: string; cwd?: string; path?: string };
       variables: string[];
     },
@@ -1259,9 +1259,9 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
   }
 
   public async $findExecutable(
-    command: string,
-    cwd?: string | undefined,
-    paths?: string[] | undefined,
+    _command: string,
+    _cwd?: string,
+    _paths?: string[],
   ): Promise<string | undefined> {
     return undefined;
   }

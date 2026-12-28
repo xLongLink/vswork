@@ -30,8 +30,10 @@ suite("ColorThemeData - loading", () => {
     theme.location = URI.file("/themes/invalid.tmTheme");
     const resourceLoaderService =
       new (class extends mock<IExtensionResourceLoaderService>() {
-        override async readExtensionResource(): Promise<string> {
-          return "<plist><dict><key>settings</key><string>invalid</string></dict></plist>";
+        override readExtensionResource(): Promise<string> {
+          return Promise.resolve(
+            "<plist><dict><key>settings</key><string>invalid</string></dict></plist>",
+          );
         }
       })();
 

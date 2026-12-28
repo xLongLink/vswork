@@ -216,7 +216,7 @@ export class DelegationSessionPickerActionItem extends SessionTypePickerActionIt
   }
 
   protected override _getSessionDescription(
-    sessionTypeItem: ISessionTypeItem,
+    _sessionTypeItem: ISessionTypeItem,
   ): string | undefined {
     return undefined;
   }

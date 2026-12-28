@@ -1877,7 +1877,7 @@ export class NotebookTextModel
     cell: NotebookCellTextModel,
     splice: NotebookCellOutputsSplice,
     append: boolean,
-    computeUndoRedo: boolean,
+    _computeUndoRedo: boolean,
   ): void {
     cell.spliceNotebookCellOutputs(splice);
     this._pauseableEmitter.fire({

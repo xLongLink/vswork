@@ -1351,7 +1351,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const args = context.parameters as IRunInTerminalInputParams;
     const executionOptions = this._resolveExecutionOptions(args);
@@ -3984,7 +3984,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
         // Resolve the URI - check for absolute path (Unix / or Windows drive letter)
         let fileUri: URI;
-        if (/^\/|^[A-Za-z]:[\\\/]/.test(filePath)) {
+        if (/^\/|^[A-Za-z]:[\\/]/.test(filePath)) {
           fileUri = URI.file(filePath);
         } else if (cwd) {
           fileUri = URI.joinPath(cwd, filePath);

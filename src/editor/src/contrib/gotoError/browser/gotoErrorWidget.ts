@@ -372,7 +372,9 @@ export class MarkerNavigationWidget extends PeekViewWidget {
     super._fillHead(container);
 
     this._disposables.add(
-      this._actionbarWidget!.actionRunner.onWillRun((e) => this.editor.focus()),
+      this._actionbarWidget!.actionRunner.onWillRun((_e) =>
+        this.editor.focus(),
+      ),
     );
 
     const menu = this._menuService.getMenuActions(

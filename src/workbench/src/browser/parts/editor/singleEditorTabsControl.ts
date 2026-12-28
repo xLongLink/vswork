@@ -269,11 +269,11 @@ export class SingleEditorTabsControl extends EditorTabsControl {
     setTimeout(() => this.quickInputService.quickAccess.show(), 50);
   }
 
-  openEditor(editor: EditorInput): boolean {
+  openEditor(_editor: EditorInput): boolean {
     return this.doHandleOpenEditor();
   }
 
-  openEditors(editors: EditorInput[]): boolean {
+  openEditors(_editors: EditorInput[]): boolean {
     return this.doHandleOpenEditor();
   }
 
@@ -286,22 +286,22 @@ export class SingleEditorTabsControl extends EditorTabsControl {
     return activeEditorChanged;
   }
 
-  beforeCloseEditor(editor: EditorInput): void {
+  beforeCloseEditor(_editor: EditorInput): void {
     // Nothing to do before closing an editor
   }
 
-  closeEditor(editor: EditorInput): void {
+  closeEditor(_editor: EditorInput): void {
     this.ifActiveEditorChanged(() => this.redraw());
   }
 
-  closeEditors(editors: EditorInput[]): void {
+  closeEditors(_editors: EditorInput[]): void {
     this.ifActiveEditorChanged(() => this.redraw());
   }
 
   moveEditor(
-    editor: EditorInput,
-    fromIndex: number,
-    targetIndex: number,
+    _editor: EditorInput,
+    _fromIndex: number,
+    _targetIndex: number,
   ): void {
     this.ifActiveEditorChanged(() => this.redraw());
   }
@@ -310,11 +310,11 @@ export class SingleEditorTabsControl extends EditorTabsControl {
     this.ifEditorIsActive(editor, () => this.redraw());
   }
 
-  stickEditor(editor: EditorInput): void {}
+  stickEditor(_editor: EditorInput): void {}
 
-  unstickEditor(editor: EditorInput): void {}
+  unstickEditor(_editor: EditorInput): void {}
 
-  setActive(isActive: boolean): void {
+  setActive(_isActive: boolean): void {
     this.redraw();
   }
 

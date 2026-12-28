@@ -340,7 +340,7 @@ export class InlineChatZoneWidget extends ZoneWidget {
       addDisposableListener(
         this.domNode,
         "click",
-        (e) => {
+        (_e) => {
           if (!this.editor.hasWidgetFocus() && !this.widget.hasFocus()) {
             this.editor.focus();
           }
@@ -367,12 +367,12 @@ export class InlineChatZoneWidget extends ZoneWidget {
       }
     };
     this._disposables.add(
-      this.editor.onDidChangeCursorPosition((e) =>
+      this.editor.onDidChangeCursorPosition((_e) =>
         updateCursorIsAboveContextKey(),
       ),
     );
     this._disposables.add(
-      this.editor.onDidFocusEditorText((e) => updateCursorIsAboveContextKey()),
+      this.editor.onDidFocusEditorText((_e) => updateCursorIsAboveContextKey()),
     );
     updateCursorIsAboveContextKey();
   }
@@ -622,7 +622,7 @@ export class InlineChatZoneWidget extends ZoneWidget {
     };
   }
 
-  protected override revealRange(range: Range, isLastLine: boolean): void {
+  protected override revealRange(_range: Range, _isLastLine: boolean): void {
     // noop
   }
 

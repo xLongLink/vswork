@@ -595,7 +595,7 @@ class RenameSymbolRunnable {
         }
       }
       return { edits };
-    } catch (error) {
+    } catch {
       return { rejectReason: "Rename failed", edits: [] };
     }
   }
@@ -833,7 +833,7 @@ export class RenameSymbolProcessor extends Disposable {
       } else {
         return result;
       }
-    } catch (error) {
+    } catch {
       return no;
     }
   }

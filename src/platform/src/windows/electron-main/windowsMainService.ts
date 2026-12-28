@@ -709,7 +709,7 @@ export class WindowsMainService
 
         try {
           await this.fileService.del(waitMarkerFileURI);
-        } catch (error) {
+        } catch {
           // ignore - could have been deleted from the window already
         }
       })().catch(onUnexpectedError);
@@ -2115,7 +2115,7 @@ export class WindowsMainService
 
     let remoteAuthority = openConfig.remoteAuthority;
     for (const extensionDevelopmentPath of extensionDevelopmentPaths) {
-      if (extensionDevelopmentPath.match(/^[a-zA-Z][a-zA-Z0-9\+\-\.]+:/)) {
+      if (extensionDevelopmentPath.match(/^[a-zA-Z][a-zA-Z0-9+\-.]+:/)) {
         const url = URI.parse(extensionDevelopmentPath);
         const extensionDevelopmentPathRemoteAuthority = getRemoteAuthority(url);
         if (extensionDevelopmentPathRemoteAuthority) {

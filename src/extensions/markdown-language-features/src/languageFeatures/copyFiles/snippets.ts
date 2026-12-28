@@ -11,7 +11,7 @@ export function resolveSnippet(
   vars: ReadonlyMap<string, string>,
 ): string {
   return snippetString.replaceAll(
-    /(?<escape>\\\$)|(?<!\\)\$\{(?<name>\w+)(?:\/(?<pattern>(?:\\\/|[^\}])+?)\/(?<replacement>(?:\\\/|[^\}])+?)\/)?\}/g,
+    /(?<escape>\\\$)|(?<!\\)\$\{(?<name>\w+)(?:\/(?<pattern>(?:\\\/|[^}])+?)\/(?<replacement>(?:\\\/|[^}])+?)\/)?\}/g,
     (match, _escape, name, pattern, replacement, _offset, _str, groups) => {
       if (groups?.escape) {
         return "$";

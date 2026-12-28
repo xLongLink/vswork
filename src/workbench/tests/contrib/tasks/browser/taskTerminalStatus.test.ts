@@ -64,7 +64,7 @@ class TestTaskService implements Partial<ITaskService> {
 }
 
 class TestaccessibilitySignalService implements Partial<IAccessibilitySignalService> {
-  async playSignal(cue: AccessibilitySignal): Promise<void> {}
+  async playSignal(_cue: AccessibilitySignal): Promise<void> {}
 }
 
 class TestTerminal extends Disposable implements Partial<ITerminalInstance> {
@@ -92,7 +92,7 @@ class TestTask extends CommonTask {
   protected getFolderId(): string | undefined {
     throw new Error("Method not implemented.");
   }
-  protected fromObject(object: any): Task {
+  protected fromObject(_object: any): Task {
     throw new Error("Method not implemented.");
   }
 }

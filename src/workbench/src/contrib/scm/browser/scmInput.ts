@@ -352,7 +352,7 @@ class SCMInputWidgetToolbar extends WorkbenchToolBar {
       new SCMInputWidgetActionRunner(input, this.storageService),
     );
     this._disposables.value.add(
-      this.actionRunner.onWillRun((e) => {
+      this.actionRunner.onWillRun((_e) => {
         if (
           (this.actionRunner as SCMInputWidgetActionRunner).runningActions
             .size === 0
@@ -363,7 +363,7 @@ class SCMInputWidgetToolbar extends WorkbenchToolBar {
       }),
     );
     this._disposables.value.add(
-      this.actionRunner.onDidRun((e) => {
+      this.actionRunner.onDidRun((_e) => {
         if (
           (this.actionRunner as SCMInputWidgetActionRunner).runningActions
             .size === 0
@@ -680,7 +680,7 @@ export class SCMInputWidget {
       ),
     );
     this.repositoryDisposables.add(
-      input.onDidChangeValidateInput((e) => triggerValidation()),
+      input.onDidChangeValidateInput((_e) => triggerValidation()),
     );
     this.repositoryDisposables.add(
       input.onDidClearValidation(() => this.clearValidation()),

@@ -505,7 +505,7 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
       if (result === RecommendationsNotificationResult.Accepted) {
         this.addToPromptedRecommendations(language, extensions);
       }
-    } catch (error) {
+    } catch {
       /* Ignore */
     }
   }

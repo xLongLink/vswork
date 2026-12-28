@@ -176,24 +176,24 @@ export class LocalHistoryFileSystemProvider
   readonly onDidChangeFile = Event.None;
 
   async writeFile(
-    resource: URI,
-    content: Uint8Array,
-    opts: IFileWriteOptions,
+    _resource: URI,
+    _content: Uint8Array,
+    _opts: IFileWriteOptions,
   ): Promise<void> {}
 
-  async mkdir(resource: URI): Promise<void> {}
-  async readdir(resource: URI): Promise<[string, FileType][]> {
+  async mkdir(_resource: URI): Promise<void> {}
+  async readdir(_resource: URI): Promise<[string, FileType][]> {
     return [];
   }
 
   async rename(
-    from: URI,
-    to: URI,
-    opts: IFileOverwriteOptions,
+    _from: URI,
+    _to: URI,
+    _opts: IFileOverwriteOptions,
   ): Promise<void> {}
-  async delete(resource: URI, opts: IFileDeleteOptions): Promise<void> {}
+  async delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {}
 
-  watch(resource: URI, opts: IWatchOptions): IDisposable {
+  watch(_resource: URI, _opts: IWatchOptions): IDisposable {
     return Disposable.None;
   }
 

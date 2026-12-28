@@ -92,7 +92,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     primary: KeyCode.Enter,
     secondary: [KeyMod.CtrlCmd | KeyCode.DownArrow],
   },
-  handler: (accessor, args: any) => {
+  handler: (accessor, _args: any) => {
     const markersView = accessor
       .get(IViewsService)
       .getActiveViewWithId<MarkersView>(Markers.MARKERS_VIEW_ID)!;
@@ -113,7 +113,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   mac: {
     primary: KeyMod.WinCtrl | KeyCode.Enter,
   },
-  handler: (accessor, args: any) => {
+  handler: (accessor, _args: any) => {
     const markersView = accessor
       .get(IViewsService)
       .getActiveViewWithId<MarkersView>(Markers.MARKERS_VIEW_ID)!;
@@ -131,7 +131,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib,
   when: undefined,
   primary: undefined,
-  handler: async (accessor, args: any) => {
+  handler: async (accessor, _args: any) => {
     await accessor.get(IViewsService).openView(Markers.MARKERS_VIEW_ID);
   },
 });
@@ -141,7 +141,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib,
   when: MarkersContextKeys.MarkerFocusContextKey,
   primary: KeyMod.CtrlCmd | KeyCode.Period,
-  handler: (accessor, args: any) => {
+  handler: (accessor, _args: any) => {
     const markersView = accessor
       .get(IViewsService)
       .getActiveViewWithId<MarkersView>(Markers.MARKERS_VIEW_ID)!;

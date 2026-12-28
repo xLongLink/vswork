@@ -381,7 +381,7 @@ suite("Multicursor selection", () => {
     const text = ["abc pizza", "abc house", "abc bar"];
     testAddSelectionToNextFindMatchAction(
       text,
-      (editor, action, findController) => {
+      (editor, action, _findController) => {
         editor.setSelections([new Selection(1, 2, 1, 2)]);
 
         action.run(null!, editor);
@@ -416,7 +416,7 @@ suite("Multicursor selection", () => {
     const text = ["abc pizza", "abc house", "abc bar"];
     testAddSelectionToNextFindMatchAction(
       text,
-      (editor, action, findController) => {
+      (editor, action, _findController) => {
         editor.setSelections([
           new Selection(1, 1, 1, 4),
           new Selection(2, 2, 2, 2),
@@ -449,7 +449,7 @@ suite("Multicursor selection", () => {
     const text = ["abc pizza", "abc house", "abc bar"];
     testAddSelectionToNextFindMatchAction(
       text,
-      (editor, action, findController) => {
+      (editor, action, _findController) => {
         editor.setSelections([
           new Selection(1, 2, 1, 2),
           new Selection(2, 1, 2, 4),
@@ -482,7 +482,7 @@ suite("Multicursor selection", () => {
     const text = ["abc pizza", "abc house", "abc bar"];
     testAddSelectionToNextFindMatchAction(
       text,
-      (editor, action, findController) => {
+      (editor, action, _findController) => {
         editor.setSelections([
           new Selection(1, 2, 1, 2),
           new Selection(2, 2, 2, 2),
@@ -510,7 +510,7 @@ suite("Multicursor selection", () => {
     const text = ["abc pizza", "abc house", "abc bar"];
     testAddSelectionToNextFindMatchAction(
       text,
-      (editor, action, findController) => {
+      (editor, action, _findController) => {
         editor.setSelections([
           new Selection(1, 6, 1, 6),
           new Selection(2, 6, 2, 6),
@@ -538,7 +538,7 @@ suite("Multicursor selection", () => {
     const text = ["test", "testte", "Test", "testte", "test"];
     testAddSelectionToNextFindMatchAction(
       text,
-      (editor, action, findController) => {
+      (editor, action, _findController) => {
         editor.setSelections([new Selection(1, 1, 1, 5)]);
 
         action.run(null!, editor);
@@ -1827,7 +1827,7 @@ suite("Multicursor selection", () => {
     test("enters mode", () => {
       testAddSelectionToNextFindMatchAction(
         text,
-        (editor, action, findController) => {
+        (editor, action, _findController) => {
           editor.setSelections([new Selection(1, 2, 1, 2)]);
 
           action.run(null!, editor);
@@ -1854,7 +1854,7 @@ suite("Multicursor selection", () => {
     test("leaves mode when selection changes", () => {
       testAddSelectionToNextFindMatchAction(
         text,
-        (editor, action, findController) => {
+        (editor, action, _findController) => {
           editor.setSelections([new Selection(1, 2, 1, 2)]);
 
           action.run(null!, editor);
@@ -1881,7 +1881,7 @@ suite("Multicursor selection", () => {
     });
 
     test("Select Highlights respects mode ", () => {
-      testMulticursor(text, (editor, findController) => {
+      testMulticursor(text, (editor, _findController) => {
         const action = new SelectHighlightsAction();
         editor.setSelections([new Selection(1, 2, 1, 2)]);
 

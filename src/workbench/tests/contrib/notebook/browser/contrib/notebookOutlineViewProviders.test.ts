@@ -65,11 +65,11 @@ suite("Notebook Outline View Providers", function () {
     }
   }
   const outlineModelService = new (class extends mock<IOutlineModelService>() {
-    override getOrCreate(model: ITextModel, arg1: any) {
+    override getOrCreate(model: ITextModel, _arg1: any) {
       const outline = new OutlineModelStub(model.id) as unknown as OutlineModel;
       return Promise.resolve(outline);
     }
-    override getDebounceValue(arg0: any) {
+    override getDebounceValue(_arg0: any) {
       return 0;
     }
   })();

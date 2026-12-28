@@ -70,9 +70,9 @@ export class MockChatService implements IChatService {
     this._onDidDisposeSession.fire({ sessionResources, reason });
   }
 
-  setSaveModelsEnabled(enabled: boolean): void {}
+  setSaveModelsEnabled(_enabled: boolean): void {}
 
-  processPendingRequests(sessionResource: URI): void {}
+  processPendingRequests(_sessionResource: URI): void {}
 
   setLiveSessionItems(items: IChatDetail[]): void {
     this.liveSessionItems = items;
@@ -133,7 +133,7 @@ export class MockChatService implements IChatService {
   }
 
   loadSessionFromData(
-    data: IExportableChatData | ISerializableChatData,
+    _data: IExportableChatData | ISerializableChatData,
     _debugOwner?: string,
   ): IChatModelReference {
     throw new Error("Method not implemented.");

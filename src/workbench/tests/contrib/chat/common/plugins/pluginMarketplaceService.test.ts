@@ -3280,8 +3280,8 @@ suite("PluginMarketplaceService - hydration after restart", () => {
             const home = URI.file("/home");
             return options?.preferLocal ? home : Promise.resolve(home);
           }
-          override async getOperatingSystem(): Promise<undefined> {
-            return undefined;
+          override getOperatingSystem(): Promise<undefined> {
+            return Promise.resolve(undefined);
           }
         })(),
         logService,

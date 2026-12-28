@@ -397,7 +397,7 @@ export class NotebookDocumentMetadataElement extends Disposable {
 
     if (this.viewModel instanceof NotebookDocumentMetadataViewModel) {
       this._register(
-        this.viewModel.modifiedMetadata.onDidChange((e) => {
+        this.viewModel.modifiedMetadata.onDidChange((_e) => {
           this._cellHeader.refresh();
         }),
       );
@@ -757,7 +757,7 @@ abstract class AbstractElementRenderer extends Disposable {
         this.layout(e);
       }),
     );
-    this._register(cell.onDidLayoutChange((e) => this.updateBorders()));
+    this._register(cell.onDidLayoutChange((_e) => this.updateBorders()));
     this.init();
     this.buildBody();
 

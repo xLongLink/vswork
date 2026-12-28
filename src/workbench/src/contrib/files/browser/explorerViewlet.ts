@@ -260,7 +260,7 @@ export class ExplorerViewPaneContainer extends ViewPaneContainer {
     this.viewletVisibleContextKey =
       ExplorerViewletVisibleContext.bindTo(contextKeyService);
     this._register(
-      this.contextService.onDidChangeWorkspaceName((e) =>
+      this.contextService.onDidChangeWorkspaceName((_e) =>
         this.updateTitleArea(),
       ),
     );

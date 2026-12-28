@@ -29,7 +29,7 @@ export class PromptFileRewriter {
   public async openAndRewriteTools(
     uri: URI,
     newTools: ToolAndToolSetEnablementMap | undefined,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<void> {
     const editor = await this._codeEditorService.openCodeEditor(
       { resource: uri },
@@ -115,7 +115,7 @@ export class PromptFileRewriter {
   public async openAndRewriteName(
     uri: URI,
     newName: string,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<void> {
     const editor = await this._codeEditorService.openCodeEditor(
       { resource: uri },

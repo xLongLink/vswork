@@ -213,7 +213,7 @@ class NotebookChatContribution
     widget: IChatWidget,
     result: CompletionList,
     info: { insert: Range; replace: Range; varWord: IWordAtPosition | null },
-    token: CancellationToken,
+    _token: CancellationToken,
   ) {
     let pattern: string | undefined;
     if (

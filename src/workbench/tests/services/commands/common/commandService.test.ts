@@ -52,7 +52,7 @@ suite("CommandService", function () {
 
   test("fwd activation error", async function () {
     const extensionService = new (class extends NullExtensionService {
-      override activateByEvent(activationEvent: string): Promise<void> {
+      override activateByEvent(_activationEvent: string): Promise<void> {
         return Promise.reject(new Error("bad_activate"));
       }
     })();

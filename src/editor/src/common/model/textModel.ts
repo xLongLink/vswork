@@ -1173,7 +1173,7 @@ export class TextModel
       : model.EndOfLineSequence.CRLF;
   }
 
-  public getLineMinColumn(lineNumber: number): number {
+  public getLineMinColumn(_lineNumber: number): number {
     this._assertNotDisposed();
     return 1;
   }
@@ -1846,7 +1846,7 @@ export class TextModel
 
   public edit(
     edit: TextEdit,
-    options?: { reason?: TextModelEditSource },
+    _options?: { reason?: TextModelEditSource },
   ): void {
     this.pushEditOperations(
       null,
@@ -3147,7 +3147,7 @@ export class TextModel
   //#endregion
   normalizePosition(
     position: Position,
-    affinity: model.PositionAffinity,
+    _affinity: model.PositionAffinity,
   ): Position {
     return position;
   }

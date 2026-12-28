@@ -116,7 +116,7 @@ export class BrowserUpdateService extends Disposable implements IUpdateService {
     this.hostService.reload()?.catch(onUnexpectedError);
   }
 
-  async _applySpecificUpdate(packagePath: string): Promise<void> {
+  async _applySpecificUpdate(_packagePath: string): Promise<void> {
     // noop
   }
 

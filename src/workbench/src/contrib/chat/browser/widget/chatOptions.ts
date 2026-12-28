@@ -93,7 +93,7 @@ export class ChatEditorOptions extends Disposable {
     super();
 
     this._register(
-      this.themeService.onDidColorThemeChange((e) => this.update()),
+      this.themeService.onDidColorThemeChange((_e) => this.update()),
     );
     this._register(
       this.viewDescriptorService.onDidChangeLocation((e) => {

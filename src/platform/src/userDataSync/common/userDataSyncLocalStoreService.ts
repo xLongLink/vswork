@@ -178,7 +178,7 @@ export class UserDataSyncLocalStoreService
         if (!(await this.fileService.exists(folder))) {
           return;
         }
-      } catch (e) {
+      } catch {
         return;
       }
       const stat = await this.fileService.resolve(folder);

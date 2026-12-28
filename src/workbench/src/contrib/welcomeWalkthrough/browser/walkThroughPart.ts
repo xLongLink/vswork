@@ -147,7 +147,7 @@ export class WalkThroughPart extends EditorPane {
     this.registerClickHandler();
 
     this.disposables.add(
-      this.scrollbar.onScroll((e) => this.updatedScrollPosition()),
+      this.scrollbar.onScroll((_e) => this.updatedScrollPosition()),
     );
   }
 
@@ -204,17 +204,17 @@ export class WalkThroughPart extends EditorPane {
 
   private registerFocusHandlers() {
     this.disposables.add(
-      this.addEventListener(this.content, "mousedown", (e) => {
+      this.addEventListener(this.content, "mousedown", (_e) => {
         this.focus();
       }),
     );
     this.disposables.add(
-      this.addEventListener(this.content, "focus", (e) => {
+      this.addEventListener(this.content, "focus", (_e) => {
         this.editorFocus.set(true);
       }),
     );
     this.disposables.add(
-      this.addEventListener(this.content, "blur", (e) => {
+      this.addEventListener(this.content, "blur", (_e) => {
         this.editorFocus.reset();
       }),
     );
@@ -577,7 +577,7 @@ export class WalkThroughPart extends EditorPane {
 
   private expandMacros(input: string) {
     return input.replace(
-      /kb\(([a-z.\d\-]+)\)/gi,
+      /kb\(([a-z.\d-]+)\)/gi,
       (match: string, kb: string) => {
         const keybinding = this.keybindingService.lookupKeybinding(kb);
         const shortcut = keybinding

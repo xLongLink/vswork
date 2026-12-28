@@ -697,7 +697,7 @@ export abstract class CommonTask {
     this._source = source;
   }
 
-  public getDefinition(useSource?: boolean): KeyedTaskIdentifier | undefined {
+  public getDefinition(_useSource?: boolean): KeyedTaskIdentifier | undefined {
     return undefined;
   }
 
@@ -1543,7 +1543,7 @@ export namespace TaskEvent {
   export function problemMatcherEnded(
     task: Task,
     hasErrors: boolean,
-    terminalId?: number,
+    _terminalId?: number,
   ): ITaskProblemMatcherEndedEvent {
     return {
       ...common(task),

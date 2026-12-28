@@ -624,7 +624,7 @@ export class TextAreaInput extends Disposable {
     return dom.addDisposableListener(
       this._textArea.ownerDocument,
       "selectionchange",
-      (e) => {
+      (_e) => {
         //todo
         inputLatency.onSelectionChange();
 
@@ -880,7 +880,7 @@ export class TextAreaWrapper
     }
   }
 
-  public setIgnoreSelectionChangeTime(reason: string): void {
+  public setIgnoreSelectionChangeTime(_reason: string): void {
     this._ignoreSelectionChangeTime = Date.now();
   }
 
@@ -973,7 +973,7 @@ export class TextAreaWrapper
       textArea.focus();
       textArea.setSelectionRange(selectionStart, selectionEnd);
       dom.restoreParentsScrollTop(textArea, scrollState);
-    } catch (e) {
+    } catch {
       // Sometimes IE throws when setting selection (e.g. textarea is off-DOM)
     }
   }

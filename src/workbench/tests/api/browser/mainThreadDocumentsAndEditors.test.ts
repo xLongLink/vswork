@@ -184,8 +184,8 @@ suite("MainThreadDocumentsAndEditors", () => {
             });
           },
           $acceptEditorDiffInformation: (
-            id: string,
-            diffInformation: ITextEditorDiffInformation | undefined,
+            _id: string,
+            _diffInformation: ITextEditorDiffInformation | undefined,
           ) => {},
           $acceptEditorPropertiesChanged: () => {
             propertyChanges++;

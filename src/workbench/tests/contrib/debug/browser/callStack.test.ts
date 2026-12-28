@@ -393,7 +393,7 @@ suite("Debug - CallStack", () => {
     assert.strictEqual(session.getAllThreads().length, 0);
   });
 
-  test("allThreadsStopped in multiple events", async () => {
+  test("allThreadsStopped in multiple events", () => {
     const threadId1 = 1;
     const threadName1 = "firstThread";
     const threadId2 = 2;

@@ -64,37 +64,37 @@ class TestMcpManagementService extends AbstractCommonMcpManagementService {
   override onUninstallMcpServer = Event.None;
   override onDidUninstallMcpServer = Event.None;
 
-  override getInstalled(mcpResource?: URI): Promise<ILocalMcpServer[]> {
+  override getInstalled(_mcpResource?: URI): Promise<ILocalMcpServer[]> {
     throw new Error("Method not implemented.");
   }
   override install(
-    server: IInstallableMcpServer,
-    options?: InstallOptions,
+    _server: IInstallableMcpServer,
+    _options?: InstallOptions,
   ): Promise<ILocalMcpServer> {
     throw new Error("Method not implemented.");
   }
   override installFromGallery(
-    server: IGalleryMcpServer,
-    options?: InstallOptions,
+    _server: IGalleryMcpServer,
+    _options?: InstallOptions,
   ): Promise<ILocalMcpServer> {
     throw new Error("Method not implemented.");
   }
   override updateMetadata(
-    local: ILocalMcpServer,
-    server: IGalleryMcpServer,
-    profileLocation?: URI,
+    _local: ILocalMcpServer,
+    _server: IGalleryMcpServer,
+    _profileLocation?: URI,
   ): Promise<ILocalMcpServer> {
     throw new Error("Method not implemented.");
   }
   override uninstall(
-    server: ILocalMcpServer,
-    options?: UninstallOptions,
+    _server: ILocalMcpServer,
+    _options?: UninstallOptions,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
   override canInstall(
-    server: IGalleryMcpServer | IInstallableMcpServer,
+    _server: IGalleryMcpServer | IInstallableMcpServer,
   ): true | IMarkdownString {
     throw new Error("Not supported");
   }

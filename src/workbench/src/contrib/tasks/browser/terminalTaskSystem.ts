@@ -193,7 +193,7 @@ class VariableResolver {
     );
   }
 
-  private async _replacer(match: string, args: string[]): Promise<string> {
+  private async _replacer(match: string, _args: string[]): Promise<string> {
     // Strip out the ${} because the map contains them variables without those characters.
     const result = this.values.get(match.substring(2, match.length - 1));
     if (result !== undefined && result !== null) {
@@ -424,7 +424,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
         ),
       };
       executeResult.promise.then(
-        (summary) => {
+        (_summary) => {
           this._lastTask = this._currentTask;
         },
         (error) => {
@@ -485,7 +485,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       }
       const result = this.run(this._lastTask.task, this._lastTask.resolver);
       result.promise
-        .then((summary) => {
+        .then((_summary) => {
           this._isRerun = false;
         })
         .catch(onUnexpectedError);
@@ -626,7 +626,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
     return Object.keys(this._busyTasks).map((key) => this._busyTasks[key]);
   }
 
-  public customExecutionComplete(task: Task, result: number): Promise<void> {
+  public customExecutionComplete(task: Task, _result: number): Promise<void> {
     const activeTerminal = this._activeTasks[task.getMapKey()];
     if (!activeTerminal?.terminal) {
       return Promise.reject(
@@ -695,7 +695,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
     activeTerminal: IActiveTerminalData,
     terminal: ITerminalInstance,
   ): Promise<ITaskTerminateResponse> {
-    return new Promise<ITaskTerminateResponse>((resolve, reject) => {
+    return new Promise<ITaskTerminateResponse>((resolve, _reject) => {
       const onExit = terminal.onExit(() => {
         const terminatedTask = activeTerminal.task;
         try {
@@ -707,7 +707,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
               terminal.exitReason,
             ),
           );
-        } catch (error) {
+        } catch {
           // Do nothing.
         }
         resolve({ success: true, task: terminatedTask });
@@ -722,7 +722,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       const terminal = terminalData?.terminal;
       if (terminal) {
         promises.push(
-          new Promise<ITaskTerminateResponse>((resolve, reject) => {
+          new Promise<ITaskTerminateResponse>((resolve, _reject) => {
             const onExit = terminal.onExit(() => {
               const task = terminalData.task;
               try {
@@ -734,7 +734,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
                     terminal.exitReason,
                   ),
                 );
-              } catch (error) {
+              } catch {
                 // Do nothing.
               }
               if (this._activeTasks[key] === terminalData) {
@@ -1581,7 +1581,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
         });
       }
 
-      promise = new Promise<ITaskSummary>((resolve, reject) => {
+      promise = new Promise<ITaskSummary>((resolve, _reject) => {
         const boundTerminal = terminal!;
         const onExit = terminal!.onExit(async (terminalLaunchResult) => {
           const exitCode =
@@ -1632,7 +1632,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
               this._terminalGroupService
                 .showPanel(false)
                 ?.catch(onUnexpectedError);
-            } catch (e) {
+            } catch {
               // If the terminal has already been disposed, then setting the active instance will fail. #99828
               // There is nothing else to do here.
             }
@@ -1801,7 +1801,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       const onData = terminal.onLineData((line) => {
         startStopProblemMatcher.processLine(line);
       });
-      promise = new Promise<ITaskSummary>((resolve, reject) => {
+      promise = new Promise<ITaskSummary>((resolve, _reject) => {
         const boundTerminal = terminal!;
         const onExit = terminal!.onExit((terminalLaunchResult) => {
           const exitCode =
@@ -1855,7 +1855,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
               this._terminalGroupService
                 .showPanel(false)
                 ?.catch(onUnexpectedError);
-            } catch (e) {
+            } catch {
               // If the terminal has already been disposed, then setting the active instance will fail. #99828
               // There is nothing else to do here.
             }
@@ -2017,7 +2017,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
     command: CommandString,
     args: CommandString[],
     waitOnExit: WaitOnExitValue,
-    presentationOptions: IPresentationOptions,
+    _presentationOptions: IPresentationOptions,
   ): Promise<IShellLaunchConfig | undefined> {
     let shellLaunchConfig: IShellLaunchConfig;
     const isShellCommand = task.command.runtime === RuntimeType.Shell;
@@ -3121,7 +3121,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       let cwd: string | undefined;
       try {
         cwd = await this._resolveVariable(resolver, "${workspaceFolder}");
-      } catch (e) {
+      } catch {
         // No workspace
       }
       return { cwd };

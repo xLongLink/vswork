@@ -7146,8 +7146,8 @@ suite("ChatListRenderer", () => {
         override getTerminalInstanceByExecutionId() {
           return undefined;
         }
-        override async getTerminalInstanceByToolSessionId() {
-          return undefined;
+        override getTerminalInstanceByToolSessionId() {
+          return Promise.resolve(undefined);
         }
         override registerProgressPart() {
           return toDisposable(() => {});
@@ -10094,7 +10094,7 @@ suite("ChatListRenderer", () => {
   }
 
   for (const eol of ["\n", "\r\n"]) {
-    test(`image prompts remain hidden while streaming and become inspectable on execution (EOL=${JSON.stringify(eol)})`, async () => {
+    test(`image prompts remain hidden while streaming and become inspectable on execution (EOL=${JSON.stringify(eol)})`, () => {
       const {
         disposables,
         instantiationService,
@@ -10578,7 +10578,7 @@ suite("ChatListRenderer", () => {
   });
 
   for (const success of [true, false]) {
-    test(`image generation shows its ${success ? "completed" : "failed"} dropdown instead of the last progress message`, async () => {
+    test(`image generation shows its ${success ? "completed" : "failed"} dropdown instead of the last progress message`, () => {
       const { model, request, renderer, template, node } =
         createPersistentProgressRenderer();
       const backend = URI.parse("remote-images:/completed");
@@ -14403,7 +14403,7 @@ suite("ChatListRenderer", () => {
     );
   });
 
-  test("a question docks in a visible widget that shows its chat, rather than a hidden one, where the widget focused last shows another chat", async () => {
+  test("a question docks in a visible widget that shows its chat, rather than a hidden one, where the widget focused last shows another chat", () => {
     const session = URI.from({
       scheme: "vscode-chat-session",
       path: "/hidden",
@@ -24454,7 +24454,7 @@ suite("ChatListRenderer", () => {
     CollapsedToolsDisplayMode.Always,
   ]) {
     for (const restored of [false, true]) {
-      test(`external child edits stay inside their subagent without ending parent reasoning (grouping=${collapsedTools}, restored=${restored})`, async () => {
+      test(`external child edits stay inside their subagent without ending parent reasoning (grouping=${collapsedTools}, restored=${restored})`, () => {
         const { container, model, request, renderer, template, node } =
           createPersistentProgressRenderer({
             chatMode: ChatModeKind.Agent,

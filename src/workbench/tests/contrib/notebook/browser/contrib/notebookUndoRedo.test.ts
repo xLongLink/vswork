@@ -316,7 +316,7 @@ suite("Notebook Undo/Redo", () => {
         ["# header 1", "markdown", CellKind.Markup, [], {}],
         ["body", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, _ds, accessor) => {
+      async (editor, viewModel, _ds, _accessor) => {
         editor.textModel.applyEdits(
           [
             {

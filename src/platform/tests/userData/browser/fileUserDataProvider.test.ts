@@ -193,7 +193,7 @@ suite("FileUserDataProvider", () => {
         userDataProfilesService.defaultProfile.settingsResource,
       );
       assert.fail("Should fail since file does not exist");
-    } catch (e) {}
+    } catch {}
   });
 
   test("read existing file", async () => {
@@ -298,7 +298,7 @@ suite("FileUserDataProvider", () => {
         userDataProfilesService.defaultProfile.snippetsHome,
       );
       assert.fail("Should fail since read file is not supported for folders");
-    } catch (e) {}
+    } catch {}
   });
 
   test("read file under folder", async () => {
@@ -440,7 +440,7 @@ suite("FileUserDataProvider", () => {
     try {
       await testObject.del(userDataProfilesService.defaultProfile.snippetsHome);
       assert.fail("Should fail the folder does not exist");
-    } catch (e) {}
+    } catch {}
   });
 
   test("delete not existing file under container that exists", async () => {
@@ -453,7 +453,7 @@ suite("FileUserDataProvider", () => {
         ),
       );
       assert.fail("Should fail since file does not exist");
-    } catch (e) {}
+    } catch {}
   });
 
   test("delete not existing file under container that does not exists", async () => {
@@ -465,7 +465,7 @@ suite("FileUserDataProvider", () => {
         ),
       );
       assert.fail("Should fail since file does not exist");
-    } catch (e) {}
+    } catch {}
   });
 
   test("delete existing file under folder", async () => {
@@ -605,7 +605,7 @@ class TestFileSystemProvider
     throw new Error("Not Supported");
   }
 
-  mkdir(resource: URI): Promise<void> {
+  mkdir(_resource: URI): Promise<void> {
     throw new Error("Not Supported");
   }
 
@@ -613,11 +613,11 @@ class TestFileSystemProvider
     throw new Error("Not Supported");
   }
 
-  readFile(resource: URI): Promise<Uint8Array> {
+  readFile(_resource: URI): Promise<Uint8Array> {
     throw new Error("Not Supported");
   }
 
-  readdir(resource: URI): Promise<[string, FileType][]> {
+  readdir(_resource: URI): Promise<[string, FileType][]> {
     throw new Error("Not Supported");
   }
 
@@ -628,35 +628,35 @@ class TestFileSystemProvider
   delete(): Promise<void> {
     throw new Error("Not Supported");
   }
-  open(resource: URI, opts: IFileOpenOptions): Promise<number> {
+  open(_resource: URI, _opts: IFileOpenOptions): Promise<number> {
     throw new Error("Not Supported");
   }
-  close(fd: number): Promise<void> {
+  close(_fd: number): Promise<void> {
     throw new Error("Not Supported");
   }
   read(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
+    _fd: number,
+    _pos: number,
+    _data: Uint8Array,
+    _offset: number,
+    _length: number,
   ): Promise<number> {
     throw new Error("Not Supported");
   }
   write(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
+    _fd: number,
+    _pos: number,
+    _data: Uint8Array,
+    _offset: number,
+    _length: number,
   ): Promise<number> {
     throw new Error("Not Supported");
   }
 
   readFileStream(
-    resource: URI,
-    opts: IFileReadStreamOptions,
-    token: CancellationToken,
+    _resource: URI,
+    _opts: IFileReadStreamOptions,
+    _token: CancellationToken,
   ): ReadableStreamEvents<Uint8Array> {
     throw new Error("Method not implemented.");
   }
@@ -875,7 +875,7 @@ suite("FileUserDataProvider - Watching", () => {
     ]);
   });
 
-  test("event is not triggered if not watched", async () => {
+  test("event is not triggered if not watched", () => {
     const target = joinPath(rootFileResource, "settings.json");
     let triggered = false;
     disposables.add(testObject.onDidChangeFile(() => (triggered = true)));
@@ -890,7 +890,7 @@ suite("FileUserDataProvider - Watching", () => {
     }
   });
 
-  test("event is not triggered if not watched 2", async () => {
+  test("event is not triggered if not watched 2", () => {
     disposables.add(
       testObject.watch(rootUserDataResource, {
         excludes: [],

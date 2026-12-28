@@ -194,8 +194,8 @@ const SESSIONS_PROVIDERS_SERVICE =
   })();
 
 const OPENER_SERVICE = new (class extends mock<IOpenerService>() {
-  override async open(): Promise<boolean> {
-    return true;
+  override open(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 })();
 

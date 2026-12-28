@@ -73,8 +73,8 @@ export class TestUntitledFileWorkingCopyModel
   }
 
   async snapshot(
-    context: SnapshotContext,
-    token: CancellationToken,
+    _context: SnapshotContext,
+    _token: CancellationToken,
   ): Promise<VSBufferReadableStream> {
     if (this.throwOnSnapshot) {
       throw new Error("Fail");
@@ -88,7 +88,7 @@ export class TestUntitledFileWorkingCopyModel
 
   async update(
     contents: VSBufferReadableStream,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<void> {
     this.doUpdate((await streamToBuffer(contents)).toString());
   }
@@ -120,7 +120,7 @@ export class TestUntitledFileWorkingCopyModelFactory implements IUntitledFileWor
   async createModel(
     resource: URI,
     contents: VSBufferReadableStream,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<TestUntitledFileWorkingCopyModel> {
     return new TestUntitledFileWorkingCopyModel(
       resource,
@@ -179,7 +179,7 @@ suite("UntitledFileWorkingCopy", () => {
     disposables.clear();
   });
 
-  test("registers with working copy service", async () => {
+  test("registers with working copy service", () => {
     assert.strictEqual(accessor.workingCopyService.workingCopies.length, 1);
 
     workingCopy.dispose();

@@ -42,7 +42,7 @@ export class ExtensionsCompletionItemsProvider
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<CompletionList> => {
             const getWordRangeAtPosition = (
               model: ITextModel,
@@ -80,7 +80,7 @@ export class ExtensionsCompletionItemsProvider
                     "extensions.supportUntrustedWorkspaces"
                   ],
                 );
-              } catch (e) {
+              } catch {
                 /* ignore error */
               }
 

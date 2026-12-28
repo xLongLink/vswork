@@ -30,7 +30,7 @@ export async function detectEncodingByBOM(
     const { buffer, bytesRead } = await readExactlyByFile(file, 3);
 
     return encoding.detectEncodingByBOMFromBuffer(buffer, bytesRead);
-  } catch (error) {
+  } catch {
     return null; // ignore errors (like file not found)
   }
 }

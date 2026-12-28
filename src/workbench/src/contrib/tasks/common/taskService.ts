@@ -46,7 +46,7 @@ export const CustomExecutionSupportedContext = new RawContextKey<boolean>(
   false,
   nls.localize(
     "tasks.customExecutionSupported",
-    "Whether CustomExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution.",
+    "Whether CustomExecution tasks are supported. Consider using in the when clause of a 'taskDefinition' contribution.",
   ),
 );
 export const ShellExecutionSupportedContext = new RawContextKey<boolean>(
@@ -54,7 +54,7 @@ export const ShellExecutionSupportedContext = new RawContextKey<boolean>(
   false,
   nls.localize(
     "tasks.shellExecutionSupported",
-    "Whether ShellExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution.",
+    "Whether ShellExecution tasks are supported. Consider using in the when clause of a 'taskDefinition' contribution.",
   ),
 );
 export const TaskCommandsRegistered = new RawContextKey<boolean>(
@@ -70,7 +70,7 @@ export const ProcessExecutionSupportedContext = new RawContextKey<boolean>(
   false,
   nls.localize(
     "tasks.processExecutionSupported",
-    "Whether ProcessExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution.",
+    "Whether ProcessExecution tasks are supported. Consider using in the when clause of a 'taskDefinition' contribution.",
   ),
 );
 export const ServerlessWebContext = new RawContextKey<boolean>(

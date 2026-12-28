@@ -61,7 +61,7 @@ suite("NotebookCellLayoutManager", () => {
     | "getDomNode"
   > {
     viewModel: NotebookViewModel | undefined = {
-      hasCell: (cell: ICellViewModel) => true,
+      hasCell: (_cell: ICellViewModel) => true,
       getCellIndex: () => 0,
     } as unknown as NotebookViewModel;
     hasEditorFocus() {
@@ -83,7 +83,7 @@ suite("NotebookCellLayoutManager", () => {
     }
   }
 
-  test("should update cell height", async () => {
+  test("should update cell height", () => {
     const cell = mockCellViewModel();
     const cell2 = mockCellViewModel();
     const list = new MockList();

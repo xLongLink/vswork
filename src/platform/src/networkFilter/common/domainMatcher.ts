@@ -210,7 +210,7 @@ function hasHostLikeCredentials(url: URL): boolean {
 }
 
 function normalizeBareIpv6(value: string): string | undefined {
-  if (!value.includes(":") || /[/?#\\@\[\]]/.test(value)) {
+  if (!value.includes(":") || /[/?#\\@[\]]/.test(value)) {
     return undefined;
   }
   return normalizeUriAuthority(`[${value}]`);

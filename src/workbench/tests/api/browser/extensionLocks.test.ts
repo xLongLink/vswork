@@ -254,7 +254,7 @@ suite("ExtensionLocks", () => {
     logOutcome(
       log,
       "succeeding",
-      lock.withLock(async () => "done"),
+      lock.withLock(() => Promise.resolve("done")),
     );
     await settle();
 
@@ -281,7 +281,7 @@ suite("ExtensionLocks", () => {
     logOutcome(
       log,
       "failing",
-      lock.withLock(async () => "done"),
+      lock.withLock(() => Promise.resolve("done")),
     );
     await settle();
 
@@ -595,12 +595,12 @@ suite("ExtensionLocks", () => {
     logOutcome(
       log,
       "closed",
-      lock.withLock(async () => "ran"),
+      lock.withLock(() => Promise.resolve("ran")),
     );
     logOutcome(
       log,
       "other",
-      otherLock.withLock(async () => "ran"),
+      otherLock.withLock(() => Promise.resolve("ran")),
     );
     await settle();
 

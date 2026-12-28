@@ -414,7 +414,7 @@ class PatternBuilder {
 }
 
 class TasksMockContextKeyService extends MockContextKeyService {
-  public override getContext(domNode: HTMLElement): IContext {
+  public override getContext(_domNode: HTMLElement): IContext {
     return {
       getValue: <T>(_key: string) => {
         return <T>(<unknown>true);
@@ -2077,7 +2077,7 @@ class TestParseContext implements Partial<IParseContext> {}
 
 class TestTaskDefinitionRegistry implements Partial<ITaskDefinitionRegistry> {
   private _task: Tasks.ITaskDefinition | undefined;
-  public get(key: string): Tasks.ITaskDefinition {
+  public get(_key: string): Tasks.ITaskDefinition {
     return this._task!;
   }
   public set(task: Tasks.ITaskDefinition) {

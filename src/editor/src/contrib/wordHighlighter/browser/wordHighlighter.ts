@@ -515,7 +515,7 @@ class WordHighlighter {
       }),
     );
     this.toUnhook.add(
-      editor.onDidFocusEditorText((e) => {
+      editor.onDidFocusEditorText((_e) => {
         if (this.occurrencesHighlightEnablement === "off") {
           // Early exit if nothing needs to be done
           return;
@@ -531,7 +531,7 @@ class WordHighlighter {
       }),
     );
     this.toUnhook.add(
-      editor.onDidChangeModelContent((e) => {
+      editor.onDidChangeModelContent((_e) => {
         if (!matchesScheme(this.model.uri, "output")) {
           this._stopAll();
         }

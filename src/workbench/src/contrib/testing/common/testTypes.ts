@@ -1204,7 +1204,7 @@ export abstract class AbstractIncrementalTestCollection<
   /**
    * Called when the extension signals a test result should be retired.
    */
-  protected retireTest(testId: string) {
+  protected retireTest(_testId: string) {
     // no-op
   }
 

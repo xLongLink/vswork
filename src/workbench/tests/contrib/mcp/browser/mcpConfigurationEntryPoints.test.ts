@@ -311,7 +311,9 @@ suite("MCP configuration entry points", () => {
       },
     );
     instantiation.stub(ICommandService, {});
-    instantiation.stub(ICommandService, "executeCommand", async () => false);
+    instantiation.stub(ICommandService, "executeCommand", () =>
+      Promise.resolve(false),
+    );
     instantiation.stub(IWorkbenchEnvironmentService, {});
     instantiation.stub(IOpenerService, {});
     instantiation.stub(INotificationService, {

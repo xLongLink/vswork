@@ -73,12 +73,12 @@ class ShowKeyboardWidget extends Disposable implements IOverlayWidget {
     this._domNode.className = "iPadShowKeyboard";
 
     this._register(
-      dom.addDisposableListener(this._domNode, "touchstart", (e) => {
+      dom.addDisposableListener(this._domNode, "touchstart", (_e) => {
         this.editor.focus();
       }),
     );
     this._register(
-      dom.addDisposableListener(this._domNode, "focus", (e) => {
+      dom.addDisposableListener(this._domNode, "focus", (_e) => {
         this.editor.focus();
       }),
     );

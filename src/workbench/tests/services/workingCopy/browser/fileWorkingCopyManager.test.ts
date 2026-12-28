@@ -94,7 +94,7 @@ suite("FileWorkingCopyManager", () => {
   test("onDidCreate, get, workingCopies", async () => {
     let createCounter = 0;
     disposables.add(
-      manager.onDidCreate((e) => {
+      manager.onDidCreate((_e) => {
         createCounter++;
       }),
     );

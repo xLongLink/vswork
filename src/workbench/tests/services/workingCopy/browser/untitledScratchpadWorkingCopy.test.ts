@@ -83,7 +83,7 @@ suite("UntitledScratchpadWorkingCopy", () => {
     disposables.clear();
   });
 
-  test("registers with working copy service", async () => {
+  test("registers with working copy service", () => {
     assert.strictEqual(accessor.workingCopyService.workingCopies.length, 1);
 
     workingCopy.dispose();

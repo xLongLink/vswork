@@ -682,7 +682,7 @@ class DotGitWatcher implements IFileWatcher {
         this.emitter,
         this.transientDisposables,
       );
-    } catch (err) {
+    } catch {
       this.logger.warn(
         `[DotGitWatcher][updateTransientWatchers] Failed to watch ref '${upstreamPath}', is most likely packed.`,
       );
@@ -1584,8 +1584,8 @@ export class Repository implements Disposable {
 
   diffWithHEAD(): Promise<Change[]>;
   diffWithHEAD(path: string): Promise<string>;
-  diffWithHEAD(path?: string | undefined): Promise<string | Change[]>;
-  diffWithHEAD(path?: string | undefined): Promise<string | Change[]> {
+  diffWithHEAD(path?: string): Promise<string | Change[]>;
+  diffWithHEAD(path?: string): Promise<string | Change[]> {
     return this.run(Operation.Diff, () => this.repository.diffWithHEAD(path));
   }
 
@@ -1597,14 +1597,14 @@ export class Repository implements Disposable {
 
   diffWith(ref: string): Promise<Change[]>;
   diffWith(ref: string, path: string): Promise<string>;
-  diffWith(ref: string, path?: string | undefined): Promise<string | Change[]>;
+  diffWith(ref: string, path?: string): Promise<string | Change[]>;
   diffWith(ref: string, path?: string): Promise<string | Change[]> {
     return this.run(Operation.Diff, () => this.repository.diffWith(ref, path));
   }
 
   diffIndexWithHEAD(): Promise<Change[]>;
   diffIndexWithHEAD(path: string): Promise<string>;
-  diffIndexWithHEAD(path?: string | undefined): Promise<string | Change[]>;
+  diffIndexWithHEAD(path?: string): Promise<string | Change[]>;
   diffIndexWithHEAD(path?: string): Promise<string | Change[]> {
     return this.run(Operation.Diff, () =>
       this.repository.diffIndexWithHEAD(path),
@@ -1619,10 +1619,7 @@ export class Repository implements Disposable {
 
   diffIndexWith(ref: string): Promise<Change[]>;
   diffIndexWith(ref: string, path: string): Promise<string>;
-  diffIndexWith(
-    ref: string,
-    path?: string | undefined,
-  ): Promise<string | Change[]>;
+  diffIndexWith(ref: string, path?: string): Promise<string | Change[]>;
   diffIndexWith(ref: string, path?: string): Promise<string | Change[]> {
     return this.run(Operation.Diff, () =>
       this.repository.diffIndexWith(ref, path),
@@ -1640,7 +1637,7 @@ export class Repository implements Disposable {
   diffBetween(
     ref1: string,
     ref2: string,
-    path?: string | undefined,
+    path?: string,
   ): Promise<string | Change[]>;
   diffBetween(
     ref1: string,
@@ -2422,7 +2419,7 @@ export class Repository implements Disposable {
       if (branchFromConfig && branchFromConfig.remote) {
         return branchFromConfig;
       }
-    } catch (err) {}
+    } catch {}
 
     // Reflog
     const branchFromReflog = await this.getBranchBaseFromReflog(ref);
@@ -2489,7 +2486,7 @@ export class Repository implements Disposable {
       if (match2 && match2.length === 2) {
         return await this.getBranch(match2[1]);
       }
-    } catch (err) {}
+    } catch {}
 
     return undefined;
   }
@@ -3234,7 +3231,7 @@ export class Repository implements Disposable {
       if (opts?.pullBeforeCheckout && !opts?.detached) {
         try {
           await this.fastForwardBranch(treeish);
-        } catch (err) {
+        } catch {
           // noop
         }
       }
@@ -4807,7 +4804,7 @@ export class Repository implements Disposable {
         return undefined;
       }
       return await this.getCommit(rebaseHead.trim());
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }
@@ -5265,7 +5262,7 @@ export class Repository implements Disposable {
     try {
       const result = await this.getConfig("core.virtualfilesystem");
       this._isUsingVirtualFileSystem = result.length > 0;
-    } catch (error) {
+    } catch {
       this._isUsingVirtualFileSystem = false;
     }
   }

@@ -708,7 +708,7 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
 
   async install(
     server: IInstallableMcpServer,
-    options?: Omit<InstallOptions, "mcpResource">,
+    _options?: Omit<InstallOptions, "mcpResource">,
   ): Promise<ILocalMcpServer> {
     this.logService.trace("MCP Management Service: install", server.name);
     if (this.format === McpResourceFormat.WorkspaceRoot) {
@@ -830,8 +830,8 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
   }
 
   async installFromGallery(
-    server: IGalleryMcpServer,
-    options?: InstallOptions,
+    _server: IGalleryMcpServer,
+    _options?: InstallOptions,
   ): Promise<ILocalMcpServer> {
     throw new Error("Not supported");
   }
@@ -993,8 +993,8 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
   }
 
   protected override installFromUri(
-    uri: URI,
-    options?: Omit<InstallOptions, "mcpResource">,
+    _uri: URI,
+    _options?: Omit<InstallOptions, "mcpResource">,
   ): Promise<ILocalMcpServer> {
     throw new Error("Method not supported.");
   }

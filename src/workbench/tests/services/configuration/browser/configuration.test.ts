@@ -26,7 +26,7 @@ import { TestProductService } from "../../../common/workbenchTestServices.js";
 
 class ConfigurationCache implements IConfigurationCache {
   private readonly cache = new Map<string, string>();
-  needsCaching(resource: URI): boolean {
+  needsCaching(_resource: URI): boolean {
     return false;
   }
   async read({ type, key }: ConfigurationKey): Promise<string> {

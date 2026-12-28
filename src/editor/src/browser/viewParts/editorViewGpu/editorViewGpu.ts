@@ -2898,11 +2898,11 @@ export class EditorViewGpu
     );
   }
 
-  public prepareRender(ctx: RenderingContext): void {
+  public prepareRender(_ctx: RenderingContext): void {
     // Nothing to prepare; the external renderer owns its own scene.
   }
 
-  public render(ctx: RestrictedRenderingContext): void {
+  public render(_ctx: RestrictedRenderingContext): void {
     if (!this._moveCanvas()) {
       this._present();
     }
@@ -3108,7 +3108,7 @@ export class EditorViewGpu
     this._updateBlinking();
     return true;
   }
-  public override onFlushed(e: viewEvents.ViewFlushedEvent): boolean {
+  public override onFlushed(_e: viewEvents.ViewFlushedEvent): boolean {
     // The whole model was replaced (e.g. a different document).
     this._sync.scheduleFullReload();
     this._decorationsDirty = true;
@@ -3117,13 +3117,13 @@ export class EditorViewGpu
     return true;
   }
   public override onDecorationsChanged(
-    e: viewEvents.ViewDecorationsChangedEvent,
+    _e: viewEvents.ViewDecorationsChangedEvent,
   ): boolean {
     this._decorationsDirty = true;
     return true;
   }
   public override onLineMappingChanged(
-    e: viewEvents.ViewLineMappingChangedEvent,
+    _e: viewEvents.ViewLineMappingChangedEvent,
   ): boolean {
     // View↔model line mapping changed (word wrap / folding): view lines are
     // remapped wholesale, so incremental tracking no longer applies.
@@ -3153,11 +3153,13 @@ export class EditorViewGpu
     return true;
   }
   public override onScrollChanged(
-    e: viewEvents.ViewScrollChangedEvent,
+    _e: viewEvents.ViewScrollChangedEvent,
   ): boolean {
     return true;
   }
-  public override onThemeChanged(e: viewEvents.ViewThemeChangedEvent): boolean {
+  public override onThemeChanged(
+    _e: viewEvents.ViewThemeChangedEvent,
+  ): boolean {
     // Base colors are re-pushed via config every present, but token foreground
     // colors are baked into per-line tokens, so rebuild them all.
     this._sync.scheduleFullReload();
@@ -3178,13 +3180,15 @@ export class EditorViewGpu
     return true;
   }
   public override onTokensColorsChanged(
-    e: viewEvents.ViewTokensColorsChangedEvent,
+    _e: viewEvents.ViewTokensColorsChangedEvent,
   ): boolean {
     // The theme's token color map changed; every line's token colors are stale.
     this._sync.scheduleFullReload();
     return true;
   }
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return true;
   }
 

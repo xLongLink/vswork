@@ -56,7 +56,7 @@ suite("Search Actions", () => {
     );
     instantiationService.stub(IKeybindingService, {});
     instantiationService.stub(ILabelService, {
-      getUriBasenameLabel: (uri: URI) => "",
+      getUriBasenameLabel: (_uri: URI) => "",
     });
     instantiationService.stub(
       IKeybindingService,
@@ -67,12 +67,12 @@ suite("Search Actions", () => {
     instantiationService.stub(
       IKeybindingService,
       "lookupKeybinding",
-      (id: string) => null,
+      (_id: string) => null,
     );
     instantiationService.stub(
       IKeybindingService,
       "lookupKeybinding",
-      (id: string) => null,
+      (_id: string) => null,
     );
     counter = 0;
   });

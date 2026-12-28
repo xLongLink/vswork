@@ -76,7 +76,7 @@ export function escapeNonWindowsPath(
   }
 
   // Remove dangerous characters except single and double quotes, which we'll escape properly
-  const bannedChars = /[\`\$\|\&\>\~\#\!\^\*\;\<]/g;
+  const bannedChars = /[`$|&>~#!^*;<]/g;
   newPath = newPath.replace(bannedChars, "");
 
   // Apply shell-specific escaping based on quote content
@@ -108,7 +108,7 @@ export function collapseTildePath(
     userHome = userHome.slice(1);
   }
   // Trim the trailing separator from the end if it exists
-  if (userHome.match(/[\/\\]$/)) {
+  if (userHome.match(/[/\\]$/)) {
     userHome = userHome.slice(0, userHome.length - 1);
   }
   if (!userHome || userHome.match(/^[a-zA-Z]:$/)) {

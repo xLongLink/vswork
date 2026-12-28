@@ -950,7 +950,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
         { from: from.identifier, to: to.identifier, enabled: true },
       ]);
       return true;
-    } catch (err) {
+    } catch {
       // ignore
       return false;
     }
@@ -1061,7 +1061,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
       get onDidChange() {
         return Event.any(_onDidChangeAccess, _onDidAddRemove);
       },
-      canSendRequest(chat: vscode.LanguageModelChat): boolean | undefined {
+      canSendRequest(_chat: vscode.LanguageModelChat): boolean | undefined {
         return true;
         // TODO @lramos15 - Fix
 

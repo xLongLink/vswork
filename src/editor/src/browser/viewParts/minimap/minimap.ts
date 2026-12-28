@@ -1437,7 +1437,7 @@ export class Minimap extends ViewPart implements IMinimapModel {
   // ---- begin view event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     return this._onOptionsMaybeChanged();
   }
@@ -1456,7 +1456,7 @@ export class Minimap extends ViewPart implements IMinimapModel {
     }
     return false;
   }
-  public override onFlushed(e: viewEvents.ViewFlushedEvent): boolean {
+  public override onFlushed(_e: viewEvents.ViewFlushedEvent): boolean {
     if (this._samplingState) {
       this._shouldCheckSampling = true;
     }
@@ -1513,7 +1513,9 @@ export class Minimap extends ViewPart implements IMinimapModel {
   ): boolean {
     return this._actual.onScrollChanged(e);
   }
-  public override onThemeChanged(e: viewEvents.ViewThemeChangedEvent): boolean {
+  public override onThemeChanged(
+    _e: viewEvents.ViewThemeChangedEvent,
+  ): boolean {
     this._actual.onThemeChanged();
     this._onOptionsMaybeChanged();
     return true;
@@ -1546,18 +1548,20 @@ export class Minimap extends ViewPart implements IMinimapModel {
     }
   }
   public override onTokensColorsChanged(
-    e: viewEvents.ViewTokensColorsChangedEvent,
+    _e: viewEvents.ViewTokensColorsChangedEvent,
   ): boolean {
     this._onOptionsMaybeChanged();
     return this._actual.onTokensColorsChanged();
   }
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return this._actual.onZonesChanged();
   }
 
   // --- end event handlers
 
-  public prepareRender(ctx: RenderingContext): void {
+  public prepareRender(_ctx: RenderingContext): void {
     if (this._shouldCheckSampling) {
       this._shouldCheckSampling = false;
       this._recreateLineSampling();

@@ -121,7 +121,7 @@ suite("UsagesTool", () => {
     return { parameters } as unknown as IToolInvocation;
   }
 
-  const noopCountTokens = async () => 0;
+  const noopCountTokens = () => Promise.resolve(0);
   const noopProgress: ToolProgress = { report() {} };
 
   function createTool(

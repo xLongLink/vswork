@@ -684,7 +684,7 @@ export class ExtensionTipsChannel implements IServerChannel {
   constructor(private service: IExtensionTipsService) {}
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  listen(context: any, event: string): Event<any> {
+  listen(_context: any, _event: string): Event<any> {
     throw new Error("Invalid listen");
   }
 

@@ -24,32 +24,32 @@ export class KeybindingParser {
 
     do {
       matchedModifier = false;
-      if (/^ctrl(\+|\-)/.test(input)) {
+      if (/^ctrl(\+|-)/.test(input)) {
         ctrl = true;
         input = input.substr("ctrl-".length);
         matchedModifier = true;
       }
-      if (/^shift(\+|\-)/.test(input)) {
+      if (/^shift(\+|-)/.test(input)) {
         shift = true;
         input = input.substr("shift-".length);
         matchedModifier = true;
       }
-      if (/^alt(\+|\-)/.test(input)) {
+      if (/^alt(\+|-)/.test(input)) {
         alt = true;
         input = input.substr("alt-".length);
         matchedModifier = true;
       }
-      if (/^meta(\+|\-)/.test(input)) {
+      if (/^meta(\+|-)/.test(input)) {
         meta = true;
         input = input.substr("meta-".length);
         matchedModifier = true;
       }
-      if (/^win(\+|\-)/.test(input)) {
+      if (/^win(\+|-)/.test(input)) {
         meta = true;
         input = input.substr("win-".length);
         matchedModifier = true;
       }
-      if (/^cmd(\+|\-)/.test(input)) {
+      if (/^cmd(\+|-)/.test(input)) {
         meta = true;
         input = input.substr("cmd-".length);
         matchedModifier = true;

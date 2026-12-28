@@ -230,8 +230,8 @@ export abstract class NotebookAction extends Action2 {
 
   getEditorContextFromArgsOrActive(
     accessor: ServicesAccessor,
-    context?: any,
-    ...additionalArgs: any[]
+    _context?: any,
+    ..._additionalArgs: any[]
   ): INotebookActionContext | undefined {
     return getContextFromActiveEditor(accessor.get(IEditorService));
   }
@@ -262,8 +262,8 @@ export abstract class NotebookMultiCellAction extends Action2 {
   }
 
   parseArgs(
-    accessor: ServicesAccessor,
-    ...args: unknown[]
+    _accessor: ServicesAccessor,
+    ..._args: unknown[]
   ): INotebookCommandContext | undefined {
     return undefined;
   }
@@ -329,9 +329,9 @@ export abstract class NotebookCellAction<
   }
 
   protected getCellContextFromArgs(
-    accessor: ServicesAccessor,
-    context?: T,
-    ...additionalArgs: any[]
+    _accessor: ServicesAccessor,
+    _context?: T,
+    ..._additionalArgs: any[]
   ): INotebookCellActionContext | undefined {
     return undefined;
   }

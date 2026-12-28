@@ -37,8 +37,8 @@ suite("Release notes renderer", () => {
     instantiationService.stub(
       IExtensionService,
       new (class extends mock<IExtensionService>() {
-        override async whenInstalledExtensionsRegistered() {
-          return true;
+        override whenInstalledExtensionsRegistered() {
+          return Promise.resolve(true);
         }
       })(),
     );

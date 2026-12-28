@@ -28,7 +28,7 @@ export class ExtensionRecommendationNotificationServiceChannelClient implements 
     ]);
   }
 
-  promptWorkspaceRecommendations(recommendations: string[]): Promise<void> {
+  promptWorkspaceRecommendations(_recommendations: string[]): Promise<void> {
     throw new Error("not supported");
   }
 

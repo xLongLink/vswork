@@ -259,7 +259,7 @@ export class UserSettingsRenderer
     }
   }
 
-  clearFocus(setting: ISetting): void {
+  clearFocus(_setting: ISetting): void {
     this.settingHighlighter.clear(true);
   }
 
@@ -881,8 +881,8 @@ class UnsupportedSettingsRenderer
   async provideCodeActions(
     model: ITextModel,
     range: Range | Selection,
-    context: languages.CodeActionContext,
-    token: CancellationToken,
+    _context: languages.CodeActionContext,
+    _token: CancellationToken,
   ): Promise<languages.CodeActionList> {
     const actions: languages.CodeAction[] = [];
     const codeActionsByRange = this.codeActions.get(model.uri);
@@ -1402,8 +1402,8 @@ class McpSettingsRenderer
   async provideCodeActions(
     model: ITextModel,
     range: Range | Selection,
-    context: languages.CodeActionContext,
-    token: CancellationToken,
+    _context: languages.CodeActionContext,
+    _token: CancellationToken,
   ): Promise<languages.CodeActionList> {
     const actions: languages.CodeAction[] = [];
     const codeActionsByRange = this.codeActions.get(model.uri);

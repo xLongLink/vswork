@@ -156,7 +156,7 @@ export class WorkspaceTags implements IWorkbenchContribution {
           return this.textFileService.read(uri, { acceptTextOnly: true }).then(
             (content) =>
               getDomainsOfRemotes(content.value, AllowedSecondLevelDomains),
-            (err) => [], // ignore missing or binary file
+            (_err) => [], // ignore missing or binary file
           );
         });
       }),
@@ -220,7 +220,7 @@ export class WorkspaceTags implements IWorkbenchContribution {
           }
           return tags;
         },
-        (err) => {
+        (_err) => {
           return tags;
         },
       );
@@ -251,7 +251,7 @@ export class WorkspaceTags implements IWorkbenchContribution {
           }
           return this.textFileService.read(uri, { acceptTextOnly: true }).then(
             (content) => !!content.value.match(/azure/i),
-            (err) => false,
+            (_err) => false,
           );
         });
       }),

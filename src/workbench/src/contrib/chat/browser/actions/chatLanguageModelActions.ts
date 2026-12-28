@@ -131,7 +131,7 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 
         extensionAuth.set(ownerId, filteredExtensions);
         // Add all allowed extensions to the set for this owner
-      } catch (error) {
+      } catch {
         // Handle error by ensuring the owner is in the map
         if (!extensionAuth.has(ownerId)) {
           extensionAuth.set(ownerId, []);

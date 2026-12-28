@@ -32,7 +32,7 @@ export async function getOSReleaseInfo(
     try {
       handle = await FSPromises.open(filePath, FSConstants.R_OK);
       break;
-    } catch (err) {}
+    } catch {}
   }
 
   if (!handle) {

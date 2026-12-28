@@ -25,8 +25,8 @@ class TestPane extends Pane {
     this.render();
   }
 
-  protected renderHeader(container: HTMLElement): void {}
-  protected renderBody(container: HTMLElement): void {}
+  protected renderHeader(_container: HTMLElement): void {}
+  protected renderBody(_container: HTMLElement): void {}
 
   protected layoutBody(height: number, width: number): void {
     this.lastLayout = { height, width };

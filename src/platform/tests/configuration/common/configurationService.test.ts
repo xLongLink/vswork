@@ -41,7 +41,7 @@ suite("ConfigurationService.test.ts", () => {
   );
   let registeredBefore: Set<IConfigurationNode>;
 
-  setup(async () => {
+  setup(() => {
     registeredBefore = new Set(registry.getConfigurations());
     fileService = createInMemoryFileService(disposables, Schemas.file);
     settingsResource = URI.file("settings.json");
@@ -196,7 +196,7 @@ suite("ConfigurationService.test.ts", () => {
           Event.filter(
             testObject.onDidChangeConfiguration,
             (e) => e.source === ConfigurationTarget.USER,
-          )(async (e) => {
+          )(async (_e) => {
             assert.strictEqual(testObject.getValue("foo"), "barz");
             c();
           }),
@@ -592,7 +592,7 @@ suite("ConfigurationService.test.ts", () => {
         ConfigurationTarget.WORKSPACE,
       );
       assert.fail("Should fail with error");
-    } catch (e) {
+    } catch {
       // success
     }
   });
@@ -645,7 +645,7 @@ suite("ConfigurationService.test.ts", () => {
         "value",
       );
       assert.fail("Should throw error");
-    } catch (error) {
+    } catch {
       // success
     }
   });

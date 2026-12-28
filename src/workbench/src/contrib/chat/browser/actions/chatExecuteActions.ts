@@ -566,7 +566,7 @@ class SwitchToNextModelAction extends Action2 {
     });
   }
 
-  override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
     widget?.input.switchToNextModel();
@@ -589,7 +589,7 @@ class SwitchToNextPinnedModelAction extends Action2 {
     });
   }
 
-  override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
     widget?.input.switchToNextPinnedModel();
@@ -650,7 +650,7 @@ export class OpenModelPickerAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
@@ -750,7 +750,7 @@ export class OpenModePickerAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
@@ -810,7 +810,7 @@ export class OpenSessionTargetPickerAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
@@ -870,7 +870,7 @@ export class OpenDelegationPickerAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
@@ -934,7 +934,7 @@ export class ChatSessionPrimaryPickerAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;

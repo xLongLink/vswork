@@ -190,8 +190,8 @@ class TestBrowserTarget extends TestTarget implements ICDPBrowserTarget {
     return ["context-1"];
   }
 
-  async createBrowserContext(): Promise<string> {
-    return "context-created";
+  createBrowserContext(): Promise<string> {
+    return Promise.resolve("context-created");
   }
 
   async disposeBrowserContext(browserContextId: string): Promise<void> {

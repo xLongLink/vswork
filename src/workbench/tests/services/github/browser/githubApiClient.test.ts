@@ -189,11 +189,11 @@ suite("GitHubApiClient", () => {
     const setup = setupClient();
     setup.setAvailable(false);
     await assert.rejects(
-      setup.client.withClient(async () => undefined),
+      setup.client.withClient(() => Promise.resolve(undefined)),
       { kind: "authentication" },
     );
     setup.setAvailable(true);
-    await setup.client.withClient(async () => undefined);
+    await setup.client.withClient(() => Promise.resolve(undefined));
     assert.deepStrictEqual(
       { acquisitions: setup.signals.length, signIns: setup.signIns },
       { acquisitions: 2, signIns: [] },
@@ -259,7 +259,7 @@ suite("GitHubApiClient", () => {
     const setup = setupClient();
     await assert.rejects(
       setup.client.withClient(
-        async () => undefined,
+        () => Promise.resolve(undefined),
         CancellationToken.Cancelled,
       ),
       isCancellationError,
@@ -276,10 +276,10 @@ suite("GitHubApiClient", () => {
     setup.delayAcquisition(gate.p);
     const source = store.add(new CancellationTokenSource());
     const rejected = assert.rejects(
-      setup.client.withClient(async () => "cancelled", source.token),
+      setup.client.withClient(() => Promise.resolve("cancelled"), source.token),
       isCancellationError,
     );
-    const peer = setup.client.withClient(async () => "peer");
+    const peer = setup.client.withClient(() => Promise.resolve("peer"));
     await setup.acquired.p;
     source.cancel();
     await rejected;
@@ -318,7 +318,7 @@ suite("GitHubApiClient", () => {
       }
       await gate.complete();
       await rejected;
-      await setup.client.withClient(async () => undefined);
+      await setup.client.withClient(() => Promise.resolve(undefined));
       assert.deepStrictEqual(
         {
           aborted: cancellationToken.isCancellationRequested,
@@ -366,7 +366,7 @@ suite("GitHubApiClient", () => {
     setup.defaultClientChanged.fire();
     await rejected;
     await gate.complete();
-    await setup.client.withClient(async () => undefined);
+    await setup.client.withClient(() => Promise.resolve(undefined));
     assert.deepStrictEqual(
       {
         generation: setup.client.generation,

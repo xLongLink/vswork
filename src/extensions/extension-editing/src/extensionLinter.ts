@@ -715,7 +715,7 @@ export class ExtensionLinter {
     try {
       const fileContents = await workspace.fs.readFile(file); // #174888
       return parseTree(Buffer.from(fileContents).toString("utf-8"));
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }
@@ -823,7 +823,7 @@ function parseUri(
   try {
     const url = new URL(src, base);
     return Uri.parse(url.toString());
-  } catch (err) {
+  } catch {
     if (retry) {
       return parseUri(encodeURI(src), base, false);
     } else {

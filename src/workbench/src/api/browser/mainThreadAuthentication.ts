@@ -1095,7 +1095,7 @@ export class MainThreadAuthentication
       try {
         await this.clipboardService.writeText(userCode);
         return await this.openerService.open(URI.parse(verificationUri));
-      } catch (error) {
+      } catch {
         this.notificationService.error(
           nls.localize(
             "failedToOpenUri",
@@ -1132,7 +1132,7 @@ export class MainThreadAuthentication
           run: async () => {
             try {
               await this.clipboardService.writeText(redirectUrls);
-            } catch (error) {
+            } catch {
               this.notificationService.error(
                 nls.localize(
                   "dcrFailedToCopy",

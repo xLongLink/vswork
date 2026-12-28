@@ -180,7 +180,7 @@ export class AssignmentFilterProvider implements IExperimentationFilterProvider 
  * into a .NET Build object by the experimentation backend.
  */
 function trimVersionSuffix(version: string): string {
-  return version.split(/\-[a-zA-Z0-9]+$/)[0];
+  return version.split(/-[a-zA-Z0-9]+$/)[0];
 }
 
 /**

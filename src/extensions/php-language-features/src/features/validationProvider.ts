@@ -417,7 +417,7 @@ async function getConfig(): Promise<IPhpConfig> {
 async function getPhpPath(): Promise<string | undefined> {
   try {
     return await which("php");
-  } catch (e) {
+  } catch {
     return undefined;
   }
 }

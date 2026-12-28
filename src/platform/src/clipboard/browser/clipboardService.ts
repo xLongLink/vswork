@@ -319,7 +319,7 @@ export class BrowserClipboardService
 
       // Continue to write to the in-memory clipboard as well.
       // This is needed because some browsers allow the paste but then can't read the custom resources.
-    } catch (error) {
+    } catch {
       // Noop
     }
 
@@ -346,7 +346,7 @@ export class BrowserClipboardService
           return resources;
         }
       }
-    } catch (error) {
+    } catch {
       // Noop
     }
 
@@ -388,7 +388,7 @@ export class BrowserClipboardService
           return true;
         }
       }
-    } catch (error) {
+    } catch {
       // Noop
     }
 

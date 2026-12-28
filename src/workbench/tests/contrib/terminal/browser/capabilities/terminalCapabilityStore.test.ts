@@ -42,7 +42,7 @@ suite("TerminalCapabilityStore", () => {
     );
     assertEvents(addEvents, [TerminalCapability.CwdDetection]);
   });
-  test("should fire events when capabilities are removed", async () => {
+  test("should fire events when capabilities are removed", () => {
     assertEvents(removeEvents, []);
     capabilityStore.add(
       TerminalCapability.CwdDetection,
@@ -123,7 +123,7 @@ suite("TerminalCapabilityStoreMultiplexer", () => {
     removeEvents = [];
   });
 
-  test("should fire events when capabilities are enabled", async () => {
+  test("should fire events when capabilities are enabled", () => {
     assertEvents(addEvents, []);
     multiplexer.add(store1);
     multiplexer.add(store2);
@@ -138,7 +138,7 @@ suite("TerminalCapabilityStoreMultiplexer", () => {
     );
     assertEvents(addEvents, [TerminalCapability.NaiveCwdDetection]);
   });
-  test("should fire events when capabilities are disabled", async () => {
+  test("should fire events when capabilities are disabled", () => {
     assertEvents(removeEvents, []);
     multiplexer.add(store1);
     multiplexer.add(store2);
@@ -156,7 +156,7 @@ suite("TerminalCapabilityStoreMultiplexer", () => {
     store2.remove(TerminalCapability.NaiveCwdDetection);
     assertEvents(removeEvents, [TerminalCapability.NaiveCwdDetection]);
   });
-  test("should fire events when stores are added", async () => {
+  test("should fire events when stores are added", () => {
     assertEvents(addEvents, []);
     store1.add(
       TerminalCapability.CwdDetection,

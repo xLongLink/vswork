@@ -144,7 +144,7 @@ suite("notebookCellDiagnostics", () => {
   test("diagnostic is added for cell execution failure", async function () {
     await withTestNotebook(
       [["print(x)", "python", CellKind.Code, [], {}]],
-      async (editor, viewModel, store, accessor) => {
+      async (editor, viewModel, _store, _accessor) => {
         const cell = viewModel.viewCells[0] as CodeCellViewModel;
 
         disposables.add(
@@ -188,7 +188,7 @@ suite("notebookCellDiagnostics", () => {
         ["print(x)", "python", CellKind.Code, [], {}],
         ["print(y)", "python", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel, store, accessor) => {
+      async (editor, viewModel, _store, _accessor) => {
         const cell = viewModel.viewCells[0] as CodeCellViewModel;
         const cell2 = viewModel.viewCells[1] as CodeCellViewModel;
 

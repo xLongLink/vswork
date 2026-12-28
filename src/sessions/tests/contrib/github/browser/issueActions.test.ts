@@ -133,10 +133,8 @@ suite("Issue Actions", () => {
     instantiationService.stub(
       IExtensionService,
       new (class extends mock<IExtensionService>() {
-        override async getExtension(): Promise<
-          IExtensionDescription | undefined
-        > {
-          return undefined;
+        override getExtension(): Promise<IExtensionDescription | undefined> {
+          return Promise.resolve(undefined);
         }
       })(),
     );
@@ -170,10 +168,8 @@ suite("Issue Actions", () => {
     instantiationService.stub(
       IExtensionService,
       new (class extends mock<IExtensionService>() {
-        override async getExtension(): Promise<
-          IExtensionDescription | undefined
-        > {
-          return undefined;
+        override getExtension(): Promise<IExtensionDescription | undefined> {
+          return Promise.resolve(undefined);
         }
       })(),
     );

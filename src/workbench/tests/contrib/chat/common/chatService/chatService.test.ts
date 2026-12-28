@@ -259,7 +259,7 @@ const chatAgentWithUsedContext: IChatAgent = {
   metadata: {},
   slashCommands: [],
   disambiguation: [],
-  async invoke(request, progress, history, token) {
+  async invoke(request, progress, _history, _token) {
     progress([
       {
         documents: [
@@ -275,7 +275,7 @@ const chatAgentWithUsedContext: IChatAgent = {
 
     return { metadata: { metadataKey: "value" } };
   },
-  async provideFollowups(sessionId, token) {
+  async provideFollowups(_sessionId, _token) {
     return [
       {
         kind: "reply",
@@ -301,14 +301,14 @@ const chatAgentWithMarkdown: IChatAgent = {
   metadata: {},
   slashCommands: [],
   disambiguation: [],
-  async invoke(request, progress, history, token) {
+  async invoke(request, progress, _history, _token) {
     progress([
       { kind: "markdownContent", content: new MarkdownString("test") },
     ]);
     return { metadata: { metadataKey: "value" } };
   },
-  async provideFollowups(sessionId, token) {
-    return [];
+  provideFollowups(_sessionId, _token) {
+    return Promise.resolve([]);
   },
 };
 
@@ -498,8 +498,8 @@ suite("ChatService", () => {
     instantiationService.stub(IChatAgentService, chatAgentService);
 
     const agent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
-        return {};
+      invoke(_request, _progress, _history, _token) {
+        return Promise.resolve({});
       },
     };
     testDisposables.add(
@@ -1745,7 +1745,7 @@ suite("ChatService", () => {
     const slashCommandService = testDisposables.add(
       instantiationService.createInstance(ChatSlashCommandService),
     );
-    const command = async () => undefined;
+    const command = () => Promise.resolve(undefined);
 
     testDisposables.add(
       slashCommandService.registerSlashCommand(
@@ -1826,7 +1826,7 @@ suite("ChatService", () => {
           locations: [ChatAgentLocation.Chat],
           sessionTypes: ["remote"],
         },
-        async () => undefined,
+        () => Promise.resolve(undefined),
       ),
     );
   });
@@ -2104,7 +2104,7 @@ suite("ChatService", () => {
 
   test("history", async () => {
     const historyLengthAgent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
+      async invoke(request, progress, history, _token) {
         return {
           metadata: { historyLength: history.length },
         };
@@ -2607,8 +2607,8 @@ suite("ChatService", () => {
     let followupsToken: CancellationToken | undefined;
     const followupsCancelled = new DeferredPromise<IChatFollowup[]>();
     const followupsAgent: IChatAgentImplementation = {
-      async invoke() {
-        return {};
+      invoke() {
+        return Promise.resolve({});
       },
       provideFollowups(request, result, history, token) {
         followupsToken = token;
@@ -2657,12 +2657,12 @@ suite("ChatService", () => {
     let setYieldRequestedCalled = false;
 
     const slowAgent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
+      async invoke(_request, _progress, _history, _token) {
         void requestStarted.complete();
         await completeRequest.p;
         return {};
       },
-      setYieldRequested(requestId: string, value: boolean) {
+      setYieldRequested(_requestId: string, _value: boolean) {
         setYieldRequestedCalled = true;
       },
     };
@@ -3211,7 +3211,7 @@ suite("ChatService", () => {
     const invokedRequests: string[] = [];
 
     const slowAgent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
+      async invoke(request, _progress, _history, _token) {
         invokedRequests.push(request.message);
         if (invokedRequests.length === 1) {
           void requestStarted.complete();
@@ -3936,7 +3936,7 @@ suite("ChatService", () => {
       const completeRequest = new DeferredPromise<void>();
 
       const hangingAgent: IChatAgentImplementation = {
-        async invoke(request, progress, history, token) {
+        async invoke(_request, _progress, _history, _token) {
           void requestStarted.complete();
           // Wait for external signal, ignoring cancellation to simulate a hung agent
           await completeRequest.p;
@@ -3988,7 +3988,7 @@ suite("ChatService", () => {
     const invokedMessages: string[] = [];
 
     const slowAgent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
+      async invoke(request, _progress, _history, _token) {
         invokedMessages.push(request.message);
         if (invokedMessages.length === 1) {
           void requestStarted.complete();
@@ -4064,7 +4064,7 @@ suite("ChatService", () => {
     assert.ok(invokedMessages[1].includes("queued request"));
   });
 
-  test("syncPendingRequestsFromRemote adds, reorders and removes pending requests preserving ids", async () => {
+  test("syncPendingRequestsFromRemote adds, reorders and removes pending requests preserving ids", () => {
     const testService = createChatService();
     const modelRef = testDisposables.add(startSessionModel(testService));
     const model = modelRef.object;
@@ -4145,7 +4145,7 @@ suite("ChatService", () => {
     assert.strictEqual(model.getPendingRequests().length, 0);
   });
 
-  test("syncPendingRequestsFromRemote atomically emits the final state and no-ops when it already matches", async () => {
+  test("syncPendingRequestsFromRemote atomically emits the final state and no-ops when it already matches", () => {
     const testService = createChatService();
     const modelRef = testDisposables.add(startSessionModel(testService));
     const model = modelRef.object;
@@ -4383,7 +4383,7 @@ suite("ChatService", () => {
     );
   });
 
-  test("remote pending requests reconcile model-only edits and preserve selections on legacy text updates", async () => {
+  test("remote pending requests reconcile model-only edits and preserve selections on legacy text updates", () => {
     const service = createChatService();
     const model = testDisposables.add(startSessionModel(service)).object;
     const modelId = "agent-host-copilot:claude-opus-4.8";
@@ -5570,7 +5570,7 @@ suite("ChatService", () => {
     const firstRequestGate = new DeferredPromise<void>();
 
     const slowAgent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
+      async invoke(request, _progress, _history, _token) {
         invocationOrder.push(request.message);
 
         if (invocationOrder.length === 1) {
@@ -5750,8 +5750,8 @@ suite("ChatService", () => {
     instantiationService.stub(IChatSessionsService, mockSessionsService);
 
     const agent: IChatAgentImplementation = {
-      async invoke() {
-        return {};
+      invoke() {
+        return Promise.resolve({});
       },
     };
     testDisposables.add(
@@ -5895,8 +5895,8 @@ suite("ChatService", () => {
 
     // Register the remote agent
     const remoteAgent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
-        return {};
+      invoke(_request, _progress, _history, _token) {
+        return Promise.resolve({});
       },
     };
     testDisposables.add(
@@ -6825,8 +6825,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke() {
-          return {};
+        invoke() {
+          return Promise.resolve({});
         },
       }),
     );
@@ -6933,8 +6933,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke() {
-          return {};
+        invoke() {
+          return Promise.resolve({});
         },
       }),
     );
@@ -7240,8 +7240,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke() {
-          return {};
+        invoke() {
+          return Promise.resolve({});
         },
       }),
     );
@@ -7329,8 +7329,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke() {
-          return {};
+        invoke() {
+          return Promise.resolve({});
         },
       }),
     );
@@ -7424,8 +7424,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke() {
-          return {};
+        invoke() {
+          return Promise.resolve({});
         },
       }),
     );
@@ -7488,8 +7488,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(agentId, {
-        async invoke() {
-          return {};
+        invoke() {
+          return Promise.resolve({});
         },
       }),
     );
@@ -7596,8 +7596,8 @@ suite("ChatService", () => {
     );
     testDisposables.add(
       chatAgentService.registerAgentImplementation(sessionType, {
-        async invoke() {
-          return {};
+        invoke() {
+          return Promise.resolve({});
         },
       }),
     );
@@ -7671,8 +7671,8 @@ suite("ChatService", () => {
     );
 
     const troubleshootAgent: IChatAgentImplementation = {
-      async invoke(_request, _progress, _history, _token) {
-        return {};
+      invoke(_request, _progress, _history, _token) {
+        return Promise.resolve({});
       },
     };
     testDisposables.add(
@@ -8144,8 +8144,8 @@ suite("ChatService", () => {
         chatAgentService.registerAgentImplementation(
           remoteScheme,
           opts.agent ?? {
-            async invoke() {
-              return {};
+            invoke() {
+              return Promise.resolve({});
             },
           },
         ),
@@ -9896,8 +9896,8 @@ suite("ChatService", () => {
       );
       testDisposables.add(
         chatAgentService.registerAgentImplementation(remoteScheme, {
-          async invoke() {
-            return {};
+          invoke() {
+            return Promise.resolve({});
           },
         }),
       );
@@ -9980,8 +9980,8 @@ suite("ChatService", () => {
       );
       testDisposables.add(
         chatAgentService.registerAgentImplementation(remoteScheme, {
-          async invoke() {
-            return {};
+          invoke() {
+            return Promise.resolve({});
           },
         }),
       );

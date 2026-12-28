@@ -29,7 +29,7 @@ suite("ConfigurationRegistry", () => {
   setup(() => reset());
   teardown(() => reset());
 
-  test("configuration override", async () => {
+  test("configuration override", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -56,7 +56,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration override defaults - prevent overriding default value", async () => {
+  test("configuration override defaults - prevent overriding default value", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -81,7 +81,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration override defaults - merges defaults", async () => {
+  test("configuration override defaults - merges defaults", () => {
     configurationRegistry.registerDefaultConfigurations([
       { overrides: { "[lang]": { a: 1, b: 2 } } },
     ]);
@@ -95,7 +95,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration defaults - merge object default overrides", async () => {
+  test("configuration defaults - merge object default overrides", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -118,7 +118,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("registering multiple settings with same policy", async () => {
+  test("registering multiple settings with same policy", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -148,7 +148,7 @@ suite("ConfigurationRegistry", () => {
     assert.ok(actual.policy2 === undefined);
   });
 
-  test("a policyReference attaches a subordinate setting to an owning policy", async () => {
+  test("a policyReference attaches a subordinate setting to an owning policy", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -187,7 +187,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("a policyReference does not require its owner to be registered", async () => {
+  test("a policyReference does not require its owner to be registered", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -218,7 +218,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("a setting declaring both policy and policyReference is rejected", async () => {
+  test("a setting declaring both policy and policyReference is rejected", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -251,7 +251,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration defaults - deregister merged object default override", async () => {
+  test("configuration defaults - deregister merged object default override", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -298,7 +298,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration defaults - deregister merged object default override without source", async () => {
+  test("configuration defaults - deregister merged object default override without source", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -335,7 +335,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration defaults - deregister merged object default language overrides", async () => {
+  test("configuration defaults - deregister merged object default language overrides", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -382,7 +382,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration defaults - string source", async () => {
+  test("configuration defaults - string source", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",
@@ -428,7 +428,7 @@ suite("ConfigurationRegistry", () => {
     );
   });
 
-  test("configuration defaults - deregister with string source and extension source", async () => {
+  test("configuration defaults - deregister with string source and extension source", () => {
     configurationRegistry.registerConfiguration({
       id: "_test_default",
       type: "object",

@@ -216,7 +216,7 @@ export class StickyScrollController
       dom.addDisposableListener(
         stickyScrollDomNode,
         dom.EventType.MOUSE_DOWN,
-        (e) => {
+        (_e) => {
           this._onMouseDown = true;
         },
       ),

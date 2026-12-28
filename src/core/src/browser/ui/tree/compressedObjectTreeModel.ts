@@ -373,7 +373,7 @@ export class CompressedObjectTreeModel<
   }
 
   getNode(
-    location?: T | null | undefined,
+    location?: T | null,
   ): ITreeNode<ICompressedTreeNode<T> | null, TFilterData> {
     if (typeof location === "undefined") {
       return this.model.getNode();
@@ -416,7 +416,7 @@ export class CompressedObjectTreeModel<
   }
 
   getLastElementAncestor(
-    location?: T | null | undefined,
+    location?: T | null,
   ): ICompressedTreeNode<T> | null | undefined {
     const compressedNode =
       typeof location === "undefined"
@@ -442,8 +442,8 @@ export class CompressedObjectTreeModel<
 
   setCollapsed(
     location: T | null,
-    collapsed?: boolean | undefined,
-    recursive?: boolean | undefined,
+    collapsed?: boolean,
+    recursive?: boolean,
   ): boolean {
     const compressedNode = this.getCompressedNode(location);
     return this.model.setCollapsed(compressedNode, collapsed, recursive);
@@ -686,7 +686,7 @@ export class CompressibleObjectTreeModel<
     return this.model.getListRenderCount(location);
   }
 
-  getNode(location?: T | null | undefined): ITreeNode<T | null, TFilterData> {
+  getNode(location?: T | null): ITreeNode<T | null, TFilterData> {
     return this.nodeMapper.map(this.model.getNode(location));
   }
 
@@ -708,9 +708,7 @@ export class CompressibleObjectTreeModel<
     return this.elementMapper(result.elements);
   }
 
-  getLastElementAncestor(
-    location?: T | null | undefined,
-  ): T | null | undefined {
+  getLastElementAncestor(location?: T | null): T | null | undefined {
     const result = this.model.getLastElementAncestor(location);
 
     if (result === null || typeof result === "undefined") {
@@ -734,8 +732,8 @@ export class CompressibleObjectTreeModel<
 
   setCollapsed(
     location: T | null,
-    collapsed?: boolean | undefined,
-    recursive?: boolean | undefined,
+    collapsed?: boolean,
+    recursive?: boolean,
   ): boolean {
     return this.model.setCollapsed(location, collapsed, recursive);
   }

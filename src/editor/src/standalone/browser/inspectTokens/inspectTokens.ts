@@ -73,9 +73,9 @@ class InspectTokensController
     this._languageService = languageService;
     this._widget = null;
 
-    this._register(this._editor.onDidChangeModel((e) => this.stop()));
-    this._register(this._editor.onDidChangeModelLanguage((e) => this.stop()));
-    this._register(TokenizationRegistry.onDidChange((e) => this.stop()));
+    this._register(this._editor.onDidChangeModel((_e) => this.stop()));
+    this._register(this._editor.onDidChangeModelLanguage((_e) => this.stop()));
+    this._register(TokenizationRegistry.onDidChange((_e) => this.stop()));
     this._register(
       this._editor.onKeyUp((e) => e.keyCode === KeyCode.Escape && this.stop()),
     );

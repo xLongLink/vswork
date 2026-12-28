@@ -37,9 +37,9 @@ suite("ChatTodoListWidget Accessibility", () => {
     const mockTodoListService: IChatTodoListService = {
       _serviceBrand: undefined,
       onDidUpdateTodos: Event.None,
-      getTodos: (sessionResource: URI) => sampleTodos,
-      setTodos: (sessionResource: URI, todos: IChatTodo[]) => {},
-      migrateTodos: (oldSessionResource: URI, newSessionResource: URI) => {},
+      getTodos: (_sessionResource: URI) => sampleTodos,
+      setTodos: (_sessionResource: URI, _todos: IChatTodo[]) => {},
+      migrateTodos: (_oldSessionResource: URI, _newSessionResource: URI) => {},
     };
 
     // Mock the configuration service
@@ -205,9 +205,9 @@ suite("ChatTodoListWidget Accessibility", () => {
     const emptyTodoListService: IChatTodoListService = {
       _serviceBrand: undefined,
       onDidUpdateTodos: Event.None,
-      getTodos: (sessionResource: URI) => [],
-      setTodos: (sessionResource: URI, todos: IChatTodo[]) => {},
-      migrateTodos: (oldSessionResource: URI, newSessionResource: URI) => {},
+      getTodos: (_sessionResource: URI) => [],
+      setTodos: (_sessionResource: URI, _todos: IChatTodo[]) => {},
+      migrateTodos: (_oldSessionResource: URI, _newSessionResource: URI) => {},
     };
 
     const emptyConfigurationService = new TestConfigurationService();

@@ -173,7 +173,7 @@ export class UntitledTextEditorInput
 
   setEncoding(
     encoding: string,
-    mode: EncodingMode /* ignored, we only have Encode */,
+    _mode: EncodingMode /* ignored, we only have Encode */,
   ): Promise<void> {
     return this.model.setEncoding(encoding);
   }

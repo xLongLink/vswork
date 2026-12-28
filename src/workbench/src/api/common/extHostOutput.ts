@@ -206,7 +206,7 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
       );
       logFile = this.extHostFileSystemInfo.extUri.joinPath(
         extensionLogDirectory,
-        `${name.replace(/[\\/:\*\?"<>\|]/g, "")}.log`,
+        `${name.replace(/[\\/:*?"<>|]/g, "")}.log`,
       );
       const existingOutputChannel = this.logOutputChannels.get(logFile);
       if (existingOutputChannel) {
@@ -280,7 +280,7 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
     const outputDir = await this.outputDirectoryPromise;
     const file = this.extHostFileSystemInfo.extUri.joinPath(
       outputDir,
-      `${this.namePool++}-${name.replace(/[\\/:\*\?"<>\|]/g, "")}.log`,
+      `${this.namePool++}-${name.replace(/[\\/:*?"<>|]/g, "")}.log`,
     );
     const logger = channelDisposables.add(
       this.loggerService.createLogger(file, {

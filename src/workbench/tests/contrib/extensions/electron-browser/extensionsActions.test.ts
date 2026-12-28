@@ -228,8 +228,8 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
     onDidChangeExtensionGalleryManifest: Event.None,
     onDidChangeExtensionGalleryManifestStatus: Event.None,
     extensionGalleryManifestStatus: ExtensionGalleryManifestStatus.Unavailable,
-    async getExtensionGalleryManifest() {
-      return null;
+    getExtensionGalleryManifest() {
+      return Promise.resolve(null);
     },
   });
   instantiationService.stub(ISharedProcessService, TestSharedProcessService);
@@ -242,11 +242,11 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
     onDidUpdateExtensionMetadata: Event.None,
     onDidChangeProfile: Event.None,
     onProfileAwareDidInstallExtensions: Event.None,
-    async getInstalled() {
-      return [];
+    getInstalled() {
+      return Promise.resolve([]);
     },
-    async getInstalledWorkspaceExtensions() {
-      return [];
+    getInstalledWorkspaceExtensions() {
+      return Promise.resolve([]);
     },
     async getExtensionsControlManifest() {
       return {
@@ -265,8 +265,8 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
       local.publisherId = metadata.publisherId!;
       return local;
     },
-    async canInstall() {
-      return true;
+    canInstall() {
+      return Promise.resolve(true);
     },
     async getTargetPlatform() {
       return getTargetPlatform(platform, arch);
@@ -336,8 +336,8 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
   instantiationService.stub(IExtensionService, {
     extensions: [],
     onDidChangeExtensions: Event.None,
-    canAddExtension: (extension: IExtensionDescription) => false,
-    canRemoveExtension: (extension: IExtensionDescription) => false,
+    canAddExtension: (_extension: IExtensionDescription) => false,
+    canRemoveExtension: (_extension: IExtensionDescription) => false,
     whenInstalledExtensionsRegistered: () => Promise.resolve(true),
   });
   (<TestExtensionEnablementService>(
@@ -1544,7 +1544,7 @@ suite("ExtensionsActions", () => {
         return instantiationService
           .get(IExtensionsWorkbenchService)
           .queryGallery(CancellationToken.None)
-          .then((extensions) => assert.ok(!testObject.enabled));
+          .then((_extensions) => assert.ok(!testObject.enabled));
       });
   });
 
@@ -1587,7 +1587,7 @@ suite("ExtensionsActions", () => {
         return instantiationService
           .get(IExtensionsWorkbenchService)
           .queryGallery(CancellationToken.None)
-          .then((extensions) => assert.ok(!testObject.enabled));
+          .then((_extensions) => assert.ok(!testObject.enabled));
       });
   });
 
@@ -2802,7 +2802,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("b"))],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -2858,7 +2858,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("b"))],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => true,
+      canAddExtension: (_extension) => true,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     instantiationService.set(
@@ -2910,8 +2910,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("b"))],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -2957,8 +2957,8 @@ suite("ExtensionRuntimeStateAction", () => {
         toExtensionDescription(aLocalExtension("a", { version: "1.0.0" })),
       ],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     instantiationService.set(
@@ -3007,8 +3007,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(local)],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => true,
-      canAddExtension: (extension) => true,
+      canRemoveExtension: (_extension) => true,
+      canAddExtension: (_extension) => true,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -3047,8 +3047,8 @@ suite("ExtensionRuntimeStateAction", () => {
         toExtensionDescription(aLocalExtension("a", { version: "1.0.0" })),
       ],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     instantiationService.set(
@@ -3108,8 +3108,8 @@ suite("ExtensionRuntimeStateAction", () => {
         toExtensionDescription(aLocalExtension("a", { version: "1.0.1" })),
       ],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => true,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => true,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     instantiationService.set(
@@ -3176,8 +3176,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("b"))],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const local = aLocalExtension("a", { version: "1.0.1" });
@@ -3230,8 +3230,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("a"))],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     instantiationService.set(
@@ -3279,8 +3279,8 @@ suite("ExtensionRuntimeStateAction", () => {
         toExtensionDescription(aLocalExtension("a", { version: "1.0.0" })),
       ],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     instantiationService.set(
@@ -3324,8 +3324,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("b"))],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const local = aLocalExtension("a");
@@ -3367,8 +3367,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("b"))],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const local = aLocalExtension("a");
@@ -3409,8 +3409,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("a"))],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const local = aLocalExtension("a", { version: "1.0.1" });
@@ -3471,8 +3471,8 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(aLocalExtension("b"))],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -3531,8 +3531,8 @@ suite("ExtensionRuntimeStateAction", () => {
         toExtensionDescription(aLocalExtension("a", { version: "1.0.1" })),
       ],
       onDidChangeExtensions: Event.None,
-      canRemoveExtension: (extension) => false,
-      canAddExtension: (extension) => false,
+      canRemoveExtension: (_extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -3627,7 +3627,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(remoteExtension)],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const workbenchService: IExtensionsWorkbenchService = disposables.add(
@@ -3704,7 +3704,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(remoteExtension)],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const workbenchService: IExtensionsWorkbenchService = disposables.add(
@@ -3787,7 +3787,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -3876,7 +3876,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -3967,7 +3967,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(localExtension)],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const workbenchService: IExtensionsWorkbenchService = disposables.add(
@@ -4044,7 +4044,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(localExtension)],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -4116,7 +4116,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(remoteExtension)],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -4188,7 +4188,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(localExtension)],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -4260,7 +4260,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(remoteExtension)],
       onDidChangeExtensions: onDidChangeExtensionsEmitter.event,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const testObject: ExtensionsActions.ExtensionRuntimeStateAction =
@@ -4318,7 +4318,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(remoteExtension)],
       onDidChangeExtensions: Event.None,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const workbenchService: IExtensionsWorkbenchService = disposables.add(
@@ -4381,7 +4381,7 @@ suite("ExtensionRuntimeStateAction", () => {
     instantiationService.stub(IExtensionService, {
       extensions: [toExtensionDescription(localExtension)],
       onDidChangeExtensions: Event.None,
-      canAddExtension: (extension) => false,
+      canAddExtension: (_extension) => false,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     const workbenchService: IExtensionsWorkbenchService = disposables.add(
@@ -7010,15 +7010,15 @@ function createExtensionManagementService(
     onDidUpdateExtensionMetadata: Event.None,
     onProfileAwareDidInstallExtensions: Event.None,
     getInstalled: () => Promise.resolve<ILocalExtension[]>(installed),
-    canInstall: async (extension: IGalleryExtension) => {
+    canInstall: async (_extension: IGalleryExtension) => {
       return true;
     },
-    installFromGallery: (extension: IGalleryExtension) =>
+    installFromGallery: (_extension: IGalleryExtension) =>
       Promise.reject(new Error("not supported")),
     updateMetadata: async (
       local: Mutable<ILocalExtension>,
       metadata: Partial<Metadata>,
-      profileLocation: URI,
+      _profileLocation: URI,
     ) => {
       local.identifier.uuid = metadata.id;
       local.publisherDisplayName = metadata.publisherDisplayName!;

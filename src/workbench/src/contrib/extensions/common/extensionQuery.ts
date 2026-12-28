@@ -131,7 +131,7 @@ export class Query {
     let sortBy = "";
     value = value.replace(
       /@sort:(\w+)(-\w*)?/g,
-      (match, by: string, order: string) => {
+      (match, by: string, _order: string) => {
         sortBy = by;
 
         return "";

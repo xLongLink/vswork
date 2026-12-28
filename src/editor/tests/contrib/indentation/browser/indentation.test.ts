@@ -396,7 +396,7 @@ suite("Indent With Tab - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(1, 1, 3, 5));
         editor.executeCommands(
           "editor.action.indentLines",
@@ -433,7 +433,7 @@ suite("Indent With Tab - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(1, 1, 5, 2));
         editor.executeCommands(
           "editor.action.indentLines",
@@ -527,7 +527,7 @@ suite("Auto Indent On Paste - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         // no need for tokenization because there are no comments
         const pasteText = [
           "",
@@ -568,7 +568,7 @@ suite("Auto Indent On Paste - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(2, 6, 2, 6));
         const text = ", null";
         viewModel.paste(text, true, undefined, "keyboard");
@@ -606,7 +606,7 @@ suite("Auto Indent On Paste - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(5, 24, 5, 34));
         const text = "IMacLinuxKeyMapping";
         viewModel.paste(text, true, undefined, "keyboard");
@@ -640,7 +640,7 @@ suite("Auto Indent On Paste - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         const text = [
           "/*----------------",
           " *  Copyright (c) ",
@@ -766,7 +766,7 @@ suite("Auto Indent On Paste - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(2, 1, 2, 1));
         const text = ["() => {", "", "}", ""].join("\n");
         const autoIndentOnPasteController =
@@ -812,7 +812,7 @@ suite("Auto Indent On Paste - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(2, 5, 2, 5));
         const text = ["() => {", '    console.log("b")', "}", " "].join("\n");
         const autoIndentOnPasteController =
@@ -847,7 +847,7 @@ suite("Auto Indent On Paste - TypeScript/JavaScript", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(2, 5, 2, 5));
         const text = [
           "function makeSub(a,b) {",
@@ -1915,7 +1915,7 @@ suite("Auto Indent On Type - Visual Basic", () => {
     withTestCodeEditor(
       model,
       { autoIndent: "full", serviceCollection },
-      (editor, viewModel, instantiationService) => {
+      (editor, viewModel, _instantiationService) => {
         editor.setSelection(new Selection(3, 10, 3, 10));
         viewModel.type("f", "keyboard");
         assert.strictEqual(

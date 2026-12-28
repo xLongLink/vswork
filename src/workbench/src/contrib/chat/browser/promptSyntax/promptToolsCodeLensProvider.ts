@@ -105,7 +105,7 @@ export class PromptToolsCodeLensProvider
 
   async provideCodeLenses(
     model: ITextModel,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<undefined | CodeLensList> {
     const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
     if (!promptType || promptType === PromptsType.instructions) {

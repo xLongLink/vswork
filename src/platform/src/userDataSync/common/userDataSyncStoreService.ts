@@ -312,7 +312,7 @@ export class UserDataSyncStoreClient extends Disposable {
       environmentService,
       fileService,
       storageService,
-    ).then((uuid) => {
+    ).then((_uuid) => {
       const headers: IHeaders = {
         "X-Client-Name": `${productService.applicationName}${isWeb ? "-web" : ""}`,
         "X-Client-Version": productService.version,
@@ -395,7 +395,7 @@ export class UserDataSyncStoreClient extends Disposable {
         );
         this.resetDonotMakeRequestsUntilPromise.then(
           null,
-          (e) => null /* ignore error */,
+          (_e) => null /* ignore error */,
         );
       } else {
         this.storageService.remove(

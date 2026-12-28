@@ -50,7 +50,7 @@ suite("RequestStore", () => {
     let threw = false;
     try {
       await request;
-    } catch (e) {
+    } catch {
       threw = true;
     }
     if (!threw) {

@@ -391,7 +391,7 @@ suite("resolveTaskCommand", () => {
 suite("osToTaskTargetOS", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("maps each OperatingSystem to its tasks.json key", async () => {
+  test("maps each OperatingSystem to its tasks.json key", () => {
     assert.strictEqual(osToTaskTargetOS(OperatingSystem.Windows), "windows");
     assert.strictEqual(osToTaskTargetOS(OperatingSystem.Macintosh), "osx");
     assert.strictEqual(osToTaskTargetOS(OperatingSystem.Linux), "linux");

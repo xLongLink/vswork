@@ -891,7 +891,7 @@ suite("CommandLineAutoApprover", () => {
       ok(await isAutoApproved(".\\bin\\foo\\bar"));
     });
 
-    test("should work with command line auto approval for paths", async () => {
+    test("should work with command line auto approval for paths", () => {
       setAutoApproveWithCommandLine({
         "bin/deploy": { approve: true, matchCommandLine: true },
       });
@@ -1041,7 +1041,7 @@ suite("CommandLineAutoApprover", () => {
   });
 
   suite("isCommandLineAutoApproved - matchCommandLine functionality", () => {
-    test("should auto-approve command line patterns with matchCommandLine: true", async () => {
+    test("should auto-approve command line patterns with matchCommandLine: true", () => {
       setAutoApproveWithCommandLine({
         echo: { approve: true, matchCommandLine: true },
       });
@@ -1050,7 +1050,7 @@ suite("CommandLineAutoApprover", () => {
       ok(isCommandLineAutoApproved("echo test && ls"));
     });
 
-    test("should not auto-approve regular patterns with isCommandLineAutoApproved", async () => {
+    test("should not auto-approve regular patterns with isCommandLineAutoApproved", () => {
       setAutoApprove({
         echo: true,
       });
@@ -1059,7 +1059,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("echo hello"));
     });
 
-    test("should handle regex patterns with matchCommandLine: true", async () => {
+    test("should handle regex patterns with matchCommandLine: true", () => {
       setAutoApproveWithCommandLine({
         "/echo.*world/": { approve: true, matchCommandLine: true },
       });
@@ -1068,7 +1068,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("echo hello"));
     });
 
-    test("should handle case-insensitive regex with matchCommandLine: true", async () => {
+    test("should handle case-insensitive regex with matchCommandLine: true", () => {
       setAutoApproveWithCommandLine({
         "/echo/i": { approve: true, matchCommandLine: true },
       });
@@ -1078,10 +1078,10 @@ suite("CommandLineAutoApprover", () => {
       ok(isCommandLineAutoApproved("Echo hello"));
     });
 
-    test("should handle complex command line patterns", async () => {
+    test("should handle complex command line patterns", () => {
       setAutoApproveWithCommandLine({
         "/^npm run build/": { approve: true, matchCommandLine: true },
-        "/\.ps1/i": { approve: true, matchCommandLine: true },
+        "/.ps1/i": { approve: true, matchCommandLine: true },
       });
 
       ok(isCommandLineAutoApproved("npm run build --production"));
@@ -1090,7 +1090,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("npm install"));
     });
 
-    test("should return false for empty command line", async () => {
+    test("should return false for empty command line", () => {
       setAutoApproveWithCommandLine({
         echo: { approve: true, matchCommandLine: true },
       });
@@ -1099,7 +1099,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("   "));
     });
 
-    test("should handle mixed configuration with matchCommandLine entries", async () => {
+    test("should handle mixed configuration with matchCommandLine entries", () => {
       setAutoApproveWithCommandLine({
         echo: true, // Regular pattern
         ls: { approve: true, matchCommandLine: true }, // Command line pattern
@@ -1112,7 +1112,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("rm file.txt"));
     });
 
-    test("should handle deny patterns with matchCommandLine: true", async () => {
+    test("should handle deny patterns with matchCommandLine: true", () => {
       setAutoApproveWithCommandLine({
         echo: { approve: true, matchCommandLine: true },
         "/dangerous/": { approve: false, matchCommandLine: true },
@@ -1123,7 +1123,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("dangerous operation"));
     });
 
-    test("should prioritize deny list over allow list for command line patterns", async () => {
+    test("should prioritize deny list over allow list for command line patterns", () => {
       setAutoApproveWithCommandLine({
         "/echo/": { approve: true, matchCommandLine: true },
         "/echo.*dangerous/": { approve: false, matchCommandLine: true },
@@ -1133,11 +1133,11 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("echo dangerous command"));
     });
 
-    test("should handle complex deny patterns with matchCommandLine", async () => {
+    test("should handle complex deny patterns with matchCommandLine", () => {
       setAutoApproveWithCommandLine({
         npm: { approve: true, matchCommandLine: true },
         "/npm.*--force/": { approve: false, matchCommandLine: true },
-        "/\.ps1.*-ExecutionPolicy/i": {
+        "/.ps1.*-ExecutionPolicy/i": {
           approve: false,
           matchCommandLine: true,
         },
@@ -1153,7 +1153,7 @@ suite("CommandLineAutoApprover", () => {
       );
     });
 
-    test("should handle empty regex patterns with matchCommandLine that could cause endless loops", async () => {
+    test("should handle empty regex patterns with matchCommandLine that could cause endless loops", () => {
       setAutoApproveWithCommandLine({
         "//": { approve: true, matchCommandLine: true },
         "/(?:)/": { approve: true, matchCommandLine: true },
@@ -1168,7 +1168,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved(""));
     });
 
-    test("should handle regex patterns with matchCommandLine that would cause endless loops", async () => {
+    test("should handle regex patterns with matchCommandLine that would cause endless loops", () => {
       setAutoApproveWithCommandLine({
         "/a*/": { approve: true, matchCommandLine: true },
         "/b?/": { approve: true, matchCommandLine: true },
@@ -1183,7 +1183,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("b"));
     });
 
-    test("should handle mixed valid and problematic regex patterns with matchCommandLine", async () => {
+    test("should handle mixed valid and problematic regex patterns with matchCommandLine", () => {
       setAutoApproveWithCommandLine({
         "/^echo/": { approve: true, matchCommandLine: true }, // Valid pattern
         "//": { approve: true, matchCommandLine: true }, // Empty pattern
@@ -1198,7 +1198,7 @@ suite("CommandLineAutoApprover", () => {
       ok(!isCommandLineAutoApproved("rm file"));
     });
 
-    test("should handle invalid regex patterns with matchCommandLine gracefully", async () => {
+    test("should handle invalid regex patterns with matchCommandLine gracefully", () => {
       setAutoApproveWithCommandLine({
         "/*/": { approve: true, matchCommandLine: true }, // Invalid regex - nothing to repeat
         "/(?:+/": { approve: true, matchCommandLine: true }, // Invalid regex - incomplete quantifier
@@ -1257,7 +1257,7 @@ suite("CommandLineAutoApprover", () => {
     });
 
     suite("command line", () => {
-      test("approved", async () => {
+      test("approved", () => {
         setAutoApproveWithCommandLine({
           echo: { approve: true, matchCommandLine: true },
         });
@@ -1266,7 +1266,7 @@ suite("CommandLineAutoApprover", () => {
           `Command line 'echo hello' is approved by allow list rule: echo`,
         );
       });
-      test("not approved", async () => {
+      test("not approved", () => {
         setAutoApproveWithCommandLine({
           echo: { approve: false, matchCommandLine: true },
         });
@@ -1275,7 +1275,7 @@ suite("CommandLineAutoApprover", () => {
           `Command line 'echo hello' is denied by deny list rule: echo`,
         );
       });
-      test("no match", async () => {
+      test("no match", () => {
         setAutoApproveWithCommandLine({});
         strictEqual(
           getCommandLineReason("echo hello"),
@@ -1543,7 +1543,7 @@ suite("CommandLineAutoApprover", () => {
       );
     });
 
-    test("should handle command line rules with isDefaultRule", async () => {
+    test("should handle command line rules with isDefaultRule", () => {
       setAutoApproveWithDefaultsCommandLine(
         {
           echo: { approve: true, matchCommandLine: true },
@@ -1567,7 +1567,7 @@ suite("CommandLineAutoApprover", () => {
       );
     });
 
-    test("should handle command line rules with different matchCommandLine values", async () => {
+    test("should handle command line rules with different matchCommandLine values", () => {
       setAutoApproveWithDefaultsCommandLine(
         {
           echo: { approve: true, matchCommandLine: true },
@@ -1652,7 +1652,7 @@ suite("CommandLineAutoApprover", () => {
       );
     });
 
-    test("should handle complex nested object rules", async () => {
+    test("should handle complex nested object rules", () => {
       setAutoApproveWithDefaultsCommandLine(
         {
           npm: { approve: true, matchCommandLine: true },
@@ -1702,7 +1702,7 @@ suite("CommandLineAutoApprover", () => {
       );
     });
 
-    test("should use structural equality for object comparison", async () => {
+    test("should use structural equality for object comparison", () => {
       // Test that objects with same content but different instances are treated as equal
       const userConfig = { test: { approve: true, matchCommandLine: true } };
       const defaultConfig = { test: { approve: true, matchCommandLine: true } };
@@ -1716,7 +1716,7 @@ suite("CommandLineAutoApprover", () => {
       );
     });
 
-    test("should detect structural differences in objects", async () => {
+    test("should detect structural differences in objects", () => {
       const userConfig = { test: { approve: true, matchCommandLine: true } };
       const defaultConfig = {
         test: { approve: true, matchCommandLine: false },

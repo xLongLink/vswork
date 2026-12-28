@@ -545,7 +545,7 @@ class LanguageModelAccessAuthProvider implements IAuthenticationProvider {
   ) {}
 
   async getSessions(
-    scopes?: string[] | undefined,
+    scopes?: string[],
   ): Promise<readonly AuthenticationSession[]> {
     // If there are no scopes and no session that means no extension has requested a session yet
     // and the user is simply opening the Account menu. In that case, we should not return any "sessions".
@@ -566,7 +566,7 @@ class LanguageModelAccessAuthProvider implements IAuthenticationProvider {
     });
     return this._session;
   }
-  removeSession(sessionId: string): Promise<void> {
+  removeSession(_sessionId: string): Promise<void> {
     if (this._session) {
       this._onDidChangeSessions.fire({
         added: [],

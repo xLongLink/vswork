@@ -191,7 +191,7 @@ suite("getFlows", () => {
   suite("preferDeviceCodeFlow configuration", () => {
     let originalConfig: boolean | undefined;
 
-    suiteSetup(async () => {
+    suiteSetup(() => {
       const config = vscode.workspace.getConfiguration("github-authentication");
       originalConfig = config.get<boolean>("preferDeviceCodeFlow");
     });

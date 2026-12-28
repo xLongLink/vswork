@@ -118,8 +118,8 @@ class TestHostService extends mock<IHostService>() {
     this.focusModes.push(options?.mode);
   }
 
-  override async hadLastFocus(): Promise<boolean> {
-    return true;
+  override hadLastFocus(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
   override async showToast(

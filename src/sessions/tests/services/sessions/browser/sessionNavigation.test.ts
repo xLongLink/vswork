@@ -606,8 +606,8 @@ class MockSessionStore implements ISessionsManagementService {
   ): Promise<void> {
     throw new Error("not implemented");
   }
-  async acquireArtifactIntegration() {
-    return undefined;
+  acquireArtifactIntegration() {
+    return Promise.resolve(undefined);
   }
   listCanvases(
     _session: ISession,

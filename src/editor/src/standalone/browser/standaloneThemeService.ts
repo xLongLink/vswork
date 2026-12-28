@@ -206,7 +206,7 @@ class StandaloneTheme implements IStandaloneTheme {
   public getTokenStyleMetadata(
     type: string,
     modifiers: string[],
-    modelLanguage: string,
+    _modelLanguage: string,
   ): ITokenStyle | undefined {
     // use theme rules match
     const style = this.tokenTheme._match([type].concat(modifiers).join("."));
@@ -382,7 +382,7 @@ export class StandaloneThemeService
   }
 
   public defineTheme(themeName: string, themeData: IStandaloneThemeData): void {
-    if (!/^[a-z0-9\-]+$/i.test(themeName)) {
+    if (!/^[a-z0-9-]+$/i.test(themeName)) {
       throw new Error("Illegal theme name!");
     }
     if (!isBuiltinTheme(themeData.base) && !isBuiltinTheme(themeName)) {

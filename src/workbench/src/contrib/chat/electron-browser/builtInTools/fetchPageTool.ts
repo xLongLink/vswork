@@ -181,7 +181,7 @@ export class FetchWebPageTool implements IToolImpl {
         }
 
         successfulFileUris.push(uri);
-      } catch (error) {
+      } catch {
         // If file service can't read it, treat as invalid
         fileContents.push(undefined);
       }
@@ -229,7 +229,7 @@ export class FetchWebPageTool implements IToolImpl {
 
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const { webUris, fileUris, invalidUris, blockedUris } = this._parseUris(
       context.parameters.urls,
@@ -242,7 +242,7 @@ export class FetchWebPageTool implements IToolImpl {
       try {
         await this._fileService.stat(uri);
         validFileUris.push(uri);
-      } catch (error) {
+      } catch {
         // If file service can't stat it, treat as invalid
         additionalInvalidUrls.push(originalUrl);
       }
@@ -467,7 +467,7 @@ export class FetchWebPageTool implements IToolImpl {
           // Normalize `..` so the confirmation-gating workspace check and the eventual read agree on one path.
           fileUris.set(url, normalizePath(uriObj));
         }
-      } catch (e) {
+      } catch {
         invalidUris.add(url);
       }
     });

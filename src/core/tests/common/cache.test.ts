@@ -71,12 +71,12 @@ suite("Cache", () => {
     assert.strictEqual(counter2, 0);
 
     return result.promise
-      .then((c) => {
+      .then((_c) => {
         assert.strictEqual(counter1, 2);
         assert.strictEqual(counter2, 1);
       })
       .then(() => cache.get().promise)
-      .then((c) => {
+      .then((_c) => {
         assert.strictEqual(counter1, 2);
         assert.strictEqual(counter2, 1);
       });

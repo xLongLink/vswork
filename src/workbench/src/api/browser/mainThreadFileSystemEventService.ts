@@ -377,7 +377,7 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
         if (!stat.isDirectory) {
           opts.recursive = false;
         }
-      } catch (error) {
+      } catch {
         // ignore
       }
     }

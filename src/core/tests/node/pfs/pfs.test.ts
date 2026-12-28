@@ -605,7 +605,7 @@ flakySuite("PFS", function () {
     assert.ok(expectedError);
   });
 
-  test("writeFileSync", async () => {
+  test("writeFileSync", () => {
     const testFile = join(testDir, "flushed.txt");
 
     writeFileSync(testFile, "Hello World");

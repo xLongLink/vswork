@@ -8,7 +8,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 import { speechLanguageConfigToLanguage } from "../../../../src/contrib/speech/common/speechService.js";
 
 suite("SpeechService", () => {
-  test("resolve language", async () => {
+  test("resolve language", () => {
     assert.strictEqual(speechLanguageConfigToLanguage(undefined), "en-US");
     assert.strictEqual(speechLanguageConfigToLanguage(3), "en-US");
     assert.strictEqual(speechLanguageConfigToLanguage("foo"), "en-US");

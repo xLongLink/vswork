@@ -2312,7 +2312,7 @@ export class ChatSpeechToTextService
    */
   private _pushAudio(
     samples: Float32Array,
-    window: Window & typeof globalThis,
+    _window: Window & typeof globalThis,
   ): void {
     if (this._firstAudioMs === 0) {
       this._firstAudioMs = Date.now();

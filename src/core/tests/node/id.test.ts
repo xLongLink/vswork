@@ -37,7 +37,7 @@ flakySuite("ID", () => {
     assert.strictEqual(errors.length, 0);
   });
 
-  test("getMac", async () => {
+  test("getMac", () => {
     const macAddress = getMac();
     assert.ok(
       /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/.test(macAddress),

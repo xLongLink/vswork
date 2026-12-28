@@ -482,11 +482,8 @@ class TestSessionsProvider extends mock<ISessionsProvider>() {
   override async deleteSessions(
     _sessionIds: readonly string[],
   ): Promise<void> {}
-  override async deleteChat(
-    _sessionId: string,
-    _chatUri: URI,
-  ): Promise<boolean> {
-    return true;
+  override deleteChat(_sessionId: string, _chatUri: URI): Promise<boolean> {
+    return Promise.resolve(true);
   }
   override deleteNewSession(_sessionId: string): void {}
   override async sendRequest(
@@ -8458,7 +8455,7 @@ suite("SessionsManagementService", () => {
     );
   });
 
-  test("records explicit custom view opens as navigation, but not restored ones", async () => {
+  test("records explicit custom view opens as navigation, but not restored ones", () => {
     const session = stubSession({ sessionId: "active", providerId: "test" });
     const storage = disposables.add(new InMemoryStorageService());
     storage.store(
@@ -15129,8 +15126,8 @@ suite("SessionsManagementService", () => {
     instantiationService.stub(
       IWorkspaceTrustRequestService,
       new (class extends mock<IWorkspaceTrustRequestService>() {
-        override async requestResourcesTrust(): Promise<boolean> {
-          return true;
+        override requestResourcesTrust(): Promise<boolean> {
+          return Promise.resolve(true);
         }
       })(),
     );
@@ -22222,7 +22219,7 @@ suite("SessionsManagementService", () => {
       });
 
       test("keeps the original resource when no provider claims it", async () => {
-        const service = serviceWithResolver(async () => undefined);
+        const service = serviceWithResolver(() => Promise.resolve(undefined));
 
         assert.strictEqual(
           (await service.resolveSessionResource(legacyResource)).toString(),

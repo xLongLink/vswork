@@ -36,7 +36,7 @@ export function runTest() {
 }
 `,
         );
-      } catch (err) {
+      } catch {
         this.skip();
       }
 
@@ -46,7 +46,7 @@ export function runTest() {
     } finally {
       try {
         fs.unlinkSync(testFile);
-      } catch (err) {
+      } catch {
         /* ignore */
       }
     }

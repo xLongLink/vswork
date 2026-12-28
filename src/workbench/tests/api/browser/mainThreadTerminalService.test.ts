@@ -108,8 +108,8 @@ suite("MainThreadTerminalService", () => {
     instantiationService.set(
       ITerminalProfileService,
       new (class extends TestTerminalProfileService {
-        override async getContributedDefaultProfile() {
-          return undefined;
+        override getContributedDefaultProfile() {
+          return Promise.resolve(undefined);
         }
         override refreshAvailableProfiles() {}
         override getDefaultProfileName() {

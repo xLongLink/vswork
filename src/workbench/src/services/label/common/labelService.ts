@@ -116,7 +116,7 @@ const resourceLabelFormattersExtPoint =
                 type: "string",
                 description: localize(
                   "vscode.extension.contributes.resourceLabelFormatters.separator",
-                  "Separator to be used in the uri label display. '/' or '\' as an example.",
+                  "Separator to be used in the uri label display. '/' or '' as an example.",
                 ),
               },
               stripPathStartingSeparator: {
@@ -148,7 +148,7 @@ const resourceLabelFormattersExtPoint =
   });
 
 const posixPathSeparatorRegexp = /\//g; // on Unix, backslash is a valid filename character
-const winPathSeparatorRegexp = /[\\\/]/g; // on Windows, neither slash nor backslash are valid filename characters
+const winPathSeparatorRegexp = /[\\/]/g; // on Windows, neither slash nor backslash are valid filename characters
 const labelMatchingRegexp =
   /\$\{(scheme|authoritySuffix|authority|path|(query)\.(.+?))\}/g;
 
@@ -582,7 +582,7 @@ export class LabelService extends Disposable implements ILabelService {
     const formatting = this.findFormatting(resource);
     const label = this.doGetUriLabel(resource, formatting);
 
-    let pathLib: typeof win32 | typeof posix;
+    let pathLib: typeof win32;
     if (formatting?.separator === win32.sep) {
       pathLib = win32;
     } else if (formatting?.separator === posix.sep) {

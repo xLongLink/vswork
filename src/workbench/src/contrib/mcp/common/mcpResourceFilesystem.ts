@@ -270,32 +270,32 @@ export class McpResourceFilesystem
     return [...output];
   }
 
-  public mkdir(resource: URI): Promise<void> {
+  public mkdir(_resource: URI): Promise<void> {
     throw createFileSystemProviderError(
       "write is not supported",
       FileSystemProviderErrorCode.NoPermissions,
     );
   }
   public writeFile(
-    resource: URI,
-    content: Uint8Array,
-    opts: IFileWriteOptions,
+    _resource: URI,
+    _content: Uint8Array,
+    _opts: IFileWriteOptions,
   ): Promise<void> {
     throw createFileSystemProviderError(
       "write is not supported",
       FileSystemProviderErrorCode.NoPermissions,
     );
   }
-  public delete(resource: URI, opts: IFileDeleteOptions): Promise<void> {
+  public delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
     throw createFileSystemProviderError(
       "delete is not supported",
       FileSystemProviderErrorCode.NoPermissions,
     );
   }
   public rename(
-    from: URI,
-    to: URI,
-    opts: IFileOverwriteOptions,
+    _from: URI,
+    _to: URI,
+    _opts: IFileOverwriteOptions,
   ): Promise<void> {
     throw createFileSystemProviderError(
       "rename is not supported",
@@ -307,7 +307,7 @@ export class McpResourceFilesystem
 
   private async _readFile(
     resource: URI,
-    token?: CancellationToken,
+    _token?: CancellationToken,
   ): Promise<Uint8Array> {
     const { forSameURI, contents } = await this._readURI(resource);
 

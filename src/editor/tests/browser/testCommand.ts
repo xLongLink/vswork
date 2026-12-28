@@ -101,7 +101,7 @@ export function getEditOperation(
       });
     },
 
-    trackSelection: (selection: ISelection) => {
+    trackSelection: (_selection: ISelection) => {
       return "";
     },
   };

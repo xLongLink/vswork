@@ -91,7 +91,7 @@ async function runTestsInBrowser(
   page.on("pageerror", async (error) =>
     console.error(`Playwright ERROR: page error: ${error}`),
   );
-  page.on("crash", (page) => console.error("Playwright ERROR: page crash"));
+  page.on("crash", (_page) => console.error("Playwright ERROR: page crash"));
   page.on("response", async (response) => {
     if (response.status() >= 400) {
       console.error(

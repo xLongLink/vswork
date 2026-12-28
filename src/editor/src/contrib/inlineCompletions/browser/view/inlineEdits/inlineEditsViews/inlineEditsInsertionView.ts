@@ -234,7 +234,7 @@ export class InlineEditsInsertionView
           }
           return {
             ghostText: ghostText,
-            handleInlineCompletionShown: (data) => {
+            handleInlineCompletionShown: (_data) => {
               // This is a no-op for the insertion view, as it is handled by the InlineEditsView.
             },
             warning: undefined,

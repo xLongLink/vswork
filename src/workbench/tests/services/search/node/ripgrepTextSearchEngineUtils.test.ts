@@ -27,7 +27,7 @@ import { DEFAULT_TEXT_SEARCH_PREVIEW_OPTIONS } from "../../../../src/services/se
 
 suite("RipgrepTextSearchEngine", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
-  test("unicodeEscapesToPCRE2", async () => {
+  test("unicodeEscapesToPCRE2", () => {
     assert.strictEqual(unicodeEscapesToPCRE2("\\u1234"), "\\x{1234}");
     assert.strictEqual(
       unicodeEscapesToPCRE2("\\u1234\\u0001"),

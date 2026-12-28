@@ -282,7 +282,7 @@ suite("SnippetParser", () => {
 
     // tricky regex
     assertTextAndMarker("${foo/m\\/atch/$1/i}", "", Variable);
-    assertMarker("${foo/regex\/format/options}", Text);
+    assertMarker("${foo/regex/format/options}", Text);
 
     // incomplete
     assertTextAndMarker("${foo///", "${foo///", Text);
@@ -311,7 +311,7 @@ suite("SnippetParser", () => {
 
     // tricky regex
     assertTextAndMarker("${1/m\\/atch/$1/i}", "", Placeholder);
-    assertMarker("${1/regex\/format/options}", Text);
+    assertMarker("${1/regex/format/options}", Text);
 
     // incomplete
     assertTextAndMarker("${1///", "${1///", Text);

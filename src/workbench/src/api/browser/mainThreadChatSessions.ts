@@ -1308,11 +1308,11 @@ export class MainThreadChatSessions
   }
 
   $handleAnchorResolve(
-    handle: number,
-    sesssionResource: UriComponents,
-    requestId: string,
-    requestHandle: string,
-    anchor: Dto<IChatContentInlineReference>,
+    _handle: number,
+    _sesssionResource: UriComponents,
+    _requestId: string,
+    _requestHandle: string,
+    _anchor: Dto<IChatContentInlineReference>,
   ): void {
     // throw new Error('Method not implemented.');
   }

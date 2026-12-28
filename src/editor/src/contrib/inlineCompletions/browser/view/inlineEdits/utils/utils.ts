@@ -664,7 +664,7 @@ export function observeEditorBoundingClientRect(
     dom.getBoundingClientRect(),
   );
   store.add(
-    editor.onDidLayoutChange((e) => {
+    editor.onDidLayoutChange((_e) => {
       initialDomRect.set(dom.getBoundingClientRect(), undefined);
     }),
   );

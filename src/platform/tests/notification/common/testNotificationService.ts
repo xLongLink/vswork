@@ -39,22 +39,22 @@ export class TestNotificationService implements INotificationService {
     return this.notify({ severity: Severity.Error, message: error });
   }
 
-  notify(notification: INotification): INotificationHandle {
+  notify(_notification: INotification): INotificationHandle {
     return TestNotificationService.NO_OP;
   }
 
   prompt(
-    severity: Severity,
-    message: NotificationMessage,
-    choices: IPromptChoice[],
-    options?: IPromptOptions,
+    _severity: Severity,
+    _message: NotificationMessage,
+    _choices: IPromptChoice[],
+    _options?: IPromptOptions,
   ): INotificationHandle {
     return TestNotificationService.NO_OP;
   }
 
   status(
-    message: NotificationMessage,
-    options?: IStatusMessageOptions,
+    _message: NotificationMessage,
+    _options?: IStatusMessageOptions,
   ): IStatusHandle {
     return {
       close: () => {},
@@ -63,7 +63,7 @@ export class TestNotificationService implements INotificationService {
 
   setFilter(): void {}
 
-  getFilter(source?: INotificationSource | undefined): NotificationsFilter {
+  getFilter(_source?: INotificationSource): NotificationsFilter {
     return NotificationsFilter.OFF;
   }
 
@@ -71,5 +71,5 @@ export class TestNotificationService implements INotificationService {
     return [];
   }
 
-  removeFilter(sourceId: string): void {}
+  removeFilter(_sourceId: string): void {}
 }

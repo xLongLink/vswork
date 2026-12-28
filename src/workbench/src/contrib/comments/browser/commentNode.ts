@@ -629,7 +629,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
     );
     this._register(menu);
     this._register(
-      menu.onDidChange((e) => {
+      menu.onDidChange((_e) => {
         const { primary, secondary } = this.getToolbarActions(menu);
         if (!this.toolbar && (primary.length || secondary.length)) {
           this.createToolbar();
@@ -966,7 +966,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
     );
 
     this._editModeDisposables.add(
-      this._commentEditor.onDidChangeModelContent((e) => {
+      this._commentEditor.onDidChangeModelContent((_e) => {
         if (
           commentThread.input &&
           this._commentEditor &&

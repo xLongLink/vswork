@@ -20,8 +20,8 @@ suite("IPC, MessagePorts", () => {
       call(
         _: unknown,
         command: string,
-        arg: any,
-        cancellationToken: CancellationToken,
+        _arg: any,
+        _cancellationToken: CancellationToken,
       ): Promise<any> {
         switch (command) {
           case "testMethodClient1":
@@ -31,7 +31,7 @@ suite("IPC, MessagePorts", () => {
         }
       },
 
-      listen(_: unknown, event: string, arg?: any): Event<any> {
+      listen(_: unknown, event: string, _arg?: any): Event<any> {
         switch (event) {
           default:
             throw new Error("not implemented");
@@ -43,8 +43,8 @@ suite("IPC, MessagePorts", () => {
       call(
         _: unknown,
         command: string,
-        arg: any,
-        cancellationToken: CancellationToken,
+        _arg: any,
+        _cancellationToken: CancellationToken,
       ): Promise<any> {
         switch (command) {
           case "testMethodClient2":
@@ -54,7 +54,7 @@ suite("IPC, MessagePorts", () => {
         }
       },
 
-      listen(_: unknown, event: string, arg?: any): Event<any> {
+      listen(_: unknown, event: string, _arg?: any): Event<any> {
         switch (event) {
           default:
             throw new Error("not implemented");

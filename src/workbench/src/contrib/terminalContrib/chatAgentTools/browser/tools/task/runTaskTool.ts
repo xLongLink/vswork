@@ -90,7 +90,7 @@ export class RunTaskTool implements IToolImpl {
       return {
         content: [{ kind: "text", value: `Task not found: ${args.id}` }],
         toolResultMessage: new MarkdownString(
-          localize("chat.taskNotFound", "Task not found: \`{0}\`", args.id),
+          localize("chat.taskNotFound", "Task not found: `{0}`", args.id),
         ),
       };
     }
@@ -104,7 +104,7 @@ export class RunTaskTool implements IToolImpl {
         toolResultMessage: new MarkdownString(
           localize(
             "chat.taskAlreadyRunning",
-            "The task \`{0}\` is already running.",
+            "The task `{0}` is already running.",
             taskLabel,
           ),
         ),
@@ -151,7 +151,7 @@ export class RunTaskTool implements IToolImpl {
           toolResultMessage: new MarkdownString(
             localize(
               "chat.noTerminal",
-              "Task started but no terminal was found for: \`{0}\`",
+              "Task started but no terminal was found for: `{0}`",
               taskLabel,
             ),
           ),
@@ -173,7 +173,7 @@ export class RunTaskTool implements IToolImpl {
           toolResultMessage: new MarkdownString(
             localize(
               "chat.noTerminal",
-              "Task started but no terminal was found for: \`{0}\`",
+              "Task started but no terminal was found for: `{0}`",
               taskLabel,
             ),
           ),
@@ -249,7 +249,7 @@ export class RunTaskTool implements IToolImpl {
 
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const args = context.parameters as IRunTaskToolInput;
     const taskDefinition = getTaskDefinition(args.id);
@@ -265,7 +265,7 @@ export class RunTaskTool implements IToolImpl {
     if (!task) {
       return {
         invocationMessage: new MarkdownString(
-          localize("chat.taskNotFound", "Task not found: \`{0}\`", args.id),
+          localize("chat.taskNotFound", "Task not found: `{0}`", args.id),
         ),
       };
     }
@@ -284,14 +284,14 @@ export class RunTaskTool implements IToolImpl {
         invocationMessage: new MarkdownString(
           localize(
             "chat.taskIsAlreadyRunning",
-            "\`{0}\` is already running.",
+            "`{0}` is already running.",
             taskLabel,
           ),
         ),
         pastTenseMessage: new MarkdownString(
           localize(
             "chat.taskWasAlreadyRunning",
-            "\`{0}\` was already running.",
+            "`{0}` was already running.",
             taskLabel,
           ),
         ),
@@ -301,19 +301,19 @@ export class RunTaskTool implements IToolImpl {
 
     return {
       invocationMessage: new MarkdownString(
-        localize("chat.runningTask", "Running \`{0}\`", taskLabel),
+        localize("chat.runningTask", "Running `{0}`", taskLabel),
       ),
       pastTenseMessage: new MarkdownString(
         task?.configurationProperties.isBackground
-          ? localize("chat.startedTask", "Started \`{0}\`", taskLabel)
-          : localize("chat.ranTask", "Ran \`{0}\`", taskLabel),
+          ? localize("chat.startedTask", "Started `{0}`", taskLabel)
+          : localize("chat.ranTask", "Ran `{0}`", taskLabel),
       ),
       confirmationMessages: task
         ? {
             title: localize("chat.allowTaskRunTitle", "Allow task run?"),
             message: localize(
               "chat.allowTaskRunMsg",
-              "Allow to run the task \`{0}\`?",
+              "Allow to run the task `{0}`?",
               taskLabel,
             ),
           }

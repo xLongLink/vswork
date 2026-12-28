@@ -1273,7 +1273,7 @@ export class PromptFilesLocator {
                 result.push(skillStat.resource);
               }
             }
-          } catch (error) {
+          } catch {
             // Ignore errors for individual files/folders (e.g., permission denied)
           }
         }

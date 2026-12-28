@@ -390,7 +390,7 @@ export class BrowserKeyboardMapperFactoryBase extends Disposable {
     }
   }
 
-  private _setKeyboardData(keymapInfo: KeymapInfo): void {
+  private _setKeyboardData(_keymapInfo: KeymapInfo): void {
     this._initialized = true;
 
     this._keyboardMapper = null;
@@ -564,9 +564,9 @@ export class BrowserKeyboardMapperFactoryBase extends Disposable {
 export class BrowserKeyboardMapperFactory extends BrowserKeyboardMapperFactoryBase {
   constructor(
     configurationService: IConfigurationService,
-    notificationService: INotificationService,
-    storageService: IStorageService,
-    commandService: ICommandService,
+    _notificationService: INotificationService,
+    _storageService: IStorageService,
+    _commandService: ICommandService,
   ) {
     // super(notificationService, storageService, commandService);
     super(configurationService);
@@ -661,7 +661,7 @@ class UserKeyboardLayout extends Disposable {
       } else {
         this._keyboardLayout = null;
       }
-    } catch (e) {
+    } catch {
       this._keyboardLayout = null;
     }
 

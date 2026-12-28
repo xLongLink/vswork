@@ -363,10 +363,10 @@ export class TextMateTokenizationFeature
                   "Now logging TM Grammar parsing. Press Stop when finished.",
                 ),
               });
-              return new Promise<void>((resolve, reject) => {});
+              return new Promise<void>((_resolve, _reject) => {});
             });
           },
-          (choice) => {
+          (_choice) => {
             this._getVSCodeOniguruma()
               .then((vscodeOniguruma) => {
                 this._debugModePrintFunc = () => {};

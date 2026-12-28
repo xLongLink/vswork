@@ -716,8 +716,8 @@ export class NullExtensionService implements IExtensionService {
     return Promise.resolve(undefined);
   }
   activateById(
-    extensionId: ExtensionIdentifier,
-    reason: ExtensionActivationReason,
+    _extensionId: ExtensionIdentifier,
+    _reason: ExtensionActivationReason,
   ): Promise<void> {
     return Promise.resolve(undefined);
   }

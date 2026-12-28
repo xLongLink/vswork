@@ -1665,12 +1665,12 @@ suite("AgentSessions", () => {
         timing: makeNewSessionTiming(),
         status: ChatSessionStatus.Completed,
         isArchived: () => false,
-        setArchived: (archived) => {},
+        setArchived: (_archived) => {},
         isPinned: () => false,
-        setPinned: (pinned) => {},
+        setPinned: (_pinned) => {},
         isRead: () => false,
         isMarkedUnread: () => false,
-        setRead: (read) => {},
+        setRead: (_read) => {},
       };
 
       const remoteSession: IAgentSession = {
@@ -1683,12 +1683,12 @@ suite("AgentSessions", () => {
         timing: makeNewSessionTiming(),
         status: ChatSessionStatus.Completed,
         isArchived: () => false,
-        setArchived: (archived) => {},
+        setArchived: (_archived) => {},
         isPinned: () => false,
-        setPinned: (pinned) => {},
+        setPinned: (_pinned) => {},
         isRead: () => false,
         isMarkedUnread: () => false,
-        setRead: (read) => {},
+        setRead: (_read) => {},
       };
 
       assert.strictEqual(isLocalAgentSessionItem(localSession), true);
@@ -1706,12 +1706,12 @@ suite("AgentSessions", () => {
         timing: makeNewSessionTiming(),
         status: ChatSessionStatus.Completed,
         isArchived: () => false,
-        setArchived: (archived) => {},
+        setArchived: (_archived) => {},
         isPinned: () => false,
-        setPinned: (pinned) => {},
+        setPinned: (_pinned) => {},
         isRead: () => false,
         isMarkedUnread: () => false,
-        setRead: (read) => {},
+        setRead: (_read) => {},
       };
 
       // Test with a session object
@@ -1733,12 +1733,12 @@ suite("AgentSessions", () => {
         timing: makeNewSessionTiming(),
         status: ChatSessionStatus.Completed,
         isArchived: () => false,
-        setArchived: (archived) => {},
+        setArchived: (_archived) => {},
         isPinned: () => false,
-        setPinned: (pinned) => {},
+        setPinned: (_pinned) => {},
         isRead: () => false,
         isMarkedUnread: () => false,
-        setRead: (read) => {},
+        setRead: (_read) => {},
       };
 
       // Test with actual view model
@@ -1788,7 +1788,7 @@ suite("AgentSessions", () => {
         setPinned: () => {},
         isRead: () => false,
         isMarkedUnread: () => false,
-        setRead: (read) => {},
+        setRead: (_read) => {},
         ...overrides,
       };
     }

@@ -340,7 +340,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
             args = JSON.parse(
               decodeURIComponent(href.slice(decorationRefUrl.length + 1)),
             );
-          } catch (e) {}
+          } catch {}
 
           const pill =
             typeof args?.inlineAttachment === "number"
@@ -528,7 +528,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
     href: string,
     keybindingService: IKeybindingService,
   ): void {
-    const command = href.match(/command:([^\)]+)/)?.[1];
+    const command = href.match(/command:([^)]+)/)?.[1];
     if (command) {
       a.textContent = keybindingService.appendKeybinding(
         a.textContent || "",

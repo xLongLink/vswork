@@ -233,7 +233,7 @@ export async function main(argv: string[]): Promise<void> {
       );
       source = argsContents.source;
       target = argsContents.target;
-    } catch (error) {
+    } catch {
       throw new Error("Using --file-write with invalid arguments.");
     }
 
@@ -506,7 +506,7 @@ export async function main(argv: string[]): Promise<void> {
             let session: ProfilingSession;
             try {
               session = await startProfiling({ ...opts, host: profileHost });
-            } catch (err) {
+            } catch {
               console.error(
                 `FAILED to start profiling for '${name}' on port '${opts.port}'`,
               );
@@ -588,7 +588,7 @@ export async function main(argv: string[]): Promise<void> {
 
           // re-create the marker file to signal that profiling is done
           writeFileSync(filenamePrefix, "");
-        } catch (e) {
+        } catch {
           console.error(
             "Failed to profile startup. Make sure to quit Code first.",
           );

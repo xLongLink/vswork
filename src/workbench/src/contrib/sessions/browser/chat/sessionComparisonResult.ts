@@ -184,7 +184,7 @@ export class SessionComparisonResult extends Disposable {
     );
   }
 
-  layout(availableWidth: number): void {
+  layout(_availableWidth: number): void {
     // Intentionally a no-op: this node renders as a direct sibling of the chat
     // input inside `.interactive-input-part`, which already centers and caps
     // itself at `AGENTS_CENTERED_CONTENT_MAX_WIDTH` via CSS. Re-centering here

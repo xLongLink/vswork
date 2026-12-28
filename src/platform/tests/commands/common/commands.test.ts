@@ -67,7 +67,7 @@ suite("Command Tests", function () {
 
     const r3 = CommandsRegistry.registerCommand({
       id: "test3",
-      handler: function (accessor, args) {
+      handler: function (_accessor, _args) {
         return true;
       },
       metadata: {

@@ -13,7 +13,7 @@ import {
 import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
 
 suite("Sandbox", () => {
-  test("globals", async () => {
+  test("globals", () => {
     assert.ok(typeof ipcRenderer.send === "function");
     assert.ok(typeof webFrame.setZoomLevel === "function");
     assert.ok(typeof process.platform === "string");

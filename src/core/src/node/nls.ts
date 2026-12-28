@@ -223,7 +223,7 @@ async function getLanguagePackConfigurations(
   const configFile = join(userDataPath, "languagepacks.json");
   try {
     return JSON.parse(await promises.readFile(configFile, "utf-8"));
-  } catch (err) {
+  } catch {
     return undefined; // Do nothing. If we can't read the file we have no language pack config.
   }
 }

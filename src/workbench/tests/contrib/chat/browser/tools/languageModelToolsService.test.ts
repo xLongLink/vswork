@@ -481,7 +481,7 @@ function setupRiskGateTool(
     invoke: (token: CancellationToken = CancellationToken.None) =>
       setup.service.invokeTool(
         tool.makeDto({ x: 1 }, { sessionId }),
-        async () => 0,
+        () => Promise.resolve(0),
         token,
       ) as Promise<{ content: { value: string }[] }>,
     wasInvoked: () => invoked,
@@ -748,7 +748,7 @@ suite("LanguageModelToolsService", () => {
 
     const result = await service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "result");
@@ -789,7 +789,7 @@ suite("LanguageModelToolsService", () => {
         parameters: {},
         context: undefined,
       },
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -825,7 +825,7 @@ suite("LanguageModelToolsService", () => {
           parameters: {},
           context: undefined,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       ),
       /Tool removedTool was not contributed/,
@@ -856,7 +856,7 @@ suite("LanguageModelToolsService", () => {
     );
     await service.invokeTool(
       withoutRequestId,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     await service.invokeTool(
@@ -864,7 +864,7 @@ suite("LanguageModelToolsService", () => {
         ...withRequestId,
         context: { ...withRequestId.context!, requestId: "subagent-request" },
       },
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -892,7 +892,7 @@ suite("LanguageModelToolsService", () => {
     });
     await service.invokeTool(
       { ...tool.makeDto({}), originatingChatResource: origin },
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.deepStrictEqual(observed, [
@@ -932,7 +932,7 @@ suite("LanguageModelToolsService", () => {
 
     const invokeP = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -976,7 +976,7 @@ suite("LanguageModelToolsService", () => {
 
     const invokeP = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -1033,7 +1033,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -1099,7 +1099,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -1137,7 +1137,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -1183,7 +1183,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -1240,7 +1240,7 @@ suite("LanguageModelToolsService", () => {
     const dto = tool.makeDto({ x: 1 }, { sessionId });
     const promise = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -1292,7 +1292,7 @@ suite("LanguageModelToolsService", () => {
     });
     const invoke = (dto: IToolInvocation) =>
       service
-        .invokeTool(dto, async () => 0, CancellationToken.None)
+        .invokeTool(dto, () => Promise.resolve(0), CancellationToken.None)
         .then(undefined, (error) => {
           if (isCancellationError(error)) {
             calls.push({ cancelled: dto.callId });
@@ -1363,7 +1363,7 @@ suite("LanguageModelToolsService", () => {
       },
     );
     const cancelled = await service
-      .invokeTool(tool.makeDto({ x: 1 }), async () => 0, cts.token)
+      .invokeTool(tool.makeDto({ x: 1 }), () => Promise.resolve(0), cts.token)
       .then(() => false, isCancellationError);
     assert.deepStrictEqual(
       { cancelled, reasons },
@@ -1393,7 +1393,7 @@ suite("LanguageModelToolsService", () => {
     stubGetSession(chatService, sessionId, { requestId });
     const toolPromise = service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     service.cancelToolCallsForRequest(requestId);
@@ -1437,7 +1437,7 @@ suite("LanguageModelToolsService", () => {
     };
 
     await assert.rejects(
-      service.invokeTool(dto, async () => 0, CancellationToken.None),
+      service.invokeTool(dto, () => Promise.resolve(0), CancellationToken.None),
       (err) => {
         return isCancellationError(err);
       },
@@ -3052,7 +3052,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise = testService.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -3159,7 +3159,7 @@ suite("LanguageModelToolsService", () => {
     // When auto-approve is enabled, tool should complete without user intervention
     const result = await testService.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -3260,7 +3260,7 @@ suite("LanguageModelToolsService", () => {
       const before = destinations.length;
       const promise = setup.service.invokeTool(
         tool.makeDto({ urls: [url] }, { sessionId }, `${index}`),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       const published = await waitForPublishedInvocation(capture);
@@ -3321,7 +3321,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be auto-approved even though global auto-approve is off
     const result = await testService.invokeTool(
       tool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "autopilot approved");
@@ -3368,7 +3368,7 @@ suite("LanguageModelToolsService", () => {
 
     const result = await testService.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "found by id");
@@ -3423,7 +3423,7 @@ suite("LanguageModelToolsService", () => {
         },
         { sessionId },
       ),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "terminal executed");
@@ -3875,7 +3875,7 @@ suite("LanguageModelToolsService", () => {
         },
         { sessionId },
       ),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "bypass executed");
@@ -3943,7 +3943,7 @@ suite("LanguageModelToolsService", () => {
         parameters: { test: true },
         context: { sessionResource: cliSessionResource },
       },
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -3999,7 +3999,7 @@ suite("LanguageModelToolsService", () => {
     // For local sessions, Bypass Approvals should auto-approve even these tools
     const result = await testService.invokeTool(
       tool.makeDto({ test: true }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "auto approved for local");
@@ -4044,7 +4044,7 @@ suite("LanguageModelToolsService", () => {
     };
     const resultPromise = testService.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -4094,7 +4094,7 @@ suite("LanguageModelToolsService", () => {
         { task: { label: "build", command: "npm run build" } },
         { sessionId },
       ),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -4131,7 +4131,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be auto-approved (global config = true)
     const result = await testService.invokeTool(
       autoTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "auto approved");
@@ -4173,7 +4173,7 @@ suite("LanguageModelToolsService", () => {
     // Approved tool should auto-approve
     const approvedResult = await testService.invokeTool(
       approvedTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(approvedResult.content[0].value, "approved");
@@ -4203,7 +4203,7 @@ suite("LanguageModelToolsService", () => {
     });
     const unspecifiedPromise = testService.invokeTool(
       unspecifiedTool.makeDto({ test: 2 }, { sessionId: sessionId + "2" }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -4256,7 +4256,7 @@ suite("LanguageModelToolsService", () => {
     // Eligible tool should not get default confirmation messages injected
     const eligibleResult = await testService.invokeTool(
       eligibleTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(eligibleResult.content[0].value, "eligible tool ran");
@@ -4286,7 +4286,7 @@ suite("LanguageModelToolsService", () => {
     });
     const ineligiblePromise = testService.invokeTool(
       ineligibleTool.makeDto({ test: 2 }, { sessionId: sessionId + "2" }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -4333,7 +4333,7 @@ suite("LanguageModelToolsService", () => {
 
     const unspecifiedResult = await testService.invokeTool(
       unspecifiedTool.makeDto({ test: 3 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(
@@ -4369,7 +4369,7 @@ suite("LanguageModelToolsService", () => {
 
     const invocation = testService.invokeTool(
       tool.makeDto({}, { sessionId: "policy-restricted-session" }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -4399,7 +4399,7 @@ suite("LanguageModelToolsService", () => {
       toolData.id,
       {
         prepareToolInvocation: async () => ({}),
-        invoke: async (invocation) => ({
+        invoke: async (_invocation) => ({
           content: [
             { kind: "text", value: "Text result" },
             {
@@ -4418,7 +4418,7 @@ suite("LanguageModelToolsService", () => {
     const input = { a: 1, b: "test", c: [1, 2, 3] };
     const result = await service.invokeTool(
       tool.makeDto(input),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -4470,7 +4470,7 @@ suite("LanguageModelToolsService", () => {
 
     await testService.invokeTool(
       successTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -4517,11 +4517,11 @@ suite("LanguageModelToolsService", () => {
     try {
       await testService.invokeTool(
         errorTool.makeDto({ test: 2 }, { sessionId: sessionId + "2" }),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       assert.fail("Should have thrown");
-    } catch (err) {
+    } catch {
       // Expected
     }
 
@@ -4593,7 +4593,7 @@ suite("LanguageModelToolsService", () => {
     assert.strictEqual(
       await service.invokeTool(
         success.makeDto({}, { sessionId }),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       ),
       result,
@@ -4601,7 +4601,7 @@ suite("LanguageModelToolsService", () => {
     await assert.rejects(
       service.invokeTool(
         failure.makeDto({}, { sessionId }),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       ),
       (err) => err === error,
@@ -4702,7 +4702,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise1 = testService1.invokeTool(
       tool1.makeDto({ test: 1 }, { sessionId: sessionId1 }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published1 = await waitForPublishedInvocation(capture1);
@@ -4794,7 +4794,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise2 = testService2.invokeTool(
       tool2.makeDto({ test: 2 }, { sessionId: sessionId2 }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published2 = await waitForPublishedInvocation(capture2);
@@ -4883,7 +4883,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise3 = testService3.invokeTool(
       tool3.makeDto({ test: 3 }, { sessionId: sessionId3 }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published3 = await waitForPublishedInvocation(capture3);
@@ -5042,7 +5042,7 @@ suite("LanguageModelToolsService", () => {
     };
 
     await assert.rejects(
-      service.invokeTool(dto, async () => 0, CancellationToken.None),
+      service.invokeTool(dto, () => Promise.resolve(0), CancellationToken.None),
       /Tool unknownTool was not contributed/,
     );
   });
@@ -5067,7 +5067,7 @@ suite("LanguageModelToolsService", () => {
 
     // Should throw after attempting extension activation
     await assert.rejects(
-      service.invokeTool(dto, async () => 0, CancellationToken.None),
+      service.invokeTool(dto, () => Promise.resolve(0), CancellationToken.None),
       /Tool extensionActivationTool does not have an implementation registered/,
     );
   });
@@ -5084,7 +5084,7 @@ suite("LanguageModelToolsService", () => {
 
     const result = await service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "non-chat result");
@@ -5102,7 +5102,11 @@ suite("LanguageModelToolsService", () => {
     // Test that it throws, regardless of exact error message
     let threwError = false;
     try {
-      await service.invokeTool(dto, async () => 0, CancellationToken.None);
+      await service.invokeTool(
+        dto,
+        () => Promise.resolve(0),
+        CancellationToken.None,
+      );
     } catch (err) {
       threwError = true;
       // Verify it's one of the expected error types
@@ -5142,7 +5146,7 @@ suite("LanguageModelToolsService", () => {
     try {
       await service.invokeTool(
         tool.makeDto(input),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       assert.fail("Should have thrown");
@@ -5153,7 +5157,7 @@ suite("LanguageModelToolsService", () => {
     }
   });
 
-  test("context key changes trigger tool updates", async () => {
+  test("context key changes trigger tool updates", () => {
     let changeEventFired = false;
     const disposable = service.onDidChangeTools(() => {
       changeEventFired = true;
@@ -5184,7 +5188,7 @@ suite("LanguageModelToolsService", () => {
     );
   });
 
-  test("configuration changes trigger tool updates", async () => {
+  test("configuration changes trigger tool updates", () => {
     let changeEventFired = false;
     const disposable = service.onDidChangeTools(() => {
       changeEventFired = true;
@@ -5338,7 +5342,7 @@ suite("LanguageModelToolsService", () => {
     // Should auto-approve based on user configuration
     const result = await testService.invokeTool(
       workspaceTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "workspace result");
@@ -5538,7 +5542,7 @@ suite("LanguageModelToolsService", () => {
     // Tool A should execute without confirmation (eligible)
     const resultA = await testService.invokeTool(
       toolA.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(resultA.content[0].value, "toolA executed");
@@ -5551,7 +5555,7 @@ suite("LanguageModelToolsService", () => {
     });
     const promiseB = testService.invokeTool(
       toolB.makeDto({ test: 2 }, { sessionId: sessionId + "2" }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -5609,7 +5613,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be eligible even though we configured the legacy name
     const result = await testService.invokeTool(
       renamedTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(
@@ -5656,7 +5660,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be ineligible and require confirmation
     const promise = testService.invokeTool(
       renamedTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -5718,7 +5722,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be eligible via second legacy name
     const result = await testService.invokeTool(
       multiLegacyTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "multi legacy executed");
@@ -5762,7 +5766,7 @@ suite("LanguageModelToolsService", () => {
     // Current name should take precedence, so tool should be ineligible
     const promise = testService.invokeTool(
       tool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -5821,7 +5825,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be ineligible based on legacy full reference name
     const promise = testService.invokeTool(
       migratedTool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -5913,7 +5917,7 @@ suite("LanguageModelToolsService", () => {
     // Tool 1 should be eligible (current name)
     const result1 = await testService.invokeTool(
       tool1.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result1.content[0].value, "modern executed");
@@ -5926,7 +5930,7 @@ suite("LanguageModelToolsService", () => {
     });
     const promise2 = testService.invokeTool(
       tool2.makeDto({ test: 2 }, { sessionId: sessionId + "2" }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published2 = await waitForPublishedInvocation(capture2);
@@ -5944,7 +5948,7 @@ suite("LanguageModelToolsService", () => {
     // Tool 3 should be eligible (unchanged)
     const result3 = await testService.invokeTool(
       tool3.makeDto({ test: 3 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result3.content[0].value, "unchanged executed");
@@ -5982,7 +5986,7 @@ suite("LanguageModelToolsService", () => {
 
     const promise = testService.invokeTool(
       tool.makeDto({ connector: "Slack" }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -6040,7 +6044,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be eligible via legacy extension-prefixed name
     const result = await testService.invokeTool(
       tool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -6104,7 +6108,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be eligible via legacy extension-prefixed name
     const result = await testService.invokeTool(
       tool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -6172,7 +6176,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be ineligible via legacy extension-prefixed name
     const promise = testService.invokeTool(
       tool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -6248,7 +6252,7 @@ suite("LanguageModelToolsService", () => {
     // Tool should be ineligible via trimmed legacy name
     const promise = testService.invokeTool(
       tool.makeDto({ test: 1 }, { sessionId }),
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     const published = await waitForPublishedInvocation(capture);
@@ -6629,7 +6633,7 @@ suite("LanguageModelToolsService", () => {
 
     const result = await service.invokeTool(
       dto,
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
     assert.strictEqual(result.content[0].value, "correlated result");
@@ -6886,7 +6890,7 @@ suite("LanguageModelToolsService", () => {
     );
     const result = await service.invokeTool(
       { ...scopedTool.makeDto({}), toolSessionResource: owner },
-      async () => 0,
+      () => Promise.resolve(0),
       CancellationToken.None,
     );
 
@@ -6990,7 +6994,7 @@ suite("LanguageModelToolsService", () => {
               ...dto,
               preToolUseResult: { permissionDecision: "deny" },
             },
-            async () => 0,
+            () => Promise.resolve(0),
             CancellationToken.None,
           ),
           scopeError,
@@ -7001,7 +7005,7 @@ suite("LanguageModelToolsService", () => {
               ...dto,
               preToolUseResult: { updatedInput: { changed: true } },
             },
-            async () => 0,
+            () => Promise.resolve(0),
             CancellationToken.None,
           ),
           scopeError,
@@ -7052,7 +7056,7 @@ suite("LanguageModelToolsService", () => {
               context: undefined,
               toolSessionResource,
             },
-            async () => 0,
+            () => Promise.resolve(0),
             CancellationToken.None,
           ),
           scopeError,
@@ -7125,7 +7129,7 @@ suite("LanguageModelToolsService", () => {
             ),
             toolSessionResource: scenario.toolSessionResource,
           },
-          async () => 0,
+          () => Promise.resolve(0),
           CancellationToken.None,
         );
         assert.deepStrictEqual(
@@ -7172,7 +7176,7 @@ suite("LanguageModelToolsService", () => {
             ...tool.makeDto({}, { sessionId: "sibling-chat" }, "stream"),
             toolSessionResource,
           },
-          async () => 0,
+          () => Promise.resolve(0),
           CancellationToken.None,
         );
       }
@@ -7306,7 +7310,7 @@ suite("LanguageModelToolsService", () => {
           context: undefined,
           toolSessionResource: owner,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       const rejected = assert.rejects(result, scopeError);
@@ -7365,7 +7369,7 @@ suite("LanguageModelToolsService", () => {
           context: undefined,
           toolSessionResource: owner,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       const rejected = assert.rejects(result, scopeError);
@@ -7816,7 +7820,7 @@ suite("LanguageModelToolsService", () => {
               parameters: {},
               context: undefined,
             },
-            async () => 0,
+            () => Promise.resolve(0),
             CancellationToken.None,
           ),
           policyError,
@@ -7832,13 +7836,13 @@ suite("LanguageModelToolsService", () => {
       );
       await service.invokeTool(
         internalTool.makeDto({}),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       config.setMcpPolicyValue(undefined);
       await service.invokeTool(
         extensionTool.makeDto({}),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       service.beginToolCall({ toolCallId: "stream", toolId: extensionTool.id });
@@ -7899,7 +7903,7 @@ suite("LanguageModelToolsService", () => {
               chatStreamToolCallId: useStreamAlias ? "stream" : undefined,
               toolSessionResource: owner,
             },
-            async () => 0,
+            () => Promise.resolve(0),
             CancellationToken.None,
           ),
           policyError,
@@ -8008,7 +8012,7 @@ suite("LanguageModelToolsService", () => {
               toolSessionResource: scenario.scope,
               context: { sessionResource: scenario.presentation },
             },
-            async () => 0,
+            () => Promise.resolve(0),
             CancellationToken.None,
           ),
           scenario.error,
@@ -8081,7 +8085,7 @@ suite("LanguageModelToolsService", () => {
             parameters: {},
             context: undefined,
           },
-          async () => 0,
+          () => Promise.resolve(0),
           CancellationToken.None,
         );
         const rejected = assert.rejects(result, policyError);
@@ -9025,7 +9029,7 @@ suite("LanguageModelToolsService", () => {
 
       const result = await hookService.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9086,7 +9090,7 @@ suite("LanguageModelToolsService", () => {
       };
       const result = await hookService.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       assert.deepStrictEqual(
@@ -9123,7 +9127,7 @@ suite("LanguageModelToolsService", () => {
 
       const result = await hookService.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9150,7 +9154,7 @@ suite("LanguageModelToolsService", () => {
 
       const result = await hookService.invokeTool(
         tool.makeDto({ test: 1 }, { sessionId: "hook-test-undefined" }),
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9187,7 +9191,11 @@ suite("LanguageModelToolsService", () => {
         permissionDecisionReason: "Operation not allowed",
       };
 
-      await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
+      await hookService.invokeTool(
+        dto,
+        () => Promise.resolve(0),
+        CancellationToken.None,
+      );
 
       assert.strictEqual(
         invokeCalled,
@@ -9227,7 +9235,7 @@ suite("LanguageModelToolsService", () => {
       // Start invocation - it should wait for confirmation
       const invokePromise = hookService.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9293,7 +9301,7 @@ suite("LanguageModelToolsService", () => {
       // Invoke the tool - it should auto-approve due to hook
       const result = await hookService.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9342,7 +9350,11 @@ suite("LanguageModelToolsService", () => {
         updatedInput: { safeCommand: "echo hello" },
       };
 
-      await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
+      await hookService.invokeTool(
+        dto,
+        () => Promise.resolve(0),
+        CancellationToken.None,
+      );
 
       assert.deepStrictEqual(receivedParameters, { safeCommand: "echo hello" });
     });
@@ -9413,7 +9425,7 @@ suite("LanguageModelToolsService", () => {
 
       await setup.service.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9478,7 +9490,7 @@ suite("LanguageModelToolsService", () => {
 
       await setup.service.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9533,7 +9545,7 @@ suite("LanguageModelToolsService", () => {
       // "needs input" in the sessions list).
       const invokePromise = preApprovedService.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       const invocation = await waitForPublishedInvocation(capture);
@@ -9601,7 +9613,7 @@ suite("LanguageModelToolsService", () => {
 
       const invokePromise = preApprovedService.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       const invocation = await waitForPublishedInvocation(capture);
@@ -9645,7 +9657,7 @@ suite("LanguageModelToolsService", () => {
 
       const result = await setup.service.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 
@@ -9692,7 +9704,7 @@ suite("LanguageModelToolsService", () => {
 
       await setup.service.invokeTool(
         dto,
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
 

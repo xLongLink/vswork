@@ -129,7 +129,7 @@ export class ExtensionsAutoProfiler implements IWorkbenchContribution {
         session = await this._instantiationService
           .createInstance(ExtensionHostProfiler, listener.host, listener.port)
           .start();
-      } catch (err) {
+      } catch {
         this._session = undefined;
         // fail silent as this is often
         // caused by another party being

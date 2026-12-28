@@ -361,7 +361,7 @@ export class RemoteStatusIndicator
                 f1: true,
               });
             }
-            run = (accessor: ServicesAccessor, input: string) => {
+            run = (accessor: ServicesAccessor, _input: string) => {
               const extensionsWorkbenchService = accessor.get(
                 IExtensionsWorkbenchService,
               );
@@ -525,7 +525,7 @@ export class RemoteStatusIndicator
           this.connectionToken = authority.connectionToken;
 
           this.setConnectionState("connected");
-        } catch (error) {
+        } catch {
           this.setConnectionState("disconnected");
         }
       })().catch(onUnexpectedError);
@@ -1206,7 +1206,7 @@ export class RemoteStatusIndicator
                 remoteExtension.id,
                 selectedItems[0].label,
               );
-            } catch (error) {
+            } catch {
               return;
             } finally {
               quickPick.hide();

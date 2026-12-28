@@ -808,7 +808,7 @@ export class NotebookCellList
     topViewIndex: number,
     topModelIndex: number,
     bottomViewIndex: number,
-    bottomModelIndex: number,
+    _bottomModelIndex: number,
   ) {
     const stack: number[] = [];
     const ranges: ICellRange[] = [];
@@ -1046,7 +1046,7 @@ export class NotebookCellList
 
   override setSelection(
     indexes: number[],
-    browserEvent?: UIEvent | undefined,
+    browserEvent?: UIEvent,
     ignoreTextModelUpdate?: boolean,
   ) {
     if (ignoreTextModelUpdate) {
@@ -1451,7 +1451,7 @@ export class NotebookCellList
   private _revealRangeCommon(
     viewIndex: number,
     range: Selection | Range,
-    alignHint?: "top" | "bottom" | undefined,
+    alignHint?: "top" | "bottom",
   ) {
     const element = this.view.element(viewIndex);
     const scrollTop = this.getViewScrollTop();

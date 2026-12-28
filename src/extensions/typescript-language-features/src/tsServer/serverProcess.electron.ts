@@ -443,7 +443,7 @@ export class ElectronServiceProcessFactory implements TsServerProcessFactory {
     if (!fs.existsSync(tsServerPath)) {
       vscode.window.showWarningMessage(
         vscode.l10n.t(
-          "The path {0} doesn\'t point to a valid tsserver install. Falling back to bundled TypeScript version.",
+          "The path {0} doesn't point to a valid tsserver install. Falling back to bundled TypeScript version.",
           tsServerPath,
         ),
         { notificationId: "typescript.invalidServerPath" },

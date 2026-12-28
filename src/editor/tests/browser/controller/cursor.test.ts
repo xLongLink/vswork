@@ -1015,7 +1015,7 @@ suite("Editor Controller - Cursor", () => {
 
   test(`no move doesn't trigger event`, () => {
     runTest((editor, viewModel) => {
-      const disposable = viewModel.onEvent((e) => {
+      const disposable = viewModel.onEvent((_e) => {
         assert.ok(false, "was not expecting event");
       });
       moveTo(editor, viewModel, 1, 1);
@@ -1679,7 +1679,7 @@ suite("Editor Controller - Cursor", () => {
     );
     const model = createTextModel("Just text", LANGUAGE_ID);
 
-    withTestCodeEditor(model, {}, (editor1, cursor1) => {
+    withTestCodeEditor(model, {}, (editor1, _cursor1) => {
       let event: ICursorPositionChangedEvent | undefined = undefined;
       const disposable = editor1.onDidChangeCursorPosition((e) => {
         event = e;
@@ -1821,7 +1821,7 @@ suite("Editor Controller", () => {
           { open: "[", close: "]" },
           { open: "(", close: ")" },
           { open: `'`, close: `'`, notIn: ["string", "comment"] },
-          { open: '\"', close: '\"', notIn: ["string"] },
+          { open: '"', close: '"', notIn: ["string"] },
           { open: "`", close: "`", notIn: ["string", "comment"] },
           { open: "/**", close: " */", notIn: ["string"] },
           { open: "begin", close: "end", notIn: ["string"] },
@@ -1969,7 +1969,7 @@ suite("Editor Controller", () => {
               }
               return generateToken(1, StandardTokenType.Other, state);
             } else if (state instanceof StringState) {
-              const m1 = line.match(/^[^\\'"`\$]+/g);
+              const m1 = line.match(/^[^\\'"`$]+/g);
               if (m1) {
                 return generateToken(m1[0].length, StandardTokenType.String);
               }
@@ -2022,7 +2022,7 @@ suite("Editor Controller", () => {
           { open: "[", close: "]" },
           { open: "(", close: ")" },
           { open: `'`, close: `'`, notIn: ["string", "comment"] },
-          { open: '\"', close: '\"', notIn: ["string"] },
+          { open: '"', close: '"', notIn: ["string"] },
           { open: "`", close: "`", notIn: ["string", "comment"] },
           { open: "/**", close: " */", notIn: ["string"] },
         ],
@@ -3376,7 +3376,7 @@ suite("Editor Controller", () => {
   test("issue #44805: Should not be able to undo in readonly editor", () => {
     const model = createTextModel([""].join("\n"));
 
-    withTestCodeEditor(model, { readOnly: true }, (editor, viewModel) => {
+    withTestCodeEditor(model, { readOnly: true }, (editor, _viewModel) => {
       model.pushEditOperations(
         [new Selection(1, 1, 1, 1)],
         [
@@ -3420,8 +3420,8 @@ suite("Editor Controller", () => {
     );
     const model = createTextModel("Just text", LANGUAGE_ID);
 
-    withTestCodeEditor(model, {}, (editor1, cursor1) => {
-      withTestCodeEditor(model, {}, (editor2, cursor2) => {
+    withTestCodeEditor(model, {}, (editor1, _cursor1) => {
+      withTestCodeEditor(model, {}, (_editor2, _cursor2) => {
         const disposable = editor1.onDidChangeCursorPosition(() => {
           model.tokenization.tokenizeIfCheap(1);
         });
@@ -3550,7 +3550,7 @@ suite("Editor Controller", () => {
     test(name, () => {
       const model = createTextModel(["สวัสดี"].join("\n"));
 
-      withTestCodeEditor(model, createOptions(), (editor, viewModel) => {
+      withTestCodeEditor(model, createOptions(), (editor, _viewModel) => {
         editor.setSelections([new Selection(1, 7, 1, 7)]);
 
         editor.runCommandSync(CoreEditingCommands.DeleteLeft, null);
@@ -3577,7 +3577,7 @@ suite("Editor Controller", () => {
   test("issue #99629: Emoji modifiers in text treated separately when using backspace", () => {
     const model = createTextModel(["👶🏾"].join("\n"));
 
-    withTestCodeEditor(model, { useTabStops: false }, (editor, viewModel) => {
+    withTestCodeEditor(model, { useTabStops: false }, (editor, _viewModel) => {
       const len = model.getValueLength();
       editor.setSelections([new Selection(1, 1 + len, 1, 1 + len)]);
 
@@ -3589,7 +3589,7 @@ suite("Editor Controller", () => {
   test("issue #99629: Emoji modifiers in text treated separately when using backspace (ZWJ sequence)", () => {
     const model = createTextModel(["👨‍👩🏽‍👧‍👦"].join("\n"));
 
-    withTestCodeEditor(model, { useTabStops: false }, (editor, viewModel) => {
+    withTestCodeEditor(model, { useTabStops: false }, (editor, _viewModel) => {
       const len = model.getValueLength();
       editor.setSelections([new Selection(1, 1 + len, 1, 1 + len)]);
 
@@ -5100,7 +5100,7 @@ suite("Editor Controller", () => {
   test("type honors indentation rules: ruby keywords", () => {
     const rubyLanguageId = setupIndentRulesLanguage("ruby", {
       increaseIndentPattern:
-        /^\s*((begin|class|def|else|elsif|ensure|for|if|module|rescue|unless|until|when|while)|(.*\sdo\b))\b[^\{;]*$/,
+        /^\s*((begin|class|def|else|elsif|ensure|for|if|module|rescue|unless|until|when|while)|(.*\sdo\b))\b[^{;]*$/,
       decreaseIndentPattern:
         /^\s*([}\]]([,)]?\s*(#|$)|\.[a-zA-Z_]\w*\b)|(end|rescue|ensure|else|elsif|when)\b)/,
     });
@@ -6594,8 +6594,8 @@ suite("Editor Controller", () => {
           { open: "[", close: "]" },
           { open: "(", close: ")" },
           { open: `'`, close: `'`, notIn: ["string", "comment"] },
-          { open: '\"', close: '\"', notIn: ["string"] },
-          { open: 'B\"', close: '\"', notIn: ["string", "comment"] },
+          { open: '"', close: '"', notIn: ["string"] },
+          { open: 'B"', close: '"', notIn: ["string", "comment"] },
           { open: "`", close: "`", notIn: ["string", "comment"] },
           { open: "/**", close: " */", notIn: ["string"] },
         ],
@@ -7142,15 +7142,15 @@ suite("Editor Controller", () => {
           { open: "{", close: "}" },
           { open: "[", close: "]" },
           { open: "(", close: ")" },
-          { open: '\"', close: '\"', notIn: ["string"] },
-          { open: 'r\"', close: '\"', notIn: ["string", "comment"] },
-          { open: 'R\"', close: '\"', notIn: ["string", "comment"] },
-          { open: 'u\"', close: '\"', notIn: ["string", "comment"] },
-          { open: 'U\"', close: '\"', notIn: ["string", "comment"] },
-          { open: 'f\"', close: '\"', notIn: ["string", "comment"] },
-          { open: 'F\"', close: '\"', notIn: ["string", "comment"] },
-          { open: 'b\"', close: '\"', notIn: ["string", "comment"] },
-          { open: 'B\"', close: '\"', notIn: ["string", "comment"] },
+          { open: '"', close: '"', notIn: ["string"] },
+          { open: 'r"', close: '"', notIn: ["string", "comment"] },
+          { open: 'R"', close: '"', notIn: ["string", "comment"] },
+          { open: 'u"', close: '"', notIn: ["string", "comment"] },
+          { open: 'U"', close: '"', notIn: ["string", "comment"] },
+          { open: 'f"', close: '"', notIn: ["string", "comment"] },
+          { open: 'F"', close: '"', notIn: ["string", "comment"] },
+          { open: 'b"', close: '"', notIn: ["string", "comment"] },
+          { open: 'B"', close: '"', notIn: ["string", "comment"] },
           { open: `'`, close: `'`, notIn: ["string", "comment"] },
           { open: `r'`, close: `'`, notIn: ["string", "comment"] },
           { open: `R'`, close: `'`, notIn: ["string", "comment"] },

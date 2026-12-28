@@ -338,7 +338,7 @@ suite("ModelEvaluationTools", () => {
         parameters,
         context: { sessionResource: callerResource },
       },
-      async () => 0,
+      () => Promise.resolve(0),
       progress,
       token,
     );
@@ -1420,7 +1420,7 @@ suite("ModelEvaluationTools", () => {
           parameters,
           context: undefined,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         progress,
         CancellationToken.None,
       );
@@ -1482,7 +1482,7 @@ suite("ModelEvaluationTools", () => {
           originatingChatResource,
           context: { sessionResource: otherChat },
         },
-        async () => 0,
+        () => Promise.resolve(0),
         progress,
         CancellationToken.None,
       );
@@ -1548,7 +1548,7 @@ suite("ModelEvaluationTools", () => {
             context,
             originatingChatResource: callerResource,
           },
-          async () => 0,
+          () => Promise.resolve(0),
           progress,
           CancellationToken.None,
         );

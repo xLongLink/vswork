@@ -376,7 +376,7 @@ export class UntitledTextEditorModel
     this._onDidRevert.fire();
   }
 
-  async backup(token: CancellationToken): Promise<IWorkingCopyBackup> {
+  async backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
     let content: VSBufferReadable | undefined = undefined;
 
     // Make sure to check whether this model has been resolved

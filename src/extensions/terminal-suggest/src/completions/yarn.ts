@@ -54,7 +54,7 @@ export const nodeClis = new Set([
 
 // generate global package list from global package.json file
 const getGlobalPackagesGenerator: Fig.Generator = {
-  custom: async (tokens, executeCommand, generatorContext) => {
+  custom: async (tokens, executeCommand, _generatorContext) => {
     const { stdout: yarnGlobalDir } = await executeCommand({
       command: "yarn",
       args: ["global", "dir"],
@@ -85,7 +85,7 @@ const getGlobalPackagesGenerator: Fig.Generator = {
       return filteredDependencies.map((dependencyName) => ({
         name: dependencyName,
       }));
-    } catch (e) {}
+    } catch {}
 
     return [];
   },
@@ -105,7 +105,7 @@ const allDependenciesGenerator: Fig.Generator = {
       return dependencies.map((dependency: { name: string }) => ({
         name: dependency.name.split("@")[0],
       }));
-    } catch (e) {}
+    } catch {}
     return [];
   },
 };
@@ -124,14 +124,14 @@ const configList: Fig.Generator = {
       // TODO: fix hacky code
       // reason: JSON parse was not working without double quotes
       output = output
-        .replace(/\'/gi, `'`)
+        .replace(/'/gi, `'`)
         .replace("lastUpdateCheck", `'lastUpdateCheck'`)
         .replace("registry", `'lastUpdateCheck'`);
       const configObject = JSON.parse(output);
       if (configObject) {
         return Object.keys(configObject).map((key) => ({ name: key }));
       }
-    } catch (e) {}
+    } catch {}
 
     return [];
   },
@@ -380,7 +380,7 @@ export const createCLIsGenerator: Fig.Generator = {
           description: item.package.description,
         }),
       ) as Fig.Suggestion[];
-    } catch (e) {
+    } catch {
       return [];
     }
   },
@@ -1584,7 +1584,7 @@ const completionSpec: Fig.Spec = {
                           name: script,
                         }));
                       }
-                    } catch (e) {}
+                    } catch {}
                     return [];
                   },
                 },

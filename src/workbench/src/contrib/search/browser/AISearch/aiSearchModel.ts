@@ -202,7 +202,7 @@ export class AIFolderMatchWorkspaceRootImpl
   private latestRank = 0;
   createAndConfigureFileMatch(
     rawFileMatch: IFileMatch<URI>,
-    searchInstanceID: string,
+    _searchInstanceID: string,
   ): FileMatchImpl {
     const fileMatch = this.instantiationService.createInstance(
       AIFileMatch,
@@ -367,23 +367,23 @@ export class AIFolderMatchWorkspaceRootImpl
     }
   }
 
-  replace(match: ISearchTreeFileMatch): Promise<any> {
+  replace(_match: ISearchTreeFileMatch): Promise<any> {
     throw new Error("Cannot replace in AI search");
   }
   replacingAll: boolean = false;
 
-  bindModel(model: ITextModel): void {
+  bindModel(_model: ITextModel): void {
     // no op
   }
   unbindNotebookEditorWidget(
-    editor: NotebookEditorWidget,
-    resource: URI,
+    _editor: NotebookEditorWidget,
+    _resource: URI,
   ): void {
     //no op
   }
   bindNotebookEditorWidget(
-    editor: NotebookEditorWidget,
-    resource: URI,
+    _editor: NotebookEditorWidget,
+    _resource: URI,
   ): Promise<void> {
     //no op
     return Promise.resolve();

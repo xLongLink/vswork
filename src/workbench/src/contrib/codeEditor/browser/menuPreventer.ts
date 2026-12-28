@@ -33,7 +33,7 @@ export class MenuPreventer extends Disposable implements IEditorContribution {
     // the release event up <alt> if the mouse is triggered.
 
     this._register(
-      this._editor.onMouseDown((e) => {
+      this._editor.onMouseDown((_e) => {
         if (this._altListeningMouse) {
           this._altMouseTriggered = true;
         }

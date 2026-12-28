@@ -39,7 +39,7 @@ suite("ChatModelStore", () => {
             createdModels.push(model);
             return model as unknown as ChatModel;
           },
-          willDisposeModel: async (model: ChatModel) => {
+          willDisposeModel: async (_model: ChatModel) => {
             const p = new DeferredPromise<void>();
             willDisposePromises.push(p);
             await p.p;
@@ -214,7 +214,7 @@ suite("ChatModelStore", () => {
     await testObject.waitForModelDisposals();
   });
 
-  test("dispose store", async () => {
+  test("dispose store", () => {
     const uri = URI.parse("test://session");
     const props: IStartSessionProps = {
       sessionResource: uri,

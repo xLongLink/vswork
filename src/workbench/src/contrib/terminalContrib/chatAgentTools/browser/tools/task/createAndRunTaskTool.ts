@@ -381,7 +381,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const args = context.parameters as ICreateAndRunTaskToolInput;
     const task = args.task;
@@ -415,10 +415,10 @@ export class CreateAndRunTaskTool implements IToolImpl {
 
     return {
       invocationMessage: new MarkdownString(
-        localize("createdTask", "Created task \`{0}\`", task.label),
+        localize("createdTask", "Created task `{0}`", task.label),
       ),
       pastTenseMessage: new MarkdownString(
-        localize("createdTaskPast", "Created task \`{0}\`", task.label),
+        localize("createdTaskPast", "Created task `{0}`", task.label),
       ),
       confirmationMessages: {
         title: localize(

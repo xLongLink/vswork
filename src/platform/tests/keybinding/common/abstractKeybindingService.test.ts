@@ -94,7 +94,7 @@ suite("AbstractKeybindingService", () => {
         getContextKeyValue: undefined!,
         createScoped: undefined!,
         createOverlay: undefined!,
-        getContext: (target: IContextKeyServiceTarget): any => {
+        getContext: (_target: IContextKeyServiceTarget): any => {
           return currentContextValue;
         },
         updateParent: () => {},
@@ -139,14 +139,14 @@ suite("AbstractKeybindingService", () => {
           return new NoOpNotification();
         },
         prompt(
-          severity: Severity,
-          message: string,
-          choices: IPromptChoice[],
-          options?: IPromptOptions,
+          _severity: Severity,
+          _message: string,
+          _choices: IPromptChoice[],
+          _options?: IPromptOptions,
         ) {
           throw new Error("not implemented");
         },
-        status(message: string, options?: IStatusMessageOptions) {
+        status(message: string, _options?: IStatusMessageOptions) {
           statusMessageCalls!.push(message);
           return {
             close: () => {

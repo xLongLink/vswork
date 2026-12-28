@@ -76,7 +76,7 @@ export default class MergeConflictContentProvider
       );
 
       return text;
-    } catch (ex) {
+    } catch {
       await vscode.window.showErrorMessage("Unable to show comparison");
       return null;
     }

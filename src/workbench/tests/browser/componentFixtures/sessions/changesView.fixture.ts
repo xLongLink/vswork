@@ -824,8 +824,8 @@ function createCIModel(
     override markFixRequested(): void {}
     override async refresh(): Promise<void> {}
     override async rerunFailedCheck(): Promise<void> {}
-    override async getCheckRunAnnotations(): Promise<string> {
-      return "";
+    override getCheckRunAnnotations(): Promise<string> {
+      return Promise.resolve("");
     }
     override startPolling() {
       return { dispose() {} };
@@ -882,11 +882,11 @@ function createGitHubService(
     > {
       throw new Error("Not implemented in fixture.");
     }
-    override async getChangedFiles() {
-      return [];
+    override getChangedFiles() {
+      return Promise.resolve([]);
     }
-    override async findPullRequestNumberByHeadBranch() {
-      return undefined;
+    override findPullRequestNumberByHeadBranch() {
+      return Promise.resolve(undefined);
     }
   })();
 }
@@ -1015,8 +1015,8 @@ function renderChangesView(
           override readonly onDidActiveEditorChange = Event.None;
           override readonly onDidVisibleEditorsChange = Event.None;
           override readonly onDidEditorsChange = Event.None;
-          override async openEditor(): Promise<undefined> {
-            return undefined;
+          override openEditor(): Promise<undefined> {
+            return Promise.resolve(undefined);
           }
         })(),
       );

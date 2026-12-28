@@ -296,7 +296,7 @@ export class LocalAgentsSessionsController
       return coalesce(
         historyItems.map((history) => this.toChatSessionItem(history)),
       );
-    } catch (error) {
+    } catch {
       return [];
     }
   }

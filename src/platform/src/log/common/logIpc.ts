@@ -146,7 +146,7 @@ class Logger extends AbstractMessageLogger {
     private readonly file: URI,
     logLevel: LogLevel,
     loggerOptions?: ILoggerOptions,
-    windowId?: number | undefined,
+    windowId?: number,
   ) {
     super(loggerOptions?.logLevel === "always");
     this.setLevel(logLevel);

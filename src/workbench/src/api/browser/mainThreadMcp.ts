@@ -1056,7 +1056,7 @@ class ExtHostMcpServerLaunch
     let parsed: MCP.JSONRPCMessage | undefined;
     try {
       parsed = JSON.parse(message);
-    } catch (e) {
+    } catch {
       this.pushLog(
         LogLevel.Warning,
         `Failed to parse message: ${JSON.stringify(message)}`,

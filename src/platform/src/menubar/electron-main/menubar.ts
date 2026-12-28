@@ -177,7 +177,7 @@ export class Menubar extends Disposable {
     this.fallbackMenuHandlers["workbench.action.files.newUntitledFile"] = (
       menuItem,
       win,
-      event,
+      _event,
     ) => {
       if (
         !this.runActionInRenderer({
@@ -195,7 +195,7 @@ export class Menubar extends Disposable {
       }
     };
     this.fallbackMenuHandlers["workbench.action.newWindow"] = handleAsync(
-      (menuItem, win, event) =>
+      (menuItem, win, _event) =>
         this.windowsMainService.openEmptyWindow({
           context: OpenContext.MENU,
           contextWindowId: win?.id,
@@ -335,7 +335,7 @@ export class Menubar extends Disposable {
     return enableNativeTabs;
   }
 
-  updateMenu(menubarData: IMenubarData, windowId: number) {
+  updateMenu(menubarData: IMenubarData, _windowId: number) {
     this.menubarMenus = menubarData.menus;
     this.keybindings = menubarData.keybindings;
 

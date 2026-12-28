@@ -1078,7 +1078,7 @@ suite("DefaultAccountProvider", () => {
     );
   });
 
-  test("matching authentication sessions are not duplicated by overlapping accepted scopes", async () => {
+  test("matching authentication sessions are not duplicated by overlapping accepted scopes", () => {
     const broadSession: AuthenticationSession = {
       ...sessions[0],
       scopes: ["read:user", "user:email", "repo", "workflow"],
@@ -3224,20 +3224,20 @@ class TestRequestService implements IRequestService {
     return this.requestHandler(options);
   }
 
-  async resolveProxy(): Promise<string | undefined> {
-    return undefined;
+  resolveProxy(): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
 
-  async lookupAuthorization(): Promise<undefined> {
-    return undefined;
+  lookupAuthorization(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
 
-  async lookupKerberosAuthorization(): Promise<undefined> {
-    return undefined;
+  lookupKerberosAuthorization(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
 
-  async loadCertificates(): Promise<string[]> {
-    return [];
+  loadCertificates(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 }
 

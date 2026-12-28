@@ -57,7 +57,7 @@ export class SearchParams {
         global: true,
         unicode: true,
       });
-    } catch (err) {
+    } catch {
       return null;
     }
 

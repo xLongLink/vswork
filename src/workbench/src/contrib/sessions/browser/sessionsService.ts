@@ -3638,7 +3638,7 @@ export class SessionsService extends Disposable implements ISessionsService {
           this._navigation.recordNewSessionOpened();
         }
         return { session, trustDeclined: false, created: true };
-      } catch (e) {
+      } catch {
         // When the folder cannot be resolved (e.g. the active session's
         // workspace uses an unsupported scheme like 'unknown:/'), fall
         // through to the folder-less composer view.

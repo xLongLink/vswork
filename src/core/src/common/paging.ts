@@ -73,8 +73,8 @@ export function singlePagePager<T>(elements: T[]): IPager<T> {
     total: elements.length,
     pageSize: elements.length,
     getPage: (
-      pageIndex: number,
-      cancellationToken: CancellationToken,
+      _pageIndex: number,
+      _cancellationToken: CancellationToken,
     ): Promise<T[]> => {
       return Promise.resolve(elements);
     },

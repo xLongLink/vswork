@@ -714,7 +714,8 @@ suite("SessionsAICustomizationWorkspaceService", () => {
       return createService({
         activeSession,
         gitService: {
-          openRepository: options.openRepository ?? (async () => undefined),
+          openRepository:
+            options.openRepository ?? (() => Promise.resolve(undefined)),
         },
         logService: { error: () => {}, debug: () => {} },
         fileService: {

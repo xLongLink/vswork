@@ -167,14 +167,14 @@ export abstract class EditorInput extends AbstractEditorInput {
   /**
    * Returns the display description of this input.
    */
-  getDescription(verbosity?: Verbosity): string | undefined {
+  getDescription(_verbosity?: Verbosity): string | undefined {
     return undefined;
   }
 
   /**
    * Returns the display title of this input.
    */
-  getTitle(verbosity?: Verbosity): string {
+  getTitle(_verbosity?: Verbosity): string {
     return this.getName();
   }
 
@@ -260,8 +260,8 @@ export abstract class EditorInput extends AbstractEditorInput {
    * failed or was canceled.
    */
   async save(
-    group: GroupIdentifier,
-    options?: ISaveOptions,
+    _group: GroupIdentifier,
+    _options?: ISaveOptions,
   ): Promise<EditorInput | IUntypedEditorInput | undefined> {
     return this;
   }
@@ -276,8 +276,8 @@ export abstract class EditorInput extends AbstractEditorInput {
    * failed or was canceled.
    */
   async saveAs(
-    group: GroupIdentifier,
-    options?: ISaveOptions,
+    _group: GroupIdentifier,
+    _options?: ISaveOptions,
   ): Promise<EditorInput | IUntypedEditorInput | undefined> {
     return this;
   }
@@ -286,8 +286,8 @@ export abstract class EditorInput extends AbstractEditorInput {
    * Reverts this input from the provided group.
    */
   async revert(
-    group: GroupIdentifier,
-    options?: IRevertOptions,
+    _group: GroupIdentifier,
+    _options?: IRevertOptions,
   ): Promise<void> {}
 
   /**
@@ -299,8 +299,8 @@ export abstract class EditorInput extends AbstractEditorInput {
    * current one with that editor and optional options.
    */
   async rename(
-    group: GroupIdentifier,
-    target: URI,
+    _group: GroupIdentifier,
+    _target: URI,
   ): Promise<IMoveResult | undefined> {
     return undefined;
   }
@@ -322,8 +322,8 @@ export abstract class EditorInput extends AbstractEditorInput {
    * moved.
    */
   canMove(
-    sourceGroup: GroupIdentifier,
-    targetGroup: GroupIdentifier,
+    _sourceGroup: GroupIdentifier,
+    _targetGroup: GroupIdentifier,
   ): true | string {
     return true;
   }
@@ -336,7 +336,7 @@ export abstract class EditorInput extends AbstractEditorInput {
    * @returns `true` if the editor can be moved to a new window, or a string with a message to show to the user if
    * the editor cannot be moved.
    */
-  canMoveToNewWindow(sourceGroup: GroupIdentifier): true | string {
+  canMoveToNewWindow(_sourceGroup: GroupIdentifier): true | string {
     return true;
   }
 
@@ -397,7 +397,7 @@ export abstract class EditorInput extends AbstractEditorInput {
    *
    * May return `undefined` if an untyped representation is not supported.
    */
-  toUntyped(options?: IUntypedEditorOptions): IUntypedEditorInput | undefined {
+  toUntyped(_options?: IUntypedEditorOptions): IUntypedEditorInput | undefined {
     return undefined;
   }
 

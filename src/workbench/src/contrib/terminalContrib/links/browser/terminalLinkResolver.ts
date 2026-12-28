@@ -68,7 +68,7 @@ export class TerminalLinkResolver implements ITerminalLinkResolver {
         const result = { uri, link, isDirectory: stat.isDirectory };
         cache.set(uri, result);
         return result;
-      } catch (e) {
+      } catch {
         // Does not exist
         cache.set(uri, null);
         return null;
@@ -131,7 +131,7 @@ export class TerminalLinkResolver implements ITerminalLinkResolver {
         const result = { uri, link, isDirectory: stat.isDirectory };
         cache.set(link, result);
         return result;
-      } catch (e) {
+      } catch {
         // Does not exist
         cache.set(link, null);
         return null;

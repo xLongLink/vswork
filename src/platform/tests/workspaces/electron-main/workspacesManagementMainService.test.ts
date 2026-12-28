@@ -55,44 +55,44 @@ flakySuite("WorkspacesManagementMainService", () => {
     declare readonly _serviceBrand: undefined;
 
     pickFileFolder(
-      options: INativeOpenDialogOptions,
-      window?: Electron.BrowserWindow | undefined,
+      _options: INativeOpenDialogOptions,
+      _window?: Electron.BrowserWindow,
     ): Promise<string[] | undefined> {
       throw new Error("Method not implemented.");
     }
     pickFolder(
-      options: INativeOpenDialogOptions,
-      window?: Electron.BrowserWindow | undefined,
+      _options: INativeOpenDialogOptions,
+      _window?: Electron.BrowserWindow,
     ): Promise<string[] | undefined> {
       throw new Error("Method not implemented.");
     }
     pickFile(
-      options: INativeOpenDialogOptions,
-      window?: Electron.BrowserWindow | undefined,
+      _options: INativeOpenDialogOptions,
+      _window?: Electron.BrowserWindow,
     ): Promise<string[] | undefined> {
       throw new Error("Method not implemented.");
     }
     pickWorkspace(
-      options: INativeOpenDialogOptions,
-      window?: Electron.BrowserWindow | undefined,
+      _options: INativeOpenDialogOptions,
+      _window?: Electron.BrowserWindow,
     ): Promise<string[] | undefined> {
       throw new Error("Method not implemented.");
     }
     showMessageBox(
-      options: Electron.MessageBoxOptions,
-      window?: Electron.BrowserWindow | undefined,
+      _options: Electron.MessageBoxOptions,
+      _window?: Electron.BrowserWindow,
     ): Promise<Electron.MessageBoxReturnValue> {
       throw new Error("Method not implemented.");
     }
     showSaveDialog(
-      options: Electron.SaveDialogOptions,
-      window?: Electron.BrowserWindow | undefined,
+      _options: Electron.SaveDialogOptions,
+      _window?: Electron.BrowserWindow,
     ): Promise<Electron.SaveDialogReturnValue> {
       throw new Error("Method not implemented.");
     }
     showOpenDialog(
-      options: Electron.OpenDialogOptions,
-      window?: Electron.BrowserWindow | undefined,
+      _options: Electron.OpenDialogOptions,
+      _window?: Electron.BrowserWindow,
     ): Promise<Electron.OpenDialogReturnValue> {
       throw new Error("Method not implemented.");
     }
@@ -116,21 +116,21 @@ flakySuite("WorkspacesManagementMainService", () => {
       migrateFrom: string,
     ): Promise<string>;
     registerWorkspaceBackup(
-      workspaceInfo: unknown,
-      migrateFrom?: unknown,
+      _workspaceInfo: unknown,
+      _migrateFrom?: unknown,
     ): string | Promise<string> {
       throw new Error("Method not implemented.");
     }
-    registerFolderBackup(folder: IFolderBackupInfo): string {
+    registerFolderBackup(_folder: IFolderBackupInfo): string {
       throw new Error("Method not implemented.");
     }
-    registerEmptyWindowBackup(empty: IEmptyWindowBackupInfo): string {
+    registerEmptyWindowBackup(_empty: IEmptyWindowBackupInfo): string {
       throw new Error("Method not implemented.");
     }
-    async getDirtyWorkspaces(): Promise<
+    getDirtyWorkspaces(): Promise<
       (IWorkspaceBackupInfo | IFolderBackupInfo)[]
     > {
-      return [];
+      return Promise.resolve([]);
     }
   }
 
@@ -435,7 +435,7 @@ flakySuite("WorkspacesManagementMainService", () => {
     );
   });
 
-  test("rewriteWorkspaceFileForNewLocation", async () => {
+  test("rewriteWorkspaceFileForNewLocation", () => {
     const folder1 = cwd; // absolute path because outside of tmpDir
     const tmpInsideDir = path.join(tmpDir, "inside");
 

@@ -213,7 +213,7 @@ suite("CodeEditorWidget", () => {
 
       let invoked = false;
       disposables.add(
-        editor.onDidChangeModelDecorations((e) => {
+        editor.onDidChangeModelDecorations((_e) => {
           invoked = true;
         }),
       );
@@ -237,7 +237,7 @@ suite("CodeEditorWidget", () => {
 
       let invoked = false;
       disposables.add(
-        editor.onDidChangeModelLanguage((e) => {
+        editor.onDidChangeModelLanguage((_e) => {
           invoked = true;
         }),
       );
@@ -262,7 +262,7 @@ suite("CodeEditorWidget", () => {
 
       let invoked = false;
       disposables.add(
-        editor.onDidChangeModelLanguageConfiguration((e) => {
+        editor.onDidChangeModelLanguageConfiguration((_e) => {
           invoked = true;
         }),
       );
@@ -285,7 +285,7 @@ suite("CodeEditorWidget", () => {
 
       let invoked = false;
       disposables.add(
-        editor.onDidChangeModelContent((e) => {
+        editor.onDidChangeModelContent((_e) => {
           invoked = true;
         }),
       );
@@ -304,7 +304,7 @@ suite("CodeEditorWidget", () => {
 
       let invoked = false;
       disposables.add(
-        editor.onDidChangeModelOptions((e) => {
+        editor.onDidChangeModelOptions((_e) => {
           invoked = true;
         }),
       );
@@ -325,7 +325,7 @@ suite("CodeEditorWidget", () => {
 
       let observedSelection: Selection | null = null;
       disposables.add(
-        editor.onDidChangeModelContent((e) => {
+        editor.onDidChangeModelContent((_e) => {
           observedSelection = editor.getSelection();
         }),
       );
@@ -481,7 +481,7 @@ suite("CodeEditorWidget", () => {
   });
 
   test("getBottomForLineNumber should handle invalid line numbers gracefully", () => {
-    withTestCodeEditor("line1\nline2\nline3", {}, (editor, viewModel) => {
+    withTestCodeEditor("line1\nline2\nline3", {}, (editor, _viewModel) => {
       // Test with lineNumber greater than line count
       const result1 = editor.getBottomForLineNumber(100);
       assert.ok(

@@ -92,7 +92,7 @@ export class HoverForeignElementAnchor {
   }
   public canAdoptVisibleHover(
     lastAnchor: HoverAnchor,
-    showAtPosition: Position,
+    _showAtPosition: Position,
   ): boolean {
     return (
       lastAnchor.type === HoverAnchorType.ForeignElement &&

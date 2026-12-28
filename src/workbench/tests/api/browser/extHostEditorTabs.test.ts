@@ -463,7 +463,7 @@ suite("ExtHostEditorTabs", function () {
       SingleProxyRPCProtocol(
         new (class extends mock<MainThreadEditorTabsShape>() {
           // override/implement $moveTab or $closeTab
-          override async $closeTab(tabIds: string[], preserveFocus?: boolean) {
+          override async $closeTab(tabIds: string[], _preserveFocus?: boolean) {
             closedTabIds.push(tabIds);
             return true;
           }
@@ -505,7 +505,7 @@ suite("ExtHostEditorTabs", function () {
       SingleProxyRPCProtocol(
         new (class extends mock<MainThreadEditorTabsShape>() {
           // override/implement $moveTab or $closeTab
-          override async $closeTab(tabIds: string[], preserveFocus?: boolean) {
+          override async $closeTab(tabIds: string[], _preserveFocus?: boolean) {
             closedTabIds.push(tabIds);
             return true;
           }

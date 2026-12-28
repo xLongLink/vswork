@@ -491,7 +491,7 @@ export class ChannelServer<TContext = string>
     try {
       this.protocol.send(message);
       return message.byteLength;
-    } catch (err) {
+    } catch {
       // noop
       return 0;
     }
@@ -974,7 +974,7 @@ export class ChannelClient implements IChannelClient, IDisposable {
     try {
       this.protocol.send(message);
       return message.byteLength;
-    } catch (err) {
+    } catch {
       // noop
       return 0;
     }

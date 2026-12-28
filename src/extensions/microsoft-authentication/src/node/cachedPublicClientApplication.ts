@@ -424,7 +424,7 @@ export class CachedPublicClientApplication implements ICachedPublicClientApplica
           this._logger.debug(
             `[deviceCodeCallback] [${this._clientId}] Device code flow completed successfully.`,
           );
-        } catch (error) {
+        } catch {
           // Ignore errors here, they are handled at a higher scope
         } finally {
           disposable.dispose();

@@ -753,7 +753,7 @@ export class SessionModelSelection
         resolvedDesiredModel,
         conversationKey,
       );
-    } catch (error) {
+    } catch {
       // The provider refused the write. Retry on the next refresh, and show what it actually has.
       this._conversation().seeded = false;
       this._publish(

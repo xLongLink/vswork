@@ -117,7 +117,7 @@ export class McpLanguageFeatures
     const onDidChangeCodeLens = this._register(new Emitter<CodeLensProvider>());
     const codeLensProvider: CodeLensProvider = {
       onDidChange: onDidChangeCodeLens.event,
-      provideCodeLenses: (model, range) =>
+      provideCodeLenses: (model, _range) =>
         this._provideCodeLenses(model, () =>
           onDidChangeCodeLens.fire(codeLensProvider),
         ),
@@ -617,7 +617,7 @@ export class McpLanguageFeatures
 
   private async _provideInlayHints(
     model: ITextModel,
-    range: Range,
+    _range: Range,
   ): Promise<InlayHintList | undefined> {
     const parsed = await this._parseModel(model);
     if (!parsed) {

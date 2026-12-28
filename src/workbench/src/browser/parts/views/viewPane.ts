@@ -828,7 +828,7 @@ export abstract class ViewPane extends Pane implements IView {
 
     let cssClass: string | undefined = undefined;
     if (URI.isUri(icon)) {
-      cssClass = `view-${this.id.replace(/[\.\:]/g, "-")}`;
+      cssClass = `view-${this.id.replace(/[.:]/g, "-")}`;
       const iconClass = `.pane-header .icon.${cssClass}`;
 
       createCSSRule(
@@ -969,7 +969,7 @@ export abstract class ViewPane extends Pane implements IView {
       this.ariaHeaderLabelWithoutBadge ?? super.ariaHeaderLabel;
   }
 
-  protected updateTitleDescription(description?: string | undefined): void {
+  protected updateTitleDescription(description?: string): void {
     this.setTitleDescription(description);
     this.updateAriaHeaderLabel(this._title, description);
     this._titleDescription = description;

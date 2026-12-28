@@ -138,7 +138,7 @@ export class UnicodeHighlighter
     this._options = _editor.getOption(EditorOption.unicodeHighlighting);
 
     this._register(
-      _workspaceTrustService.onDidChangeTrust((e) => {
+      _workspaceTrustService.onDidChangeTrust((_e) => {
         this._updateHighlighter();
       }),
     );
@@ -801,7 +801,7 @@ export class DisableHighlightingInCommentsAction
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
@@ -843,7 +843,7 @@ export class DisableHighlightingInStringsAction
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
@@ -886,7 +886,7 @@ export class DisableHighlightingOfAmbiguousCharactersAction
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
@@ -929,7 +929,7 @@ export class DisableHighlightingOfInvisibleCharactersAction
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
@@ -972,7 +972,7 @@ export class DisableHighlightingOfNonBasicAsciiCharactersAction
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {

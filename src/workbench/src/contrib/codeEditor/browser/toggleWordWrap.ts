@@ -213,7 +213,7 @@ class ToggleWordWrapController
     );
 
     this._register(
-      _editor.onDidChangeModel((e) => {
+      _editor.onDidChangeModel((_e) => {
         ensureWordWrapSettings();
       }),
     );

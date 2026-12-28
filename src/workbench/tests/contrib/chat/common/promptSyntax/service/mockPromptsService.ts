@@ -39,7 +39,7 @@ export class MockPromptsService implements IPromptsService {
   }
 
   async getCustomAgents(
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<readonly ICustomAgent[]> {
     return this._customModes;
   }
@@ -54,10 +54,10 @@ export class MockPromptsService implements IPromptsService {
     throw new Error("Not implemented");
   }
   listPromptFilesForStorage(
-    type: PromptsType,
-    storage: PromptsStorage,
-    token: CancellationToken,
-    root?: URI,
+    _type: PromptsType,
+    _storage: PromptsStorage,
+    _token: CancellationToken,
+    _root?: URI,
   ): Promise<readonly IPromptPath[]> {
     throw new Error("Not implemented");
   }
@@ -76,7 +76,7 @@ export class MockPromptsService implements IPromptsService {
     return false;
   }
   resolvePromptSlashCommand(
-    command: string,
+    _command: string,
     _sessionType: string | undefined,
     _token: CancellationToken,
   ): Promise<any> {
@@ -87,7 +87,7 @@ export class MockPromptsService implements IPromptsService {
     throw new Error("Not implemented");
   }
   getPromptSlashCommandName(
-    uri: URI,
+    _uri: URI,
     _token: CancellationToken,
   ): Promise<string> {
     throw new Error("Not implemented");
@@ -100,46 +100,46 @@ export class MockPromptsService implements IPromptsService {
   parseNew(uri: URI, _token: CancellationToken): Promise<any> {
     return Promise.resolve({ uri });
   }
-  getParsedPromptFile(textModel: ITextModel): ParsedPromptFile {
+  getParsedPromptFile(_textModel: ITextModel): ParsedPromptFile {
     throw new Error("Not implemented");
   }
   registerContributedFile(
-    type: PromptsType,
-    uri: URI,
-    extension: IExtensionDescription,
-    name: string | undefined,
-    description: string | undefined,
-    when?: string,
-    sessionTypes?: readonly string[],
+    _type: PromptsType,
+    _uri: URI,
+    _extension: IExtensionDescription,
+    _name: string | undefined,
+    _description: string | undefined,
+    _when?: string,
+    _sessionTypes?: readonly string[],
   ): IDisposable {
     throw new Error("Not implemented");
   }
-  getPromptLocationLabel(promptPath: IPromptPath): string {
+  getPromptLocationLabel(_promptPath: IPromptPath): string {
     throw new Error("Not implemented");
   }
   listNestedAgentMDs(
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAgentInstructionFile[]> {
     throw new Error("Not implemented");
   }
   listAgentInstructions(
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAgentInstructionFile[]> {
     throw new Error("Not implemented");
   }
-  getAgentFileURIFromModeFile(oldURI: URI): URI | undefined {
+  getAgentFileURIFromModeFile(_oldURI: URI): URI | undefined {
     throw new Error("Not implemented");
   }
-  getDisabledPromptFiles(type: PromptsType): ResourceSet {
+  getDisabledPromptFiles(_type: PromptsType): ResourceSet {
     throw new Error("Method not implemented.");
   }
-  setDisabledPromptFiles(type: PromptsType, uris: ResourceSet): void {
+  setDisabledPromptFiles(_type: PromptsType, _uris: ResourceSet): void {
     throw new Error("Method not implemented.");
   }
   registerPromptFileProvider(
-    extension: IExtensionDescription,
-    type: PromptsType,
-    provider: {
+    _extension: IExtensionDescription,
+    _type: PromptsType,
+    _provider: {
       providePromptFiles: (
         context: IPromptFileContext,
         token: CancellationToken,
@@ -149,7 +149,7 @@ export class MockPromptsService implements IPromptsService {
     throw new Error("Method not implemented.");
   }
   findAgentSkills(
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAgentSkill[] | undefined> {
     throw new Error("Method not implemented.");
   }
@@ -168,13 +168,11 @@ export class MockPromptsService implements IPromptsService {
   ): Promise<IPromptDiscoveryInfo> {
     throw new Error("Method not implemented.");
   }
-  async getVoiceInstructions(_token: CancellationToken): Promise<undefined> {
-    return undefined;
+  getVoiceInstructions(_token: CancellationToken): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
-  async getDictationInstructions(
-    _token: CancellationToken,
-  ): Promise<undefined> {
-    return undefined;
+  getDictationInstructions(_token: CancellationToken): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
   dispose(): void {}
   onDidChangeInstructions: Event<void> = Event.None;

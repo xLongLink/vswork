@@ -66,7 +66,7 @@ export class BrowserUserDataProfilesService
             updated,
             all: this.profiles,
           });
-        } catch (error) {
+        } catch {
           /* ignore */
         }
       }),

@@ -152,7 +152,7 @@ suite("ChatExternalPathConfirmationContribution", () => {
   });
 
   test("allow repo in session - git root not found falls back to folder", async () => {
-    const contribution = createContribution(async () => undefined);
+    const contribution = createContribution(() => Promise.resolve(undefined));
 
     const ref = createRef("/not-in-repo/file.ts");
 
@@ -173,7 +173,7 @@ suite("ChatExternalPathConfirmationContribution", () => {
   });
 
   test("allow repo in session - hides option after git root not found", async () => {
-    const contribution = createContribution(async () => undefined);
+    const contribution = createContribution(() => Promise.resolve(undefined));
 
     const ref = createRef("/not-in-repo/file.ts");
 

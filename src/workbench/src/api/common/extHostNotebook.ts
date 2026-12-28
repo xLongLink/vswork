@@ -808,7 +808,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
           cellResults: cellMatches,
         };
         results.set(uri, fileMatch);
-      } catch (e) {
+      } catch {
         return undefined;
       }
     });
@@ -1050,7 +1050,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
         >(
           "NotebookData",
           "Notebook data to convert to bytes",
-          (v) => true,
+          (_v) => true,
           (v) =>
             new SerializableObjectWithBuffers(
               typeConverters.NotebookData.from(v),

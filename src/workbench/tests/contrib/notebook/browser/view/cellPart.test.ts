@@ -360,7 +360,7 @@ suite("CellPart", () => {
         get scrollBottom() {
           return scrollBottom;
         },
-        setScrollTop: (v: number) => {
+        setScrollTop: (_v: number) => {
           /* notebook scroll changes are not the focus here */
         },
         getLayoutInfo: () => ({
@@ -451,7 +451,7 @@ suite("CellPart", () => {
       get scrollBottom() {
         return VIEWPORT_HEIGHT;
       },
-      setScrollTop: (v: number) => {
+      setScrollTop: (_v: number) => {
         /* no-op */
       },
       getLayoutInfo: () => ({
@@ -546,7 +546,7 @@ suite("CellPart", () => {
       get scrollBottom() {
         return VIEWPORT_HEIGHT;
       },
-      setScrollTop: (v: number) => {
+      setScrollTop: (_v: number) => {
         /* no-op */
       },
       getLayoutInfo: () => ({
@@ -763,7 +763,7 @@ suite("CellPart", () => {
       get scrollBottom() {
         return scrollBottom;
       },
-      setScrollTop: (v: number) => {
+      setScrollTop: (_v: number) => {
         /* no-op */
       },
       getLayoutInfo: () => ({

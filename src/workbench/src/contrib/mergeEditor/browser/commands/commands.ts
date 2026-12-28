@@ -701,7 +701,7 @@ export class ResetToBaseAndAutoMergeCommand extends MergeEditorAction {
 
   override runWithViewModel(
     viewModel: MergeEditorViewModel,
-    accessor: ServicesAccessor,
+    _accessor: ServicesAccessor,
   ): void {
     viewModel.model.reset()?.catch(onUnexpectedError);
   }
@@ -714,7 +714,7 @@ export class ResetCloseWithConflictsChoice extends Action2 {
       category: mergeEditorCategory,
       title: localize2(
         "mergeEditor.resetChoice",
-        "Reset Choice for \'Close with Conflicts\'",
+        "Reset Choice for 'Close with Conflicts'",
       ),
       f1: true,
     });
@@ -741,8 +741,8 @@ export class AcceptAllCombination extends MergeEditorAction2 {
 
   override runWithMergeEditor(
     context: MergeEditorAction2Args,
-    accessor: ServicesAccessor,
-    ...args: unknown[]
+    _accessor: ServicesAccessor,
+    ..._args: unknown[]
   ) {
     const { viewModel } = context;
     const modifiedBaseRanges = viewModel.model.modifiedBaseRanges.get();
@@ -857,7 +857,7 @@ export class ToggleBetweenInputs extends MergeEditorAction2 {
 
   override runWithMergeEditor(
     { viewModel }: MergeEditorAction2Args,
-    accessor: ServicesAccessor,
+    _accessor: ServicesAccessor,
   ) {
     const input1IsFocused =
       viewModel.inputCodeEditorView1.editor.hasWidgetFocus();

@@ -5106,7 +5106,8 @@ function createService(
       sessionWorktreeCleanup: overrides.onCleanup,
       canForceWorktreeCleanup: overrides.canForceWorktreeCleanup,
       canCleanupWorktree: overrides.canCleanupWorktree,
-      sessionWorktreeExists: overrides.onExists ?? (async () => true),
+      sessionWorktreeExists:
+        overrides.onExists ?? (() => Promise.resolve(true)),
       onDidArchiveSession: overrides.onDidArchiveSession ?? Event.None,
       onDidUnarchiveSession: overrides.onDidUnarchiveSession ?? Event.None,
       onDidChangeSessions,

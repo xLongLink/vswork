@@ -103,8 +103,8 @@ export class ConsoleObservableLogger implements IObservableLogger {
   }
 
   handleOnListenerCountChanged(
-    observable: IObservable<any>,
-    newCount: number,
+    _observable: IObservable<any>,
+    _newCount: number,
   ): void {}
 
   handleObservableUpdated(
@@ -148,7 +148,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
   handleDerivedDependencyChanged(
     derived: Derived<any>,
     observable: IObservable<any>,
-    change: unknown,
+    _change: unknown,
   ): void {
     if (!this._isIncluded(derived)) {
       return;
@@ -224,12 +224,12 @@ export class ConsoleObservableLogger implements IObservableLogger {
     this.changedObservablesSets.set(autorun, new Set());
   }
 
-  handleAutorunDisposed(autorun: AutorunObserver): void {}
+  handleAutorunDisposed(_autorun: AutorunObserver): void {}
 
   handleAutorunDependencyChanged(
     autorun: AutorunObserver,
     observable: IObservable<any>,
-    change: unknown,
+    _change: unknown,
   ): void {
     if (!this._isIncluded(autorun)) {
       return;
@@ -262,7 +262,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
     this.indentation++;
   }
 
-  handleAutorunFinished(autorun: AutorunObserver): void {
+  handleAutorunFinished(_autorun: AutorunObserver): void {
     this.indentation--;
   }
 

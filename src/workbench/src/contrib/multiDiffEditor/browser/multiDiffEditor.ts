@@ -365,7 +365,7 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
   }
 
   protected override computeEditorViewState(
-    resource: URI,
+    _resource: URI,
   ): IMultiDiffEditorViewState | undefined {
     return this._multiDiffEditorWidget!.getViewState();
   }

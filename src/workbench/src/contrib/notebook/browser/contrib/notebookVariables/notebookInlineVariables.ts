@@ -569,7 +569,7 @@ export class NotebookInlineVariablesController
   private _getCommentedRanges(document: ITextModel): Range[] {
     try {
       return this.getCommentedRangesByAccurateTokenization(document);
-    } catch (e) {
+    } catch {
       // Fall back to manual parsing if tokenization fails
       return this.getCommentedRangesByManualParsing(document);
     }

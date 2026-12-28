@@ -12,7 +12,7 @@ import { IModelService } from "./model.js";
 import { FileKind } from "@vswork/platform/files/common/files.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 
-const fileIconDirectoryRegex = /(?:\/|^)(?:([^\/]+)\/)?([^\/]+)$/;
+const fileIconDirectoryRegex = /(?:\/|^)(?:([^/]+)\/)?([^/]+)$/;
 
 export function getIconClasses(
   modelService: IModelService,

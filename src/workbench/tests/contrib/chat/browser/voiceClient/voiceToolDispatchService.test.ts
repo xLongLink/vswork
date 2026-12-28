@@ -275,8 +275,8 @@ suite("VoiceToolDispatchService - session actions", () => {
         localCreations++;
         throw new Error("Unexpected Local");
       }
-      override async acquireOrLoadSession() {
-        return undefined;
+      override acquireOrLoadSession() {
+        return Promise.resolve(undefined);
       }
     })();
     const service = createDispatchService(
@@ -297,8 +297,8 @@ suite("VoiceToolDispatchService - session actions", () => {
         localCreations++;
         throw new Error("Unexpected Local");
       }
-      override async acquireOrLoadSession() {
-        return undefined;
+      override acquireOrLoadSession() {
+        return Promise.resolve(undefined);
       }
     })();
     const service = createDispatchService(
@@ -405,8 +405,8 @@ suite("VoiceToolDispatchService - session actions", () => {
           override getTargetSessionResource() {
             return undefined;
           }
-          override async getCurrentSessionResource() {
-            return undefined;
+          override getCurrentSessionResource() {
+            return Promise.resolve(undefined);
           }
           override async switchToSession(target: URI) {
             calls.push(`show:${target}`);
@@ -852,8 +852,8 @@ suite("VoiceToolDispatchService - session actions", () => {
           return true;
         }
         override setTargetSession(_resource: URI): void {}
-        override async getCurrentSessionResource(): Promise<URI | undefined> {
-          return undefined;
+        override getCurrentSessionResource(): Promise<URI | undefined> {
+          return Promise.resolve(undefined);
         }
       })(),
     );
@@ -884,8 +884,8 @@ suite("VoiceToolDispatchService - session actions", () => {
         override setTargetSession(target: URI): void {
           calls.targeted.push(target);
         }
-        override async getCurrentSessionResource(): Promise<URI | undefined> {
-          return undefined;
+        override getCurrentSessionResource(): Promise<URI | undefined> {
+          return Promise.resolve(undefined);
         }
       })(),
     );

@@ -168,7 +168,7 @@ export class ScreenReaderSupport extends Disposable {
     );
   }
 
-  public render(ctx: RestrictedRenderingContext): void {
+  public render(_ctx: RestrictedRenderingContext): void {
     if (!this._primaryCursorVisibleRange) {
       // The primary cursor is outside the viewport => place textarea to the top left
       this._renderAtTopLeft();

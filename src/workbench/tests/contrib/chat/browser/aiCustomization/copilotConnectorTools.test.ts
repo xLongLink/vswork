@@ -383,7 +383,7 @@ suite("CopilotConnectorTools", () => {
           context: { sessionResource: inChat },
           originatingChatResource: inChat,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         { report() {} },
         CancellationToken.None,
       );
@@ -426,7 +426,7 @@ suite("CopilotConnectorTools", () => {
             ? button
             : undefined,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         { report() {} },
         CancellationToken.None,
       );

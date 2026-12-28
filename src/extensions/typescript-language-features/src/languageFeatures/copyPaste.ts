@@ -36,7 +36,7 @@ class CopyMetadata {
         ? Promise.resolve(parsedData.copyOperation)
         : undefined;
       return new CopyMetadata(resource, ranges, copyOperation);
-    } catch (error) {
+    } catch {
       return undefined;
     }
   }

@@ -38,7 +38,7 @@ export class Extensions extends Viewlet {
           undefined,
           100,
         );
-      } catch (error) {
+      } catch {
         this.code.logger.log(
           `Extension '${id}' is not found. Retrying count: ${retrials}`,
         );
@@ -62,7 +62,7 @@ export class Extensions extends Viewlet {
       await this.code.waitAndClick(
         `.tabs-container div.tab[aria-label="Extension: ${title}, preview"] div.tab-actions a.action-label.codicon.codicon-close`,
       );
-    } catch (e) {
+    } catch {
       this.code.logger.log(
         `Extension '${title}' not opened as preview. Trying without 'preview'.`,
       );

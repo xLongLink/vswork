@@ -29,8 +29,8 @@ class TestFoldingRangeProvider implements FoldingRangeProvider {
 
   provideFoldingRanges(
     model: ITextModel,
-    context: FoldingContext,
-    token: CancellationToken,
+    _context: FoldingContext,
+    _token: CancellationToken,
   ): ProviderResult<FoldingRange[]> {
     if (model === this.model) {
       return this.ranges;

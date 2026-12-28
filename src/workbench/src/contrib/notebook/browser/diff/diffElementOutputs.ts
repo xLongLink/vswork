@@ -385,7 +385,7 @@ export class OutputContainer extends Disposable {
     );
   }
 
-  private _updateOutputs(splice: NotebookCellOutputsSplice) {
+  private _updateOutputs(_splice: NotebookCellOutputsSplice) {
     const removedKeys: ICellOutputViewModel[] = [];
 
     this._outputEntries.forEach((value, key) => {

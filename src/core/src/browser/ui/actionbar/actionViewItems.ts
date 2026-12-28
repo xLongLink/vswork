@@ -594,7 +594,7 @@ export class SelectActionViewItem<T = string> extends BaseActionViewItem {
     this.actionRunner.run(this._action, this.getActionContext(option, index));
   }
 
-  protected getActionContext(option: string, index: number): T | string {
+  protected getActionContext(option: string, _index: number): T | string {
     return option;
   }
 

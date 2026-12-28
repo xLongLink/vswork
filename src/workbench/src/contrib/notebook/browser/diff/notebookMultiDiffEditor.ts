@@ -140,7 +140,10 @@ export class NotebookMultiTextDiffEditor extends EditorPane {
 
     return this._fontInfo;
   }
-  override layout(dimension: DOM.Dimension, position?: DOM.IDomPosition): void {
+  override layout(
+    dimension: DOM.Dimension,
+    _position?: DOM.IDomPosition,
+  ): void {
     this._multiDiffEditorWidget!.layout(dimension);
   }
 

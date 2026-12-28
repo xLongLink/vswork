@@ -75,7 +75,7 @@ flakySuite("IndexedDB", () => {
     try {
       await promise;
       assert.fail("Transaction should be aborted");
-    } catch (error) {}
+    } catch {}
   });
 
   ensureNoDisposablesAreLeakedInTestSuite();

@@ -33,10 +33,10 @@ class TestSocket implements ISocket {
   private readonly _onEnd = new Emitter<void>();
   public readonly onEnd: Event<void> = this._onEnd.event;
 
-  write(buffer: VSBuffer): void {}
+  write(_buffer: VSBuffer): void {}
   end(): void {}
   async drain(): Promise<void> {}
-  traceSocketEvent(type: SocketDiagnosticsEventType, data?: unknown): void {}
+  traceSocketEvent(_type: SocketDiagnosticsEventType, _data?: unknown): void {}
   dispose(): void {}
 
   public fireClose(): void {

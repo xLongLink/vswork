@@ -129,7 +129,7 @@ suite("Release notes editor Try This integration", () => {
     allowFullscreen = undefined;
     availability = { kind: "ready" };
     run = async () => ({ kind: "opened" });
-    whenExtensionsRegistered = async () => true;
+    whenExtensionsRegistered = () => Promise.resolve(true);
     changes = store.add(new Emitter<void>());
     onMessage = store.add(new Emitter<WebviewMessageReceivedEvent>());
     onClick = store.add(new Emitter<string>());

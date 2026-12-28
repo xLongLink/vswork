@@ -142,7 +142,7 @@ export class CommentThreadBody<
     super();
 
     this._register(
-      dom.addDisposableListener(container, dom.EventType.FOCUS_IN, (e) => {
+      dom.addDisposableListener(container, dom.EventType.FOCUS_IN, (_e) => {
         // TODO @rebornix, limit T to IRange | ICellRange
         this.commentService.setActiveEditingCommentThread(this._commentThread);
       }),

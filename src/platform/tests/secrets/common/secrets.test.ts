@@ -59,10 +59,10 @@ class TestNoEncryptionService implements IEncryptionService {
   getKeyStorageProvider(): Promise<KnownStorageProvider> {
     throw new Error("Method not implemented.");
   }
-  encrypt(value: string): Promise<string> {
+  encrypt(_value: string): Promise<string> {
     throw new Error("Method not implemented.");
   }
-  decrypt(value: string): Promise<string> {
+  decrypt(_value: string): Promise<string> {
     throw new Error("Method not implemented.");
   }
   isEncryptionAvailable(): Promise<boolean> {

@@ -536,18 +536,20 @@ suite("WorkingCopyFileService", () => {
 
     const participant =
       accessor.workingCopyFileService.addFileOperationParticipant({
-        participate: async (files) => {
+        participate: async (_files) => {
           eventCounter++;
         },
       });
 
     const listener1 =
-      accessor.workingCopyFileService.onWillRunWorkingCopyFileOperation((e) => {
-        eventCounter++;
-      });
+      accessor.workingCopyFileService.onWillRunWorkingCopyFileOperation(
+        (_e) => {
+          eventCounter++;
+        },
+      );
 
     const listener2 =
-      accessor.workingCopyFileService.onDidRunWorkingCopyFileOperation((e) => {
+      accessor.workingCopyFileService.onDidRunWorkingCopyFileOperation((_e) => {
         eventCounter++;
       });
 

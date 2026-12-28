@@ -196,7 +196,7 @@ export class ChatEditingSessionStorage {
           existingContents.add(child.name);
         }
       });
-    } catch (e) {
+    } catch {
       try {
         // does not exist, create
         await this._fileService.createFolder(contentsFolder);

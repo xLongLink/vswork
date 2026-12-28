@@ -67,7 +67,7 @@ export class TestConfigurationService implements IConfigurationService {
     return configuration as T;
   }
 
-  public updateValue(key: string, value: unknown): Promise<void> {
+  public updateValue(_key: string, _value: unknown): Promise<void> {
     return Promise.resolve(undefined);
   }
 

@@ -14,7 +14,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 suite("extractSelection", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("extractSelection with only startLineNumber", async () => {
+  test("extractSelection with only startLineNumber", () => {
     const uri = URI.parse("file:///some/file.js#73");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -24,7 +24,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with only startLineNumber in L format", async () => {
+  test("extractSelection with only startLineNumber in L format", () => {
     const uri = URI.parse("file:///some/file.js#L73");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -34,7 +34,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with startLineNumber and startColumn", async () => {
+  test("extractSelection with startLineNumber and startColumn", () => {
     const uri = URI.parse("file:///some/file.js#73,84");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -44,7 +44,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with startLineNumber and startColumn in L format", async () => {
+  test("extractSelection with startLineNumber and startColumn in L format", () => {
     const uri = URI.parse("file:///some/file.js#L73,84");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -54,7 +54,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with range and no column number", async () => {
+  test("extractSelection with range and no column number", () => {
     const uri = URI.parse("file:///some/file.js#73-83");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -64,7 +64,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with range and no column number in L format", async () => {
+  test("extractSelection with range and no column number in L format", () => {
     const uri = URI.parse("file:///some/file.js#L73-L83");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -74,7 +74,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with range and no column number in L format only for start", async () => {
+  test("extractSelection with range and no column number in L format only for start", () => {
     const uri = URI.parse("file:///some/file.js#L73-83");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -84,7 +84,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with range and no column number in L format only for end", async () => {
+  test("extractSelection with range and no column number in L format only for end", () => {
     const uri = URI.parse("file:///some/file.js#73-L83");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -94,7 +94,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with complete range", async () => {
+  test("extractSelection with complete range", () => {
     const uri = URI.parse("file:///some/file.js#73,84-83,52");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -104,7 +104,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("extractSelection with complete range in L format", async () => {
+  test("extractSelection with complete range in L format", () => {
     const uri = URI.parse("file:///some/file.js#L73,84-L83,52");
     assert.deepStrictEqual(extractSelection(uri).selection, {
       startLineNumber: 73,
@@ -114,7 +114,7 @@ suite("extractSelection", () => {
     });
   });
 
-  test("withSelection with startLineNumber and startColumn", async () => {
+  test("withSelection with startLineNumber and startColumn", () => {
     assert.deepStrictEqual(
       withSelection(URI.parse("file:///some/file.js"), {
         startLineNumber: 73,
@@ -124,7 +124,7 @@ suite("extractSelection", () => {
     );
   });
 
-  test("withSelection with startLineNumber, startColumn and endLineNumber", async () => {
+  test("withSelection with startLineNumber, startColumn and endLineNumber", () => {
     assert.deepStrictEqual(
       withSelection(URI.parse("file:///some/file.js"), {
         startLineNumber: 73,
@@ -135,7 +135,7 @@ suite("extractSelection", () => {
     );
   });
 
-  test("withSelection with startLineNumber, startColumn and endLineNumber, endColumn", async () => {
+  test("withSelection with startLineNumber, startColumn and endLineNumber, endColumn", () => {
     assert.deepStrictEqual(
       withSelection(URI.parse("file:///some/file.js"), {
         startLineNumber: 73,
@@ -147,7 +147,7 @@ suite("extractSelection", () => {
     );
   });
 
-  test("extractSelection returns original withSelection URI", async () => {
+  test("extractSelection returns original withSelection URI", () => {
     let uri = URI.parse("file:///some/file.js");
 
     const uriWithSelection = withSelection(URI.parse("file:///some/file.js"), {

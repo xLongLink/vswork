@@ -240,7 +240,7 @@ suite("Debug - ANSI Handling", () => {
   function assertInlineColor(
     element: HTMLSpanElement,
     colorType: "background" | "foreground" | "underline",
-    color?: RGBA | undefined,
+    color?: RGBA,
     message?: string,
     colorShouldMatch: boolean = true,
   ): void {

@@ -1325,7 +1325,7 @@ export class CommentController
   }
 
   private beginCompute(): Promise<void> {
-    this._computePromise = createCancelablePromise((token) => {
+    this._computePromise = createCancelablePromise((_token) => {
       const editorURI =
         this.editor && this.editor.hasModel() && this.editor.getModel().uri;
 

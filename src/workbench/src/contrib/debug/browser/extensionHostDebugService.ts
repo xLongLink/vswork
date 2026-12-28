@@ -215,7 +215,7 @@ class BrowserExtensionHostDebugService
               folderUri: URI.revive(serializedWorkspace.folderUri),
             };
           }
-        } catch (error) {
+        } catch {
           // ignore
         }
       }

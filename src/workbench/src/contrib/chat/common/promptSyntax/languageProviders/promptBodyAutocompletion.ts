@@ -219,7 +219,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
         ? "/"
         : "\\";
     let parentFolderPath: string;
-    if (pathUntilPosition.match(/[^\/]\.\.$/i)) {
+    if (pathUntilPosition.match(/[^/]\.\.$/i)) {
       // ends with `..`
       parentFolderPath = pathUntilPosition + pathSeparator;
     } else {
@@ -262,7 +262,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
           });
         }
       }
-    } catch (e) {
+    } catch {
       // ignore errors accessing the folder location
     }
 
@@ -282,7 +282,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
   private async findVariableReference(
     model: ITextModel,
     position: Position,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<{ contentRange: Range; type: string; range: Range } | undefined> {
     if (model.getLineContent(1).trimEnd() === "---") {
       let i = 2;

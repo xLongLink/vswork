@@ -72,7 +72,7 @@ export function extractEditorsDropData(
     if (rawEditorsData) {
       try {
         editors.push(...parse(rawEditorsData));
-      } catch (error) {
+      } catch {
         // Invalid transfer
       }
     }
@@ -86,7 +86,7 @@ export function extractEditorsDropData(
         editors.push(
           ...createDraggedEditorInputFromRawResourcesData(rawResourcesData),
         );
-      } catch (error) {
+      } catch {
         // Invalid transfer
       }
     }
@@ -102,7 +102,7 @@ export function extractEditorsDropData(
               isExternal: true,
               allowWorkspaceOpen: true,
             });
-          } catch (error) {
+          } catch {
             // Invalid URI
           }
         }
@@ -121,7 +121,7 @@ export function extractEditorsDropData(
             allowWorkspaceOpen: true,
           });
         }
-      } catch (error) {
+      } catch {
         // Invalid transfer
       }
     }
@@ -135,7 +135,7 @@ export function extractEditorsDropData(
       if (data) {
         try {
           editors.push(...contribution.getEditorInputs(data));
-        } catch (error) {
+        } catch {
           // Invalid transfer
         }
       }
@@ -275,7 +275,7 @@ async function extractFileTransferData(
           } else {
             void result.complete(undefined);
           }
-        } catch (error) {
+        } catch {
           void result.complete(undefined);
         }
       })().catch(onUnexpectedError);
@@ -537,7 +537,7 @@ function getDataAsJSON<T>(e: DragEvent, kind: string, defaultValue: T): T {
   if (rawSymbolsData) {
     try {
       return JSON.parse(rawSymbolsData);
-    } catch (error) {
+    } catch {
       // Invalid transfer
     }
   }

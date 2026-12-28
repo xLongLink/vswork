@@ -1137,7 +1137,7 @@ export class RunTestTool implements IToolImpl {
 
   prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const params: IRunTestToolParams = context.parameters;
     const title = localize("runTestTool.confirm.title", "Allow test run?");
@@ -1201,10 +1201,10 @@ export class TestFailureTool implements IToolImpl {
   ) {}
 
   async invoke(
-    invocation: IToolInvocation,
-    countTokens: CountTokensCallback,
-    progress: ToolProgress,
-    token: CancellationToken,
+    _invocation: IToolInvocation,
+    _countTokens: CountTokensCallback,
+    _progress: ToolProgress,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     const result = this._testResultService.results.find(
       (r) => r.tasks.length > 0,
@@ -1228,8 +1228,8 @@ export class TestFailureTool implements IToolImpl {
   }
 
   prepareToolInvocation(
-    context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _context: IToolInvocationPreparationContext,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     return Promise.resolve({
       invocationMessage: localize(

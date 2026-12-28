@@ -95,8 +95,8 @@ function renderAutomationForm(
       registration.defineInstance(
         IGitService,
         new (class extends mock<IGitService>() {
-          override async openRepository() {
-            return undefined;
+          override openRepository() {
+            return Promise.resolve(undefined);
           }
         })(),
       );
@@ -165,8 +165,8 @@ function renderAutomationForm(
           override readonly onDidChangeDiscovering = Event.None;
           override readonly hosts = [];
           override readonly isDiscovering = false;
-          override async rediscover() {
-            return false;
+          override rediscover() {
+            return Promise.resolve(false);
           }
         })(),
       );

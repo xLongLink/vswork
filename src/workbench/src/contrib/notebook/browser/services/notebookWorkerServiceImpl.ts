@@ -54,7 +54,7 @@ export class NotebookEditorWorkerServiceImpl
       new WorkerManager(notebookService, modelService, webWorkerService),
     );
   }
-  canComputeDiff(original: URI, modified: URI): boolean {
+  canComputeDiff(_original: URI, _modified: URI): boolean {
     throw new Error("Method not implemented.");
   }
 

@@ -1145,7 +1145,7 @@ function allocateNodeId(doc: FlowchartDocument): string {
 
 function formatNodeLabel(label: string): string {
   const sanitized = label.replace(/"/g, "&quot;");
-  if (/^[\/\\]|[\[\](){}|<>;"`#]/.test(label)) {
+  if (/^[/\\]|[[\](){}|<>;"`#]/.test(label)) {
     return `"${sanitized}"`;
   }
   return sanitized;
@@ -1153,7 +1153,7 @@ function formatNodeLabel(label: string): string {
 
 function formatEdgeLabel(label: string): string {
   const sanitized = label.replace(/"/g, "&quot;");
-  if (/[|\[\](){}<>;]/.test(label)) {
+  if (/[|[\](){}<>;]/.test(label)) {
     return `"${sanitized}"`;
   }
   return sanitized;

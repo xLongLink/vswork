@@ -33,7 +33,7 @@ export class RunInTerminalToolTelemetry {
       if (!commandAllowList.has(sanitizedCommandName)) {
         if (/^(?:[A-Z][a-z0-9]+)+(?:-(?:[A-Z][a-z0-9]+))*$/.test(commandName)) {
           sanitizedCommandName = "(unknown:pwsh)";
-        } else if (/^[a-z0-9_\-\.\\\/:;]+$/i.test(commandName)) {
+        } else if (/^[a-z0-9_\-.\\/:;]+$/i.test(commandName)) {
           const properties: string[] = [];
           if (/[a-z]/.test(commandName)) {
             properties.push("ascii_lower");

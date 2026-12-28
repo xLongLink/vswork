@@ -505,10 +505,8 @@ suite("Quick Chat session routing", () => {
 
   test("reports a failed panel handoff instead of opening another conversation", async () => {
     const fixture = createQuickChat();
-    fixture.instantiationService.stub(
-      IChatWidgetService,
-      "openSession",
-      async () => undefined,
+    fixture.instantiationService.stub(IChatWidgetService, "openSession", () =>
+      Promise.resolve(undefined),
     );
     await assert.rejects(
       fixture.chat.openChatView(),
@@ -836,7 +834,7 @@ suite("Quick Chat session routing", () => {
 
   test("failed non-local acquisition reports failure without creating Local", async () => {
     const fixture = createQuickChat();
-    fixture.setAcquisition(async () => undefined);
+    fixture.setAcquisition(() => Promise.resolve(undefined));
     await assert.rejects(
       fixture.modelHost.updateModel(),
       /Could not start the selected chat session/,
@@ -854,7 +852,7 @@ suite("Quick Chat session routing", () => {
       [ChatConfiguration.EditorLocalAgentEnabled]: false,
     };
     const hidden = createQuickChat(settings, undefined, true);
-    hidden.setAcquisition(async () => undefined);
+    hidden.setAcquisition(() => Promise.resolve(undefined));
     await assert.rejects(
       hidden.modelHost.updateModel(),
       /Could not start the selected chat session/,

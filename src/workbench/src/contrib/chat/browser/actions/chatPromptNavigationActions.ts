@@ -41,7 +41,7 @@ export function registerChatPromptNavigationActions() {
         });
       }
 
-      run(accessor: ServicesAccessor, ...args: unknown[]) {
+      run(accessor: ServicesAccessor, ..._args: unknown[]) {
         navigateUserPrompts(accessor, false);
       }
     },
@@ -67,7 +67,7 @@ export function registerChatPromptNavigationActions() {
         });
       }
 
-      run(accessor: ServicesAccessor, ...args: unknown[]) {
+      run(accessor: ServicesAccessor, ..._args: unknown[]) {
         navigateUserPrompts(accessor, true);
       }
     },

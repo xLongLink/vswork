@@ -73,7 +73,7 @@ suite("Sessions - Screenshot Window tool", () => {
         parameters: {},
         context: undefined,
       },
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       token,
     );
@@ -168,7 +168,7 @@ suite("Sessions - Screenshot Window tool", () => {
 
   test("reports an error when the window cannot be captured", async () => {
     const results = [
-      describe(await invoke(async () => undefined)),
+      describe(await invoke(() => Promise.resolve(undefined))),
       describe(await invoke(async () => VSBuffer.alloc(0))),
       describe(
         await invoke(async () => {

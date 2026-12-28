@@ -357,7 +357,7 @@ registerAction2(
 
     async run(
       accessor: ServicesAccessor,
-      context?: UriComponents,
+      _context?: UriComponents,
     ): Promise<void> {
       const editorService = accessor.get(IEditorService);
       const editorControl = editorService.activeEditorPane?.getControl();

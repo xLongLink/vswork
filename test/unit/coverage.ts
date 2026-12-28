@@ -26,7 +26,7 @@ exports.initialize = function (loaderConfig: {
     let map = undefined;
     try {
       map = JSON.parse(fs.readFileSync(`${source}.map`).toString());
-    } catch (err) {
+    } catch {
       // missing source map...
     }
     try {

@@ -90,50 +90,50 @@ class TestCommentController implements ICommentController {
   owner: string = "test";
   features = {};
   createCommentThreadTemplate(
-    resource: UriComponents,
-    range: IRange | undefined,
+    _resource: UriComponents,
+    _range: IRange | undefined,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
   updateCommentThreadTemplate(
-    threadHandle: number,
-    range: IRange,
+    _threadHandle: number,
+    _range: IRange,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  deleteCommentThreadMain(commentThreadId: string): void {
+  deleteCommentThreadMain(_commentThreadId: string): void {
     throw new Error("Method not implemented.");
   }
   toggleReaction(
-    uri: URI,
-    thread: CommentThread<IRange>,
-    comment: Comment,
-    reaction: CommentReaction,
-    token: CancellationToken,
+    _uri: URI,
+    _thread: CommentThread<IRange>,
+    _comment: Comment,
+    _reaction: CommentReaction,
+    _token: CancellationToken,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
   getDocumentComments(
-    resource: URI,
-    token: CancellationToken,
+    _resource: URI,
+    _token: CancellationToken,
   ): Promise<ICommentInfo> {
     throw new Error("Method not implemented.");
   }
   getNotebookComments(
-    resource: URI,
-    token: CancellationToken,
+    _resource: URI,
+    _token: CancellationToken,
   ): Promise<INotebookCommentInfo> {
     throw new Error("Method not implemented.");
   }
   setActiveCommentAndThread(
-    commentInfo: { thread: CommentThread; comment: Comment } | undefined,
+    _commentInfo: { thread: CommentThread; comment: Comment } | undefined,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
 }
 
 export class TestViewDescriptorService implements Partial<IViewDescriptorService> {
-  getViewLocationById(id: string): ViewContainerLocation | null {
+  getViewLocationById(_id: string): ViewContainerLocation | null {
     return ViewContainerLocation.Panel;
   }
   readonly onDidChangeLocation: Event<{
@@ -145,17 +145,17 @@ export class TestViewDescriptorService implements Partial<IViewDescriptorService
     from: ViewContainerLocation;
     to: ViewContainerLocation;
   }>().event;
-  getViewDescriptorById(id: string): IViewDescriptor | null {
+  getViewDescriptorById(_id: string): IViewDescriptor | null {
     return null;
   }
-  getViewContainerByViewId(id: string): ViewContainer | null {
+  getViewContainerByViewId(_id: string): ViewContainer | null {
     return {
       id: "comments",
       title: { value: "Comments", original: "Comments" },
       ctorDescriptor: {} as SyncDescriptor<IViewPaneContainer>,
     };
   }
-  getViewContainerModel(viewContainer: ViewContainer): IViewContainerModel {
+  getViewContainerModel(_viewContainer: ViewContainer): IViewContainerModel {
     const partialViewContainerModel: Partial<IViewContainerModel> = {
       onDidChangeContainerInfo: new Emitter<{
         title?: boolean;
@@ -165,7 +165,7 @@ export class TestViewDescriptorService implements Partial<IViewDescriptorService
     };
     return partialViewContainerModel as IViewContainerModel;
   }
-  getDefaultContainerById(id: string): ViewContainer | null {
+  getDefaultContainerById(_id: string): ViewContainer | null {
     return null;
   }
 }

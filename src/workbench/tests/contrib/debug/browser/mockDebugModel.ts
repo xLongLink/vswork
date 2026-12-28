@@ -26,7 +26,7 @@ export function createMockDebugModel(
   return disposable.add(
     new DebugModel(
       debugStorage,
-      upcastPartial<ITextFileService>({ isDirty: (e: unknown) => false }),
+      upcastPartial<ITextFileService>({ isDirty: (_e: unknown) => false }),
       mockUriIdentityService,
       new NullLogService(),
     ),

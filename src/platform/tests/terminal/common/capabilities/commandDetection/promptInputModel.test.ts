@@ -71,7 +71,7 @@ suite("PromptInputModel", () => {
     );
 
     // This is required to ensure the cursor index is correctly resolved for non-ascii characters
-    const value = valueWithCursor.replace(/[\|\[\]]/g, "");
+    const value = valueWithCursor.replace(/[|[\]]/g, "");
     const cursorIndex = valueWithCursor.indexOf("|");
     strictEqual(promptInputModel.value, value);
     strictEqual(
@@ -728,7 +728,7 @@ suite("PromptInputModel", () => {
       await writePromise('echo "a');
       await assertPromptInput(`echo "a|`);
 
-      await writePromise("\n\r\∙ ");
+      await writePromise("\n\r∙ ");
       setContinuationPrompt("∙ ");
       await assertPromptInput(`echo "a\n|`);
 
@@ -744,14 +744,14 @@ suite("PromptInputModel", () => {
       await writePromise('echo "a');
       await assertPromptInput(`echo "a|`);
 
-      await writePromise("\n\r\∙ ");
+      await writePromise("\n\r∙ ");
       setContinuationPrompt("∙ ");
       await assertPromptInput(`echo "a\n|`);
 
       await writePromise("b");
       await assertPromptInput(`echo "a\nb|`);
 
-      await writePromise("\n\r\∙ ");
+      await writePromise("\n\r∙ ");
       setContinuationPrompt("∙ ");
       await assertPromptInput(`echo "a\nb\n|`);
 
@@ -768,7 +768,7 @@ suite("PromptInputModel", () => {
         await writePromise('echo "a');
         await assertPromptInput(`echo "a|`);
 
-        await writePromise("\n\r\∙ ");
+        await writePromise("\n\r∙ ");
         setContinuationPrompt("∙ ");
         await assertPromptInput(`echo "a\n|`);
 
@@ -781,7 +781,7 @@ suite("PromptInputModel", () => {
         await writePromise("\x1b[@c");
         await assertPromptInput(`echo "a\nc|b`);
 
-        await writePromise("\x1b[K\n\r\∙ ");
+        await writePromise("\x1b[K\n\r∙ ");
         await assertPromptInput(`echo "a\nc\n|`);
 
         await writePromise("b");
@@ -804,14 +804,14 @@ suite("PromptInputModel", () => {
         await writePromise('echo "foo');
         await assertPromptInput(`echo "foo|`);
 
-        await writePromise("\n\r\∙ ");
+        await writePromise("\n\r∙ ");
         setContinuationPrompt("∙ ");
         await assertPromptInput(`echo "foo\n|`);
 
         await writePromise("bar");
         await assertPromptInput(`echo "foo\nbar|`);
 
-        await writePromise("\n\r\∙ ");
+        await writePromise("\n\r∙ ");
         setContinuationPrompt("∙ ");
         await assertPromptInput(`echo "foo\nbar\n|`);
 
@@ -852,7 +852,7 @@ suite("PromptInputModel", () => {
       await writePromise('echo "foo      \x1b[6D');
       await assertPromptInput(`echo "foo|`);
 
-      await writePromise("\n\r\∙ ");
+      await writePromise("\n\r∙ ");
       setContinuationPrompt("∙ ");
       await assertPromptInput(`echo "foo\n|`);
 
@@ -888,9 +888,9 @@ suite("PromptInputModel", () => {
         await writePromise('"a"');
         // HACK: Trailing whitespace is due to flaky detection in wrapped lines (but it doesn't matter much)
         await assertPromptInput(`echo "a"| `);
-        await writePromise("\n\r\ b");
+        await writePromise("\n\r b");
         await assertPromptInput(`echo "a"\n b|`);
-        await writePromise("\n\r\ c");
+        await writePromise("\n\r c");
         await assertPromptInput(`echo "a"\n b\n c|`);
       });
     });
@@ -912,15 +912,15 @@ suite("PromptInputModel", () => {
       await writePromise('"a"');
       // HACK: Trailing whitespace is due to flaky detection in wrapped lines (but it doesn't matter much)
       await assertPromptInput(`echo "a"| `);
-      await writePromise("\n\r\∙ ");
+      await writePromise("\n\r∙ ");
       await assertPromptInput(`echo "a"\n|`);
       await writePromise("b");
       await assertPromptInput(`echo "a"\nb|`);
-      await writePromise("\n\r\∙ ");
+      await writePromise("\n\r∙ ");
       await assertPromptInput(`echo "a"\nb\n|`);
       await writePromise("c");
       await assertPromptInput(`echo "a"\nb\nc|`);
-      await writePromise("\n\r\∙ ");
+      await writePromise("\n\r∙ ");
       await assertPromptInput(`echo "a"\nb\nc\n|`);
     });
   });
@@ -1066,7 +1066,7 @@ suite("PromptInputModel", () => {
         test("input, go to start (ctrl+home), delete word in front (ctrl+delete)", async () => {
           return runWithFakedTimers({}, async () => {
             await replayEvents([
-              "[?25l[2J[m[H]0;C:\Program Files\WindowsApps\Microsoft.PowerShell_7.4.2.0_x64__8wekyb3d8bbwe\pwsh.exe[?25h",
+              "[?25l[2J[m[H]0;C:Program FilesWindowsAppsMicrosoft.PowerShell_7.4.2.0_x64__8wekyb3d8bbwepwsh.exe[?25h",
               "[?25l[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K\r\n[K[H[?25h",
               "]633;P;IsWindows=True",
               "]633;P;ContinuationPrompt=\x1b[38\x3b5\x3b8m∙\x1b[0m ",

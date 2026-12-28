@@ -72,7 +72,7 @@ function parseLine(stackLine: string): ILocation | undefined {
     };
   }
 
-  const match2 = stackLine.match(/at ([^\(\)]*):(\d+):(\d+)/);
+  const match2 = stackLine.match(/at ([^()]*):(\d+):(\d+)/);
 
   if (match2) {
     return {

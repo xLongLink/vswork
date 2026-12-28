@@ -455,7 +455,7 @@ Registry.as<IConfigurationRegistry>(
       markdownDescription: localize(
         "scm.providerCountBadge",
         "Controls the count badges on Source Control Provider headers. These headers appear in the Source Control view when there is more than one provider or when the {0} setting is enabled, and in the Source Control Repositories view.",
-        "\`#scm.alwaysShowRepositories#\`",
+        "`#scm.alwaysShowRepositories#`",
       ),
       default: "hidden",
     },
@@ -608,7 +608,7 @@ Registry.as<IConfigurationRegistry>(
       markdownDescription: localize(
         "scm.repositories.explorer",
         "Controls whether to show repository artifacts in the Source Control Repositories view. This feature is experimental and only works when {0} is set to `{1}`.",
-        "\`#scm.repositories.selectionMode#\`",
+        "`#scm.repositories.selectionMode#`",
         "single",
       ),
       default: false,

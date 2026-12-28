@@ -540,7 +540,7 @@ export class SnippetsService implements ISnippetsService {
                     );
                   }
                 },
-                (err) => {
+                (_err) => {
                   // generic error
                   extension.collector.warn(
                     localize(

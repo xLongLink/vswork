@@ -30,7 +30,7 @@ export class MainThreadTheming implements MainThreadThemingShape {
     this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostTheming);
 
     this._themeChangeListener = this._themeService.onDidColorThemeChange(
-      (e) => {
+      (_e) => {
         this._proxy.$onColorThemeChange(
           this._themeService.getColorTheme().type,
         );

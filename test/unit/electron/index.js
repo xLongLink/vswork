@@ -186,7 +186,7 @@ if (crashReporterDirectory) {
   if (!existsSync(crashReporterDirectory)) {
     try {
       mkdirSync(crashReporterDirectory);
-    } catch (error) {
+    } catch {
       console.error(
         `The path '${crashReporterDirectory}' specified for --crash-reporter-directory does not seem to exist or cannot be created.`,
       );
@@ -863,7 +863,7 @@ app.on("ready", async () => {
   });
 
   // No-op since invoke the IPC as part of IIFE in the preload.
-  ipcMain.handle("vscode:fetchShellEnv", (event) => {});
+  ipcMain.handle("vscode:fetchShellEnv", (_event) => {});
 
   /**
    * Validates that a file path is within the project root for security purposes.

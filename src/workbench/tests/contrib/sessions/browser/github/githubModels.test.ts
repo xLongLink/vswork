@@ -214,12 +214,12 @@ class MockCIFetcher extends mock<GitHubPRCIFetcher>() {
     _runId: number,
   ): Promise<void> {}
 
-  override async getCheckRunAnnotations(
+  override getCheckRunAnnotations(
     _owner: string,
     _repo: string,
     _checkRunId: number,
   ): Promise<string> {
-    return "mock annotations";
+    return Promise.resolve("mock annotations");
   }
 }
 

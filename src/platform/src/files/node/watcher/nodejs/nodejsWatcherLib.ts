@@ -106,7 +106,7 @@ export class NodeJSFileWatcherLibrary extends Disposable {
           `correcting a path to watch that seems to be a symbolic link (original: ${this.request.path}, real: ${result})`,
         );
       }
-    } catch (error) {
+    } catch {
       // ignore
     }
 

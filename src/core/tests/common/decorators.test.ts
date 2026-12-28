@@ -130,7 +130,7 @@ suite("Decorators", () => {
     try {
       (foo as any).$memoize$answer = 1337;
       assert(false);
-    } catch (e) {
+    } catch {
       assert.strictEqual(foo.answer, 42);
     }
   });

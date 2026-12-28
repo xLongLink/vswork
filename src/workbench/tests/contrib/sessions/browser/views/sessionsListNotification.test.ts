@@ -480,7 +480,7 @@ suite("Sessions - List notification", () => {
       );
     }));
 
-  test("close dismisses without undoing", async () => {
+  test("close dismisses without undoing", () => {
     const test = setup();
     let undoCalls = 0;
     test.notification.show(

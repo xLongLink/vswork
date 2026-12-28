@@ -105,7 +105,7 @@ export function looksLikeNodeModules(filepath: string) {
 }
 
 function filePathToResourceUri(filepath: string): URI | undefined {
-  const parts = filepath.match(/^\/([^\/]+)\/([^\/]*)(?:\/(.+))?$/);
+  const parts = filepath.match(/^\/([^/]+)\/([^/]*)(?:\/(.+))?$/);
   if (!parts) {
     return undefined;
   }

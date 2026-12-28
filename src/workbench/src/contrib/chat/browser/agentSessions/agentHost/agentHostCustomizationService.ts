@@ -321,7 +321,7 @@ export class NullAgentHostCustomizationService implements IAgentHostCustomizatio
   ): ISessionFolderPickerDecision | undefined {
     return undefined;
   }
-  getWorkingDirectory(sessionResource: URI): string | undefined {
+  getWorkingDirectory(_sessionResource: URI): string | undefined {
     return undefined;
   }
   getWorkingDirectories(_sessionResource: URI): readonly string[] {

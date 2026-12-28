@@ -171,7 +171,7 @@ export class EditSessionsDataViews extends Disposable {
 
           async run(
             accessor: ServicesAccessor,
-            handle: TreeViewItemHandleArg,
+            _handle: TreeViewItemHandleArg,
           ): Promise<void> {
             const commandService = accessor.get(ICommandService);
             await commandService.executeCommand(

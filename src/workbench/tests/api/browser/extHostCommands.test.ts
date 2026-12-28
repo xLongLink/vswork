@@ -20,7 +20,7 @@ suite("ExtHostCommands", function () {
     let lastUnregister: string;
 
     const shape = new (class extends mock<MainThreadCommandsShape>() {
-      override $registerCommand(id: string): void {
+      override $registerCommand(_id: string): void {
         //
       }
       override $unregisterCommand(id: string): void {
@@ -46,10 +46,10 @@ suite("ExtHostCommands", function () {
     let unregisterCounter = 0;
 
     const shape = new (class extends mock<MainThreadCommandsShape>() {
-      override $registerCommand(id: string): void {
+      override $registerCommand(_id: string): void {
         //
       }
-      override $unregisterCommand(id: string): void {
+      override $unregisterCommand(_id: string): void {
         unregisterCounter += 1;
       }
     })();
@@ -74,7 +74,7 @@ suite("ExtHostCommands", function () {
     let count = 0;
 
     const shape = new (class extends mock<MainThreadCommandsShape>() {
-      override $registerCommand(id: string): void {
+      override $registerCommand(_id: string): void {
         //
       }
       override async $executeCommand<T>(
@@ -113,7 +113,7 @@ suite("ExtHostCommands", function () {
     const activationEvents: string[] = [];
 
     const shape = new (class extends mock<MainThreadCommandsShape>() {
-      override $registerCommand(id: string): void {
+      override $registerCommand(_id: string): void {
         //
       }
       override $fireCommandActivationEvent(id: string): void {

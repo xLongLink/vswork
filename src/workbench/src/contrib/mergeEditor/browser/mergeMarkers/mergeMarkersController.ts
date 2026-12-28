@@ -30,13 +30,13 @@ export class MergeMarkersController extends Disposable {
     super();
 
     this._register(
-      editor.onDidChangeModelContent((e) => {
+      editor.onDidChangeModelContent((_e) => {
         this.updateDecorations();
       }),
     );
 
     this._register(
-      editor.onDidChangeModel((e) => {
+      editor.onDidChangeModel((_e) => {
         this.updateDecorations();
       }),
     );

@@ -102,7 +102,7 @@ abstract class AbstractUpdateService implements IUpdateService {
     await this.doDownloadUpdate(this.state);
   }
 
-  protected doDownloadUpdate(state: AvailableForDownload): Promise<void> {
+  protected doDownloadUpdate(_state: AvailableForDownload): Promise<void> {
     return Promise.resolve(undefined);
   }
 
@@ -175,7 +175,7 @@ abstract class AbstractUpdateService implements IUpdateService {
 
   abstract isLatestVersion(): Promise<boolean | undefined>;
 
-  async _applySpecificUpdate(packagePath: string): Promise<void> {
+  async _applySpecificUpdate(_packagePath: string): Promise<void> {
     // noop
   }
 
@@ -262,7 +262,7 @@ export class SnapUpdateService extends AbstractUpdateService {
   }
 
   isLatestVersion(): Promise<boolean | undefined> {
-    return this.isUpdateAvailable().then(undefined, (err) => {
+    return this.isUpdateAvailable().then(undefined, (_err) => {
       this.logService.error(
         "update#checkForSnapUpdate(): Could not get realpath of application.",
       );

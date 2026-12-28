@@ -1031,7 +1031,7 @@ suite("LanguageModelToolsConfirmationService", () => {
 
   test("registerConfirmationContribution allows custom pre-confirm actions", () => {
     const contribution: ILanguageModelToolConfirmationContribution = {
-      getPreConfirmAction: (ref) => {
+      getPreConfirmAction: (_ref) => {
         return { type: ToolConfirmKind.UserAction };
       },
     };
@@ -1049,7 +1049,7 @@ suite("LanguageModelToolsConfirmationService", () => {
 
   test("registerConfirmationContribution allows custom post-confirm actions", () => {
     const contribution: ILanguageModelToolConfirmationContribution = {
-      getPostConfirmAction: (ref) => {
+      getPostConfirmAction: (_ref) => {
         return { type: ToolConfirmKind.UserAction };
       },
     };
@@ -1078,7 +1078,7 @@ suite("LanguageModelToolsConfirmationService", () => {
     ];
 
     const contribution: ILanguageModelToolConfirmationContribution = {
-      getPreConfirmActions: (ref) => customActions,
+      getPreConfirmActions: (_ref) => customActions,
     };
 
     store.add(
@@ -1104,7 +1104,7 @@ suite("LanguageModelToolsConfirmationService", () => {
 
     const contribution: ILanguageModelToolConfirmationContribution = {
       canUseDefaultApprovals: false,
-      getPreConfirmActions: (ref) => customActions,
+      getPreConfirmActions: (_ref) => customActions,
     };
 
     store.add(
@@ -1120,7 +1120,7 @@ suite("LanguageModelToolsConfirmationService", () => {
 
   test("contribution getPreConfirmAction takes precedence over default stores", () => {
     const contribution: ILanguageModelToolConfirmationContribution = {
-      getPreConfirmAction: (ref) => {
+      getPreConfirmAction: (_ref) => {
         return { type: ToolConfirmKind.UserAction };
       },
     };
@@ -1333,7 +1333,7 @@ suite("LanguageModelToolsConfirmationService", () => {
 
   test("disposing contribution registration removes it", () => {
     const contribution: ILanguageModelToolConfirmationContribution = {
-      getPreConfirmAction: (ref) => {
+      getPreConfirmAction: (_ref) => {
         return { type: ToolConfirmKind.UserAction };
       },
     };

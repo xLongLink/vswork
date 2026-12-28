@@ -93,8 +93,8 @@ export class ChatPullRequestContentPart
 
   hasSameContent(
     other: IChatRendererContent,
-    followingContent: IChatRendererContent[],
-    element: ChatTreeItem,
+    _followingContent: IChatRendererContent[],
+    _element: ChatTreeItem,
   ): boolean {
     return other.kind === "pullRequest";
   }

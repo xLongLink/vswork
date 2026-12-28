@@ -83,7 +83,7 @@ export class WorkspaceExtensionsConfigService
   ) {
     super();
     this._register(
-      workspaceContextService.onDidChangeWorkspaceFolders((e) =>
+      workspaceContextService.onDidChangeWorkspaceFolders((_e) =>
         this._onDidChangeExtensionsConfigs.fire(),
       ),
     );
@@ -510,7 +510,7 @@ export class WorkspaceExtensionsConfigService
       return extensionsConfigContent
         ? this.parseExtensionConfig(extensionsConfigContent)
         : undefined;
-    } catch (e) {
+    } catch {
       /* Ignore */
     }
     return undefined;
@@ -527,7 +527,7 @@ export class WorkspaceExtensionsConfigService
         parse(content.value.toString())
       );
       return this.parseExtensionConfig(extensionsConfigContent);
-    } catch (e) {
+    } catch {
       /* ignore */
     }
     return {};

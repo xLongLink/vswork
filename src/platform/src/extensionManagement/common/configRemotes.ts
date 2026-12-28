@@ -47,7 +47,7 @@ function extractDomain(url: string): string | null {
     if (uri.authority) {
       return stripLowLevelDomains(uri.authority);
     }
-  } catch (e) {
+  } catch {
     // ignore invalid URIs
   }
   return null;
@@ -107,7 +107,7 @@ function extractRemote(url: string, stripEndingDotGit: boolean): string | null {
         stripEndingDotGit,
       );
     }
-  } catch (e) {
+  } catch {
     // ignore invalid URIs
   }
   return null;

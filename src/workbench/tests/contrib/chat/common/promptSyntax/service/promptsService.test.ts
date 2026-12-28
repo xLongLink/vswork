@@ -351,7 +351,7 @@ suite("PromptsService", () => {
                 await findFilesInLocation(child.resource, results);
               }
             }
-          } catch (error) {
+          } catch {
             // folder doesn't exist
           }
           return results;

@@ -16,7 +16,7 @@ import {
 export const makeRawSocketHeaders = (
   path: string,
   query: string,
-  deubgLabel: string,
+  _deubgLabel: string,
 ) => {
   // https://tools.ietf.org/html/rfc6455#section-4
   const buffer = new Uint8Array(16);

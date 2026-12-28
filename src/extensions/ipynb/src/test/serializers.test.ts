@@ -31,7 +31,7 @@ suite(`ipynb serializer`, () => {
   setup(() => {
     disposables = [];
   });
-  teardown(async () => {
+  teardown(() => {
     disposables.forEach((d) => d.dispose());
     disposables = [];
     sinon.restore();
@@ -39,7 +39,7 @@ suite(`ipynb serializer`, () => {
 
   const base64EncodedImage =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mOUlZL6DwAB/wFSU1jVmgAAAABJRU5ErkJggg==";
-  test("Deserialize", async () => {
+  test("Deserialize", () => {
     const cells: nbformat.ICell[] = [
       {
         cell_type: "code",
@@ -98,7 +98,7 @@ suite(`ipynb serializer`, () => {
     ]);
   });
 
-  test("Deserialize cells without metadata field", async () => {
+  test("Deserialize cells without metadata field", () => {
     // Test case for issue where cells without metadata field cause "Cannot read properties of undefined" error
     const cells: nbformat.ICell[] = [
       {
@@ -146,7 +146,7 @@ suite(`ipynb serializer`, () => {
     assert.strictEqual(cell3.languageId, "markdown");
   });
 
-  test("Serialize", async () => {
+  test("Serialize", () => {
     const markdownCell = new vscode.NotebookCellData(
       vscode.NotebookCellKind.Markup,
       "# header1",
@@ -416,7 +416,7 @@ suite(`ipynb serializer`, () => {
       );
     });
 
-    test("Streamed text with Ansi characters", async () => {
+    test("Streamed text with Ansi characters", () => {
       validateCellOutputTranslation(
         [
           {
@@ -440,7 +440,7 @@ suite(`ipynb serializer`, () => {
       );
     });
 
-    test("Streamed text with angle bracket characters", async () => {
+    test("Streamed text with angle bracket characters", () => {
       validateCellOutputTranslation(
         [
           {
@@ -460,7 +460,7 @@ suite(`ipynb serializer`, () => {
       );
     });
 
-    test("Streamed text with angle bracket characters and ansi chars", async () => {
+    test("Streamed text with angle bracket characters and ansi chars", () => {
       validateCellOutputTranslation(
         [
           {
@@ -484,7 +484,7 @@ suite(`ipynb serializer`, () => {
       );
     });
 
-    test("Error", async () => {
+    test("Error", () => {
       validateCellOutputTranslation(
         [
           {
@@ -533,7 +533,7 @@ suite(`ipynb serializer`, () => {
           }
         });
 
-        test("Text mimeType output", async () => {
+        test("Text mimeType output", () => {
           validateCellOutputTranslation(
             [
               {
@@ -564,7 +564,7 @@ suite(`ipynb serializer`, () => {
           );
         });
 
-        test("png,jpeg images", async () => {
+        test("png,jpeg images", () => {
           validateCellOutputTranslation(
             [
               {
@@ -600,7 +600,7 @@ suite(`ipynb serializer`, () => {
           );
         });
 
-        test("png image with a light background", async () => {
+        test("png image with a light background", () => {
           validateCellOutputTranslation(
             [
               {
@@ -635,7 +635,7 @@ suite(`ipynb serializer`, () => {
           );
         });
 
-        test("png image with a dark background", async () => {
+        test("png image with a dark background", () => {
           validateCellOutputTranslation(
             [
               {
@@ -670,7 +670,7 @@ suite(`ipynb serializer`, () => {
           );
         });
 
-        test("png image with custom dimensions", async () => {
+        test("png image with custom dimensions", () => {
           validateCellOutputTranslation(
             [
               {
@@ -705,7 +705,7 @@ suite(`ipynb serializer`, () => {
           );
         });
 
-        test("png allowed to scroll", async () => {
+        test("png allowed to scroll", () => {
           validateCellOutputTranslation(
             [
               {
@@ -804,7 +804,7 @@ suite(`ipynb serializer`, () => {
   });
 
   suite("Output Order", () => {
-    test("Verify order of outputs", async () => {
+    test("Verify order of outputs", () => {
       const dataAndExpectedOrder: {
         output: nbformat.IDisplayData;
         expectedMimeTypesOrder: string[];

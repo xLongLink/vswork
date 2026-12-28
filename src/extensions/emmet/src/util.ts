@@ -538,7 +538,7 @@ export function parsePartialStylesheet(
       " ".repeat(startOffset) +
       document.getText().substring(startOffset, endOffset);
     return parseStylesheet(buffer);
-  } catch (e) {
+  } catch {
     return undefined;
   }
 }

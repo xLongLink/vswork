@@ -25,13 +25,13 @@ suite("MainThreadBulkEdits", function () {
       override onDidChangeFileSystemProviderCapabilities = Event.None;
       override onDidChangeFileSystemProviderRegistrations = Event.None;
 
-      override hasProvider(uri: URI) {
+      override hasProvider(_uri: URI) {
         return true;
       }
 
       override hasCapability(
-        resource: URI,
-        capability: FileSystemProviderCapabilities,
+        _resource: URI,
+        _capability: FileSystemProviderCapabilities,
       ): boolean {
         // if (resource.scheme === 'case' && capability === FileSystemProviderCapabilities.PathCaseSensitive) {
         // 	return false;

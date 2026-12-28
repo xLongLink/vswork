@@ -68,7 +68,7 @@ registerAction2(
 
     override async runWithContext(
       accessor: ServicesAccessor,
-      context: INotebookActionContext,
+      _context: INotebookActionContext,
     ) {
       const variableViewId = "workbench.notebook.variables";
       accessor

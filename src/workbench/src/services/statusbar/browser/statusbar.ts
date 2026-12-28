@@ -230,8 +230,7 @@ export interface IStatusbarEntry {
    * Can use the special `ShowTooltipCommand` to show the tooltip on click,
    * or `ToggleTooltipCommand` to show and focus it or hide an already pinned tooltip.
    */
-  readonly command?:
-    string | Command | typeof ShowTooltipCommand | typeof ToggleTooltipCommand;
+  readonly command?: string | Command;
 
   /**
    * Whether to show a beak above the status bar entry.

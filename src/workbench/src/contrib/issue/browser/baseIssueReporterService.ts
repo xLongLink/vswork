@@ -182,7 +182,7 @@ export class BaseIssueReporterService extends Disposable {
               session,
             );
           }
-        } catch (e) {
+        } catch {
           // Ignore
         }
 
@@ -607,7 +607,7 @@ export class BaseIssueReporterService extends Disposable {
         const uri = URI.revive(extension.uri);
         extension.bugsUrl = uri.toString();
       }
-    } catch (e) {
+    } catch {
       this.renderBlocks()?.catch(onUnexpectedError);
     }
   }
@@ -1862,7 +1862,7 @@ export class BaseIssueReporterService extends Disposable {
 
   public async writeToClipboard(
     baseUrl: string,
-    issueBody: string,
+    _issueBody: string,
   ): Promise<string> {
     const shouldWrite = await this.issueFormService.showClipboardDialog();
     if (!shouldWrite) {
@@ -1919,7 +1919,7 @@ export class BaseIssueReporterService extends Disposable {
   ): undefined | { repositoryName: string; owner: string } {
     // Assumes a GitHub url to a particular repo, https://github.com/repositoryName/owner.
     // Repository name and owner cannot contain '/'
-    const match = /^https?:\/\/github\.com\/([^\/]*)\/([^\/]*).*/.exec(url);
+    const match = /^https?:\/\/github\.com\/([^/]*)\/([^/]*).*/.exec(url);
     if (match && match.length) {
       return {
         owner: match[1],
@@ -1939,15 +1939,13 @@ export class BaseIssueReporterService extends Disposable {
     // If given, try to match the extension's bug url
     if (
       bugsUrl &&
-      bugsUrl.match(
-        /^https?:\/\/github\.com\/([^\/]*)\/([^\/]*)\/?(\/issues)?$/,
-      )
+      bugsUrl.match(/^https?:\/\/github\.com\/([^/]*)\/([^/]*)\/?(\/issues)?$/)
     ) {
       // matches exactly: https://github.com/owner/repo/issues
       repositoryUrl = normalizeGitHubUrl(bugsUrl);
     } else if (
       extensionUrl &&
-      extensionUrl.match(/^https?:\/\/github\.com\/([^\/]*)\/([^\/]*)$/)
+      extensionUrl.match(/^https?:\/\/github\.com\/([^/]*)\/([^/]*)$/)
     ) {
       // matches exactly: https://github.com/owner/repo
       repositoryUrl = normalizeGitHubUrl(extensionUrl);

@@ -53,8 +53,8 @@ suite("SessionActionViewItem", () => {
         }
       })(),
       new (class extends mock<ICommandService>() {
-        override async executeCommand(): Promise<undefined> {
-          return undefined;
+        override executeCommand(): Promise<undefined> {
+          return Promise.resolve(undefined);
         }
       })(),
     );

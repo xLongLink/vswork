@@ -1215,7 +1215,7 @@ async function startClientWithParticipants(
           );
         },
       });
-    } catch (e) {
+    } catch {
       runtime.logOutputChannel.error(
         `Failed to parse schema URI: ${schemaUri}`,
       );

@@ -18,7 +18,7 @@ export class CollapsedCellInput extends CellContentPart {
       DOM.addDisposableListener(
         cellInputCollapsedContainer,
         DOM.EventType.DBLCLICK,
-        (e) => {
+        (_e) => {
           if (!this.currentCell || !this.notebookEditor.hasModel()) {
             return;
           }

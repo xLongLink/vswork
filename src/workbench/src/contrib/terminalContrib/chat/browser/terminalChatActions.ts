@@ -360,7 +360,7 @@ registerActiveXtermAction({
       TerminalChatContextKeys.requestActive.negate(),
     ),
   },
-  run: async (_xterm, _accessor, activeInstance) => {
+  run: async (_xterm, _accessor, _activeInstance) => {
     const chatService = _accessor.get(IChatService);
     const chatWidgetService = _accessor.get(IChatWidgetService);
     const contr = TerminalChatController.activeChatController;

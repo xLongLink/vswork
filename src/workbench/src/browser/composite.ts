@@ -210,8 +210,8 @@ export abstract class Composite<MementoType extends object = object>
    * an action item.
    */
   getActionViewItem(
-    action: IAction,
-    options: IBaseActionViewItemOptions,
+    _action: IAction,
+    _options: IBaseActionViewItemOptions,
   ): IActionViewItem | undefined {
     return undefined;
   }

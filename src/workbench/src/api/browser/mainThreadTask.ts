@@ -372,13 +372,13 @@ namespace CustomExecutionDTO {
     return candidate && candidate.customExecution === "customExecution";
   }
 
-  export function from(value: ICommandConfiguration): ICustomExecutionDTO {
+  export function from(_value: ICommandConfiguration): ICustomExecutionDTO {
     return {
       customExecution: "customExecution",
     };
   }
 
-  export function to(value: ICustomExecutionDTO): ICommandConfiguration {
+  export function to(_value: ICustomExecutionDTO): ICommandConfiguration {
     return {
       runtime: RuntimeType.CustomExecution,
       presentation: undefined,
@@ -968,7 +968,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
                         ).catch(onUnexpectedError);
                       }
                     },
-                    (reason) => {
+                    (_reason) => {
                       // eat the error, it has already been surfaced to the user and we don't care about it here
                     },
                   )
@@ -994,7 +994,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
             onDidSelectInstance: (instance) =>
               this._setRequestedExecutionTask(requested, instance),
           })
-          .then(undefined, (reason) => {
+          .then(undefined, (_reason) => {
             // eat the error, it has already been surfaced to the user and we don't care about it here
           })
           .finally(() => this._untrackRequestedExecution(task._id, requested));
@@ -1056,7 +1056,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
               this._taskService
                 .extensionCallbackTaskComplete(task, result)
                 .then(
-                  (value) => {
+                  (_value) => {
                     resolve(undefined);
                   },
                   (error) => {
@@ -1087,10 +1087,10 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
           for (const task of tasks) {
             if (id === task._id) {
               this._taskService.terminate(task).then(
-                (value) => {
+                (_value) => {
                   resolve(undefined);
                 },
-                (error) => {
+                (_error) => {
                   reject(undefined);
                 },
               );

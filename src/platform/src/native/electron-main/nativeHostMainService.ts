@@ -555,12 +555,12 @@ export class NativeHostMainService
     return [...mainWindows, ...auxiliaryWindows];
   }
 
-  async getWindowCount(windowId: number | undefined): Promise<number> {
+  async getWindowCount(_windowId: number | undefined): Promise<number> {
     return this.windowsMainService.getWindowCount();
   }
 
   async getActiveWindowId(
-    windowId: number | undefined,
+    _windowId: number | undefined,
   ): Promise<number | undefined> {
     const activeWindow =
       this.windowsMainService.getFocusedWindow() ||
@@ -692,7 +692,7 @@ export class NativeHostMainService
     window?.handleTitleDoubleClick();
   }
 
-  async getCursorScreenPoint(windowId: number | undefined): Promise<{
+  async getCursorScreenPoint(_windowId: number | undefined): Promise<{
     readonly point: IPoint;
     readonly display: IRectangle;
     readonly workArea: IRectangle;
@@ -1072,7 +1072,7 @@ export class NativeHostMainService
     try {
       const command = `osascript -e "do shell script \\"mkdir -p /usr/local/bin && ln -sf \'${target}\' \'${source}\'\\" with administrator privileges"`;
       await promisify(exec)(command);
-    } catch (error) {
+    } catch {
       throw new Error(
         localize(
           "cantCreateBinFolder",
@@ -1114,7 +1114,7 @@ export class NativeHostMainService
           try {
             const command = `osascript -e "do shell script \\"rm \'${source}\'\\" with administrator privileges"`;
             await promisify(exec)(command);
-          } catch (error) {
+          } catch {
             throw new Error(
               localize(
                 "cantUninstall",
@@ -2039,7 +2039,7 @@ export class NativeHostMainService
     return clipboard.writeText(text, type);
   }
 
-  async readClipboardFindText(windowId: number | undefined): Promise<string> {
+  async readClipboardFindText(_windowId: number | undefined): Promise<string> {
     return clipboard.readFindText();
   }
 
@@ -2174,7 +2174,7 @@ export class NativeHostMainService
     return window?.win?.close();
   }
 
-  async quit(windowId: number | undefined): Promise<void> {
+  async quit(_windowId: number | undefined): Promise<void> {
     // If the user selected to exit from an extension development host window, do not quit, but just
     // close the window unless this is the last window that is opened.
     const window = this.windowsMainService.getLastActiveWindow();
@@ -2472,7 +2472,7 @@ export class NativeHostMainService
     this._isTracing = true;
   }
 
-  async stopTracing(windowId: number | undefined): Promise<void> {
+  async stopTracing(_windowId: number | undefined): Promise<void> {
     if (!this._isTracing && !this.environmentMainService.args.trace) {
       return; // no tracing in progress
     }
@@ -2848,17 +2848,17 @@ export class NativeHostMainService
     return powerMonitor.getSystemIdleState(idleThreshold);
   }
 
-  async getSystemIdleTime(windowId: number | undefined): Promise<number> {
+  async getSystemIdleTime(_windowId: number | undefined): Promise<number> {
     return powerMonitor.getSystemIdleTime();
   }
 
   async getCurrentThermalState(
-    windowId: number | undefined,
+    _windowId: number | undefined,
   ): Promise<ThermalState> {
     return powerMonitor.getCurrentThermalState();
   }
 
-  async isOnBatteryPower(windowId: number | undefined): Promise<boolean> {
+  async isOnBatteryPower(_windowId: number | undefined): Promise<boolean> {
     return isOnBatteryPower();
   }
 

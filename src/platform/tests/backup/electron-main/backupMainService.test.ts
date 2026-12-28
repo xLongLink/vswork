@@ -609,7 +609,7 @@ flakySuite("BackupMainService", () => {
   });
 
   suite("registerWindowForBackups", () => {
-    test("should persist paths to workspaces.json (folder workspace)", async () => {
+    test("should persist paths to workspaces.json (folder workspace)", () => {
       service.registerFolderBackup(toFolderBackupInfo(fooFile));
       service.registerFolderBackup(toFolderBackupInfo(barFile));
       assertEqualFolderInfos(service.testGetFolderBackups(), [
@@ -624,7 +624,7 @@ flakySuite("BackupMainService", () => {
       ]);
     });
 
-    test("should persist paths to workspaces.json (root workspace)", async () => {
+    test("should persist paths to workspaces.json (root workspace)", () => {
       const ws1 = toWorkspaceBackupInfo(fooFile.fsPath);
       service.registerWorkspaceBackup(ws1);
       const ws2 = toWorkspaceBackupInfo(barFile.fsPath);
@@ -655,7 +655,7 @@ flakySuite("BackupMainService", () => {
     });
   });
 
-  test("should always store the workspace path in workspaces.json using the case given, regardless of whether the file system is case-sensitive (folder workspace)", async () => {
+  test("should always store the workspace path in workspaces.json using the case given, regardless of whether the file system is case-sensitive (folder workspace)", () => {
     service.registerFolderBackup(
       toFolderBackupInfo(URI.file(fooFile.fsPath.toUpperCase())),
     );
@@ -669,7 +669,7 @@ flakySuite("BackupMainService", () => {
     ]);
   });
 
-  test("should always store the workspace path in workspaces.json using the case given, regardless of whether the file system is case-sensitive (root workspace)", async () => {
+  test("should always store the workspace path in workspaces.json using the case given, regardless of whether the file system is case-sensitive (root workspace)", () => {
     const upperFooPath = fooFile.fsPath.toUpperCase();
     service.registerWorkspaceBackup(toWorkspaceBackupInfo(upperFooPath));
     assert.deepStrictEqual(

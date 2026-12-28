@@ -64,8 +64,7 @@ suite("SmartSelect", () => {
           ["[", "]"],
         ],
         onEnterRules: javascriptOnEnterRules,
-        wordPattern:
-          /(-?\d*\.\d\w*)|([^\`\~\!\@\#\$\%\^\&\*\(\)\=\+\[\{\]\}\\\;\:\'\"\,\.\<\>\/\?\s]+)/g,
+        wordPattern: /(-?\d*\.\d\w*)|([^`~!@#$%^&*()=+[{\]}\\;:'",.<>/?\s]+)/g,
       }),
     );
   });

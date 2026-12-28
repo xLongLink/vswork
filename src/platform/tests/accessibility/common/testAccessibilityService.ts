@@ -28,10 +28,10 @@ export class TestAccessibilityService implements IAccessibilityService {
   alwaysUnderlineAccessKeys(): Promise<boolean> {
     return Promise.resolve(false);
   }
-  setAccessibilitySupport(accessibilitySupport: AccessibilitySupport): void {}
+  setAccessibilitySupport(_accessibilitySupport: AccessibilitySupport): void {}
   getAccessibilitySupport(): AccessibilitySupport {
     return AccessibilitySupport.Unknown;
   }
-  alert(message: string): void {}
-  status(message: string): void {}
+  alert(_message: string): void {}
+  status(_message: string): void {}
 }

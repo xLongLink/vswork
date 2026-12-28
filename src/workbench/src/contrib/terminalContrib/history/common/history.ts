@@ -411,7 +411,7 @@ export async function fetchZshHistory(
   }
   const isExtendedHistory = /^:\s\d+:\d+;/.test(resolvedFile.content);
   const fileLines = resolvedFile.content.split(
-    isExtendedHistory ? /\:\s\d+\:\d+;/ : /(?<!\\)\n/,
+    isExtendedHistory ? /:\s\d+:\d+;/ : /(?<!\\)\n/,
   );
   const result: Set<string> = new Set();
   for (let i = 0; i < fileLines.length; i++) {

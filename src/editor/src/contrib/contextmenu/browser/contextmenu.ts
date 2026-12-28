@@ -334,7 +334,7 @@ export class ContextMenuController implements IEditorContribution {
         return this._keybindingFor(action);
       },
 
-      onHide: (wasCancelled: boolean) => {
+      onHide: (_wasCancelled: boolean) => {
         this._contextMenuIsBeingShownCount--;
       },
     });
@@ -518,7 +518,7 @@ export class ContextMenuController implements IEditorContribution {
         this._editor.getOption(EditorOption.fixedOverflowWidgets),
       getAnchor: () => anchor,
       getActions: () => actions,
-      onHide: (wasCancelled: boolean) => {
+      onHide: (_wasCancelled: boolean) => {
         this._contextMenuIsBeingShownCount--;
         this._editor.focus();
       },

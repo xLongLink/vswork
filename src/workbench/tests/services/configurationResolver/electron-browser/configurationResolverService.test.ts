@@ -1370,43 +1370,43 @@ class MockLabelService implements ILabelService {
   }
   getUriLabel(
     resource: URI,
-    options?: {
+    _options?: {
       relative?: boolean | undefined;
       noPrefix?: boolean | undefined;
     },
   ): string {
     return normalize(resource.fsPath);
   }
-  getUriBasenameLabel(resource: URI): string {
+  getUriBasenameLabel(_resource: URI): string {
     throw new Error("Method not implemented.");
   }
   getWorkspaceLabel(
-    workspace: URI | IWorkspaceIdentifier | IWorkspace,
-    options?: { verbose?: Verbosity; withLocation?: boolean },
+    _workspace: URI | IWorkspaceIdentifier | IWorkspace,
+    _options?: { verbose?: Verbosity; withLocation?: boolean },
   ): string {
     throw new Error("Method not implemented.");
   }
-  getFolderLocationLabel(folder: URI): string | undefined {
+  getFolderLocationLabel(_folder: URI): string | undefined {
     throw new Error("Method not implemented.");
   }
   registerWorkspaceLabelDecorator(
-    decorator: IWorkspaceLabelDecorator,
+    _decorator: IWorkspaceLabelDecorator,
   ): IDisposable {
     throw new Error("Method not implemented.");
   }
-  getHostLabel(scheme: string, authority?: string): string {
+  getHostLabel(_scheme: string, _authority?: string): string {
     throw new Error("Method not implemented.");
   }
   public getHostTooltip(): string | undefined {
     throw new Error("Method not implemented.");
   }
-  getSeparator(scheme: string, authority?: string): "/" | "\\" {
+  getSeparator(_scheme: string, _authority?: string): "/" | "\\" {
     throw new Error("Method not implemented.");
   }
-  registerFormatter(formatter: ResourceLabelFormatter): IDisposable {
+  registerFormatter(_formatter: ResourceLabelFormatter): IDisposable {
     throw new Error("Method not implemented.");
   }
-  registerCachedFormatter(formatter: ResourceLabelFormatter): IDisposable {
+  registerCachedFormatter(_formatter: ResourceLabelFormatter): IDisposable {
     throw new Error("Method not implemented.");
   }
   readonly onDidChangeFormatters: Event<IFormatterChangeEvent> =
@@ -1419,7 +1419,7 @@ class MockPathService implements IPathService {
     throw new Error("Property not implemented");
   }
   defaultUriScheme: string = Schemas.file;
-  fileURI(path: string): Promise<URI> {
+  fileURI(_path: string): Promise<URI> {
     throw new Error("Method not implemented.");
   }
   userHome(options?: { preferLocal: boolean }): Promise<URI>;
@@ -1435,9 +1435,9 @@ class MockPathService implements IPathService {
     basename?: string,
   ): boolean;
   hasValidBasename(
-    resource: URI,
-    arg2?: string | platform.OperatingSystem,
-    name?: string,
+    _resource: URI,
+    _arg2?: string | platform.OperatingSystem,
+    _name?: string,
   ): boolean | Promise<boolean> {
     throw new Error("Method not implemented.");
   }
@@ -1456,7 +1456,7 @@ class MockPathService implements IPathService {
 }
 
 class MockInputsConfigurationService extends TestConfigurationService {
-  public override getValue(arg1?: any, arg2?: any): any {
+  public override getValue(arg1?: any, _arg2?: any): any {
     let configuration;
     if (arg1 === "tasks") {
       configuration = {
@@ -1497,8 +1497,8 @@ class MockInputsConfigurationService extends TestConfigurationService {
   }
 
   public override inspect<T>(
-    key: string,
-    overrides?: IConfigurationOverrides,
+    _key: string,
+    _overrides?: IConfigurationOverrides,
   ): IConfigurationValue<T> {
     return {
       value: undefined,

@@ -215,7 +215,7 @@ suite("WorkingCopyBackupTracker (browser)", function () {
       readonly backupDelay = 10;
 
       override async backup(
-        token: CancellationToken,
+        _token: CancellationToken,
       ): Promise<IWorkingCopyBackup> {
         await timeout(0);
 
@@ -349,12 +349,12 @@ suite("WorkingCopyBackupTracker (browser)", function () {
 
         return workingCopy.typeId === "testBackupTypeId";
       },
-      isOpen: (workingCopy, editor) => {
+      isOpen: (_workingCopy, _editor) => {
         isOpenCounter++;
 
         return false;
       },
-      createEditor: (workingCopy) => {
+      createEditor: (_workingCopy) => {
         createEditorCounter++;
 
         return disposables.add(
@@ -386,11 +386,11 @@ suite("WorkingCopyBackupTracker (browser)", function () {
     const [tracker, accessor] = await restoreBackupsInit();
 
     await tracker.testRestoreBackups({
-      handles: (workingCopy) => false,
-      isOpen: (workingCopy, editor) => {
+      handles: (_workingCopy) => false,
+      isOpen: (_workingCopy, _editor) => {
         throw new Error("unexpected");
       },
-      createEditor: (workingCopy) => {
+      createEditor: (_workingCopy) => {
         throw new Error("unexpected");
       },
     });
@@ -404,15 +404,15 @@ suite("WorkingCopyBackupTracker (browser)", function () {
 
     try {
       await tracker.testRestoreBackups({
-        handles: (workingCopy) => true,
-        isOpen: (workingCopy, editor) => {
+        handles: (_workingCopy) => true,
+        isOpen: (_workingCopy, _editor) => {
           throw new Error("unexpected");
         },
-        createEditor: (workingCopy) => {
+        createEditor: (_workingCopy) => {
           throw new Error("unexpected");
         },
       });
-    } catch (error) {
+    } catch {
       // ignore
     }
 
@@ -426,10 +426,10 @@ suite("WorkingCopyBackupTracker (browser)", function () {
       handles: (workingCopy) => {
         return workingCopy.typeId === "testBackupTypeId";
       },
-      isOpen: (workingCopy, editor) => {
+      isOpen: (_workingCopy, _editor) => {
         return false;
       },
-      createEditor: (workingCopy) => {
+      createEditor: (_workingCopy) => {
         return disposables.add(
           accessor.instantiationService.createInstance(
             TestUntitledTextEditorInput,
@@ -443,10 +443,10 @@ suite("WorkingCopyBackupTracker (browser)", function () {
       handles: (workingCopy) => {
         return workingCopy.typeId.length === 0;
       },
-      isOpen: (workingCopy, editor) => {
+      isOpen: (_workingCopy, _editor) => {
         return false;
       },
-      createEditor: (workingCopy) => {
+      createEditor: (_workingCopy) => {
         return disposables.add(
           accessor.instantiationService.createInstance(
             TestUntitledTextEditorInput,
@@ -505,12 +505,12 @@ suite("WorkingCopyBackupTracker (browser)", function () {
 
         return workingCopy.typeId === "testBackupTypeId";
       },
-      isOpen: (workingCopy, editor) => {
+      isOpen: (_workingCopy, _editor) => {
         isOpenCounter++;
 
         return true;
       },
-      createEditor: (workingCopy) => {
+      createEditor: (_workingCopy) => {
         throw new Error("unexpected");
       },
     });

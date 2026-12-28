@@ -656,7 +656,7 @@ suite("EditorModel - EditableTextModel.applyEdits", () => {
     let hasThrown = false;
     try {
       model.applyEdits(edits);
-    } catch (err) {
+    } catch {
       hasThrown = true;
     }
     assert.ok(hasThrown, "expected model.applyEdits to fail.");
@@ -780,7 +780,7 @@ suite("EditorModel - EditableTextModel.applyEdits", () => {
       (model) => {
         let isFirstTime = true;
         disposable = model.onDidChangeContent(
-          (e: IModelContentChangedEvent) => {
+          (_e: IModelContentChangedEvent) => {
             if (!isFirstTime) {
               return;
             }

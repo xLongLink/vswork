@@ -176,7 +176,7 @@ export function substituteMatches(
   let stateMatches: string[] | null = null;
   return str.replace(
     re,
-    function (full, sub?, dollar?, hash?, n?, s?, attr?, ofs?, total?) {
+    function (full, sub?, dollar?, hash?, n?, s?, attr?, _ofs?, _total?) {
       if (!empty(dollar)) {
         return "$"; // $$
       }

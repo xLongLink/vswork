@@ -208,7 +208,7 @@ export class CommandLineFileWriteAnalyzer
               // without this guard they would be joined onto cwd and incorrectly classified
               // as inside the workspace while expanding at runtime to a location outside it.
               if (
-                fileUri.fsPath.match(/[$\(\){}`~%]/) ||
+                fileUri.fsPath.match(/[$(){}`~%]/) ||
                 containsCmdDelayedExpansion(fileUri.fsPath)
               ) {
                 isAutoApproveAllowed = false;

@@ -30,8 +30,8 @@ suite("ExtHostDocumentContentProvider", () => {
 
     mainThreadContentProvider =
       new (class implements MainThreadDocumentContentProvidersShape {
-        $registerTextContentProvider(handle: number, scheme: string): void {}
-        $unregisterTextContentProvider(handle: number): void {}
+        $registerTextContentProvider(_handle: number, _scheme: string): void {}
+        $unregisterTextContentProvider(_handle: number): void {}
         async $onVirtualDocumentChange(
           uri: UriComponents,
           value: string,

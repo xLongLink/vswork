@@ -564,7 +564,7 @@ export class RemoteTunnelWorkbenchContribution
           ),
         },
         (progress: IProgress<IProgressStep>) => {
-          return new Promise<ConnectionInfo | undefined>((s, e) => {
+          return new Promise<ConnectionInfo | undefined>((s, _e) => {
             let completed = false;
             const listener = this.remoteTunnelService.onDidChangeTunnelStatus(
               (status) => {
@@ -675,9 +675,9 @@ export class RemoteTunnelWorkbenchContribution
       authenticationProviders,
     );
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve, _reject) => {
       disposables.add(
-        quickpick.onDidHide((e) => {
+        quickpick.onDidHide((_e) => {
           // Accepting an item resolves first, so this only takes effect when the picker was dismissed.
           resolve("canceled");
           disposables.dispose();
@@ -685,7 +685,7 @@ export class RemoteTunnelWorkbenchContribution
       );
 
       disposables.add(
-        quickpick.onDidAccept(async (e) => {
+        quickpick.onDidAccept(async (_e) => {
           const selection = quickpick.selectedItems[0];
           if ("provider" in selection) {
             const session = await this.authenticationService.createSession(
@@ -1485,7 +1485,7 @@ export class RemoteTunnelWorkbenchContribution
   private async showManageOptions() {
     const account = await this.remoteTunnelService.getMode();
 
-    return new Promise<void>((c, e) => {
+    return new Promise<void>((c, _e) => {
       const disposables = new DisposableStore();
       const quickPick = this.quickInputService.createQuickPick({
         useSeparators: true,

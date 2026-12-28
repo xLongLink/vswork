@@ -158,7 +158,7 @@ suite("FetchWebPageTool effective paths", () => {
           parameters: { urls: [url] },
           context: undefined,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -314,7 +314,7 @@ suite("FetchWebPageTool effective paths", () => {
           parameters: { urls: [url] },
           context: { sessionResource: fixture.sessionResource },
         },
-        async () => 0,
+        () => Promise.resolve(0),
         CancellationToken.None,
       );
       assert.deepStrictEqual(
@@ -403,7 +403,7 @@ suite("FetchWebPageTool effective paths", () => {
         parameters: { urls: [url] },
         context: undefined,
       },
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -448,7 +448,7 @@ suite("FetchWebPageTool effective paths", () => {
           parameters: { urls: [url] },
           context: undefined,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );

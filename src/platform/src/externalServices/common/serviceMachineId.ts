@@ -33,7 +33,7 @@ export async function getServiceMachineId(
     );
     const value = contents.value.toString();
     uuid = isUUID(value) ? value : null;
-  } catch (e) {
+  } catch {
     uuid = null;
   }
 
@@ -44,7 +44,7 @@ export async function getServiceMachineId(
         environmentService.serviceMachineIdResource,
         VSBuffer.fromString(uuid),
       );
-    } catch (error) {
+    } catch {
       //noop
     }
   }

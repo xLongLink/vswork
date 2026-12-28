@@ -42,12 +42,12 @@ export class TestWorkerService
   dispose(): void {
     this._store.dispose();
   }
-  override async computeMoreMinimalEdits(
-    resource: URI,
-    edits: TextEdit[] | null | undefined,
-    pretty?: boolean | undefined,
+  override computeMoreMinimalEdits(
+    _resource: URI,
+    _edits: TextEdit[] | null | undefined,
+    _pretty?: boolean,
   ): Promise<TextEdit[] | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   override async computeDiff(

@@ -398,8 +398,8 @@ export class ChatCheckpointFileChangesSummaryContentPart
 
   hasSameContent(
     other: IChatRendererContent,
-    followingContent: IChatRendererContent[],
-    element: ChatTreeItem,
+    _followingContent: IChatRendererContent[],
+    _element: ChatTreeItem,
   ): boolean {
     return (
       other.kind === "changesSummary" &&
@@ -742,11 +742,11 @@ interface ICollapsibleChangesSummaryListTemplate extends IDisposable {
 }
 
 class CollapsibleChangesSummaryListDelegate implements IListVirtualDelegate<IEditSessionEntryDiff> {
-  getHeight(element: IEditSessionEntryDiff): number {
+  getHeight(_element: IEditSessionEntryDiff): number {
     return CHANGES_SUMMARY_ELEMENT_HEIGHT;
   }
 
-  getTemplateId(element: IEditSessionEntryDiff): string {
+  getTemplateId(_element: IEditSessionEntryDiff): string {
     return CollapsibleChangesSummaryListRenderer.TEMPLATE_ID;
   }
 }

@@ -124,7 +124,7 @@ function createServerHost(
           combinePaths(packageRoot, "package.json"),
         );
         packageJson = await packageJsonResponse.json();
-      } catch (e) {
+      } catch {
         return {
           module: undefined,
           error: new Error(
@@ -181,7 +181,7 @@ function createServerHost(
       let uri;
       try {
         uri = pathMapper.toResource(path);
-      } catch (e) {
+      } catch {
         return undefined;
       }
 
@@ -189,13 +189,13 @@ function createServerHost(
       try {
         // We need to slice the bytes since we can't pass a shared array to text decoder
         contents = fs.readFile(uri);
-      } catch (error) {
+      } catch {
         if (!enabledExperimentalTypeAcquisition) {
           return undefined;
         }
         try {
           contents = fs.readFile(mapUri(uri, "vscode-node-modules"));
-        } catch (e) {
+        } catch {
           return undefined;
         }
       }
@@ -235,7 +235,7 @@ function createServerHost(
       let uri;
       try {
         uri = pathMapper.toResource(path);
-      } catch (e) {
+      } catch {
         return;
       }
       const encoded = textEncoder.encode(data);
@@ -275,7 +275,7 @@ function createServerHost(
       let uri;
       try {
         uri = pathMapper.toResource(path);
-      } catch (e) {
+      } catch {
         return false;
       }
       let ret = false;

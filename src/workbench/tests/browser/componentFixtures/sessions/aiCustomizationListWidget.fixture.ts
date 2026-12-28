@@ -107,20 +107,20 @@ function createMockPromptsService(
     override async listAgentInstructions() {
       return agentInstructionFiles;
     }
-    override async listPromptFilesForStorage() {
-      return [];
+    override listPromptFilesForStorage() {
+      return Promise.resolve([]);
     }
-    override async getCustomAgents() {
-      return [];
+    override getCustomAgents() {
+      return Promise.resolve([]);
     }
-    override async findAgentSkills() {
-      return [];
+    override findAgentSkills() {
+      return Promise.resolve([]);
     }
-    override async getPromptSlashCommands() {
-      return [];
+    override getPromptSlashCommands() {
+      return Promise.resolve([]);
     }
-    override async getHooks() {
-      return undefined;
+    override getHooks() {
+      return Promise.resolve(undefined);
     }
     override async getInstructionFiles() {
       return instructionFiles.map((f) => ({
@@ -296,8 +296,8 @@ async function renderInstructionsTab(
         IChatSessionsService,
         new (class extends mock<IChatSessionsService>() {
           override readonly onDidChangeCustomizations = Event.None;
-          override async getCustomizations() {
-            return undefined;
+          override getCustomizations() {
+            return Promise.resolve(undefined);
           }
           override getRegisteredChatSessionItemProviders() {
             return [];

@@ -238,7 +238,7 @@ suite("Files - FileEditorInput", () => {
 
     let didChangeLabel = false;
     disposables.add(
-      inputWithPreferredResource.onDidChangeLabel((e) => {
+      inputWithPreferredResource.onDidChangeLabel((_e) => {
         didChangeLabel = true;
       }),
     );

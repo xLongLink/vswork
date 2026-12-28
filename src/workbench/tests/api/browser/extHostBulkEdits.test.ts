@@ -114,7 +114,7 @@ suite("ExtHostBulkEdits.applyWorkspaceEdit", () => {
     assert.ok(typeof (<IWorkspaceTextEditDto>first).versionId === "undefined");
   });
 
-  test("requires workspaceEditUndoStops proposal for undoStop metadata", async () => {
+  test("requires workspaceEditUndoStops proposal for undoStop metadata", () => {
     const edit = new extHostTypes.WorkspaceEdit();
     edit.replace(resource, new extHostTypes.Range(0, 0, 0, 0), "a");
     assert.throws(

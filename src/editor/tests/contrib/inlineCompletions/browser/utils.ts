@@ -127,7 +127,7 @@ export class MockInlineCompletionsProvider implements InlineCompletionsProvider 
     model: ITextModel,
     position: Position,
     context: InlineCompletionContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<InlineCompletions> {
     const currentTimeMs = new Date().getTime();
     if (this.lastTimeMs && currentTimeMs - this.lastTimeMs < 50) {
@@ -174,9 +174,9 @@ export class MockSearchReplaceCompletionsProvider implements InlineCompletionsPr
 
   async provideInlineCompletions(
     model: ITextModel,
-    position: Position,
-    context: InlineCompletionContext,
-    token: CancellationToken,
+    _position: Position,
+    _context: InlineCompletionContext,
+    _token: CancellationToken,
   ): Promise<InlineCompletions> {
     const text = model.getValue();
     for (const [search, replace] of this._map) {
@@ -361,7 +361,7 @@ export async function withAsyncTestCodeEditorAndInlineCompletionsModel<T>(
           );
           options.serviceCollection.set(IAccessibilitySignalService, {
             playSignal: async () => {},
-            isSoundEnabled(signal: unknown) {
+            isSoundEnabled(_signal: unknown) {
               return false;
             },
           } as any);

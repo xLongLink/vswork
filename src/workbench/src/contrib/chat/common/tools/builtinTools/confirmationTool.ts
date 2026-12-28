@@ -182,7 +182,7 @@ export interface IModifiedFilesConfirmationToolParams {
 export class ConfirmationTool implements IToolImpl {
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const parameters = context.parameters as IConfirmationToolParams;
     if (!parameters.title || !parameters.message) {
@@ -229,9 +229,9 @@ export class ConfirmationTool implements IToolImpl {
 
   async invoke(
     invocation: IToolInvocation,
-    countTokens: CountTokensCallback,
-    progress: ToolProgress,
-    token: CancellationToken,
+    _countTokens: CountTokensCallback,
+    _progress: ToolProgress,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     // If a custom button was selected, return the button label
     if (invocation.selectedCustomButton) {
@@ -260,7 +260,7 @@ export class ConfirmationTool implements IToolImpl {
 export class ModifiedFilesConfirmationTool implements IToolImpl {
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const parameters =
       context.parameters as IModifiedFilesConfirmationToolParams;
@@ -304,9 +304,9 @@ export class ModifiedFilesConfirmationTool implements IToolImpl {
 
   async invoke(
     invocation: IToolInvocation,
-    countTokens: CountTokensCallback,
-    progress: ToolProgress,
-    token: CancellationToken,
+    _countTokens: CountTokensCallback,
+    _progress: ToolProgress,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     // If a custom button was selected, return the button label
     if (invocation.selectedCustomButton) {

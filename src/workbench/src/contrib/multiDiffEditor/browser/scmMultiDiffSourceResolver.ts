@@ -63,7 +63,7 @@ export class ScmMultiDiffSourceResolver implements IMultiDiffSourceResolver {
     let query: UriFields;
     try {
       query = JSON.parse(uri.query) as UriFields;
-    } catch (e) {
+    } catch {
       return undefined;
     }
 
@@ -179,7 +179,7 @@ export class ScmHistoryItemResolver implements IMultiDiffSourceResolver {
     let query: ScmHistoryItemUriFields;
     try {
       query = JSON.parse(uri.query) as ScmHistoryItemUriFields;
-    } catch (e) {
+    } catch {
       return undefined;
     }
 

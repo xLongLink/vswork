@@ -119,7 +119,7 @@ suite("Event utils dispose", function () {
     const emitter = ds.add(new Emitter<number>());
     const debounced = Event.debounce(
       emitter.event,
-      (l) => 0,
+      (_l) => 0,
       undefined,
       undefined,
       undefined,
@@ -144,7 +144,7 @@ suite("Event utils dispose", function () {
     const emitter = ds.add(new Emitter<number>());
     Event.debounce(
       emitter.event,
-      (l) => 0,
+      (_l) => 0,
       undefined,
       undefined,
       undefined,
@@ -1217,7 +1217,7 @@ suite("PausableEmitter", function () {
     const emitter = ds.add(
       new PauseableEmitter<number>({ merge: (a) => a[0] }),
     );
-    ds.add(emitter.event((e) => data.push(1)));
+    ds.add(emitter.event((_e) => data.push(1)));
 
     emitter.pause();
     emitter.resume();
@@ -1905,7 +1905,7 @@ suite("Event utils", () => {
       const emitter = ds.add(new Emitter<number>());
       const debounced = Event.debounce(
         emitter.event,
-        (l, e) => (l ? l + 1 : 1),
+        (l, _e) => (l ? l + 1 : 1),
         0,
         /*leading=*/ true,
       );
@@ -1924,7 +1924,7 @@ suite("Event utils", () => {
       const emitter = ds.add(new Emitter<number>());
       const debounced = Event.debounce(
         emitter.event,
-        (l, e) => (l ? l + 1 : 1),
+        (l, _e) => (l ? l + 1 : 1),
         0,
       );
 
@@ -1944,7 +1944,7 @@ suite("Event utils", () => {
       const emitter = ds.add(new Emitter<number>());
       const debounced = Event.debounce(
         emitter.event,
-        (l, e) => (l ? l + 1 : 1),
+        (l, _e) => (l ? l + 1 : 1),
         0,
         undefined,
         true,
@@ -1970,7 +1970,7 @@ suite("Event utils", () => {
       const emitter = ds.add(new Emitter<number>());
       const debounced = Event.debounce(
         emitter.event,
-        (l, e) => (l ? l + 1 : 1),
+        (l, _e) => (l ? l + 1 : 1),
         0,
       );
 
@@ -1991,7 +1991,7 @@ suite("Event utils", () => {
         const emitter = ds.add(new Emitter<number>());
         const throttled = Event.throttle(
           emitter.event,
-          (l, e) => (l ? l + 1 : 1),
+          (l, _e) => (l ? l + 1 : 1),
           10,
           /*leading=*/ true,
           /*trailing=*/ false,
@@ -2028,7 +2028,7 @@ suite("Event utils", () => {
         const emitter = ds.add(new Emitter<number>());
         const throttled = Event.throttle(
           emitter.event,
-          (l, e) => (l ? l + 1 : 1),
+          (l, _e) => (l ? l + 1 : 1),
           10,
           /*leading=*/ false,
           /*trailing=*/ true,
@@ -2065,7 +2065,7 @@ suite("Event utils", () => {
         const emitter = ds.add(new Emitter<number>());
         const throttled = Event.throttle(
           emitter.event,
-          (l, e) => (l ? l + 1 : 1),
+          (l, _e) => (l ? l + 1 : 1),
           10,
           /*leading=*/ true,
           /*trailing=*/ true,
@@ -2094,7 +2094,7 @@ suite("Event utils", () => {
         const emitter = ds.add(new Emitter<number>());
         const throttled = Event.throttle(
           emitter.event,
-          (l, e) => (l ? l + 1 : 1),
+          (l, _e) => (l ? l + 1 : 1),
           10,
           /*leading=*/ true,
           /*trailing=*/ true,
@@ -2118,7 +2118,7 @@ suite("Event utils", () => {
       const emitter = ds.add(new Emitter<number>());
       const throttled = Event.throttle(
         emitter.event,
-        (l, e) => (l ? l + 1 : 1),
+        (l, _e) => (l ? l + 1 : 1),
         MicrotaskDelay,
       );
 
@@ -2263,7 +2263,7 @@ suite("Event utils", () => {
         const emitter = ds.add(new Emitter<number>());
         const throttled = Event.throttle(
           emitter.event,
-          (l, e) => (l ? l + 1 : 1),
+          (l, _e) => (l ? l + 1 : 1),
           10,
           /*leading=*/ true,
           /*trailing=*/ false,

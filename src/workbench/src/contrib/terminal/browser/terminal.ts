@@ -511,7 +511,7 @@ export interface IMarkTracker {
   scrollToClosestMarker(
     startMarkerId: string,
     endMarkerId?: string,
-    highlight?: boolean | undefined,
+    highlight?: boolean,
   ): void;
 
   scrollToLine(line: number, position: ScrollPosition): void;

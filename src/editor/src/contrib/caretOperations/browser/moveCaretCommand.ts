@@ -74,8 +74,8 @@ export class MoveCaretCommand implements ICommand {
   }
 
   public computeCursorState(
-    model: ITextModel,
-    helper: ICursorStateComputerData,
+    _model: ITextModel,
+    _helper: ICursorStateComputerData,
   ): Selection {
     if (this._isMovingLeft) {
       return new Selection(

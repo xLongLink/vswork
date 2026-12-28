@@ -220,7 +220,7 @@ function parseIntOptional(value: string | undefined): number | undefined {
 // allowed at all in the path. If the characters show up in both regexes the link will stop at that
 // character, otherwise it will stop at a space character.
 const linkWithSuffixPathCharacters =
-  /(?<path>(?:file:\/\/\/)?[^\s\|<>\[\({][^\s\|<>]*)$/;
+  /(?<path>(?:file:\/\/\/)?[^\s|<>[({][^\s|<>]*)$/;
 
 export function detectLinks(line: string, os: OperatingSystem) {
   // 1: Detect all links on line via suffixes first
@@ -351,9 +351,7 @@ function detectLinksViaSuffix(line: string): IParsedLink[] {
 
       // If the path contains an opening bracket, provide the path starting immediately after
       // the opening bracket as an additional result
-      const openingBracketMatch = path.matchAll(
-        /(?<bracket>[\[\(])(?![\]\)])/g,
-      );
+      const openingBracketMatch = path.matchAll(/(?<bracket>[[(])(?![\])])/g);
       for (const match of openingBracketMatch) {
         const bracket = match.groups?.bracket;
         if (bracket) {
@@ -375,7 +373,7 @@ function detectLinksViaSuffix(line: string): IParsedLink[] {
 }
 
 enum RegexPathConstants {
-  PathPrefix = "(?:\\.\\.?|\\~|file:\/\/)",
+  PathPrefix = "(?:\\.\\.?|\\~|file://)",
   PathSeparatorClause = "\\/",
   // '":; are allowed in paths but they are often separators so ignore them
   // Also disallow \\ to prevent a catastropic backtracking case #24795

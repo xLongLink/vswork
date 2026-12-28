@@ -38,7 +38,7 @@ import { assertNoRpc } from "../utils";
     await config.update("shellIntegration.enabled", undefined);
   });
 
-  teardown(async () => {
+  teardown(() => {
     assertNoRpc();
     disposables.forEach((d) => d.dispose());
     disposables.length = 0;

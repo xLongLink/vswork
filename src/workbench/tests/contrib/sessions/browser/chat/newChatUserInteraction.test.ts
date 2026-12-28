@@ -159,7 +159,7 @@ suite("Sessions - New chat user-perceived TTFP", () => {
   function createInput(
     h: ReturnType<typeof createHarness>,
     sendRequest: (request: INewChatInputSendRequest) => Promise<boolean>,
-    tryHandle: () => Promise<boolean> = async () => false,
+    tryHandle: () => Promise<boolean> = () => Promise.resolve(false),
     confirmSend?: (query: string) => Promise<boolean>,
   ) {
     let query = "test request";

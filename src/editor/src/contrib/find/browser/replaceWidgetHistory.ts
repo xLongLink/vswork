@@ -58,7 +58,7 @@ export class ReplaceWidgetHistory implements IHistory<string> {
 
   forEach(
     callbackfn: (value: string, value2: string, set: Set<string>) => void,
-    thisArg?: unknown,
+    _thisArg?: unknown,
   ): void {
     // fetch latest from storage
     this.load();
@@ -79,7 +79,7 @@ export class ReplaceWidgetHistory implements IHistory<string> {
     if (raw) {
       try {
         result = JSON.parse(raw);
-      } catch (e) {
+      } catch {
         // Invalid data
       }
     }

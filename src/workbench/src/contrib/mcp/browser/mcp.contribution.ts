@@ -216,7 +216,7 @@ Registry.as<IConfigurationMigrationRegistry>(
 ).registerConfigurationMigrations([
   {
     key: "chat.mcp.enabled",
-    migrateFn: (value, accessor) => {
+    migrateFn: (value, _accessor) => {
       const result: ConfigurationKeyValuePairs = [
         ["chat.mcp.enabled", { value: undefined }],
       ];

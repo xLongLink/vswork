@@ -12,7 +12,7 @@ const invalidMacAddresses = new Set([
 ]);
 
 function validateMacAddress(candidate: string): boolean {
-  const tempCandidate = candidate.replace(/\-/g, ":").toLowerCase();
+  const tempCandidate = candidate.replace(/-/g, ":").toLowerCase();
   return !invalidMacAddresses.has(tempCandidate);
 }
 

@@ -635,7 +635,7 @@ suite("embeddedAgentPluginDetail", () => {
     );
   });
 
-  test(`shows an installed plugin's marketplace as its harness lists it, and its repository`, async () => {
+  test(`shows an installed plugin's marketplace as its harness lists it, and its repository`, () => {
     const marketplaces = observableValue<
       ICustomizationInventory<ICustomizationMarketplace>
     >("marketplaces", { resolved: false, items: [] });

@@ -203,7 +203,7 @@ export class ChatEditorInput
   }
 
   async confirm(
-    editors: ReadonlyArray<IEditorIdentifier>,
+    _editors: ReadonlyArray<IEditorIdentifier>,
   ): Promise<ConfirmResult> {
     if (
       !this.model?.editingSession ||
@@ -892,7 +892,7 @@ export class ChatEditorInputSerializer implements IEditorSerializer {
         resource,
         parsed.options,
       );
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }

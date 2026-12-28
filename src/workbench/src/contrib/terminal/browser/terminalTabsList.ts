@@ -232,7 +232,7 @@ export class TerminalTabList extends WorkbenchList<ITerminalInstance> {
     // Dispose of instance listeners on shutdown to avoid extra work and so tabs don't disappear
     // briefly
     this.disposables.add(
-      lifecycleService.onWillShutdown((e) => {
+      lifecycleService.onWillShutdown((_e) => {
         dispose(instanceDisposables);
         instanceDisposables.length = 0;
       }),
@@ -317,7 +317,7 @@ export class TerminalTabList extends WorkbenchList<ITerminalInstance> {
       TerminalContextKeys.splitTerminalTabFocused.bindTo(contextKeyService);
 
     this.disposables.add(
-      this.onDidChangeSelection((e) => this._updateContextKey()),
+      this.onDidChangeSelection((_e) => this._updateContextKey()),
     );
     this.disposables.add(this.onDidChangeFocus(() => this._updateContextKey()));
 
@@ -714,7 +714,7 @@ class TerminalTabsRenderer implements IListRenderer<
               async () => {
                 this._runForSelectionOrInstance(
                   instance,
-                  handleAsync((e) =>
+                  handleAsync((_e) =>
                     this._commandService.executeCommand(action.id, instance),
                   ),
                 );
@@ -873,7 +873,7 @@ class TerminalTabsDragAndDrop
 
   getDragLabel?(
     elements: ITerminalInstance[],
-    originalEvent: DragEvent,
+    _originalEvent: DragEvent,
   ): string | undefined {
     return elements.length === 1 ? elements[0].title : undefined;
   }

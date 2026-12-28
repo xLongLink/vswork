@@ -877,7 +877,7 @@ export abstract class AbstractExtensionsScannerService
         this.extensionsControlLocation,
       );
       return JSON.parse(content.value.toString());
-    } catch (error) {
+    } catch {
       return {};
     }
   }
@@ -930,7 +930,7 @@ export abstract class AbstractExtensionsScannerService
       if (typeof stat.mtime === "number") {
         return stat.mtime;
       }
-    } catch (err) {
+    } catch {
       // That's ok...
     }
     return undefined;
@@ -1417,7 +1417,7 @@ class ExtensionsScanner extends Disposable {
           localized,
           defaults,
         );
-      } catch (error) {
+      } catch {
         /*Ignore Error*/
       }
     }
@@ -1484,7 +1484,7 @@ class ExtensionsScanner extends Disposable {
             : undefined;
           return { values: values, default: defaultPackageNLS };
         }
-      } catch (error) {
+      } catch {
         return { values: undefined, default: defaultPackageNLS };
       }
     } else {
@@ -1498,7 +1498,7 @@ class ExtensionsScanner extends Disposable {
           extensionLocation,
           nlsConfiguration,
         );
-      } catch (error) {
+      } catch {
         return undefined;
       }
       if (!messageBundle.localized) {
@@ -1518,7 +1518,7 @@ class ExtensionsScanner extends Disposable {
           return { values: undefined, default: messageBundle.original };
         }
         return { values: messages, default: messageBundle.original };
-      } catch (error) {
+      } catch {
         return { values: undefined, default: messageBundle.original };
       }
     }
@@ -1537,7 +1537,7 @@ class ExtensionsScanner extends Disposable {
           await this.fileService.readFile(originalMessageBundle)
         ).value.toString();
         return parse(originalBundleContent, errors);
-      } catch (error) {
+      } catch {
         /* Ignore Error */
       }
     }
@@ -1552,7 +1552,7 @@ class ExtensionsScanner extends Disposable {
     extensionLocation: URI,
     nlsConfiguration: NlsConfiguration,
   ): Promise<{ localized: URI; original: URI | null }> {
-    return new Promise<{ localized: URI; original: URI | null }>((c, e) => {
+    return new Promise<{ localized: URI; original: URI | null }>((c, _e) => {
       const loop = (locale: string): void => {
         const toCheck = joinPath(
           extensionLocation,
@@ -1844,7 +1844,7 @@ export class NativeExtensionsScannerService
             URI.file(platform.translationsConfigFile),
           );
           return JSON.parse(content.value.toString());
-        } catch (err) {
+        } catch {
           /* Ignore Error */
         }
       }
@@ -1852,7 +1852,7 @@ export class NativeExtensionsScannerService
     })();
   }
 
-  protected getTranslations(language: string): Promise<Translations> {
+  protected getTranslations(_language: string): Promise<Translations> {
     return this.translationsPromise;
   }
 }

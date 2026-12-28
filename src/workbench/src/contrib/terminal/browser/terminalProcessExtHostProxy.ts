@@ -168,7 +168,7 @@ export class TerminalProcessExtHostProxy
     this._onInput.fire(data);
   }
 
-  sendSignal(signal: string): void {
+  sendSignal(_signal: string): void {
     // No-op - Extension terminals don't have direct process access
   }
 
@@ -184,7 +184,7 @@ export class TerminalProcessExtHostProxy
     // Flow control is disabled for extension terminals
   }
 
-  async setUnicodeVersion(version: "6" | "11"): Promise<void> {
+  async setUnicodeVersion(_version: "6" | "11"): Promise<void> {
     // No-op
   }
 
@@ -208,15 +208,15 @@ export class TerminalProcessExtHostProxy
   }
 
   async refreshProperty<T extends ProcessPropertyType>(
-    type: T,
+    _type: T,
   ): Promise<IProcessPropertyMap[T]> {
     // throws if called in extHostTerminalService
     throw new Error("refreshProperty not implemented on extension host");
   }
 
   async updateProperty<T extends ProcessPropertyType>(
-    type: T,
-    value: IProcessPropertyMap[T],
+    _type: T,
+    _value: IProcessPropertyMap[T],
   ): Promise<void> {
     // throws if called in extHostTerminalService
   }

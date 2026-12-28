@@ -290,7 +290,7 @@ export class Code {
               try {
                 process.kill(pid, 0); // throws an exception if the process doesn't exist anymore.
                 await this.wait(500);
-              } catch (error) {
+              } catch {
                 this.logger.log(
                   "Smoke test exit(): call terminated process successfully",
                 );
@@ -309,7 +309,7 @@ export class Code {
   private async kill(pid: number): Promise<void> {
     try {
       process.kill(pid, 0); // throws an exception if the process doesn't exist anymore.
-    } catch (e) {
+    } catch {
       this.logger.log(
         "Smoke test kill(): returning early because process does not exist anymore",
       );

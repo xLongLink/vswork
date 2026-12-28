@@ -100,7 +100,7 @@ export function assertMapping(
     const actual = mapper.dumpDebugInfo().replace(/\r\n/g, "\n");
     if (actual !== expected && writeFileIfDifferent) {
       const destPath = filePath.replace(
-        /[\/\\]out[\/\\]vs[\/\\]workbench/,
+        /[/\\]out[/\\]vs[/\\]workbench/,
         "/src/workbench/src",
       );
       Promise.resolve(Promises.writeFile(destPath, actual)).catch(

@@ -148,9 +148,9 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
   }
 
   protected override _loadESMModule<T>(
-    extension: IExtensionDescription | null,
-    module: URI,
-    activationTimesBuilder: ExtensionActivationTimesBuilder,
+    _extension: IExtensionDescription | null,
+    _module: URI,
+    _activationTimesBuilder: ExtensionActivationTimesBuilder,
   ): Promise<T> {
     throw new Error(
       "ESM modules are not supported in the web worker extension host",

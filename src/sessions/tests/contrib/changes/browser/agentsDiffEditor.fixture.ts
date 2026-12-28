@@ -296,8 +296,8 @@ class FixtureOverlayEditorGroup
     return editor === this.activeEditor ? 0 : -1;
   }
 
-  override async closeEditor(): Promise<boolean> {
-    return true;
+  override closeEditor(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 }
 

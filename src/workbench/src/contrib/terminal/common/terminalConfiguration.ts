@@ -46,54 +46,52 @@ import {
 const terminalDescriptors =
   "\n- " +
   [
-    "`\${cwd}`: " +
-      localize("cwd", "the terminal's current working directory."),
-    "`\${cwdFolder}`: " +
+    "`${cwd}`: " + localize("cwd", "the terminal's current working directory."),
+    "`${cwdFolder}`: " +
       localize(
         "cwdFolder",
         "the terminal's current working directory, displayed for multi-root workspaces or in a single root workspace when the value differs from the initial working directory. On Windows, this will only be displayed when shell integration is enabled.",
       ),
-    "`\${workspaceFolder}`: " +
+    "`${workspaceFolder}`: " +
       localize(
         "workspaceFolder",
         "the workspace in which the terminal was launched.",
       ),
-    "`\${workspaceFolderName}`: " +
+    "`${workspaceFolderName}`: " +
       localize(
         "workspaceFolderName",
         "the `name` of the workspace in which the terminal was launched.",
       ),
-    "`\${local}`: " +
+    "`${local}`: " +
       localize("local", "indicates a local terminal in a remote workspace."),
-    "`\${host}`: " +
+    "`${host}`: " +
       localize(
         "host",
         "the name of the remote agent host the terminal runs on.",
       ),
-    "`\${process}`: " +
-      localize("process", "the name of the terminal process."),
-    "`\${progress}`: " +
+    "`${process}`: " + localize("process", "the name of the terminal process."),
+    "`${progress}`: " +
       localize(
         "progress",
         "the progress state as reported by the `OSC 9;4` sequence.",
       ),
-    "`\${separator}`: " +
+    "`${separator}`: " +
       localize(
         "separator",
         "a conditional separator {0} that only shows when it's surrounded by variables with values or static text.",
         "(` - `)",
       ),
-    "`\${sequence}`: " +
+    "`${sequence}`: " +
       localize("sequence", "the name provided to the terminal by the process."),
-    "`\${task}`: " +
+    "`${task}`: " +
       localize("task", "indicates this terminal is associated with a task."),
-    "`\${shellType}`: " + localize("shellType", "the detected shell type."),
-    "`\${shellCommand}`: " +
+    "`${shellType}`: " + localize("shellType", "the detected shell type."),
+    "`${shellCommand}`: " +
       localize(
         "shellCommand",
         "the command being executed according to shell integration. This also requires high confidence in the detected command line, which may not work in some prompt frameworks.",
       ),
-    "`\${shellPromptInput}`: " +
+    "`${shellPromptInput}`: " +
       localize(
         "shellPromptInput",
         "the shell's full prompt input according to shell integration.",

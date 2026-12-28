@@ -358,7 +358,7 @@ export class ChatMcpServersInteractionContentPart
         this.interactionContainer.remove();
         this.interactionContainer = undefined;
       }
-    } catch (error) {
+    } catch {
       // Reset link on error
       startLink.style.pointerEvents = "";
       startLink.style.opacity = "";

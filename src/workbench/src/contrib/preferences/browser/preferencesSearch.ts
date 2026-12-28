@@ -111,7 +111,7 @@ export class PreferencesSearchService
 function cleanFilter(filter: string): string {
   // Remove " and : which are likely to be copypasted as part of a setting name.
   // Leave other special characters which the user might want to search for.
-  return filter.replace(/[":]/g, " ").replace(/  /g, " ").trim();
+  return filter.replace(/[":]/g, " ").replace(/ {2}/g, " ").trim();
 }
 
 export class LocalSearchProvider implements ISearchProvider {
@@ -125,7 +125,7 @@ export class LocalSearchProvider implements ISearchProvider {
 
   searchModel(
     preferencesModel: ISettingsEditorModel,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<ISearchResult | null> {
     if (!this._filter) {
       return Promise.resolve(null);

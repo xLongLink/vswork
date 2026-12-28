@@ -407,7 +407,7 @@ export class DynamicWindowConfiguration
     super();
     this.registerNewWindowProfileConfiguration();
     this._register(
-      this.userDataProfilesService.onDidChangeProfiles((e) =>
+      this.userDataProfilesService.onDidChangeProfiles((_e) =>
         this.registerNewWindowProfileConfiguration(),
       ),
     );

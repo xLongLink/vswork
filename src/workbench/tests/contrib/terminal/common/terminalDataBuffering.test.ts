@@ -20,7 +20,7 @@ suite("Workbench - TerminalDataBufferer", () => {
   let counter: Map<number, number>;
   let data: Map<number, string>;
 
-  setup(async () => {
+  setup(() => {
     counter = new Map();
     data = new Map();
     bufferer = store.add(

@@ -662,7 +662,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 
   private getProfilesAssociatedResources(
     uri: URI,
-    profile: IUserDataProfile | undefined,
+    _profile: IUserDataProfile | undefined,
   ): { resource: URI; comparableResource: URI }[] {
     const resource = this.extUri.joinPath(uri, "profiles.json");
     const comparableResource = this.toUri({
@@ -689,7 +689,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
   }
 
   private async resolveLatestProfilesContent(
-    profile: IUserDataProfile,
+    _profile: IUserDataProfile,
   ): Promise<string | null> {
     return stringifyLocalProfiles(
       this.userDataProfilesService.profiles.filter(

@@ -30,7 +30,7 @@ export class PromptHeaderDefinitionProvider implements DefinitionProvider {
   async provideDefinition(
     model: ITextModel,
     position: Position,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<Definition | undefined> {
     const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
     if (!promptType) {

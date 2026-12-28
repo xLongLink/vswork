@@ -1145,7 +1145,7 @@ suite("git smoke test", function () {
 
     try {
       await repository.merge("test");
-    } catch (e) {}
+    } catch {}
 
     assert.strictEqual(repository.state.mergeChanges.length, 1);
     assert.strictEqual(

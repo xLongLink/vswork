@@ -112,7 +112,7 @@ const cSnippet = `{
 suite("SnippetsMerge", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("merge when local and remote are same with one snippet", async () => {
+  test("merge when local and remote are same with one snippet", () => {
     const local = { "html.json": htmlSnippet1 };
     const remote = { "html.json": htmlSnippet1 };
 
@@ -127,7 +127,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when local and remote are same with multiple entries", async () => {
+  test("merge when local and remote are same with multiple entries", () => {
     const local = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -142,7 +142,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when local and remote are same with multiple entries in different order", async () => {
+  test("merge when local and remote are same with multiple entries in different order", () => {
     const local = { "typescript.json": tsSnippet1, "html.json": htmlSnippet1 };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -157,7 +157,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when local and remote are same with different base content", async () => {
+  test("merge when local and remote are same with different base content", () => {
     const local = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const base = { "html.json": htmlSnippet2, "typescript.json": tsSnippet2 };
@@ -173,7 +173,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when a new entry is added to remote", async () => {
+  test("merge when a new entry is added to remote", () => {
     const local = { "html.json": htmlSnippet1 };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -190,7 +190,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when multiple new entries are added to remote", async () => {
+  test("merge when multiple new entries are added to remote", () => {
     const local = {};
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -205,7 +205,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when new entry is added to remote from base and local has not changed", async () => {
+  test("merge when new entry is added to remote from base and local has not changed", () => {
     const local = { "html.json": htmlSnippet1 };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -222,7 +222,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when an entry is removed from remote from base and local has not changed", async () => {
+  test("merge when an entry is removed from remote from base and local has not changed", () => {
     const local = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const remote = { "html.json": htmlSnippet1 };
 
@@ -237,7 +237,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when all entries are removed from base and local has not changed", async () => {
+  test("merge when all entries are removed from base and local has not changed", () => {
     const local = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const remote = {};
 
@@ -255,7 +255,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when an entry is updated in remote from base and local has not changed", async () => {
+  test("merge when an entry is updated in remote from base and local has not changed", () => {
     const local = { "html.json": htmlSnippet1 };
     const remote = { "html.json": htmlSnippet2 };
 
@@ -270,7 +270,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when remote has moved forwarded with multiple changes and local stays with base", async () => {
+  test("merge when remote has moved forwarded with multiple changes and local stays with base", () => {
     const local = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const remote = { "html.json": htmlSnippet2, "c.json": cSnippet };
 
@@ -285,7 +285,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when a new entries are added to local", async () => {
+  test("merge when a new entries are added to local", () => {
     const local = {
       "html.json": htmlSnippet1,
       "typescript.json": tsSnippet1,
@@ -304,7 +304,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when multiple new entries are added to local from base and remote is not changed", async () => {
+  test("merge when multiple new entries are added to local from base and remote is not changed", () => {
     const local = {
       "html.json": htmlSnippet1,
       "typescript.json": tsSnippet1,
@@ -326,7 +326,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when an entry is removed from local from base and remote has not changed", async () => {
+  test("merge when an entry is removed from local from base and remote has not changed", () => {
     const local = { "html.json": htmlSnippet1 };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -341,7 +341,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, ["typescript.json"]);
   });
 
-  test("merge when an entry is updated in local from base and remote has not changed", async () => {
+  test("merge when an entry is updated in local from base and remote has not changed", () => {
     const local = { "html.json": htmlSnippet2, "typescript.json": tsSnippet1 };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -358,7 +358,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when local has moved forwarded with multiple changes and remote stays with base", async () => {
+  test("merge when local has moved forwarded with multiple changes and remote stays with base", () => {
     const local = { "html.json": htmlSnippet2, "c.json": cSnippet };
     const remote = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
 
@@ -375,7 +375,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, ["typescript.json"]);
   });
 
-  test("merge when local and remote with one entry but different value", async () => {
+  test("merge when local and remote with one entry but different value", () => {
     const local = { "html.json": htmlSnippet1 };
     const remote = { "html.json": htmlSnippet2 };
 
@@ -390,7 +390,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when the entry is removed in remote but updated in local and a new entry is added in remote", async () => {
+  test("merge when the entry is removed in remote but updated in local and a new entry is added in remote", () => {
     const base = { "html.json": htmlSnippet1 };
     const local = { "html.json": htmlSnippet2 };
     const remote = { "typescript.json": tsSnippet1 };
@@ -408,7 +408,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge with single entry and local is empty", async () => {
+  test("merge with single entry and local is empty", () => {
     const base = { "html.json": htmlSnippet1 };
     const local = {};
     const remote = { "html.json": htmlSnippet2 };
@@ -424,7 +424,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when local and remote has moved forwareded with conflicts", async () => {
+  test("merge when local and remote has moved forwareded with conflicts", () => {
     const base = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const local = { "html.json": htmlSnippet2, "c.json": cSnippet };
     const remote = { "typescript.json": tsSnippet2 };
@@ -442,7 +442,7 @@ suite("SnippetsMerge", () => {
     assert.deepStrictEqual(actual.remote.removed, []);
   });
 
-  test("merge when local and remote has moved forwareded with multiple conflicts", async () => {
+  test("merge when local and remote has moved forwareded with multiple conflicts", () => {
     const base = { "html.json": htmlSnippet1, "typescript.json": tsSnippet1 };
     const local = {
       "html.json": htmlSnippet2,

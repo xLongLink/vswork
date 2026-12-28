@@ -86,7 +86,7 @@ suite("MainThreadChatAgents2", function () {
       extensionHostKind = ExtensionHostKind.LocalProcess;
       dispose() {}
       assertRegistered() {}
-      set(v: any): any {
+      set(_v: any): any {
         return null;
       }
       getProxy(): any {

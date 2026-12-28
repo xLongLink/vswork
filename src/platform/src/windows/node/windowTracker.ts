@@ -46,7 +46,7 @@ export class ActiveWindowManager extends Disposable {
           typeof this.activeWindowId === "number"
             ? this.activeWindowId
             : windowId;
-      } catch (error) {
+      } catch {
         // ignore
       } finally {
         this.firstActiveWindowIdPromise = undefined;

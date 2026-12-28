@@ -9,7 +9,7 @@ import { ITextDocument } from "../../types/textDocument";
 import { Schemes } from "../../util/schemes";
 
 const smartPasteLineRegexes = [
-  { regex: /(\[[^\[\]]*](?:\([^\(\)]*\)|\[[^\[\]]*]))/g }, // In a Markdown link
+  { regex: /(\[[^[\]]*](?:\([^()]*\)|\[[^[\]]*]))/g }, // In a Markdown link
   { regex: /\$\$[\s\S]*?\$\$/gm }, // In a fenced math block
   { regex: /`[^`]*`/g }, // In inline code
   { regex: /\$[^$]*\$/g }, // In inline math

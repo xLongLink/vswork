@@ -77,7 +77,7 @@ export class MainThreadLanguageModelTools
     );
 
     this._register(
-      this._languageModelToolsService.onDidChangeTools((e) =>
+      this._languageModelToolsService.onDidChangeTools((_e) =>
         this._proxy.$onDidChangeTools(this.getToolDtos()),
       ),
     );

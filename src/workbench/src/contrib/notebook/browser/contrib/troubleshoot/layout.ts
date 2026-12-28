@@ -279,7 +279,7 @@ export class TroubleshootController
 
       const disposables = this._cellDisposables[index];
       disposables.add(
-        cell.onDidChangeLayout((e) => {
+        cell.onDidChangeLayout((_e) => {
           updateLayout();
         }),
       );

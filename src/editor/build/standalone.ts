@@ -200,7 +200,7 @@ function transportCSS(
   ): string {
     // Use ")" as the terminator as quotes are oftentimes not used at all
     return contents.replace(
-      /url\(\s*([^\)]+)\s*\)?/g,
+      /url\(\s*([^)]+)\s*\)?/g,
       (_: string, ...matches: string[]) => {
         let url = matches[0];
         // Eliminate starting quotes (the initial whitespace is not captured)

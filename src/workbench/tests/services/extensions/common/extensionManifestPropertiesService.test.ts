@@ -831,7 +831,7 @@ if (!isWeb) {
       let instantiationService: TestInstantiationService;
       let testConfigurationService: TestConfigurationService;
 
-      setup(async () => {
+      setup(() => {
         instantiationService = new TestInstantiationService();
 
         testConfigurationService = new TestConfigurationService();
@@ -958,7 +958,7 @@ if (!isWeb) {
         );
       });
 
-      test("test extension workspace trust request when workspace trust is disabled", async () => {
+      test("test extension workspace trust request when workspace trust is disabled", () => {
         instantiationService.stub(IProductService, {});
         instantiationService.stub(
           IWorkspaceTrustEnablementService,

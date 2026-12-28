@@ -230,7 +230,7 @@ function _stripCommandEchoAndPromptOnce(
       // e.g., "[ alex@MacBook-Pro:/Users/alex/src/vscode4/extensions/vscode-api-test"
       // e.g., "[W007DV9PF9-1:~/vss/_work/1/s/extensions/vscode-api-tests/testWorkspace] cloudte"
       ((!knownPrompt || isUnix) &&
-        /^\[\s*[\w.-]+(@[\w.-]+)?:[~\/]/.test(line)) ||
+        /^\[\s*[\w.-]+(@[\w.-]+)?:[~/]/.test(line)) ||
       // Wrapped continuation: user@host:path or hostname:path (no trailing $)
       // Only matched after we've already stripped a prompt fragment below.
       // e.g., "cloudtest@host:/mnt/vss/.../vscode-api-tes" or "dsm12-abc:testWorkspace runn"

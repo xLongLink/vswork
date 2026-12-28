@@ -27,7 +27,7 @@ async function exists(filename: string): Promise<boolean> {
     if ((await fs.promises.stat(filename)).isFile()) {
       return true;
     }
-  } catch (ex) {
+  } catch {
     // In case requesting the file statistics fail.
     // we assume it does not exist.
     return false;

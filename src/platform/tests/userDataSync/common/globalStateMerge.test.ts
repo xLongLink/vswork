@@ -11,7 +11,7 @@ import { merge } from "../../../src/userDataSync/common/globalStateMerge.js";
 suite("GlobalStateMerge", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("merge when local and remote are same with one value and local is not synced yet", async () => {
+  test("merge when local and remote are same with one value and local is not synced yet", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = { a: { version: 1, value: "a" } };
 
@@ -29,7 +29,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when local and remote are same with multiple entries and local is not synced yet", async () => {
+  test("merge when local and remote are same with multiple entries and local is not synced yet", () => {
     const local = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -53,7 +53,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when local and remote are same with multiple entries in different order and local is not synced yet", async () => {
+  test("merge when local and remote are same with multiple entries in different order and local is not synced yet", () => {
     const local = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -77,7 +77,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when local and remote are same with different base content", async () => {
+  test("merge when local and remote are same with different base content", () => {
     const local = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -102,7 +102,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when a new entry is added to remote and local has not synced yet", async () => {
+  test("merge when a new entry is added to remote and local has not synced yet", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = {
       b: { version: 1, value: "b" },
@@ -125,7 +125,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when multiple new entries are added to remote and local is not synced yet", async () => {
+  test("merge when multiple new entries are added to remote and local is not synced yet", () => {
     const local = {};
     const remote = {
       b: { version: 1, value: "b" },
@@ -149,7 +149,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when new entry is added to remote from base and local has not changed", async () => {
+  test("merge when new entry is added to remote from base and local has not changed", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = {
       b: { version: 1, value: "b" },
@@ -172,7 +172,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when an entry is removed from remote from base and local has not changed", async () => {
+  test("merge when an entry is removed from remote from base and local has not changed", () => {
     const local = {
       b: { version: 1, value: "b" },
       a: { version: 1, value: "a" },
@@ -193,7 +193,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when all entries are removed from base and local has not changed", async () => {
+  test("merge when all entries are removed from base and local has not changed", () => {
     const local = {
       b: { version: 1, value: "b" },
       a: { version: 1, value: "a" },
@@ -214,7 +214,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when an entry is updated in remote from base and local has not changed", async () => {
+  test("merge when an entry is updated in remote from base and local has not changed", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = { a: { version: 1, value: "b" } };
 
@@ -234,7 +234,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when remote has moved forwarded with multiple changes and local stays with base", async () => {
+  test("merge when remote has moved forwarded with multiple changes and local stays with base", () => {
     const local = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -262,7 +262,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when new entries are added to local and local is not synced yet", async () => {
+  test("merge when new entries are added to local and local is not synced yet", () => {
     const local = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -283,7 +283,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when multiple new entries are added to local from base and remote is not changed", async () => {
+  test("merge when multiple new entries are added to local from base and remote is not changed", () => {
     const local = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -305,7 +305,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when an entry is removed from local from base and remote has not changed", async () => {
+  test("merge when an entry is removed from local from base and remote has not changed", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = {
       a: { version: 1, value: "a" },
@@ -326,7 +326,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when an entry is updated in local from base and remote has not changed", async () => {
+  test("merge when an entry is updated in local from base and remote has not changed", () => {
     const local = { a: { version: 1, value: "b" } };
     const remote = { a: { version: 1, value: "a" } };
 
@@ -344,7 +344,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when local has moved forwarded with multiple changes and remote stays with base", async () => {
+  test("merge when local has moved forwarded with multiple changes and remote stays with base", () => {
     const local = {
       a: { version: 1, value: "d" },
       b: { version: 1, value: "b" },
@@ -368,7 +368,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when local and remote with one entry but different value and local is not synced yet", async () => {
+  test("merge when local and remote with one entry but different value and local is not synced yet", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = { a: { version: 1, value: "b" } };
 
@@ -388,7 +388,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when the entry is removed in remote but updated in local and a new entry is added in remote", async () => {
+  test("merge when the entry is removed in remote but updated in local and a new entry is added in remote", () => {
     const base = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -422,7 +422,7 @@ suite("GlobalStateMerge", () => {
     });
   });
 
-  test("merge with single entry and local is empty", async () => {
+  test("merge with single entry and local is empty", () => {
     const base = { a: { version: 1, value: "a" } };
     const local = {};
     const remote = { a: { version: 1, value: "b" } };
@@ -441,7 +441,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when local and remote has moved forward with conflicts", async () => {
+  test("merge when local and remote has moved forward with conflicts", () => {
     const base = { a: { version: 1, value: "a" } };
     const local = { a: { version: 1, value: "d" } };
     const remote = { a: { version: 1, value: "b" } };
@@ -460,7 +460,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when a new entry is added to remote but scoped to machine locally and local is not synced yet", async () => {
+  test("merge when a new entry is added to remote but scoped to machine locally and local is not synced yet", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = {
       b: { version: 1, value: "b" },
@@ -481,7 +481,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when an entry is updated to remote but scoped to machine locally", async () => {
+  test("merge when an entry is updated to remote but scoped to machine locally", () => {
     const local = { a: { version: 1, value: "a" } };
     const remote = { a: { version: 1, value: "b" } };
 
@@ -499,7 +499,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, null);
   });
 
-  test("merge when a local value is removed and scoped to machine locally", async () => {
+  test("merge when a local value is removed and scoped to machine locally", () => {
     const base = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -524,7 +524,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge when local moved forwared by changing a key to machine scope", async () => {
+  test("merge when local moved forwared by changing a key to machine scope", () => {
     const base = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },
@@ -549,7 +549,7 @@ suite("GlobalStateMerge", () => {
     assert.deepStrictEqual(actual.remote.all, local);
   });
 
-  test("merge should not remove remote keys if not registered", async () => {
+  test("merge should not remove remote keys if not registered", () => {
     const local = {
       a: { version: 1, value: "a" },
       b: { version: 1, value: "b" },

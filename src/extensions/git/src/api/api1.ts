@@ -340,11 +340,7 @@ export class ApiRepository implements Repository {
     return this.#repository.hashObject(data);
   }
 
-  createBranch(
-    name: string,
-    checkout: boolean,
-    ref?: string | undefined,
-  ): Promise<void> {
+  createBranch(name: string, checkout: boolean, ref?: string): Promise<void> {
     return this.#repository.branch(name, checkout, ref);
   }
 
@@ -393,7 +389,7 @@ export class ApiRepository implements Repository {
     return this.#repository.getRemoteRefs(remote, opts);
   }
 
-  tag(name: string, message: string, ref?: string | undefined): Promise<void> {
+  tag(name: string, message: string, ref?: string): Promise<void> {
     return this.#repository.tag({ name, message, ref });
   }
 
@@ -422,10 +418,10 @@ export class ApiRepository implements Repository {
   }
 
   fetch(
-    arg0?: FetchOptions | string | undefined,
-    ref?: string | undefined,
-    depth?: number | undefined,
-    prune?: boolean | undefined,
+    arg0?: FetchOptions | string,
+    ref?: string,
+    depth?: number,
+    prune?: boolean,
   ): Promise<void> {
     if (arg0 !== undefined && typeof arg0 !== "string") {
       return this.#repository.fetch(arg0);

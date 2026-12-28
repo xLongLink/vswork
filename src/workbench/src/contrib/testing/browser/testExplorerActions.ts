@@ -2463,7 +2463,7 @@ abstract class GoToRelatedCodeAction extends TestNavigationAction {
     _languageFeaturesService: unknown,
     model: ITextModel,
     position: Position,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<ReferencesModel | undefined> {
     const testsAtCursor = await getTestsAtCursor(
       this.testService,

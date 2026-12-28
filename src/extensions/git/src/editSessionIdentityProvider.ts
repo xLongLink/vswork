@@ -49,7 +49,7 @@ export class GitEditSessionIdentityProvider
 
     const remoteUrl = repository.remotes
       .find((remote) => remote.name === repository.HEAD?.upstream?.remote)
-      ?.pushUrl?.replace(/^(git@[^\/:]+)(:)/i, "ssh://$1/");
+      ?.pushUrl?.replace(/^(git@[^/:]+)(:)/i, "ssh://$1/");
     const remote = remoteUrl
       ? await vscode.workspace.getCanonicalUri(
           vscode.Uri.parse(remoteUrl),
@@ -90,7 +90,7 @@ export class GitEditSessionIdentityProvider
       } else {
         return vscode.EditSessionIdentityMatch.None;
       }
-    } catch (ex) {
+    } catch {
       return vscode.EditSessionIdentityMatch.Partial;
     }
   }

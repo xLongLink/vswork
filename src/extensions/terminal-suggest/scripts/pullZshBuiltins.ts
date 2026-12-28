@@ -158,7 +158,7 @@ async function createCommandDescriptionsCache(): Promise<void> {
 
   const commands: Map<string, string[]> = new Map();
   const commandRegex =
-    /^\*\*(?<command>[a-z\.:]+)\*\*(?:\s\*.+\*)?(?:\s\\\[.+\\\])?$/;
+    /^\*\*(?<command>[a-z.:]+)\*\*(?:\s\*.+\*)?(?:\s\\\[.+\\\])?$/;
   if (output) {
     const lines = output.split("\n");
     let currentCommand: string | undefined;

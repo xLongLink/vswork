@@ -697,7 +697,7 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
             },
           },
           keyboardNavigationLabelProvider: {
-            getKeyboardNavigationLabel: (item: CommentsTreeNode) => {
+            getKeyboardNavigationLabel: (_item: CommentsTreeNode) => {
               return undefined;
             },
           },
@@ -853,7 +853,7 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
     this.refresh()?.catch(onUnexpectedError);
   }
 
-  private onDataProviderDeleted(owner: string | undefined): void {
+  private onDataProviderDeleted(_owner: string | undefined): void {
     this.cachedFilterStats = undefined;
     this.totalComments = 0;
     this.refresh()?.catch(onUnexpectedError);

@@ -27,7 +27,7 @@ class SyncDocumentDiffProvider implements IDocumentDiffProvider {
     original: ITextModel,
     modified: ITextModel,
     options: IDocumentDiffProviderOptions,
-    cancellationToken: CancellationToken,
+    _cancellationToken: CancellationToken,
   ): Promise<IDocumentDiff> {
     const result = linesDiffComputers
       .getDefault()

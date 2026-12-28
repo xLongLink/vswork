@@ -145,7 +145,7 @@ export class DefaultConfiguration extends BaseDefaultConfiguration {
               this.cachedConfigurationDefaultsOverrides = JSON.parse(content);
             }
           }
-        } catch (error) {
+        } catch {
           /* ignore */
         }
         this.cachedConfigurationDefaultsOverrides = isObject(
@@ -210,7 +210,7 @@ export class DefaultConfiguration extends BaseDefaultConfiguration {
         );
         await this.configurationCache.remove(this.cacheKey);
       }
-    } catch (error) {
+    } catch {
       /* Ignore error */
     }
   }
@@ -936,7 +936,7 @@ class FileServiceBasedRemoteUserConfiguration extends Disposable {
       const content = await this.resolveContent();
       this.parser.parse(content, this.parseOptions);
       return this.parser.configurationModel;
-    } catch (e) {
+    } catch {
       return ConfigurationModel.createEmptyModel(this.logService);
     }
   }
@@ -1057,7 +1057,7 @@ class CachedRemoteUserConfiguration extends Disposable {
         this.parser.parse(parsed.content, this.parseOptions);
         this.configurationModel = this.parser.configurationModel;
       }
-    } catch (e) {
+    } catch {
       /* Ignore error */
     }
     return this.configurationModel;
@@ -1235,7 +1235,7 @@ export class WorkspaceConfiguration extends Disposable {
       fileServiceBasedWorkspaceConfiguration,
     );
     this._workspaceConfigurationDisposables.add(
-      this._workspaceConfiguration.onDidChange((e) =>
+      this._workspaceConfiguration.onDidChange((_e) =>
         this.onDidWorkspaceConfigurationChange(true, false),
       ),
     );
@@ -1465,7 +1465,7 @@ class CachedWorkspaceConfiguration {
         );
         this.consolidate();
       }
-    } catch (e) {}
+    } catch {}
   }
 
   get workspaceIdentifier(): IWorkspaceIdentifier | null {
@@ -1521,7 +1521,7 @@ class CachedWorkspaceConfiguration {
       } else {
         await this.configurationCache.remove(key);
       }
-    } catch (error) {}
+    } catch {}
   }
 
   private getKey(workspaceIdentifier: IWorkspaceIdentifier): ConfigurationKey {
@@ -1591,7 +1591,7 @@ class CachedFolderConfiguration {
         }
       }
       this.consolidate();
-    } catch (e) {}
+    } catch {}
     return this.configurationModel;
   }
 
@@ -1696,7 +1696,7 @@ export class FolderConfiguration extends Disposable {
             ),
           );
           this._register(
-            this.folderConfiguration.onDidChange((e) =>
+            this.folderConfiguration.onDidChange((_e) =>
               this.onDidFolderConfigurationChange(),
             ),
           );
@@ -1712,7 +1712,7 @@ export class FolderConfiguration extends Disposable {
         ),
       );
       this._register(
-        this.folderConfiguration.onDidChange((e) =>
+        this.folderConfiguration.onDidChange((_e) =>
           this.onDidFolderConfigurationChange(),
         ),
       );

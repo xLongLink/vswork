@@ -242,7 +242,7 @@ const presentation: IJSONSchema = {
       default: "never",
       description: nls.localize(
         "JsonSchema.tasks.presentation.revealProblems",
-        'Controls whether the problems panel is revealed when running this task or not. Takes precedence over option \"reveal\". Default is \"never\".',
+        'Controls whether the problems panel is revealed when running this task or not. Takes precedence over option "reveal". Default is "never".',
       ),
     },
     reveal: {
@@ -265,7 +265,7 @@ const presentation: IJSONSchema = {
       default: "always",
       description: nls.localize(
         "JsonSchema.tasks.presentation.reveal",
-        'Controls whether the terminal running the task is revealed or not. May be overridden by option \"revealProblems\". Default is \"always\".',
+        'Controls whether the terminal running the task is revealed or not. May be overridden by option "revealProblems". Default is "always".',
       ),
     },
     panel: {
@@ -931,7 +931,7 @@ export function updateProblemMatchers() {
     (
       definitions.problemMatcherType2.oneOf![2].items as IJSONSchema
     ).anyOf![0].enum = matcherIds;
-  } catch (err) {
+  } catch {
     console.log("Installing problem matcher ids failed");
   }
 }

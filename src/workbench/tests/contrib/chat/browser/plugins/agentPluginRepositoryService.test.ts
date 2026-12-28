@@ -698,7 +698,7 @@ suite("AgentPluginRepositoryService", () => {
   test("reclones an existing non-repository cache directory", async () => {
     const operations: string[] = [];
     const service = createService(
-      async () => true,
+      () => Promise.resolve(true),
       undefined,
       {
         revParse: async (repoDir, ref) => {
@@ -1004,7 +1004,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("refreshes an existing repository without a recorded refresh timestamp", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         return false;
@@ -1024,7 +1024,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("does not refresh an existing repository with a recent refresh timestamp", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         return false;
@@ -1073,7 +1073,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("refreshes an existing repository when refresh age is zero", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         return false;
@@ -1093,7 +1093,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("does not refresh an existing repository without a refresh policy", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         return false;
@@ -1108,7 +1108,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("does not refresh a local file marketplace repository", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         return false;
@@ -1129,7 +1129,7 @@ suite("AgentPluginRepositoryService", () => {
   ]) {
     test(`does not refresh a repository pinned to a ${sha.length} character commit SHA`, async () => {
       let pullCount = 0;
-      const service = createService(async () => true, undefined, {
+      const service = createService(() => Promise.resolve(true), undefined, {
         pull: async () => {
           pullCount++;
           return false;
@@ -1150,7 +1150,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("does not refresh again after an explicit pull already updated the repository", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         return false;
@@ -1170,7 +1170,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("keeps an existing repository after a refresh failure and records the attempt", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         throw new Error("Network unavailable");
@@ -1198,7 +1198,7 @@ suite("AgentPluginRepositoryService", () => {
   test("cancels a first-time clone when the caller token is cancelled", async () => {
     const cts = store.add(new CancellationTokenSource());
     let cloneCancelled = false;
-    const service = createService(async () => false, undefined, {
+    const service = createService(() => Promise.resolve(false), undefined, {
       cloneRepository: async (_cloneUrl, _targetDir, _ref, token) => {
         // Simulate a long-running clone that the caller aborts.
         cts.cancel();
@@ -1216,7 +1216,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("does not record a cancelled refresh attempt", async () => {
     let pullCount = 0;
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       pull: async () => {
         pullCount++;
         throw new CancellationError();
@@ -1305,7 +1305,7 @@ suite("AgentPluginRepositoryService", () => {
     for (const sha of [undefined, "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0"]) {
       test(`clones ${sourceDescriptor.kind} sources at ${sha ? "the pinned SHA instead of the ref" : "the requested ref"}`, async () => {
         const calls: { operation: string; revision: string | undefined }[] = [];
-        const service = createService(async () => false, undefined, {
+        const service = createService(() => Promise.resolve(false), undefined, {
           cloneRepository: async (_url, _directory, ref) => {
             calls.push({ operation: "clone", revision: ref });
           },
@@ -1351,7 +1351,7 @@ suite("AgentPluginRepositoryService", () => {
     test(`verifies ${sourceDescriptor.kind} pins when a clone reports a different commit`, async () => {
       const sha = "a".repeat(40);
       const calls: string[] = [];
-      const service = createService(async () => false, undefined, {
+      const service = createService(() => Promise.resolve(false), undefined, {
         cloneRepository: async () => {
           calls.push("clone");
         },
@@ -1384,7 +1384,7 @@ suite("AgentPluginRepositoryService", () => {
     test(`still checks out ${sourceDescriptor.kind} pins when reusing a cached repository`, async () => {
       const sha = "a".repeat(40);
       const calls: string[] = [];
-      const service = createService(async () => true, undefined, {
+      const service = createService(() => Promise.resolve(true), undefined, {
         cloneRepository: async () => {
           calls.push("clone");
         },
@@ -1491,7 +1491,7 @@ suite("AgentPluginRepositoryService", () => {
     const repositoryPath = "/cache/agentPlugins/github.com/microsoft/vscode";
     const refRepositoryPath =
       "/cache/agentPlugins/.marketplace-repositories/github.com/microsoft/vscode/ref_marketplace";
-    const service = createService(async () => false, undefined, {
+    const service = createService(() => Promise.resolve(false), undefined, {
       cloneRepository: async (_cloneUrl, targetDir) => {
         operations.push(`clone:start:${targetDir.path}`);
         if (targetDir.path === refRepositoryPath) {
@@ -1703,7 +1703,7 @@ suite("AgentPluginRepositoryService", () => {
     const operations: string[] = [];
     const cancellation = store.add(new CancellationTokenSource());
     const service = createService(
-      async () => true,
+      () => Promise.resolve(true),
       undefined,
       {
         revParse: async () => {
@@ -1758,7 +1758,7 @@ suite("AgentPluginRepositoryService", () => {
   test("does not invoke clone command when ensuring existing local file repository", async () => {
     let commandInvocationCount = 0;
     const service = createService(
-      async () => true,
+      () => Promise.resolve(true),
       () => {
         commandInvocationCount++;
       },
@@ -1792,7 +1792,7 @@ suite("AgentPluginRepositoryService", () => {
 
   test("updates git plugin source by pulling and checking out requested revision", async () => {
     const calls: string[] = [];
-    const service = createService(async () => true, undefined, {
+    const service = createService(() => Promise.resolve(true), undefined, {
       revParse: async () => {
         calls.push("revParse");
         return "";

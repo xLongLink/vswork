@@ -195,7 +195,7 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
     const prefix = document.getText(
       new vscode.Range(position.line, 0, position.line, position.character),
     );
-    return /\<\/?\s*[\w\d_$.]*$/.test(prefix);
+    return /<\/?\s*[\w\d_$.]*$/.test(prefix);
   }
 
   private updateLocs(

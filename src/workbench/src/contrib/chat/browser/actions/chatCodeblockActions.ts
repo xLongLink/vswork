@@ -184,7 +184,7 @@ export class CodeBlockActionRendering
     const disposable = actionViewItemService.register(
       MenuId.ChatCodeBlock,
       APPLY_IN_EDITOR_ID,
-      (action, options) => {
+      (action, _options) => {
         if (!(action instanceof MenuItemAction)) {
           return undefined;
         }
@@ -870,7 +870,7 @@ export function registerChatCodeBlockActions(): DisposableStore {
           });
         }
 
-        run(accessor: ServicesAccessor, ...args: unknown[]) {
+        run(accessor: ServicesAccessor, ..._args: unknown[]) {
           navigateCodeBlocks(accessor);
         }
       },
@@ -899,7 +899,7 @@ export function registerChatCodeBlockActions(): DisposableStore {
           });
         }
 
-        run(accessor: ServicesAccessor, ...args: unknown[]) {
+        run(accessor: ServicesAccessor, ..._args: unknown[]) {
           navigateCodeBlocks(accessor, true);
         }
       },

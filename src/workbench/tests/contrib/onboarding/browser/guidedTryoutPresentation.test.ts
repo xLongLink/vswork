@@ -323,7 +323,7 @@ suite("GuidedTryoutPresentation", () => {
     );
   });
 
-  test("forwards launch unavailability without preparing", async () => {
+  test("forwards launch unavailability without preparing", () => {
     const { launch } = registerLaunchAndGuidance();
     launch.availability = {
       kind: "unavailable",

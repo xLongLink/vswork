@@ -71,11 +71,11 @@ export function createKeybindingCommandQuery(
 }
 
 const wordFilter = or(matchesBaseContiguousSubString, matchesWords);
-const COMMAND_REGEX = /@command:\s*([^\+]+)/i;
+const COMMAND_REGEX = /@command:\s*([^+]+)/i;
 const WHEN_REGEX = /\+when:\s*(.+)/i;
 const SOURCE_REGEX = /@source:\s*(user|default|system|extension)/i;
 const EXTENSION_REGEX = /@ext:\s*((".+")|([^\s]+))/i;
-const KEYBINDING_REGEX = /@keybinding:\s*((\".+\")|(\S+))/i;
+const KEYBINDING_REGEX = /@keybinding:\s*((".+")|(\S+))/i;
 
 export class KeybindingsEditorModel extends EditorModel {
   private _keybindingItems: IKeybindingItem[];
@@ -526,7 +526,7 @@ class KeybindingItemMatches {
         ? this.matches(
             searchValue,
             keybindingItem.commandLabel,
-            (word, wordToMatchAgainst) =>
+            (word, _wordToMatchAgainst) =>
               matchesWords(word, keybindingItem.commandLabel, true),
             words,
           )
@@ -535,7 +535,7 @@ class KeybindingItemMatches {
         ? this.matches(
             searchValue,
             keybindingItem.commandDefaultLabel,
-            (word, wordToMatchAgainst) =>
+            (word, _wordToMatchAgainst) =>
               matchesWords(word, keybindingItem.commandDefaultLabel, true),
             words,
           )
@@ -552,7 +552,7 @@ class KeybindingItemMatches {
         this.sourceMatches = this.matches(
           searchValue,
           keybindingItem.source,
-          (word, wordToMatchAgainst) =>
+          (word, _wordToMatchAgainst) =>
             matchesWords(word, keybindingItem.source as string, true),
           words,
         );
@@ -561,7 +561,7 @@ class KeybindingItemMatches {
           ? this.matches(
               searchValue,
               keybindingItem.source.displayName,
-              (word, wordToMatchAgainst) =>
+              (word, _wordToMatchAgainst) =>
                 matchesWords(word, keybindingItem.commandLabel, true),
               words,
             )

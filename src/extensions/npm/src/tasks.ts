@@ -401,7 +401,7 @@ function isExcluded(folder: WorkspaceFolder, packageJsonUri: Uri) {
 
 function isDebugScript(script: string): boolean {
   const match = script.match(
-    /--(inspect|debug)(-brk)?(=((\[[0-9a-fA-F:]*\]|[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+|[a-zA-Z0-9\.]*):)?(\d+))?/,
+    /--(inspect|debug)(-brk)?(=((\[[0-9a-fA-F:]*\]|[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+|[a-zA-Z0-9.]*):)?(\d+))?/,
   );
   return match !== null;
 }
@@ -729,7 +729,7 @@ export async function getScripts(packageJsonUri: Uri) {
     const document: TextDocument =
       await workspace.openTextDocument(packageJsonUri);
     return readScripts(document);
-  } catch (e) {
+  } catch {
     const localizedParseError = l10n.t(
       "Npm task detection: failed to parse the file {0}",
       packageJsonUri.fsPath,

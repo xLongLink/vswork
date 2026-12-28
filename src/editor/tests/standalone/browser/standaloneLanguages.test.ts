@@ -70,7 +70,7 @@ suite("TokenizationSupport2Adapter", () => {
     constructor() {
       super(null!, null!);
     }
-    public override match(languageId: LanguageId, token: string): number {
+    public override match(languageId: LanguageId, _token: string): number {
       return (
         ((this.counter++ << MetadataConsts.FOREGROUND_OFFSET) |
           (languageId << MetadataConsts.LANGUAGEID_OFFSET)) >>>
@@ -81,15 +81,15 @@ suite("TokenizationSupport2Adapter", () => {
 
   class MockThemeService implements IStandaloneThemeService {
     declare readonly _serviceBrand: undefined;
-    public setTheme(themeName: string): string {
+    public setTheme(_themeName: string): string {
       throw new Error("Not implemented");
     }
-    public setAutoDetectHighContrast(autoDetectHighContrast: boolean): void {
+    public setAutoDetectHighContrast(_autoDetectHighContrast: boolean): void {
       throw new Error("Not implemented");
     }
     public defineTheme(
-      themeName: string,
-      themeData: IStandaloneThemeData,
+      _themeName: string,
+      _themeData: IStandaloneThemeData,
     ): void {
       throw new Error("Not implemented");
     }
@@ -103,18 +103,18 @@ suite("TokenizationSupport2Adapter", () => {
 
         type: ColorScheme.LIGHT,
 
-        getColor: (color: ColorIdentifier, useDefault?: boolean): Color => {
+        getColor: (_color: ColorIdentifier, _useDefault?: boolean): Color => {
           throw new Error("Not implemented");
         },
 
-        defines: (color: ColorIdentifier): boolean => {
+        defines: (_color: ColorIdentifier): boolean => {
           throw new Error("Not implemented");
         },
 
         getTokenStyleMetadata: (
-          type: string,
-          modifiers: string[],
-          modelLanguage: string,
+          _type: string,
+          _modifiers: string[],
+          _modelLanguage: string,
         ): ITokenStyle | undefined => {
           return undefined;
         },
@@ -126,7 +126,7 @@ suite("TokenizationSupport2Adapter", () => {
         tokenFontMap: [],
       };
     }
-    setColorMapOverride(colorMapOverride: Color[] | null): void {}
+    setColorMapOverride(_colorMapOverride: Color[] | null): void {}
     public getFileIconTheme(): IFileIconTheme {
       return {
         hasFileIcons: false,
@@ -167,7 +167,7 @@ suite("TokenizationSupport2Adapter", () => {
       public getInitialState(): IState {
         return MockState.INSTANCE;
       }
-      public tokenize(line: string, state: IState): ILineTokens {
+      public tokenize(_line: string, _state: IState): ILineTokens {
         return {
           tokens: providerTokens,
           endState: MockState.INSTANCE,

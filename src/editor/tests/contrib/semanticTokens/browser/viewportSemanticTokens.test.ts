@@ -107,9 +107,9 @@ suite("ViewportSemanticTokens", () => {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
             async provideDocumentRangeSemanticTokens(
-              model: ITextModel,
-              range: Range,
-              token: CancellationToken,
+              _model: ITextModel,
+              _range: Range,
+              _token: CancellationToken,
             ): Promise<SemanticTokens | null> {
               requestCount++;
               if (requestCount === 1) {

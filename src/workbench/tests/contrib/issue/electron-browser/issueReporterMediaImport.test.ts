@@ -361,9 +361,9 @@ suite("Issue reporter media import lifecycle", () => {
       }
     }
     instantiation.stub(IScreenshotToolService, screenshotTool);
-    const submit = spy(async () => false);
-    const openEditor = spy(
-      async (_input: EditorInput | IUntypedEditorInput) => undefined,
+    const submit = spy(() => Promise.resolve(false));
+    const openEditor = spy((_input: EditorInput | IUntypedEditorInput) =>
+      Promise.resolve(undefined),
     );
     const errors: string[] = [];
     const warnings: string[] = [];

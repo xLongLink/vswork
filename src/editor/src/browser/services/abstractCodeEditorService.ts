@@ -514,7 +514,7 @@ class DecorationSubTypeOptionsProvider implements IModelDecorationOptionsProvide
 
   public getOptions(
     codeEditorService: AbstractCodeEditorService,
-    writable: boolean,
+    _writable: boolean,
   ): IModelDecorationOptions {
     const options = codeEditorService.resolveDecorationOptions(
       this._parentTypeKey,

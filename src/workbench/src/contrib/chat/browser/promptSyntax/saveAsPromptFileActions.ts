@@ -42,7 +42,7 @@ class BaseSaveAsPromptFileAction extends Action2 {
     super(opts);
   }
 
-  async run(accessor: ServicesAccessor, configUri?: string): Promise<void> {
+  async run(accessor: ServicesAccessor, _configUri?: string): Promise<void> {
     const instantiationService = accessor.get(IInstantiationService);
     const codeEditorService = accessor.get(ICodeEditorService);
     const textFileService = accessor.get(ITextFileService);

@@ -974,7 +974,7 @@ class ConfigurationRegistry
   }
 
   public notifyConfigurationSchemaUpdated(
-    ...configurations: IConfigurationNode[]
+    ..._configurations: IConfigurationNode[]
   ) {
     this._onDidSchemaChange.fire();
   }

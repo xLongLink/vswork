@@ -213,8 +213,8 @@ export function registerSubagentFixtureServices(
   reg.defineInstance(
     IExtensionsWorkbenchService,
     new (class extends mock<IExtensionsWorkbenchService>() {
-      override async getExtensions() {
-        return [];
+      override getExtensions() {
+        return Promise.resolve([]);
       }
     })(),
   );
@@ -414,8 +414,8 @@ export function registerChatFixtureServices(
     IEditorService,
     new (class extends mock<IEditorService>() {
       override onDidActiveEditorChange = Event.None;
-      override async openEditor() {
-        return undefined;
+      override openEditor() {
+        return Promise.resolve(undefined);
       }
     })(),
   );
@@ -430,11 +430,11 @@ export function registerChatFixtureServices(
   reg.defineInstance(
     IWorkbenchAssignmentService,
     new (class extends mock<IWorkbenchAssignmentService>() {
-      override async getCurrentExperiments() {
-        return [];
+      override getCurrentExperiments() {
+        return Promise.resolve([]);
       }
-      override async getTreatment() {
-        return undefined;
+      override getTreatment() {
+        return Promise.resolve(undefined);
       }
       override onDidRefetchAssignments = Event.None;
     })(),
@@ -822,8 +822,8 @@ export function registerChatFixtureServices(
       override getCapabilitiesForSessionType() {
         return undefined;
       }
-      override async getChatInputCompletionTriggerCharacters() {
-        return [];
+      override getChatInputCompletionTriggerCharacters() {
+        return Promise.resolve([]);
       }
       override resolveChatResponseUri(_sessionResource: URI, href: string) {
         return href;
@@ -900,16 +900,16 @@ export function registerChatFixtureServices(
       override getCached() {
         return undefined;
       }
-      override async assess() {
-        return undefined;
+      override assess() {
+        return Promise.resolve(undefined);
       }
     })(),
   );
   reg.defineInstance(
     IChatUtilityModelService,
     new (class extends mock<IChatUtilityModelService>() {
-      override async sendRequest() {
-        return undefined;
+      override sendRequest() {
+        return Promise.resolve(undefined);
       }
     })(),
   );
@@ -919,8 +919,8 @@ export function registerChatFixtureServices(
       override getCachedTitle() {
         return undefined;
       }
-      override async generateTitle() {
-        return undefined;
+      override generateTitle() {
+        return Promise.resolve(undefined);
       }
     })(),
   );
@@ -960,11 +960,11 @@ export function registerChatFixtureServices(
   reg.defineInstance(
     IChatAttachmentResolveService,
     new (class extends mock<IChatAttachmentResolveService>() {
-      override async resolveDirectoryImages() {
-        return [];
+      override resolveDirectoryImages() {
+        return Promise.resolve([]);
       }
-      override async countDirectoryImages() {
-        return 0;
+      override countDirectoryImages() {
+        return Promise.resolve(0);
       }
     })(),
   );

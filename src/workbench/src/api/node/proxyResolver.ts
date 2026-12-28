@@ -716,7 +716,7 @@ function configureModuleLoading(
     node_module._load = function load(
       request: string,
       parent: { filename: string },
-      isMain: boolean,
+      _isMain: boolean,
     ) {
       if (request === "net") {
         return lookup.net;

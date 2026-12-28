@@ -122,7 +122,7 @@ export class AuthenticationAccessService
       if (trustedExtensionSrc) {
         trustedExtensions = JSON.parse(trustedExtensionSrc);
       }
-    } catch (err) {}
+    } catch {}
 
     // Add trusted extensions from product.json if they're not already in the list
     const trustedExtensionAuthAccess =

@@ -133,7 +133,7 @@ export class SettingsChangeRelauncher
       ),
     );
     this._register(
-      userDataSyncWorkbenchService.onDidTurnOnSync((e) => this.update(true)),
+      userDataSyncWorkbenchService.onDidTurnOnSync((_e) => this.update(true)),
     );
   }
 

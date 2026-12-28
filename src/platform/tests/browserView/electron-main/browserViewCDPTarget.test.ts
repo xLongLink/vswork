@@ -42,8 +42,8 @@ class TestSession extends Disposable implements ICDPConnection {
     super();
   }
 
-  async sendCommand(): Promise<object> {
-    return {};
+  sendCommand(): Promise<object> {
+    return Promise.resolve({});
   }
 
   override dispose(): void {

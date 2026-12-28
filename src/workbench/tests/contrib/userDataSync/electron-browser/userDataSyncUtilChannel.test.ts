@@ -15,8 +15,8 @@ import { UserDataSyncUtilChannelContribution } from "../../../../src/contrib/use
 class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
   declare readonly _serviceBrand: undefined;
 
-  async resolveUserBindings(): Promise<IStringDictionary<string>> {
-    return {};
+  resolveUserBindings(): Promise<IStringDictionary<string>> {
+    return Promise.resolve({});
   }
 
   async resolveFormattingOptions(): Promise<FormattingOptions> {

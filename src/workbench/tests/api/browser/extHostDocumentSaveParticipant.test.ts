@@ -137,7 +137,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
 
     const sub = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (e) {
+    )(function (_e) {
       throw new Error("💀");
     });
 
@@ -160,7 +160,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
 
     const sub1 = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (e) {
+    )(function (_e) {
       throw new Error("💀");
     });
     let event: vscode.TextDocumentWillSaveEvent;
@@ -190,13 +190,13 @@ suite("ExtHostDocumentSaveParticipant", () => {
     let counter = 0;
     const sub1 = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (event) {
+    )(function (_event) {
       assert.strictEqual(counter++, 0);
     });
 
     const sub2 = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (event) {
+    )(function (_event) {
       assert.strictEqual(counter++, 1);
     });
 
@@ -219,7 +219,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
     let callCount = 0;
     const sub = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (event) {
+    )(function (_event) {
       callCount += 1;
       throw new Error("boom");
     });
@@ -245,7 +245,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
     const calls: number[] = [];
     const sub1 = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (event) {
+    )(function (_event) {
       calls.push(1);
     });
 
@@ -258,7 +258,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
 
     const sub3 = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (event) {
+    )(function (_event) {
       calls.push(3);
     });
 
@@ -543,7 +543,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
 
     return participant
       .$participateInSave(resource, SaveReason.EXPLICIT)
-      .then((values) => {
+      .then((_values) => {
         sub1.dispose();
         sub2.dispose();
 
@@ -557,7 +557,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
     let didLogSomething = false;
     const participant = new ExtHostDocumentSaveParticipant(
       new (class extends NullLogService {
-        override error(message: string | Error, ...args: unknown[]): void {
+        override error(_message: string | Error, ..._args: unknown[]): void {
           didLogSomething = true;
         }
       })(),
@@ -567,7 +567,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
 
     const sub = participant.getOnWillSaveTextDocumentEvent(
       nullExtensionDescription,
-    )(function (e) {
+    )(function (_e) {
       throw new Error("boom");
     });
 

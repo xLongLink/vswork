@@ -307,7 +307,7 @@ suite("Replace Pattern test", () => {
     assertReplace("bla", /(bla)/, "hello$0", "hellobla");
 
     const searchRegex =
-      /let\s+(\w+)\s*=\s*require\s*\(\s*['"]([\w\.\-/]+)\s*['"]\s*\)\s*/;
+      /let\s+(\w+)\s*=\s*require\s*\(\s*['"]([\w.\-/]+)\s*['"]\s*\)\s*/;
     assertReplace(
       `let fs = require('fs')`,
       searchRegex,

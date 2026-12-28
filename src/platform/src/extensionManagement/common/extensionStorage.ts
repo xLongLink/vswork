@@ -340,7 +340,7 @@ export class ExtensionStorageService
       if (Array.isArray(migrationList)) {
         return migrationList;
       }
-    } catch (error) {
+    } catch {
       /* ignore */
     }
     return [];

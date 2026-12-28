@@ -124,7 +124,9 @@ suite("BrowserViewCaptureGate", () => {
       const steps: string[] = [];
 
       void gate.capture(true, () => new Promise<string>(() => {}));
-      const screenshot = gate.capture(false, async () => "visible area");
+      const screenshot = gate.capture(false, () =>
+        Promise.resolve("visible area"),
+      );
       await timeout(0);
       gate.applyChange(() => steps.push("show"));
       await timeout(BrowserViewCaptureGate.MAX_WAIT_MS - 1);

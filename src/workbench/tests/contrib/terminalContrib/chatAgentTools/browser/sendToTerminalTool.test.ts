@@ -128,7 +128,7 @@ suite("SendToTerminalTool", () => {
 
       const result = await tool.invoke(
         createInvocation(UNKNOWN_TERMINAL_ID, "ls"),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -148,7 +148,7 @@ suite("SendToTerminalTool", () => {
 
       const result = await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, "ls"),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -173,7 +173,7 @@ suite("SendToTerminalTool", () => {
 
       await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, "echo hello world"),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -191,7 +191,7 @@ suite("SendToTerminalTool", () => {
 
       const result = await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, "\u0003"),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -215,7 +215,7 @@ suite("SendToTerminalTool", () => {
 
       const result = await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, "y"),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -615,7 +615,7 @@ suite("SendToTerminalTool", () => {
 
       const result = await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, "look", true),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -634,7 +634,7 @@ suite("SendToTerminalTool", () => {
       const heredocCommand = `cat > file.txt << 'EOF'\nhello world\nEOF`;
       await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, heredocCommand),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -661,7 +661,7 @@ suite("SendToTerminalTool", () => {
       const multilineCommand = "cat > file.txt << EOF\r\ncontent\r\nEOF";
       await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, multilineCommand),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -687,7 +687,7 @@ suite("SendToTerminalTool", () => {
 
       await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, "  echo hello  "),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );
@@ -709,7 +709,7 @@ suite("SendToTerminalTool", () => {
       const continuationCommand = "echo hello \\\n  world";
       await tool.invoke(
         createInvocation(KNOWN_TERMINAL_ID, continuationCommand),
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );

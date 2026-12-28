@@ -776,7 +776,7 @@ export function renderCustomizationSummaryContent(
   languageService: ILanguageService,
   hoverService: IHoverService,
   labelService: ILabelService,
-  scrollable?: { scanDomNode(): void },
+  _scrollable?: { scanDomNode(): void },
 ): { element: HTMLElement; disposables: DisposableStore } {
   const disposables = new DisposableStore();
   const container = $("div.chat-debug-customization-summary");

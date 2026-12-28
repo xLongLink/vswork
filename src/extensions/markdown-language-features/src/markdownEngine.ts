@@ -333,7 +333,7 @@ export class MarkdownItEngine implements IMdParser {
               .toString(),
           );
         }
-      } catch (e) {
+      } catch {
         // noop
       }
       return normalizeLink(link);
@@ -431,7 +431,7 @@ export class MarkdownItEngine implements IMdParser {
       }
 
       // If original link doesn't look like a url with a scheme, assume it must be a link to a file in workspace
-      if (!/^[a-z\-]+:/i.test(href)) {
+      if (!/^[a-z-]+:/i.test(href)) {
         // Use a fake scheme for parsing
         let uri = vscode.Uri.parse("markdown-link:" + href);
 
@@ -477,7 +477,7 @@ async function getMarkdownOptions(
             language: lang,
             ignoreIllegals: true,
           }).value;
-        } catch (error) {}
+        } catch {}
       }
       return md().utils.escapeHtml(str);
     },

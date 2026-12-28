@@ -140,7 +140,7 @@ suite("DefaultConfiguration", () => {
     assert.strictEqual(actual.getValue("a"), false);
   });
 
-  test("Test registering a property and do not initialize", async () => {
+  test("Test registering a property and do not initialize", () => {
     const testObject = disposables.add(
       new DefaultConfiguration(new NullLogService()),
     );

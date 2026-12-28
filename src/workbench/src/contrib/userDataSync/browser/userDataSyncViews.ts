@@ -939,7 +939,7 @@ class ExtractedUserDataSyncActivityViewDataProvider extends UserDataSyncActivity
           await this.fileService.del(this.activityDataLocation, {
             recursive: true,
           });
-        } catch (e) {
+        } catch {
           /* ignore */
         }
         await this.userDataSyncService.extractActivityData(
@@ -1025,7 +1025,7 @@ class UserDataSyncMachinesViewDataProvider implements ITreeViewDataProvider {
       let machines = await this.getMachines();
       machines = machines
         .filter((m) => !m.disabled)
-        .sort((m1, m2) => (m1.isCurrent ? -1 : 1));
+        .sort((m1, _m2) => (m1.isCurrent ? -1 : 1));
       this.treeView.message = machines.length
         ? undefined
         : localize("no machines", "No Machines");

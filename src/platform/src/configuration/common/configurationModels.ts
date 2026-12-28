@@ -962,7 +962,7 @@ export class UserSettings extends Disposable {
       );
       this.parser.parse(content.value.toString() || "{}", this.parseOptions);
       return this.parser.configurationModel;
-    } catch (e) {
+    } catch {
       return ConfigurationModel.createEmptyModel(this.logService);
     }
   }

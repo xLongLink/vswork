@@ -104,8 +104,8 @@ class DiskFileSystemProviderAdapter implements vscode.FileSystemProvider {
     throw new Error("Method not implemented.");
   }
   watch(
-    uri: vscode.Uri,
-    options: {
+    _uri: vscode.Uri,
+    _options: {
       readonly recursive: boolean;
       readonly excludes: readonly string[];
     },

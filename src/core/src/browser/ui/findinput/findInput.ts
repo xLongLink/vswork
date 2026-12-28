@@ -263,7 +263,7 @@ export class FindInput extends Widget {
       dom.addDisposableListener(
         this.inputBox.inputElement,
         "compositionstart",
-        (e: CompositionEvent) => {
+        (_e: CompositionEvent) => {
           this.imeSessionInProgress = true;
         },
       ),
@@ -272,7 +272,7 @@ export class FindInput extends Widget {
       dom.addDisposableListener(
         this.inputBox.inputElement,
         "compositionend",
-        (e: CompositionEvent) => {
+        (_e: CompositionEvent) => {
           this.imeSessionInProgress = false;
           this._onInput.fire({ fromCompositionEnd: true });
         },
@@ -281,7 +281,7 @@ export class FindInput extends Widget {
 
     this.onkeydown(this.inputBox.inputElement, (e) => this._onKeyDown.fire(e));
     this.onkeyup(this.inputBox.inputElement, (e) => this._onKeyUp.fire(e));
-    this.oninput(this.inputBox.inputElement, (e) =>
+    this.oninput(this.inputBox.inputElement, (_e) =>
       this._onInput.fire({ fromCompositionEnd: false }),
     );
     this.onmousedown(this.inputBox.inputElement, (e) =>

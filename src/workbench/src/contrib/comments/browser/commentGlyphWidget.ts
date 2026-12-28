@@ -120,7 +120,7 @@ export class CommentGlyphWidget extends Disposable {
     this._editor = editor;
     this._commentsDecorations = this._editor.createDecorationsCollection();
     this._register(
-      this._commentsDecorations.onDidChange((e) => {
+      this._commentsDecorations.onDidChange((_e) => {
         const range =
           this._commentsDecorations.length > 0
             ? this._commentsDecorations.getRange(0)

@@ -58,7 +58,7 @@ async function isYarnPreferred(pkgPath: string): Promise<PreferredProperties> {
     if (typeof findWorkspaceRoot(pkgPath) === "string") {
       return { isPreferred: true, hasLockfile: false };
     }
-  } catch (err) {}
+  } catch {}
 
   return { isPreferred: false, hasLockfile: false };
 }

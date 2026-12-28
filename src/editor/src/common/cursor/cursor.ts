@@ -832,7 +832,7 @@ export class CursorsController extends Disposable {
     return AutoClosedAction.getAllAutoClosedCharacters(this._autoClosedActions);
   }
 
-  public startComposition(eventsCollector: ViewModelEventsCollector): void {
+  public startComposition(_eventsCollector: ViewModelEventsCollector): void {
     this._compositionState = new CompositionState(
       this._model,
       this.getSelections(),
@@ -841,7 +841,7 @@ export class CursorsController extends Disposable {
 
   public endComposition(
     eventsCollector: ViewModelEventsCollector,
-    source?: string | null | undefined,
+    source?: string | null,
   ): void {
     const reason = EditSources.cursor({
       kind: "compositionEnd",
@@ -878,7 +878,7 @@ export class CursorsController extends Disposable {
   public type(
     eventsCollector: ViewModelEventsCollector,
     text: string,
-    source?: string | null | undefined,
+    source?: string | null,
   ): void {
     const reason = EditSources.cursor({ kind: "type", detailedSource: source });
 
@@ -933,7 +933,7 @@ export class CursorsController extends Disposable {
     replacePrevCharCnt: number,
     replaceNextCharCnt: number,
     positionDelta: number,
-    source?: string | null | undefined,
+    source?: string | null,
   ): void {
     const reason = EditSources.cursor({
       kind: "compositionType",
@@ -991,8 +991,8 @@ export class CursorsController extends Disposable {
     eventsCollector: ViewModelEventsCollector,
     text: string,
     pasteOnNewLine: boolean,
-    multicursorText?: string[] | null | undefined,
-    source?: string | null | undefined,
+    multicursorText?: string[] | null,
+    source?: string | null,
     isBlock: boolean = false,
   ): void {
     const reason = EditSources.cursor({
@@ -1023,7 +1023,7 @@ export class CursorsController extends Disposable {
 
   public cut(
     eventsCollector: ViewModelEventsCollector,
-    source?: string | null | undefined,
+    source?: string | null,
   ): void {
     const reason = EditSources.cursor({ kind: "cut", detailedSource: source });
     this._executeEdit(
@@ -1045,7 +1045,7 @@ export class CursorsController extends Disposable {
   public executeCommand(
     eventsCollector: ViewModelEventsCollector,
     command: editorCommon.ICommand,
-    source?: string | null | undefined,
+    source?: string | null,
   ): void {
     const reason = EditSources.cursor({
       kind: "executeCommand",
@@ -1072,7 +1072,7 @@ export class CursorsController extends Disposable {
   public executeCommands(
     eventsCollector: ViewModelEventsCollector,
     commands: editorCommon.ICommand[],
-    source?: string | null | undefined,
+    source?: string | null,
   ): void {
     const reason = EditSources.cursor({
       kind: "executeCommands",

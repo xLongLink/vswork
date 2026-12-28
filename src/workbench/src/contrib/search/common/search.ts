@@ -238,7 +238,7 @@ export function getOutOfWorkspaceEditorResources(
 
 // Supports patterns of <path><#|:|(><line><#|:|,><col?>> optionally followed by a range suffix <-<endLine><#|:|,><endCol?>>
 const LINE_COLON_PATTERN =
-  /\s?[#:\(](?:line )?(\d*)(?:[#:,](\d*))?(?:-(\d*)(?:[#:,](\d*))?)?\)?:?\s*$/;
+  /\s?[#:(](?:line )?(\d*)(?:[#:,](\d*))?(?:-(\d*)(?:[#:,](\d*))?)?\)?:?\s*$/;
 
 export interface IFilterAndRange {
   filter: string;

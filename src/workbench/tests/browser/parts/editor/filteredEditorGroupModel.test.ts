@@ -125,7 +125,7 @@ suite("FilteredEditorGroupModel", () => {
     index = 1;
   });
 
-  test("Sticky/Unsticky count", async () => {
+  test("Sticky/Unsticky count", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -155,7 +155,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.count, 2);
   });
 
-  test("Sticky/Unsticky stickyCount", async () => {
+  test("Sticky/Unsticky stickyCount", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -185,7 +185,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.stickyCount, 0);
   });
 
-  test("Sticky/Unsticky isEmpty", async () => {
+  test("Sticky/Unsticky isEmpty", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -215,7 +215,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.count === 0, true);
   });
 
-  test("Sticky/Unsticky editors", async () => {
+  test("Sticky/Unsticky editors", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -272,7 +272,7 @@ suite("FilteredEditorGroupModel", () => {
     );
   });
 
-  test("Sticky/Unsticky activeEditor", async () => {
+  test("Sticky/Unsticky activeEditor", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -306,7 +306,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.activeEditor, null);
   });
 
-  test("Sticky/Unsticky previewEditor", async () => {
+  test("Sticky/Unsticky previewEditor", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -329,7 +329,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.previewEditor, input1);
   });
 
-  test("Sticky/Unsticky isSticky()", async () => {
+  test("Sticky/Unsticky isSticky()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -356,7 +356,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.isSticky(input2), false);
   });
 
-  test("Sticky/Unsticky isPinned()", async () => {
+  test("Sticky/Unsticky isPinned()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -382,7 +382,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.isPinned(input4), false);
   });
 
-  test("Sticky/Unsticky isActive()", async () => {
+  test("Sticky/Unsticky isActive()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -410,7 +410,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.isActive(input2), true);
   });
 
-  test("Sticky/Unsticky getEditors()", async () => {
+  test("Sticky/Unsticky getEditors()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -548,7 +548,7 @@ suite("FilteredEditorGroupModel", () => {
     );
   });
 
-  test("Sticky/Unsticky getEditorByIndex()", async () => {
+  test("Sticky/Unsticky getEditorByIndex()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -609,7 +609,7 @@ suite("FilteredEditorGroupModel", () => {
     );
   });
 
-  test("Sticky/Unsticky indexOf()", async () => {
+  test("Sticky/Unsticky indexOf()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -650,7 +650,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.indexOf(input3), 1);
   });
 
-  test("Sticky/Unsticky isFirst()", async () => {
+  test("Sticky/Unsticky isFirst()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -688,7 +688,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.isFirst(input2), false);
   });
 
-  test("Sticky/Unsticky isLast()", async () => {
+  test("Sticky/Unsticky isLast()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -726,7 +726,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.isLast(input2), true);
   });
 
-  test("Sticky/Unsticky contains()", async () => {
+  test("Sticky/Unsticky contains()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -765,7 +765,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(unstickyFilteredEditorGroup.contains(input2), true);
   });
 
-  test("Sticky/Unsticky group information", async () => {
+  test("Sticky/Unsticky group information", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(
@@ -922,7 +922,7 @@ suite("FilteredEditorGroupModel", () => {
     assert.strictEqual(label1ChangeCounterUnsticky, 1);
   });
 
-  test("Sticky/Unsticky isTransient()", async () => {
+  test("Sticky/Unsticky isTransient()", () => {
     const model = createEditorGroupModel();
 
     const stickyFilteredEditorGroup = disposables.add(

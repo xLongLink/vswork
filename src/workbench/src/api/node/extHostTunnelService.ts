@@ -153,8 +153,9 @@ export function getRootProcesses(stdout: string) {
   const lines = stdout.trim().split("\n");
   const mapped: { pid: number; cmd: string; ppid: number }[] = [];
   lines.forEach((line) => {
-    const match =
-      /^\d+\s+\D+\s+root\s+(\d+)\s+(\d+).+\d+\:\d+\:\d+\s+(.+)$/.exec(line)!;
+    const match = /^\d+\s+\D+\s+root\s+(\d+)\s+(\d+).+\d+:\d+:\d+\s+(.+)$/.exec(
+      line,
+    )!;
     if (match && match.length >= 4) {
       mapped.push({
         pid: parseInt(match[1], 10),
@@ -329,7 +330,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
     try {
       tcp = await fs.promises.readFile("/proc/net/tcp", "utf8");
       tcp6 = await fs.promises.readFile("/proc/net/tcp6", "utf8");
-    } catch (e) {
+    } catch {
       // File reading error. No additional handling needed.
     }
     const connections: { socket: number; ip: string; port: number }[] =
@@ -338,7 +339,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
     const procSockets: string = await new Promise((resolve) => {
       exec(
         "ls -l /proc/[0-9]*/fd/[0-9]* | grep socket:",
-        (error, stdout, stderr) => {
+        (error, stdout, _stderr) => {
           resolve(stdout);
         },
       );
@@ -366,7 +367,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
           );
           processes.push({ pid, cwd, cmd });
         }
-      } catch (e) {
+      } catch {
         //
       }
     }
@@ -388,7 +389,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
     );
     if (unFoundConnections.length > 0) {
       const rootProcesses: string = await new Promise((resolve) => {
-        exec("ps -F -A -l | grep root", (error, stdout, stderr) => {
+        exec("ps -F -A -l | grep root", (error, stdout, _stderr) => {
           resolve(stdout);
         });
       });

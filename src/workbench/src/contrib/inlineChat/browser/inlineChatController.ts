@@ -520,7 +520,7 @@ export class InlineChatController implements IEditorContribution {
       }),
     );
 
-    const defaultPlaceholderObs = visibleSessionObs.map((session, r) => {
+    const defaultPlaceholderObs = visibleSessionObs.map((session, _r) => {
       return session?.initialSelection.isEmpty()
         ? localize("placeholder", "Generate code")
         : localize("placeholderWithSelection", "Modify selected code");

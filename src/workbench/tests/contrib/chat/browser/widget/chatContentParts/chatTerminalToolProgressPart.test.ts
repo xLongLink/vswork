@@ -1720,8 +1720,8 @@ suite("ChatTerminalToolOutputSection layout", () => {
       store.add(marker);
       const xterm = new (class extends mock<XtermTerminal>() {
         override readonly raw = raw;
-        override async getRangeAsVT(): Promise<string> {
-          return "test output\r\n";
+        override getRangeAsVT(): Promise<string> {
+          return Promise.resolve("test output\r\n");
         }
       })();
       const command = new (class extends mock<ITerminalCommand>() {

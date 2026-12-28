@@ -19,7 +19,7 @@ function spawnAsPromised(command: string, args: string[]): Promise<string> {
     child.on("error", (err) => {
       reject(err);
     });
-    child.on("close", (code) => {
+    child.on("close", (_code) => {
       resolve(stdout);
     });
   });
@@ -48,7 +48,7 @@ export async function hasChildProcesses(
             return true;
           }
         },
-        (error) => {
+        (_error) => {
           return true;
         },
       );
@@ -94,7 +94,7 @@ export function prepareCommand(
   switch (shellType) {
     case ShellType.powershell:
       quote = (s: string) => {
-        s = s.replace(/\'/g, `''`);
+        s = s.replace(/'/g, `''`);
         if (s.length > 0 && s.charAt(s.length - 1) === "\\") {
           return `'${s}\\'`;
         }
@@ -138,7 +138,7 @@ export function prepareCommand(
         // cmd /C "node -e "console.log(process.argv)" """A^>0"""" # prints "A>0"
         // cmd /C "node -e "console.log(process.argv)" "foo^> bar"" # prints foo> bar
         // Outside of the cmd /C, it could be a simple quoting, but here, the ^ is needed too
-        s = s.replace(/\"/g, '""');
+        s = s.replace(/"/g, '""');
         s = s.replace(/([><!^&|])/g, "^$1");
         return ' "'.split("").some((char) => s.includes(char)) || s.length === 0
           ? `"${s}"`
@@ -176,12 +176,12 @@ export function prepareCommand(
 
     case ShellType.bash: {
       quote = (s: string) => {
-        s = s.replace(/(["'\\\$!><#()\[\]*&^| ;{}?`])/g, "\\$1");
+        s = s.replace(/(["'\\$!><#()[\]*&^| ;{}?`])/g, "\\$1");
         return s.length === 0 ? `""` : s;
       };
 
       const hardQuote = (s: string) => {
-        return /[^\w@%\/+=,.:^-]/.test(s) ? `'${s.replace(/'/g, `'\\''`)}'` : s;
+        return /[^\w@%/+=,.:^-]/.test(s) ? `'${s.replace(/'/g, `'\\''`)}'` : s;
       };
 
       if (cwd) {

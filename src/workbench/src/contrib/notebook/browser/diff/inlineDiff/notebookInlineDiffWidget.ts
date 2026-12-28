@@ -90,7 +90,7 @@ export class NotebookInlineDiffWidget extends Disposable {
   private createNotebookWidget(
     input: NotebookDiffEditorInput,
     groupId: number,
-    rootElement: HTMLElement | undefined,
+    _rootElement: HTMLElement | undefined,
   ) {
     const contributions =
       NotebookEditorExtensionsRegistry.getSomeEditorContributions([

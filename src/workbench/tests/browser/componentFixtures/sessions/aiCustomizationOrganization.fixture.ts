@@ -594,14 +594,14 @@ function createLocalPromptsService(data: ILocalFixtureData): IPromptsService {
     override async findAgentSkills() {
       return [...(data.skills ?? [])];
     }
-    override async getPromptSlashCommands() {
-      return [];
+    override getPromptSlashCommands() {
+      return Promise.resolve([]);
     }
-    override async getHooks() {
-      return undefined;
+    override getHooks() {
+      return Promise.resolve(undefined);
     }
-    override async listAgentInstructions() {
-      return [];
+    override listAgentInstructions() {
+      return Promise.resolve([]);
     }
     override async getInstructionFiles(): Promise<readonly IInstructionFile[]> {
       return (data.instructions ?? []).map((file) => ({
@@ -610,8 +610,8 @@ function createLocalPromptsService(data: ILocalFixtureData): IPromptsService {
         pattern: file.pattern,
       }));
     }
-    override async getSourceFolders() {
-      return [];
+    override getSourceFolders() {
+      return Promise.resolve([]);
     }
   })();
 }
@@ -954,8 +954,8 @@ function createAgentHostItemProvider(
       new FixtureAgentHostCustomizationService(customizations),
       promptsService,
       new (class extends mock<IChatExtensionCustomizationsService>() {
-        override async getExtensionPromptFiles() {
-          return [];
+        override getExtensionPromptFiles() {
+          return Promise.resolve([]);
         }
       })(),
       new NullAgenticSkillsService(),
@@ -1167,8 +1167,8 @@ async function renderOrganization(
         IChatSessionsService,
         new (class extends mock<IChatSessionsService>() {
           override readonly onDidChangeCustomizations = Event.None;
-          override async getCustomizations() {
-            return undefined;
+          override getCustomizations() {
+            return Promise.resolve(undefined);
           }
           override getRegisteredChatSessionItemProviders() {
             return [];

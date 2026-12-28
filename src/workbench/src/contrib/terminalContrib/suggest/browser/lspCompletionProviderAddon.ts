@@ -55,7 +55,7 @@ export class LspCompletionProviderAddon
       : [" ", "("];
   }
 
-  activate(terminal: Terminal): void {
+  activate(_terminal: Terminal): void {
     // console.log('activate');
   }
 

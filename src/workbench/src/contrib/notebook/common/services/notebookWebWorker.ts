@@ -579,11 +579,11 @@ export class NotebookWorker
     }
 
     // Internally we use internalMetadata.cellId for diffing, hence update the internalMetadata.cellId
-    original.cells.map((cell, index) => {
+    original.cells.map((cell, _index) => {
       cell.internalMetadata = cell.internalMetadata || {};
       cell.internalMetadata.internalId = (cell.metadata?.id as string) || "";
     });
-    modified.cells.map((cell, index) => {
+    modified.cells.map((cell, _index) => {
       cell.internalMetadata = cell.internalMetadata || {};
       cell.internalMetadata.internalId = (cell.metadata?.id as string) || "";
     });

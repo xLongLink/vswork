@@ -234,7 +234,7 @@ suite("Sessions - New Nested Session composer", () => {
           (() => getNoWorkspaceChoicePresentation(undefined)),
         describeFolder: host.describeFolder ?? (() => undefined),
         sessionWorkspace: host.sessionWorkspace,
-        folderExists: host.folderExists ?? (async () => true),
+        folderExists: host.folderExists ?? (() => Promise.resolve(true)),
         openLocalFolder: async () => URI.file("/opened"),
       }),
     );
@@ -1173,7 +1173,7 @@ suite("Sessions - New Nested Session composer", () => {
   test("a send waits for the latest folder existence check after a refresh is superseded", async () => {
     const superseded = new DeferredPromise<boolean>();
     const refreshed = new DeferredPromise<boolean>();
-    let folderExists = async () => true;
+    let folderExists = () => Promise.resolve(true);
     const h = createControls(constObservable(support(repo)), git, {
       folderExists: () => folderExists(),
     });

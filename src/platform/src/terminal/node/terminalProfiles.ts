@@ -225,7 +225,7 @@ async function detectAvailableWindowsProfiles(
           resultProfiles.push(wslProfile);
         }
       }
-    } catch (e) {
+    } catch {
       if (logIfWslNotInstalled) {
         logService?.trace(
           "WSL is not installed, so could not detect WSL profiles",

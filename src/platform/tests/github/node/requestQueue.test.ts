@@ -639,7 +639,7 @@ suite("RequestQueue", () => {
     const cancellationToken = await started.p;
     scheduler.advanceBy(10);
     await rejected;
-    const value = await queue.enqueue(context(), async () => "next");
+    const value = await queue.enqueue(context(), () => Promise.resolve("next"));
     await release.complete();
     assert.deepStrictEqual(
       {

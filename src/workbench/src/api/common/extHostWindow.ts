@@ -102,7 +102,7 @@ export class ExtHostWindow implements ExtHostWindowShape {
       uriAsString = stringOrUri;
       try {
         stringOrUri = URI.parse(stringOrUri);
-      } catch (e) {
+      } catch {
         return Promise.reject(`Invalid uri - '${stringOrUri}'`);
       }
     }

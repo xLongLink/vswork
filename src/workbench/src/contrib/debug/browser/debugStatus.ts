@@ -72,7 +72,7 @@ export class DebugStatusContribution implements IWorkbenchContribution {
     this.toDispose.push(
       this.debugService
         .getConfigurationManager()
-        .onDidSelectConfiguration((e) => {
+        .onDidSelectConfiguration((_e) => {
           this.entryAccessor?.update(this.entry);
         }),
     );

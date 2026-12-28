@@ -101,7 +101,7 @@ suite("Workbench - TerminalStatusList", () => {
     deepStrictEqual(result, { id: "test", severity: Severity.Info });
   });
 
-  test("primary is not updated to status without an icon", async () => {
+  test("primary is not updated to status without an icon", () => {
     list.add({ id: "test", severity: Severity.Info, icon: Codicon.check });
     list.add({ id: "warning", severity: Severity.Warning });
     deepStrictEqual(list.primary, {

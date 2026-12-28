@@ -227,7 +227,7 @@ class NativeIssueContribution extends BaseIssueContribution {
     };
 
     this._register(
-      configurationService.onDidChangeConfiguration((e) => {
+      configurationService.onDidChangeConfiguration((_e) => {
         if (
           !configurationService.getValue<boolean>(
             "extensions.experimental.issueQuickAccess",

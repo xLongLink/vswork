@@ -527,7 +527,7 @@ export class CodeApplication extends Disposable {
     // !!! DO NOT CHANGE without consulting the documentation !!!
     //
 
-    const isUrlFromWindow = (requestingUrl?: string | undefined) =>
+    const isUrlFromWindow = (requestingUrl?: string) =>
       requestingUrl?.startsWith(
         `${Schemas.vscodeFileResource}://${VSCODE_AUTHORITY}`,
       );

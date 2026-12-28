@@ -202,7 +202,7 @@ export class MouseHandler extends ViewEventHandler {
       dom.addDisposableListener(
         this.viewHelper.viewDomNode,
         dom.EventType.POINTER_UP,
-        (e: PointerEvent) => {
+        (_e: PointerEvent) => {
           this._mouseDownOperation.onPointerUp();
         },
       ),
@@ -324,7 +324,9 @@ export class MouseHandler extends ViewEventHandler {
     this._mouseDownOperation.onCursorStateChanged(e);
     return false;
   }
-  public override onFocusChanged(e: viewEvents.ViewFocusChangedEvent): boolean {
+  public override onFocusChanged(
+    _e: viewEvents.ViewFocusChangedEvent,
+  ): boolean {
     return false;
   }
   // --- end event handlers

@@ -35,7 +35,7 @@ export class TestDialogService implements IDialogService {
     this.confirmResult = result;
   }
 
-  async confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
+  async confirm(_confirmation: IConfirmation): Promise<IConfirmationResult> {
     if (this.confirmResult) {
       const confirmResult = this.confirmResult;
       this.confirmResult = undefined;

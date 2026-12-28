@@ -160,8 +160,8 @@ export class TestUsageService
 
   // Stub implementations for missing methods
   async initializeExtensionUsageCache(): Promise<void> {}
-  async extensionUsesAuth(extensionId: string): Promise<boolean> {
-    return false;
+  extensionUsesAuth(_extensionId: string): Promise<boolean> {
+    return Promise.resolve(false);
   }
 }
 
@@ -209,8 +209,8 @@ export class TestMcpUsageService
 
   // Stub implementations for missing methods
   async initializeUsageCache(): Promise<void> {}
-  async hasUsedAuth(mcpServerId: string): Promise<boolean> {
-    return false;
+  hasUsedAuth(_mcpServerId: string): Promise<boolean> {
+    return Promise.resolve(false);
   }
 }
 
@@ -525,8 +525,8 @@ export class TestAuthenticationService
   isDynamicAuthenticationProvider(): boolean {
     return false;
   }
-  async getSessions(): Promise<readonly AuthenticationSession[]> {
-    return [];
+  getSessions(): Promise<readonly AuthenticationSession[]> {
+    return Promise.resolve([]);
   }
   async createSession(): Promise<AuthenticationSession> {
     return createSession();

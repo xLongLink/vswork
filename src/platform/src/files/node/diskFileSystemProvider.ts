@@ -176,7 +176,7 @@ export class DiskFileSystemProvider
   private async statIgnoreError(resource: URI): Promise<IStat | undefined> {
     try {
       return await this.stat(resource);
-    } catch (error) {
+    } catch {
       return undefined;
     }
   }
@@ -416,7 +416,7 @@ export class DiskFileSystemProvider
         // we refuse to write atomically.
         return false;
       }
-    } catch (error) {
+    } catch {
       // ignore stat errors here and just proceed trying to write
     }
 
@@ -458,7 +458,7 @@ export class DiskFileSystemProvider
             useTrash: false,
             atomic: false,
           });
-        } catch (error) {
+        } catch {
           // ignore - we want the outer error to bubble up
         }
 
@@ -611,7 +611,7 @@ export class DiskFileSystemProvider
   private async isNamedPipe(filePath: string): Promise<boolean> {
     try {
       return (await promises.stat(filePath)).isFIFO();
-    } catch (error) {
+    } catch {
       return false; // a file that does not exist gets created as regular file
     }
   }
@@ -994,7 +994,7 @@ export class DiskFileSystemProvider
               const { stat, symbolicLink } =
                 await SymlinkSupport.stat(filePath);
               isDirectory = stat.isDirectory() && !symbolicLink;
-            } catch (statError) {
+            } catch {
               // ignore
             }
 

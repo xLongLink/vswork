@@ -2015,7 +2015,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
           clear: () => this.clear(),
           enableFind: true,
           rendererOptions: {
-            renderTextEditsAsSummary: (uri) => {
+            renderTextEditsAsSummary: (_uri) => {
               return true;
             },
             referencesExpandedWhenEmptyResponse: false,
@@ -2753,7 +2753,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
   /** @param showReason why it shows the chat ({@link shownSession}). */
   private async showModel(
     token: CancellationToken,
-    modelRef?: IChatModelReference | undefined,
+    modelRef?: IChatModelReference,
     startNewSession = true,
     ignoreTransferredSession = false,
     inputBeforeLoad?: string,

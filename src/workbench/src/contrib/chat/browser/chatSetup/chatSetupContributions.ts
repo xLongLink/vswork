@@ -924,7 +924,7 @@ export class ChatSetupContribution
     ): void {
       CommandsRegistry.registerCommand(
         coreCommand,
-        async (accessor, ...args) => {
+        async (accessor, ..._args) => {
           const commandService = accessor.get(ICommandService);
           const codeEditorService = accessor.get(ICodeEditorService);
           const markerService = accessor.get(IMarkerService);

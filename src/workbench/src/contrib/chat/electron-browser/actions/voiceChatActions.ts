@@ -792,7 +792,7 @@ export class QuickVoiceChatAction extends VoiceChatWithHoldModeAction {
 
 const primaryVoiceActionMenu = (
   when: ContextKeyExpression | undefined,
-  chatLocationOnlyWhen?: ContextKeyExpression | undefined,
+  chatLocationOnlyWhen?: ContextKeyExpression,
 ) => {
   return [
     {
@@ -1361,7 +1361,7 @@ export class StopReadChatItemAloud extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor, ...args: unknown[]) {
+  async run(accessor: ServicesAccessor, ..._args: unknown[]) {
     ChatSynthesizerSessions.getInstance(
       accessor.get(IInstantiationService),
     ).stop();

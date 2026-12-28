@@ -95,7 +95,7 @@ suite("Buffer Content Tracker", () => {
     );
     instantiationService.stub(IAccessibilitySignalService, {
       playSignal: async () => {},
-      isSoundEnabled(signal: unknown) {
+      isSoundEnabled(_signal: unknown) {
         return false;
       },
     });

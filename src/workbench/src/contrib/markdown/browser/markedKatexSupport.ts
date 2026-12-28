@@ -86,7 +86,7 @@ export class MarkedKatexSupport {
         }
         // Allow through lists of numbers with units or bare words like 'block'
         // Main goal is to block things like 'url()'.
-        if (/^(([\d\.\-]+\w*\s?)+|\w+)$/.test(value)) {
+        if (/^(([\d.-]+\w*\s?)+|\w+)$/.test(value)) {
           sanitizedProps.push(`${prop}: ${value}`);
         }
       }

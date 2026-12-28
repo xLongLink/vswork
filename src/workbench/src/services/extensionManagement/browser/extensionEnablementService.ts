@@ -444,7 +444,7 @@ export class ExtensionEnablementService
     try {
       this.throwErrorIfCannotChangeEnablement(extension);
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -457,7 +457,7 @@ export class ExtensionEnablementService
     try {
       this.throwErrorIfCannotChangeWorkspaceEnablement(extension);
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -767,7 +767,7 @@ export class ExtensionEnablementService
               true,
             );
             extensionsToEnable.splice(index, 1, extension);
-          } catch (error) {
+          } catch {
             /*Do not add*/
           }
         }

@@ -17,7 +17,7 @@ export function fetchHTMLDataProviders(
     try {
       const content = await requestService.getContent(p);
       return parseHTMLData(p, content);
-    } catch (e) {
+    } catch {
       return newHTMLDataProvider(p, { version: 1 });
     }
   });
@@ -30,7 +30,7 @@ function parseHTMLData(id: string, source: string): IHTMLDataProvider {
 
   try {
     rawData = JSON.parse(source);
-  } catch (err) {
+  } catch {
     return newHTMLDataProvider(id, { version: 1 });
   }
 

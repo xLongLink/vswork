@@ -360,7 +360,7 @@ class TerminalSuggestContribution
   }
 
   private _updateContainerForTarget(
-    target: TerminalLocation | undefined,
+    _target: TerminalLocation | undefined,
   ): void {
     const addon = this._addon.value;
     if (!addon || !this._ctx.instance.xterm?.raw) {

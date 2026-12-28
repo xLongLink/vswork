@@ -515,8 +515,8 @@ suite("MainThreadTask terminate", () => {
               void runOptions.complete(options!);
               return new Promise<never>(() => {});
             }
-            override async getActiveTasks() {
-              return [];
+            override getActiveTasks() {
+              return Promise.resolve([]);
             }
             override async terminate(task: ContributedTask) {
               terminated.push(

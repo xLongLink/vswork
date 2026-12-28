@@ -209,11 +209,11 @@ export class TreePool extends Disposable {
 class ChatListTreeDelegate implements IListVirtualDelegate<IChatResponseProgressFileTreeData> {
   static readonly ITEM_HEIGHT = 22;
 
-  getHeight(element: IChatResponseProgressFileTreeData): number {
+  getHeight(_element: IChatResponseProgressFileTreeData): number {
     return ChatListTreeDelegate.ITEM_HEIGHT;
   }
 
-  getTemplateId(element: IChatResponseProgressFileTreeData): string {
+  getTemplateId(_element: IChatResponseProgressFileTreeData): string {
     return "chatListTreeTemplate";
   }
 }

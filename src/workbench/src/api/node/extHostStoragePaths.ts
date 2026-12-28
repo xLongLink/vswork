@@ -122,7 +122,7 @@ class Lock extends Disposable {
     super.dispose();
     try {
       fs.unlinkSync(this.filename);
-    } catch (err) {}
+    } catch {}
   }
 
   public async setWillRelease(timeUntilReleaseMs: number): Promise<void> {
@@ -236,7 +236,7 @@ function processExists(pid: number): boolean {
   try {
     process.kill(pid, 0); // throws an exception if the process doesn't exist anymore.
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -325,7 +325,7 @@ async function tryDeleteAndAcquireLock(
   logService.info(`Lock '${filename}': Deleting a stale lock.`);
   try {
     await fs.promises.unlink(filename);
-  } catch (err) {
+  } catch {
     // cannot delete the file
     // maybe the file is already deleted
   }

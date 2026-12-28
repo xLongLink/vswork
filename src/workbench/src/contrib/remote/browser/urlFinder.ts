@@ -41,7 +41,7 @@ export class UrlFinder extends Disposable {
    * http://0.0.0.0:4000 - Elixir Phoenix
    */
   private static readonly localUrlRegex =
-    /\b\w{0,20}(?::\/\/)?(?:localhost|127\.0\.0\.1|0\.0\.0\.0|:\d{2,5})[\w\-\.\~:\/\?\#[\]\@!\$&\(\)\*\+\,\;\=]*/gim;
+    /\b\w{0,20}(?::\/\/)?(?:localhost|127\.0\.0\.1|0\.0\.0\.0|:\d{2,5})[\w\-.~:/?#[\]@!$&()*+,;=]*/gim;
   private static readonly extractPortRegex =
     /(localhost|127\.0\.0\.1|0\.0\.0\.0):(\d{1,5})/;
   /**
@@ -186,7 +186,7 @@ export class UrlFinder extends Disposable {
         let serverUrl;
         try {
           serverUrl = new URL(match);
-        } catch (e) {
+        } catch {
           // Not a valid URL
         }
         if (serverUrl) {

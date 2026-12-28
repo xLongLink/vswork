@@ -130,7 +130,7 @@ export class LoopingAnimatedValue implements IAnimatedValue {
     private readonly _interpolationFunction: InterpolationFunction,
   ) {}
 
-  isFinished(nowMs: number): boolean {
+  isFinished(_nowMs: number): boolean {
     return false;
   }
 

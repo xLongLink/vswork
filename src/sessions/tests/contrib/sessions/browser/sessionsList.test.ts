@@ -14992,7 +14992,9 @@ suite("Sessions - SessionsList", () => {
                 opened++;
               },
               canOpenSession:
-                scenario === "denied" ? async () => false : undefined,
+                scenario === "denied"
+                  ? () => Promise.resolve(false)
+                  : undefined,
             },
           ),
         );
@@ -24938,7 +24940,7 @@ suite("Sessions - SessionsList", () => {
       InboxPriorityOrder.HeadStart,
       InboxPriorityOrder.Strict,
     ]) {
-      test(`inbox orders comparison groups and ordinary sessions alike by attention priority and activity (${priorityOrder})`, async () => {
+      test(`inbox orders comparison groups and ordinary sessions alike by attention priority and activity (${priorityOrder})`, () => {
         const { list, attempt1 } = renderComparison(
           undefined,
           "all",
@@ -31473,7 +31475,7 @@ suite("Sessions - SessionsList", () => {
 
     test("does not resolve timestamps while chat rows are virtualized offscreen", () => {
       let timestampSubscriptions = 0;
-      const onDidResolveTimestamp: Event<void> = (listener) => {
+      const onDidResolveTimestamp: Event<void> = (_listener) => {
         timestampSubscriptions++;
         return toDisposable(() => timestampSubscriptions--);
       };
@@ -35158,7 +35160,7 @@ suite("Sessions - SessionsList", () => {
       ]);
     });
 
-    test("marks the row of a session pinned in the grid as sticky, and only that row", async () => {
+    test("marks the row of a session pinned in the grid as sticky, and only that row", () => {
       const pinned = createTestSession("Pinned").session;
       const other = createTestSession("Other").session;
       const inGrid = (session: ISession, sticky: boolean) =>
@@ -38917,9 +38919,8 @@ suite("Sessions - SessionsList", () => {
     }
 
     test("refuses to open when the trust gate returns false: no mark-read, no open", async () => {
-      const { harness, container, opened } = renderGatedList(
-        "Untrusted",
-        async () => false,
+      const { harness, container, opened } = renderGatedList("Untrusted", () =>
+        Promise.resolve(false),
       );
 
       clickRow(findSessionRow(container, "Untrusted"));

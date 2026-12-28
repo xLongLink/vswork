@@ -207,7 +207,7 @@ function resolveCopyDestinationSetting(
   ]);
 
   return outDest.replaceAll(
-    /(?<escape>\\\$)|(?<!\\)\$\{(?<name>\w+)(?:\/(?<pattern>(?:\\\/|[^\}\/])+)\/(?<replacement>(?:\\\/|[^\}\/])*)\/)?\}/g,
+    /(?<escape>\\\$)|(?<!\\)\$\{(?<name>\w+)(?:\/(?<pattern>(?:\\\/|[^}/])+)\/(?<replacement>(?:\\\/|[^}/])*)\/)?\}/g,
     (match, _escape, name, pattern, replacement, _offset, _str, groups) => {
       if (groups?.escape) {
         return "$";
@@ -224,7 +224,7 @@ function resolveCopyDestinationSetting(
             new RegExp(replaceTransformEscapes(pattern)),
             replaceTransformEscapes(replacement),
           );
-        } catch (e) {
+        } catch {
           console.log(
             `Error applying 'resolveCopyDestinationSetting' transform: ${pattern} -> ${replacement}`,
           );

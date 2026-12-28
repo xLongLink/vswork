@@ -505,7 +505,7 @@ export async function extractTreeDropData(
       editors.push(
         ...createDraggedEditorInputFromRawResourcesData(rawResourcesData),
       );
-    } catch (error) {
+    } catch {
       // Invalid transfer
     }
   }
@@ -652,7 +652,7 @@ export class ResourcesDropHandler {
             toOpen.push({ folderUri: stat.resource });
             folderURIs.push({ uri: stat.resource });
           }
-        } catch (error) {
+        } catch {
           // Ignore error
         }
       }),
@@ -979,7 +979,7 @@ export class CompositeDragAndDropData implements IDragAndDropData {
     private id: string,
   ) {}
 
-  update(dataTransfer: DataTransfer): void {
+  update(_dataTransfer: DataTransfer): void {
     // no-op
   }
 
@@ -1326,28 +1326,28 @@ export class ResourceListDnDHandler<T> implements IListDragAndDrop<T> {
   }
 
   protected onWillDragElements(
-    elements: readonly T[],
-    originalEvent: DragEvent,
+    _elements: readonly T[],
+    _originalEvent: DragEvent,
   ): void {
     // noop
   }
 
   onDragOver(
-    data: IDragAndDropData,
-    targetElement: T,
-    targetIndex: number,
-    targetSector: ListViewTargetSector | undefined,
-    originalEvent: DragEvent,
+    _data: IDragAndDropData,
+    _targetElement: T,
+    _targetIndex: number,
+    _targetSector: ListViewTargetSector | undefined,
+    _originalEvent: DragEvent,
   ): boolean | ITreeDragOverReaction {
     return false;
   }
 
   drop(
-    data: IDragAndDropData,
-    targetElement: T,
-    targetIndex: number,
-    targetSector: ListViewTargetSector | undefined,
-    originalEvent: DragEvent,
+    _data: IDragAndDropData,
+    _targetElement: T,
+    _targetIndex: number,
+    _targetSector: ListViewTargetSector | undefined,
+    _originalEvent: DragEvent,
   ): void {}
 
   dispose(): void {}

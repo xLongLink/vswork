@@ -281,35 +281,35 @@ export class TestMcpRegistry implements IMcpRegistry {
   discoverCollections(): Promise<McpCollectionDefinition[]> {
     throw new Error("Method not implemented.");
   }
-  registerDelegate(delegate: IMcpHostDelegate): IDisposable {
+  registerDelegate(_delegate: IMcpHostDelegate): IDisposable {
     throw new Error("Method not implemented.");
   }
-  registerCollection(collection: McpCollectionDefinition): IDisposable {
+  registerCollection(_collection: McpCollectionDefinition): IDisposable {
     throw new Error("Method not implemented.");
   }
   resetTrust(): void {
     throw new Error("Method not implemented.");
   }
-  clearSavedInputs(scope: StorageScope, inputId?: string): Promise<void> {
+  clearSavedInputs(_scope: StorageScope, _inputId?: string): Promise<void> {
     throw new Error("Method not implemented.");
   }
   editSavedInput(
-    inputId: string,
-    folderData: IWorkspaceFolderData | undefined,
-    configSection: string,
-    target: ConfigurationTarget,
+    _inputId: string,
+    _folderData: IWorkspaceFolderData | undefined,
+    _configSection: string,
+    _target: ConfigurationTarget,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
   setSavedInput(
-    inputId: string,
-    target: ConfigurationTarget,
-    value: string,
+    _inputId: string,
+    _target: ConfigurationTarget,
+    _value: string,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
   getSavedInputs(
-    scope: StorageScope,
+    _scope: StorageScope,
   ): Promise<{ [id: string]: IResolvedValue }> {
     throw new Error("Method not implemented.");
   }

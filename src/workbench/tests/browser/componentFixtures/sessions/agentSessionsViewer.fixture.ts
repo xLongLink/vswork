@@ -172,8 +172,8 @@ function createAgentSessionInstantiationService(ctx: ComponentFixtureContext) {
           override readonly onDidChangeSessionItems = Event.None;
           override readonly onDidChangeAvailability = Event.None;
           override readonly onDidChangeInProgress = Event.None;
-          override async resolveChatSessionItem() {
-            return undefined;
+          override resolveChatSessionItem() {
+            return Promise.resolve(undefined);
           }
         })(),
       );

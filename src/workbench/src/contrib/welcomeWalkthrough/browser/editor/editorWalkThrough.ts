@@ -79,11 +79,11 @@ export class EditorWalkThroughAction extends Action2 {
 export class EditorWalkThroughInputSerializer implements IEditorSerializer {
   static readonly ID = typeId;
 
-  public canSerialize(editorInput: EditorInput): boolean {
+  public canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
-  public serialize(editorInput: EditorInput): string {
+  public serialize(_editorInput: EditorInput): string {
     return "";
   }
 

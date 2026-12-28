@@ -8,14 +8,14 @@ import * as vscode from "vscode";
 import { snippetForFunctionCall } from "../../languageFeatures/util/snippetForFunctionCall";
 
 suite("typescript function call snippets", () => {
-  test("Should use label as function name", async () => {
+  test("Should use label as function name", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "abc" }, []).snippet.value,
       "abc()$0",
     );
   });
 
-  test("Should use insertText string to override function name", async () => {
+  test("Should use insertText string to override function name", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "abc", insertText: "def" }, []).snippet
         .value,
@@ -23,7 +23,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should return insertText as-is if it is already a snippet", async () => {
+  test("Should return insertText as-is if it is already a snippet", () => {
     assert.strictEqual(
       snippetForFunctionCall(
         { label: "abc", insertText: new vscode.SnippetString("bla()$0") },
@@ -33,7 +33,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should return insertText as-is if it is already a snippet", async () => {
+  test("Should return insertText as-is if it is already a snippet", () => {
     assert.strictEqual(
       snippetForFunctionCall(
         { label: "abc", insertText: new vscode.SnippetString("bla()$0") },
@@ -43,7 +43,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should extract parameter from display parts", async () => {
+  test("Should extract parameter from display parts", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "activate" }, [
         { text: "function", kind: "keyword" },
@@ -65,7 +65,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should extract all parameters from display parts", async () => {
+  test("Should extract all parameters from display parts", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foo" }, [
         { text: "function", kind: "keyword" },
@@ -97,7 +97,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should create empty placeholder at rest parameter", async () => {
+  test("Should create empty placeholder at rest parameter", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foo" }, [
         { text: "function", kind: "keyword" },
@@ -126,7 +126,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should skip over inline function and object types when extracting parameters", async () => {
+  test("Should skip over inline function and object types when extracting parameters", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foo" }, [
         { text: "function", kind: "keyword" },
@@ -189,7 +189,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should skip over return type while extracting parameters", async () => {
+  test("Should skip over return type while extracting parameters", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foo" }, [
         { text: "function", kind: "keyword" },
@@ -227,7 +227,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should skip over prefix type while extracting parameters", async () => {
+  test("Should skip over prefix type while extracting parameters", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foo" }, [
         { text: "(", kind: "punctuation" },
@@ -282,7 +282,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should complete property names", async () => {
+  test("Should complete property names", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "methoda" }, [
         { text: "(", kind: "punctuation" },
@@ -304,14 +304,14 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should escape snippet syntax in method name", async () => {
+  test("Should escape snippet syntax in method name", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "$abc" }, []).snippet.value,
       "\\$abc()$0",
     );
   });
 
-  test("Should not include object key signature in completion, #66297", async () => {
+  test("Should not include object key signature in completion, #66297", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foobar" }, [
         { text: "function", kind: "keyword" },
@@ -345,7 +345,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should skip over this parameter", async () => {
+  test("Should skip over this parameter", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foobar" }, [
         { text: "function", kind: "keyword" },
@@ -370,7 +370,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should not skip mid-list optional parameter", async () => {
+  test("Should not skip mid-list optional parameter", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foobar" }, [
         { text: "function", kind: "keyword" },
@@ -407,7 +407,7 @@ suite("typescript function call snippets", () => {
     );
   });
 
-  test("Should skip end-of-list optional parameters", async () => {
+  test("Should skip end-of-list optional parameters", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foobar" }, [
         { text: "function", kind: "keyword" },
@@ -450,7 +450,7 @@ suite("typescript function call snippets", () => {
   });
 
   // A more complex case
-  test("Should skip end-of-list optional params but should not skip start-of-list and mid-list ones", async () => {
+  test("Should skip end-of-list optional params but should not skip start-of-list and mid-list ones", () => {
     assert.strictEqual(
       snippetForFunctionCall({ label: "foobar" }, [
         { text: "function", kind: "keyword" },

@@ -27,7 +27,7 @@ export class TextualDocumentHighlightProvider
   provideDocumentHighlights(
     model: ITextModel,
     position: Position,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): ProviderResult<DocumentHighlight[]> {
     if (model.isDisposed()) {
       return;
@@ -62,7 +62,7 @@ export class TextualDocumentHighlightProvider
     primaryModel: ITextModel,
     position: Position,
     otherModels: ITextModel[],
-    token: CancellationToken,
+    _token: CancellationToken,
   ): ProviderResult<ResourceMap<DocumentHighlight[]>> {
     if (primaryModel.isDisposed()) {
       return;

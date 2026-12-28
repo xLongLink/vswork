@@ -639,7 +639,9 @@ flakySuite("SQLite Storage Library", function () {
         .checkIntegrity(true)
         .then(
           null,
-          (error) => {} /* error is expected here but we do not want to fail */,
+          (
+            _error,
+          ) => {} /* error is expected here but we do not want to fail */,
         );
 
       await fs.promises.unlink(backupPath); // also test that the recovery DB is backed up properly

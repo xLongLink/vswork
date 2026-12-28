@@ -2280,7 +2280,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     );
     this.capabilities.add(processManager.capabilities);
     this._register(
-      processManager.onProcessReady(async (e) => {
+      processManager.onProcessReady(async (_e) => {
         this._onProcessIdReady.fire(this);
         this._initialCwd = await this.getInitialCwd();
         // Set the initial name based on the _resolved_ shell launch config, this will also
@@ -3880,11 +3880,11 @@ class TerminalInstanceDragAndDropController
       this._container.appendChild(this._dropOverlay);
     }
   }
-  onDragLeave(e: DragEvent) {
+  onDragLeave(_e: DragEvent) {
     this._clearDropOverlay();
   }
 
-  onDragEnd(e: DragEvent) {
+  onDragEnd(_e: DragEvent) {
     this._clearDropOverlay();
   }
 

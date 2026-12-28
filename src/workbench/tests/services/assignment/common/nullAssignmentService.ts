@@ -15,14 +15,14 @@ export class NullWorkbenchAssignmentService implements IWorkbenchAssignmentServi
 
   readonly onDidRefetchAssignments: Event<void> = Event.None;
 
-  async getCurrentExperiments(): Promise<string[] | undefined> {
-    return [];
+  getCurrentExperiments(): Promise<string[] | undefined> {
+    return Promise.resolve([]);
   }
 
-  async getTreatment<T extends string | number | boolean>(
-    name: string,
+  getTreatment<T extends string | number | boolean>(
+    _name: string,
   ): Promise<T | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   async getTreatmentWithAssignment<T extends string | number | boolean>(
@@ -34,5 +34,5 @@ export class NullWorkbenchAssignmentService implements IWorkbenchAssignmentServi
     };
   }
 
-  addTelemetryAssignmentFilter(filter: IAssignmentFilter): void {}
+  addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void {}
 }

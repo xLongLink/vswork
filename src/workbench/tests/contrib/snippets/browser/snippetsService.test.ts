@@ -69,7 +69,7 @@ class SimpleSnippetService implements ISnippetsService {
   updateEnablement(): void {
     throw new Error();
   }
-  updateUsageTimestamp(snippet: Snippet): void {
+  updateUsageTimestamp(_snippet: Snippet): void {
     throw new Error();
   }
 }

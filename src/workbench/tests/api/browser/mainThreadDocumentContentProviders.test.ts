@@ -49,7 +49,7 @@ suite("MainThreadDocumentContentProviders", function () {
     return new Promise<void>((resolve, reject) => {
       let expectedEvents = 1;
       store.add(
-        model.onDidChangeContent((e) => {
+        model.onDidChangeContent((_e) => {
           expectedEvents -= 1;
           try {
             assert.ok(expectedEvents >= 0);

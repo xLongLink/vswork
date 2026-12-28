@@ -241,10 +241,10 @@ class ViewPaneDropOverlay extends Themable {
           }
         },
 
-        onDragLeave: (e) => this.dispose(),
-        onDragEnd: (e) => this.dispose(),
+        onDragLeave: (_e) => this.dispose(),
+        onDragEnd: (_e) => this.dispose(),
 
-        onDrop: (e) => {
+        onDrop: (_e) => {
           // Dispose overlay
           this.dispose();
         },
@@ -679,7 +679,7 @@ export class ViewPaneContainer<MementoType extends object = object>
               );
             }
           },
-          onDragLeave: (e) => {
+          onDragLeave: (_e) => {
             overlay?.dispose();
             overlay = undefined;
           },
@@ -1410,7 +1410,7 @@ export class ViewPaneContainer<MementoType extends object = object>
                 overlay !== undefined,
               );
             },
-            onDragLeave: (e) => {
+            onDragLeave: (_e) => {
               overlay?.dispose();
               overlay = undefined;
             },

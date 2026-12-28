@@ -203,7 +203,7 @@ suite("vscode API - debug", function () {
         workspace.workspaceFolders![0],
         "non existent",
       );
-    } catch (e) {
+    } catch {
       errorCount++;
     }
     assert.strictEqual(errorCount, 1);

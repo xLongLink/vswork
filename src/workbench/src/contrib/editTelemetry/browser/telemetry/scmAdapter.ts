@@ -66,7 +66,7 @@ export class ScmRepoAdapter implements IScmRepoAdapter {
 
   constructor(private readonly _repo: ISCMRepository) {}
 
-  async isIgnored(uri: URI): Promise<boolean> {
+  async isIgnored(_uri: URI): Promise<boolean> {
     return false;
   }
 }

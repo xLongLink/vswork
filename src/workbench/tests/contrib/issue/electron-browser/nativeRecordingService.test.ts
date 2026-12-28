@@ -182,8 +182,8 @@ suite("NativeRecordingService", () => {
     })();
     const nativeCalls: string[] = [];
     const nativeHost = new (class extends mock<INativeHostService>() {
-      override async getMediaAccessStatus(): Promise<"granted"> {
-        return "granted";
+      override getMediaAccessStatus(): Promise<"granted"> {
+        return Promise.resolve("granted");
       }
       override async requestScreenCaptureAccess(): Promise<boolean> {
         nativeCalls.push("request");

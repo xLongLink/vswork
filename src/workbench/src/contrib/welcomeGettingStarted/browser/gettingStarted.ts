@@ -1050,7 +1050,7 @@ export class GettingStartedPage extends EditorPane {
       this.webview.setHtml(rawHTML);
 
       const serializedContextKeyExprs = rawHTML
-        .match(/checked-on=\"([^'][^"]*)\"/g)
+        .match(/checked-on="([^'][^"]*)"/g)
         ?.map((attr) =>
           attr
             .slice('checked-on="'.length, -1)
@@ -2818,7 +2818,7 @@ export class GettingStartedPage extends EditorPane {
 }
 
 export class GettingStartedInputSerializer implements IEditorSerializer {
-  public canSerialize(editorInput: GettingStartedInput): boolean {
+  public canSerialize(_editorInput: GettingStartedInput): boolean {
     return true;
   }
 
@@ -2833,7 +2833,7 @@ export class GettingStartedInputSerializer implements IEditorSerializer {
     instantiationService: IInstantiationService,
     serializedEditorInput: string,
   ): GettingStartedInput {
-    return instantiationService.invokeFunction((accessor) => {
+    return instantiationService.invokeFunction((_accessor) => {
       try {
         const { selectedCategory, selectedStep } = JSON.parse(
           serializedEditorInput,

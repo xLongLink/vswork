@@ -162,7 +162,7 @@ function collectCargoLockDeps(filePath: string): ManifestPackage[] {
   const results: ManifestPackage[] = [];
   try {
     const content = fs.readFileSync(filePath, "utf8");
-    const blockRe = /\[\[package\]\]\s*\n((?:[^\[]*\n)*)/g;
+    const blockRe = /\[\[package\]\]\s*\n((?:[^[]*\n)*)/g;
     let m: RegExpExecArray | null;
     while ((m = blockRe.exec(content)) !== null) {
       const block = m[1];

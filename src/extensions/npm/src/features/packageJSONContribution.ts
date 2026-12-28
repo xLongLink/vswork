@@ -219,7 +219,7 @@ export class PackageJSONContribution implements IJSONContribution {
                     );
                   }
                 }
-              } catch (e) {
+              } catch {
                 // ignore
               }
               collector.setAsIncomplete();
@@ -302,7 +302,7 @@ export class PackageJSONContribution implements IJSONContribution {
                 );
               }
             }
-          } catch (e) {
+          } catch {
             // ignore
           }
           collector.setAsIncomplete();
@@ -550,7 +550,7 @@ export class PackageJSONContribution implements IJSONContribution {
         time: obj.time?.[version],
         homepage: obj.homepage || "",
       };
-    } catch (e) {
+    } catch {
       //ignore
     }
     return undefined;
@@ -568,7 +568,7 @@ export class PackageJSONContribution implements IJSONContribution {
         const content = JSON.parse(stdout);
         const version = content?.dependencies?.[pack]?.version;
         return typeof version === "string" ? version : undefined;
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

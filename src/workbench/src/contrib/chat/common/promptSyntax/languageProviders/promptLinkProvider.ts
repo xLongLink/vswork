@@ -29,7 +29,7 @@ export class PromptLinkProvider implements LinkProvider {
    */
   public async provideLinks(
     model: ITextModel,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<ILinksList | undefined> {
     const promptAST = this.promptsService.getParsedPromptFile(model);
     if (!promptAST.body) {

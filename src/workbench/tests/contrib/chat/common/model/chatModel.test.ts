@@ -112,7 +112,7 @@ suite("ChatModel", () => {
 
   let instantiationService: TestInstantiationService;
 
-  setup(async () => {
+  setup(() => {
     instantiationService = testDisposables.add(new TestInstantiationService());
     instantiationService.stub(
       IStorageService,
@@ -134,7 +134,7 @@ suite("ChatModel", () => {
     instantiationService.stub(IChatService, new MockChatService());
   });
 
-  test("initialization with exported data only (imported)", async () => {
+  test("initialization with exported data only (imported)", () => {
     const exportedData: IExportableChatData = {
       initialLocation: ChatAgentLocation.Chat,
       requests: [],
@@ -154,7 +154,7 @@ suite("ChatModel", () => {
     assert.ok(model.timestamp > 0); // Should have generated timestamp
   });
 
-  test("initialization with full serializable data (not imported)", async () => {
+  test("initialization with full serializable data (not imported)", () => {
     const now = Date.now();
     const serializableData: ISerializableChatData3 = {
       version: 3,
@@ -448,7 +448,7 @@ suite("ChatModel", () => {
     );
   });
 
-  test("initialization with invalid data", async () => {
+  test("initialization with invalid data", () => {
     const invalidData = {
       // Missing required fields
       requests: "not-an-array",
@@ -467,7 +467,7 @@ suite("ChatModel", () => {
     assert.ok(model.sessionId); // Should have generated ID
   });
 
-  test("initialization without data", async () => {
+  test("initialization without data", () => {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -708,7 +708,7 @@ suite("ChatModel", () => {
     );
   });
 
-  test("removeRequest", async () => {
+  test("removeRequest", () => {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -2681,7 +2681,7 @@ suite("ChatModel", () => {
     assert.strictEqual(request1.response!.shouldBeRemovedOnSend, undefined);
   });
 
-  test("deserialization marks unused question carousels as used", async () => {
+  test("deserialization marks unused question carousels as used", () => {
     const serializableData: ISerializableChatData3 = {
       version: 3,
       sessionId: "test-session",
@@ -2860,7 +2860,7 @@ suite("ChatModel", () => {
     );
   });
 
-  test("modeInfo roundtrips through serialization", async () => {
+  test("modeInfo roundtrips through serialization", () => {
     const modeInfo: IChatRequestModeInfo = {
       kind: ChatModeKind.Agent,
       isBuiltin: false,
@@ -2913,7 +2913,7 @@ suite("ChatModel", () => {
     assert.deepStrictEqual(exported.requests[0].modeInfo, modeInfo);
   });
 
-  test("restores legacy top-level modelConfiguration into selectedModel (backwards compat)", async () => {
+  test("restores legacy top-level modelConfiguration into selectedModel (backwards compat)", () => {
     const legacyConfig = { thinkingEffort: "high", contextSize: 2000 };
 
     // Old format: modelConfiguration was persisted as a sibling of selectedModel
@@ -4815,7 +4815,7 @@ suite("ChatResponseModel", () => {
 
   let instantiationService: TestInstantiationService;
 
-  setup(async () => {
+  setup(() => {
     instantiationService = testDisposables.add(new TestInstantiationService());
     instantiationService.stub(
       IStorageService,
@@ -5320,7 +5320,7 @@ suite("ChatResponseModel", () => {
     });
   });
 
-  test("timestamp and confirmationAdjustedTimestamp", async () => {
+  test("timestamp and confirmationAdjustedTimestamp", () => {
     const clock = sinon.useFakeTimers();
     testDisposables.add(toDisposable(() => clock.restore()));
     const model = testDisposables.add(
@@ -5396,7 +5396,7 @@ suite("ChatResponseModel", () => {
     );
   });
 
-  test("isIncomplete stays true during tool confirmations", async () => {
+  test("isIncomplete stays true during tool confirmations", () => {
     const clock = sinon.useFakeTimers();
     testDisposables.add(toDisposable(() => clock.restore()));
     const model = testDisposables.add(
@@ -5608,7 +5608,7 @@ suite("ChatResponseModel", () => {
     );
   });
 
-  test("isIncomplete becomes false on cancellation", async () => {
+  test("isIncomplete becomes false on cancellation", () => {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -5650,7 +5650,7 @@ suite("ChatResponseModel", () => {
     );
   });
 
-  test("cancellation transitions streaming tool invocations to Cancelled (issue #288701)", async () => {
+  test("cancellation transitions streaming tool invocations to Cancelled (issue #288701)", () => {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -5867,7 +5867,7 @@ suite("ChatResponseModel", () => {
     );
   });
 
-  test("hasActiveRequest reflects last request isIncomplete", async () => {
+  test("hasActiveRequest reflects last request isIncomplete", () => {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -5931,7 +5931,7 @@ suite("ChatModel - Pending Requests", () => {
     );
   }
 
-  setup(async () => {
+  setup(() => {
     instantiationService = testDisposables.add(new TestInstantiationService());
     instantiationService.stub(
       IStorageService,

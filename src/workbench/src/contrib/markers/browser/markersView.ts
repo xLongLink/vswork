@@ -918,7 +918,7 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
       }),
     );
     disposables.push(
-      this.filterWidget.onDidChangeFilterText((e) => this.updateFilter()),
+      this.filterWidget.onDidChangeFilterText((_e) => this.updateFilter()),
     );
     disposables.push(
       toDisposable(() => {

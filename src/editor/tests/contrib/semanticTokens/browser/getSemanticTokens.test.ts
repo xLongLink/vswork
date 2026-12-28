@@ -32,13 +32,13 @@ suite("getSemanticTokens", () => {
         return { tokenTypes: ["test"], tokenModifiers: [] };
       }
       provideDocumentSemanticTokens(
-        model: ITextModel,
-        lastResultId: string | null,
-        token: CancellationToken,
+        _model: ITextModel,
+        _lastResultId: string | null,
+        _token: CancellationToken,
       ): ProviderResult<SemanticTokens | SemanticTokensEdits> {
         throw canceled();
       }
-      releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+      releaseDocumentSemanticTokens(_resultId: string | undefined): void {}
     })();
 
     disposables.add(registry.register("testLang", provider));
@@ -52,7 +52,7 @@ suite("getSemanticTokens", () => {
       null,
       CancellationToken.None,
     ).then(
-      (res) => {
+      (_res) => {
         assert.fail();
       },
       (err) => {

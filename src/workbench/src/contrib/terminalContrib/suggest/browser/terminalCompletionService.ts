@@ -478,8 +478,8 @@ export class TerminalCompletionService
     }
 
     // Determine the current folder being shown
-    const lastWordFolderHasDotPrefix = !!lastWordFolder.match(/^\.\.?[\\\/]/);
-    const lastWordFolderHasTildePrefix = !!lastWordFolder.match(/^~[\\\/]?/);
+    const lastWordFolderHasDotPrefix = !!lastWordFolder.match(/^\.\.?[\\/]/);
+    const lastWordFolderHasTildePrefix = !!lastWordFolder.match(/^~[\\/]?/);
     const isAbsolutePath = getIsAbsolutePath(
       shellType,
       resourceOptions.pathSeparator,
@@ -569,7 +569,7 @@ export class TerminalCompletionService
         if (!lastWordFolderResource) {
           // Use less strong wording here as it's not as strong of a concept on Windows
           // and could be misleading
-          if (lastWord.match(/^~[\\\/]$/)) {
+          if (lastWord.match(/^~[\\/]$/)) {
             lastWordFolderResource = useWindowsStylePath
               ? "Home directory"
               : "$HOME";
@@ -769,7 +769,7 @@ export class TerminalCompletionService
               if (realpath && !isEqual(child.resource, realpath)) {
                 detail = `${getFriendlyPath(this._labelService, child.resource, resourceOptions.pathSeparator, kind, shellType)} -> ${getFriendlyPath(this._labelService, realpath, resourceOptions.pathSeparator, kind, shellType)}`;
               }
-            } catch (error) {
+            } catch {
               // Ignore errors resolving symlink targets - they may be dangling links
             }
           }
@@ -912,7 +912,7 @@ export class TerminalCompletionService
     //
     // - (relative) `|` -> `~`
     this._logService.trace(`TerminalCompletionService#resolveResources tilde`);
-    if (type === "relative" && !lastWordFolder.match(/[\\\/]/)) {
+    if (type === "relative" && !lastWordFolder.match(/[\\/]/)) {
       let homeResource: URI | string | undefined;
       const home = this._getHomeDir(useWindowsStylePath, capabilities);
       if (home) {
@@ -1033,7 +1033,7 @@ function hasUnsafeTerminalResourceLabel(
 export function escapeTerminalCompletionLabel(
   label: string,
   shellType: TerminalShellType | undefined,
-  pathSeparator: string,
+  _pathSeparator: string,
 ): string {
   // Only escape for bash/zsh/fish; PowerShell and cmd have different rules
   if (
@@ -1043,7 +1043,7 @@ export function escapeTerminalCompletionLabel(
   ) {
     return label;
   }
-  return label.replace(/[\[\]\(\)'"\\\`\*\?;|&<>$!#]/g, "\\$&");
+  return label.replace(/[[\]()'"\\`*?;|&<>$!#]/g, "\\$&");
 }
 
 function getIsAbsolutePath(
@@ -1056,7 +1056,7 @@ function getIsAbsolutePath(
     return lastWord.startsWith(pathSeparator) || /^[a-zA-Z]:\//.test(lastWord);
   }
   return useWindowsStylePath
-    ? /^[a-zA-Z]:[\\\/]/.test(lastWord)
+    ? /^[a-zA-Z]:[\\/]/.test(lastWord)
     : lastWord.startsWith(pathSeparator);
 }
 

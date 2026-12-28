@@ -229,7 +229,7 @@ export class ChatCollapsibleListContentPart extends ChatCollapsibleContentPart {
   hasSameContent(
     other: IChatRendererContent,
     followingContent: IChatRendererContent[],
-    element: ChatTreeItem,
+    _element: ChatTreeItem,
   ): boolean {
     return (
       other.kind === "references" &&
@@ -288,7 +288,7 @@ export class ChatUsedReferencesListContentPart extends ChatCollapsibleListConten
     );
   }
 
-  protected override setExpanded(value: boolean): void {
+  protected override setExpanded(_value: boolean): void {
     const element = this.element as IChatResponseViewModel;
     element.usedReferencesExpanded = !this.isExpanded();
   }
@@ -374,7 +374,7 @@ export class CollapsibleListPool extends Disposable {
           dnd: {
             getDragURI: (element: IChatCollapsibleListItem) =>
               getResourceForElement(element)?.toString() ?? null,
-            getDragLabel: (elements, originalEvent) => {
+            getDragLabel: (elements, _originalEvent) => {
               const uris: URI[] = coalesce(elements.map(getResourceForElement));
               if (!uris.length) {
                 return undefined;
@@ -432,11 +432,11 @@ export class CollapsibleListPool extends Disposable {
 }
 
 class CollapsibleListDelegate implements IListVirtualDelegate<IChatCollapsibleListItem> {
-  getHeight(element: IChatCollapsibleListItem): number {
+  getHeight(_element: IChatCollapsibleListItem): number {
     return 22;
   }
 
-  getTemplateId(element: IChatCollapsibleListItem): string {
+  getTemplateId(_element: IChatCollapsibleListItem): string {
     return CollapsibleListRenderer.TEMPLATE_ID;
   }
 }

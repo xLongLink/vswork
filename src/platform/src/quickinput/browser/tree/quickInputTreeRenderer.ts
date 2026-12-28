@@ -167,7 +167,7 @@ export class QuickInputTreeRenderer<T extends IQuickTreeItem>
         checkbox.disable();
       }
       store.add(
-        checkbox.onChange((e) =>
+        checkbox.onChange((_e) =>
           this._checkboxStateHandler.setCheckboxState(
             quickTreeItem,
             checkbox.checked,

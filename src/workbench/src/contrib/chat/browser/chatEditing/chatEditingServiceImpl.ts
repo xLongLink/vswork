@@ -104,7 +104,7 @@ export class ChatEditingService
 
   private readonly _sessionsObs = observableValueOpts<
     LinkedList<IChatEditReviewSession>
-  >({ equalsFn: (a, b) => false }, new LinkedList());
+  >({ equalsFn: (_a, _b) => false }, new LinkedList());
   private readonly _editingSessions = new ResourceMap<IChatEditingSession>();
 
   readonly editingSessionsObs: IObservable<readonly IChatEditReviewSession[]> =

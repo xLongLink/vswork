@@ -44,7 +44,7 @@ export interface NoticeEntry {
  * with common license-prose words, and never contain parentheses.
  */
 const LICENSE_PROSE_STARTS =
-  /^(copyright|license|licen[cs]e|permission|the |this |all |end |terms|conditions|disclaimer|granted|redistribution|neither|no |software|unless|provided|except|in |of |for |under |above|note|#|\*|\(|\d+[\.\)]\s)/i;
+  /^(copyright|license|licen[cs]e|permission|the |this |all |end |terms|conditions|disclaimer|granted|redistribution|neither|no |software|unless|provided|except|in |of |for |under |above|note|#|\*|\(|\d+[.)]\s)/i;
 
 export function isPackageHeader(line: string): boolean {
   // License prose almost always starts with a common English/legal word
@@ -62,9 +62,9 @@ export function isPackageHeader(line: string): boolean {
   }
 
   // Standard npm-style package name (lowercase, may start with @)
-  const npmNameRe = /^@?[a-z0-9][a-z0-9\-\./@_]*$/;
+  const npmNameRe = /^@?[a-z0-9][a-z0-9\-./@_]*$/;
   // CG git-style: Org/Repo (e.g., "nickel-org/rust-mustache")
-  const gitRepoRe = /^[a-zA-Z0-9_\-]+\/[a-zA-Z0-9_\-\.]+$/;
+  const gitRepoRe = /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_\-.]+$/;
 
   if (npmNameRe.test(firstWord) || gitRepoRe.test(firstWord)) {
     return true;

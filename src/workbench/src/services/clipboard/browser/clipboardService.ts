@@ -76,7 +76,7 @@ export class BrowserClipboardService extends BaseBrowserClipboardService {
         readText.length,
       );
       return readText;
-    } catch (error) {
+    } catch {
       return new Promise<string>((resolve) => {
         // Inform user about permissions problem (https://github.com/microsoft/vscode/issues/112089)
         const listener = new DisposableStore();

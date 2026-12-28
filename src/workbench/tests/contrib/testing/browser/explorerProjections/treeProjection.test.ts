@@ -57,7 +57,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     );
   });
 
-  test("renders initial tree", async () => {
+  test("renders initial tree", () => {
     harness.flush();
     assert.deepStrictEqual(harness.tree.getRendered(), [
       { e: "a" },
@@ -65,7 +65,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("expands children", async () => {
+  test("expands children", () => {
     harness.flush();
     harness.tree.expand(
       harness.projection.getElementByTestId(
@@ -78,7 +78,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("updates render if second test provider appears", async () => {
+  test("updates render if second test provider appears", () => {
     harness.flush();
     harness.pushDiff(
       {
@@ -108,7 +108,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("updates nodes if they add children", async () => {
+  test("updates nodes if they add children", () => {
     harness.flush();
     harness.tree.expand(
       harness.projection.getElementByTestId(
@@ -133,7 +133,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("updates nodes if they remove children", async () => {
+  test("updates nodes if they remove children", () => {
     harness.flush();
     harness.tree.expand(
       harness.projection.getElementByTestId(
@@ -154,7 +154,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("applies state changes", async () => {
+  test("applies state changes", () => {
     harness.flush();
 
     const resultInState = (state: TestResultState): TestResultItem => ({
@@ -296,7 +296,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     assert.strictEqual(parent.duration, undefined);
   });
 
-  test("applies test changes (resort)", async () => {
+  test("applies test changes (resort)", () => {
     harness.flush();
     harness.tree.expand(
       harness.projection.getElementByTestId(
@@ -371,7 +371,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("applies test changes (error)", async () => {
+  test("applies test changes (error)", () => {
     harness.flush();
     assert.deepStrictEqual(harness.flush(), [{ e: "a" }, { e: "b" }]);
     // sortText causes order to change
@@ -405,7 +405,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("fixes #204805", async () => {
+  test("fixes #204805", () => {
     harness.flush();
     harness.pushDiff(
       {
@@ -467,7 +467,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     ]);
   });
 
-  test("fixes #213316 (single root)", async () => {
+  test("fixes #213316 (single root)", () => {
     harness.flush();
     assert.deepStrictEqual(harness.tree.getRendered(), [
       { e: "a" },
@@ -481,7 +481,7 @@ suite("Workbench - Testing Explorer Hierarchal by Location Projection", () => {
     assert.deepStrictEqual(harness.tree.getRendered(), [{ e: "b" }]);
   });
 
-  test("fixes #213316 (multi root)", async () => {
+  test("fixes #213316 (multi root)", () => {
     harness.pushDiff(
       {
         op: TestDiffOpType.Add,

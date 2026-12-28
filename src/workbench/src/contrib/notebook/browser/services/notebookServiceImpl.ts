@@ -429,7 +429,7 @@ export class NotebookProviderInfoStore extends Disposable {
         };
       const notebookDiffEditorInputFactory: DiffEditorInputFactoryFunction = (
         diffEditorInput: IResourceDiffEditorInput,
-        group: IEditorGroup,
+        _group: IEditorGroup,
       ) => {
         const { modified, original, label, description } = diffEditorInput;
 

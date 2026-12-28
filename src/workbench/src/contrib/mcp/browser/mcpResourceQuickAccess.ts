@@ -208,7 +208,7 @@ export class McpResourcePickHelper extends Disposable {
     let stat: IFileStat | undefined = undefined;
     try {
       stat = await this._fileService.resolve(uri, { resolveMetadata: false });
-    } catch (e) {
+    } catch {
       return false;
     }
 
@@ -273,7 +273,7 @@ export class McpResourcePickHelper extends Disposable {
   ): Promise<boolean> {
     try {
       return !(await this.navigate(resource, server));
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -677,7 +677,7 @@ export abstract class AbstractMcpResourceAccessPick {
   protected applyToPick(
     picker: IQuickPick<IQuickPickItem, { useSeparators: true }>,
     token: CancellationToken,
-    runOptions?: IQuickAccessProviderRunOptions,
+    _runOptions?: IQuickAccessProviderRunOptions,
   ) {
     picker.canAcceptInBackground = true;
     picker.busy = true;

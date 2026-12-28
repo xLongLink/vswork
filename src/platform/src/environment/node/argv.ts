@@ -551,7 +551,7 @@ export function parseArgs<T>(
 ): T {
   // Find the first non-option arg, which also isn't the value for a previous `--flag`
   const firstPossibleCommand = args.find(
-    (a, i) =>
+    (a, _i) =>
       a.length > 0 &&
       a[0] !== "-" &&
       options.hasOwnProperty(a) &&

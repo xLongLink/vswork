@@ -86,7 +86,7 @@ suite(`Notebook Model Store Sync`, () => {
     sinon.restore();
   });
 
-  test("Empty cell will not result in any updates", async () => {
+  test("Empty cell will not result in any updates", () => {
     const e: NotebookDocumentChangeEvent = {
       notebook,
       metadata: undefined,
@@ -98,7 +98,7 @@ suite(`Notebook Model Store Sync`, () => {
 
     assert.strictEqual(editsApplied.length, 0);
   });
-  test("Adding cell for non Jupyter Notebook will not result in any updates", async () => {
+  test("Adding cell for non Jupyter Notebook will not result in any updates", () => {
     sinon.stub(notebook, "notebookType").get(() => "some-other-type");
     const cell: NotebookCell = {
       document: {} as unknown as TextDocument,
@@ -127,7 +127,7 @@ suite(`Notebook Model Store Sync`, () => {
     assert.strictEqual(editsApplied.length, 0);
     assert.strictEqual(cellMetadataUpdates.length, 0);
   });
-  test("Adding cell to nbformat 4.2 notebook will result in adding empty metadata", async () => {
+  test("Adding cell to nbformat 4.2 notebook will result in adding empty metadata", () => {
     sinon
       .stub(notebook, "metadata")
       .get(() => ({ nbformat: 4, nbformat_minor: 2 }));
@@ -163,7 +163,7 @@ suite(`Notebook Model Store Sync`, () => {
       metadata: {},
     });
   });
-  test("Added cell will have a cell id if nbformat is 4.5", async () => {
+  test("Added cell will have a cell id if nbformat is 4.5", () => {
     sinon
       .stub(notebook, "metadata")
       .get(() => ({ nbformat: 4, nbformat_minor: 5 }));
@@ -199,7 +199,7 @@ suite(`Notebook Model Store Sync`, () => {
     assert.deepStrictEqual(newMetadata.metadata, {});
     assert.ok(newMetadata.id);
   });
-  test("Do not add cell id if one already exists", async () => {
+  test("Do not add cell id if one already exists", () => {
     sinon
       .stub(notebook, "metadata")
       .get(() => ({ nbformat: 4, nbformat_minor: 5 }));
@@ -237,7 +237,7 @@ suite(`Notebook Model Store Sync`, () => {
     assert.deepStrictEqual(newMetadata.metadata, {});
     assert.strictEqual(newMetadata.id, "1234");
   });
-  test("Do not perform any updates if cell id and metadata exists", async () => {
+  test("Do not perform any updates if cell id and metadata exists", () => {
     sinon
       .stub(notebook, "metadata")
       .get(() => ({ nbformat: 4, nbformat_minor: 5 }));
@@ -271,7 +271,7 @@ suite(`Notebook Model Store Sync`, () => {
     assert.strictEqual(editsApplied.length, 0);
     assert.strictEqual(cellMetadataUpdates.length, 0);
   });
-  test("Store language id in custom metadata, whilst preserving existing metadata", async () => {
+  test("Store language id in custom metadata, whilst preserving existing metadata", () => {
     sinon.stub(notebook, "metadata").get(() => ({
       nbformat: 4,
       nbformat_minor: 5,
@@ -380,7 +380,7 @@ suite(`Notebook Model Store Sync`, () => {
       [null],
     );
   });
-  test("Remove language from metadata when cell language matches kernel language", async () => {
+  test("Remove language from metadata when cell language matches kernel language", () => {
     sinon.stub(notebook, "metadata").get(() => ({
       nbformat: 4,
       nbformat_minor: 5,
@@ -436,7 +436,7 @@ suite(`Notebook Model Store Sync`, () => {
     });
     assert.strictEqual(newMetadata.id, "1234");
   });
-  test("Update language in metadata", async () => {
+  test("Update language in metadata", () => {
     sinon.stub(notebook, "metadata").get(() => ({
       nbformat: 4,
       nbformat_minor: 5,

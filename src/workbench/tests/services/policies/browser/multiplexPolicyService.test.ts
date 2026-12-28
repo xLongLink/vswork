@@ -80,8 +80,8 @@ class DefaultAccountProvider implements IDefaultAccountProvider {
     return this.defaultAccount;
   }
 
-  async signIn(): Promise<IDefaultAccount | null> {
-    return null;
+  signIn(): Promise<IDefaultAccount | null> {
+    return Promise.resolve(null);
   }
 
   async signOut(): Promise<void> {}

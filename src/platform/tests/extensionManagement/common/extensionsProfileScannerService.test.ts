@@ -43,7 +43,7 @@ suite("ExtensionsProfileScannerService", () => {
   const extensionsLocation = joinPath(ROOT, "extensions");
   let instantiationService: TestInstantiationService;
 
-  setup(async () => {
+  setup(() => {
     instantiationService = disposables.add(new TestInstantiationService());
     const logService = new NullLogService();
     const fileService = disposables.add(new FileService(logService));
@@ -472,7 +472,7 @@ suite("ExtensionsProfileScannerService", () => {
     try {
       await testObject.scanProfileExtensions(extensionsManifest);
       assert.fail("Should throw error");
-    } catch (error) {
+    } catch {
       /*expected*/
     }
   });
@@ -503,7 +503,7 @@ suite("ExtensionsProfileScannerService", () => {
     try {
       await testObject.scanProfileExtensions(extensionsManifest);
       assert.fail("Should throw error");
-    } catch (error) {
+    } catch {
       /*expected*/
     }
   });
@@ -535,7 +535,7 @@ suite("ExtensionsProfileScannerService", () => {
     try {
       await testObject.scanProfileExtensions(extensionsManifest);
       assert.fail("Should throw error");
-    } catch (error) {
+    } catch {
       /*expected*/
     }
   });
@@ -565,7 +565,7 @@ suite("ExtensionsProfileScannerService", () => {
     try {
       await testObject.scanProfileExtensions(extensionsManifest);
       assert.fail("Should throw error");
-    } catch (error) {
+    } catch {
       /*expected*/
     }
   });
@@ -596,7 +596,7 @@ suite("ExtensionsProfileScannerService", () => {
     try {
       await testObject.scanProfileExtensions(extensionsManifest);
       assert.fail("Should throw error");
-    } catch (error) {
+    } catch {
       /*expected*/
     }
   });
@@ -626,7 +626,7 @@ suite("ExtensionsProfileScannerService", () => {
     try {
       await testObject.scanProfileExtensions(extensionsManifest);
       assert.fail("Should throw error");
-    } catch (error) {
+    } catch {
       /*expected*/
     }
   });

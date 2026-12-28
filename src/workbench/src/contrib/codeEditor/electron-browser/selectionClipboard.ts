@@ -175,7 +175,7 @@ class PasteSelectionClipboardAction extends EditorAction {
   public async run(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: unknown,
+    _args: unknown,
   ): Promise<void> {
     const clipboardService = accessor.get(IClipboardService);
 

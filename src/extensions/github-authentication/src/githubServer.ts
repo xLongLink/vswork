@@ -392,7 +392,7 @@ export class GitHubServer implements IGitHubServer {
       try {
         const body = await result.text();
         throw new Error(body);
-      } catch (e) {
+      } catch {
         throw new Error(`${result.status} ${result.statusText}`);
       }
     } catch (e) {

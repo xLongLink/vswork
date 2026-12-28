@@ -298,7 +298,7 @@ export class ExtensionsDownloader extends Disposable {
     } catch (error) {
       try {
         await this.fileService.del(tempLocation);
-      } catch (e) {
+      } catch {
         /* ignore */
       }
       throw error;
@@ -314,13 +314,13 @@ export class ExtensionsDownloader extends Disposable {
     } catch (error) {
       try {
         await this.fileService.del(tempLocation);
-      } catch (e) {
+      } catch {
         /* ignore */
       }
       let exists = false;
       try {
         exists = await this.fileService.exists(location);
-      } catch (e) {
+      } catch {
         /* ignore */
       }
       if (exists) {

@@ -82,7 +82,7 @@ suite("extractPythonCommand", () => {
 
     test("should handle multiple escaped quotes", () => {
       const result = extractPythonCommand(
-        'python -c "x = \\\"hello\\\"; print(x)"',
+        'python -c "x = \\"hello\\"; print(x)"',
         "bash",
         OperatingSystem.Linux,
       );

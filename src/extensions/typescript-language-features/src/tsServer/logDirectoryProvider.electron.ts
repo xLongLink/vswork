@@ -20,7 +20,7 @@ export class NodeLogDirectoryProvider implements ILogDirectoryProvider {
         return vscode.Uri.file(
           fs.mkdtempSync(path.join(root, `tsserver-log-`)),
         );
-      } catch (e) {
+      } catch {
         return undefined;
       }
     }

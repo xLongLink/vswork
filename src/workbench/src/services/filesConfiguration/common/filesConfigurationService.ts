@@ -439,7 +439,7 @@ export class FilesConfigurationService
         stat = await this.fileService.resolve(resource, {
           resolveMetadata: true,
         });
-      } catch (error) {
+      } catch {
         // ignore
       }
 

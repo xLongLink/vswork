@@ -79,7 +79,7 @@ export class LineNumbersOverlay extends DynamicViewOverlay {
   // --- begin event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     this._readConfig();
     return true;
@@ -108,17 +108,21 @@ export class LineNumbersOverlay extends DynamicViewOverlay {
     }
     return shouldRender;
   }
-  public override onFlushed(e: viewEvents.ViewFlushedEvent): boolean {
+  public override onFlushed(_e: viewEvents.ViewFlushedEvent): boolean {
     return true;
   }
-  public override onLinesChanged(e: viewEvents.ViewLinesChangedEvent): boolean {
+  public override onLinesChanged(
+    _e: viewEvents.ViewLinesChangedEvent,
+  ): boolean {
     return true;
   }
-  public override onLinesDeleted(e: viewEvents.ViewLinesDeletedEvent): boolean {
+  public override onLinesDeleted(
+    _e: viewEvents.ViewLinesDeletedEvent,
+  ): boolean {
     return true;
   }
   public override onLinesInserted(
-    e: viewEvents.ViewLinesInsertedEvent,
+    _e: viewEvents.ViewLinesInsertedEvent,
   ): boolean {
     return true;
   }
@@ -127,7 +131,9 @@ export class LineNumbersOverlay extends DynamicViewOverlay {
   ): boolean {
     return e.scrollTopChanged;
   }
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return true;
   }
   public override onDecorationsChanged(

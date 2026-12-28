@@ -380,7 +380,7 @@ export class DebugToolBar extends Themable implements IWorkbenchContribution {
 
           const mouseUpListener = dom.addDisposableGenericMouseUpListener(
             activeWindow,
-            (e: MouseEvent) => {
+            (_e: MouseEvent) => {
               this.storePosition();
               this.dragArea.classList.remove("dragged");
 

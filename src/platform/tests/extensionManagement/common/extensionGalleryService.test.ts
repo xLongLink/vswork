@@ -103,19 +103,17 @@ class RecordingRequestService implements IRequestService {
     return this.response(options);
   }
 
-  async resolveProxy(_url: string): Promise<string | undefined> {
-    return undefined;
+  resolveProxy(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
-  async lookupAuthorization(
-    _authInfo: AuthInfo,
-  ): Promise<Credentials | undefined> {
-    return undefined;
+  lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
+    return Promise.resolve(undefined);
   }
-  async lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
-    return undefined;
+  lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
-  async loadCertificates(): Promise<string[]> {
-    return [];
+  loadCertificates(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 }
 
@@ -1171,28 +1169,28 @@ suite("Extension Gallery Service", () => {
     );
   });
 
-  test("sorting single extension version without target platform", async () => {
+  test("sorting single extension version without target platform", () => {
     const actual = [aExtensionVersion("1.1.2")];
     const expected = [...actual];
     sortExtensionVersions(actual, TargetPlatform.DARWIN_X64);
     assert.deepStrictEqual(actual, expected);
   });
 
-  test("sorting single extension version with preferred target platform", async () => {
+  test("sorting single extension version with preferred target platform", () => {
     const actual = [aExtensionVersion("1.1.2", TargetPlatform.DARWIN_X64)];
     const expected = [...actual];
     sortExtensionVersions(actual, TargetPlatform.DARWIN_X64);
     assert.deepStrictEqual(actual, expected);
   });
 
-  test("sorting single extension version with not compatible target platform", async () => {
+  test("sorting single extension version with not compatible target platform", () => {
     const actual = [aExtensionVersion("1.1.2", TargetPlatform.DARWIN_ARM64)];
     const expected = [...actual];
     sortExtensionVersions(actual, TargetPlatform.WIN32_X64);
     assert.deepStrictEqual(actual, expected);
   });
 
-  test("sorting multiple extension versions without target platforms", async () => {
+  test("sorting multiple extension versions without target platforms", () => {
     const actual = [
       aExtensionVersion("1.2.4"),
       aExtensionVersion("1.1.3"),
@@ -1204,7 +1202,7 @@ suite("Extension Gallery Service", () => {
     assert.deepStrictEqual(actual, expected);
   });
 
-  test("sorting multiple extension versions with target platforms - 1", async () => {
+  test("sorting multiple extension versions with target platforms - 1", () => {
     const actual = [
       aExtensionVersion("1.2.4", TargetPlatform.DARWIN_ARM64),
       aExtensionVersion("1.2.4", TargetPlatform.WIN32_ARM64),
@@ -1225,7 +1223,7 @@ suite("Extension Gallery Service", () => {
     assert.deepStrictEqual(actual, expected);
   });
 
-  test("sorting multiple extension versions with target platforms - 2", async () => {
+  test("sorting multiple extension versions with target platforms - 2", () => {
     const actual = [
       aExtensionVersion("1.2.4"),
       aExtensionVersion("1.2.3", TargetPlatform.DARWIN_ARM64),
@@ -1246,7 +1244,7 @@ suite("Extension Gallery Service", () => {
     assert.deepStrictEqual(actual, expected);
   });
 
-  test("sorting multiple extension versions with target platforms - 3", async () => {
+  test("sorting multiple extension versions with target platforms - 3", () => {
     const actual = [
       aExtensionVersion("1.2.4"),
       aExtensionVersion("1.1.2"),

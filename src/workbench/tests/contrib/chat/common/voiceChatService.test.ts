@@ -89,20 +89,20 @@ suite("VoiceChat", () => {
       examples: string[];
     }[] = [];
     provideFollowups?(
-      request: IChatAgentRequest,
-      result: IChatAgentResult,
-      history: IChatAgentHistoryEntry[],
-      token: CancellationToken,
+      _request: IChatAgentRequest,
+      _result: IChatAgentResult,
+      _history: IChatAgentHistoryEntry[],
+      _token: CancellationToken,
     ): Promise<IChatFollowup[]> {
       throw new Error("Method not implemented.");
     }
-    setRequestTools(requestId: string, tools: UserSelectedTools): void {}
-    setYieldRequested(requestId: string, value: boolean): void {}
+    setRequestTools(_requestId: string, _tools: UserSelectedTools): void {}
+    setYieldRequested(_requestId: string, _value: boolean): void {}
     invoke(
-      request: IChatAgentRequest,
-      progress: (part: IChatProgress[]) => void,
-      history: IChatAgentHistoryEntry[],
-      token: CancellationToken,
+      _request: IChatAgentRequest,
+      _progress: (part: IChatProgress[]) => void,
+      _history: IChatAgentHistoryEntry[],
+      _token: CancellationToken,
     ): Promise<IChatAgentResult> {
       throw new Error("Method not implemented.");
     }
@@ -122,38 +122,42 @@ suite("VoiceChat", () => {
     readonly onDidChangeAgents = Event.None;
     readonly onWillInvokeAgent = Event.None;
     registerAgentImplementation(
-      id: string,
-      agent: IChatAgentImplementation,
+      _id: string,
+      _agent: IChatAgentImplementation,
     ): IDisposable {
       throw new Error();
     }
     registerDynamicAgent(
-      data: IChatAgentData,
-      agentImpl: IChatAgentImplementation,
+      _data: IChatAgentData,
+      _agentImpl: IChatAgentImplementation,
     ): IDisposable {
       throw new Error("Method not implemented.");
     }
     invokeAgent(
-      id: string,
-      request: IChatAgentRequest,
-      progress: (part: IChatProgress[]) => void,
-      history: IChatAgentHistoryEntry[],
-      token: CancellationToken,
+      _id: string,
+      _request: IChatAgentRequest,
+      _progress: (part: IChatProgress[]) => void,
+      _history: IChatAgentHistoryEntry[],
+      _token: CancellationToken,
     ): Promise<IChatAgentResult> {
       throw new Error();
     }
     setRequestTools(
-      agent: string,
-      requestId: string,
-      tools: UserSelectedTools,
+      _agent: string,
+      _requestId: string,
+      _tools: UserSelectedTools,
     ): void {}
-    setYieldRequested(agent: string, requestId: string, value: boolean): void {}
+    setYieldRequested(
+      _agent: string,
+      _requestId: string,
+      _value: boolean,
+    ): void {}
     getFollowups(
-      id: string,
-      request: IChatAgentRequest,
-      result: IChatAgentResult,
-      history: IChatAgentHistoryEntry[],
-      token: CancellationToken,
+      _id: string,
+      _request: IChatAgentRequest,
+      _result: IChatAgentResult,
+      _history: IChatAgentHistoryEntry[],
+      _token: CancellationToken,
     ): Promise<IChatFollowup[]> {
       throw new Error();
     }
@@ -169,24 +173,24 @@ suite("VoiceChat", () => {
     getContributedDefaultAgent(): IChatAgentData | undefined {
       throw new Error();
     }
-    registerAgent(id: string, data: IChatAgentData): IDisposable {
+    registerAgent(_id: string, _data: IChatAgentData): IDisposable {
       throw new Error("Method not implemented.");
     }
-    getAgent(id: string): IChatAgentData | undefined {
+    getAgent(_id: string): IChatAgentData | undefined {
       throw new Error("Method not implemented.");
     }
-    getAgentsByName(name: string): IChatAgentData[] {
+    getAgentsByName(_name: string): IChatAgentData[] {
       throw new Error("Method not implemented.");
     }
-    updateAgent(id: string, updateMetadata: IChatAgentMetadata): void {
+    updateAgent(_id: string, _updateMetadata: IChatAgentMetadata): void {
       throw new Error("Method not implemented.");
     }
-    getAgentByFullyQualifiedId(id: string): IChatAgentData | undefined {
+    getAgentByFullyQualifiedId(_id: string): IChatAgentData | undefined {
       throw new Error("Method not implemented.");
     }
     registerAgentCompletionProvider(
-      id: string,
-      provider: (
+      _id: string,
+      _provider: (
         query: string,
         token: CancellationToken,
       ) => Promise<IChatAgentCompletionItem[]>,
@@ -194,26 +198,26 @@ suite("VoiceChat", () => {
       throw new Error("Method not implemented.");
     }
     getAgentCompletionItems(
-      id: string,
-      query: string,
-      token: CancellationToken,
+      _id: string,
+      _query: string,
+      _token: CancellationToken,
     ): Promise<IChatAgentCompletionItem[]> {
       throw new Error("Method not implemented.");
     }
-    agentHasDupeName(id: string): boolean {
+    agentHasDupeName(_id: string): boolean {
       throw new Error("Method not implemented.");
     }
     getChatTitle(
-      id: string,
-      history: IChatAgentHistoryEntry[],
-      token: CancellationToken,
+      _id: string,
+      _history: IChatAgentHistoryEntry[],
+      _token: CancellationToken,
     ): Promise<string | undefined> {
       throw new Error("Method not implemented.");
     }
     getChatSummary(
-      id: string,
-      history: IChatAgentHistoryEntry[],
-      token: CancellationToken,
+      _id: string,
+      _history: IChatAgentHistoryEntry[],
+      _token: CancellationToken,
     ): Promise<string | undefined> {
       throw new Error("Method not implemented.");
     }
@@ -222,16 +226,16 @@ suite("VoiceChat", () => {
       throw new Error("Method not implemented.");
     }
     registerChatParticipantDetectionProvider(
-      handle: number,
-      provider: IChatParticipantDetectionProvider,
+      _handle: number,
+      _provider: IChatParticipantDetectionProvider,
     ): IDisposable {
       throw new Error("Method not implemented.");
     }
     detectAgentOrCommand(
-      request: IChatAgentRequest,
-      history: IChatAgentHistoryEntry[],
-      options: { location: ChatAgentLocation },
-      token: CancellationToken,
+      _request: IChatAgentRequest,
+      _history: IChatAgentHistoryEntry[],
+      _options: { location: ChatAgentLocation },
+      _token: CancellationToken,
     ): Promise<
       { agent: IChatAgentData; command?: IChatAgentCommand } | undefined
     > {
@@ -250,14 +254,14 @@ suite("VoiceChat", () => {
     readonly hasActiveKeywordRecognition = false;
 
     registerSpeechProvider(
-      identifier: string,
-      provider: ISpeechProvider,
+      _identifier: string,
+      _provider: ISpeechProvider,
     ): IDisposable {
       throw new Error("Method not implemented.");
     }
     registerVoiceLiveSessionProvider(
-      identifier: string,
-      provider: IVoiceLiveSessionProvider,
+      _identifier: string,
+      _provider: IVoiceLiveSessionProvider,
     ): IDisposable {
       throw new Error("Method not implemented.");
     }
@@ -268,7 +272,7 @@ suite("VoiceChat", () => {
     onDidEndSpeechToTextSession = Event.None;
 
     async createSpeechToTextSession(
-      token: CancellationToken,
+      _token: CancellationToken,
     ): Promise<ISpeechToTextSession> {
       return {
         onDidChange: emitter.event,
@@ -279,7 +283,7 @@ suite("VoiceChat", () => {
     onDidEndTextToSpeechSession = Event.None;
 
     async createTextToSpeechSession(
-      token: CancellationToken,
+      _token: CancellationToken,
     ): Promise<ITextToSpeechSession> {
       return {
         onDidChange: Event.None,
@@ -290,7 +294,7 @@ suite("VoiceChat", () => {
     onDidStartKeywordRecognition = Event.None;
     onDidEndKeywordRecognition = Event.None;
     recognizeKeyword(
-      token: CancellationToken,
+      _token: CancellationToken,
     ): Promise<KeywordRecognitionStatus> {
       throw new Error("Method not implemented.");
     }

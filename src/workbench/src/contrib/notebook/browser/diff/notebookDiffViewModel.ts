@@ -471,7 +471,7 @@ export class NotebookDiffViewModel
 
     let placeholder: DiffElementPlaceholderViewModel | undefined = undefined;
     this.originalCellViewModels = cellViewModels;
-    cellViewModels.forEach((vm, index) => {
+    cellViewModels.forEach((vm, _index) => {
       if (vm.type === "unchanged" && !this.excludeUnchangedPlaceholder) {
         if (!placeholder) {
           vm.displayIconToHideUnmodifiedCells = true;

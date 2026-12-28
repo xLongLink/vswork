@@ -468,7 +468,7 @@ export class FormatString extends Marker {
   private _toSnakeCase(value: string): string {
     return value
       .replace(/(\p{Ll})(\p{Lu})/gu, "$1_$2")
-      .replace(/[\s\-]+/g, "_")
+      .replace(/[\s-]+/g, "_")
       .toLowerCase();
   }
 
@@ -1098,7 +1098,7 @@ export class SnippetParser {
 
     try {
       transform.regexp = new RegExp(regexValue, regexOptions);
-    } catch (e) {
+    } catch {
       // invalid regexp
       return false;
     }

@@ -670,7 +670,7 @@ export class QuickDiffModel extends Disposable {
                 );
 
                 return quickDiff;
-              } catch (error) {
+              } catch {
                 return []; // possibly invalid reference
               }
             }),

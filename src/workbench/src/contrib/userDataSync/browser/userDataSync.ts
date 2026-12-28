@@ -418,7 +418,7 @@ export class UserDataSyncWorkbenchContribution
         undefined,
         this.userDataSyncEnablementService.isEnabled(),
       );
-    } catch (e) {
+    } catch {
       this.notificationService.error(
         NotificationText.format(
           localize(
@@ -442,7 +442,7 @@ export class UserDataSyncWorkbenchContribution
         undefined,
         this.userDataSyncEnablementService.isEnabled(),
       );
-    } catch (e) {
+    } catch {
       this.notificationService.error(
         NotificationText.format(
           localize(
@@ -1079,7 +1079,7 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private async configureSyncOptions(): Promise<void> {
-    return new Promise((c, e) => {
+    return new Promise((c, _e) => {
       const disposables: DisposableStore = new DisposableStore();
       const quickPick =
         this.quickInputService.createQuickPick<ConfigureSyncQuickPickItem>();
@@ -1528,7 +1528,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           run(accessor: ServicesAccessor): unknown {
-            return new Promise<void>((c, e) => {
+            return new Promise<void>((c, _e) => {
               const quickInputService = accessor.get(IQuickInputService);
               const commandService = accessor.get(ICommandService);
               const disposables = new DisposableStore();
@@ -1623,7 +1623,7 @@ export class UserDataSyncWorkbenchContribution
               },
             });
           }
-          run(accessor: ServicesAccessor): Promise<void> {
+          run(_accessor: ServicesAccessor): Promise<void> {
             return that.userDataSyncWorkbenchService.showSyncActivity();
           }
         },
@@ -1651,7 +1651,7 @@ export class UserDataSyncWorkbenchContribution
               },
             });
           }
-          run(accessor: ServicesAccessor): Promise<void> {
+          run(_accessor: ServicesAccessor): Promise<void> {
             return that.userDataSyncWorkbenchService.syncNow();
           }
         },

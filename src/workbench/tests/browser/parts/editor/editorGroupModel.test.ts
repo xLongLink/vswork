@@ -290,8 +290,8 @@ suite("EditorGroupModel", () => {
     override get typeId() {
       return "testEditorInputForGroups-nonSerializable";
     }
-    override async resolve(): Promise<IDisposable | null> {
-      return null;
+    override resolve(): Promise<IDisposable | null> {
+      return Promise.resolve(null);
     }
 
     override matches(other: NonSerializableTestEditorInput): boolean {
@@ -320,21 +320,21 @@ suite("EditorGroupModel", () => {
     override get editorId() {
       return this.id;
     }
-    override async resolve(): Promise<IDisposable | null> {
-      return null;
+    override resolve(): Promise<IDisposable | null> {
+      return Promise.resolve(null);
     }
-    setPreferredName(name: string): void {}
-    setPreferredDescription(description: string): void {}
-    setPreferredResource(resource: URI): void {}
-    async setEncoding(encoding: string) {}
+    setPreferredName(_name: string): void {}
+    setPreferredDescription(_description: string): void {}
+    setPreferredResource(_resource: URI): void {}
+    async setEncoding(_encoding: string) {}
     getEncoding() {
       return undefined;
     }
-    setPreferredEncoding(encoding: string) {}
+    setPreferredEncoding(_encoding: string) {}
     setForceOpenAsBinary(): void {}
-    setPreferredContents(contents: string): void {}
-    setLanguageId(languageId: string) {}
-    setPreferredLanguageId(languageId: string) {}
+    setPreferredContents(_contents: string): void {}
+    setLanguageId(_languageId: string) {}
+    setPreferredLanguageId(_languageId: string) {}
     isResolved(): boolean {
       return false;
     }
@@ -374,7 +374,7 @@ suite("EditorGroupModel", () => {
     static disableSerialize = false;
     static disableDeserialize = false;
 
-    canSerialize(editorInput: EditorInput): boolean {
+    canSerialize(_editorInput: EditorInput): boolean {
       return true;
     }
 

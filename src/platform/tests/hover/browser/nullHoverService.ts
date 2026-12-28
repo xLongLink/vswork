@@ -20,11 +20,11 @@ export const NullHoverService: IHoverService = {
   setupDelayedHoverAtMouse: () => Disposable.None,
   setupManagedHover: () => ({
     dispose: () => {},
-    show: (focus?: boolean) => {},
+    show: (_focus?: boolean) => {},
     hide: () => {},
     update: (
-      tooltip: IManagedHoverContent,
-      options?: IManagedHoverOptions,
+      _tooltip: IManagedHoverContent,
+      _options?: IManagedHoverOptions,
     ) => {},
   }),
   showAndFocusLastHover: () => undefined,

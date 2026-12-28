@@ -75,7 +75,7 @@ suite("ScreenshotBrowserTool", () => {
             sandboxNetworkRestrictions: restrictions,
           },
         },
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );

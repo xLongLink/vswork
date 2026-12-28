@@ -195,7 +195,7 @@ suite("Diff - Ported from VS", () => {
     let diff = new LcsDiff(
       new StringDiffSequence(left),
       new StringDiffSequence(right),
-      function (leftIndex, longestMatchSoFar) {
+      function (leftIndex, _longestMatchSoFar) {
         assert.strictEqual(predicateCallCount, 0);
 
         predicateCallCount++;

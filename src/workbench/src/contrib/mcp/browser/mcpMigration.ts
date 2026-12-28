@@ -164,7 +164,7 @@ export class McpConfigMigrationContribution
       ) {
         this.showMcpConfigErrorNotification(isRemote);
       }
-    } catch (error) {
+    } catch {
       // Ignore parsing errors - file might not exist or be malformed
     }
   }

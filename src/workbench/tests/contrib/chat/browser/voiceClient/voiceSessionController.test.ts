@@ -745,8 +745,8 @@ class TestChatService extends mock<IChatService>() {
   }
 
   /** A session that never loads: the controller eagerly loads models for waiting sessions. */
-  override async acquireOrLoadSession(): Promise<undefined> {
-    return undefined;
+  override acquireOrLoadSession(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
 }
 
@@ -921,8 +921,8 @@ class NonVisibleTargetChatService extends mock<IChatService>() {
  * controller's always-on pending-confirmation tracker can be exercised.
  */
 class ControllableChatService extends mock<IChatService>() {
-  override async acquireOrLoadSession(): Promise<undefined> {
-    return undefined;
+  override acquireOrLoadSession(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
   override readonly chatModels = observableValue<readonly IChatModel[]>(
     "chatModels",
@@ -1250,8 +1250,8 @@ suite("VoiceSessionController", () => {
     }),
     chatService: IChatService = new TestChatService(),
     promptsService: IPromptsService = new (class extends mock<IPromptsService>() {
-      override async getVoiceInstructions(): Promise<undefined> {
-        return undefined;
+      override getVoiceInstructions(): Promise<undefined> {
+        return Promise.resolve(undefined);
       }
     })(),
     agentSessionsService: IAgentSessionsService = new TestAgentSessionsService(),
@@ -1309,8 +1309,8 @@ suite("VoiceSessionController", () => {
           }
         })(),
         new (class extends mock<IVoiceTranscriptStore>() {
-          override async loadTurns(): Promise<[]> {
-            return [];
+          override loadTurns(): Promise<[]> {
+            return Promise.resolve([]);
           }
           override async appendTurn(
             _user: string,

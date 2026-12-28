@@ -188,7 +188,7 @@ if ((<any>self).Worker) {
 const hostUtil = new (class implements IHostUtils {
   declare readonly _serviceBrand: undefined;
   public readonly pid = undefined;
-  exit(_code?: number | undefined): void {
+  exit(_code?: number): void {
     nativeClose();
   }
 })();
@@ -257,7 +257,7 @@ function connectToRenderer(
   });
 }
 
-let onTerminate = (reason: string) => nativeClose();
+let onTerminate = (_reason: string) => nativeClose();
 
 interface IInitMessage {
   readonly type: "vscode.init";

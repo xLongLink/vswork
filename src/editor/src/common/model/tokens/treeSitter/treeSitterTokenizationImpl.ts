@@ -1208,8 +1208,8 @@ export class TreeSitterTokenizationImpl extends Disposable {
   }
 
   private _getInjectionCaptures(
-    parentCapture: QueryCapture,
-    range: Range,
+    _parentCapture: QueryCapture,
+    _range: Range,
   ): QueryCapture[] {
     /*
 				const injection = textModelTreeSitter.getInjection(parentCapture.node.startIndex, this._treeSitterModel.languageId);
@@ -1337,4 +1337,4 @@ export const TREESITTER_BASE_SCOPES: Record<string, string> = {
   regex: "source.regex",
 };
 
-const BRACKETS = /[\{\}\[\]\<\>\(\)]/g;
+const BRACKETS = /[{}[\]<>()]/g;

@@ -159,12 +159,12 @@ export class RequestService
     return this.logAndRequest(options, () => nodeRequest(options, token));
   }
 
-  async resolveProxy(url: string): Promise<string | undefined> {
+  async resolveProxy(_url: string): Promise<string | undefined> {
     return undefined; // currently not implemented in node
   }
 
   async lookupAuthorization(
-    authInfo: AuthInfo,
+    _authInfo: AuthInfo,
   ): Promise<Credentials | undefined> {
     return undefined; // currently not implemented in node
   }

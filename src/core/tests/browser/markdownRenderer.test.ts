@@ -1987,7 +1987,7 @@ suite("MarkdownRenderer", () => {
         const newTokens = fillInIncompleteTokens(tokens);
 
         const completeTokens = marked.marked.lexer(
-          incomplete + "\`](https://microsoft.com)",
+          incomplete + "`](https://microsoft.com)",
         );
         assert.deepStrictEqual(newTokens, completeTokens);
       });
@@ -1999,7 +1999,7 @@ suite("MarkdownRenderer", () => {
         const newTokens = fillInIncompleteTokens(tokens);
 
         const completeTokens = marked.marked.lexer(
-          incomplete + "\`](https://microsoft.com)",
+          incomplete + "`](https://microsoft.com)",
         );
         assert.deepStrictEqual(newTokens, completeTokens);
       });

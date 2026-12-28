@@ -113,7 +113,7 @@ export function isColorDefaults(value: unknown): value is ColorDefaults {
 /**
  * A Color Value is either a color literal, a reference to an other color or a derived color
  */
-export type ColorValue = Color | string | ColorIdentifier | ColorTransform;
+export type ColorValue = Color | string | ColorTransform;
 
 // color registry
 export const Extensions = {

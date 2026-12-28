@@ -345,7 +345,7 @@ class ExtensionFeaturesManagementService
     );
     try {
       data = JSON.parse(raw);
-    } catch (e) {
+    } catch {
       // ignore
     }
     const result = new Map<string, Map<string, IExtensionFeatureState>>();

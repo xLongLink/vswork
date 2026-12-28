@@ -13,8 +13,8 @@ export class TestJSONEditingService implements IJSONEditingService {
   _serviceBrand: undefined;
 
   async write(
-    resource: URI,
-    values: IJSONValue[],
-    save: boolean,
+    _resource: URI,
+    _values: IJSONValue[],
+    _save: boolean,
   ): Promise<void> {}
 }

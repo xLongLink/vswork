@@ -91,7 +91,7 @@ suite("ExtensionDownloader Tests", () => {
       extensionsDownloadLocation: joinPath(ROOT, "CachedExtensionVSIXs"),
     });
     instantiationService.stub(IExtensionGalleryService, {
-      async download(extension, location, operation) {
+      async download(extension, location, _operation) {
         await fileService.writeFile(
           location,
           VSBuffer.fromString("extension vsix"),

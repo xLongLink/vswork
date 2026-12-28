@@ -121,7 +121,7 @@ export class ElectronServiceConfigurationProvider extends BaseServiceConfigurati
         },
       );
       return out.trim();
-    } catch (error) {
+    } catch {
       vscode.window.showWarningMessage(
         vscode.l10n.t("Could not detect a Node installation to run TS Server."),
       );
@@ -138,7 +138,7 @@ export class ElectronServiceConfigurationProvider extends BaseServiceConfigurati
       vscode.window.showWarningMessage(
         getSafeNotificationMessage(
           vscode.l10n.t(
-            "The path {0} doesn\'t point to a valid Node installation to run TS Server. Falling back to bundled Node.",
+            "The path {0} doesn't point to a valid Node installation to run TS Server. Falling back to bundled Node.",
             nodePath,
           ),
           vscode.l10n.t(

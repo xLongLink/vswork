@@ -281,7 +281,7 @@ suite("ExtensionsActivator", () => {
 
     actualActivateExtension(
       extensionId: ExtensionIdentifier,
-      reason: ExtensionActivationReason,
+      _reason: ExtensionActivationReason,
     ): Promise<ActivatedExtension> {
       this.activateCalls.push(extensionId);
       return Promise.resolve(new EmptyExtension(ExtensionActivationTimes.NONE));
@@ -300,7 +300,7 @@ suite("ExtensionsActivator", () => {
 
     override actualActivateExtension(
       extensionId: ExtensionIdentifier,
-      reason: ExtensionActivationReason,
+      _reason: ExtensionActivationReason,
     ): Promise<ActivatedExtension> {
       this.activateCalls.push(extensionId);
       for (const [id, promiseSource] of this._promises) {

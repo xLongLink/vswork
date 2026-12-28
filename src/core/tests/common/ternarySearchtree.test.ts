@@ -608,7 +608,7 @@ suite("Ternary Search Tree", () => {
           tst.delete(item);
           assert.ok(tst._isBalanced(), `DEL${item}|${keys.map(String).join()}`);
         }
-      } catch (err) {
+      } catch {
         assert.ok(false, `FAILED with keys: ${keys.map(String).join()}`);
       }
     }

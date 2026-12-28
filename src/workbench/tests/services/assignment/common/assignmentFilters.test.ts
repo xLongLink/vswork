@@ -187,8 +187,8 @@ suite("CopilotAssignmentFilterProvider", () => {
     const account = new TestDefaultAccountService();
     const extensionService = new (class extends mock<IExtensionService>() {
       override readonly onDidChangeExtensionsStatus = Event.None;
-      override async getExtension(): Promise<undefined> {
-        return undefined;
+      override getExtension(): Promise<undefined> {
+        return Promise.resolve(undefined);
       }
     })();
     const instantiationService = disposables.add(

@@ -381,7 +381,7 @@ suite("Monarch", () => {
           tokenizer: {
             root: [
               [/^\*/, "", "@inner"],
-              [/\:\*/, "", "@inner"],
+              [/:\*/, "", "@inner"],
               [/[^*:]+/, "string"],
               [/[*:]/, "string"],
             ],
@@ -581,13 +581,13 @@ suite("Monarch", () => {
             root: [
               // C++ 11 Raw String
               [
-                /@encoding?R\"(?:([^ ()\\\t]*))\(/,
+                /@encoding?R"(?:([^ ()\\\t]*))\(/,
                 { token: "string.raw.begin", next: "@raw.$1" },
               ],
             ],
 
             raw: [
-              [/.*\)$S2\"/, "string.raw", "@pop"],
+              [/.*\)$S2"/, "string.raw", "@pop"],
               [/.*/, "string.raw"],
             ],
           },
@@ -648,13 +648,13 @@ suite("Monarch", () => {
             root: [
               // C++ 11 Raw String
               [
-                /@encoding?R\"(?:([^ ()\\\t]*))\(/,
+                /@encoding?R"(?:([^ ()\\\t]*))\(/,
                 { token: "string.raw.begin", next: "@raw.$1" },
               ],
             ],
 
             raw: [
-              [/.*\)$S2\"/, "string.raw", "@pop"],
+              [/.*\)$S2"/, "string.raw", "@pop"],
               [/.*/, "string.raw"],
             ],
           },

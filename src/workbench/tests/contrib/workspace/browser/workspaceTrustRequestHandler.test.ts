@@ -392,8 +392,8 @@ suite("WorkspaceTrustRequestHandler", () => {
           override readonly workspaceStorageHome = URI.file("/storage");
         })(),
         new (class extends mock<IFileService>() {
-          override async exists() {
-            return false;
+          override exists() {
+            return Promise.resolve(false);
           }
         })(),
       ),

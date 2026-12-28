@@ -969,7 +969,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
           return [customReference];
         }
         override async queryMarketplacePlugins(
-          options: IPluginMarketplaceQuery,
+          _options: IPluginMarketplaceQuery,
         ) {
           pluginCalls.push(customReference.canonicalId);
           return {
@@ -1979,8 +1979,8 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
       new (class extends mock<ICustomizationMarketplaceManagementProvider>() {
         override readonly onDidChange = Event.None;
         override readonly onDidChangeMarketplaces = Event.None;
-        override async list() {
-          return [];
+        override list() {
+          return Promise.resolve([]);
         }
       })(),
     );

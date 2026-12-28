@@ -515,7 +515,7 @@ export class NotebookCompatibleFileMatch
       this._findMatchDecorationModel.setAllFindMatchesDecorations(
         cellFindMatch,
       );
-    } catch (e) {
+    } catch {
       // no op, might happen due to bugs related to cell output regex search
     }
   }

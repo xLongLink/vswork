@@ -129,7 +129,7 @@ export class EditorProgressIndicator
     if (this.group.isEmpty) {
       try {
         await promise;
-      } catch (error) {
+      } catch {
         // ignore
       }
     }
@@ -146,7 +146,7 @@ export class EditorProgressIndicator
       this.showInfinite(delay);
 
       await promise;
-    } catch (error) {
+    } catch {
       // ignore
     } finally {
       this.done(reporter);
@@ -367,7 +367,7 @@ export class ScopedProgressIndicator
       this.doShowWhile(delay);
 
       await promise;
-    } catch (error) {
+    } catch {
       // ignore
     } finally {
       // If this is not the last promise in the list of joined promises, skip this

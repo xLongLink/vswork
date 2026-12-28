@@ -20,7 +20,7 @@ export class DebugEditContext {
 
   private _editContext: EditContext;
 
-  constructor(window: Window, options?: EditContextInit | undefined) {
+  constructor(window: Window, options?: EditContextInit) {
     this._editContext = EditContext.create(window, options);
   }
 
@@ -164,7 +164,7 @@ export class DebugEditContext {
   removeEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | EventListenerOptions | undefined,
+    options?: boolean | EventListenerOptions,
   ): void {
     if (!listener) {
       return;

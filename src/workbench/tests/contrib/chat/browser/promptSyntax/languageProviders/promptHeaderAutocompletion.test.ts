@@ -277,7 +277,7 @@ suite("PromptHeaderAutocompletion", () => {
       getParsedPromptFile(model: ITextModel) {
         return parser.parse(model.uri, model.getValue());
       },
-      async getCustomAgents(token: CancellationToken) {
+      async getCustomAgents(_token: CancellationToken) {
         return Promise.resolve([customAgent]);
       },
     });

@@ -96,11 +96,11 @@ interface IViewModel {
 }
 
 class HelpTreeVirtualDelegate implements IListVirtualDelegate<IHelpItem> {
-  getHeight(element: IHelpItem): number {
+  getHeight(_element: IHelpItem): number {
     return 22;
   }
 
-  getTemplateId(element: IHelpItem): string {
+  getTemplateId(_element: IHelpItem): string {
     return "HelpItemTemplate";
   }
 }
@@ -139,7 +139,7 @@ class HelpTreeRenderer implements ITreeRenderer<
     labelContainer.innerText = element.element.label;
   }
 
-  disposeTemplate(templateData: IHelpItemTemplateData): void {}
+  disposeTemplate(_templateData: IHelpItemTemplateData): void {}
 }
 
 class HelpDataSource implements IAsyncDataSource<HelpModel, IHelpItem> {

@@ -1130,7 +1130,7 @@ export default class TypeScriptServiceClient
           filepath.slice(1),
         );
       }
-      const parts = filepath.match(/^\/([^\/]+)\/([^\/]*)\/(.+)$/);
+      const parts = filepath.match(/^\/([^/]+)\/([^/]*)\/(.+)$/);
       if (parts) {
         const resource = vscode.Uri.parse(
           parts[1] +
@@ -1144,7 +1144,7 @@ export default class TypeScriptServiceClient
     }
 
     if (filepath.startsWith(inMemoryResourcePrefix)) {
-      const parts = filepath.match(/^\^\/([^\/]+)\/([^\/]*)\/(.+)$/);
+      const parts = filepath.match(/^\^\/([^/]+)\/([^/]*)\/(.+)$/);
       if (parts) {
         const resource = vscode.Uri.parse(
           parts[1] +
@@ -1617,7 +1617,7 @@ export default class TypeScriptServiceClient
                     ? payload[key]
                     : JSON.stringify(payload[key]);
               }
-            } catch (e) {
+            } catch {
               // noop
             }
           });

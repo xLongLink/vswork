@@ -249,7 +249,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
     }
   });
 
-  test("should handle server requests", async () => {
+  test("should handle server requests", () => {
     // Simulate ping request from server
     const pingRequest: MCP.JSONRPCRequest & MCP.PingRequest = {
       jsonrpc: MCP.JSONRPC_VERSION,
@@ -269,7 +269,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
     assert.deepStrictEqual(pingResponse.result, {});
   });
 
-  test("should handle roots list requests", async () => {
+  test("should handle roots list requests", () => {
     // Set roots
     handler.roots = [
       { uri: "file:///test/root1", name: "Root 1" },
@@ -364,7 +364,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
     assert.strictEqual(elicitationRequests.length, 0);
   });
 
-  test("should handle server notifications", async () => {
+  test("should handle server notifications", () => {
     let progressNotificationReceived = false;
     store.add(
       handler.onDidReceiveProgressNotification((notification) => {

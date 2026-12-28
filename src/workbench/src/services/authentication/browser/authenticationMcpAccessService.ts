@@ -228,7 +228,7 @@ export class AuthenticationMcpAccessService
       if (trustedMCPServerSrc) {
         trustedMCPServers = JSON.parse(trustedMCPServerSrc);
       }
-    } catch (err) {}
+    } catch {}
 
     // Add trusted MCP servers from product.json if they're not already in the list
     const trustedMcpServerAuthAccess =

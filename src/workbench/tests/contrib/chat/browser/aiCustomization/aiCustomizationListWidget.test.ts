@@ -987,8 +987,8 @@ suite("aiCustomizationListWidget", () => {
       itemProvider: {
         onDidChange: Event.None,
         provideChatSessionCustomizations: (
-          sessionResource: URI,
-          token: CancellationToken,
+          _sessionResource: URI,
+          _token: CancellationToken,
         ) => Promise.resolve(undefined),
       },
     };

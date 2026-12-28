@@ -114,7 +114,7 @@ export class ExtensionHostStarter
             `Extension host with pid ${pid} still exists, forcefully killing it...`,
           );
           process.kill(pid);
-        } catch (er) {
+        } catch {
           // ignore, as the process is already gone
         }
       }, 1000);

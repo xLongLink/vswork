@@ -55,7 +55,7 @@ export function testViewModelOfModel(
     testLanguageConfigurationService,
     new TestThemeService(),
     {
-      setVisibleLines(visibleLines, stabilized) {},
+      setVisibleLines(_visibleLines, _stabilized) {},
     },
     {
       batchChanges: (cb) => cb(),

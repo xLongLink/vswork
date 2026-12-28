@@ -133,7 +133,8 @@ suite("Chat implicit custom editor context", () => {
       fileIsIgnored: async () => options.ignored ?? false,
     });
     instantiation.stub(IChatContextService, {
-      contextForResource: options.contextForResource ?? (async () => undefined),
+      contextForResource:
+        options.contextForResource ?? (() => Promise.resolve(undefined)),
     });
 
     function createEditor() {

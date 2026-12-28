@@ -722,7 +722,7 @@ class ExplainMultiDiffAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+  async run(accessor: ServicesAccessor, ..._args: unknown[]): Promise<void> {
     const editorService = accessor.get(IEditorService);
     const explanationModelManager = accessor.get(
       IChatEditingExplanationModelManager,

@@ -190,7 +190,7 @@ export class ExtHostCell {
     );
   }
 
-  setMime(newMime: string | undefined) {}
+  setMime(_newMime: string | undefined) {}
 }
 
 export class ExtHostNotebookDocument {

@@ -260,11 +260,11 @@ export class MarkupCellViewModel
    * we put outputs stuff here to make compiler happy
    */
   outputsViewModels: ICellOutputViewModel[] = [];
-  getOutputOffset(index: number): number {
+  getOutputOffset(_index: number): number {
     // throw new Error('Method not implemented.');
     return -1;
   }
-  updateOutputHeight(index: number, height: number): void {
+  updateOutputHeight(_index: number, _height: number): void {
     // throw new Error('Method not implemented.');
   }
 
@@ -371,7 +371,7 @@ export class MarkupCellViewModel
     return null;
   }
 
-  getHeight(lineHeight: number) {
+  getHeight(_lineHeight: number) {
     if (this._layoutInfo.layoutState === CellLayoutState.Uninitialized) {
       return 100;
     } else {

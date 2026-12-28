@@ -301,31 +301,31 @@ suite("Types", () => {
   });
 
   suite("assertDefined", () => {
-    test("should not throw if `value` is defined (bool)", async () => {
+    test("should not throw if `value` is defined (bool)", () => {
       assert.doesNotThrow(function () {
         assertDefined(true, "Oops something happened.");
       });
     });
 
-    test("should not throw if `value` is defined (number)", async () => {
+    test("should not throw if `value` is defined (number)", () => {
       assert.doesNotThrow(function () {
         assertDefined(5, "Oops something happened.");
       });
     });
 
-    test("should not throw if `value` is defined (zero)", async () => {
+    test("should not throw if `value` is defined (zero)", () => {
       assert.doesNotThrow(function () {
         assertDefined(0, "Oops something happened.");
       });
     });
 
-    test("should not throw if `value` is defined (string)", async () => {
+    test("should not throw if `value` is defined (string)", () => {
       assert.doesNotThrow(function () {
         assertDefined("some string", "Oops something happened.");
       });
     });
 
-    test("should not throw if `value` is defined (empty string)", async () => {
+    test("should not throw if `value` is defined (empty string)", () => {
       assert.doesNotThrow(function () {
         assertDefined("", "Oops something happened.");
       });
@@ -358,14 +358,14 @@ suite("Types", () => {
       );
     };
 
-    test("should throw if `value` is `null`", async () => {
+    test("should throw if `value` is `null`", () => {
       const errorMessage = "Uggh ohh!";
       assertThrows(() => {
         assertDefined(null, errorMessage);
       }, errorMessage);
     });
 
-    test("should throw if `value` is `undefined`", async () => {
+    test("should throw if `value` is `undefined`", () => {
       const errorMessage = "Oh no!";
       assertThrows(() => {
         assertDefined(undefined, new Error(errorMessage));
@@ -395,7 +395,7 @@ suite("Types", () => {
       );
     });
 
-    test("should throw provided error instance", async () => {
+    test("should throw provided error instance", () => {
       class TestError extends Error {
         constructor(...args: ConstructorParameters<typeof Error>) {
           super(...args);
@@ -843,10 +843,10 @@ suite("Types", () => {
     class Foo {}
     types.validateConstraints([new Foo()], [Foo]);
 
-    function isFoo(f: any) {}
+    function isFoo(_f: any) {}
     assert.throws(() => types.validateConstraints([new Foo()], [isFoo]));
 
-    function isFoo2(f: any) {
+    function isFoo2(_f: any) {
       return true;
     }
     types.validateConstraints([new Foo()], [isFoo2]);

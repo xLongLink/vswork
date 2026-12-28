@@ -50,7 +50,7 @@ export class WordWrapIndicatorOverlay extends DynamicViewOverlay {
   // --- begin event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     const wasEnabled = this._isEnabled;
     const newOptions = new WordWrapIndicatorOptions(
@@ -61,27 +61,31 @@ export class WordWrapIndicatorOverlay extends DynamicViewOverlay {
     return (wasEnabled || this._isEnabled) && optionsChanged;
   }
   public override onDecorationsChanged(
-    e: viewEvents.ViewDecorationsChangedEvent,
+    _e: viewEvents.ViewDecorationsChangedEvent,
   ): boolean {
     return this._isEnabled;
   }
-  public override onFlushed(e: viewEvents.ViewFlushedEvent): boolean {
+  public override onFlushed(_e: viewEvents.ViewFlushedEvent): boolean {
     return this._isEnabled;
   }
   public override onLineMappingChanged(
-    e: viewEvents.ViewLineMappingChangedEvent,
+    _e: viewEvents.ViewLineMappingChangedEvent,
   ): boolean {
     // Which lines continue with a wrapped line is decided by the line mapping.
     return this._isEnabled;
   }
-  public override onLinesChanged(e: viewEvents.ViewLinesChangedEvent): boolean {
+  public override onLinesChanged(
+    _e: viewEvents.ViewLinesChangedEvent,
+  ): boolean {
     return this._isEnabled;
   }
-  public override onLinesDeleted(e: viewEvents.ViewLinesDeletedEvent): boolean {
+  public override onLinesDeleted(
+    _e: viewEvents.ViewLinesDeletedEvent,
+  ): boolean {
     return this._isEnabled;
   }
   public override onLinesInserted(
-    e: viewEvents.ViewLinesInsertedEvent,
+    _e: viewEvents.ViewLinesInsertedEvent,
   ): boolean {
     return this._isEnabled;
   }
@@ -91,11 +95,13 @@ export class WordWrapIndicatorOverlay extends DynamicViewOverlay {
     return this._isEnabled && e.scrollTopChanged;
   }
   public override onTokensChanged(
-    e: viewEvents.ViewTokensChangedEvent,
+    _e: viewEvents.ViewTokensChangedEvent,
   ): boolean {
     return false;
   }
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return this._isEnabled;
   }
   // --- end event handlers

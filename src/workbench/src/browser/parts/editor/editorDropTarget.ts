@@ -544,8 +544,8 @@ class DropOverlay extends Themable {
     this._register(
       new DragAndDropObserver(container, {
         onDragOver: (e) => this.update(e),
-        onDragLeave: (e) => this.dispose(),
-        onDragEnd: (e) => this.dispose(),
+        onDragLeave: (_e) => this.dispose(),
+        onDragEnd: (_e) => this.dispose(),
 
         onDrop: (e) => {
           if (

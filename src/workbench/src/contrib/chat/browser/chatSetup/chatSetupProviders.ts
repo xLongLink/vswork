@@ -1492,12 +1492,12 @@ export class AINewSymbolNamesProvider {
   ) {}
 
   async provideNewSymbolNames(
-    model: ITextModel,
-    range: IRange,
-    triggerKind: NewSymbolNameTriggerKind,
-    token: CancellationToken,
+    _model: ITextModel,
+    _range: IRange,
+    _triggerKind: NewSymbolNameTriggerKind,
+    _token: CancellationToken,
   ): Promise<NewSymbolName[] | undefined> {
-    await this.instantiationService.invokeFunction((accessor) => {
+    await this.instantiationService.invokeFunction((_accessor) => {
       return ChatSetup.getInstance(
         this.instantiationService,
         this.context,

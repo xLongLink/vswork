@@ -1557,7 +1557,7 @@ suite("LanguageModels - When Clause", function () {
 
     languageModelsWithWhen = new LanguageModelsService(
       new (class extends mock<IExtensionService>() {
-        override activateByEvent(name: string) {
+        override activateByEvent(_name: string) {
           return Promise.resolve();
         }
       })(),
@@ -1648,7 +1648,7 @@ suite("LanguageModels - Model Change Events", function () {
 
     languageModelsService = new LanguageModelsService(
       new (class extends mock<IExtensionService>() {
-        override activateByEvent(name: string) {
+        override activateByEvent(_name: string) {
           return Promise.resolve();
         }
       })(),
@@ -2539,7 +2539,7 @@ suite("LanguageModels - Vendor Change Events", function () {
   setup(function () {
     languageModelsService = new LanguageModelsService(
       new (class extends mock<IExtensionService>() {
-        override activateByEvent(name: string) {
+        override activateByEvent(_name: string) {
           return Promise.resolve();
         }
       })(),

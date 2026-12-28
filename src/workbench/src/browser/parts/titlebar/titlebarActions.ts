@@ -85,7 +85,7 @@ export class ToggleTitleBarConfigAction extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const configService = accessor.get(IConfigurationService);
     const value = configService.getValue(this.section);
     configService.updateValue(this.section, !value)?.catch(onUnexpectedError);
@@ -194,7 +194,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
       configService
         .updateValue(
@@ -232,7 +232,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
       configService
         .updateValue(
@@ -291,7 +291,7 @@ class ToggleCustomTitleBar extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const configService = accessor.get(IConfigurationService);
     const contextKeyService = accessor.get(IContextKeyService);
     const titleBarVisibility = configService.getValue<CustomTitleBarVisibility>(
@@ -352,7 +352,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
       configService
         .updateValue(
@@ -375,7 +375,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
       configService
         .updateValue(
@@ -404,7 +404,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
       configService
         .updateValue(
@@ -455,7 +455,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
       const storageService = accessor.get(IStorageService);
 

@@ -6420,9 +6420,8 @@ suite("WorkspacePicker - Environment", () => {
   });
 
   test("rejects an unsupported browsed folder without falling back to a host session", async () => {
-    const picker = createEnvironmentPicker(
-      containerEnvironment,
-      async () => false,
+    const picker = createEnvironmentPicker(containerEnvironment, () =>
+      Promise.resolve(false),
     );
     const selected: (URI | undefined)[] = [];
     disposables.add(picker.onDidSelectWorkspace((uri) => selected.push(uri)));
@@ -6789,9 +6788,8 @@ suite("WorkspacePicker - Environment", () => {
   });
 
   test("accepts a supported browsed container folder without a workspace-mode submenu", async () => {
-    const picker = createEnvironmentPicker(
-      containerEnvironment,
-      async () => true,
+    const picker = createEnvironmentPicker(containerEnvironment, () =>
+      Promise.resolve(true),
     );
     const selected: boolean[] = [];
     disposables.add(
@@ -6819,9 +6817,8 @@ suite("WorkspacePicker - Environment", () => {
   });
 
   test("awaits the actual detector when a local workspace provider has no container capability", async () => {
-    const picker = createEnvironmentPicker(
-      containerEnvironment,
-      async () => true,
+    const picker = createEnvironmentPicker(containerEnvironment, () =>
+      Promise.resolve(true),
     );
     const available = await picker.whenDevContainerWorkspaceAvailable(
       URI.file("/agent-host/supported"),

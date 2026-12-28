@@ -976,7 +976,7 @@ suite("GitHubService", () => {
     });
   }
 
-  test("retains shared cooldowns when one authorization client is revoked", async () => {
+  test("retains shared cooldowns when one authorization client is revoked", () => {
     const changes = disposables.add(new Emitter<GitHubCredentialChange>());
     const service = setup({
       credentialProvider: {

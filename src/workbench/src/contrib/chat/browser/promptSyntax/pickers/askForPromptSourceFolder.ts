@@ -37,7 +37,7 @@ interface IFolderQuickPickItem extends IQuickPickItem {
 export async function askForPromptSourceFolder(
   accessor: ServicesAccessor,
   type: PromptsType,
-  existingFolder?: URI | undefined,
+  existingFolder?: URI,
   isMove: boolean = false,
 ): Promise<IPromptPath | undefined> {
   const instantiationService = accessor.get(IInstantiationService);

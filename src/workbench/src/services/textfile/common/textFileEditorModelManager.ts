@@ -672,7 +672,7 @@ export class TextFileEditorModelManager
       currentModelCopyResolve = nextPendingModelResolve;
       try {
         await nextPendingModelResolve;
-      } catch (error) {
+      } catch {
         // ignore any error here, it will bubble to the original requestor
       }
     }

@@ -118,7 +118,7 @@ export class VoiceChatService extends Disposable implements IVoiceChatService {
     this.voiceChatInProgress = VoiceChatInProgress.bindTo(contextKeyService);
   }
 
-  private createPhrases(model?: IChatModel): Map<string, IPhraseValue> {
+  private createPhrases(_model?: IChatModel): Map<string, IPhraseValue> {
     const phrases = new Map<string, IPhraseValue>();
 
     for (const agent of this.chatAgentService.getActivatedAgents()) {

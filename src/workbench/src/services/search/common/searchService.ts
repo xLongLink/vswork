@@ -186,8 +186,8 @@ export class SearchService extends Disposable implements ISearchService {
 
   textSearchSplitSyncAsync(
     query: ITextQuery,
-    token?: CancellationToken | undefined,
-    onProgress?: ((result: ISearchProgressItem) => void) | undefined,
+    token?: CancellationToken,
+    onProgress?: (result: ISearchProgressItem) => void,
     notebookFilesToIgnore?: ResourceSet,
     asyncNotebookFilesToIgnore?: Promise<ResourceSet>,
   ): {

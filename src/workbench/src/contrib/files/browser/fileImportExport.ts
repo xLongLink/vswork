@@ -1079,7 +1079,7 @@ export class FileDownload {
             cts.token,
           )
         ).value.buffer;
-      } catch (error) {
+      } catch {
         bufferOrUri = FileAccess.uriToBrowserUri(stat.resource);
       }
 

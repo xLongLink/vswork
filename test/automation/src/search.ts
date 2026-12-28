@@ -182,7 +182,7 @@ export class Search extends Viewlet {
     );
   }
 
-  private async waitForInputFocus(selector: string): Promise<void> {
+  private async waitForInputFocus(_selector: string): Promise<void> {
     let retries = 0;
 
     // other parts of code might steal focus away from input boxes :(

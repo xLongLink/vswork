@@ -5371,7 +5371,7 @@ suite("aiCustomizationManagementEditor", () => {
   test("does not show loading when refreshing a settled empty context", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const { editor, renders, applied } = createMigrationRefreshEditor(
-        async () => [],
+        () => Promise.resolve([]),
         false,
       );
 
@@ -5485,7 +5485,9 @@ suite("aiCustomizationManagementEditor", () => {
       const blocked = new DeferredPromise<void>();
       const migrationTokens: CancellationToken[] = [];
       const folderTokens: CancellationToken[] = [];
-      const { editor, applied } = createMigrationRefreshEditor(async () => []);
+      const { editor, applied } = createMigrationRefreshEditor(() =>
+        Promise.resolve([]),
+      );
       const candidate: MigratableConfiguration = {
         uri: URI.file("/user-data/reviewer.agent.md"),
         type: PromptsType.agent,
@@ -7155,7 +7157,7 @@ suite("aiCustomizationManagementEditor", () => {
     );
   });
 
-  test("migrates workspace customizations into their own workspace folder", async () => {
+  test("migrates workspace customizations into their own workspace folder", () => {
     const editor = createTestEditor();
     const workspaceFolders: ICustomizationSourceFolder[] = [
       {

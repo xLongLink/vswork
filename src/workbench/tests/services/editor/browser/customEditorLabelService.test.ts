@@ -24,7 +24,7 @@ suite("Custom Editor Label Service", () => {
 
   setup(() => {});
 
-  teardown(async () => {
+  teardown(() => {
     disposables.clear();
   });
 

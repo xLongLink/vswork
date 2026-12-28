@@ -245,7 +245,7 @@ suite("DecorationAddon", () => {
   });
 
   suite("registerDecoration", () => {
-    test("should throw when command has no marker", async () => {
+    test("should throw when command has no marker", () => {
       throws(() =>
         decorationAddon.registerCommandDecoration({
           command: "cd src",
@@ -254,7 +254,7 @@ suite("DecorationAddon", () => {
         } as ITerminalCommand),
       );
     });
-    test("should return undefined when marker has been disposed of", async () => {
+    test("should return undefined when marker has been disposed of", () => {
       const marker = xterm.registerMarker(1);
       marker?.dispose();
       strictEqual(
@@ -267,7 +267,7 @@ suite("DecorationAddon", () => {
         undefined,
       );
     });
-    test("should return decoration when marker has not been disposed of", async () => {
+    test("should return decoration when marker has not been disposed of", () => {
       const marker = xterm.registerMarker(2);
       notEqual(
         decorationAddon.registerCommandDecoration({
@@ -279,7 +279,7 @@ suite("DecorationAddon", () => {
         undefined,
       );
     });
-    test("should return decoration with mark properties", async () => {
+    test("should return decoration with mark properties", () => {
       const marker = xterm.registerMarker(2);
       notEqual(
         decorationAddon.registerCommandDecoration(undefined, undefined, {

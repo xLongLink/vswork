@@ -1966,9 +1966,9 @@ export function createApiFactoryAndRegisterActors(
         return extHostProgress.withProgress(
           extension,
           { location: extHostTypes.ProgressLocation.SourceControl },
-          (progress, token) =>
+          (_progress, _token) =>
             task({
-              report(n: number) {
+              report(_n: number) {
                 /*noop*/
               },
             }),

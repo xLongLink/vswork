@@ -93,10 +93,10 @@ function getLineBreakData(
     false,
   );
   const context: ILineBreaksComputerContext = {
-    getLineContent(lineNumber: number) {
+    getLineContent(_lineNumber: number) {
       return text;
     },
-    getLineInjectedText(lineNumber) {
+    getLineInjectedText(_lineNumber) {
       return injectedText;
     },
   };

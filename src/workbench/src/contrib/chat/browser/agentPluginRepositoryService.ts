@@ -172,7 +172,7 @@ export class AgentPluginRepositoryService implements IAgentPluginRepositoryServi
 
   getRepositoryUri(
     marketplace: IMarketplaceReference,
-    marketplaceType?: MarketplaceType,
+    _marketplaceType?: MarketplaceType,
   ): URI {
     if (
       marketplace.kind === MarketplaceReferenceKind.LocalFileUri &&

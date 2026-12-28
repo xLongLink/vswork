@@ -397,7 +397,7 @@ suite("ExtHostDocumentData", () => {
 
   test("getWordRangeAtPosition can freeze the extension host #95319", function () {
     const regex =
-      /(https?:\/\/github\.com\/(([^\s]+)\/([^\s]+))\/([^\s]+\/)?(issues|pull)\/([0-9]+))|(([^\s]+)\/([^\s]+))?#([1-9][0-9]*)($|[\s\:\;\-\(\=])/;
+      /(https?:\/\/github\.com\/(([^\s]+)\/([^\s]+))\/([^\s]+\/)?(issues|pull)\/([0-9]+))|(([^\s]+)\/([^\s]+))?#([1-9][0-9]*)($|[\s:;\-(=])/;
 
     data = new ExtHostDocumentData(
       undefined!,
@@ -433,8 +433,7 @@ suite("ExtHostDocumentData", () => {
   });
 
   test("Rename popup sometimes populates with text on the left side omitted #96013", function () {
-    const regex =
-      /(-?\d*\.\d\w*)|([^\`\~\!\@\#\$\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>\/\?\s]+)/g;
+    const regex = /(-?\d*\.\d\w*)|([^`~!@#$%^&*()\-=+[{\]}\\|;:'",.<>/?\s]+)/g;
     const line = "int abcdefhijklmnopqwvrstxyz;";
 
     data = new ExtHostDocumentData(

@@ -33,7 +33,7 @@ if (process.env["VSCODE_DEV"]) {
   try {
     productOverridesObj = require("../product.overrides.json");
     productObj = Object.assign(productObj, productOverridesObj);
-  } catch (error) {
+  } catch {
     /* ignore */
   }
 }

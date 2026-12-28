@@ -229,7 +229,7 @@ class ProcessHeaderTreeRenderer implements ITreeRenderer<
     templateData.memory.textContent = localize("processMemory", "Memory (MB)");
   }
 
-  disposeTemplate(templateData: unknown): void {
+  disposeTemplate(_templateData: unknown): void {
     // Nothing to do
   }
 }
@@ -253,7 +253,7 @@ class MachineRenderer implements ITreeRenderer<
     templateData.name.textContent = node.element.name;
   }
 
-  disposeTemplate(templateData: IProcessRowTemplateData): void {
+  disposeTemplate(_templateData: IProcessRowTemplateData): void {
     // Nothing to do
   }
 }
@@ -277,7 +277,7 @@ class ErrorRenderer implements ITreeRenderer<
     templateData.name.textContent = node.element.errorMessage;
   }
 
-  disposeTemplate(templateData: IProcessRowTemplateData): void {
+  disposeTemplate(_templateData: IProcessRowTemplateData): void {
     // Nothing to do
   }
 }

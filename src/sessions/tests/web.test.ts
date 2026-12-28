@@ -1058,8 +1058,8 @@ class MockGitService implements IGitService {
   setDelegate(_delegate: IGitExtensionDelegate) {
     return Disposable.None;
   }
-  async openRepository(_uri: URI) {
-    return undefined;
+  openRepository(_uri: URI) {
+    return Promise.resolve(undefined);
   }
 }
 

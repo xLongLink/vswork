@@ -74,11 +74,11 @@ suite("Shared process GitHub fetch", () => {
     store.add(configuration.onDidChangeConfigurationEmitter);
     const fetch = createFetch(
       new (class extends mock<INativeHostService>() {
-        override async resolveProxy(): Promise<string> {
-          return "DIRECT";
+        override resolveProxy(): Promise<string> {
+          return Promise.resolve("DIRECT");
         }
-        override async loadCertificates(): Promise<string[]> {
-          return [];
+        override loadCertificates(): Promise<string[]> {
+          return Promise.resolve([]);
         }
       })(),
       configuration,

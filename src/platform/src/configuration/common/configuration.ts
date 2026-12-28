@@ -366,7 +366,7 @@ export function addToValueTree(
   if (typeof curr === "object" && curr !== null) {
     try {
       curr[last] = value; // workaround https://github.com/microsoft/vscode/issues/13606
-    } catch (e) {
+    } catch {
       conflictReporter(
         `Ignoring ${key} as ${segments.join(".")} is ${JSON.stringify(curr)}`,
       );

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 export const GradleDependencyLooseRegex =
-  /group\s*:\s*[\'\"](.*?)[\'\"]\s*,\s*name\s*:\s*[\'\"](.*?)[\'\"]\s*,\s*version\s*:\s*[\'\"](.*?)[\'\"]/g;
+  /group\s*:\s*['"](.*?)['"]\s*,\s*name\s*:\s*['"](.*?)['"]\s*,\s*version\s*:\s*['"](.*?)['"]/g;
 export const GradleDependencyCompactRegex =
-  /[\'\"]([^\'\"\s]*?)\:([^\'\"\s]*?)\:([^\'\"\s]*?)[\'\"]/g;
+  /['"]([^'"\s]*?):([^'"\s]*?):([^'"\s]*?)['"]/g;
 
 export const MavenDependenciesRegex =
   /<dependencies>([\s\S]*?)<\/dependencies>/g;
@@ -70,7 +70,7 @@ export const JavaLibrariesToLookFor: {
   },
   // jpa
   {
-    predicate: (groupId, artifactId) => groupId === "org.hibernate",
+    predicate: (groupId, _artifactId) => groupId === "org.hibernate",
     tag: "jpa",
   },
   {
@@ -80,7 +80,7 @@ export const JavaLibrariesToLookFor: {
   },
   // lombok
   {
-    predicate: (groupId, artifactId) => groupId === "org.projectlombok",
+    predicate: (groupId, _artifactId) => groupId === "org.projectlombok",
     tag: "lombok",
   },
   // redis
@@ -96,7 +96,7 @@ export const JavaLibrariesToLookFor: {
     tag: "redis",
   },
   {
-    predicate: (groupId, artifactId) => groupId === "org.redisson",
+    predicate: (groupId, _artifactId) => groupId === "org.redisson",
     tag: "redis",
   },
   {
@@ -106,12 +106,15 @@ export const JavaLibrariesToLookFor: {
   },
   // spring boot
   {
-    predicate: (groupId, artifactId) => groupId === "org.springframework.boot",
+    predicate: (groupId, _artifactId) => groupId === "org.springframework.boot",
     tag: "springboot",
   },
   // sql
-  { predicate: (groupId, artifactId) => groupId === "org.jooq", tag: "sql" },
-  { predicate: (groupId, artifactId) => groupId === "org.mybatis", tag: "sql" },
+  { predicate: (groupId, _artifactId) => groupId === "org.jooq", tag: "sql" },
+  {
+    predicate: (groupId, _artifactId) => groupId === "org.mybatis",
+    tag: "sql",
+  },
   // unit test
   {
     predicate: (groupId, artifactId) =>
@@ -175,15 +178,15 @@ export const JavaLibrariesToLookFor: {
   },
   // ai related libraries
   {
-    predicate: (groupId, artifactId) => groupId === "dev.langchain4j",
+    predicate: (groupId, _artifactId) => groupId === "dev.langchain4j",
     tag: "langchain4j",
   },
   {
-    predicate: (groupId, artifactId) => groupId === "io.springboot.ai",
+    predicate: (groupId, _artifactId) => groupId === "io.springboot.ai",
     tag: "springboot-ai",
   },
   {
-    predicate: (groupId, artifactId) =>
+    predicate: (groupId, _artifactId) =>
       groupId === "com.microsoft.semantic-kernel",
     tag: "semantic-kernel",
   },
@@ -253,18 +256,18 @@ export const JavaLibrariesToLookFor: {
     tag: "azure-ai-openai-assistants",
   },
   {
-    predicate: (groupId, artifactId) =>
+    predicate: (groupId, _artifactId) =>
       groupId === "com.microsoft.azure.cognitiveservices",
     tag: "azure-cognitiveservices",
   },
   {
-    predicate: (groupId, artifactId) =>
+    predicate: (groupId, _artifactId) =>
       groupId === "com.microsoft.cognitiveservices.speech",
     tag: "azure-cognitiveservices-speech",
   },
   // open ai
   {
-    predicate: (groupId, artifactId) =>
+    predicate: (groupId, _artifactId) =>
       groupId === "com.theokanning.openai-gpt3-java",
     tag: "openai",
   },
@@ -283,23 +286,23 @@ export const JavaLibrariesToLookFor: {
   },
   // quarkus
   {
-    predicate: (groupId, artifactId) => groupId === "io.quarkus",
+    predicate: (groupId, _artifactId) => groupId === "io.quarkus",
     tag: "quarkus",
   },
   // microprofile
   {
-    predicate: (groupId, artifactId) =>
+    predicate: (groupId, _artifactId) =>
       groupId.startsWith("org.eclipse.microprofile"),
     tag: "microprofile",
   },
   // micronaut
   {
-    predicate: (groupId, artifactId) => groupId === "io.micronaut",
+    predicate: (groupId, _artifactId) => groupId === "io.micronaut",
     tag: "micronaut",
   },
   // GraalVM
   {
-    predicate: (groupId, artifactId) => groupId.startsWith("org.graalvm"),
+    predicate: (groupId, _artifactId) => groupId.startsWith("org.graalvm"),
     tag: "graalvm",
   },
 ];

@@ -48,7 +48,7 @@ suite("DecorationsService", function () {
         new (class implements IDecorationsProvider {
           readonly label: string = "Test";
           readonly onDidChange: Event<readonly URI[]> = Event.None;
-          provideDecorations(uri: URI) {
+          provideDecorations(_uri: URI) {
             callCounter += 1;
             return new Promise<IDecorationData>((resolve) => {
               setTimeout(() =>
@@ -90,7 +90,7 @@ suite("DecorationsService", function () {
       new (class implements IDecorationsProvider {
         readonly label: string = "Test";
         readonly onDidChange: Event<readonly URI[]> = Event.None;
-        provideDecorations(uri: URI) {
+        provideDecorations(_uri: URI) {
           callCounter += 1;
           return { color: "someBlue", tooltip: "Z" };
         }
@@ -214,7 +214,7 @@ suite("DecorationsService", function () {
         new (class implements IDecorationsProvider {
           readonly label: string = "Test";
           readonly onDidChange: Event<readonly URI[]> = Event.None;
-          provideDecorations(uri: URI) {
+          provideDecorations(_uri: URI) {
             callCounter += 1;
             return { color: "someBlue", tooltip: "J" };
           }

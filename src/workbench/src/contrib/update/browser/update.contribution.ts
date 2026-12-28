@@ -152,7 +152,7 @@ export class ShowReleaseNotesAction extends Action2 {
           ? "postUpdateWidget"
           : "command",
       );
-    } catch (err) {
+    } catch {
       if (productService.releaseNotesUrl) {
         await openerService.open(URI.parse(productService.releaseNotesUrl));
       } else {
@@ -197,7 +197,7 @@ export class ShowCurrentReleaseNotesFromCurrentFileAction extends Action2 {
         productService.version,
         true,
       );
-    } catch (err) {
+    } catch {
       throw new Error(
         localize(
           "releaseNotesFromFileNone",

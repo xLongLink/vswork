@@ -142,7 +142,7 @@ export const enum State {
 function canShowQuickSuggest(
   editor: ICodeEditor,
   contextKeyService: IContextKeyService,
-  configurationService: IConfigurationService,
+  _configurationService: IConfigurationService,
 ): boolean {
   if (
     !contextKeyService.getContextKeyValue(
@@ -164,7 +164,7 @@ function canShowQuickSuggest(
 function canShowSuggestOnTriggerCharacters(
   editor: ICodeEditor,
   contextKeyService: IContextKeyService,
-  configurationService: IConfigurationService,
+  _configurationService: IConfigurationService,
 ): boolean {
   if (!contextKeyService.getContextKeyValue("inlineSuggestionVisible")) {
     // Allow if there is no inline suggestion.

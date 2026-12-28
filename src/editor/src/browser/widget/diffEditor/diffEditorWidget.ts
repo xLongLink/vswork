@@ -769,7 +769,7 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
         }
         for (const m of [model.model.original, model.model.modified]) {
           store.add(
-            m.onWillDispose((e) => {
+            m.onWillDispose((_e) => {
               onUnexpectedError(
                 new BugIndicatingError(
                   "TextModel got disposed before DiffEditorWidget model got reset",
@@ -847,7 +847,7 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
     this._editors.modified.onHide();
   }
 
-  override layout(dimension?: IDimension | undefined): void {
+  override layout(dimension?: IDimension): void {
     this._rootSizeObserver.observe(dimension);
   }
 

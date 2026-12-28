@@ -9,7 +9,7 @@ export function filepaths(options: {
   editFileSuggestions?: { priority: number };
 }): Fig.Generator {
   return {
-    custom: async (tokens, executeCommand, generatorContext) => {
+    custom: async (_tokens, _executeCommand, _generatorContext) => {
       const fileNames =
         typeof options.equals === "string"
           ? [options.equals]
@@ -20,7 +20,7 @@ export function filepaths(options: {
       };
       return [{ type: "file", _internal: resourceFilter }, { type: "folder" }];
     },
-    trigger: (oldToken, newToken) => {
+    trigger: (_oldToken, _newToken) => {
       return true;
     },
     getQueryTerm: (token) => token,

@@ -273,8 +273,8 @@ suite("SessionChangesService", () => {
     const service = disposables.add(
       new SessionChangesService(
         new (class extends mock<IEditorService>() {
-          override async openEditor(): Promise<undefined> {
-            return undefined;
+          override openEditor(): Promise<undefined> {
+            return Promise.resolve(undefined);
           }
         })(),
         disposables.add(new TestInstantiationService()),
@@ -604,8 +604,8 @@ suite("SessionChangesService", () => {
     const service = disposables.add(
       new SessionChangesService(
         new (class extends mock<IEditorService>() {
-          override async openEditor(): Promise<undefined> {
-            return undefined;
+          override openEditor(): Promise<undefined> {
+            return Promise.resolve(undefined);
           }
         })(),
         disposables.add(new TestInstantiationService()),
@@ -654,8 +654,8 @@ suite("SessionChangesService", () => {
     const service = disposables.add(
       new SessionChangesService(
         new (class extends mock<IEditorService>() {
-          override async openEditor(): Promise<undefined> {
-            return undefined;
+          override openEditor(): Promise<undefined> {
+            return Promise.resolve(undefined);
           }
         })(),
         disposables.add(new TestInstantiationService()),

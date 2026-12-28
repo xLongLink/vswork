@@ -531,7 +531,7 @@ export class AgentSessionRenderer
     session: ITreeNode<IAgentSession, FuzzyScore>,
     index: number,
     template: IAgentSessionItemTemplate,
-    details?: ITreeElementRenderDetails,
+    _details?: ITreeElementRenderDetails,
   ): void {
     // Clear old state
     template.elementDisposable.clear();
@@ -812,7 +812,7 @@ export class AgentSessionRenderer
     content: string | IMarkdownString,
   ): string | IMarkdownString {
     const raw = typeof content === "string" ? content : content.value;
-    const stripped = raw.replace(/\$\([a-z0-9\-]+\)\s*/gi, "").trim();
+    const stripped = raw.replace(/\$\([a-z0-9-]+\)\s*/gi, "").trim();
     if (typeof content === "string") {
       return stripped;
     }
@@ -1135,10 +1135,10 @@ export class AgentSessionRenderer
   }
 
   renderCompressedElements(
-    node: ITreeNode<ICompressedTreeNode<IAgentSession>, FuzzyScore>,
-    index: number,
-    templateData: IAgentSessionItemTemplate,
-    details?: ITreeElementRenderDetails,
+    _node: ITreeNode<ICompressedTreeNode<IAgentSession>, FuzzyScore>,
+    _index: number,
+    _templateData: IAgentSessionItemTemplate,
+    _details?: ITreeElementRenderDetails,
   ): void {
     throw new Error("Should never happen since session is incompressible");
   }
@@ -1147,7 +1147,7 @@ export class AgentSessionRenderer
     element: ITreeNode<IAgentSession, FuzzyScore>,
     index: number,
     template: IAgentSessionItemTemplate,
-    details?: ITreeElementRenderDetails,
+    _details?: ITreeElementRenderDetails,
   ): void {
     template.elementDisposable.clear();
   }
@@ -1432,7 +1432,7 @@ export class AgentSessionSectionRenderer implements ICompressibleTreeRenderer<
     element: ITreeNode<IAgentSessionSection, FuzzyScore>,
     index: number,
     template: IAgentSessionSectionTemplate,
-    details?: ITreeElementRenderDetails,
+    _details?: ITreeElementRenderDetails,
   ): void {
     // Label
     template.label.textContent = element.element.label;
@@ -1452,10 +1452,10 @@ export class AgentSessionSectionRenderer implements ICompressibleTreeRenderer<
   }
 
   renderCompressedElements(
-    node: ITreeNode<ICompressedTreeNode<IAgentSessionSection>, FuzzyScore>,
-    index: number,
-    templateData: IAgentSessionSectionTemplate,
-    details?: ITreeElementRenderDetails,
+    _node: ITreeNode<ICompressedTreeNode<IAgentSessionSection>, FuzzyScore>,
+    _index: number,
+    _templateData: IAgentSessionSectionTemplate,
+    _details?: ITreeElementRenderDetails,
   ): void {
     throw new Error(
       "Should never happen since section header is incompressible",
@@ -1463,10 +1463,10 @@ export class AgentSessionSectionRenderer implements ICompressibleTreeRenderer<
   }
 
   disposeElement(
-    element: ITreeNode<IAgentSessionSection, FuzzyScore>,
-    index: number,
-    template: IAgentSessionSectionTemplate,
-    details?: ITreeElementRenderDetails,
+    _element: ITreeNode<IAgentSessionSection, FuzzyScore>,
+    _index: number,
+    _template: IAgentSessionSectionTemplate,
+    _details?: ITreeElementRenderDetails,
   ): void {
     // noop
   }
@@ -1683,7 +1683,7 @@ export class AgentSessionsAccessibilityProvider implements IListAccessibilityPro
     return "tree";
   }
 
-  getRole(element: AgentSessionListItem): AriaRole | undefined {
+  getRole(_element: AgentSessionListItem): AriaRole | undefined {
     return "treeitem";
   }
 
@@ -2562,7 +2562,7 @@ export class AgentSessionsIdentityProvider implements IIdentityProvider<
 }
 
 export class AgentSessionsCompressionDelegate implements ITreeCompressionDelegate<AgentSessionListItem> {
-  isIncompressible(element: AgentSessionListItem): boolean {
+  isIncompressible(_element: AgentSessionListItem): boolean {
     return true;
   }
 }
@@ -2650,7 +2650,7 @@ export class AgentSessionsKeyboardNavigationLabelProvider implements ICompressib
   }
 
   getCompressedNodeKeyboardNavigationLabel(
-    elements: AgentSessionListItem[],
+    _elements: AgentSessionListItem[],
   ): { toString(): string | undefined } | undefined {
     return undefined; // not enabled
   }
@@ -2691,7 +2691,7 @@ export class AgentSessionsDragAndDrop
 
   getDragLabel?(
     elements: AgentSessionListItem[],
-    originalEvent: DragEvent,
+    _originalEvent: DragEvent,
   ): string | undefined {
     const sessions = elements.filter((e) => isAgentSession(e));
     if (sessions.length === 1) {
@@ -2706,20 +2706,20 @@ export class AgentSessionsDragAndDrop
   }
 
   onDragOver(
-    data: IDragAndDropData,
-    targetElement: AgentSessionListItem | undefined,
-    targetIndex: number | undefined,
-    targetSector: ListViewTargetSector | undefined,
-    originalEvent: DragEvent,
+    _data: IDragAndDropData,
+    _targetElement: AgentSessionListItem | undefined,
+    _targetIndex: number | undefined,
+    _targetSector: ListViewTargetSector | undefined,
+    _originalEvent: DragEvent,
   ): boolean | ITreeDragOverReaction {
     return false;
   }
 
   drop(
-    data: IDragAndDropData,
-    targetElement: AgentSessionListItem | undefined,
-    targetIndex: number | undefined,
-    targetSector: ListViewTargetSector | undefined,
-    originalEvent: DragEvent,
+    _data: IDragAndDropData,
+    _targetElement: AgentSessionListItem | undefined,
+    _targetIndex: number | undefined,
+    _targetSector: ListViewTargetSector | undefined,
+    _originalEvent: DragEvent,
   ): void {}
 }

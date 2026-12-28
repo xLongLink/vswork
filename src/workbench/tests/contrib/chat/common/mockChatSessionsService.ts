@@ -178,14 +178,14 @@ export class MockChatSessionsService implements IChatSessionsService {
   }
 
   async activateChatSessionItemProvider(
-    chatSessionType: string,
+    _chatSessionType: string,
   ): Promise<void> {
     // Noop, nothing to activate
   }
 
   async *getChatSessionItems(
     providerTypeFilter: readonly string[] | undefined,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): AsyncIterable<{
     readonly chatSessionType: string;
     readonly items: readonly IChatSessionItem[];
@@ -228,12 +228,12 @@ export class MockChatSessionsService implements IChatSessionsService {
     );
   }
 
-  async resolveChatSessionItem(
+  resolveChatSessionItem(
     _chatSessionType: string,
     _resource: URI,
     _token: CancellationToken,
   ): Promise<IChatSessionItem | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   canSetChatSessionItemArchived(sessionResource: URI): boolean {
@@ -398,11 +398,11 @@ export class MockChatSessionsService implements IChatSessionsService {
     }
   }
 
-  async getNewChatSessionInputState(
+  getNewChatSessionInputState(
     _chatSessionType: string,
     _sessionResource: URI,
   ): Promise<readonly IChatSessionProviderOptionGroup[] | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   getSessionOptions(
@@ -532,12 +532,12 @@ export class MockChatSessionsService implements IChatSessionsService {
     return Array.from(this.contentProviders.keys());
   }
 
-  async createNewChatSessionItem(
+  createNewChatSessionItem(
     _chatSessionType: string,
     _request: IChatNewSessionRequest,
     _token: CancellationToken,
   ): Promise<IChatSessionItem | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   async deleteChatSessionItem(
@@ -618,10 +618,10 @@ export class MockChatSessionsService implements IChatSessionsService {
     return false;
   }
 
-  async getCustomizations(
+  getCustomizations(
     _chatSessionType: string,
     _token: CancellationToken,
   ): Promise<IChatSessionCustomizationItemGroup[] | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 }

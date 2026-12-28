@@ -73,7 +73,7 @@ function createChannelFactoryFromDebugChannel(host: IHost): {
       sendNotification: (data) => {
         host.sendNotification(data);
       },
-      sendRequest: (data) => {
+      sendRequest: (_data) => {
         throw new Error("not supported");
       },
     };

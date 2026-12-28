@@ -337,7 +337,7 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
           CancellationToken.None,
         )
       )[0];
-    } catch (err) {}
+    } catch {}
     if (dependencyExtension) {
       this._notificationService.notify({
         severity: Severity.Error,

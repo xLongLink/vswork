@@ -924,7 +924,7 @@ suite("ChatMarkdownRenderer", () => {
     assert.strictEqual(result.element.querySelector("style"), null);
   });
 
-  test("code block ending at end of content does not leak body tag", async () => {
+  test("code block ending at end of content does not leak body tag", () => {
     const md = new MarkdownString("text\n```ts\nconst x = 1;\n```");
     md.supportHtml = true;
     const result = store.add(testRenderer.render(md));

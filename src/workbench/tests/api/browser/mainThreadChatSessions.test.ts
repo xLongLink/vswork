@@ -771,7 +771,7 @@ suite("MainThreadChatSessions", function () {
       extensionHostKind = ExtensionHostKind.LocalProcess;
       dispose() {}
       assertRegistered() {}
-      set(v: any): any {
+      set(_v: any): any {
         return null;
       }
       getProxy(): any {
@@ -800,8 +800,8 @@ suite("MainThreadChatSessions", function () {
     instantiationService.stub(
       IViewsService,
       new (class extends mock<IViewsService>() {
-        override async openView() {
-          return null;
+        override openView() {
+          return Promise.resolve(null);
         }
       })(),
     );

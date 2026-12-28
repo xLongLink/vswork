@@ -5,7 +5,7 @@
 
 import * as vscode from "vscode";
 
-function ai(...args: any[]): undefined {
+function ai(..._args: any[]): undefined {
   return undefined;
 }
 
@@ -38,7 +38,7 @@ const postProcessTrackedFiles: Fig.Generator["postProcess"] = (
 
       try {
         ext = file.split(".").slice(-1)[0];
-      } catch (e) {}
+      } catch {}
 
       if (file.endsWith("/")) {
         ext = "folder";
@@ -450,7 +450,7 @@ export const gitGenerators = {
           let ext = "";
           try {
             ext = file.split(".").slice(-1)[0];
-          } catch (e) {}
+          } catch {}
 
           if (file.endsWith("/")) {
             ext = "folder";

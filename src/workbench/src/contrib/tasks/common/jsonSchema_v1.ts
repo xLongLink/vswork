@@ -131,7 +131,7 @@ ProblemMatcherRegistry.onReady()
       (
         definitions.problemMatcherType1.oneOf![2].items as IJSONSchema
       ).anyOf![1].enum = matcherIds;
-    } catch (err) {
+    } catch {
       console.log("Installing problem matcher ids failed");
     }
   })

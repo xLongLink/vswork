@@ -743,7 +743,7 @@ const newCommands: ApiCommand[] = [
       vscode.FoldingRange[] | undefined
     >(
       "A promise that resolves to an array of FoldingRange objects",
-      (result, args) => {
+      (result, _args) => {
         if (result) {
           return result.map(typeConverters.FoldingRange.to);
         }

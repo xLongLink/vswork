@@ -75,7 +75,7 @@ export async function fetchUserInfo(
     if (json.message) {
       errorMessage = json.message;
     }
-  } catch (err) {
+  } catch {
     // noop
   }
   logger.error(`Getting account info failed: ${errorMessage}`);

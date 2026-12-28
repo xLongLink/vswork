@@ -37,7 +37,7 @@ const getGeneratorContext = (state: AutocompleteState): GeneratorContext => {
 export const createGeneratorState = (
   // setNamed: NamedSetState<AutocompleteState>,
   state: AutocompleteState,
-  executeExternals?: IFigExecuteExternals,
+  _executeExternals?: IFigExecuteExternals,
 ): {
   triggerGenerators: (
     result: ArgumentParserResult,

@@ -48,7 +48,7 @@ export class DOMLineBreaksComputerFactory implements ILineBreaksComputerFactory 
     return {
       addRequest: (
         lineNumber: number,
-        previousLineBreakData: ModelLineProjectionData | null,
+        _previousLineBreakData: ModelLineProjectionData | null,
       ) => {
         lineNumbers.push(lineNumber);
       },

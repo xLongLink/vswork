@@ -629,7 +629,7 @@ export namespace MarkdownString {
         let uri = URI.parse(href, true);
         uri = uri.with({ query: _uriMassage(uri.query, resUris) });
         resUris[href] = uri;
-      } catch (e) {
+      } catch {
         // ignore
       }
       return "";
@@ -658,7 +658,7 @@ export namespace MarkdownString {
     let data: unknown;
     try {
       data = parse(part);
-    } catch (e) {
+    } catch {
       // ignore
     }
     if (!data) {
@@ -1984,7 +1984,7 @@ export namespace DocumentLink {
           typeof link.url === "string"
             ? URI.parse(link.url, true)
             : URI.revive(link.url);
-      } catch (err) {
+      } catch {
         // ignore
       }
     }

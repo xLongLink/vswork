@@ -548,7 +548,7 @@ export abstract class BaseTerminalProfileResolverService
 
   private _isValidAutomationProfile(
     profile: unknown,
-    os: OperatingSystem,
+    _os: OperatingSystem,
   ): profile is ITerminalProfile {
     if (
       profile === null ||

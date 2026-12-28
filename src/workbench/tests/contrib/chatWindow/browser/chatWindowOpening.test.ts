@@ -27,7 +27,7 @@ suite("Chat window opening", () => {
 
     const first = inFlight.run("chat", open);
     const second = inFlight.run("chat", open);
-    const other = inFlight.run("other", async () => 0);
+    const other = inFlight.run("other", () => Promise.resolve(0));
     void pending.complete(1);
     await Promise.all([first, second, other]);
     await inFlight.run("chat", open);
@@ -69,7 +69,7 @@ suite("Chat window opening", () => {
       inFlight.run("chat", () => Promise.reject(new Error("failed"))),
     );
 
-    assert.strictEqual(await inFlight.run("chat", async () => 2), 2);
+    assert.strictEqual(await inFlight.run("chat", () => Promise.resolve(2)), 2);
   });
 
   test("a failed opening disposes what it set up and closes its window", async () => {

@@ -1636,7 +1636,7 @@ export class McpServer extends Disposable implements IMcpServer {
           schemaUri,
           toolJson,
         )) || [];
-    } catch (e) {
+    } catch {
       // ignored (error in json extension?);
     }
 

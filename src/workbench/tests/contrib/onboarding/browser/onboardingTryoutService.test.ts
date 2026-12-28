@@ -841,7 +841,7 @@ suite("OnboardingTryoutService", () => {
     );
   });
 
-  test("offers setup without executing it during availability checks", async () => {
+  test("offers setup without executing it during availability checks", () => {
     const { service } = createService();
     const action = {
       label: "Open setting",

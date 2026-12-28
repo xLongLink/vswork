@@ -44,7 +44,7 @@ export class TestConfiguration extends EditorConfiguration {
     };
   }
 
-  protected override _readFontInfo(styling: BareFontInfo): FontInfo {
+  protected override _readFontInfo(_styling: BareFontInfo): FontInfo {
     return new FontInfo(
       {
         pixelRatio: 1,

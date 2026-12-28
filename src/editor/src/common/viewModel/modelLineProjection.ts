@@ -553,7 +553,7 @@ class IdentityModelLineProjection implements IModelLineProjection {
   public normalizePosition(
     outputLineIndex: number,
     outputPosition: Position,
-    affinity: PositionAffinity,
+    _affinity: PositionAffinity,
   ): Position {
     return outputPosition;
   }
@@ -675,9 +675,9 @@ class HiddenModelLineProjection implements IModelLineProjection {
   }
 
   public normalizePosition(
-    outputLineIndex: number,
-    outputPosition: Position,
-    affinity: PositionAffinity,
+    _outputLineIndex: number,
+    _outputPosition: Position,
+    _affinity: PositionAffinity,
   ): Position {
     throw new Error("Not supported");
   }

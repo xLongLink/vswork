@@ -912,7 +912,7 @@ suite("SessionChatInputToolbar", () => {
       const { toolbar } = await createGitHubActivityBar(
         kind,
         LOCAL_AGENT_HOST_PROVIDER_ID,
-        async () => undefined,
+        () => Promise.resolve(undefined),
       );
       assert.deepStrictEqual(
         {

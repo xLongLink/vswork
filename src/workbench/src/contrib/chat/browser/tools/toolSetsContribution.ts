@@ -293,7 +293,7 @@ export class UserToolSetsContributions
     const getFilesInFolder = async (folder: URI) => {
       try {
         return (await this._fileService.resolve(folder)).children ?? [];
-      } catch (err) {
+      } catch {
         return []; // folder does not exist or cannot be read
       }
     };

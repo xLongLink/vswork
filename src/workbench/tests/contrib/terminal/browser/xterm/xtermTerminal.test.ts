@@ -1066,7 +1066,7 @@ suite("XtermTerminal", () => {
       strictEqual(result, "");
     });
 
-    test("should handle empty buffer", async () => {
+    test("should handle empty buffer", () => {
       const result = xterm.getContentsAsText();
       const lines = result.split("\n");
       strictEqual(

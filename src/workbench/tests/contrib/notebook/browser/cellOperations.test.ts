@@ -347,7 +347,7 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel, accessor) => {
+      async (editor, viewModel, _accessor) => {
         viewModel.updateSelectionsState({
           kind: SelectionStateType.Index,
           focus: { start: 3, end: 4 },
@@ -388,7 +388,7 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel, accessor) => {
+      async (editor, viewModel, _accessor) => {
         viewModel.updateSelectionsState({
           kind: SelectionStateType.Index,
           focus: { start: 3, end: 4 },
@@ -427,7 +427,7 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel, accessor) => {
+      async (editor, viewModel, _accessor) => {
         viewModel.updateSelectionsState({
           kind: SelectionStateType.Index,
           focus: { start: 1, end: 2 },
@@ -470,7 +470,7 @@ suite("CellOperations", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["var c = 3;", "javascript", CellKind.Code, [], {}],
       ],
-      async (editor, viewModel, accessor) => {
+      async (editor, viewModel, _accessor) => {
         viewModel.updateSelectionsState({
           kind: SelectionStateType.Index,
           focus: { start: 2, end: 3 },

@@ -79,7 +79,7 @@ export class AutoInstallerFs
         try {
           const stat = memfs.stat(URI.file(path));
           return stat.type === vscode.FileType.Directory;
-        } catch (e) {
+        } catch {
           return false;
         }
       },
@@ -87,7 +87,7 @@ export class AutoInstallerFs
       readFile(path: string, _encoding?: string): string | undefined {
         try {
           return TEXT_DECODER.decode(memfs.readFile(URI.file(path)));
-        } catch (e) {
+        } catch {
           return undefined;
         }
       },
@@ -239,7 +239,7 @@ export class AutoInstallerFs
           originalUri.with({ path: join(root, "package-lock.kdl") }),
         ),
       );
-    } catch (e) {}
+    } catch {}
 
     let npmLock;
     try {
@@ -248,7 +248,7 @@ export class AutoInstallerFs
           originalUri.with({ path: join(root, "package-lock.json") }),
         ),
       );
-    } catch (e) {}
+    } catch {}
 
     return {
       pkgJson,
@@ -267,7 +267,7 @@ export class AutoInstallerFs
     try {
       await vsfs.stat(incomingUri.with({ path: join(ret, "package.json") }));
       return ret;
-    } catch (e) {
+    } catch {
       return undefined;
     }
   }
@@ -280,7 +280,7 @@ class MappedUri {
   constructor(uri: vscode.Uri) {
     this.raw = uri;
 
-    const parts = uri.path.match(/^\/([^\/]+)\/([^\/]*)(?:\/(.+))?$/);
+    const parts = uri.path.match(/^\/([^/]+)\/([^/]*)(?:\/(.+))?$/);
     if (!parts) {
       throw new Error(`Invalid uri: ${uri.toString()}, ${uri.path}`);
     }

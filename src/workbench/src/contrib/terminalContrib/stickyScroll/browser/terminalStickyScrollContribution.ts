@@ -85,7 +85,7 @@ export class TerminalStickyScrollContribution
     this._refreshState();
   }
 
-  xtermOpen(xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
+  xtermOpen(_xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
     this._refreshState();
   }
 

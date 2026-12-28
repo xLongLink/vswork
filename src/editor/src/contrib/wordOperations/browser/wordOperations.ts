@@ -60,7 +60,7 @@ export abstract class MoveWordCommand extends EditorCommand {
   public runEditorCommand(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: unknown,
+    _args: unknown,
   ): void {
     if (!editor.hasModel()) {
       return;
@@ -154,7 +154,7 @@ export class WordRightCommand extends MoveWordCommand {
     model: ITextModel,
     position: Position,
     wordNavigationType: WordNavigationType,
-    hasMulticursor: boolean,
+    _hasMulticursor: boolean,
   ): Position {
     return WordOperations.moveWordRight(
       wordSeparators,
@@ -484,7 +484,7 @@ export abstract class DeleteWordCommand extends EditorCommand {
   public runEditorCommand(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: unknown,
+    _args: unknown,
   ): void {
     const languageConfigurationService = accessor?.get(
       ILanguageConfigurationService,

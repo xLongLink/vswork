@@ -135,11 +135,11 @@ import { INotebookLoggingService } from "../../../../src/contrib/notebook/common
 
 class NullNotebookLoggingService implements INotebookLoggingService {
   _serviceBrand: undefined;
-  info(category: string, output: string): void {}
-  warn(category: string, output: string): void {}
-  error(category: string, output: string): void {}
-  debug(category: string, output: string): void {}
-  trace(category: string, message: string): void {}
+  info(_category: string, _output: string): void {}
+  warn(_category: string, _output: string): void {}
+  error(_category: string, _output: string): void {}
+  debug(_category: string, _output: string): void {}
+  trace(_category: string, _message: string): void {}
 }
 
 export class TestCell extends NotebookCellTextModel {
@@ -375,14 +375,14 @@ export function setupInstantiationService(
     ILanguageDetectionService,
     new (class MockLanguageDetectionService implements ILanguageDetectionService {
       _serviceBrand: undefined;
-      isEnabledForLanguage(languageId: string): boolean {
+      isEnabledForLanguage(_languageId: string): boolean {
         return false;
       }
-      async detectLanguage(
-        resource: URI,
-        supportedLangs?: string[] | undefined,
+      detectLanguage(
+        _resource: URI,
+        _supportedLangs?: string[],
       ): Promise<string | undefined> {
-        return undefined;
+        return Promise.resolve(undefined);
       }
     })(),
   );
@@ -859,9 +859,9 @@ class TestCellExecution implements INotebookCellExecution {
 
   confirm(): void {}
 
-  update(updates: ICellExecuteUpdate[]): void {}
+  update(_updates: ICellExecuteUpdate[]): void {}
 
-  complete(complete: ICellExecutionComplete): void {
+  complete(_complete: ICellExecutionComplete): void {
     this.onComplete();
   }
 }
@@ -877,9 +877,9 @@ export class TestNotebookExecutionStateService implements INotebookExecutionStat
   onDidChangeLastRunFailState = new Emitter<INotebookFailStateChangedEvent>()
     .event;
 
-  forceCancelNotebookExecutions(notebookUri: URI): void {}
+  forceCancelNotebookExecutions(_notebookUri: URI): void {}
 
-  getCellExecutionsForNotebook(notebook: URI): INotebookCellExecution[] {
+  getCellExecutionsForNotebook(_notebook: URI): INotebookCellExecution[] {
     return [];
   }
 
@@ -899,21 +899,21 @@ export class TestNotebookExecutionStateService implements INotebookExecutionStat
   }
 
   getCellExecutionsByHandleForNotebook(
-    notebook: URI,
+    _notebook: URI,
   ): Map<number, INotebookCellExecution> | undefined {
     return undefined;
   }
 
-  getLastFailedCellForNotebook(notebook: URI): number | undefined {
+  getLastFailedCellForNotebook(_notebook: URI): number | undefined {
     return undefined;
   }
-  getLastCompletedCellForNotebook(notebook: URI): number | undefined {
+  getLastCompletedCellForNotebook(_notebook: URI): number | undefined {
     return undefined;
   }
-  getExecution(notebook: URI): INotebookExecution | undefined {
+  getExecution(_notebook: URI): INotebookExecution | undefined {
     return undefined;
   }
-  createExecution(notebook: URI): INotebookExecution {
+  createExecution(_notebook: URI): INotebookExecution {
     throw new Error("Method not implemented.");
   }
 }

@@ -553,13 +553,13 @@ suite("MainThreadMcp - re-validation", () => {
     const authenticationService =
       new (class extends mock<IAuthenticationService>() {
         override readonly onDidChangeSessions = onDidChangeSessions.event;
-        override async getOrActivateProviderIdForServer(): Promise<
+        override getOrActivateProviderIdForServer(): Promise<
           string | undefined
         > {
-          return "test-provider";
+          return Promise.resolve("test-provider");
         }
-        override async createOrGetXaaProvider(): Promise<string | undefined> {
-          return "test-provider";
+        override createOrGetXaaProvider(): Promise<string | undefined> {
+          return Promise.resolve("test-provider");
         }
         override isDynamicAuthenticationProvider(): boolean {
           return false;

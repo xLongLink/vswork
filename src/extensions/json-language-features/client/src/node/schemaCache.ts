@@ -71,7 +71,7 @@ export class JSONSchemaCache {
         updateTime: new Date().getTime(),
       };
       this.cacheInfo[schemaUri] = entry;
-    } catch (e) {
+    } catch {
       delete this.cacheInfo[schemaUri];
     } finally {
       await this.updateMemento();
@@ -123,7 +123,7 @@ export class JSONSchemaCache {
         cacheEntry.updateTime = new Date().getTime();
       }
       return content;
-    } catch (e) {
+    } catch {
       delete this.cacheInfo[schemaUri];
       return undefined;
     } finally {
@@ -143,7 +143,7 @@ export class JSONSchemaCache {
     await this.updateMemento();
     try {
       await fs.rm(cacheLocation);
-    } catch (e) {
+    } catch {
       // ignore
     }
   }
@@ -156,7 +156,7 @@ export class JSONSchemaCache {
   private async updateMemento() {
     try {
       await this.globalState.update(MEMENTO_KEY, this.cacheInfo);
-    } catch (e) {
+    } catch {
       // ignore
     }
   }
@@ -172,7 +172,7 @@ export class JSONSchemaCache {
           // ignore
         }
       }
-    } catch (e) {
+    } catch {
       // ignore
     } finally {
       this.cacheInfo = {};

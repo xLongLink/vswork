@@ -234,7 +234,7 @@ export class InlineCompletionsController extends Disposable {
     this.model.recomputeInitiallyAndOnChange(this._store);
     this._hideInlineEditOnSelectionChange = this._editorObs
       .getOption(EditorOption.inlineSuggest)
-      .map((val) => true);
+      .map((_val) => true);
 
     this._view.recomputeInitiallyAndOnChange(this._store);
 

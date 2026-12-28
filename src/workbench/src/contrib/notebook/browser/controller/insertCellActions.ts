@@ -47,7 +47,7 @@ export function insertNewCell(
   context: INotebookActionContext,
   kind: CellKind,
   direction: "above" | "below",
-  focusEditor: boolean,
+  _focusEditor: boolean,
 ) {
   let newCell: CellViewModel | null = null;
   if (context.ui) {

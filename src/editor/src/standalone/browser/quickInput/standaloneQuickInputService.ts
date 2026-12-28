@@ -211,8 +211,8 @@ export class StandaloneQuickInputService implements IQuickInputService {
   }
 
   input(
-    options?: IInputOptions | undefined,
-    token?: CancellationToken | undefined,
+    options?: IInputOptions,
+    token?: CancellationToken,
   ): Promise<string | undefined> {
     return this.activeService.input(options, token);
   }
@@ -249,10 +249,7 @@ export class StandaloneQuickInputService implements IQuickInputService {
     return this.activeService.toggle();
   }
 
-  navigate(
-    next: boolean,
-    quickNavigate?: IQuickNavigateConfiguration | undefined,
-  ): void {
+  navigate(next: boolean, quickNavigate?: IQuickNavigateConfiguration): void {
     return this.activeService.navigate(next, quickNavigate);
   }
 

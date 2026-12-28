@@ -366,7 +366,7 @@ export function parseLanguageModelsProviderGroups(
   let currentParent: unknown = configuration;
   const previousParents: unknown[] = [];
 
-  function onValue(value: unknown, offset: number, length: number) {
+  function onValue(value: unknown, _offset: number, _length: number) {
     if (Array.isArray(currentParent)) {
       (currentParent as unknown[]).push(value);
     } else if (currentProperty !== null) {
@@ -396,7 +396,7 @@ export function parseLanguageModelsProviderGroups(
       currentParent = object;
       currentProperty = null;
     },
-    onObjectProperty: (name: string, offset: number, length: number) => {
+    onObjectProperty: (name: string, _offset: number, _length: number) => {
       currentProperty = name;
     },
     onObjectEnd: (offset: number, length: number) => {

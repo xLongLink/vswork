@@ -315,8 +315,8 @@ if (sourceMappedPrepareStackTrace) {
  * This is useful for fixtures where we want consistent behavior without persisted state.
  */
 class NullStorageService implements IStorageService {
-  async readApplicationSharedValue(): Promise<string | undefined> {
-    return undefined;
+  readApplicationSharedValue(): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
   async compareAndSwapApplicationSharedValue(): Promise<{
     swapped: boolean;
@@ -1544,8 +1544,8 @@ export function registerWorkbenchServices(
   registration.defineInstance(
     IWorkspaceTrustRequestService,
     new (class extends mock<IWorkspaceTrustRequestService>() {
-      override async requestWorkspaceTrust() {
-        return true;
+      override requestWorkspaceTrust() {
+        return Promise.resolve(true);
       }
     })(),
   );

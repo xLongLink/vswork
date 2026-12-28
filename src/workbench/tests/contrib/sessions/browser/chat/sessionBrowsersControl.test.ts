@@ -117,8 +117,8 @@ function createControl(
       override getContextualBrowserViews() {
         return knownBrowsers;
       }
-      override async getPreferredGroup() {
-        return undefined;
+      override getPreferredGroup() {
+        return Promise.resolve(undefined);
       }
     })();
 

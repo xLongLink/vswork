@@ -110,8 +110,8 @@ export class InspectEditorTokensController
     this._languageFeaturesService = languageFeaturesService;
     this._widget = null;
 
-    this._register(this._editor.onDidChangeModel((e) => this.stop()));
-    this._register(this._editor.onDidChangeModelLanguage((e) => this.stop()));
+    this._register(this._editor.onDidChangeModel((_e) => this.stop()));
+    this._register(this._editor.onDidChangeModelLanguage((_e) => this.stop()));
     this._register(
       this._editor.onKeyUp((e) => e.keyCode === KeyCode.Escape && this.stop()),
     );

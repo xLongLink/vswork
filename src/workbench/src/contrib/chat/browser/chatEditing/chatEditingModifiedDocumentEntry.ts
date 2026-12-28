@@ -429,7 +429,7 @@ export class ChatEditingModifiedDocumentEntry
     if (this.createdInRequestId === this._telemetryInfo.requestId) {
       if (isTextFileEditorModel(this._docFileEditorModel)) {
         await this._docFileEditorModel.revert({ soft: true });
-        await this._fileService.del(this.modifiedURI).catch((err) => {
+        await this._fileService.del(this.modifiedURI).catch((_err) => {
           // don't block if file is already deleted
         });
       }

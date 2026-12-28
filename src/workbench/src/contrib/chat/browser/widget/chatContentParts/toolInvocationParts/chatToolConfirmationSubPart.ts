@@ -344,7 +344,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
         });
         if (isEditable) {
           this._register(
-            model.onDidChangeContent((e) => {
+            model.onDidChangeContent((_e) => {
               try {
                 inputData.rawInput = JSON.parse(model.getValue());
               } catch {

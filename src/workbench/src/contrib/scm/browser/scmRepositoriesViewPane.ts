@@ -219,13 +219,13 @@ class ArtifactGroupRenderer implements ICompressibleTreeRenderer<
   }
 
   renderCompressedElements(
-    node: ITreeNode<
+    _node: ITreeNode<
       ICompressedTreeNode<SCMArtifactGroupTreeElement>,
       FuzzyScore
     >,
-    index: number,
-    templateData: ArtifactGroupTemplate,
-    details?: ITreeElementRenderDetails,
+    _index: number,
+    _templateData: ArtifactGroupTemplate,
+    _details?: ITreeElementRenderDetails,
   ): void {
     throw new Error("Should never happen since node is incompressible");
   }
@@ -234,7 +234,7 @@ class ArtifactGroupRenderer implements ICompressibleTreeRenderer<
     element: ITreeNode<SCMArtifactGroupTreeElement, FuzzyScore>,
     index: number,
     templateData: ArtifactGroupTemplate,
-    details?: ITreeElementRenderDetails,
+    _details?: ITreeElementRenderDetails,
   ): void {
     templateData.elementDisposables.clear();
   }
@@ -368,7 +368,7 @@ class ArtifactRenderer implements ICompressibleTreeRenderer<
     >,
     index: number,
     templateData: ArtifactTemplate,
-    details?: ITreeElementRenderDetails,
+    _details?: ITreeElementRenderDetails,
   ): void {
     const compressed = node.element;
     const artifactOrFolder =
@@ -444,7 +444,7 @@ class ArtifactRenderer implements ICompressibleTreeRenderer<
     >,
     index: number,
     templateData: ArtifactTemplate,
-    details?: ITreeElementRenderDetails,
+    _details?: ITreeElementRenderDetails,
   ): void {
     templateData.elementDisposables.clear();
   }
@@ -985,7 +985,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
           }
 
           reader.store.add(
-            artifactsProvider.onDidChangeArtifacts(async (groups) => {
+            artifactsProvider.onDidChangeArtifacts(async (_groups) => {
               await this.updateRepository(repository);
             }),
           );

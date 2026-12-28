@@ -23,7 +23,7 @@ import {
 } from "./util";
 import { getRootNode as parseDocument } from "./parseDocument";
 
-const trimRegex = /[\u00a0]*[\d#\-\*\u2022]+\.?/;
+const trimRegex = /[\u00a0]*[\d#\-*\u2022]+\.?/;
 const hexColorRegex = /^#[\da-fA-F]{0,6}$/;
 
 interface ExpandAbbreviationInput {
@@ -926,9 +926,7 @@ function expandAbbr(input: ExpandAbbreviationInput): string | undefined {
 
   if (input.textToWrap) {
     // escape ${ sections, fixes #122231
-    input.textToWrap = input.textToWrap.map((e) =>
-      e.replace(/\$\{/g, "\\\$\{"),
-    );
+    input.textToWrap = input.textToWrap.map((e) => e.replace(/\$\{/g, "\\${"));
     if (input.filter && input.filter.includes("t")) {
       input.textToWrap = input.textToWrap.map((line) => {
         return line.replace(trimRegex, "").trim();
@@ -956,7 +954,7 @@ function expandAbbr(input: ExpandAbbreviationInput): string | undefined {
   let expandedText: string | undefined;
   try {
     expandedText = helper.expandAbbreviation(input.abbreviation, expandOptions);
-  } catch (e) {
+  } catch {
     void vscode.window.showErrorMessage("Failed to expand abbreviation");
   }
 

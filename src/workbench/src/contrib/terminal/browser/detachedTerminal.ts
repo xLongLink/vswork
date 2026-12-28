@@ -126,7 +126,7 @@ export class DetachedTerminal
 
   attachToElement(
     container: HTMLElement,
-    options?: Partial<IXtermAttachToElementOptions> | undefined,
+    options?: Partial<IXtermAttachToElementOptions>,
   ): void {
     this.domElement = container;
     const screenElement = this._xterm.attachToElement(container, options);

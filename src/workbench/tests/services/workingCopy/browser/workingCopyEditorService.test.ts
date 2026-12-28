@@ -47,9 +47,9 @@ suite("WorkingCopyEditorService", () => {
     );
 
     const editorHandler: IWorkingCopyEditorHandler = {
-      handles: (workingCopy) => false,
+      handles: (_workingCopy) => false,
       isOpen: () => false,
-      createEditor: (workingCopy) => {
+      createEditor: (_workingCopy) => {
         throw new Error();
       },
     };
@@ -87,8 +87,8 @@ suite("WorkingCopyEditorService", () => {
 
     const editorHandler: IWorkingCopyEditorHandler = {
       handles: (workingCopy) => workingCopy === testWorkingCopy,
-      isOpen: (workingCopy, editor) => workingCopy === testWorkingCopy,
-      createEditor: (workingCopy) => {
+      isOpen: (workingCopy, _editor) => workingCopy === testWorkingCopy,
+      createEditor: (_workingCopy) => {
         throw new Error();
       },
     };

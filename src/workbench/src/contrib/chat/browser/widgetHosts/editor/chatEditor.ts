@@ -372,7 +372,7 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
           clear: (resolvedSessionType) => this.clear(resolvedSessionType),
           enableFind: true,
           rendererOptions: {
-            renderTextEditsAsSummary: (uri) => {
+            renderTextEditsAsSummary: (_uri) => {
               return true;
             },
             referencesExpandedWhenEmptyResponse: false,
@@ -675,7 +675,7 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 
   override layout(
     dimension: dom.Dimension,
-    position?: dom.IDomPosition | undefined,
+    _position?: dom.IDomPosition,
   ): void {
     this.dimension = dimension;
     if (this.widget) {

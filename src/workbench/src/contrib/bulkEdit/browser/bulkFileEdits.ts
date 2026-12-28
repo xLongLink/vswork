@@ -349,7 +349,7 @@ class DeleteOperation implements IFileOperation {
         fileStat = await this._fileService.resolve(edit.oldUri, {
           resolveMetadata: true,
         });
-      } catch (err) {
+      } catch {
         if (!edit.options.ignoreIfNotExists) {
           throw new Error(
             `${edit.oldUri} does not exist and can not be deleted`,

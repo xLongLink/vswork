@@ -138,7 +138,7 @@ export function getHTMLMode(
           );
         }
       } else if (kind === "autoClose") {
-        if (offset > 0 && text.charAt(offset - 1).match(/[>\/]/g)) {
+        if (offset > 0 && text.charAt(offset - 1).match(/[>/]/g)) {
           return htmlLanguageService.doTagComplete(
             document,
             position,

@@ -2434,7 +2434,7 @@ suite("EditorService", () => {
 
       // Trust: open in new window
       accessor.workspaceTrustRequestService.requestOpenUrisHandler = async (
-        uris,
+        _uris,
       ) => WorkspaceTrustUriResponse.OpenInNewWindow;
 
       await service.openEditors(
@@ -2446,7 +2446,7 @@ suite("EditorService", () => {
 
       // Trust: allow
       accessor.workspaceTrustRequestService.requestOpenUrisHandler = async (
-        uris,
+        _uris,
       ) => WorkspaceTrustUriResponse.Open;
 
       await service.openEditors(
@@ -2494,7 +2494,7 @@ suite("EditorService", () => {
     try {
       // Trust: cancel
       accessor.workspaceTrustRequestService.requestOpenUrisHandler = async (
-        uris,
+        _uris,
       ) => WorkspaceTrustUriResponse.Cancel;
 
       await service.openEditors([

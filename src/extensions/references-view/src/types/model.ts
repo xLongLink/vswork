@@ -224,7 +224,7 @@ class TypeItemDataProvider implements vscode.TreeDataProvider<TypeItem> {
     return item;
   }
 
-  getChildren(element?: TypeItem | undefined) {
+  getChildren(element?: TypeItem) {
     return element ? this._model.getTypeChildren(element) : this._model.roots;
   }
 

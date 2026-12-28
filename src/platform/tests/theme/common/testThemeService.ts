@@ -25,7 +25,7 @@ export class TestColorTheme implements IColorTheme {
     public readonly semanticHighlighting = false,
   ) {}
 
-  getColor(color: string, useDefault?: boolean): Color | undefined {
+  getColor(color: string, _useDefault?: boolean): Color | undefined {
     const value = this.colors[color];
     if (value) {
       return Color.fromHex(value);
@@ -38,9 +38,9 @@ export class TestColorTheme implements IColorTheme {
   }
 
   getTokenStyleMetadata(
-    type: string,
-    modifiers: string[],
-    modelLanguage: string,
+    _type: string,
+    _modifiers: string[],
+    _modelLanguage: string,
   ): ITokenStyle | undefined {
     return undefined;
   }
@@ -61,7 +61,7 @@ class TestFileIconTheme implements IFileIconTheme {
 }
 
 class UnthemedProductIconTheme implements IProductIconTheme {
-  getIcon(contribution: IconContribution) {
+  getIcon(_contribution: IconContribution) {
     return undefined;
   }
 }

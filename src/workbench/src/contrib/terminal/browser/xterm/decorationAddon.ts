@@ -865,7 +865,7 @@ export class DecorationAddon
               widget.focusInput();
               return;
             }
-          } catch (err) {}
+          } catch {}
           this._store.add(
             this._contextPickService.registerChatContextItem(terminalContext),
           );

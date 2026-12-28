@@ -149,7 +149,7 @@ suite("Request Service", () => {
         },
         CancellationToken.None,
       );
-    } catch (err) {
+    } catch {
       // Expected to eventually succeed or fail after retries
     }
 
@@ -242,7 +242,7 @@ suite("Request Service", () => {
         },
         CancellationToken.None,
       );
-    } catch (err) {
+    } catch {
       // Expected to eventually succeed or fail after retries
     }
 
@@ -294,7 +294,7 @@ suite("Request Service", () => {
         },
         CancellationToken.None,
       );
-    } catch (err) {
+    } catch {
       // Expected to eventually succeed or fail after retries
     }
 

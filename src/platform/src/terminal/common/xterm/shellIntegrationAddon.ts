@@ -624,7 +624,7 @@ export class ShellIntegrationAddon
               env,
               arg1 === this._nonce,
             );
-          } catch (e) {
+          } catch {
             this._logService.warn(
               "Failed to parse environment from shell integration sequence",
               arg0,

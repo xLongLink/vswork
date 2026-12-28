@@ -1279,8 +1279,8 @@ export class ViewModel extends Disposable implements IViewModel {
    */
   public setViewport(
     startLineNumber: number,
-    endLineNumber: number,
-    centeredLineNumber: number,
+    _endLineNumber: number,
+    _centeredLineNumber: number,
   ): void {
     this._viewportStart.update(this, startLineNumber);
   }
@@ -1690,7 +1690,7 @@ export class ViewModel extends Disposable implements IViewModel {
 
     const fontInfo = this._configuration.options.get(EditorOption.fontInfo);
     const colorMap = this._getColorMap();
-    const hasBadChars = /[:;\\\/<>]/.test(fontInfo.fontFamily);
+    const hasBadChars = /[:;\\/<>]/.test(fontInfo.fontFamily);
     const useDefaultFontFamily =
       hasBadChars || fontInfo.fontFamily === EDITOR_FONT_DEFAULTS.fontFamily;
     let fontFamily: string;
@@ -1869,12 +1869,12 @@ export class ViewModel extends Disposable implements IViewModel {
       this._cursor.startComposition(eventsCollector),
     );
   }
-  public endComposition(source?: string | null | undefined): void {
+  public endComposition(source?: string | null): void {
     this._executeCursorEdit((eventsCollector) =>
       this._cursor.endComposition(eventsCollector, source),
     );
   }
-  public type(text: string, source?: string | null | undefined): void {
+  public type(text: string, source?: string | null): void {
     this._executeCursorEdit((eventsCollector) =>
       this._cursor.type(eventsCollector, text, source),
     );
@@ -1884,7 +1884,7 @@ export class ViewModel extends Disposable implements IViewModel {
     replacePrevCharCnt: number,
     replaceNextCharCnt: number,
     positionDelta: number,
-    source?: string | null | undefined,
+    source?: string | null,
   ): void {
     this._executeCursorEdit((eventsCollector) =>
       this._cursor.compositionType(
@@ -1900,8 +1900,8 @@ export class ViewModel extends Disposable implements IViewModel {
   public paste(
     text: string,
     pasteOnNewLine: boolean,
-    multicursorText?: string[] | null | undefined,
-    source?: string | null | undefined,
+    multicursorText?: string[] | null,
+    source?: string | null,
     isBlock: boolean = false,
   ): void {
     this._executeCursorEdit((eventsCollector) =>
@@ -1915,23 +1915,17 @@ export class ViewModel extends Disposable implements IViewModel {
       ),
     );
   }
-  public cut(source?: string | null | undefined): void {
+  public cut(source?: string | null): void {
     this._executeCursorEdit((eventsCollector) =>
       this._cursor.cut(eventsCollector, source),
     );
   }
-  public executeCommand(
-    command: ICommand,
-    source?: string | null | undefined,
-  ): void {
+  public executeCommand(command: ICommand, source?: string | null): void {
     this._executeCursorEdit((eventsCollector) =>
       this._cursor.executeCommand(eventsCollector, command, source),
     );
   }
-  public executeCommands(
-    commands: ICommand[],
-    source?: string | null | undefined,
-  ): void {
+  public executeCommands(commands: ICommand[], source?: string | null): void {
     this._executeCursorEdit((eventsCollector) =>
       this._cursor.executeCommands(eventsCollector, commands, source),
     );

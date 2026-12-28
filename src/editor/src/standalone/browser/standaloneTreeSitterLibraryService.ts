@@ -14,37 +14,37 @@ export class StandaloneTreeSitterLibraryService implements ITreeSitterLibrarySer
     throw new Error("not implemented in StandaloneTreeSitterLibraryService");
   }
 
-  supportsLanguage(languageId: string, reader: IReader | undefined): boolean {
+  supportsLanguage(_languageId: string, _reader: IReader | undefined): boolean {
     return false;
   }
 
   getLanguage(
-    languageId: string,
-    ignoreSupportsCheck: boolean,
-    reader: IReader | undefined,
+    _languageId: string,
+    _ignoreSupportsCheck: boolean,
+    _reader: IReader | undefined,
   ): Language | undefined {
     return undefined;
   }
 
-  async getLanguagePromise(languageId: string): Promise<Language | undefined> {
+  async getLanguagePromise(_languageId: string): Promise<Language | undefined> {
     return undefined;
   }
 
   getInjectionQueries(
-    languageId: string,
-    reader: IReader | undefined,
+    _languageId: string,
+    _reader: IReader | undefined,
   ): Query | null | undefined {
     return null;
   }
 
   getHighlightingQueries(
-    languageId: string,
-    reader: IReader | undefined,
+    _languageId: string,
+    _reader: IReader | undefined,
   ): Query | null | undefined {
     return null;
   }
 
-  async createQuery(language: Language, querySource: string): Promise<Query> {
+  async createQuery(_language: Language, _querySource: string): Promise<Query> {
     throw new Error("not implemented in StandaloneTreeSitterLibraryService");
   }
 }

@@ -109,7 +109,7 @@ suite("PromptCodeActionProvider", () => {
     instaService.stub(IMarkerService, { read: () => markerData });
 
     fileService = {
-      canMove: async (source: URI, target: URI) => {
+      canMove: async (_source: URI, _target: URI) => {
         // Mock file service that allows moves for testing
         return true;
       },

@@ -14,7 +14,7 @@ suite("vscode API - globalState / workspaceState", () => {
     extensionContext = global.testExtensionContext;
   });
 
-  test("state basics", async () => {
+  test("state basics", () => {
     for (const state of [
       extensionContext.globalState,
       extensionContext.workspaceState,
@@ -48,7 +48,7 @@ suite("vscode API - globalState / workspaceState", () => {
     }
   });
 
-  test("state - handling of objects", async () => {
+  test("state - handling of objects", () => {
     for (const state of [
       extensionContext.globalState,
       extensionContext.workspaceState,

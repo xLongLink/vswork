@@ -16,19 +16,19 @@ suite("typescript.jsDocSnippet", () => {
       .activate();
   });
 
-  test("Should do nothing for single line input", async () => {
+  test("Should do nothing for single line input", () => {
     const input = `/** */`;
     assert.strictEqual(templateToSnippet(input).value, input);
   });
 
-  test("Should put cursor inside multiline line input", async () => {
+  test("Should put cursor inside multiline line input", () => {
     assert.strictEqual(
       templateToSnippet(joinLines("/**", " * ", " */")).value,
       joinLines("/**", " * $0", " */"),
     );
   });
 
-  test("Should add placeholders after each parameter", async () => {
+  test("Should add placeholders after each parameter", () => {
     assert.strictEqual(
       templateToSnippet(joinLines("/**", " * @param a", " * @param b", " */"))
         .value,
@@ -36,7 +36,7 @@ suite("typescript.jsDocSnippet", () => {
     );
   });
 
-  test("Should add placeholders for types", async () => {
+  test("Should add placeholders for types", () => {
     assert.strictEqual(
       templateToSnippet(
         joinLines("/**", " * @param {*} a", " * @param {*} b", " */"),
@@ -50,7 +50,7 @@ suite("typescript.jsDocSnippet", () => {
     );
   });
 
-  test("Should properly escape dollars in parameter names", async () => {
+  test("Should properly escape dollars in parameter names", () => {
     assert.strictEqual(
       templateToSnippet(joinLines("/**", " * ", " * @param $arg", " */")).value,
       joinLines("/**", " * $0", " * @param \\$arg ${1}", " */"),

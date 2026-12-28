@@ -242,7 +242,7 @@ async function isGitRepository(folder: WorkspaceFolder): Promise<boolean> {
       fs.stat(dotGit, (err, stat) => (err ? e(err) : c(stat)));
     });
     return dotGitStat.isDirectory();
-  } catch (err) {
+  } catch {
     return false;
   }
 }

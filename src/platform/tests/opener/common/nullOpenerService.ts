@@ -22,8 +22,8 @@ export const NullOpenerService = Object.freeze<IOpenerService>({
   registerExternalOpener() {
     return Disposable.None;
   },
-  async open() {
-    return false;
+  open() {
+    return Promise.resolve(false);
   },
   async resolveExternalUri(uri: URI) {
     return { resolved: uri, dispose() {} };

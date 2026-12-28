@@ -78,7 +78,7 @@ export class GettingStartedIndexList<
     return this.domElement;
   }
 
-  layout(size: Dimension) {
+  layout(_size: Dimension) {
     this.scrollbar.scanDomNode();
   }
 

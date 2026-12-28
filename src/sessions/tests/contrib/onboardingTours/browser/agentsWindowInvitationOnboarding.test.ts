@@ -1115,7 +1115,7 @@ suite("AgentsWindowInvitationOnboarding", () => {
     const h = createHarness();
     await h.runner.runWithHandoff(
       h.handoff,
-      async () => undefined,
+      () => Promise.resolve(undefined),
       CancellationToken.None,
     );
     assert.deepStrictEqual(

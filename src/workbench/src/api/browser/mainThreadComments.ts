@@ -615,7 +615,7 @@ export class MainThreadCommentController
     };
   }
 
-  async getNotebookComments(resource: URI, token: CancellationToken) {
+  async getNotebookComments(resource: URI, _token: CancellationToken) {
     if (resource.scheme !== Schemas.vscodeNotebookCell) {
       return {
         uniqueOwner: this._uniqueId,
@@ -646,7 +646,7 @@ export class MainThreadCommentController
     thread: languages.CommentThread,
     comment: languages.Comment,
     reaction: languages.CommentReaction,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<void> {
     return this._proxy.$toggleReaction(
       this._handle,

@@ -1040,7 +1040,7 @@ export class UserDataProfilesService
   protected getStoredProfiles(): StoredUserDataProfile[] {
     return [];
   }
-  protected saveStoredProfiles(storedProfiles: StoredUserDataProfile[]): void {
+  protected saveStoredProfiles(_storedProfiles: StoredUserDataProfile[]): void {
     throw new Error("not implemented");
   }
 
@@ -1048,7 +1048,7 @@ export class UserDataProfilesService
     return {};
   }
   protected saveStoredProfileAssociations(
-    storedProfileAssociations: StoredProfileAssociations,
+    _storedProfileAssociations: StoredProfileAssociations,
   ): void {
     throw new Error("not implemented");
   }

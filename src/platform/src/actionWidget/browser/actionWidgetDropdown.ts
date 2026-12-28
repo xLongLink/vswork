@@ -340,7 +340,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 
     const actionWidgetDelegate: IActionListDelegate<IActionWidgetDropdownAction> =
       {
-        onSelect: (action, preview) => {
+        onSelect: (action, _preview) => {
           if (!auxiliaryActionIds.has(action.id)) {
             selectedOption = action;
           }

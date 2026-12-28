@@ -580,7 +580,7 @@ export class MarkNavigationAddon
   scrollToClosestMarker(
     startMarkerId: string,
     endMarkerId?: string,
-    highlight?: boolean | undefined,
+    highlight?: boolean,
   ): void {
     const detectionCapability = this._capabilities.get(
       TerminalCapability.BufferMarkDetection,

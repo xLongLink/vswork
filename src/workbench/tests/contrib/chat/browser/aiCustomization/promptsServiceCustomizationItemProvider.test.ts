@@ -63,20 +63,20 @@ suite("PromptsServiceCustomizationItemProvider", () => {
             }))
           : [];
       }
-      override async getCustomAgents(): Promise<readonly ICustomAgent[]> {
-        return [];
+      override getCustomAgents(): Promise<readonly ICustomAgent[]> {
+        return Promise.resolve([]);
       }
-      override async findAgentSkills() {
-        return [];
+      override findAgentSkills() {
+        return Promise.resolve([]);
       }
-      override async getPromptSlashCommands() {
-        return [];
+      override getPromptSlashCommands() {
+        return Promise.resolve([]);
       }
-      override async getInstructionFiles() {
-        return [];
+      override getInstructionFiles() {
+        return Promise.resolve([]);
       }
-      override async listAgentInstructions() {
-        return [];
+      override listAgentInstructions() {
+        return Promise.resolve([]);
       }
     })();
   }

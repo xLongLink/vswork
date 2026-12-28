@@ -92,7 +92,7 @@ function getImageSizeFromURL(
           resp.removeListener("data", onData);
           resp.destroy(); // no need to read further
           resolve(sizeForFileName(path.basename(urlPath), size));
-        } catch (err) {
+        } catch {
           // might not have enough data, skip error
         }
       };

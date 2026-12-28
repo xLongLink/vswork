@@ -161,7 +161,7 @@ class MarkerSeverityColumnRenderer implements ITableRenderer<
     element: MarkerTableItem,
     index: number,
     templateData: IMarkerIconColumnTemplateData,
-    details?: IListElementRenderDetails,
+    _details?: IListElementRenderDetails,
   ): void {
     templateData.elementDisposables.clear();
     templateData.actionBar.clear();
@@ -266,7 +266,7 @@ class MarkerCodeColumnRenderer implements ITableRenderer<
     element: MarkerTableItem,
     index: number,
     templateData: IMarkerCodeColumnTemplateData,
-    details?: IListElementRenderDetails,
+    _details?: IListElementRenderDetails,
   ): void {
     templateData.elementDisposables.clear();
   }
@@ -398,7 +398,7 @@ class MarkersTableVirtualDelegate implements ITableVirtualDelegate<MarkerTableIt
   static readonly ROW_HEIGHT = 24;
   readonly headerRowHeight = MarkersTableVirtualDelegate.HEADER_ROW_HEIGHT;
 
-  getHeight(item: MarkerTableItem) {
+  getHeight(_item: MarkerTableItem) {
     return MarkersTableVirtualDelegate.ROW_HEIGHT;
   }
 }
@@ -784,7 +784,7 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
     this.reset(this.resourceMarkers);
   }
 
-  updateMarker(marker: Marker): void {
+  updateMarker(_marker: Marker): void {
     this.table.rerender();
   }
 

@@ -81,7 +81,7 @@ suite("Contributions", () => {
     );
   });
 
-  teardown(async () => {
+  teardown(() => {
     disposables.clear();
   });
 

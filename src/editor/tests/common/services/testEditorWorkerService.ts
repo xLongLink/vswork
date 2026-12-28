@@ -28,10 +28,12 @@ import { StringEdit } from "../../../src/common/core/edits/stringEdit.js";
 export class TestEditorWorkerService implements IEditorWorkerService {
   declare readonly _serviceBrand: undefined;
 
-  canComputeUnicodeHighlights(uri: URI): boolean {
+  canComputeUnicodeHighlights(_uri: URI): boolean {
     return false;
   }
-  async computedUnicodeHighlights(uri: URI): Promise<IUnicodeHighlightsResult> {
+  async computedUnicodeHighlights(
+    _uri: URI,
+  ): Promise<IUnicodeHighlightsResult> {
     return {
       ranges: [],
       hasMore: false,
@@ -40,78 +42,76 @@ export class TestEditorWorkerService implements IEditorWorkerService {
       nonBasicAsciiCharacterCount: 0,
     };
   }
-  async computeDiff(
-    original: URI,
-    modified: URI,
-    options: IDocumentDiffProviderOptions,
-    algorithm: DiffAlgorithmName,
+  computeDiff(
+    _original: URI,
+    _modified: URI,
+    _options: IDocumentDiffProviderOptions,
+    _algorithm: DiffAlgorithmName,
   ): Promise<IDocumentDiff | null> {
-    return null;
+    return Promise.resolve(null);
   }
-  canComputeDirtyDiff(original: URI, modified: URI): boolean {
+  canComputeDirtyDiff(_original: URI, _modified: URI): boolean {
     return false;
   }
-  async computeDirtyDiff(
-    original: URI,
-    modified: URI,
-    ignoreTrimWhitespace: boolean,
+  computeDirtyDiff(
+    _original: URI,
+    _modified: URI,
+    _ignoreTrimWhitespace: boolean,
   ): Promise<IChange[] | null> {
-    return null;
+    return Promise.resolve(null);
   }
-  async computeMoreMinimalEdits(
-    resource: URI,
-    edits: TextEdit[] | null | undefined,
+  computeMoreMinimalEdits(
+    _resource: URI,
+    _edits: TextEdit[] | null | undefined,
   ): Promise<TextEdit[] | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
-  async computeHumanReadableDiff(
-    resource: URI,
-    edits: TextEdit[] | null | undefined,
+  computeHumanReadableDiff(
+    _resource: URI,
+    _edits: TextEdit[] | null | undefined,
   ): Promise<TextEdit[] | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
-  canComputeWordRanges(resource: URI): boolean {
+  canComputeWordRanges(_resource: URI): boolean {
     return false;
   }
-  async computeWordRanges(
-    resource: URI,
-    range: IRange,
+  computeWordRanges(
+    _resource: URI,
+    _range: IRange,
   ): Promise<{ [word: string]: IRange[] } | null> {
-    return null;
+    return Promise.resolve(null);
   }
-  canNavigateValueSet(resource: URI): boolean {
+  canNavigateValueSet(_resource: URI): boolean {
     return false;
   }
-  async navigateValueSet(
-    resource: URI,
-    range: IRange,
-    up: boolean,
+  navigateValueSet(
+    _resource: URI,
+    _range: IRange,
+    _up: boolean,
   ): Promise<IInplaceReplaceSupportResult | null> {
-    return null;
+    return Promise.resolve(null);
   }
-  async findSectionHeaders(uri: URI): Promise<SectionHeader[]> {
-    return [];
+  findSectionHeaders(_uri: URI): Promise<SectionHeader[]> {
+    return Promise.resolve([]);
   }
-  async computeDefaultDocumentColors(
-    uri: URI,
-  ): Promise<IColorInformation[] | null> {
-    return null;
+  computeDefaultDocumentColors(_uri: URI): Promise<IColorInformation[] | null> {
+    return Promise.resolve(null);
   }
 
   computeStringEditFromDiff(
-    original: string,
-    modified: string,
-    options: IStringDiffOptions,
-    algorithm: DiffAlgorithmName,
+    _original: string,
+    _modified: string,
+    _options: IStringDiffOptions,
+    _algorithm: DiffAlgorithmName,
   ): Promise<StringEdit> {
     throw new Error("Method not implemented.");
   }
 
   computeStringEditFromDiffWithMetadata(
-    original: string,
-    modified: string,
-    options: IStringDiffOptions,
-    algorithm: DiffAlgorithmName,
+    _original: string,
+    _modified: string,
+    _options: IStringDiffOptions,
+    _algorithm: DiffAlgorithmName,
   ): Promise<IStringEditFromDiff> {
     throw new Error("Method not implemented.");
   }

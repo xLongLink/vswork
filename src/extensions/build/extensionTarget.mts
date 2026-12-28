@@ -15,7 +15,7 @@ export function isAlpineLinux(): boolean {
     try {
       content = fs.readFileSync(filePath, "utf8");
       break;
-    } catch (err) {
+    } catch {
       // ignore and try the next file
     }
   }

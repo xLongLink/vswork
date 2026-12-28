@@ -92,7 +92,7 @@ class CachedConfiguration {
         this.cachedConfigurationFileResource,
       );
       return content.value.toString();
-    } catch (e) {
+    } catch {
       return "";
     }
   }
@@ -136,7 +136,7 @@ class CachedConfiguration {
         this.cachedConfigurationFolderResource,
       );
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }

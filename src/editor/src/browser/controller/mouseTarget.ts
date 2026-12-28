@@ -903,7 +903,7 @@ export class MouseTargetFactory {
 
       // console.log(MouseTarget.toString(r));
       return r;
-    } catch (err) {
+    } catch {
       // console.log(err);
       return request.fulfillUnknown();
     }

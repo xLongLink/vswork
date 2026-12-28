@@ -408,7 +408,7 @@ export class CodeBlockPart extends Disposable {
     // Parent list scrolled
     if (delegate.onDidScroll) {
       this._register(
-        delegate.onDidScroll((e) => {
+        delegate.onDidScroll((_e) => {
           this.clearWidgets();
         }),
       );
@@ -1075,7 +1075,7 @@ export class CodeCompareBlockPart extends Disposable {
     // Parent list scrolled
     if (delegate.onDidScroll) {
       this._register(
-        delegate.onDidScroll((e) => {
+        delegate.onDidScroll((_e) => {
           this.clearWidgets();
         }),
       );

@@ -1289,7 +1289,7 @@ export class ExtensionHoverWidget extends ExtensionWidget {
             // delayed auto-update message) reflects the current time on each hover.
             try {
               await this.extensionStatusAction.recomputeStatus();
-            } catch (error) {
+            } catch {
               // Ignore: fall back to the last computed status.
             }
             return this.getHoverMarkdown();

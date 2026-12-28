@@ -127,7 +127,7 @@ export function registerMoveActions() {
         });
       }
 
-      async run(accessor: ServicesAccessor, ...args: unknown[]) {
+      async run(accessor: ServicesAccessor, ..._args: unknown[]) {
         return moveToSidebar(accessor);
       }
     },

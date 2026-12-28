@@ -985,7 +985,7 @@ suite("Editor Contrib - Line Comment in mixed modes", () => {
             hasEOL: boolean,
             state: IState,
           ): EncodedTokenizationResult => {
-            const languageId = /^  /.test(line)
+            const languageId = /^ {2}/.test(line)
               ? INNER_LANGUAGE_ID
               : OUTER_LANGUAGE_ID;
             const encodedLanguageId =

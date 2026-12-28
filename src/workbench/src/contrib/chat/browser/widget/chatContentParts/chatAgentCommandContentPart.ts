@@ -71,9 +71,9 @@ export class ChatAgentCommandContentPart
   }
 
   hasSameContent(
-    other: IChatRendererContent,
-    followingContent: IChatRendererContent[],
-    element: ChatTreeItem,
+    _other: IChatRendererContent,
+    _followingContent: IChatRendererContent[],
+    _element: ChatTreeItem,
   ): boolean {
     return false;
   }

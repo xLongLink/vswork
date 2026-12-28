@@ -31,11 +31,11 @@ export const REPL_TITLE: ILocalizedString = localize2(
 export class NotebookVariablesTree extends WorkbenchObjectTree<INotebookVariableElement> {}
 
 export class NotebookVariablesDelegate implements IListVirtualDelegate<INotebookVariableElement> {
-  getHeight(element: INotebookVariableElement): number {
+  getHeight(_element: INotebookVariableElement): number {
     return 22;
   }
 
-  getTemplateId(element: INotebookVariableElement): string {
+  getTemplateId(_element: INotebookVariableElement): string {
     return NotebookVariableRenderer.ID;
   }
 }

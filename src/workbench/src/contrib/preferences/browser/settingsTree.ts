@@ -1211,7 +1211,7 @@ export abstract class AbstractSettingRenderer
       this._configService,
     );
     this._register(
-      this._configService.onDidChangeConfiguration((e) => {
+      this._configService.onDidChangeConfiguration((_e) => {
         this.ignoredSettings = getIgnoredSettings(
           getDefaultIgnoredSettings(),
           this._configService,
@@ -1323,12 +1323,12 @@ export abstract class AbstractSettingRenderer
     );
 
     toDispose.add(
-      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_ENTER, (e) =>
+      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_ENTER, (_e) =>
         container.classList.add("mouseover"),
       ),
     );
     toDispose.add(
-      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_LEAVE, (e) =>
+      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_LEAVE, (_e) =>
         container.classList.remove("mouseover"),
       ),
     );
@@ -1747,7 +1747,7 @@ export class SettingComplexRenderer
   protected renderValue(
     dataElement: SettingsTreeSettingElement,
     template: ISettingComplexItemTemplate,
-    onChange: (value: string) => void,
+    _onChange: (value: string) => void,
   ): void {
     const plainKey = getLanguageTagSettingPlainKey(dataElement.setting.key);
     const editLanguageSettingLabel = localize(
@@ -2468,7 +2468,7 @@ abstract class SettingIncludeExcludeRenderer
   protected renderValue(
     dataElement: SettingsTreeSettingElement,
     template: ISettingIncludeExcludeItemTemplate,
-    onChange: (value: string) => void,
+    _onChange: (value: string) => void,
   ): void {
     const value = getIncludeExcludeDisplayValue(dataElement);
     template.includeExcludeWidget.setValue(value, {
@@ -2634,7 +2634,7 @@ class SettingMultilineTextRenderer
     };
     super.renderValue(dataElement, template, onChangeOverride);
     template.elementDisposables.add(
-      template.inputBox.onDidHeightChange((e) => {
+      template.inputBox.onDidHeightChange((_e) => {
         const height = template.containerElement.clientHeight;
         // Don't fire event if height is reported as 0,
         // which sometimes happens when clicking onto a new setting.
@@ -2999,12 +2999,12 @@ class SettingBoolRenderer
       ),
     );
     toDispose.add(
-      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_ENTER, (e) =>
+      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_ENTER, (_e) =>
         container.classList.add("mouseover"),
       ),
     );
     toDispose.add(
-      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_LEAVE, (e) =>
+      DOM.addDisposableListener(titleElement, DOM.EventType.MOUSE_LEAVE, (_e) =>
         container.classList.remove("mouseover"),
       ),
     );
@@ -3132,7 +3132,7 @@ class SettingsExtensionToggleRenderer
   protected renderValue(
     dataElement: SettingsTreeSettingElement,
     template: ISettingExtensionToggleItemTemplate,
-    onChange: (_: undefined) => void,
+    _onChange: (_: undefined) => void,
   ): void {
     template.elementDisposables.clear();
 
@@ -3140,7 +3140,7 @@ class SettingsExtensionToggleRenderer
     template.elementDisposables.add(
       template.actionButton.onDidClick(async () => {
         this._telemetryService.publicLog2<
-          { extensionId: String },
+          { extensionId: string },
           ManageExtensionClickTelemetryClassification
         >("ManageExtensionClick", {
           extensionId,
@@ -3154,7 +3154,7 @@ class SettingsExtensionToggleRenderer
     template.elementDisposables.add(
       template.dismissButton.onDidClick(async () => {
         this._telemetryService.publicLog2<
-          { extensionId: String },
+          { extensionId: string },
           ManageExtensionClickTelemetryClassification
         >("DismissExtensionClick", {
           extensionId,
@@ -3541,7 +3541,7 @@ export class SettingsTreeFilter implements ITreeFilter<SettingsTreeElement> {
 
   filter(
     element: SettingsTreeElement,
-    parentVisibility: TreeVisibility,
+    _parentVisibility: TreeVisibility,
   ): TreeFilterResult<void> {
     // Filter during search
     if (
@@ -3758,14 +3758,14 @@ class SettingsTreeDelegate extends CachedListVirtualDelegate<SettingsTreeGroupCh
 }
 
 export class NonCollapsibleObjectTreeModel<T> extends ObjectTreeModel<T> {
-  override isCollapsible(element: T): boolean {
+  override isCollapsible(_element: T): boolean {
     return false;
   }
 
   override setCollapsed(
-    element: T,
-    collapsed?: boolean,
-    recursive?: boolean,
+    _element: T,
+    _collapsed?: boolean,
+    _recursive?: boolean,
   ): boolean {
     return false;
   }

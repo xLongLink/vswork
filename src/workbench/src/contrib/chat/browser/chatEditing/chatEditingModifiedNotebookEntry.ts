@@ -334,7 +334,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
   initializeModelsFromDiffImpl(cellsDiffInfo: CellDiffInfo[]) {
     this.cellEntryMap.forEach((entry) => entry.dispose());
     this.cellEntryMap.clear();
-    const diffs = cellsDiffInfo.map((cellDiff, i) => {
+    const diffs = cellsDiffInfo.map((cellDiff, _i) => {
       switch (cellDiff.type) {
         case "delete":
           return this.createDeleteCellDiffInfo(cellDiff.originalCellIndex);

@@ -35,7 +35,7 @@ type RequestResponse = [
 export class RequestChannel implements IServerChannel {
   constructor(private readonly service: IRequestService) {}
 
-  listen(context: any, event: string): Event<any> {
+  listen(_context: any, _event: string): Event<any> {
     throw new Error("Invalid listen");
   }
 

@@ -37,7 +37,7 @@ class OpenChatStorageFolderAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const chatService = accessor.get(IChatService);
     const nativeHostService = accessor.get(INativeHostService);

@@ -184,7 +184,7 @@ export async function waitForIdleWithPromptHeuristics(
       if (promptResult.detected) {
         return promptResult;
       }
-    } catch (error) {
+    } catch {
       // Continue polling even if there's an error reading terminal content
     }
     await waitForIdle(

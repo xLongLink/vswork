@@ -431,7 +431,7 @@ export class TaskQuickPick extends Disposable {
             let canOpenConfig: boolean = false;
             try {
               canOpenConfig = await this._taskService.openConfig(task);
-            } catch (e) {
+            } catch {
               // do nothing.
             }
             if (!canOpenConfig) {

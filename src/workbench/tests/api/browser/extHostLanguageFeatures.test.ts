@@ -602,7 +602,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         {
-          provideDocumentSymbols: (doc, token): any => {
+          provideDocumentSymbols: (_doc, _token): any => {
             return symbols.map((s) => {
               return new types.SymbolInformation(
                 s.name,
@@ -1894,7 +1894,7 @@ suite("ExtHostLanguageFeatures", function () {
         "newName",
       );
       throw Error();
-    } catch (err) {
+    } catch {
       // expected
     }
   });
@@ -2027,8 +2027,8 @@ suite("ExtHostLanguageFeatures", function () {
         defaultSelector,
         new (class implements vscode.RenameProvider {
           prepareRename(
-            document: vscode.TextDocument,
-            position: vscode.Position,
+            _document: vscode.TextDocument,
+            _position: vscode.Position,
           ): vscode.ProviderResult<vscode.Range> {
             called[2] = true;
             return Promise.reject("Cannot rename this symbol2.");
@@ -2083,9 +2083,9 @@ suite("ExtHostLanguageFeatures", function () {
         defaultSelector,
         new (class implements vscode.RenameProvider {
           provideRenameEdits(
-            document: vscode.TextDocument,
-            position: vscode.Position,
-            newName: string,
+            _document: vscode.TextDocument,
+            _position: vscode.Position,
+            _newName: string,
           ): vscode.ProviderResult<vscode.WorkspaceEdit> {
             called[2] = true;
             return new types.WorkspaceEdit();
@@ -2784,8 +2784,8 @@ suite("ExtHostLanguageFeatures", function () {
             ];
           }
           provideColorPresentations(
-            color: vscode.Color,
-            context: { range: vscode.Range; document: vscode.TextDocument },
+            _color: vscode.Color,
+            _context: { range: vscode.Range; document: vscode.TextDocument },
           ): vscode.ColorPresentation[] {
             return [];
           }
@@ -2849,14 +2849,14 @@ suite("ExtHostLanguageFeatures", function () {
     });
   });
 
-  test("Selection Ranges, bad data", async () => {
+  test("Selection Ranges, bad data", () => {
     try {
       const _a = new types.SelectionRange(
         new types.Range(0, 10, 0, 18),
         new types.SelectionRange(new types.Range(0, 11, 0, 18)),
       );
       assert.ok(false, String(_a));
-    } catch (err) {
+    } catch {
       assert.ok(true);
     }
   });

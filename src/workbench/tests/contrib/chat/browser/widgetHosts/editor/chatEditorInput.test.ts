@@ -1088,8 +1088,8 @@ suite("ChatEditorInput", () => {
           }
         | undefined;
       const chatService = {
-        async acquireOrLoadSession() {
-          return undefined;
+        acquireOrLoadSession() {
+          return Promise.resolve(undefined);
         },
         startNewLocalSession(
           location: ChatAgentLocation,

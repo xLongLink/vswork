@@ -813,7 +813,7 @@ export class MultiCursorSelectionController
   }
 
   public getSession(
-    findController: CommonFindController,
+    _findController: CommonFindController,
   ): MultiCursorSession | null {
     return this._session;
   }
@@ -1296,12 +1296,12 @@ export class SelectionHighlighter
       }),
     );
     this._register(
-      editor.onDidChangeModel((e) => {
+      editor.onDidChangeModel((_e) => {
         this._setState(null);
       }),
     );
     this._register(
-      editor.onDidChangeModelContent((e) => {
+      editor.onDidChangeModelContent((_e) => {
         if (this._isEnabled) {
           this.updateSoon.schedule();
         }
@@ -1310,7 +1310,7 @@ export class SelectionHighlighter
     const findController = CommonFindController.get(editor);
     if (findController) {
       this._register(
-        findController.getState().onFindReplaceStateChange((e) => {
+        findController.getState().onFindReplaceStateChange((_e) => {
           this._update();
         }),
       );

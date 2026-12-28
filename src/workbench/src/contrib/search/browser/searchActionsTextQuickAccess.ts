@@ -31,7 +31,7 @@ registerAction2(
 
     override async run(
       accessor: ServicesAccessor,
-      match: RenderableMatch | undefined,
+      _match: RenderableMatch | undefined,
     ): Promise<any> {
       const quickInputService = accessor.get(IQuickInputService);
       const searchText = getSearchText(accessor) ?? "";

@@ -97,22 +97,22 @@ suite("WindowsFinder", () => {
       setReady(): void {
         throw new Error("Method not implemented.");
       }
-      setAssignmentContext(assignmentContext: string | undefined): void {
+      setAssignmentContext(_assignmentContext: string | undefined): void {
         throw new Error("Method not implemented.");
       }
-      addTabbedWindow(window: ICodeWindow): void {
+      addTabbedWindow(_window: ICodeWindow): void {
         throw new Error("Method not implemented.");
       }
       load(
-        config: INativeWindowConfiguration,
-        options: { isReload?: boolean },
+        _config: INativeWindowConfiguration,
+        _options: { isReload?: boolean },
       ): void {
         throw new Error("Method not implemented.");
       }
-      reload(cli?: NativeParsedArgs): void {
+      reload(_cli?: NativeParsedArgs): void {
         throw new Error("Method not implemented.");
       }
-      focus(options?: { mode: FocusMode }): void {
+      focus(_options?: { mode: FocusMode }): void {
         throw new Error("Method not implemented.");
       }
       close(): void {
@@ -121,13 +121,13 @@ suite("WindowsFinder", () => {
       getBounds(): Electron.Rectangle {
         throw new Error("Method not implemented.");
       }
-      send(channel: string, ...args: unknown[]): void {
+      send(_channel: string, ..._args: unknown[]): void {
         throw new Error("Method not implemented.");
       }
       sendWhenReady(
-        channel: string,
-        token: CancellationToken,
-        ...args: unknown[]
+        _channel: string,
+        _token: CancellationToken,
+        ..._args: unknown[]
       ): void {
         throw new Error("Method not implemented.");
       }
@@ -137,28 +137,28 @@ suite("WindowsFinder", () => {
       handleTitleDoubleClick(): void {
         throw new Error("Method not implemented.");
       }
-      setRepresentedFilename(name: string): void {
+      setRepresentedFilename(_name: string): void {
         throw new Error("Method not implemented.");
       }
       getRepresentedFilename(): string | undefined {
         throw new Error("Method not implemented.");
       }
-      setDocumentEdited(edited: boolean): void {
+      setDocumentEdited(_edited: boolean): void {
         throw new Error("Method not implemented.");
       }
       isDocumentEdited(): boolean {
         throw new Error("Method not implemented.");
       }
-      setApplicationBadge(badge: IApplicationBadge | undefined): void {
+      setApplicationBadge(_badge: IApplicationBadge | undefined): void {
         throw new Error("Method not implemented.");
       }
-      updateTouchBar(items: UriDto<ICommandAction>[][]): void {
+      updateTouchBar(_items: UriDto<ICommandAction>[][]): void {
         throw new Error("Method not implemented.");
       }
       serializeWindowState(): IWindowState {
         throw new Error("Method not implemented");
       }
-      updateWindowControls(options: {
+      updateWindowControls(_options: {
         height?: number | undefined;
         backgroundColor?: string | undefined;
         foregroundColor?: string | undefined;
@@ -166,10 +166,10 @@ suite("WindowsFinder", () => {
       }): void {
         throw new Error("Method not implemented.");
       }
-      notifyZoomLevel(level: number): void {
+      notifyZoomLevel(_level: number): void {
         throw new Error("Method not implemented.");
       }
-      matches(webContents: Electron.WebContents): boolean {
+      matches(_webContents: Electron.WebContents): boolean {
         throw new Error("Method not implemented.");
       }
       dispose(): void {}

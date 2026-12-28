@@ -202,14 +202,12 @@ suite("NewSessionViewV2Tour", () => {
 
   test("resolves the workspace-and-model variation without changing the default flow", async () => {
     const trigger = observableValue<boolean>(disposables, false);
-    const scenario = createNewSessionViewV2Tour(
-      trigger,
-      async () => "workspaceAndModel",
+    const scenario = createNewSessionViewV2Tour(trigger, () =>
+      Promise.resolve("workspaceAndModel"),
     );
     const steps = await scenario.presentation.payload.resolveSteps!();
-    const defaultScenario = createNewSessionViewV2Tour(
-      trigger,
-      async () => "default",
+    const defaultScenario = createNewSessionViewV2Tour(trigger, () =>
+      Promise.resolve("default"),
     );
     const workspaceStep = steps[0];
 
@@ -252,13 +250,12 @@ suite("NewSessionViewV2Tour", () => {
 
   test("resolves the mental-model-and-models variation with mental-model workspace and multi-provider model copy", async () => {
     const trigger = observableValue<boolean>(disposables, false);
-    const steps = await createNewSessionViewV2Tour(
-      trigger,
-      async () => "mentalModelAndModels",
+    const steps = await createNewSessionViewV2Tour(trigger, () =>
+      Promise.resolve("mentalModelAndModels"),
     ).presentation.payload.resolveSteps!();
     const workspaceAndModelSteps = await createNewSessionViewV2Tour(
       trigger,
-      async () => "workspaceAndModel",
+      () => Promise.resolve("workspaceAndModel"),
     ).presentation.payload.resolveSteps!();
     const withoutCopy = (step: ISpotlightStep) => ({
       ...step,

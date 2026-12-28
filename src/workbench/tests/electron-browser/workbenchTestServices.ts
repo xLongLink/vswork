@@ -119,10 +119,10 @@ export class TestSharedProcessService implements ISharedProcessService {
   createRawConnection(): never {
     throw new Error("Not Implemented");
   }
-  getChannel(channelName: string): any {
+  getChannel(_channelName: string): any {
     return undefined;
   }
-  registerChannel(channelName: string, channel: any): void {}
+  registerChannel(_channelName: string, _channel: any): void {}
   notifyRestored(): void {}
 }
 
@@ -163,17 +163,17 @@ export class TestNativeHostService implements INativeHostService {
     return this.windowCount;
   }
 
-  async getWindows(): Promise<IOpenedMainWindow[]> {
-    return [];
+  getWindows(): Promise<IOpenedMainWindow[]> {
+    return Promise.resolve([]);
   }
-  async getActiveWindowId(): Promise<number | undefined> {
-    return undefined;
+  getActiveWindowId(): Promise<number | undefined> {
+    return Promise.resolve(undefined);
   }
-  async getActiveWindowPosition(): Promise<IRectangle | undefined> {
-    return undefined;
+  getActiveWindowPosition(): Promise<IRectangle | undefined> {
+    return Promise.resolve(undefined);
   }
-  async getNativeWindowHandle(windowId: number): Promise<VSBuffer | undefined> {
-    return undefined;
+  getNativeWindowHandle(_windowId: number): Promise<VSBuffer | undefined> {
+    return Promise.resolve(undefined);
   }
 
   openWindow(options?: IOpenEmptyWindowOptions): Promise<void>;
@@ -182,8 +182,8 @@ export class TestNativeHostService implements INativeHostService {
     options?: IOpenWindowOptions,
   ): Promise<void>;
   openWindow(
-    arg1?: IOpenEmptyWindowOptions | IWindowOpenable[],
-    arg2?: IOpenWindowOptions,
+    _arg1?: IOpenEmptyWindowOptions | IWindowOpenable[],
+    _arg2?: IOpenWindowOptions,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
@@ -196,27 +196,27 @@ export class TestNativeHostService implements INativeHostService {
 
   async toggleFullScreen(): Promise<void> {}
   async handleTitleDoubleClick(): Promise<void> {}
-  async isMaximized(): Promise<boolean> {
-    return true;
+  isMaximized(): Promise<boolean> {
+    return Promise.resolve(true);
   }
-  async isFullScreen(): Promise<boolean> {
-    return true;
+  isFullScreen(): Promise<boolean> {
+    return Promise.resolve(true);
   }
   async maximizeWindow(): Promise<void> {}
   async unmaximizeWindow(): Promise<void> {}
   async minimizeWindow(): Promise<void> {}
-  async moveWindowTop(options?: INativeHostOptions): Promise<void> {}
-  async isWindowAlwaysOnTop(options?: INativeHostOptions): Promise<boolean> {
-    return false;
+  async moveWindowTop(_options?: INativeHostOptions): Promise<void> {}
+  isWindowAlwaysOnTop(_options?: INativeHostOptions): Promise<boolean> {
+    return Promise.resolve(false);
   }
-  async toggleWindowAlwaysOnTop(options?: INativeHostOptions): Promise<void> {}
+  async toggleWindowAlwaysOnTop(_options?: INativeHostOptions): Promise<void> {}
   async setWindowAlwaysOnTop(
-    alwaysOnTop: boolean,
-    options?: INativeHostOptions,
+    _alwaysOnTop: boolean,
+    _options?: INativeHostOptions,
   ): Promise<void> {}
   async setWindowFolderLocation(
-    folderLocation: IWindowFolderLocation | undefined,
-    options?: INativeHostOptions,
+    _folderLocation: IWindowFolderLocation | undefined,
+    _options?: INativeHostOptions,
   ): Promise<void> {}
   async getCursorScreenPoint(): Promise<{
     readonly point: IPoint;
@@ -226,64 +226,64 @@ export class TestNativeHostService implements INativeHostService {
     throw new Error("Method not implemented.");
   }
   async positionWindow(
-    position: IRectangle,
-    options?: INativeHostOptions,
+    _position: IRectangle,
+    _options?: INativeHostOptions,
   ): Promise<void> {}
-  async showWindow(options?: INativeHostOptions): Promise<void> {}
-  async hideWindow(options?: INativeHostOptions): Promise<void> {}
+  async showWindow(_options?: INativeHostOptions): Promise<void> {}
+  async hideWindow(_options?: INativeHostOptions): Promise<void> {}
   async setWindowOpacity(
-    opacity: number,
-    options?: INativeHostOptions,
+    _opacity: number,
+    _options?: INativeHostOptions,
   ): Promise<void> {}
   async setWindowIgnoreMouseEvents(
-    ignore: boolean,
-    options?: INativeHostOptions,
+    _ignore: boolean,
+    _options?: INativeHostOptions,
   ): Promise<void> {}
-  async updateWindowControls(options: {
+  async updateWindowControls(_options: {
     height?: number;
     backgroundColor?: string;
     foregroundColor?: string;
   }): Promise<void> {}
-  async updateWindowAccentColor(color: string): Promise<void> {}
+  async updateWindowAccentColor(_color: string): Promise<void> {}
   async setMinimumSize(
-    width: number | undefined,
-    height: number | undefined,
+    _width: number | undefined,
+    _height: number | undefined,
   ): Promise<void> {}
-  async saveWindowSplash(value: IPartsSplash): Promise<void> {}
-  async setBackgroundThrottling(throttling: boolean): Promise<void> {}
-  async focusWindow(options?: INativeHostOptions): Promise<void> {}
+  async saveWindowSplash(_value: IPartsSplash): Promise<void> {}
+  async setBackgroundThrottling(_throttling: boolean): Promise<void> {}
+  async focusWindow(_options?: INativeHostOptions): Promise<void> {}
   async showMessageBox(
-    options: Electron.MessageBoxOptions,
+    _options: Electron.MessageBoxOptions,
   ): Promise<Electron.MessageBoxReturnValue> {
     throw new Error("Method not implemented.");
   }
   async showSaveDialog(
-    options: Electron.SaveDialogOptions,
+    _options: Electron.SaveDialogOptions,
   ): Promise<Electron.SaveDialogReturnValue> {
     throw new Error("Method not implemented.");
   }
   async showOpenDialog(
-    options: Electron.OpenDialogOptions,
+    _options: Electron.OpenDialogOptions,
   ): Promise<Electron.OpenDialogReturnValue> {
     throw new Error("Method not implemented.");
   }
   async pickFileFolderAndOpen(
-    options: INativeOpenDialogOptions,
+    _options: INativeOpenDialogOptions,
   ): Promise<void> {}
-  async pickFileAndOpen(options: INativeOpenDialogOptions): Promise<void> {}
-  async pickFolderAndOpen(options: INativeOpenDialogOptions): Promise<void> {}
+  async pickFileAndOpen(_options: INativeOpenDialogOptions): Promise<void> {}
+  async pickFolderAndOpen(_options: INativeOpenDialogOptions): Promise<void> {}
   async pickWorkspaceAndOpen(
-    options: INativeOpenDialogOptions,
+    _options: INativeOpenDialogOptions,
   ): Promise<void> {}
-  async showItemInFolder(path: string): Promise<void> {}
-  async startFileDrag(path: string): Promise<void> {}
-  async setRepresentedFilename(path: string): Promise<void> {}
-  async isAdmin(): Promise<boolean> {
-    return false;
+  async showItemInFolder(_path: string): Promise<void> {}
+  async startFileDrag(_path: string): Promise<void> {}
+  async setRepresentedFilename(_path: string): Promise<void> {}
+  isAdmin(): Promise<boolean> {
+    return Promise.resolve(false);
   }
-  async writeElevated(source: URI, target: URI): Promise<void> {}
-  async isRunningUnderARM64Translation(): Promise<boolean> {
-    return false;
+  async writeElevated(_source: URI, _target: URI): Promise<void> {}
+  isRunningUnderARM64Translation(): Promise<boolean> {
+    return Promise.resolve(false);
   }
   async getOSProperties(): Promise<IOSProperties> {
     return Object.create(null);
@@ -294,49 +294,46 @@ export class TestNativeHostService implements INativeHostService {
   async getFreeDiskSpace(): Promise<number> {
     throw new Error("Method not implemented.");
   }
-  async getOSVirtualMachineHint(): Promise<number> {
-    return 0;
+  getOSVirtualMachineHint(): Promise<number> {
+    return Promise.resolve(0);
   }
-  async isGPUCompositingEnabled(): Promise<boolean> {
-    return false;
+  isGPUCompositingEnabled(): Promise<boolean> {
+    return Promise.resolve(false);
   }
   async getOSColorScheme(): Promise<IColorScheme> {
     return { dark: true, highContrast: false };
   }
-  async hasWSLFeatureInstalled(): Promise<boolean> {
-    return false;
+  hasWSLFeatureInstalled(): Promise<boolean> {
+    return Promise.resolve(false);
   }
   async getProcessId(): Promise<number> {
     throw new Error("Method not implemented.");
   }
   async killProcess(): Promise<void> {}
-  async setDocumentEdited(edited: boolean): Promise<void> {}
+  async setDocumentEdited(_edited: boolean): Promise<void> {}
   async setApplicationBadge(
-    badge: IApplicationBadge | undefined,
+    _badge: IApplicationBadge | undefined,
   ): Promise<void> {}
-  async openExternal(
-    url: string,
-    defaultApplication?: string,
-  ): Promise<boolean> {
-    return false;
+  openExternal(_url: string, _defaultApplication?: string): Promise<boolean> {
+    return Promise.resolve(false);
   }
   async updateTouchBar(): Promise<void> {}
   async moveItemToTrash(): Promise<void> {}
-  async getMediaAccessStatus(
+  getMediaAccessStatus(
     _mediaType: "microphone" | "camera" | "screen",
   ): Promise<
     "not-determined" | "granted" | "denied" | "restricted" | "unknown"
   > {
-    return "granted";
+    return Promise.resolve("granted");
   }
-  async requestScreenCaptureAccess(): Promise<boolean> {
-    return true;
+  requestScreenCaptureAccess(): Promise<boolean> {
+    return Promise.resolve(true);
   }
   async getAppWindows(): Promise<INativeAppWindows> {
     return { kind: "windows", windows: [] };
   }
-  async captureAppWindow(): Promise<VSBuffer | undefined> {
-    return undefined;
+  captureAppWindow(): Promise<VSBuffer | undefined> {
+    return Promise.resolve(undefined);
   }
   async endAppWindowCaptureFeedback(): Promise<void> {}
   async newWindowTab(): Promise<void> {}
@@ -348,32 +345,30 @@ export class TestNativeHostService implements INativeHostService {
   async installShellCommand(): Promise<void> {}
   async uninstallShellCommand(): Promise<void> {}
   async notifyReady(): Promise<void> {}
-  async relaunch(
-    options?:
-      | { addArgs?: string[] | undefined; removeArgs?: string[] | undefined }
-      | undefined,
-  ): Promise<void> {}
+  async relaunch(_options?: {
+    addArgs?: string[] | undefined;
+    removeArgs?: string[] | undefined;
+  }): Promise<void> {}
   async reload(): Promise<void> {}
   async closeWindow(): Promise<void> {}
   async quit(): Promise<void> {}
-  async exit(code: number): Promise<void> {}
+  async exit(_code: number): Promise<void> {}
   async setWindowAssignmentContext(
-    assignmentContext: string | undefined,
+    _assignmentContext: string | undefined,
   ): Promise<void> {}
   async openDevTools(
-    options?:
-      (Partial<Electron.OpenDevToolsOptions> & INativeHostOptions) | undefined,
+    _options?: Partial<Electron.OpenDevToolsOptions> & INativeHostOptions,
   ): Promise<void> {}
   async toggleDevTools(): Promise<void> {}
   async stopTracing(): Promise<void> {}
-  async openDevToolsWindow(url: string): Promise<void> {}
+  async openDevToolsWindow(_url: string): Promise<void> {}
   async openGPUInfoWindow(): Promise<void> {}
   async openContentTracingWindow(): Promise<void> {}
-  async resolveProxy(url: string): Promise<string | undefined> {
-    return undefined;
+  resolveProxy(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
-  async resolveProxyWithPackage() {
-    return [];
+  resolveProxyWithPackage() {
+    return Promise.resolve([]);
   }
   async readProxyConfigWithPackage() {
     return {
@@ -384,88 +379,84 @@ export class TestNativeHostService implements INativeHostService {
       configuredPac: { state: "unconfigured" as const },
     };
   }
-  async lookupAuthorization(
-    authInfo: AuthInfo,
-  ): Promise<Credentials | undefined> {
-    return undefined;
+  lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
+    return Promise.resolve(undefined);
   }
-  async lookupKerberosAuthorization(url: string): Promise<string | undefined> {
-    return undefined;
+  lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
-  async loadCertificates(): Promise<string[]> {
-    return [];
+  loadCertificates(): Promise<string[]> {
+    return Promise.resolve([]);
   }
   async isPortFree() {
     return Promise.resolve(true);
   }
-  async findFreePort(
-    startPort: number,
-    giveUpAfter: number,
-    timeout: number,
-    stride?: number,
+  findFreePort(
+    _startPort: number,
+    _giveUpAfter: number,
+    _timeout: number,
+    _stride?: number,
   ): Promise<number> {
-    return -1;
+    return Promise.resolve(-1);
   }
-  async readClipboardText(
-    type?: "selection" | "clipboard" | undefined,
-  ): Promise<string> {
-    return "";
+  readClipboardText(_type?: "selection" | "clipboard"): Promise<string> {
+    return Promise.resolve("");
   }
   async writeClipboardText(
-    text: string,
-    type?: "selection" | "clipboard" | undefined,
+    _text: string,
+    _type?: "selection" | "clipboard",
   ): Promise<void> {}
-  async readClipboardFindText(): Promise<string> {
-    return "";
+  readClipboardFindText(): Promise<string> {
+    return Promise.resolve("");
   }
-  async writeClipboardFindText(text: string): Promise<void> {}
+  async writeClipboardFindText(_text: string): Promise<void> {}
   async writeClipboardBuffer(
-    format: string,
-    buffer: VSBuffer,
-    type?: "selection" | "clipboard" | undefined,
+    _format: string,
+    _buffer: VSBuffer,
+    _type?: "selection" | "clipboard",
   ): Promise<void> {}
-  async triggerPaste(options?: INativeHostOptions): Promise<void> {}
+  async triggerPaste(_options?: INativeHostOptions): Promise<void> {}
   async readImage(): Promise<Uint8Array> {
     return Uint8Array.from([]);
   }
-  async writeImage(data: VSBuffer): Promise<void> {}
-  async readClipboardBuffer(format: string): Promise<VSBuffer> {
+  async writeImage(_data: VSBuffer): Promise<void> {}
+  async readClipboardBuffer(_format: string): Promise<VSBuffer> {
     return VSBuffer.wrap(Uint8Array.from([]));
   }
-  async hasClipboard(
-    format: string,
-    type?: "selection" | "clipboard" | undefined,
+  hasClipboard(
+    _format: string,
+    _type?: "selection" | "clipboard",
   ): Promise<boolean> {
-    return false;
+    return Promise.resolve(false);
   }
-  async windowsGetStringRegKey(
-    hive:
+  windowsGetStringRegKey(
+    _hive:
       | "HKEY_CURRENT_USER"
       | "HKEY_LOCAL_MACHINE"
       | "HKEY_CLASSES_ROOT"
       | "HKEY_USERS"
       | "HKEY_CURRENT_CONFIG",
-    path: string,
-    name: string,
+    _path: string,
+    _name: string,
   ): Promise<string | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
   async createZipFile(
-    zipPath: URI,
-    files: INativeZipFile[],
+    _zipPath: URI,
+    _files: INativeZipFile[],
   ): Promise<INativeZipResult> {
     return { skippedFiles: [] };
   }
   readonly onDidProgressZipFile = Event.None;
-  async cancelZipFile(operationId: string): Promise<void> {}
+  async cancelZipFile(_operationId: string): Promise<void> {}
   async profileRenderer(): Promise<any> {
     throw new Error();
   }
   async startTracing(): Promise<void> {
     throw new Error();
   }
-  async getScreenshot(rect?: IRectangle): Promise<VSBuffer | undefined> {
-    return undefined;
+  getScreenshot(_rect?: IRectangle): Promise<VSBuffer | undefined> {
+    return Promise.resolve(undefined);
   }
   async uploadFileViaMobileApi(
     _token: string,
@@ -476,33 +467,33 @@ export class TestNativeHostService implements INativeHostService {
   ): Promise<{ fileName: string; assetUrl: string; contentType: string }> {
     return { fileName, assetUrl: "", contentType };
   }
-  async showToast(options: IToastOptions): Promise<IToastResult> {
+  async showToast(_options: IToastOptions): Promise<IToastResult> {
     return { supported: false, clicked: false };
   }
-  async clearToast(id: string): Promise<void> {}
+  async clearToast(_id: string): Promise<void> {}
   async clearToasts(): Promise<void> {}
 
   // Power APIs
-  async getSystemIdleState(idleThreshold: number): Promise<SystemIdleState> {
-    return "unknown";
+  getSystemIdleState(_idleThreshold: number): Promise<SystemIdleState> {
+    return Promise.resolve("unknown");
   }
-  async getSystemIdleTime(): Promise<number> {
-    return 0;
+  getSystemIdleTime(): Promise<number> {
+    return Promise.resolve(0);
   }
-  async getCurrentThermalState(): Promise<ThermalState> {
-    return "unknown";
+  getCurrentThermalState(): Promise<ThermalState> {
+    return Promise.resolve("unknown");
   }
-  async isOnBatteryPower(): Promise<boolean> {
-    return false;
+  isOnBatteryPower(): Promise<boolean> {
+    return Promise.resolve(false);
   }
-  async startPowerSaveBlocker(type: PowerSaveBlockerType): Promise<number> {
-    return -1;
+  startPowerSaveBlocker(_type: PowerSaveBlockerType): Promise<number> {
+    return Promise.resolve(-1);
   }
-  async stopPowerSaveBlocker(id: number): Promise<boolean> {
-    return false;
+  stopPowerSaveBlocker(_id: number): Promise<boolean> {
+    return Promise.resolve(false);
   }
-  async isPowerSaveBlockerStarted(id: number): Promise<boolean> {
-    return false;
+  isPowerSaveBlockerStarted(_id: number): Promise<boolean> {
+    return Promise.resolve(false);
   }
 }
 
@@ -769,56 +760,56 @@ export class TestIPCFileSystemProvider implements IFileSystemProvider {
     return VSBuffer.wrap(result).buffer;
   }
 
-  watch(resource: URI, opts: IWatchOptions): IDisposable {
+  watch(_resource: URI, _opts: IWatchOptions): IDisposable {
     return { dispose: () => {} };
   }
-  mkdir(resource: URI): Promise<void> {
+  mkdir(_resource: URI): Promise<void> {
     throw new Error("mkdir not implemented in test provider");
   }
-  readdir(resource: URI): Promise<[string, FileType][]> {
+  readdir(_resource: URI): Promise<[string, FileType][]> {
     throw new Error("readdir not implemented in test provider");
   }
-  delete(resource: URI, opts: IFileDeleteOptions): Promise<void> {
+  delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
     throw new Error("delete not implemented in test provider");
   }
-  rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
+  rename(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
     throw new Error("rename not implemented in test provider");
   }
   writeFile(
-    resource: URI,
-    content: Uint8Array,
-    opts: IFileWriteOptions,
+    _resource: URI,
+    _content: Uint8Array,
+    _opts: IFileWriteOptions,
   ): Promise<void> {
     throw new Error("writeFile not implemented in test provider");
   }
   readFileStream?(
-    resource: URI,
-    opts: IFileReadStreamOptions,
-    token: CancellationToken,
+    _resource: URI,
+    _opts: IFileReadStreamOptions,
+    _token: CancellationToken,
   ): ReadableStreamEvents<Uint8Array> {
     throw new Error("readFileStream not implemented in test provider");
   }
-  open?(resource: URI, opts: IFileOpenOptions): Promise<number> {
+  open?(_resource: URI, _opts: IFileOpenOptions): Promise<number> {
     throw new Error("open not implemented in test provider");
   }
-  close?(fd: number): Promise<void> {
+  close?(_fd: number): Promise<void> {
     throw new Error("close not implemented in test provider");
   }
   read?(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
+    _fd: number,
+    _pos: number,
+    _data: Uint8Array,
+    _offset: number,
+    _length: number,
   ): Promise<number> {
     throw new Error("read not implemented in test provider");
   }
   write?(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
+    _fd: number,
+    _pos: number,
+    _data: Uint8Array,
+    _offset: number,
+    _length: number,
   ): Promise<number> {
     throw new Error("write not implemented in test provider");
   }

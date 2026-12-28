@@ -126,7 +126,7 @@ const validateConnectionToken = (connectionToken: string) => {
   if (
     typeof connectionToken !== "string" ||
     connectionToken.length === 0 ||
-    !/^[0-9A-Za-z_\-]+$/.test(connectionToken)
+    !/^[0-9A-Za-z_-]+$/.test(connectionToken)
   ) {
     throw illegalArgument("connectionToken");
   }
@@ -1755,7 +1755,7 @@ export class TreeItem {
 
   static isTreeItem(
     thing: any,
-    extension: IExtensionDescription,
+    _extension: IExtensionDescription,
   ): thing is TreeItem {
     const treeItemThing = thing as vscode.TreeItem;
 

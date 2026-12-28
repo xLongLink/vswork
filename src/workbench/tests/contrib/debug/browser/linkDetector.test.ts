@@ -98,8 +98,8 @@ suite("Debug - Link Detector", () => {
       ? "C:\\foo\\bar.js:12:34"
       : "/Users/foo/bar.js:12:34";
     const expectedOutput = isWindows
-      ? '<span><a tabindex="0">C:\\foo\\bar.js:12:34<\/a><\/span>'
-      : '<span><a tabindex="0">/Users/foo/bar.js:12:34<\/a><\/span>';
+      ? '<span><a tabindex="0">C:\\foo\\bar.js:12:34</a></span>'
+      : '<span><a tabindex="0">/Users/foo/bar.js:12:34</a></span>';
     const output = linkDetector.linkify(input, hoverBehavior);
 
     assert.strictEqual(1, output.children.length);
@@ -137,8 +137,8 @@ suite("Debug - Link Detector", () => {
       type: DebugLinkHoverBehavior.None,
       store: new DisposableStore(),
     };
-    const input = "\./foo/bar.js";
-    const expectedOutput = "<span>\./foo/bar.js</span>";
+    const input = "./foo/bar.js";
+    const expectedOutput = "<span>./foo/bar.js</span>";
     const output = linkDetector.linkify(input, hoverBehavior);
 
     assert.strictEqual(0, output.children.length);
@@ -147,12 +147,12 @@ suite("Debug - Link Detector", () => {
     hoverBehavior.store.dispose();
   });
 
-  test("relativeLinkWithWorkspace", async () => {
+  test("relativeLinkWithWorkspace", () => {
     const hoverBehavior = {
       type: DebugLinkHoverBehavior.None,
       store: new DisposableStore(),
     };
-    const input = "\./foo/bar.js";
+    const input = "./foo/bar.js";
     const output = linkDetector.linkify(
       input,
       hoverBehavior,
@@ -248,7 +248,7 @@ suite("Debug - Link Detector", () => {
     };
     const input = "I am a string\nAnd I am another\n";
     const expectedOutput =
-      "<span><span>I am a string\n<\/span><span>And I am another\n<\/span><\/span>";
+      "<span><span>I am a string\n</span><span>And I am another\n</span></span>";
     const output = linkDetector.linkify(input, hoverBehavior, true);
 
     assert.strictEqual(2, output.children.length);
@@ -435,8 +435,8 @@ suite("Debug - Link Detector", () => {
       ? "C:\\foo\\bar.cs:line 6"
       : "/Users/foo/bar.cs:line 6";
     const expectedOutput = isWindows
-      ? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6<\/a><\/span>'
-      : '<span><a tabindex="0">/Users/foo/bar.cs:line 6<\/a><\/span>';
+      ? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6</a></span>'
+      : '<span><a tabindex="0">/Users/foo/bar.cs:line 6</a></span>';
     const output = linkDetector.linkify(input, hoverBehavior);
 
     assert.strictEqual(1, output.children.length);
@@ -460,8 +460,8 @@ suite("Debug - Link Detector", () => {
       ? "C:\\foo\\bar.cs:line 6:10"
       : "/Users/foo/bar.cs:line 6:10";
     const expectedOutput = isWindows
-      ? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6:10<\/a><\/span>'
-      : '<span><a tabindex="0">/Users/foo/bar.cs:line 6:10<\/a><\/span>';
+      ? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6:10</a></span>'
+      : '<span><a tabindex="0">/Users/foo/bar.cs:line 6:10</a></span>';
     const output = linkDetector.linkify(input, hoverBehavior);
 
     assert.strictEqual(1, output.children.length);

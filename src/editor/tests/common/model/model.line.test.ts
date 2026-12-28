@@ -126,7 +126,11 @@ class ManualTokenizationSupport implements ITokenizationSupport {
     return new LineState(1);
   }
 
-  tokenize(line: string, hasEOL: boolean, state: IState): TokenizationResult {
+  tokenize(
+    _line: string,
+    _hasEOL: boolean,
+    _state: IState,
+  ): TokenizationResult {
     throw new Error();
   }
 
@@ -155,7 +159,7 @@ class ManualTokenizationSupport implements ITokenizationSupport {
       dispose: () => {
         this.stores.delete(store);
       },
-      requestTokens(startLineNumber, endLineNumberExclusive) {},
+      requestTokens(_startLineNumber, _endLineNumberExclusive) {},
     };
   }
 }

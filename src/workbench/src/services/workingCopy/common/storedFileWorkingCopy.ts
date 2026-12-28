@@ -1692,7 +1692,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
   }
 
   async joinState(
-    state: StoredFileWorkingCopyState.PENDING_SAVE,
+    _state: StoredFileWorkingCopyState.PENDING_SAVE,
   ): Promise<void> {
     return this.saveSequentializer.running;
   }

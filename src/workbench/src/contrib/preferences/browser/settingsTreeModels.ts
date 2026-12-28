@@ -1089,7 +1089,7 @@ export function inspectSetting(
 }
 
 export function sanitizeId(id: string): string {
-  return id.replace(/[\.\/]/g, "_");
+  return id.replace(/[./]/g, "_");
 }
 
 export function settingKeyToDisplayFormat(

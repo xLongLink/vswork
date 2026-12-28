@@ -62,15 +62,15 @@ suite(
       implements MainThreadErrorsShape
     {
       override $onExtensionRuntimeError(
-        extensionId: ExtensionIdentifier,
-        data: SerializedError,
+        _extensionId: ExtensionIdentifier,
+        _data: SerializedError,
       ): void {}
-      $onUnexpectedError(err: any | SerializedError): void {}
+      $onUnexpectedError(_err: any | SerializedError): void {}
     })();
 
     const basicActivationEventsReader: IActivationEventsReader = {
       readActivationEvents: (
-        extensionDescription: IExtensionDescription,
+        _extensionDescription: IExtensionDescription,
       ): string[] => {
         return [];
       },
@@ -83,8 +83,8 @@ suite(
         new (class extends mock<IExtHostTelemetry>() {
           declare readonly _serviceBrand: undefined;
           override onExtensionError(
-            extension: ExtensionIdentifier,
-            error: Error,
+            _extension: ExtensionIdentifier,
+            _error: Error,
           ): boolean {
             return true;
           }
@@ -96,7 +96,9 @@ suite(
           declare readonly _serviceBrand: undefined;
           getExtensionPathIndex() {
             return new (class extends ExtensionPaths {
-              override findSubstr(key: URI): IExtensionDescription | undefined {
+              override findSubstr(
+                _key: URI,
+              ): IExtensionDescription | undefined {
                 findSubstrCount++;
                 return nullExtensionDescription;
               }
@@ -105,7 +107,7 @@ suite(
           getExtensionRegistry() {
             return new (class extends ExtensionDescriptionRegistry {
               override getExtensionDescription(
-                extensionId: ExtensionIdentifier | string,
+                _extensionId: ExtensionIdentifier | string,
               ): IExtensionDescription | undefined {
                 return nullExtensionDescription;
               }
@@ -117,7 +119,7 @@ suite(
         IExtHostRpcService,
         new (class extends mock<IExtHostRpcService>() {
           declare readonly _serviceBrand: undefined;
-          override getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T> {
+          override getProxy<T>(_identifier: ProxyIdentifier<T>): Proxied<T> {
             return <any>mainThreadExtensionsService;
           }
         })(),
@@ -204,7 +206,7 @@ suite(
 
     test("prevent rewrapping", function () {
       let do_something_count = 0;
-      function do_something(params: any) {
+      function do_something(_params: any) {
         do_something_count++;
       }
 
@@ -287,7 +289,7 @@ suite(
           assert.ok(new Error().stack);
         });
 
-        test("Restored, too many uses before restoration", async () => {
+        test("Restored, too many uses before restoration", () => {
           const original = Error.prepareStackTrace;
           Error.prepareStackTrace = (_, stack) => stack;
 

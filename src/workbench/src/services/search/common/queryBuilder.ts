@@ -509,7 +509,7 @@ export class QueryBuilder {
   parseSearchPaths(pattern: string | string[]): ISearchPathsInfo {
     const isSearchPath = (segment: string) => {
       // A segment is a search path if it is an absolute path or starts with ./, ../, .\, or ..\
-      return path.isAbsolute(segment) || /^\.\.?([\/\\]|$)/.test(segment);
+      return path.isAbsolute(segment) || /^\.\.?([/\\]|$)/.test(segment);
     };
 
     const patterns = Array.isArray(pattern)
@@ -670,7 +670,7 @@ export class QueryBuilder {
     } else if (searchPath === "./" || searchPath === ".\\") {
       return []; // ./ or ./**/foo makes sense for single-folder but not multi-folder workspaces
     } else {
-      const searchPathWithoutDotSlash = searchPath.replace(/^\.[\/\\]/, "");
+      const searchPathWithoutDotSlash = searchPath.replace(/^\.[/\\]/, "");
       const folders = this.workspaceContextService.getWorkspace().folders;
       const folderMatches = folders
         .map((folder) => {
@@ -698,7 +698,7 @@ export class QueryBuilder {
         });
       } else {
         const probableWorkspaceFolderNameMatch =
-          searchPath.match(/\.[\/\\](.+)[\/\\]?/);
+          searchPath.match(/\.[/\\](.+)[/\\]?/);
         const probableWorkspaceFolderName = probableWorkspaceFolderNameMatch
           ? probableWorkspaceFolderNameMatch[1]
           : searchPath;
@@ -857,7 +857,7 @@ function splitGlobFromPath(searchPath: string): {
   pathPortion: string;
   globPortion?: string;
 } {
-  const globCharMatch = searchPath.match(/[\*\{\}\(\)\[\]\?]/);
+  const globCharMatch = searchPath.match(/[*{}()[\]?]/);
   if (globCharMatch) {
     const globCharIdx = globCharMatch.index;
     const lastSlashMatch = searchPath

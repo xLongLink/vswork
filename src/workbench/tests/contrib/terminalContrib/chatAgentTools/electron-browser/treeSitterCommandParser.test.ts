@@ -210,15 +210,15 @@ suite("TreeSitterCommandParser", () => {
           t("echo hello &&", ["echo hello", ""]));
         test("only operators", () => t("&& || ;", []));
         test("nested quotes", () =>
-          t('echo "outer \"inner\" outer" && ls', [
-            'echo "outer \"inner\" outer"',
+          t('echo "outer "inner" outer" && ls', [
+            'echo "outer "inner" outer"',
             "ls",
           ]));
         test("incomplete escape sequences", () =>
           t("echo hello\\ && ls", ["echo hello\\ ", "ls"]));
         test("mixed quote types", () =>
-          t("echo \"hello \`world\`\" && echo 'test'", [
-            'echo "hello \`world\`"',
+          t("echo \"hello `world`\" && echo 'test'", [
+            'echo "hello `world`"',
             "world",
             `echo 'test'`,
           ]));

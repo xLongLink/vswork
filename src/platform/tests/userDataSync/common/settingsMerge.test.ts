@@ -17,7 +17,7 @@ const formattingOptions = { eol: "\n", insertSpaces: false, tabSize: 4 };
 suite("SettingsMerge - Merge", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("merge when local and remote are same with one entry", async () => {
+  test("merge when local and remote are same with one entry", () => {
     const localContent = stringify({ a: 1 });
     const remoteContent = stringify({ a: 1 });
     const actual = merge(
@@ -34,7 +34,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when local and remote are same with multiple entries", async () => {
+  test("merge when local and remote are same with multiple entries", () => {
     const localContent = stringify({
       a: 1,
       b: 2,
@@ -57,7 +57,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when local and remote are same with multiple entries in different order", async () => {
+  test("merge when local and remote are same with multiple entries in different order", () => {
     const localContent = stringify({
       b: 2,
       a: 1,
@@ -80,7 +80,7 @@ suite("SettingsMerge - Merge", () => {
     assert.strictEqual(actual.conflictsSettings.length, 0);
   });
 
-  test("merge when local and remote are same with different base content", async () => {
+  test("merge when local and remote are same with different base content", () => {
     const localContent = stringify({
       b: 2,
       a: 1,
@@ -107,7 +107,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(actual.hasConflicts);
   });
 
-  test("merge when a new entry is added to remote", async () => {
+  test("merge when a new entry is added to remote", () => {
     const localContent = stringify({
       a: 1,
     });
@@ -129,7 +129,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when multiple new entries are added to remote", async () => {
+  test("merge when multiple new entries are added to remote", () => {
     const localContent = stringify({
       a: 1,
     });
@@ -152,7 +152,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when multiple new entries are added to remote from base and local has not changed", async () => {
+  test("merge when multiple new entries are added to remote from base and local has not changed", () => {
     const localContent = stringify({
       a: 1,
     });
@@ -175,7 +175,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when an entry is removed from remote from base and local has not changed", async () => {
+  test("merge when an entry is removed from remote from base and local has not changed", () => {
     const localContent = stringify({
       a: 1,
       b: 2,
@@ -197,7 +197,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when all entries are removed from base and local has not changed", async () => {
+  test("merge when all entries are removed from base and local has not changed", () => {
     const localContent = stringify({
       a: 1,
     });
@@ -216,7 +216,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when an entry is updated in remote from base and local has not changed", async () => {
+  test("merge when an entry is updated in remote from base and local has not changed", () => {
     const localContent = stringify({
       a: 1,
     });
@@ -237,7 +237,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when remote has moved forwareded with multiple changes and local stays with base", async () => {
+  test("merge when remote has moved forwareded with multiple changes and local stays with base", () => {
     const localContent = stringify({
       a: 1,
     });
@@ -261,7 +261,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when remote has moved forwareded with order changes and local stays with base", async () => {
+  test("merge when remote has moved forwareded with order changes and local stays with base", () => {
     const localContent = stringify({
       a: 1,
       b: 2,
@@ -287,7 +287,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when remote has moved forwareded with comment changes and local stays with base", async () => {
+  test("merge when remote has moved forwareded with comment changes and local stays with base", () => {
     const localContent = `
 {
 	// this is comment for b
@@ -316,7 +316,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when remote has moved forwareded with comment and order changes and local stays with base", async () => {
+  test("merge when remote has moved forwareded with comment and order changes and local stays with base", () => {
     const localContent = `
 {
 	// this is comment for b
@@ -345,7 +345,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when a new entries are added to local", async () => {
+  test("merge when a new entries are added to local", () => {
     const localContent = stringify({
       a: 1,
       b: 2,
@@ -369,7 +369,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when multiple new entries are added to local from base and remote is not changed", async () => {
+  test("merge when multiple new entries are added to local from base and remote is not changed", () => {
     const localContent = stringify({
       a: 2,
       b: 1,
@@ -393,7 +393,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when an entry is removed from local from base and remote has not changed", async () => {
+  test("merge when an entry is removed from local from base and remote has not changed", () => {
     const localContent = stringify({
       a: 1,
       c: 2,
@@ -418,7 +418,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when an entry is updated in local from base and remote has not changed", async () => {
+  test("merge when an entry is updated in local from base and remote has not changed", () => {
     const localContent = stringify({
       a: 1,
       c: 2,
@@ -441,7 +441,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when local has moved forwarded with multiple changes and remote stays with base", async () => {
+  test("merge when local has moved forwarded with multiple changes and remote stays with base", () => {
     const localContent = stringify({
       a: 2,
       b: 1,
@@ -465,7 +465,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when local has moved forwarded with order changes and remote stays with base", async () => {
+  test("merge when local has moved forwarded with order changes and remote stays with base", () => {
     const localContent = `
 {
 	"b": 2,
@@ -490,7 +490,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when local has moved forwarded with comment changes and remote stays with base", async () => {
+  test("merge when local has moved forwarded with comment changes and remote stays with base", () => {
     const localContent = `
 {
 	// comment for b has changed
@@ -519,7 +519,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when local has moved forwarded with comment and order changes and remote stays with base", async () => {
+  test("merge when local has moved forwarded with comment and order changes and remote stays with base", () => {
     const localContent = `
 {
 	// comment for c
@@ -548,7 +548,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("merge when local and remote with one entry but different value", async () => {
+  test("merge when local and remote with one entry but different value", () => {
     const localContent = stringify({
       a: 1,
     });
@@ -572,7 +572,7 @@ suite("SettingsMerge - Merge", () => {
     assert.deepStrictEqual(actual.conflictsSettings, expectedConflicts);
   });
 
-  test("merge when the entry is removed in remote but updated in local and a new entry is added in remote", async () => {
+  test("merge when the entry is removed in remote but updated in local and a new entry is added in remote", () => {
     const baseContent = stringify({
       a: 1,
     });
@@ -605,7 +605,7 @@ suite("SettingsMerge - Merge", () => {
     assert.deepStrictEqual(actual.conflictsSettings, expectedConflicts);
   });
 
-  test("merge with single entry and local is empty", async () => {
+  test("merge with single entry and local is empty", () => {
     const baseContent = stringify({
       a: 1,
     });
@@ -630,7 +630,7 @@ suite("SettingsMerge - Merge", () => {
     assert.deepStrictEqual(actual.conflictsSettings, expectedConflicts);
   });
 
-  test("merge when local and remote has moved forwareded with conflicts", async () => {
+  test("merge when local and remote has moved forwareded with conflicts", () => {
     const baseContent = stringify({
       a: 1,
       b: 2,
@@ -688,7 +688,7 @@ suite("SettingsMerge - Merge", () => {
     assert.deepStrictEqual(actual.conflictsSettings, expectedConflicts);
   });
 
-  test("merge when local and remote has moved forwareded with change in order", async () => {
+  test("merge when local and remote has moved forwareded with change in order", () => {
     const baseContent = stringify({
       a: 1,
       b: 2,
@@ -737,7 +737,7 @@ suite("SettingsMerge - Merge", () => {
     assert.deepStrictEqual(actual.conflictsSettings, []);
   });
 
-  test("merge when local and remote has moved forwareded with comment changes", async () => {
+  test("merge when local and remote has moved forwareded with comment changes", () => {
     const baseContent = `
 {
 	// this is comment for b
@@ -773,7 +773,7 @@ suite("SettingsMerge - Merge", () => {
     assert.deepStrictEqual(actual.conflictsSettings, []);
   });
 
-  test("resolve when local and remote has moved forwareded with resolved conflicts", async () => {
+  test("resolve when local and remote has moved forwareded with resolved conflicts", () => {
     const baseContent = stringify({
       a: 1,
       b: 2,
@@ -832,7 +832,7 @@ suite("SettingsMerge - Merge", () => {
     assert.deepStrictEqual(actual.conflictsSettings, expectedConflicts);
   });
 
-  test("ignored setting is not merged when changed in local and remote", async () => {
+  test("ignored setting is not merged when changed in local and remote", () => {
     const localContent = stringify({ a: 1 });
     const remoteContent = stringify({ a: 2 });
     const actual = merge(
@@ -849,7 +849,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("ignored setting is not merged when changed in local and remote from base", async () => {
+  test("ignored setting is not merged when changed in local and remote from base", () => {
     const baseContent = stringify({ a: 0 });
     const localContent = stringify({ a: 1 });
     const remoteContent = stringify({ a: 2 });
@@ -867,7 +867,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("ignored setting is not merged when added in remote", async () => {
+  test("ignored setting is not merged when added in remote", () => {
     const localContent = stringify({});
     const remoteContent = stringify({ a: 1 });
     const actual = merge(
@@ -884,7 +884,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("ignored setting is not merged when added in remote from base", async () => {
+  test("ignored setting is not merged when added in remote from base", () => {
     const localContent = stringify({ b: 2 });
     const remoteContent = stringify({ a: 1, b: 2 });
     const actual = merge(
@@ -901,7 +901,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("ignored setting is not merged when removed in remote", async () => {
+  test("ignored setting is not merged when removed in remote", () => {
     const localContent = stringify({ a: 1 });
     const remoteContent = stringify({});
     const actual = merge(
@@ -918,7 +918,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("ignored setting is not merged when removed in remote from base", async () => {
+  test("ignored setting is not merged when removed in remote from base", () => {
     const localContent = stringify({ a: 2 });
     const remoteContent = stringify({});
     const actual = merge(
@@ -935,7 +935,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("ignored setting is not merged with other changes without conflicts", async () => {
+  test("ignored setting is not merged with other changes without conflicts", () => {
     const baseContent = stringify({
       a: 2,
       b: 2,
@@ -981,7 +981,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(!actual.hasConflicts);
   });
 
-  test("ignored setting is not merged with other changes conflicts", async () => {
+  test("ignored setting is not merged with other changes conflicts", () => {
     const baseContent = stringify({
       a: 2,
       b: 2,
@@ -1032,7 +1032,7 @@ suite("SettingsMerge - Merge", () => {
     assert.ok(actual.hasConflicts);
   });
 
-  test("merge when remote has comments and local is empty", async () => {
+  test("merge when remote has comments and local is empty", () => {
     const localContent = `
 {
 
@@ -1060,7 +1060,7 @@ suite("SettingsMerge - Merge", () => {
 suite("SettingsMerge - Compute Remote Content", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("local content is returned when there are no ignored settings", async () => {
+  test("local content is returned when there are no ignored settings", () => {
     const localContent = stringify({
       a: 1,
       b: 2,
@@ -1081,7 +1081,7 @@ suite("SettingsMerge - Compute Remote Content", () => {
     assert.strictEqual(actual, localContent);
   });
 
-  test("when target content is empty", async () => {
+  test("when target content is empty", () => {
     const remoteContent = stringify({
       a: 3,
     });
@@ -1094,7 +1094,7 @@ suite("SettingsMerge - Compute Remote Content", () => {
     assert.strictEqual(actual, "");
   });
 
-  test("when source content is empty", async () => {
+  test("when source content is empty", () => {
     const localContent = stringify({
       a: 3,
       b: 3,
@@ -1111,7 +1111,7 @@ suite("SettingsMerge - Compute Remote Content", () => {
     assert.strictEqual(actual, expected);
   });
 
-  test("ignored settings are not updated from remote content", async () => {
+  test("ignored settings are not updated from remote content", () => {
     const localContent = stringify({
       a: 1,
       b: 2,

@@ -174,8 +174,8 @@ suite("ExtHostMcp", () => {
           }
         })(),
         {
-          async $checkMcpServerAllowed() {
-            return undefined;
+          $checkMcpServerAllowed() {
+            return Promise.resolve(undefined);
           },
         },
       );
@@ -309,8 +309,8 @@ suite("ExtHostMcp", () => {
               void backchannelStopped.complete();
             }
           }
-          override async $getTokenFromServerMetadata(): Promise<string> {
-            return "test-access-token";
+          override $getTokenFromServerMetadata(): Promise<string> {
+            return Promise.resolve("test-access-token");
           }
           override $logMcpAuthSetup(): void {}
         })(),

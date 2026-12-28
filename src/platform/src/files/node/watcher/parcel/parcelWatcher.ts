@@ -720,7 +720,7 @@ export class ParcelWatcher
           `correcting a path to watch that seems to be a symbolic link or wrong casing (original: ${request.path}, real: ${realPath})`,
         );
       }
-    } catch (error) {
+    } catch {
       // ignore
     }
 

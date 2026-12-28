@@ -872,7 +872,7 @@ suite("SimpleFileDialog", () => {
       inputHasFocus: () => false,
     };
     dialog.currentFolder = URI.file("/");
-    dialog.createItems = async () => [];
+    dialog.createItems = () => Promise.resolve([]);
 
     const slowUpdate = dialog
       .updateItems(slowFolder, true)

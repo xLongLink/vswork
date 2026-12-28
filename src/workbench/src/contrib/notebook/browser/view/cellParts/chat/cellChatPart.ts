@@ -31,7 +31,7 @@ export class CellChatPart extends CellContentPart {
     super.unrenderCell(element);
   }
 
-  override updateInternalLayoutNow(element: ICellViewModel): void {}
+  override updateInternalLayoutNow(_element: ICellViewModel): void {}
 
   override dispose() {
     super.dispose();

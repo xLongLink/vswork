@@ -219,7 +219,7 @@ if (enableDiagnostics) {
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    async run(_accessor: ServicesAccessor): Promise<void> {
       PersistentConnection.debugTriggerReconnection();
     }
   }
@@ -237,7 +237,7 @@ if (enableDiagnostics) {
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    async run(_accessor: ServicesAccessor): Promise<void> {
       PersistentConnection.debugPauseSocketWriting();
     }
   }

@@ -74,8 +74,8 @@ class MockTerminalProfileService implements Partial<ITerminalProfileService> {
   _defaultProfileName: string | undefined;
   availableProfiles?: ITerminalProfile[] | undefined = [];
   contributedProfiles?: IExtensionTerminalProfile[] | undefined = [];
-  async getPlatformKey(): Promise<string> {
-    return "linux";
+  getPlatformKey(): Promise<string> {
+    return Promise.resolve("linux");
   }
   getDefaultProfileName(): string | undefined {
     return this._defaultProfileName;
@@ -117,8 +117,8 @@ class MockQuickInputService implements Partial<IQuickInputService> {
   ): Promise<IProfileQuickPickItem | undefined>;
   async pick(
     picks: any,
-    options?: any,
-    token?: any,
+    _options?: any,
+    _token?: any,
   ): Promise<SingleOrMany<IProfileQuickPickItem> | undefined> {
     await Promise.resolve(picks);
     return this._pick;

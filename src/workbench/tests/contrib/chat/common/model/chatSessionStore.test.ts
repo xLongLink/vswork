@@ -531,7 +531,7 @@ suite("ChatSessionStore", () => {
     );
   });
 
-  test("multiple stores can be created with different workspaces", async () => {
+  test("multiple stores can be created with different workspaces", () => {
     const store1 = createChatSessionStore(false);
     const store2 = createChatSessionStore(true);
 

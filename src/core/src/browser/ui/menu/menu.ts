@@ -1429,13 +1429,13 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
     );
 
     this._register(
-      addDisposableListener(this.element, EventType.MOUSE_LEAVE, (e) => {
+      addDisposableListener(this.element, EventType.MOUSE_LEAVE, (_e) => {
         this.mouseOver = false;
       }),
     );
 
     this._register(
-      addDisposableListener(this.element, EventType.FOCUS_OUT, (e) => {
+      addDisposableListener(this.element, EventType.FOCUS_OUT, (_e) => {
         if (
           this.element &&
           !isAncestor(

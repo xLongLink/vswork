@@ -30,15 +30,15 @@ export class NullLanguageModelsService implements ILanguageModelsService {
   _serviceBrand: undefined;
 
   registerLanguageModelProvider(
-    vendor: string,
-    provider: ILanguageModelChatProvider,
+    _vendor: string,
+    _provider: ILanguageModelChatProvider,
   ): IDisposable {
     return Disposable.None;
   }
 
   deltaLanguageModelChatProviderDescriptors(
-    added: IUserFriendlyLanguageModel[],
-    removed: IUserFriendlyLanguageModel[],
+    _added: IUserFriendlyLanguageModel[],
+    _removed: IUserFriendlyLanguageModel[],
   ): void {}
 
   onDidChangeLanguageModels = Event.None;
@@ -60,12 +60,12 @@ export class NullLanguageModelsService implements ILanguageModelsService {
   }
 
   lookupLanguageModel(
-    identifier: string,
+    _identifier: string,
   ): ILanguageModelChatMetadata | undefined {
     return undefined;
   }
 
-  lookupLanguageModelByQualifiedName(qualifiedName: string) {
+  lookupLanguageModelByQualifiedName(_qualifiedName: string) {
     return undefined;
   }
 
@@ -77,34 +77,34 @@ export class NullLanguageModelsService implements ILanguageModelsService {
 
   clearContributedSessionModels(): void {}
 
-  getLanguageModelGroups(vendor: string): ILanguageModelsGroup[] {
+  getLanguageModelGroups(_vendor: string): ILanguageModelsGroup[] {
     return [];
   }
 
-  hasResolvedVendor(vendor: string): boolean {
+  hasResolvedVendor(_vendor: string): boolean {
     return false;
   }
 
-  async selectLanguageModels(
-    selector: ILanguageModelChatSelector,
+  selectLanguageModels(
+    _selector: ILanguageModelChatSelector,
   ): Promise<string[]> {
-    return [];
+    return Promise.resolve([]);
   }
 
   sendChatRequest(
-    identifier: string,
-    from: ExtensionIdentifier | undefined,
-    messages: IChatMessage[],
-    options: ILanguageModelChatRequestOptions,
-    token: CancellationToken,
+    _identifier: string,
+    _from: ExtensionIdentifier | undefined,
+    _messages: IChatMessage[],
+    _options: ILanguageModelChatRequestOptions,
+    _token: CancellationToken,
   ): Promise<ILanguageModelChatResponse> {
     throw new Error("Method not implemented.");
   }
 
   computeTokenLength(
-    identifier: string,
-    message: string | IChatMessage,
-    token: CancellationToken,
+    _identifier: string,
+    _message: string | IChatMessage,
+    _token: CancellationToken,
   ): Promise<number> {
     throw new Error("Method not implemented.");
   }
@@ -125,52 +125,52 @@ export class NullLanguageModelsService implements ILanguageModelsService {
   }
 
   async configureLanguageModelsProviderGroup(
-    vendorId: string,
-    name?: string,
+    _vendorId: string,
+    _name?: string,
   ): Promise<void> {}
 
   async renameLanguageModelsProviderGroup(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async updateLanguageModelsProviderGroupApiKey(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
-  async resolveLanguageModelsProviderGroupApiKey(
-    vendorId: string,
-    providerGroupName: string,
+  resolveLanguageModelsProviderGroupApiKey(
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<string | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   async addLanguageModelsProviderGroupModel(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async openLanguageModelsProviderGroupSettings(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async configureModel(_modelId: string): Promise<void> {}
 
   async addLanguageModelsProviderGroup(
-    name: string,
-    vendorId: string,
-    configuration: IStringDictionary<unknown> | undefined,
+    _name: string,
+    _vendorId: string,
+    _configuration: IStringDictionary<unknown> | undefined,
   ): Promise<void> {}
 
   async removeLanguageModelsProviderGroup(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async migrateLanguageModelsProviderGroup(
-    languageModelsProviderGroup: ILanguageModelsProviderGroup,
+    _languageModelsProviderGroup: ILanguageModelsProviderGroup,
   ): Promise<void> {}
 
   getPinnedModelIds(): string[] {

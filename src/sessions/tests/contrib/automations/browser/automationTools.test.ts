@@ -586,7 +586,7 @@ async function invoke(
       selectedCustomButton,
       toolSpecificData,
     },
-    async () => 0,
+    () => Promise.resolve(0),
     progress,
     token,
   );

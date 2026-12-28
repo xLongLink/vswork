@@ -125,7 +125,7 @@ export class DocumentSymbolDragAndDrop implements ITreeDragAndDrop<DocumentSymbo
 
   getDragLabel(
     elements: DocumentSymbolItem[],
-    originalEvent: DragEvent,
+    _originalEvent: DragEvent,
   ): string | undefined {
     // Multi select not supported
     if (elements.length !== 1) {

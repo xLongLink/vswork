@@ -2124,7 +2124,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
       let display: electron.Display | undefined;
       try {
         display = electron.screen.getDisplayMatching(this.getBounds());
-      } catch (error) {
+      } catch {
         // Electron has weird conditions under which it throws errors
         // e.g. https://github.com/microsoft/vscode/issues/100334 when
         // large numbers are passed in

@@ -697,7 +697,7 @@ export class AgentCompletions extends Disposable {
         model: ITextModel,
         position: Position,
         _context: CompletionContext,
-        token: CancellationToken,
+        _token: CancellationToken,
       ) => {
         const widget = this.chatWidgetService.getWidgetByInputUri(model.uri);
         if (!widget || !widget.viewModel) {
@@ -742,7 +742,7 @@ export class AgentCompletions extends Disposable {
 
         return {
           suggestions: usedAgent.agent.slashCommands.map(
-            (c, i): CompletionItem => {
+            (c, _i): CompletionItem => {
               const withSlash = `/${c.name}`;
               return {
                 label: withSlash,
@@ -773,7 +773,7 @@ export class AgentCompletions extends Disposable {
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
-            token: CancellationToken,
+            _token: CancellationToken,
           ) => {
             const widget = this.chatWidgetService.getWidgetByInputUri(
               model.uri,
@@ -876,7 +876,7 @@ export class AgentCompletions extends Disposable {
               suggestions: justAgents.concat(
                 coalesce(
                   agentsForSlashCommands.flatMap((agent) =>
-                    agent.slashCommands.map((c, i) => {
+                    agent.slashCommands.map((c, _i) => {
                       if (
                         agent.isDefault &&
                         this.chatAgentService.getDefaultAgent(
@@ -948,7 +948,7 @@ export class AgentCompletions extends Disposable {
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
-            token: CancellationToken,
+            _token: CancellationToken,
           ) => {
             const widget = this.chatWidgetService.getWidgetByInputUri(
               model.uri,
@@ -996,7 +996,7 @@ export class AgentCompletions extends Disposable {
             return {
               suggestions: coalesce(
                 agents.flatMap((agent) =>
-                  agent.slashCommands.map((c, i) => {
+                  agent.slashCommands.map((c, _i) => {
                     if (
                       agent.isDefault &&
                       this.chatAgentService.getDefaultAgent(
@@ -1067,7 +1067,7 @@ export class AgentCompletions extends Disposable {
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
-            token: CancellationToken,
+            _token: CancellationToken,
           ) => {
             if (!model.getLineContent(1).startsWith(chatAgentLeader)) {
               return;
@@ -1600,7 +1600,7 @@ export class BuiltinDynamicCompletions extends Disposable {
     // Selection completion
     this.registerVariableCompletions(
       "selection",
-      ({ widget, range }, token) => {
+      ({ widget, range }, _token) => {
         if (!widget.supportsFileReferences) {
           return;
         }

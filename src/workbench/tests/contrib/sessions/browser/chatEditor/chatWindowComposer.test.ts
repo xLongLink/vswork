@@ -1073,9 +1073,8 @@ suite("Chat window composer", () => {
     const store = disposables.add(new DisposableStore());
     const { instantiationService } = createServices(store);
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const windowFolders = observableValue<readonly URI[]>("windowFolders", [
@@ -1127,9 +1126,8 @@ suite("Chat window composer", () => {
     const store = disposables.add(new DisposableStore());
     const { instantiationService } = createServices(store);
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const composer = store.add(
@@ -1177,9 +1175,8 @@ suite("Chat window composer", () => {
     const store = disposables.add(new DisposableStore());
     const { instantiationService } = createServices(store);
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const composer = store.add(
@@ -1235,9 +1232,8 @@ suite("Chat window composer", () => {
     const store = disposables.add(new DisposableStore());
     const { instantiationService } = createServices(store);
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const composer = store.add(
@@ -1270,9 +1266,8 @@ suite("Chat window composer", () => {
     const store = disposables.add(new DisposableStore());
     const { instantiationService } = createServices(store);
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const upper = URI.parse("vscode-agent-host://host/home/Repo");
@@ -1332,9 +1327,8 @@ suite("Chat window composer", () => {
       upcastPartial<IUriIdentityService>({ extUri: extUriIgnorePathCase }),
     );
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const composer = store.add(
@@ -1421,9 +1415,8 @@ suite("Chat window composer", () => {
     const store = disposables.add(new DisposableStore());
     const { instantiationService } = createServices(store);
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const composer = store.add(
@@ -1452,9 +1445,8 @@ suite("Chat window composer", () => {
     const store = disposables.add(new DisposableStore());
     const { instantiationService } = createServices(store);
     const composers = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const composer = store.add(
@@ -1722,7 +1714,7 @@ suite("Chat window composer", () => {
     const open = async () => {};
     const composers = instantiationService.createInstance(
       ChatWindowComposers,
-      async () => undefined,
+      () => Promise.resolve(undefined),
     );
     const hostAimed = composers.create(
       resource("host"),
@@ -1762,9 +1754,8 @@ suite("Chat window composer", () => {
     [hostAimed, userPicked].forEach((composer) => composer.dispose());
 
     const reloaded = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const follows = async (name: string, from: string) => {
@@ -1797,7 +1788,7 @@ suite("Chat window composer", () => {
     const open = async () => {};
     const composers = instantiationService.createInstance(
       ChatWindowComposers,
-      async () => undefined,
+      () => Promise.resolve(undefined),
     );
     const all = ["claimed", "unclaimed", "open"].map((name) =>
       composers.create(resource(name), {}, open),
@@ -1807,9 +1798,8 @@ suite("Chat window composer", () => {
     all.forEach((composer) => composer.dispose());
 
     const reloaded = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const open2 = store.add(reloaded.create(resource("opened"), {}, open));
@@ -1854,7 +1844,7 @@ suite("Chat window composer", () => {
     };
     const composers = instantiationService.createInstance(
       ChatWindowComposers,
-      async () => undefined,
+      () => Promise.resolve(undefined),
     );
     const original = composers.create(resource, {}, open);
     original.input.set({ inputText: "unsent", attachments: [] });
@@ -1863,9 +1853,8 @@ suite("Chat window composer", () => {
     original.dispose();
 
     const reloaded = store.add(
-      instantiationService.createInstance(
-        ChatWindowComposers,
-        async () => undefined,
+      instantiationService.createInstance(ChatWindowComposers, () =>
+        Promise.resolve(undefined),
       ),
     );
     const first = await reloaded.restore(resource, open);

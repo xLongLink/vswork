@@ -97,13 +97,13 @@ export class MockChatModel extends Disposable implements IChatModel {
   }
 
   startEditingSession(
-    isGlobalEditingSession?: boolean,
-    transferFromSession?: IChatEditingSession,
+    _isGlobalEditingSession?: boolean,
+    _transferFromSession?: IChatEditingSession,
   ): void {}
   getRequests(): IChatRequestModel[] {
     return [];
   }
-  setCheckpoint(requestId: string | undefined): void {}
+  setCheckpoint(_requestId: string | undefined): void {}
   setRepoData(data: IExportableRepoData | undefined): void {
     this.repoData = data;
   }

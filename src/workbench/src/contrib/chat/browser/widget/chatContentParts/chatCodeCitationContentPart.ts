@@ -87,8 +87,8 @@ export class ChatCodeCitationContentPart
 
   hasSameContent(
     other: IChatRendererContent,
-    followingContent: IChatRendererContent[],
-    element: ChatTreeItem,
+    _followingContent: IChatRendererContent[],
+    _element: ChatTreeItem,
   ): boolean {
     return other.kind === "codeCitations";
   }

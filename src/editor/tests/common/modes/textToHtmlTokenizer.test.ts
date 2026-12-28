@@ -345,8 +345,8 @@ class Mode extends Disposable {
         tokenize: undefined!,
         tokenizeEncoded: (
           line: string,
-          hasEOL: boolean,
-          state: IState,
+          _hasEOL: boolean,
+          _state: IState,
         ): EncodedTokenizationResult => {
           const tokensArr: number[] = [];
           let prevColor = -1 as ColorId;

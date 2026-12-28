@@ -289,7 +289,7 @@ if (TRACK_DISPOSABLES) {
         }, 3000);
       }
 
-      setParent(child: IDisposable, parent: IDisposable | null): void {
+      setParent(child: IDisposable, _parent: IDisposable | null): void {
         if (child && child !== Disposable.None) {
           try {
             (child as any)[__is_disposable_tracked__] = true;
@@ -308,7 +308,7 @@ if (TRACK_DISPOSABLES) {
           }
         }
       }
-      markAsSingleton(disposable: IDisposable): void {}
+      markAsSingleton(_disposable: IDisposable): void {}
     })(),
   );
 }

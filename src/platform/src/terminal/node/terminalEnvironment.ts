@@ -472,13 +472,13 @@ const shellIntegrationArgs: Map<ShellIntegrationExecutable, string[]> =
 shellIntegrationArgs.set(ShellIntegrationExecutable.WindowsPwsh, [
   "-noexit",
   "-command",
-  'try { . \"{0}\\shellIntegration.ps1\" } catch {}{1}',
+  'try { . "{0}\\shellIntegration.ps1" } catch {}{1}',
 ]);
 shellIntegrationArgs.set(ShellIntegrationExecutable.WindowsPwshLogin, [
   "-l",
   "-noexit",
   "-command",
-  'try { . \"{0}\\shellIntegration.ps1\" } catch {}{1}',
+  'try { . "{0}\\shellIntegration.ps1" } catch {}{1}',
 ]);
 shellIntegrationArgs.set(ShellIntegrationExecutable.Pwsh, [
   "-noexit",
@@ -570,9 +570,9 @@ const secretValuePatterns = [
   /^gh[psuro]_[a-zA-Z0-9]{36}$/,
   /^github_pat_[a-zA-Z0-9]{22}_[a-zA-Z0-9]{59}$/,
   // Google API keys
-  /^AIza[A-Za-z0-9_\-]{35}$/,
+  /^AIza[A-Za-z0-9_-]{35}$/,
   // Slack tokens
-  /^xox[pbar]\-[A-Za-z0-9\-]+$/,
+  /^xox[pbar]-[A-Za-z0-9-]+$/,
   // Azure/MS tokens (common patterns)
   /^[a-zA-Z0-9]{32,}$/,
 ];

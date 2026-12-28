@@ -185,7 +185,7 @@ export class ProfileStorageChangesListenerChannel
   listen(
     _: unknown,
     event: string,
-    arg: IBaseSerializableStorageRequest,
+    _arg: IBaseSerializableStorageRequest,
   ): Event<any> {
     switch (event) {
       case "onDidChange":

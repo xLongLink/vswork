@@ -112,14 +112,14 @@ export class MockLanguageModelToolsService
     this._onDidInvokeTool.fire(event);
   }
 
-  registerToolData(toolData: IToolData): IDisposable {
+  registerToolData(_toolData: IToolData): IDisposable {
     return Disposable.None;
   }
 
   resetToolAutoConfirmation(): void {}
 
   getToolPostExecutionAutoConfirmation(
-    toolId: string,
+    _toolId: string,
   ): "workspace" | "profile" | "session" | "never" {
     return "never";
   }
@@ -128,20 +128,20 @@ export class MockLanguageModelToolsService
 
   flushToolUpdates(): void {}
 
-  cancelToolCallsForRequest(requestId: string): void {}
+  cancelToolCallsForRequest(_requestId: string): void {}
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setToolAutoConfirmation(toolId: string, scope: any): void {}
+  setToolAutoConfirmation(_toolId: string, _scope: any): void {}
 
-  getToolAutoConfirmation(toolId: string): "never" {
+  getToolAutoConfirmation(_toolId: string): "never" {
     return "never";
   }
 
-  registerToolImplementation(name: string, tool: IToolImpl): IDisposable {
+  registerToolImplementation(_name: string, _tool: IToolImpl): IDisposable {
     return Disposable.None;
   }
 
-  registerTool(toolData: IToolData, tool: IToolImpl): IDisposable {
+  registerTool(_toolData: IToolData, _tool: IToolImpl): IDisposable {
     return Disposable.None;
   }
 
@@ -173,20 +173,20 @@ export class MockLanguageModelToolsService
     return constObservable([]);
   }
 
-  getToolByName(name: string): IToolData | undefined {
+  getToolByName(_name: string): IToolData | undefined {
     return undefined;
   }
 
   acceptProgress(
-    sessionId: string | undefined,
-    callId: string,
-    progress: IProgressStep,
+    _sessionId: string | undefined,
+    _callId: string,
+    _progress: IProgressStep,
   ): void {}
 
   async invokeTool(
-    dto: IToolInvocation,
-    countTokens: CountTokensCallback,
-    token: CancellationToken,
+    _dto: IToolInvocation,
+    _countTokens: CountTokensCallback,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     return {
       content: [{ kind: "text", value: "result" }],
@@ -211,8 +211,8 @@ export class MockLanguageModelToolsService
   toolSets: IObservable<readonly IToolSet[]> = constObservable([]);
 
   getToolSetsForModel(
-    model: ILanguageModelChatMetadata | undefined,
-    reader?: IReader,
+    _model: ILanguageModelChatMetadata | undefined,
+    _reader?: IReader,
   ): Iterable<IToolSet> {
     return [];
   }
@@ -238,7 +238,7 @@ export class MockLanguageModelToolsService
     return undefined;
   }
 
-  getToolSet(id: string): IToolSet | undefined {
+  getToolSet(_id: string): IToolSet | undefined {
     return undefined;
   }
 
@@ -247,13 +247,13 @@ export class MockLanguageModelToolsService
   }
 
   toToolAndToolSetEnablementMap(
-    toolOrToolSetNames: readonly string[],
+    _toolOrToolSetNames: readonly string[],
   ): ToolAndToolSetEnablementMap {
     throw new Error("Method not implemented.");
   }
 
   toToolReferences(
-    variableReferences: readonly IVariableReference[],
+    _variableReferences: readonly IVariableReference[],
   ): ChatRequestToolReferenceEntry[] {
     throw new Error("Method not implemented.");
   }
@@ -263,12 +263,12 @@ export class MockLanguageModelToolsService
   }
 
   getToolByFullReferenceName(
-    qualifiedName: string,
+    _qualifiedName: string,
   ): IToolData | IToolSet | undefined {
     throw new Error("Method not implemented.");
   }
 
-  getFullReferenceName(tool: IToolData | IToolSet, set?: IToolSet): string {
+  getFullReferenceName(_tool: IToolData | IToolSet, _set?: IToolSet): string {
     throw new Error("Method not implemented.");
   }
 
@@ -283,7 +283,7 @@ export class MockLanguageModelToolsService
     throw new Error("Method not implemented.");
   }
 
-  toFullReferenceNames(map: ToolAndToolSetEnablementMap): string[] {
+  toFullReferenceNames(_map: ToolAndToolSetEnablementMap): string[] {
     throw new Error("Method not implemented.");
   }
 

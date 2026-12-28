@@ -703,13 +703,13 @@ export class ListSettingWidget<
     );
     let counter = 0;
     this.listDisposables.add(
-      DOM.addDisposableListener(rowElement, DOM.EventType.DRAG_ENTER, (ev) => {
+      DOM.addDisposableListener(rowElement, DOM.EventType.DRAG_ENTER, (_ev) => {
         counter++;
         rowElement.classList.add("drag-hover");
       }),
     );
     this.listDisposables.add(
-      DOM.addDisposableListener(rowElement, DOM.EventType.DRAG_LEAVE, (ev) => {
+      DOM.addDisposableListener(rowElement, DOM.EventType.DRAG_LEAVE, (_ev) => {
         counter--;
         if (!counter) {
           rowElement.classList.remove("drag-hover");
@@ -974,9 +974,9 @@ export class ExcludeSettingWidget extends ListSettingWidget<IIncludeExcludeDataI
   }
 
   protected override addDragAndDrop(
-    rowElement: HTMLElement,
-    item: IIncludeExcludeDataItem,
-    idx: number,
+    _rowElement: HTMLElement,
+    _item: IIncludeExcludeDataItem,
+    _idx: number,
   ) {}
 
   protected override addTooltipsToRow(
@@ -1038,9 +1038,9 @@ export class IncludeSettingWidget extends ListSettingWidget<IIncludeExcludeDataI
   }
 
   protected override addDragAndDrop(
-    rowElement: HTMLElement,
-    item: IIncludeExcludeDataItem,
-    idx: number,
+    _rowElement: HTMLElement,
+    _item: IIncludeExcludeDataItem,
+    _idx: number,
   ) {}
 
   protected override addTooltipsToRow(
@@ -1287,7 +1287,7 @@ export class ObjectSettingDropdownWidget extends AbstractListSettingWidget<IObje
     return header;
   }
 
-  protected renderItem(item: IObjectDataItem, idx: number): RowElementGroup {
+  protected renderItem(item: IObjectDataItem, _idx: number): RowElementGroup {
     const rowElement = $(".setting-list-row");
     rowElement.classList.add("setting-list-object-row");
 
@@ -1715,8 +1715,8 @@ export class ObjectSettingCheckboxWidget extends AbstractListSettingWidget<IBool
   }
 
   protected getActionsForItem(
-    item: IBoolObjectDataItem,
-    idx: number,
+    _item: IBoolObjectDataItem,
+    _idx: number,
   ): IAction[] {
     return [];
   }
@@ -1732,7 +1732,7 @@ export class ObjectSettingCheckboxWidget extends AbstractListSettingWidget<IBool
   protected override renderDataOrEditItem(
     item: IListViewItem<IBoolObjectDataItem>,
     idx: number,
-    listFocused: boolean,
+    _listFocused: boolean,
   ): HTMLElement {
     const rowElement = this.renderEdit(item, idx);
     rowElement.setAttribute("role", "listitem");
@@ -1740,8 +1740,8 @@ export class ObjectSettingCheckboxWidget extends AbstractListSettingWidget<IBool
   }
 
   protected renderItem(
-    item: IBoolObjectDataItem,
-    idx: number,
+    _item: IBoolObjectDataItem,
+    _idx: number,
   ): RowElementGroup {
     // Return just the containers, since we always render in edit mode anyway
     const rowElement = $(".blank-row");

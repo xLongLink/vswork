@@ -17,7 +17,7 @@ export function fetchDataProviders(
     try {
       const content = await requestService.getContent(p);
       return parseCSSData(content);
-    } catch (e) {
+    } catch {
       return newCSSDataProvider({ version: 1 });
     }
   });
@@ -30,7 +30,7 @@ function parseCSSData(source: string): ICSSDataProvider {
 
   try {
     rawData = JSON.parse(source);
-  } catch (err) {
+  } catch {
     return newCSSDataProvider({ version: 1 });
   }
 

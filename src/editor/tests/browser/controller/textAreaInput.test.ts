@@ -51,7 +51,7 @@ suite("TextAreaInput", () => {
     | OutgoingCompositionEnd;
 
   function yieldNow(): Promise<void> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve, _reject) => {
       queueMicrotask(resolve);
     });
   }
@@ -67,9 +67,9 @@ suite("TextAreaInput", () => {
         return new TextAreaState("", 0, 0, null, undefined);
       },
       deduceModelPosition: function (
-        viewAnchorPosition: Position,
-        deltaOffset: number,
-        lineFeedCnt: number,
+        _viewAnchorPosition: Position,
+        _deltaOffset: number,
+        _lineFeedCnt: number,
       ): Position {
         throw new Error("Function not implemented.");
       },
@@ -161,7 +161,7 @@ suite("TextAreaInput", () => {
               metaKey: event.metaKey,
               repeat: event.repeat,
               shiftKey: event.shiftKey,
-              getModifierState: (keyArg: string) => false,
+              getModifierState: (_keyArg: string) => false,
             };
             if (event.type === "keydown") {
               this._onKeyDown.fire(mockEvent);
@@ -243,7 +243,7 @@ suite("TextAreaInput", () => {
             selectionStart !== selectionEnd ? "forward" : "none";
         }
 
-        public setIgnoreSelectionChangeTime(reason: string): void {}
+        public setIgnoreSelectionChangeTime(_reason: string): void {}
         public getIgnoreSelectionChangeTime(): number {
           return Date.now();
         }
@@ -297,7 +297,7 @@ suite("TextAreaInput", () => {
       ),
     );
     disposables.add(
-      input.onCompositionEnd((e) =>
+      input.onCompositionEnd((_e) =>
         outgoingEvents.push({
           type: "compositionEnd",
         }),

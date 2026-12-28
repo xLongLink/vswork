@@ -464,7 +464,7 @@ function getSanitizedShellType(slc: IShellLaunchConfig): AllowedShellType {
     return AllowedShellType.Unknown;
   }
   const executableFile = basename(slc.executable);
-  const executableFileWithoutExt = executableFile.replace(/\.[^\.]+$/, "");
+  const executableFileWithoutExt = executableFile.replace(/\.[^.]+$/, "");
   for (const entry of shellTypePathRegexAllowList) {
     if (entry.regex.test(slc.executable)) {
       return entry.type;

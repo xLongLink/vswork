@@ -117,7 +117,7 @@ class PostEditWidget<T extends DocumentPasteEdit | DocumentDropEdit>
     this._register(toDisposable(() => this.editor.removeContentWidget(this)));
 
     this._register(
-      this.editor.onDidChangeCursorPosition((e) => {
+      this.editor.onDidChangeCursorPosition((_e) => {
         this.dispose();
       }),
     );

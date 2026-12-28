@@ -51,7 +51,7 @@ class MarkerChatContextPick implements IChatContextPickerItem {
         "Select a problem to attach",
       ),
       picks: picksWithPromiseFn(
-        async (query: string, token: CancellationToken) => {
+        async (query: string, _token: CancellationToken) => {
           return this.getPicksForQuery(query);
         },
       ),
@@ -62,7 +62,7 @@ class MarkerChatContextPick implements IChatContextPickerItem {
    * @internal For testing purposes only
    */
   getPicksForQuery(
-    query: string,
+    _query: string,
   ): (IChatContextPickerPickItem | IQuickPickSeparator)[] {
     const markers = this._markerService.read({
       severities:

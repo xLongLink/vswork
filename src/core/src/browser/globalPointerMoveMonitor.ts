@@ -73,7 +73,7 @@ export class GlobalPointerMoveMonitor implements IDisposable {
         toDisposable(() => {
           try {
             initialElement.releasePointerCapture(pointerId);
-          } catch (err) {
+          } catch {
             // See https://github.com/microsoft/vscode/issues/161731
             //
             // `releasePointerCapture` sometimes fails when being invoked with the exception:
@@ -84,7 +84,7 @@ export class GlobalPointerMoveMonitor implements IDisposable {
           }
         }),
       );
-    } catch (err) {
+    } catch {
       // See https://github.com/microsoft/vscode/issues/144584
       // See https://github.com/microsoft/vscode/issues/146947
       // `setPointerCapture` sometimes fails when being invoked
@@ -117,7 +117,7 @@ export class GlobalPointerMoveMonitor implements IDisposable {
       dom.addDisposableListener(
         eventSource,
         dom.EventType.POINTER_UP,
-        (e: PointerEvent) => this.stopMonitoring(true),
+        (_e: PointerEvent) => this.stopMonitoring(true),
       ),
     );
   }

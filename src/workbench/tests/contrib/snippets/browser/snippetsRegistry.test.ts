@@ -17,7 +17,7 @@ suite("getNonWhitespacePrefix", () => {
     expected: string,
   ): void {
     const model = {
-      getLineContent: (lineNumber: number) => line,
+      getLineContent: (_lineNumber: number) => line,
     };
     const actual = getNonWhitespacePrefix(model, new Position(1, column));
     assert.strictEqual(actual, expected);

@@ -328,7 +328,7 @@ export class RectangleRenderer extends ViewEventHandler {
 
   // #region Event handlers
 
-  public override onScrollChanged(e: ViewScrollChangedEvent): boolean {
+  public override onScrollChanged(_e: ViewScrollChangedEvent): boolean {
     if (this._device) {
       const dpr = getActiveWindow().devicePixelRatio;
       this._scrollOffsetValueBuffer[0] =
@@ -363,7 +363,7 @@ export class RectangleRenderer extends ViewEventHandler {
     }
   }
 
-  draw(viewportData: ViewportData) {
+  draw(_viewportData: ViewportData) {
     if (!this._initialized) {
       return;
     }

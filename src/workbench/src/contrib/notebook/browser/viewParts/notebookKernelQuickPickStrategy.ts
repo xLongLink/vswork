@@ -322,7 +322,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
     const pick = await new Promise<{
       selected: KernelQuickPickItem | undefined;
       items: KernelQuickPickItem[];
-    }>((resolve, reject) => {
+    }>((resolve, _reject) => {
       localDisposableStore.add(
         quickPick.onDidAccept(() => {
           const item = quickPick.selectedItems[0];
@@ -379,7 +379,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
   protected async _handleQuickPick(
     editor: IActiveNotebookEditor,
     pick: KernelQuickPickItem,
-    quickPickItems: KernelQuickPickItem[],
+    _quickPickItems: KernelQuickPickItem[],
   ): Promise<boolean> {
     if (isKernelPick(pick)) {
       const newKernel = pick.kernel;
@@ -705,8 +705,8 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
   protected _getKernelPickerQuickPickItems(
     notebookTextModel: NotebookTextModel,
     matchResult: INotebookKernelMatchResult,
-    notebookKernelService: INotebookKernelService,
-    scopedContextKeyService: IContextKeyService,
+    _notebookKernelService: INotebookKernelService,
+    _scopedContextKeyService: IContextKeyService,
   ): QuickPickInput<KernelQuickPickItem>[] {
     const quickPickItems: QuickPickInput<KernelQuickPickItem>[] = [];
 
@@ -918,7 +918,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
           } else {
             return this.displaySelectAnotherQuickPick(editor, false);
           }
-        } catch (ex) {
+        } catch {
           return false;
         }
       } else if (isKernelPick(selectedKernelPickItem)) {
@@ -936,7 +936,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
         try {
           await selectedKernelPickItem.action.runAction();
           return true;
-        } catch (ex) {
+        } catch {
           return false;
         }
       } else if (isSearchMarketplacePick(selectedKernelPickItem)) {

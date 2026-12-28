@@ -41,10 +41,10 @@ class TestGlyphRasterizer implements IGlyphRasterizer {
   nextGlyphColor: [number, number, number, number] = [0, 0, 0, 0];
   nextGlyphDimensions: [number, number] = [0, 0];
   rasterizeGlyph(
-    chars: string,
-    tokenMetadata: number,
-    charMetadata: number,
-    colorMap: string[],
+    _chars: string,
+    _tokenMetadata: number,
+    _charMetadata: number,
+    _colorMap: string[],
   ): Readonly<IRasterizedGlyph> {
     const w = this.nextGlyphDimensions[0];
     const h = this.nextGlyphDimensions[1];
@@ -79,7 +79,7 @@ class TestGlyphRasterizer implements IGlyphRasterizer {
       fontBoundingBoxDescent: 0,
     };
   }
-  getTextMetrics(text: string): TextMetrics {
+  getTextMetrics(_text: string): TextMetrics {
     return null!;
   }
 }

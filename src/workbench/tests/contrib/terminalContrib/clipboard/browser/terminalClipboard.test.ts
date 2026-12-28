@@ -40,7 +40,7 @@ suite("TerminalClipboard", function () {
     let instantiationService: TestInstantiationService;
     let configurationService: TestConfigurationService;
 
-    setup(async () => {
+    setup(() => {
       instantiationService = store.add(new TestInstantiationService());
       configurationService = new TestConfigurationService({
         [TerminalSettingId.EnableMultiLinePasteWarning]: "auto",
@@ -291,7 +291,7 @@ suite("TerminalClipboard", function () {
     let options: { mouseEventsRequireAlt: boolean };
     let xtermElement: HTMLElement;
 
-    setup(async () => {
+    setup(() => {
       instantiationService = store.add(new TestInstantiationService());
       instantiationService.stub(
         IConfigurationService,

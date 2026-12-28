@@ -207,11 +207,11 @@ Registry.as<IEditorPaneRegistry>(
 );
 
 class PreferencesEditorInputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
-  serialize(editorInput: EditorInput): string {
+  serialize(_editorInput: EditorInput): string {
     return "";
   }
 
@@ -232,11 +232,11 @@ Registry.as<IEditorPaneRegistry>(
 );
 
 class KeybindingsEditorInputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
-  serialize(editorInput: EditorInput): string {
+  serialize(_editorInput: EditorInput): string {
     return "";
   }
 
@@ -246,11 +246,11 @@ class KeybindingsEditorInputSerializer implements IEditorSerializer {
 }
 
 class SettingsEditor2InputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
-  serialize(input: SettingsEditor2Input): string {
+  serialize(_input: SettingsEditor2Input): string {
     return "";
   }
 
@@ -1658,7 +1658,7 @@ class PreferencesActionsContribution
         CONTEXT_WHEN_FOCUS.toNegated(),
       ),
       primary: KeyCode.Enter,
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane
@@ -1679,7 +1679,7 @@ class PreferencesActionsContribution
         KeyMod.CtrlCmd | KeyCode.KeyK,
         KeyMod.CtrlCmd | KeyCode.KeyA,
       ),
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane
@@ -1700,7 +1700,7 @@ class PreferencesActionsContribution
         KeyMod.CtrlCmd | KeyCode.KeyK,
         KeyMod.CtrlCmd | KeyCode.KeyE,
       ),
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (
           editorPane instanceof KeybindingsEditor &&
@@ -1723,7 +1723,7 @@ class PreferencesActionsContribution
       mac: {
         primary: KeyMod.CtrlCmd | KeyCode.Backspace,
       },
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane
@@ -1741,7 +1741,7 @@ class PreferencesActionsContribution
         CONTEXT_KEYBINDING_FOCUS,
       ),
       primary: 0,
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane
@@ -1756,7 +1756,7 @@ class PreferencesActionsContribution
       weight: KeybindingWeight.WorkbenchContrib,
       when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
       primary: KeyMod.CtrlCmd | KeyCode.KeyF,
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.focusSearch();
@@ -1773,7 +1773,7 @@ class PreferencesActionsContribution
       ),
       primary: KeyMod.Alt | KeyCode.KeyK,
       mac: { primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyK },
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.recordSearchKeys();
@@ -1787,7 +1787,7 @@ class PreferencesActionsContribution
       when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
       primary: KeyMod.Alt | KeyCode.KeyP,
       mac: { primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyP },
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.toggleSortByPrecedence();
@@ -1803,7 +1803,7 @@ class PreferencesActionsContribution
         CONTEXT_KEYBINDING_FOCUS,
       ),
       primary: 0,
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.showSimilarKeybindings(editorPane.activeKeybindingEntry!);
@@ -1820,7 +1820,7 @@ class PreferencesActionsContribution
         CONTEXT_WHEN_FOCUS.negate(),
       ),
       primary: KeyMod.CtrlCmd | KeyCode.KeyC,
-      handler: async (accessor, args: unknown) => {
+      handler: async (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           await editorPane.copyKeybinding(editorPane.activeKeybindingEntry!);
@@ -1836,7 +1836,7 @@ class PreferencesActionsContribution
         CONTEXT_KEYBINDING_FOCUS,
       ),
       primary: 0,
-      handler: async (accessor, args: unknown) => {
+      handler: async (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           await editorPane.copyKeybindingCommand(
@@ -1854,7 +1854,7 @@ class PreferencesActionsContribution
         CONTEXT_KEYBINDING_FOCUS,
       ),
       primary: 0,
-      handler: async (accessor, args: unknown) => {
+      handler: async (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           await editorPane.copyKeybindingCommandTitle(
@@ -1872,7 +1872,7 @@ class PreferencesActionsContribution
         CONTEXT_KEYBINDINGS_SEARCH_FOCUS,
       ),
       primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
-      handler: (accessor, args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.focusKeybindings();
@@ -1889,7 +1889,7 @@ class PreferencesActionsContribution
         SuggestContext.Visible.toNegated(),
       ),
       primary: KeyCode.Escape,
-      handler: async (accessor, args: unknown) => {
+      handler: async (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.rejectWhenExpression(editorPane.activeKeybindingEntry!);
@@ -1906,7 +1906,7 @@ class PreferencesActionsContribution
         SuggestContext.Visible.toNegated(),
       ),
       primary: KeyCode.Enter,
-      handler: async (accessor, args: unknown) => {
+      handler: async (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.acceptWhenExpression(editorPane.activeKeybindingEntry!);
@@ -2169,7 +2169,7 @@ class SettingsEditorContribution extends Disposable {
     super();
     this._createPreferencesRenderer()?.catch(onUnexpectedError);
     this._register(
-      this.editor.onDidChangeModel((e) => this._createPreferencesRenderer()),
+      this.editor.onDidChangeModel((_e) => this._createPreferencesRenderer()),
     );
     this._register(
       this.workspaceContextService.onDidChangeWorkbenchState(() =>

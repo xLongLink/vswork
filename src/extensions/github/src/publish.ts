@@ -84,7 +84,7 @@ export async function publishRepository(
     client = await githubService.getClient();
     const user = await client.users.getAuthenticated();
     owner = user.login;
-  } catch (e) {
+  } catch {
     // User has cancelled sign in
     quickpick.dispose();
     return;
@@ -168,7 +168,7 @@ export async function publishRepository(
 
     try {
       await vscode.workspace.fs.stat(gitignore);
-    } catch (err) {
+    } catch {
       shouldGenerateGitignore = true;
     }
 

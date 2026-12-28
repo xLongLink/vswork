@@ -92,7 +92,7 @@ export class AutoRepliesPtyServiceContribution implements IPtyServiceContributio
     this._terminalProcesses.delete(persistentProcessId);
   }
 
-  handleProcessInput(persistentProcessId: number, data: string) {
+  handleProcessInput(persistentProcessId: number, _data: string) {
     const processAutoResponders = this._autoResponders.get(persistentProcessId);
     if (processAutoResponders) {
       for (const listener of processAutoResponders.values()) {
@@ -101,7 +101,11 @@ export class AutoRepliesPtyServiceContribution implements IPtyServiceContributio
     }
   }
 
-  handleProcessResize(persistentProcessId: number, cols: number, rows: number) {
+  handleProcessResize(
+    persistentProcessId: number,
+    _cols: number,
+    _rows: number,
+  ) {
     const processAutoResponders = this._autoResponders.get(persistentProcessId);
     if (processAutoResponders) {
       for (const listener of processAutoResponders.values()) {

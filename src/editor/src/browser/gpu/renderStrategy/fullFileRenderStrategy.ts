@@ -169,7 +169,7 @@ export class FullFileRenderStrategy extends BaseRenderStrategy {
   }
 
   public override onDecorationsChanged(
-    e: ViewDecorationsChangedEvent,
+    _e: ViewDecorationsChangedEvent,
   ): boolean {
     this._invalidateAllLines();
     return true;
@@ -222,7 +222,7 @@ export class FullFileRenderStrategy extends BaseRenderStrategy {
     return true;
   }
 
-  public override onThemeChanged(e: ViewThemeChangedEvent): boolean {
+  public override onThemeChanged(_e: ViewThemeChangedEvent): boolean {
     this._invalidateAllLines();
     return true;
   }

@@ -494,7 +494,7 @@ export abstract class BaseCellViewModel extends Disposable {
 
   restoreEditorViewState(
     editorViewStates: editorCommon.ICodeEditorViewState | null,
-    totalHeight?: number,
+    _totalHeight?: number,
   ) {
     this._editorViewStates = editorViewStates;
   }

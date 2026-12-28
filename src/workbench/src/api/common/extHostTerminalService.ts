@@ -500,7 +500,7 @@ class ExtHostPseudoterminal
     this._pty.handleInput?.(data);
   }
 
-  sendSignal(signal: string): void {
+  sendSignal(_signal: string): void {
     // Extension owned terminals don't support sending signals directly to processes
     // This could be extended in the future if the pseudoterminal API is enhanced
   }
@@ -513,16 +513,16 @@ class ExtHostPseudoterminal
     // no-op
   }
 
-  async processBinary(data: string): Promise<void> {
+  async processBinary(_data: string): Promise<void> {
     // No-op, processBinary is not supported in extension owned terminals.
   }
 
-  acknowledgeDataEvent(charCount: number): void {
+  acknowledgeDataEvent(_charCount: number): void {
     // No-op, flow control is not supported in extension owned terminals. If this is ever
     // implemented it will need new pause and resume VS Code APIs.
   }
 
-  async setUnicodeVersion(version: "6" | "11"): Promise<void> {
+  async setUnicodeVersion(_version: "6" | "11"): Promise<void> {
     // No-op, xterm-headless isn't used for extension owned terminals.
   }
 
@@ -1834,7 +1834,7 @@ class ScopedEnvironmentVariableCollection implements IEnvironmentVariableCollect
   replace(
     variable: string,
     value: string,
-    options?: vscode.EnvironmentVariableMutatorOptions | undefined,
+    options?: vscode.EnvironmentVariableMutatorOptions,
   ): void {
     this.collection.replace(variable, value, options, this.scope);
   }
@@ -1842,7 +1842,7 @@ class ScopedEnvironmentVariableCollection implements IEnvironmentVariableCollect
   append(
     variable: string,
     value: string,
-    options?: vscode.EnvironmentVariableMutatorOptions | undefined,
+    options?: vscode.EnvironmentVariableMutatorOptions,
   ): void {
     this.collection.append(variable, value, options, this.scope);
   }
@@ -1850,7 +1850,7 @@ class ScopedEnvironmentVariableCollection implements IEnvironmentVariableCollect
   prepend(
     variable: string,
     value: string,
-    options?: vscode.EnvironmentVariableMutatorOptions | undefined,
+    options?: vscode.EnvironmentVariableMutatorOptions,
   ): void {
     this.collection.prepend(variable, value, options, this.scope);
   }

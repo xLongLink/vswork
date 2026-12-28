@@ -107,7 +107,7 @@ export class TimerService extends AbstractTimerService {
           model: rawCpus[0].model,
         };
       }
-    } catch (error) {
+    } catch {
       // ignore, be on the safe side with these hardware method calls
     }
   }

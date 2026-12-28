@@ -841,13 +841,13 @@ export class BrowserHostService extends Disposable implements IHostService {
       if (!targetWindow.document.fullscreen) {
         try {
           return await target.requestFullscreen();
-        } catch (error) {
+        } catch {
           this.logService.warn("toggleFullScreen(): requestFullscreen failed"); // https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen
         }
       } else {
         try {
           return await targetWindow.document.exitFullscreen();
-        } catch (error) {
+        } catch {
           this.logService.warn("toggleFullScreen(): exitFullscreen failed");
         }
       }
@@ -882,7 +882,7 @@ export class BrowserHostService extends Disposable implements IHostService {
     }
   }
 
-  async moveTop(targetWindow: Window): Promise<void> {
+  async moveTop(_targetWindow: Window): Promise<void> {
     // There seems to be no API to bring a window to front in browsers
   }
 

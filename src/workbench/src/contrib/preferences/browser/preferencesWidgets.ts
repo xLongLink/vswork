@@ -415,7 +415,7 @@ export class SettingsTargetsWidget extends Widget {
         ariaRole: "tablist",
         actionViewItemProvider: (
           action: IAction,
-          options: IActionViewItemOptions,
+          _options: IActionViewItemOptions,
         ) => (action.id === "folderSettings" ? this.folderSettings : undefined),
       }),
     );

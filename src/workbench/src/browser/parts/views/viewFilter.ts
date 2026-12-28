@@ -276,7 +276,7 @@ export class FilterWidget extends Widget {
       inputBox.value = this.options.text;
     }
     this._register(
-      inputBox.onDidChange((filter) =>
+      inputBox.onDidChange((_filter) =>
         this.delayedFilterUpdate.trigger(() => this.onDidInputChange(inputBox)),
       ),
     );

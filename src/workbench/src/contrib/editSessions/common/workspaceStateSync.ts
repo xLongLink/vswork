@@ -249,45 +249,45 @@ export class WorkspaceStateSynchroniser
 
   // TODO@joyceerhl implement AbstractSynchronizer in full
   protected override applyResult(
-    remoteUserData: IRemoteUserData,
-    lastSyncUserData: IRemoteUserData | null,
-    result: [IResourcePreview, IAcceptResult][],
-    force: boolean,
+    _remoteUserData: IRemoteUserData,
+    _lastSyncUserData: IRemoteUserData | null,
+    _result: [IResourcePreview, IAcceptResult][],
+    _force: boolean,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
   protected override async generateSyncPreview(
-    remoteUserData: IRemoteUserData,
-    lastSyncUserData: IRemoteUserData | null,
-    isRemoteDataFromCurrentMachine: boolean,
-    userDataSyncConfiguration: IUserDataSyncConfiguration,
-    token: CancellationToken,
+    _remoteUserData: IRemoteUserData,
+    _lastSyncUserData: IRemoteUserData | null,
+    _isRemoteDataFromCurrentMachine: boolean,
+    _userDataSyncConfiguration: IUserDataSyncConfiguration,
+    _token: CancellationToken,
   ): Promise<IResourcePreview[]> {
     return [];
   }
   protected override getMergeResult(
-    resourcePreview: IResourcePreview,
-    token: CancellationToken,
+    _resourcePreview: IResourcePreview,
+    _token: CancellationToken,
   ): Promise<IMergeResult> {
     throw new Error("Method not implemented.");
   }
   protected override getAcceptResult(
-    resourcePreview: IResourcePreview,
-    resource: URI,
-    content: string | null | undefined,
-    token: CancellationToken,
+    _resourcePreview: IResourcePreview,
+    _resource: URI,
+    _content: string | null | undefined,
+    _token: CancellationToken,
   ): Promise<IAcceptResult> {
     throw new Error("Method not implemented.");
   }
   protected override async hasRemoteChanged(
-    lastSyncUserData: IRemoteUserData,
+    _lastSyncUserData: IRemoteUserData,
   ): Promise<boolean> {
     return true;
   }
   override async hasLocalData(): Promise<boolean> {
     return false;
   }
-  override async resolveContent(uri: URI): Promise<string | null> {
+  override async resolveContent(_uri: URI): Promise<string | null> {
     return null;
   }
 }

@@ -479,7 +479,7 @@ class FocusAccessibleBufferAction extends Action2 {
   }
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const terminalService = accessor.get(ITerminalService);
     const terminal = await terminalService.getActiveOrCreateInstance();

@@ -267,7 +267,7 @@ export class PathExecutableCache implements vscode.Disposable {
         ),
       );
       return result;
-    } catch (e) {
+    } catch {
       // Ignore errors for directories that can't be read
       return undefined;
     }

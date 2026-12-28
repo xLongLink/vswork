@@ -1144,7 +1144,7 @@ class GenericGoToLocationAction extends SymbolNavigationAction {
   }
 
   protected async _getLocationModel(
-    languageFeaturesService: ILanguageFeaturesService,
+    _languageFeaturesService: ILanguageFeaturesService,
     _model: ITextModel,
     _position: corePosition.Position,
     _token: CancellationToken,

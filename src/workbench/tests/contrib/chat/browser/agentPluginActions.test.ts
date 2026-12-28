@@ -123,7 +123,9 @@ suite("AgentPluginActions", () => {
   });
 
   test("returns the plugin removal result to direct callers", async () => {
-    const action = createUninstallPluginAction(createPlugin(async () => false));
+    const action = createUninstallPluginAction(
+      createPlugin(() => Promise.resolve(false)),
+    );
 
     assert.ok(action);
     store.add(action);

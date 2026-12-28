@@ -140,7 +140,7 @@ export function handleANSIOutput(
    */
   function changeColor(
     colorType: "foreground" | "background" | "underline",
-    color?: RGBA | string | undefined,
+    color?: RGBA | string,
   ): void {
     if (colorType === "foreground") {
       customFgColor = color;

@@ -43,7 +43,7 @@ suite("Platform / Registry", () => {
     try {
       Registry.add("foo-dup", { bar: false });
       assert.ok(false);
-    } catch (e) {
+    } catch {
       assert.ok(true);
     }
   });

@@ -320,7 +320,7 @@ class TempFileMergeEditorInputModel
     return choice;
   }
 
-  public async save(options?: ITextFileSaveOptions): Promise<void> {
+  public async save(_options?: ITextFileSaveOptions): Promise<void> {
     if (this.finished) {
       return;
     }
@@ -353,7 +353,7 @@ class TempFileMergeEditorInputModel
     })().catch(onUnexpectedError);
   }
 
-  public async revert(options?: IRevertOptions): Promise<void> {
+  public async revert(_options?: IRevertOptions): Promise<void> {
     // no op
   }
 }

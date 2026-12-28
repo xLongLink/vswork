@@ -163,7 +163,7 @@ suite("RepositoryPicker", () => {
     const { picker, quickPicks } = createPicker();
     const placeholder =
       "Search for a private repository or paste a repository URL...";
-    const result = picker.pickRepository(async () => [], {
+    const result = picker.pickRepository(() => Promise.resolve([]), {
       allowRepositoryUrl: true,
       placeholder,
     });
@@ -242,7 +242,7 @@ suite("RepositoryPicker", () => {
       "git@gitlab.com:example/project.git",
     ]) {
       const { picker, quickPicks } = createPicker();
-      const result = picker.pickRepository(async () => [], {
+      const result = picker.pickRepository(() => Promise.resolve([]), {
         allowRepositoryUrl: true,
       });
       await clock.tickAsync(0);

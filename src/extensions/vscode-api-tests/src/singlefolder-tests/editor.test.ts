@@ -273,7 +273,7 @@ suite("vscode API - editors", () => {
             try {
               edit.insert(new Position(0, 0), "bar");
               reject(new Error("expected error"));
-            } catch (err) {
+            } catch {
               assert.ok(true);
               resolve();
             }

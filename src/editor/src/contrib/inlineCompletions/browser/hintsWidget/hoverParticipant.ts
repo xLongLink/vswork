@@ -143,7 +143,7 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
 
   computeSync(
     anchor: HoverAnchor,
-    lineDecorations: IModelDecoration[],
+    _lineDecorations: IModelDecoration[],
   ): InlineCompletionsHover[] {
     if (
       this._editor.getOption(EditorOption.inlineSuggest).showToolbar !==
@@ -218,7 +218,7 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
     return new RenderedHoverParts([renderedHoverPart]);
   }
 
-  getAccessibleContent(hoverPart: InlineCompletionsHover): string {
+  getAccessibleContent(_hoverPart: InlineCompletionsHover): string {
     return nls.localize(
       "hoverAccessibilityStatusBar",
       "There are inline completions here",

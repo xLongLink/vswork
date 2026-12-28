@@ -292,7 +292,7 @@ export class TaskService extends AbstractTaskService {
             }
             return true; // veto
           },
-          (err) => {
+          (_err) => {
             return true; // veto
           },
         );

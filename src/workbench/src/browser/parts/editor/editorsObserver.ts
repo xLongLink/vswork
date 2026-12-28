@@ -101,7 +101,7 @@ export class EditorsObserver extends Disposable {
   private toIdentifier(editor: IResourceEditorInputIdentifier): string;
   private toIdentifier(
     arg1: string | IResourceEditorInputIdentifier,
-    editorId?: string | undefined,
+    editorId?: string,
   ): string {
     if (typeof arg1 !== "string") {
       return this.toIdentifier(arg1.typeId, arg1.editorId);

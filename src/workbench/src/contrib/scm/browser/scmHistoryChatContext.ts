@@ -315,7 +315,7 @@ export class SCMHistoryItemChangeRangeContentProvider implements ITextModelConte
     let query: ScmHistoryItemChangeRangeUriFields;
     try {
       query = JSON.parse(uri.query) as ScmHistoryItemChangeRangeUriFields;
-    } catch (e) {
+    } catch {
       return undefined;
     }
 

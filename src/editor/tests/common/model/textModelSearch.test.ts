@@ -979,7 +979,7 @@ suite("TextModelSearch", () => {
     );
   });
 
-  test("issue #53415. \W should match line break.", () => {
+  test("issue #53415. W should match line break.", () => {
     assertFindMatches(
       ["text", "180702-", "180703-180704"].join("\n"),
       "\\d{6}-\\W",
@@ -1100,7 +1100,7 @@ suite("TextModelSearch", () => {
     ];
 
     const multiLinePatterns = [
-      "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
       "header\\r\\nfooter",
       "start\\r|\\nend",
       "top\nmiddle\r\nbottom",

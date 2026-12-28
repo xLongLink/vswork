@@ -94,7 +94,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex: "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      markSectionHeaderRegex: "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -122,7 +122,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex: "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      markSectionHeaderRegex: "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -151,7 +151,7 @@ suite("FindSectionHeaders", () => {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
       markSectionHeaderRegex:
-        "^(?:\/\/ )?=+\\n^(?:\/\/ )?(?<label>[^\\n]+?)\\n^(?:\/\/ )?=+$",
+        "^(?:// )?=+\\n^(?:// )?(?<label>[^\\n]+?)\\n^(?:// )?=+$",
     };
 
     // Both patterns match, but the second one should be filtered out by the token check
@@ -179,7 +179,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex: "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      markSectionHeaderRegex: "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -254,7 +254,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex: "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      markSectionHeaderRegex: "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -281,7 +281,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex: "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      markSectionHeaderRegex: "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -304,8 +304,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex:
-        "^\/\/ [-=]+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ [-=]+$",
+      markSectionHeaderRegex: "^// [-=]+\\n^// (?<label>[^\\n]+?)\\n^// [-=]+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -339,7 +338,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex: "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      markSectionHeaderRegex: "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -373,7 +372,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex: "^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$",
+      markSectionHeaderRegex: "^// =+\\n^// (?<label>[^\\n]+?)\\n^// =+$",
     };
 
     const headers = findSectionHeaders(model, options);
@@ -408,8 +407,7 @@ suite("FindSectionHeaders", () => {
     const options: FindSectionHeaderOptions = {
       findRegionSectionHeaders: false,
       findMarkSectionHeaders: true,
-      markSectionHeaderRegex:
-        "^\/\/ [-=]+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ [-=]+$",
+      markSectionHeaderRegex: "^// [-=]+\\n^// (?<label>[^\\n]+?)\\n^// [-=]+$",
     };
 
     const headers = findSectionHeaders(model, options);

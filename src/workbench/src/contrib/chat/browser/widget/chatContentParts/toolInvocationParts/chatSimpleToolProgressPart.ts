@@ -62,7 +62,7 @@ export class ChatSimpleToolProgressPart extends BaseChatToolInvocationSubPart {
     // Helper to convert string or MarkdownString to a collapsible part
     const createIOPart = (
       content: string,
-      label: string,
+      _label: string,
     ): IChatCollapsibleIOCodePart | ChatCollapsibleIOPart => {
       return {
         kind: "code",

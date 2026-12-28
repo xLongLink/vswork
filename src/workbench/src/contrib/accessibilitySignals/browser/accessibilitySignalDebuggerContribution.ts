@@ -81,7 +81,7 @@ export class AccessibilitySignalLineDebuggerContribution
   }
 
   private handleSession(session: IDebugSession): IDisposable {
-    return session.onDidChangeState((e) => {
+    return session.onDidChangeState((_e) => {
       const stoppedDetails = session.getStoppedDetails();
       const BREAKPOINT_STOP_REASON = "breakpoint";
       if (stoppedDetails && stoppedDetails.reason === BREAKPOINT_STOP_REASON) {

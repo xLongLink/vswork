@@ -413,7 +413,7 @@ export abstract class AbstractExtHostExtensionService
       allPromises = activatedExtensions.map((extensionId) => {
         return this._deactivate(extensionId);
       });
-    } catch (err) {
+    } catch {
       // TODO: write to log once we have one
     }
     await Promise.all(allPromises);
@@ -545,7 +545,7 @@ export abstract class AbstractExtHostExtensionService
     } else {
       try {
         return this._activator.getActivatedExtension(extensionId).exports;
-      } catch (err) {
+      } catch {
         return null;
       }
     }

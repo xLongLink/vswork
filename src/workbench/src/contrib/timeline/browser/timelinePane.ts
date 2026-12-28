@@ -1792,7 +1792,7 @@ export class TimelineListVirtualDelegate implements IListVirtualDelegate<TreeEle
     return ItemHeight;
   }
 
-  getTemplateId(element: TreeElement): string {
+  getTemplateId(_element: TreeElement): string {
     return TimelineElementTemplate.id;
   }
 }
@@ -2076,7 +2076,7 @@ export class TimelinePaneCommands extends Disposable {
               },
             });
           }
-          run(accessor: ServicesAccessor, ...args: unknown[]) {
+          run(_accessor: ServicesAccessor, ..._args: unknown[]) {
             pane.reset();
           }
         },
@@ -2104,7 +2104,7 @@ export class TimelinePaneCommands extends Disposable {
               },
             });
           }
-          run(accessor: ServicesAccessor, ...args: unknown[]) {
+          run(_accessor: ServicesAccessor, ..._args: unknown[]) {
             pane.showWorkspaceTimeline();
           }
         },
@@ -2126,7 +2126,7 @@ export class TimelinePaneCommands extends Disposable {
               },
             });
           }
-          run(accessor: ServicesAccessor, ...args: unknown[]) {
+          run(_accessor: ServicesAccessor, ..._args: unknown[]) {
             return pane.compareSelected();
           }
         },
@@ -2136,7 +2136,7 @@ export class TimelinePaneCommands extends Disposable {
     this._register(
       CommandsRegistry.registerCommand(
         "timeline.toggleFollowActiveEditor",
-        (accessor: ServicesAccessor, ...args: unknown[]) =>
+        (_accessor: ServicesAccessor, ..._args: unknown[]) =>
           (pane.followActiveEditor = !pane.followActiveEditor),
       ),
     );
@@ -2273,7 +2273,7 @@ export class TimelinePaneCommands extends Disposable {
                 ).negate(),
               });
             }
-            run(accessor: ServicesAccessor, ...args: unknown[]) {
+            run(accessor: ServicesAccessor, ..._args: unknown[]) {
               if (!excluded.delete(source.id)) {
                 excluded.add(source.id);
               }

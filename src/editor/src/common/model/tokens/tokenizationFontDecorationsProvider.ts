@@ -183,7 +183,7 @@ export class TokenizationFontDecorationProvider
     ownerId?: number,
     filterOutValidation?: boolean,
     filterFontDecorations?: boolean,
-    onlyMinimapDecorations?: boolean,
+    _onlyMinimapDecorations?: boolean,
   ): IModelDecoration[] {
     const startOffsetOfRange = this.textModel.getOffsetAt(
       range.getStartPosition(),

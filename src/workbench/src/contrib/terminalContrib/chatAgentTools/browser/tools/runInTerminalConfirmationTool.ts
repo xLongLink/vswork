@@ -145,10 +145,10 @@ export class ConfirmTerminalCommandTool extends RunInTerminalTool {
     return preparedInvocation;
   }
   override async invoke(
-    invocation: IToolInvocation,
-    countTokens: CountTokensCallback,
-    progress: ToolProgress,
-    token: CancellationToken,
+    _invocation: IToolInvocation,
+    _countTokens: CountTokensCallback,
+    _progress: ToolProgress,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     // This is a confirmation-only tool - just return success
     return {

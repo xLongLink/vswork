@@ -361,8 +361,8 @@ suite("AgentSessionsRenderer", () => {
     instantiationService.stub(
       IChatSessionsService,
       new (class extends mock<IChatSessionsService>() {
-        override async resolveChatSessionItem() {
-          return undefined;
+        override resolveChatSessionItem() {
+          return Promise.resolve(undefined);
         }
       })(),
     );

@@ -306,8 +306,8 @@ suite("NewChatInSessionWidget", () => {
         })(),
         sessionsManagementService:
           new (class extends mock<ISessionsManagementService>() {
-            override async deleteChat(): Promise<boolean> {
-              return true;
+            override deleteChat(): Promise<boolean> {
+              return Promise.resolve(true);
             }
           })(),
       },
@@ -375,8 +375,8 @@ suite("NewChatInSessionWidget", () => {
         })(),
         sessionsManagementService:
           new (class extends mock<ISessionsManagementService>() {
-            override async deleteChat(): Promise<boolean> {
-              return true;
+            override deleteChat(): Promise<boolean> {
+              return Promise.resolve(true);
             }
           })(),
       },

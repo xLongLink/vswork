@@ -288,7 +288,7 @@ class StandaloneEditorProgressService implements IEditorProgressService {
     return StandaloneEditorProgressService.NULL_PROGRESS_RUNNER;
   }
 
-  async showWhile(promise: Promise<unknown>, delay?: number): Promise<void> {
+  async showWhile(promise: Promise<unknown>, _delay?: number): Promise<void> {
     await promise;
   }
 }
@@ -304,7 +304,7 @@ class StandaloneProgressService implements IProgressService {
       | IProgressWindowOptions
       | IProgressCompositeOptions,
     task: (progress: IProgress<IProgressStep>) => Promise<R>,
-    onDidCancel?: ((choice?: number | undefined) => void) | undefined,
+    _onDidCancel?: (choice?: number) => void,
   ): Promise<R> {
     return task({
       report: () => {},
@@ -503,26 +503,26 @@ export class StandaloneNotificationService implements INotificationService {
   }
 
   public prompt(
-    severity: Severity,
-    message: string,
-    choices: IPromptChoice[],
-    options?: IPromptOptions,
+    _severity: Severity,
+    _message: string,
+    _choices: IPromptChoice[],
+    _options?: IPromptOptions,
   ): INotificationHandle {
     return StandaloneNotificationService.NO_OP;
   }
 
   public status(
-    message: string | Error,
-    options?: IStatusMessageOptions,
+    _message: string | Error,
+    _options?: IStatusMessageOptions,
   ): IStatusHandle {
     return { close: () => {} };
   }
 
   public setFilter(
-    filter: NotificationsFilter | INotificationSourceFilter,
+    _filter: NotificationsFilter | INotificationSourceFilter,
   ): void {}
 
-  public getFilter(source?: INotificationSource): NotificationsFilter {
+  public getFilter(_source?: INotificationSource): NotificationsFilter {
     return NotificationsFilter.OFF;
   }
 
@@ -530,7 +530,7 @@ export class StandaloneNotificationService implements INotificationService {
     return [];
   }
 
-  public removeFilter(sourceId: string): void {}
+  public removeFilter(_sourceId: string): void {}
 }
 
 export class StandaloneCommandService implements ICommandService {
@@ -817,7 +817,7 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
     return new USLayoutResolvedKeybinding([chord], OS);
   }
 
-  public resolveUserBinding(userBinding: string): ResolvedKeybinding[] {
+  public resolveUserBinding(_userBinding: string): ResolvedKeybinding[] {
     return [];
   }
 
@@ -830,7 +830,7 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
   }
 
   public registerSchemaContribution(
-    contribution: KeybindingsSchemaContribution,
+    _contribution: KeybindingsSchemaContribution,
   ): IDisposable {
     return Disposable.None;
   }
@@ -839,7 +839,7 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
    * not yet supported
    */
   public override enableKeybindingHoldMode(
-    commandId: string,
+    _commandId: string,
   ): Promise<void> | undefined {
     return undefined;
   }
@@ -942,8 +942,8 @@ export class StandaloneConfigurationService implements IConfigurationService {
   public updateValue(
     key: string,
     value: unknown,
-    arg3?: unknown,
-    arg4?: unknown,
+    _arg3?: unknown,
+    _arg4?: unknown,
   ): Promise<void> {
     return this.updateValues([[key, value]]);
   }
@@ -1202,7 +1202,7 @@ class StandaloneWorkspaceContextService implements IWorkspaceContextService {
   }
 
   public isCurrentWorkspace(
-    workspaceIdOrFolder:
+    _workspaceIdOrFolder:
       IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI,
   ): boolean {
     return true;
@@ -1314,7 +1314,7 @@ class StandaloneUriLabelService implements ILabelService {
 
   public getUriLabel(
     resource: URI,
-    options?: { relative?: boolean; forceNoTildify?: boolean },
+    _options?: { relative?: boolean; forceNoTildify?: boolean },
   ): string {
     if (resource.scheme === "file") {
       return resource.fsPath;
@@ -1327,31 +1327,31 @@ class StandaloneUriLabelService implements ILabelService {
   }
 
   public getWorkspaceLabel(
-    workspace:
+    _workspace:
       | IWorkspaceIdentifier
       | ISingleFolderWorkspaceIdentifier
       | URI
       | IWorkspace,
-    options?: { verbose?: Verbosity; withLocation?: boolean },
+    _options?: { verbose?: Verbosity; withLocation?: boolean },
   ): string {
     return "";
   }
 
-  public getFolderLocationLabel(folder: URI): string | undefined {
+  public getFolderLocationLabel(_folder: URI): string | undefined {
     return undefined;
   }
 
   public registerWorkspaceLabelDecorator(
-    decorator: IWorkspaceLabelDecorator,
+    _decorator: IWorkspaceLabelDecorator,
   ): IDisposable {
     return Disposable.None;
   }
 
-  public getSeparator(scheme: string, authority?: string): "/" | "\\" {
+  public getSeparator(_scheme: string, _authority?: string): "/" | "\\" {
     return "/";
   }
 
-  public registerFormatter(formatter: ResourceLabelFormatter): IDisposable {
+  public registerFormatter(_formatter: ResourceLabelFormatter): IDisposable {
     throw new Error("Not implemented");
   }
 
@@ -1424,13 +1424,13 @@ class StandaloneWorkspaceTrustManagementService implements IWorkspaceTrustManage
   canSetParentFolderTrust(): boolean {
     return false;
   }
-  async setParentFolderTrust(trusted: boolean): Promise<void> {
+  async setParentFolderTrust(_trusted: boolean): Promise<void> {
     // noop
   }
   canSetWorkspaceTrust(): boolean {
     return false;
   }
-  async setWorkspaceTrust(trusted: boolean): Promise<void> {
+  async setWorkspaceTrust(_trusted: boolean): Promise<void> {
     // noop
   }
   isWorkspaceTrustSourceResolved(): boolean {
@@ -1439,13 +1439,13 @@ class StandaloneWorkspaceTrustManagementService implements IWorkspaceTrustManage
   async resolveWorkspaceTrust(): Promise<void> {
     // noop
   }
-  getUriTrustInfo(uri: URI): Promise<IWorkspaceTrustUriInfo> {
+  getUriTrustInfo(_uri: URI): Promise<IWorkspaceTrustUriInfo> {
     throw new Error("Method not supported.");
   }
-  async setUrisTrust(uri: URI[], trusted: boolean): Promise<void> {
+  async setUrisTrust(_uri: URI[], _trusted: boolean): Promise<void> {
     // noop
   }
-  registerTrustedAuthority(scheme: string, authority: string): IDisposable {
+  registerTrustedAuthority(_scheme: string, _authority: string): IDisposable {
     return Disposable.None;
   }
   registerTrustAuthorityMapping(
@@ -1456,11 +1456,11 @@ class StandaloneWorkspaceTrustManagementService implements IWorkspaceTrustManage
   getTrustedUris(): URI[] {
     return [];
   }
-  async setTrustedUris(uris: URI[]): Promise<void> {
+  async setTrustedUris(_uris: URI[]): Promise<void> {
     // noop
   }
   addWorkspaceTrustTransitionParticipant(
-    participant: IWorkspaceTrustTransitionParticipant,
+    _participant: IWorkspaceTrustTransitionParticipant,
   ): IDisposable {
     throw new Error("Method not supported.");
   }
@@ -1501,42 +1501,39 @@ class StandaloneContextMenuService extends ContextMenuService {
 
 class StandaloneAccessbilitySignalService implements IAccessibilitySignalService {
   _serviceBrand: undefined;
-  async playSignal(cue: AccessibilitySignal, options: {}): Promise<void> {}
+  async playSignal(_cue: AccessibilitySignal, _options: {}): Promise<void> {}
 
-  async playSignals(cues: AccessibilitySignal[]): Promise<void> {}
+  async playSignals(_cues: AccessibilitySignal[]): Promise<void> {}
 
   getEnabledState(
-    signal: AccessibilitySignal,
-    userGesture: boolean,
-    modality?: AccessibilityModality | undefined,
+    _signal: AccessibilitySignal,
+    _userGesture: boolean,
+    _modality?: AccessibilityModality,
   ): IValueWithChangeEvent<boolean> {
     return ValueWithChangeEvent.const(false);
   }
 
   getDelayMs(
-    signal: AccessibilitySignal,
-    modality: AccessibilityModality,
+    _signal: AccessibilitySignal,
+    _modality: AccessibilityModality,
   ): number {
     return 0;
   }
 
-  isSoundEnabled(cue: AccessibilitySignal): boolean {
+  isSoundEnabled(_cue: AccessibilitySignal): boolean {
     return false;
   }
 
-  isAnnouncementEnabled(cue: AccessibilitySignal): boolean {
+  isAnnouncementEnabled(_cue: AccessibilitySignal): boolean {
     return false;
   }
 
-  onSoundEnabledChanged(cue: AccessibilitySignal): Event<void> {
+  onSoundEnabledChanged(_cue: AccessibilitySignal): Event<void> {
     return Event.None;
   }
 
-  async playSound(
-    cue: Sound,
-    allowManyInParallel?: boolean | undefined,
-  ): Promise<void> {}
-  playSignalLoop(cue: AccessibilitySignal): IDisposable {
+  async playSound(_cue: Sound, _allowManyInParallel?: boolean): Promise<void> {}
+  playSignalLoop(_cue: AccessibilitySignal): IDisposable {
     return toDisposable(() => {});
   }
 }

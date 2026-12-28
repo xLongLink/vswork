@@ -41,7 +41,7 @@ export function derived<T, TChange = void>(
 ): IObservableWithChange<T, TChange>;
 export function derived<T, TChange = void>(
   computeFnOrOwner: ((reader: IDerivedReader<TChange>) => T) | DebugOwner,
-  computeFn?: ((reader: IDerivedReader<TChange>) => T) | undefined,
+  computeFn?: (reader: IDerivedReader<TChange>) => T,
   debugLocation = DebugLocation.ofCaller(),
 ): IObservable<T> {
   if (computeFn !== undefined) {

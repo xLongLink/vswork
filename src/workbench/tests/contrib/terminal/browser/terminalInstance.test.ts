@@ -137,7 +137,7 @@ class TestTerminalChildProcess
   ) {
     super();
   }
-  updateProperty(property: any, value: any): Promise<void> {
+  updateProperty(_property: any, _value: any): Promise<void> {
     return Promise.resolve();
   }
 
@@ -156,21 +156,21 @@ class TestTerminalChildProcess
   async start(): Promise<undefined> {
     this._onStart?.();
   }
-  shutdown(immediate: boolean): void {}
-  input(data: string): void {}
-  sendSignal(signal: string): void {}
-  resize(cols: number, rows: number): void {}
+  shutdown(_immediate: boolean): void {}
+  input(_data: string): void {}
+  sendSignal(_signal: string): void {}
+  resize(_cols: number, _rows: number): void {}
   clearBuffer(): void {}
-  acknowledgeDataEvent(charCount: number): void {}
-  async setUnicodeVersion(version: "6" | "11"): Promise<void> {}
-  async getInitialCwd(): Promise<string> {
-    return "";
+  acknowledgeDataEvent(_charCount: number): void {}
+  async setUnicodeVersion(_version: "6" | "11"): Promise<void> {}
+  getInitialCwd(): Promise<string> {
+    return Promise.resolve("");
   }
-  async getCwd(): Promise<string> {
-    return "";
+  getCwd(): Promise<string> {
+    return Promise.resolve("");
   }
-  async processBinary(data: string): Promise<void> {}
-  refreshProperty(property: any): Promise<any> {
+  async processBinary(_data: string): Promise<void> {}
+  refreshProperty(_property: any): Promise<any> {
     return Promise.resolve("");
   }
 }
@@ -229,7 +229,8 @@ suite("Workbench - TerminalInstance", () => {
     function createTerminalInstantiationService(
       terminalInstanceService?: TestTerminalInstanceService,
       workspace?: Workspace,
-      requestWorkspaceTrust: () => Promise<boolean> = async () => true,
+      requestWorkspaceTrust: () => Promise<boolean> = () =>
+        Promise.resolve(true),
       workspaceTrustRequestService?: IWorkspaceTrustRequestService,
     ) {
       const instantiationService = workbenchInstantiationService(
@@ -1497,7 +1498,7 @@ suite("Workbench - TerminalInstance", () => {
       };
     }
 
-    setup(async () => {
+    setup(() => {
       instantiationService = workbenchInstantiationService(undefined, store);
       capabilities = store.add(new TerminalCapabilityStore());
       if (!isWindows) {
@@ -1881,7 +1882,7 @@ suite("Workbench - TerminalInstance", () => {
         strictEqual(terminalLabelComputer.description, "root2");
       }
     });
-    test(`should hide cwdFolder in single folder workspaces when cwd matches the workspace's default cwd even when slashes differ`, async () => {
+    test(`should hide cwdFolder in single folder workspaces when cwd matches the workspace's default cwd even when slashes differ`, () => {
       let terminalLabelComputer = createLabelComputer({
         terminal: {
           integrated: {
@@ -1962,7 +1963,7 @@ suite("Workbench - TerminalInstance", () => {
       mockFileService = {
         canHandleResource: async (_resource: URI) =>
           options.fileServiceCanHandle !== false,
-        exists: async (resource: URI) => options.fileExists !== false,
+        exists: async (_resource: URI) => options.fileExists !== false,
       };
 
       // Mock path service

@@ -249,11 +249,11 @@ class TestNotebookKernel implements INotebookKernel {
     throw new Error("Method not implemented.");
   }
   provideVariables(
-    notebookUri: URI,
-    parentId: number | undefined,
-    kind: "named" | "indexed",
-    start: number,
-    token: CancellationToken,
+    _notebookUri: URI,
+    _parentId: number | undefined,
+    _kind: "named" | "indexed",
+    _start: number,
+    _token: CancellationToken,
   ): AsyncIterableProducer<VariablesResult> {
     return AsyncIterableProducer.EMPTY;
   }

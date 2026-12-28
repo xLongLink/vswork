@@ -184,7 +184,7 @@ export class MergeEditorInput
 
   override async save(
     group: number,
-    options?: ITextFileSaveOptions | undefined,
+    options?: ITextFileSaveOptions,
   ): Promise<IUntypedEditorInput | undefined> {
     await this._inputModel?.save(options);
     return undefined;

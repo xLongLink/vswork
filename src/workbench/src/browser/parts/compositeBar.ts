@@ -153,7 +153,7 @@ export class CompositeDragAndDrop implements ICompositeDragAndDrop {
   onDragEnter(
     data: CompositeDragAndDropData,
     targetCompositeId: string | undefined,
-    originalEvent: DragEvent,
+    _originalEvent: DragEvent,
   ): boolean {
     return this.canDrop(data, targetCompositeId);
   }
@@ -161,7 +161,7 @@ export class CompositeDragAndDrop implements ICompositeDragAndDrop {
   onDragOver(
     data: CompositeDragAndDropData,
     targetCompositeId: string | undefined,
-    originalEvent: DragEvent,
+    _originalEvent: DragEvent,
   ): boolean {
     return this.canDrop(data, targetCompositeId);
   }
@@ -302,7 +302,7 @@ class CompositeBarDndCallbacks implements ICompositeDragAndDropObserverCallbacks
     );
   }
 
-  onDragLeave(e: IDraggedCompositeData) {
+  onDragLeave(_e: IDraggedCompositeData) {
     this.insertDropBefore = this.updateFromDragging(
       this.compositeBarContainer,
       false,
@@ -311,7 +311,7 @@ class CompositeBarDndCallbacks implements ICompositeDragAndDropObserverCallbacks
     );
   }
 
-  onDragEnd(e: IDraggedCompositeData) {
+  onDragEnd(_e: IDraggedCompositeData) {
     this.insertDropBefore = this.updateFromDragging(
       this.compositeBarContainer,
       false,
@@ -588,7 +588,7 @@ export class CompositeBar extends Widget implements ICompositeBar {
     }
   }
 
-  deactivateComposite(id: string): void {
+  deactivateComposite(_id: string): void {
     const previousActiveItem = this.model.activeItem;
     if (this.model.deactivate()) {
       if (previousActiveItem && !previousActiveItem.pinned) {

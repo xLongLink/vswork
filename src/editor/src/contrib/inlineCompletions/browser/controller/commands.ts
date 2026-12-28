@@ -349,7 +349,7 @@ export class AcceptInlineCompletion extends EditorAction {
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
@@ -395,7 +395,7 @@ export class AcceptInlineCompletionAlternativeAction extends EditorAction {
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
@@ -492,7 +492,7 @@ export class HideInlineCompletion extends EditorAction {
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
@@ -519,7 +519,7 @@ export class ToggleInlineCompletionShowCollapsed extends EditorAction {
 
   public async run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
+    _editor: ICodeEditor,
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     const showCollapsed = configurationService.getValue<boolean>(

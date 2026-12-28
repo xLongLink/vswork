@@ -72,7 +72,10 @@ registerWorkbenchContribution2(
 
 KeybindingsRegistry.registerCommandAndKeybindingRule({
   id: CommentCommandId.NextThread,
-  handler: async (accessor, args?: { range: IRange; fileComment: boolean }) => {
+  handler: async (
+    accessor,
+    _args?: { range: IRange; fileComment: boolean },
+  ) => {
     const activeEditor = getActiveEditor(accessor);
     if (!activeEditor) {
       return Promise.resolve();
@@ -90,7 +93,10 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
 KeybindingsRegistry.registerCommandAndKeybindingRule({
   id: CommentCommandId.PreviousThread,
-  handler: async (accessor, args?: { range: IRange; fileComment: boolean }) => {
+  handler: async (
+    accessor,
+    _args?: { range: IRange; fileComment: boolean },
+  ) => {
     const activeEditor = getActiveEditor(accessor);
     if (!activeEditor) {
       return Promise.resolve();
@@ -135,7 +141,7 @@ registerAction2(
         },
       });
     }
-    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const activeEditor = getActiveEditor(accessor);
       if (!activeEditor) {
         return;
@@ -179,7 +185,7 @@ registerAction2(
         },
       });
     }
-    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const activeEditor = getActiveEditor(accessor);
       if (!activeEditor) {
         return;
@@ -241,7 +247,7 @@ registerAction2(
 
     override run(
       accessor: ServicesAccessor,
-      args?: { range: IRange; fileComment: boolean },
+      _args?: { range: IRange; fileComment: boolean },
     ): void {
       const activeEditor = getActiveEditor(accessor);
       if (!activeEditor) {
@@ -304,7 +310,7 @@ registerAction2(
 
     override async run(
       accessor: ServicesAccessor,
-      ...args: unknown[]
+      ..._args: unknown[]
     ): Promise<void> {
       const activeEditor = getActiveEditor(accessor);
       if (!activeEditor) {
@@ -350,7 +356,7 @@ registerAction2(
         ],
       });
     }
-    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const commentService = accessor.get(ICommentService);
       const enable = commentService.isCommentingEnabled;
       commentService.enableCommenting(!enable);
@@ -442,7 +448,7 @@ registerAction2(
     }
     override async run(
       accessor: ServicesAccessor,
-      ...args: unknown[]
+      ..._args: unknown[]
     ): Promise<void> {
       const activeEditor = getActiveEditor(accessor);
       if (!activeEditor) {
@@ -468,7 +474,7 @@ registerAction2(
             CommentWidgetFocus.Widget,
           );
         }
-      } catch (e) {
+      } catch {
         error = true;
       }
       if (error) {
@@ -521,7 +527,7 @@ registerAction2(
         ],
       });
     }
-    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const commentService = accessor.get(ICommentService);
       changeAllCollapseState(
         commentService,
@@ -558,7 +564,7 @@ registerAction2(
         ],
       });
     }
-    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const commentService = accessor.get(ICommentService);
       changeAllCollapseState(
         commentService,
@@ -592,7 +598,7 @@ registerAction2(
         ],
       });
     }
-    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+    override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
       const commentService = accessor.get(ICommentService);
       changeAllCollapseState(commentService, (commentThread) => {
         return commentThread.state === CommentThreadState.Unresolved
@@ -608,7 +614,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.EditorContrib,
   primary: KeyMod.CtrlCmd | KeyCode.Enter,
   when: ctxCommentEditorFocused,
-  handler: (accessor, args) => {
+  handler: (accessor, _args) => {
     const activeCodeEditor = accessor
       .get(ICodeEditorService)
       .getFocusedCodeEditor();
@@ -630,7 +636,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     ctxCommentEditorFocused,
     CommentContextKeys.commentFocused,
   ),
-  handler: async (accessor, args) => {
+  handler: async (accessor, _args) => {
     const activeCodeEditor = accessor
       .get(ICodeEditorService)
       .getFocusedCodeEditor();
@@ -659,7 +665,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         } else {
           controller.collapseAndFocusRange(activeComment.thread.threadId);
         }
-      } catch (e) {
+      } catch {
         error = true;
       }
       if (error) {
@@ -683,7 +689,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     EditorContextKeys.focus,
     CommentContextKeys.commentWidgetVisible,
   ),
-  handler: async (accessor, args) => {
+  handler: async (accessor, _args) => {
     const activeCodeEditor = accessor
       .get(ICodeEditorService)
       .getFocusedCodeEditor();

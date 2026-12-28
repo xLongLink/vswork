@@ -4530,7 +4530,7 @@ export class ChatInputPart
     }
   }
 
-  setValue(value: string, transient: boolean): void {
+  setValue(value: string, _transient: boolean): void {
     this.inputEditor.setValue(value);
     // always leave cursor at the end
     const model = this.inputEditor.getModel();
@@ -6580,14 +6580,14 @@ export class ChatInputPart
       dom.addStandardDisposableListener(
         toolbarsContainer,
         dom.EventType.CLICK,
-        (e) => this.inputEditor.focus(),
+        (_e) => this.inputEditor.focus(),
       ),
     );
     this._register(
       dom.addStandardDisposableListener(
         this.attachmentsContainer,
         dom.EventType.CLICK,
-        (e) => this.inputEditor.focus(),
+        (_e) => this.inputEditor.focus(),
       ),
     );
     const inputToolbarMenu =
@@ -7490,7 +7490,7 @@ export class ChatInputPart
       this._syncInputStateToModel();
     };
     this._register(
-      this._inputEditor.onDidChangeCursorPosition((e) =>
+      this._inputEditor.onDidChangeCursorPosition((_e) =>
         onDidChangeCursorPosition(),
       ),
     );
@@ -7718,7 +7718,7 @@ export class ChatInputPart
       );
 
       store.add(
-        attachmentWidget.onDidOpen((e) => {
+        attachmentWidget.onDidOpen((_e) => {
           this.handleAttachmentOpen(index, attachment);
         }),
       );
@@ -8060,7 +8060,7 @@ export class ChatInputPart
 
   private handleAttachmentOpen(
     index: number,
-    attachment: IChatRequestVariableEntry,
+    _attachment: IChatRequestVariableEntry,
   ): void {
     this._indexOfLastOpenedContext = index;
     this._indexOfLastAttachedContextDeletedWithKeyboard = -1;
@@ -9245,7 +9245,7 @@ export class ChatInputPart
         addDisposableListener(
           list.getHTMLElement(),
           "click",
-          (e) => {
+          (_e) => {
             if (!this.hasFocus()) {
               this._onDidFocus.fire();
             }

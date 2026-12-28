@@ -40,8 +40,8 @@ suite("MainThreadGitExtensionService", () => {
     });
     let openRepositoryCalls = 0;
     const proxy = new (class extends mock<ExtHostGitExtensionShape>() {
-      override async $isGitExtensionAvailable(): Promise<boolean> {
-        return false;
+      override $isGitExtensionAvailable(): Promise<boolean> {
+        return Promise.resolve(false);
       }
 
       override async $openRepository() {
@@ -99,8 +99,8 @@ suite("MainThreadGitExtensionService", () => {
     const firstOpen = new DeferredPromise<void>();
     const openedPaths: string[] = [];
     const proxy = new (class extends mock<ExtHostGitExtensionShape>() {
-      override async $isGitExtensionAvailable(): Promise<boolean> {
-        return false;
+      override $isGitExtensionAvailable(): Promise<boolean> {
+        return Promise.resolve(false);
       }
 
       override async $openRepository(uri: UriComponents) {
@@ -151,8 +151,8 @@ suite("MainThreadGitExtensionService", () => {
       options: GitCommitOptionsDto | undefined;
     }[] = [];
     const proxy = new (class extends mock<ExtHostGitExtensionShape>() {
-      override async $isGitExtensionAvailable(): Promise<boolean> {
-        return false;
+      override $isGitExtensionAvailable(): Promise<boolean> {
+        return Promise.resolve(false);
       }
 
       override async $openRepository() {

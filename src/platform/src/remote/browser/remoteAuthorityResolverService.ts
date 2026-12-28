@@ -187,5 +187,5 @@ export class RemoteAuthorityResolverService
     this._onDidChangeConnectionData.fire();
   }
 
-  _setCanonicalURIProvider(provider: (uri: URI) => Promise<URI>): void {}
+  _setCanonicalURIProvider(_provider: (uri: URI) => Promise<URI>): void {}
 }

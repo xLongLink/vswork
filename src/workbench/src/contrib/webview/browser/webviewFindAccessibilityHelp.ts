@@ -24,7 +24,7 @@ export class WebviewFindAccessibilityHelp implements IAccessibleViewImplementati
   readonly when = KEYBINDING_CONTEXT_WEBVIEW_FIND_WIDGET_FOCUSED;
 
   getProvider(
-    accessor: ServicesAccessor,
+    _accessor: ServicesAccessor,
   ): AccessibleContentProvider | undefined {
     return new WebviewFindAccessibilityHelpProvider();
   }

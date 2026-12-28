@@ -718,7 +718,7 @@ export class ColorThemeData implements IWorkbenchColorTheme {
           if (rule) {
             this.customSemanticTokenRules.push(rule);
           }
-        } catch (e) {
+        } catch {
           // invalid selector, ignore
         }
       }
@@ -956,7 +956,7 @@ export class ColorThemeData implements IWorkbenchColorTheme {
         return undefined;
       }
       return theme;
-    } catch (e) {
+    } catch {
       return undefined;
     }
   }
@@ -1110,7 +1110,7 @@ async function _loadColorTheme(
           if (rule) {
             result.semanticTokenRules.push(rule);
           }
-        } catch (e) {
+        } catch {
           return Promise.reject(
             new Error(
               nls.localize(

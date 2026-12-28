@@ -739,22 +739,24 @@ export class ExtensionRecommendationNotificationService
     const disposables = new DisposableStore();
     return createCancelablePromise(async (token) => {
       disposables.add(
-        token.onCancellationRequested((e) => disposables.dispose()),
+        token.onCancellationRequested((_e) => disposables.dispose()),
       );
-      return new Promise<RecommendationsNotificationResult.Accepted>((c, e) => {
-        disposables.add(
-          this.extensionManagementService.onInstallExtension((e) => {
-            installedExtensions.push(e.identifier.id.toLowerCase());
-            if (
-              extensions.every((e) =>
-                installedExtensions.includes(e.identifier.id.toLowerCase()),
-              )
-            ) {
-              c(RecommendationsNotificationResult.Accepted);
-            }
-          }),
-        );
-      });
+      return new Promise<RecommendationsNotificationResult.Accepted>(
+        (c, _e) => {
+          disposables.add(
+            this.extensionManagementService.onInstallExtension((e) => {
+              installedExtensions.push(e.identifier.id.toLowerCase());
+              if (
+                extensions.every((e) =>
+                  installedExtensions.includes(e.identifier.id.toLowerCase()),
+                )
+              ) {
+                c(RecommendationsNotificationResult.Accepted);
+              }
+            }),
+          );
+        },
+      );
     });
   }
 

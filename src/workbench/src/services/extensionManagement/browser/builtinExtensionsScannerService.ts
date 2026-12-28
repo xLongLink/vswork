@@ -88,7 +88,7 @@ export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScanne
           if (builtinExtensionsElementAttribute) {
             try {
               bundledExtensions = JSON.parse(builtinExtensionsElementAttribute);
-            } catch (error) {
+            } catch {
               /* ignore error*/
             }
           }

@@ -1159,7 +1159,7 @@ export class ExtHostChatSessions
   async $interruptChatSessionActiveResponse(
     providerHandle: number,
     sessionResource: UriComponents,
-    requestId: string,
+    _requestId: string,
   ): Promise<void> {
     const entry = this._extHostChatSessions.get(URI.revive(sessionResource));
     entry?.disposeCts.cancel();

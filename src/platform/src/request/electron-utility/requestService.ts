@@ -17,7 +17,7 @@ import { IConfigurationService } from "../../configuration/common/configuration.
 import { INativeEnvironmentService } from "../../environment/common/environment.js";
 import { ILogService } from "../../log/common/log.js";
 
-function getRawRequest(options: IRequestOptions): IRawRequestFunction {
+function getRawRequest(_options: IRequestOptions): IRawRequestFunction {
   return net.request as any as IRawRequestFunction;
 }
 

@@ -337,7 +337,7 @@ export class TokenClassificationExtensionPoints {
               tokenClassificationRegistry.registerTokenStyleDefault(selector, {
                 scopesToProbe: tmScopes.map((s) => s.split(" ")),
               });
-            } catch (e) {
+            } catch {
               collector.error(
                 nls.localize(
                   "invalid.semanticTokenScopes.scopes.selector",
@@ -363,7 +363,7 @@ export class TokenClassificationExtensionPoints {
               tokenClassificationRegistry.registerTokenStyleDefault(selector, {
                 scopesToProbe: tmScopes.map((s) => s.split(" ")),
               });
-            } catch (e) {
+            } catch {
               // invalid selector, ignore
             }
           }

@@ -179,17 +179,17 @@ suite("Map", () => {
       let exceptions: number = 0;
       try {
         keys.next();
-      } catch (err) {
+      } catch {
         exceptions++;
       }
       try {
         values.next();
-      } catch (err) {
+      } catch {
         exceptions++;
       }
       try {
         entries.next();
-      } catch (err) {
+      } catch {
         exceptions++;
       }
 

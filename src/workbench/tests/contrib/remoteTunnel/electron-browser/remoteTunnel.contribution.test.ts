@@ -234,8 +234,8 @@ class TestRemoteTunnelService extends mock<IRemoteTunnelService>() {
     this.stoppedSecondary.push(options);
   }
 
-  override async getTunnelName(): Promise<string | undefined> {
-    return undefined;
+  override getTunnelName(): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
 }
 
@@ -245,12 +245,12 @@ class TestEnvironmentService extends mock<INativeEnvironmentService>() {
 }
 
 class TestExtensionService extends mock<IExtensionService>() {
-  override async whenInstalledExtensionsRegistered(): Promise<boolean> {
-    return true;
+  override whenInstalledExtensionsRegistered(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
-  override async getExtension() {
-    return undefined;
+  override getExtension() {
+    return Promise.resolve(undefined);
   }
 }
 

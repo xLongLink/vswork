@@ -415,7 +415,7 @@ export class SaveExtensionHostProfileAction extends Action2 {
       availableFileSystems: [Schemas.file],
       defaultUri: joinPath(
         await fileDialogService.defaultFilePath(),
-        `CPU-${new Date().toISOString().replace(/[\-:]/g, "")}.cpuprofile`,
+        `CPU-${new Date().toISOString().replace(/[-:]/g, "")}.cpuprofile`,
       ),
       filters: [
         {

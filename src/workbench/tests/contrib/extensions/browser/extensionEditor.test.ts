@@ -85,7 +85,7 @@ suite("ExtensionEditor", () => {
    */
   function createEditor(
     getMenuActions: () => [string, MenuItemAction[]][] = () => [],
-    extensionUsesAuth: () => Promise<boolean> = async () => false,
+    extensionUsesAuth: () => Promise<boolean> = () => Promise.resolve(false),
     webviewService?: IWebviewService,
   ) {
     const instantiationService = workbenchInstantiationService(
@@ -132,8 +132,8 @@ suite("ExtensionEditor", () => {
     instantiationService.stub(
       IExtensionGalleryManifestService,
       new (class extends mock<IExtensionGalleryManifestService>() {
-        override async getExtensionGalleryManifest() {
-          return null;
+        override getExtensionGalleryManifest() {
+          return Promise.resolve(null);
         }
       })(),
     );
@@ -194,20 +194,16 @@ suite("ExtensionEditor", () => {
         new TestColorTheme({ [PANEL_SECTION_BORDER]: "#808080" }),
       ),
     );
-    instantiationService.stub(
-      IWorkbenchThemeService,
-      "getColorThemes",
-      async () => [],
+    instantiationService.stub(IWorkbenchThemeService, "getColorThemes", () =>
+      Promise.resolve([]),
     );
-    instantiationService.stub(
-      IWorkbenchThemeService,
-      "getFileIconThemes",
-      async () => [],
+    instantiationService.stub(IWorkbenchThemeService, "getFileIconThemes", () =>
+      Promise.resolve([]),
     );
     instantiationService.stub(
       IWorkbenchThemeService,
       "getProductIconThemes",
-      async () => [],
+      () => Promise.resolve([]),
     );
     instantiationService.stub(IMenuService, "getMenuActions", getMenuActions);
     const container = mainWindow.document.body.appendChild($("div"));

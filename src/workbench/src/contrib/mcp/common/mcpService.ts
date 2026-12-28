@@ -257,7 +257,7 @@ export class McpService extends Disposable implements IMcpService {
     update();
 
     await Promise.all(
-      [...todo].map(async (server, i) => {
+      [...todo].map(async (server, _i) => {
         try {
           await startServerAndWaitForLiveTools(
             server,

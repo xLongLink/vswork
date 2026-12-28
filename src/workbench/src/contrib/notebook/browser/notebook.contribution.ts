@@ -314,8 +314,8 @@ class NotebookDiffEditorSerializer implements IEditorSerializer {
   }
 
   static canResolveBackup(
-    editorInput: EditorInput,
-    backupResource: URI,
+    _editorInput: EditorInput,
+    _backupResource: URI,
   ): boolean {
     return false;
   }
@@ -544,7 +544,7 @@ class CellContentProvider implements ITextModelContentProvider {
     for (const cell of ref.object.notebook.cells) {
       if (cell.uri.toString() === resource.toString()) {
         const bufferFactory: ITextBufferFactory = {
-          create: (defaultEOL) => {
+          create: (_defaultEOL) => {
             return {
               textBuffer: cell.textBuffer,
               disposable: Disposable.None,

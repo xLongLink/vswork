@@ -648,7 +648,7 @@ class SCMTreeDragAndDrop implements ITreeDragAndDrop<TreeElement> {
 
   getDragLabel(
     elements: TreeElement[],
-    originalEvent: DragEvent,
+    _originalEvent: DragEvent,
   ): string | undefined {
     if (elements.length === 1) {
       const element = elements[0];
@@ -661,21 +661,21 @@ class SCMTreeDragAndDrop implements ITreeDragAndDrop<TreeElement> {
   }
 
   onDragOver(
-    data: IDragAndDropData,
-    targetElement: TreeElement | undefined,
-    targetIndex: number | undefined,
-    targetSector: ListViewTargetSector | undefined,
-    originalEvent: DragEvent,
+    _data: IDragAndDropData,
+    _targetElement: TreeElement | undefined,
+    _targetIndex: number | undefined,
+    _targetSector: ListViewTargetSector | undefined,
+    _originalEvent: DragEvent,
   ): boolean | ITreeDragOverReaction {
     return true;
   }
 
   drop(
-    data: IDragAndDropData,
-    targetElement: TreeElement | undefined,
-    targetIndex: number | undefined,
-    targetSector: ListViewTargetSector | undefined,
-    originalEvent: DragEvent,
+    _data: IDragAndDropData,
+    _targetElement: TreeElement | undefined,
+    _targetIndex: number | undefined,
+    _targetSector: ListViewTargetSector | undefined,
+    _originalEvent: DragEvent,
   ): void {}
 
   private static getResourcesFromDragAndDropData(
@@ -948,7 +948,7 @@ class ResourceGroupRenderer implements ICompressibleTreeRenderer<
   }
 
   renderCompressedElements(
-    node: ITreeNode<ICompressedTreeNode<ISCMResourceGroup>, FuzzyScore>,
+    _node: ITreeNode<ICompressedTreeNode<ISCMResourceGroup>, FuzzyScore>,
   ): void {
     throw new Error("Should never happen since node is incompressible");
   }
@@ -2551,7 +2551,7 @@ export class SCMViewPane extends ViewPane {
     );
 
     this.storageService.onWillSaveState(
-      (e) => {
+      (_e) => {
         this.viewMode = this.getViewMode();
         this.viewSortKey = this.getViewSortKey();
 
@@ -2732,7 +2732,7 @@ export class SCMViewPane extends ViewPane {
 
   private createTree(
     container: HTMLElement,
-    viewState?: IAsyncDataTreeViewState,
+    _viewState?: IAsyncDataTreeViewState,
   ): void {
     const overflowWidgetsDomNode = $(
       ".scm-overflow-widgets-container.monaco-editor",

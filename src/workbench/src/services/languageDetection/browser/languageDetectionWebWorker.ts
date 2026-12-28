@@ -158,7 +158,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
     try {
       this._regexpModel = await importAMDNodeModule<RegexpModel>(uri, "");
       return this._regexpModel;
-    } catch (e) {
+    } catch {
       this._regexpLoadFailed = true;
       // console.warn('error loading language detection model', e);
       return undefined;
@@ -205,7 +205,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
         try {
           const modelJSON = await response.json();
           return modelJSON;
-        } catch (e) {
+        } catch {
           const message = `Failed to parse model JSON.`;
           throw new Error(message);
         }

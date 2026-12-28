@@ -60,7 +60,7 @@ class IntegrityStorage {
 
     try {
       return JSON.parse(jsonValue);
-    } catch (err) {
+    } catch {
       return null;
     }
   }
@@ -166,7 +166,7 @@ export class IntegrityService implements IIntegrityService {
       const checksum = await this.checksumService.checksum(fileUri);
 
       return IntegrityService._createChecksumPair(fileUri, checksum, expected);
-    } catch (error) {
+    } catch {
       return IntegrityService._createChecksumPair(fileUri, "", expected);
     }
   }

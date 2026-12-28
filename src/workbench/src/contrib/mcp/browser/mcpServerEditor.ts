@@ -820,7 +820,7 @@ export class McpServerEditor extends EditorPane {
       );
 
       return webview;
-    } catch (e) {
+    } catch {
       const p = append(container, $("p.nocontent"));
       p.textContent = noContentCopy;
       return p;
@@ -955,7 +955,7 @@ export class McpServerEditor extends EditorPane {
   private async openConfiguration(
     mcpServer: IWorkbenchMcpServer,
     template: IExtensionEditorTemplate,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IActiveElement | null> {
     const configContainer = append(template.content, $(".configuration"));
     const content = $("div", { class: "configuration-content" });
@@ -1023,7 +1023,7 @@ export class McpServerEditor extends EditorPane {
         return null;
       }
       this.renderManifestDetails(content, manifest);
-    } catch (error) {
+    } catch {
       // Handle error - show no manifest message
       while (content.firstChild) {
         content.removeChild(content.firstChild);
@@ -1496,7 +1496,7 @@ class AdditionalDetailsWidget extends Disposable {
           ThemeIcon.fromId(Codicon.repo.id),
           URI.parse(extension.repository),
         ]);
-      } catch (error) {
+      } catch {
         /* Ignore */
       }
     }
@@ -1512,7 +1512,7 @@ class AdditionalDetailsWidget extends Disposable {
             ThemeIcon.fromId(Codicon.commentDiscussion.id),
             URI.parse(supportUri),
           ]);
-        } catch (error) {
+        } catch {
           /* Ignore */
         }
       }

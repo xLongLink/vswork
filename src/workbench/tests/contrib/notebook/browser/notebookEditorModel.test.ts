@@ -483,7 +483,7 @@ function mockNotebookService(
   return new (class extends mock<INotebookService>() {
     private serializer: INotebookSerializer | undefined = undefined;
     override async withNotebookDataProvider(
-      viewType: string,
+      _viewType: string,
     ): Promise<SimpleNotebookProviderInfo> {
       this.serializer = await notebookSerializer;
       return new SimpleNotebookProviderInfo(
@@ -496,7 +496,7 @@ function mockNotebookService(
       );
     }
     override tryGetDataProviderSync(
-      viewType: string,
+      _viewType: string,
     ): SimpleNotebookProviderInfo | undefined {
       if (!this.serializer) {
         return undefined;
@@ -513,7 +513,7 @@ function mockNotebookService(
     override async createNotebookTextDocumentSnapshot(
       uri: URI,
       context: SnapshotContext,
-      token: CancellationToken,
+      _token: CancellationToken,
     ): Promise<VSBufferReadableStream> {
       const info = await this.withNotebookDataProvider(notebook.viewType);
       const serializer = info.serializer;

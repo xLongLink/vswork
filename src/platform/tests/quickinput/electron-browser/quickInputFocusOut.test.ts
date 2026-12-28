@@ -107,9 +107,9 @@ function createQuickInputController(
     setContextKey() {
       return undefined;
     },
-    linkOpenerDelegate(content) {},
+    linkOpenerDelegate(_content) {},
     hoverDelegate: {
-      showHover(options, focus) {
+      showHover(_options, _focus) {
         return undefined;
       },
       delay: 200,
@@ -628,7 +628,7 @@ suite("QuickInput keeps focus while its context menus are open", () => {
     );
   });
 
-  test("hiding a picker hosted in a shadow root returns focus to the editor in that shadow root", async () => {
+  test("hiding a picker hosted in a shadow root returns focus to the editor in that shadow root", () => {
     const shadowHost = document.createElement("div");
     mainWindow.document.body.appendChild(shadowHost);
     store.add(toDisposable(() => shadowHost.remove()));

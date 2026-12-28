@@ -554,7 +554,7 @@ suite("ChatFoldersContribution", () => {
     );
   });
 
-  test(`when another window removes the focused pill's folder, the focus moves to the next pill, then the input`, async () => {
+  test(`when another window removes the focused pill's folder, the focus moves to the next pill, then the input`, () => {
     const { pill, focused, setFolders } = setup({ folders: [alpha, beta] });
     pill("alpha").focus();
     setFolders([beta]);

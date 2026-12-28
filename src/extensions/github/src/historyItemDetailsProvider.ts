@@ -23,7 +23,7 @@ import { AuthenticationError, GitHubService } from "./auth.js";
 import { getAvatarLink } from "./links.js";
 
 const ISSUE_EXPRESSION =
-  /(([A-Za-z0-9_.\-]+)\/([A-Za-z0-9_.\-]+))?(#|GH-)([1-9][0-9]*)($|\b)/g;
+  /(([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+))?(#|GH-)([1-9][0-9]*)($|\b)/g;
 
 interface GitHubRepositoryStore {
   readonly users: GitHubUser[];

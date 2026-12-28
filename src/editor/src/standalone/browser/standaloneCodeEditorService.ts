@@ -38,7 +38,7 @@ export class StandaloneCodeEditorService extends AbstractCodeEditorService {
     this._activeCodeEditor = null;
 
     this._register(
-      this.registerCodeEditorOpenHandler(async (input, source, sideBySide) => {
+      this.registerCodeEditorOpenHandler(async (input, source, _sideBySide) => {
         if (!source) {
           return null;
         }

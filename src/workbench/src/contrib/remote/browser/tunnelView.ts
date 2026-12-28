@@ -1505,7 +1505,7 @@ export namespace ForwardPortAction {
   }
 
   export function inlineHandler(): ICommandHandler {
-    return async (accessor, arg) => {
+    return async (accessor, _arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const notificationService = accessor.get(INotificationService);
       const tunnelService = accessor.get(ITunnelService);
@@ -1543,7 +1543,7 @@ export namespace ForwardPortAction {
   }
 
   export function commandPaletteHandler(): ICommandHandler {
-    return async (accessor, arg) => {
+    return async (accessor, _arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const notificationService = accessor.get(INotificationService);
       const viewsService = accessor.get(IViewsService);
@@ -1799,7 +1799,7 @@ namespace OpenPortInBrowserCommandPaletteAction {
   }
 
   export function handler(): ICommandHandler {
-    return async (accessor, arg) => {
+    return async (accessor, _arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const tunnelService = accessor.get(ITunnelService);
       const model = remoteExplorerService.tunnelModel;
@@ -1907,7 +1907,7 @@ namespace CopyAddressAction {
   }
 
   export function commandPaletteHandler(): ICommandHandler {
-    return async (accessor, arg) => {
+    return async (accessor, _arg) => {
       const quickInputService = accessor.get(IQuickInputService);
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const tunnelService = accessor.get(ITunnelService);

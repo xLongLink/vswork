@@ -97,7 +97,7 @@ export const debuggersExtPoint =
           initialConfigurations: {
             description: nls.localize(
               "vscode.extension.contributes.debuggers.initialConfigurations",
-              "Configurations for generating the initial \'launch.json\'.",
+              "Configurations for generating the initial 'launch.json'.",
             ),
             type: ["array", "string"],
           },
@@ -111,14 +111,14 @@ export const debuggersExtPoint =
           configurationSnippets: {
             description: nls.localize(
               "vscode.extension.contributes.debuggers.configurationSnippets",
-              "Snippets for adding new configurations in \'launch.json\'.",
+              "Snippets for adding new configurations in 'launch.json'.",
             ),
             type: "array",
           },
           configurationAttributes: {
             description: nls.localize(
               "vscode.extension.contributes.debuggers.configurationAttributes",
-              "JSON schema configurations for validating \'launch.json\'.",
+              "JSON schema configurations for validating 'launch.json'.",
             ),
             type: "object",
           },

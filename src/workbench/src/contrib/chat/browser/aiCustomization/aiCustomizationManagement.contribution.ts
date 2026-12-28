@@ -183,12 +183,12 @@ export class AICustomizationManagementEditorInputSerializer implements IEditorSe
     return editorInput instanceof AICustomizationManagementEditorInput;
   }
 
-  serialize(input: AICustomizationManagementEditorInput): string {
+  serialize(_input: AICustomizationManagementEditorInput): string {
     return "";
   }
 
   deserialize(
-    instantiationService: IInstantiationService,
+    _instantiationService: IInstantiationService,
   ): AICustomizationManagementEditorInput | undefined {
     if (isPhoneLayout(this.layoutService)) {
       return undefined;
@@ -683,7 +683,7 @@ registerAction2(
     }
     async run(
       accessor: ServicesAccessor,
-      context: AICustomizationContext,
+      _context: AICustomizationContext,
     ): Promise<void> {
       await accessor
         .get(ICommandService)

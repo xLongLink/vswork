@@ -20,7 +20,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 function sendInitializeRequest(
   debugAdapter: StreamDebugAdapter,
 ): Promise<DebugProtocol.Response> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, _reject) => {
     debugAdapter.sendRequest(
       "initialize",
       { adapterID: "test" },

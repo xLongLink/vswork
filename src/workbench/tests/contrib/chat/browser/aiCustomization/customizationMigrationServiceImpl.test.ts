@@ -357,8 +357,8 @@ class CustomizationMigrationService extends BaseCustomizationMigrationService {
     configurationResolverService: TestConfigurationResolverService,
     mcpService = new TestMcpService(),
     copilotGlobalConfigurationService: IMcpCopilotGlobalConfigurationService = new (class extends mock<IMcpCopilotGlobalConfigurationService>() {
-      override async getConfigurationResource() {
-        return undefined;
+      override getConfigurationResource() {
+        return Promise.resolve(undefined);
       }
     })(),
     workspaceContextService: IWorkspaceContextService = createWorkspaceContextService(),

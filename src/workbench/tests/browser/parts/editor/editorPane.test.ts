@@ -109,7 +109,7 @@ class OtherTestEditor extends EditorPane {
 }
 
 class TestInputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
@@ -118,8 +118,8 @@ class TestInputSerializer implements IEditorSerializer {
   }
 
   deserialize(
-    instantiationService: IInstantiationService,
-    raw: string,
+    _instantiationService: IInstantiationService,
+    _raw: string,
   ): EditorInput {
     return {} as EditorInput;
   }
@@ -536,8 +536,8 @@ suite("EditorPane", () => {
       override get typeId() {
         return "testEditorInputForMementoTest";
       }
-      override async resolve(): Promise<IDisposable | null> {
-        return null;
+      override resolve(): Promise<IDisposable | null> {
+        return Promise.resolve(null);
       }
 
       override matches(other: TestEditorInput): boolean {
@@ -592,8 +592,8 @@ suite("EditorPane", () => {
       override get typeId() {
         return "testEditorInputForMementoTest";
       }
-      override async resolve(): Promise<IDisposable | null> {
-        return null;
+      override resolve(): Promise<IDisposable | null> {
+        return Promise.resolve(null);
       }
 
       override matches(other: TestEditorInput): boolean {

@@ -47,7 +47,7 @@ suite("UserActivityService", () => {
     assert.strictEqual(userActivityService.isActive, false);
   });
 
-  test("markActive sets active whenHeldFor", async () => {
+  test("markActive sets active whenHeldFor", () => {
     userActivityService.markActive().dispose();
     clock.tick(MARK_INACTIVE_DEBOUNCE);
 
@@ -65,7 +65,7 @@ suite("UserActivityService", () => {
     assert.strictEqual(userActivityService.isActive, false);
   });
 
-  test("markActive whenHeldFor before triggers", async () => {
+  test("markActive whenHeldFor before triggers", () => {
     userActivityService.markActive().dispose();
     clock.tick(MARK_INACTIVE_DEBOUNCE);
 

@@ -89,23 +89,23 @@ export async function collectWorkspaceStats(
     { tag: "devcontainer.json", filePattern: /^devcontainer\.json$/i },
     {
       tag: "dockerfile",
-      filePattern: /^(dockerfile|docker\-compose\.ya?ml)$/i,
+      filePattern: /^(dockerfile|docker-compose\.ya?ml)$/i,
     },
     { tag: "cursorrules", filePattern: /^\.cursorrules$/i },
     {
       tag: "cursorrules-dir",
       filePattern: /\.mdc$/i,
-      relativePathPattern: /^\.cursor[\/\\]rules$/i,
+      relativePathPattern: /^\.cursor[/\\]rules$/i,
     },
     {
       tag: "github-instructions-dir",
       filePattern: /\.instructions\.md$/i,
-      relativePathPattern: /^\.github[\/\\]instructions$/i,
+      relativePathPattern: /^\.github[/\\]instructions$/i,
     },
     {
       tag: "github-prompts-dir",
       filePattern: /\.prompt\.md$/i,
-      relativePathPattern: /^\.github[\/\\]prompts$/i,
+      relativePathPattern: /^\.github[/\\]prompts$/i,
     },
     { tag: "clinerules", filePattern: /^\.clinerules$/i },
     {
@@ -134,22 +134,22 @@ export async function collectWorkspaceStats(
     {
       tag: "claude-commands-dir",
       filePattern: /\.md$/i,
-      relativePathPattern: /^\.claude[\/\\]commands$/i,
+      relativePathPattern: /^\.claude[/\\]commands$/i,
     },
     {
       tag: "claude-skills-dir",
       filePattern: /^SKILL\.md$/i,
-      relativePathPattern: /^\.claude[\/\\]skills[\/\\]/i,
+      relativePathPattern: /^\.claude[/\\]skills[/\\]/i,
     },
     {
       tag: "claude-rules-dir",
       filePattern: /\.md$/i,
-      relativePathPattern: /^\.claude[\/\\]rules$/i,
+      relativePathPattern: /^\.claude[/\\]rules$/i,
     },
     { tag: "gemini.md", filePattern: /^gemini\.md$/i },
     {
       tag: "copilot-instructions.md",
-      filePattern: /^copilot\-instructions\.md$/i,
+      filePattern: /^copilot-instructions\.md$/i,
       relativePathPattern: /^\.github$/i,
     },
   ];
@@ -182,7 +182,7 @@ export async function collectWorkspaceStats(
       token.readdirCount++;
       try {
         files = await pfs.readdir(dir, { withFileTypes: true });
-      } catch (error) {
+      } catch {
         // Ignore folders that can't be read
         resolve();
         return;
@@ -332,7 +332,7 @@ export async function collectLaunchConfigs(
     }
 
     return asSortedItems(launchConfigs);
-  } catch (error) {
+  } catch {
     return [];
   }
 }

@@ -51,7 +51,7 @@ suite("Workbench - Testing Explorer Hierarchal by Name Projection", () => {
     ]);
   });
 
-  test("updates render if second test provider appears", async () => {
+  test("updates render if second test provider appears", () => {
     harness.flush();
     harness.pushDiff(
       {
@@ -82,7 +82,7 @@ suite("Workbench - Testing Explorer Hierarchal by Name Projection", () => {
     ]);
   });
 
-  test("updates nodes if they add children", async () => {
+  test("updates nodes if they add children", () => {
     harness.flush();
 
     harness.c.root.children
@@ -99,14 +99,14 @@ suite("Workbench - Testing Explorer Hierarchal by Name Projection", () => {
     ]);
   });
 
-  test("updates nodes if they remove children", async () => {
+  test("updates nodes if they remove children", () => {
     harness.flush();
     harness.c.root.children.get("id-a")!.children.delete("id-ab");
 
     assert.deepStrictEqual(harness.flush(), [{ e: "aa" }, { e: "b" }]);
   });
 
-  test("swaps when node is no longer leaf", async () => {
+  test("swaps when node is no longer leaf", () => {
     harness.flush();
     harness.c.root.children
       .get("id-b")!

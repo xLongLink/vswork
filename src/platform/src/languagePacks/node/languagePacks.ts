@@ -280,7 +280,7 @@ class LanguagePacksCache extends Disposable {
         .then<{ [language: string]: ILanguagePack }>((raw) => {
           try {
             return JSON.parse(raw);
-          } catch (e) {
+          } catch {
             return {};
           }
         })

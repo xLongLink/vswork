@@ -501,7 +501,7 @@ Changes persist across chats for the active color scheme, leaving the other sche
     let size: IImageSize;
     try {
       size = await this.measureImage(image);
-    } catch (error) {
+    } catch {
       if (imported?.created) {
         await this.fileService
           .del(image)

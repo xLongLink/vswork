@@ -649,7 +649,7 @@ export class Extension implements IExtension {
       if (this.outdatedTargetPlatform) {
         return true;
       }
-    } catch (error) {
+    } catch {
       /* Ignore */
     }
     return false;
@@ -1778,7 +1778,7 @@ export class ExtensionsWorkbenchService
           this.onDidChangeExtensions(e?.extension),
         ),
       );
-      this._register(this.localExtensions.onReset((e) => this.reset()));
+      this._register(this.localExtensions.onReset((_e) => this.reset()));
       this.extensionsServers.push(this.localExtensions);
     }
     if (extensionManagementServerService.remoteExtensionManagementServer) {
@@ -1796,7 +1796,7 @@ export class ExtensionsWorkbenchService
           this.onDidChangeExtensions(e?.extension),
         ),
       );
-      this._register(this.remoteExtensions.onReset((e) => this.reset()));
+      this._register(this.remoteExtensions.onReset((_e) => this.reset()));
       this.extensionsServers.push(this.remoteExtensions);
     }
     if (extensionManagementServerService.webExtensionManagementServer) {
@@ -1817,7 +1817,7 @@ export class ExtensionsWorkbenchService
           this.onDidChangeExtensions(e?.extension),
         ),
       );
-      this._register(this.webExtensions.onReset((e) => this.reset()));
+      this._register(this.webExtensions.onReset((_e) => this.reset()));
       this.extensionsServers.push(this.webExtensions);
     }
 
@@ -1888,21 +1888,21 @@ export class ExtensionsWorkbenchService
         StorageScope.PROFILE,
         EXTENSIONS_DISMISSED_NOTIFICATIONS_KEY,
         this._store,
-      )((e) => this.onDidDismissedNotificationsValueChange()),
+      )((_e) => this.onDidDismissedNotificationsValueChange()),
     );
     this._register(
       this.storageService.onDidChangeValue(
         StorageScope.APPLICATION,
         EXTENSIONS_AUTO_UPDATE_KEY,
         this._store,
-      )((e) => this.onDidSelectedExtensionToAutoUpdateValueChange()),
+      )((_e) => this.onDidSelectedExtensionToAutoUpdateValueChange()),
     );
     this._register(
       this.storageService.onDidChangeValue(
         StorageScope.APPLICATION,
         EXTENSIONS_DONOT_AUTO_UPDATE_KEY,
         this._store,
-      )((e) => this.onDidSelectedExtensionToAutoUpdateValueChange()),
+      )((_e) => this.onDidSelectedExtensionToAutoUpdateValueChange()),
     );
     this._register(
       Event.debounce(
@@ -3813,7 +3813,7 @@ export class ExtensionsWorkbenchService
       return;
     }
 
-    const picks = allVersions.map((v, i) => {
+    const picks = allVersions.map((v, _i) => {
       return {
         id: v.version,
         label: v.version,
@@ -3888,7 +3888,7 @@ export class ExtensionsWorkbenchService
         },
         immediate ? 0 : this.getUpdatesCheckInterval(),
       )
-      .then(undefined, (err) => null);
+      .then(undefined, (_err) => null);
   }
 
   private getUpdatesCheckInterval(): number {
@@ -3904,7 +3904,7 @@ export class ExtensionsWorkbenchService
   private eventuallyAutoUpdateExtensions(): void {
     this.autoUpdateDelayer
       .trigger(() => this.autoUpdateExtensions())
-      .then(undefined, (err) => null);
+      .then(undefined, (_err) => null);
   }
 
   private async autoUpdateBuiltinExtensions(): Promise<void> {
@@ -5712,7 +5712,7 @@ export class ExtensionsWorkbenchService
     this.notificationService.error(err);
   }
 
-  handleURL(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
+  handleURL(uri: URI, _options?: IOpenURLOptions): Promise<boolean> {
     if (!/^extension/.test(uri.path)) {
       return Promise.resolve(false);
     }
@@ -5762,7 +5762,7 @@ export class ExtensionsWorkbenchService
       if (Array.isArray(parsedValue)) {
         return parsedValue;
       }
-    } catch (e) {
+    } catch {
       /* Ignore */
     }
     return [];
@@ -5822,7 +5822,7 @@ export class ExtensionsWorkbenchService
       if (Array.isArray(parsedValue)) {
         return parsedValue;
       }
-    } catch (e) {
+    } catch {
       /* Ignore */
     }
     return [];
@@ -5884,7 +5884,7 @@ export class ExtensionsWorkbenchService
       if (Array.isArray(parsedValue)) {
         return parsedValue;
       }
-    } catch (e) {
+    } catch {
       /* Ignore */
     }
     return [];

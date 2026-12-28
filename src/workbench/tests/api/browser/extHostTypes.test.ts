@@ -701,7 +701,7 @@ suite("ExtHostTypes", function () {
     assert.strictEqual(string.value, "${BAR:${1:ops}}");
 
     string = new types.SnippetString();
-    string.appendVariable("BAR", (b) => {});
+    string.appendVariable("BAR", (_b) => {});
     assert.strictEqual(string.value, "${BAR}");
 
     string = new types.SnippetString();

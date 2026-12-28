@@ -392,7 +392,7 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
     this.updateTitle();
   }
 
-  private onThemeChange(theme: IColorTheme): void {
+  private onThemeChange(_theme: IColorTheme): void {
     this.updateStyles();
   }
 

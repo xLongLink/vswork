@@ -120,7 +120,7 @@ export class CachedPublicClientApplicationManager implements ICachedPublicClient
       try {
         // Load the PCA in memory
         promises.push(this._doCreatePublicClientApplication(clientId));
-      } catch (e) {
+      } catch {
         this._logger.error("[initialize] Error intitializing PCA:", clientId);
       }
     }

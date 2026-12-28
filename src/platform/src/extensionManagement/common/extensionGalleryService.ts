@@ -2830,7 +2830,7 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
         },
         CancellationToken.None,
       );
-    } catch (error) {
+    } catch {
       /* Ignore */
     }
   }
@@ -3127,7 +3127,7 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
           ) {
             versions.push(version);
           }
-        } catch (error) {
+        } catch {
           /* Ignore error and skip version */
         }
       }),

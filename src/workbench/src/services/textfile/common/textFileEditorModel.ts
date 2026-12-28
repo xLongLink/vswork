@@ -314,7 +314,7 @@ export class TextFileEditorModel
 
   //#region Backup
 
-  async backup(token: CancellationToken): Promise<IWorkingCopyBackup> {
+  async backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
     // Fill in metadata if we are resolved
     let meta: IBackupMetaData | undefined = undefined;
     if (this.lastResolvedFileStat) {
@@ -1499,7 +1499,9 @@ export class TextFileEditorModel
     }
   }
 
-  async joinState(state: TextFileEditorModelState.PENDING_SAVE): Promise<void> {
+  async joinState(
+    _state: TextFileEditorModelState.PENDING_SAVE,
+  ): Promise<void> {
     return this.saveSequentializer.running;
   }
 

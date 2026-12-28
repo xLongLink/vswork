@@ -15,8 +15,8 @@ import { IToolData } from "../../../../../src/contrib/chat/common/tools/language
 
 export class MockLanguageModelToolsConfirmationService implements ILanguageModelToolsConfirmationService {
   manageConfirmationPreferences(
-    tools: readonly IToolData[],
-    options?: {
+    _tools: readonly IToolData[],
+    _options?: {
       defaultScope?: "workspace" | "profile" | "session";
       focusToolId?: string;
     },
@@ -24,8 +24,8 @@ export class MockLanguageModelToolsConfirmationService implements ILanguageModel
     throw new Error("Method not implemented.");
   }
   registerConfirmationContribution(
-    toolName: string,
-    contribution: ILanguageModelToolConfirmationContribution,
+    _toolName: string,
+    _contribution: ILanguageModelToolConfirmationContribution,
   ): IDisposable {
     throw new Error("Method not implemented.");
   }
@@ -34,22 +34,22 @@ export class MockLanguageModelToolsConfirmationService implements ILanguageModel
   }
   resetToolAutoConfirmation(): void {}
   getPreConfirmAction(
-    ref: ILanguageModelToolConfirmationRef,
+    _ref: ILanguageModelToolConfirmationRef,
   ): ConfirmedReason | undefined {
     return undefined;
   }
   getPostConfirmAction(
-    ref: ILanguageModelToolConfirmationRef,
+    _ref: ILanguageModelToolConfirmationRef,
   ): ConfirmedReason | undefined {
     return undefined;
   }
   getPreConfirmActions(
-    ref: ILanguageModelToolConfirmationRef,
+    _ref: ILanguageModelToolConfirmationRef,
   ): ILanguageModelToolConfirmationActions[] {
     return [];
   }
   getPostConfirmActions(
-    ref: ILanguageModelToolConfirmationRef,
+    _ref: ILanguageModelToolConfirmationRef,
   ): ILanguageModelToolConfirmationActions[] {
     return [];
   }

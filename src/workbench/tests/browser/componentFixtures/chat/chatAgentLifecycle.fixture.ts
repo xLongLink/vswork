@@ -440,8 +440,8 @@ async function renderLifecycle(
         reg.defineInstance(
           IExtensionsWorkbenchService,
           new (class extends mock<IExtensionsWorkbenchService>() {
-            override async getExtensions() {
-              return [];
+            override getExtensions() {
+              return Promise.resolve([]);
             }
           })(),
         );

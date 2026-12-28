@@ -357,7 +357,7 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
           }
           return [];
         }
-        override async createSession(providerId: string) {
+        override async createSession(_providerId: string) {
           return createMicrosoftSession();
         }
       })(),

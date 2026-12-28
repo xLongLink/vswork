@@ -291,7 +291,7 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
     return localize("todo.updated", "Updated todo list");
   }
 
-  private handleRead(todoItems: IChatTodo[], sessionResource: URI): string {
+  private handleRead(todoItems: IChatTodo[], _sessionResource: URI): string {
     if (todoItems.length === 0) {
       return "No todo list found.";
     }

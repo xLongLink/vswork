@@ -183,19 +183,19 @@ class NullContext extends Context {
     super(-1, null);
   }
 
-  public override setValue(key: string, value: any): boolean {
+  public override setValue(_key: string, _value: any): boolean {
     return false;
   }
 
-  public override removeValue(key: string): boolean {
+  public override removeValue(_key: string): boolean {
     return false;
   }
 
-  public override getValue<T>(key: string): T | undefined {
+  public override getValue<T>(_key: string): T | undefined {
     return undefined;
   }
 
-  public override updateParent(parent: Context): string[] {
+  public override updateParent(_parent: Context): string[] {
     return [];
   }
 
@@ -203,7 +203,7 @@ class NullContext extends Context {
     return Object.create(null);
   }
 
-  protected override _getCollectedValue(key: string): any {
+  protected override _getCollectedValue(_key: string): any {
     return undefined;
   }
 }

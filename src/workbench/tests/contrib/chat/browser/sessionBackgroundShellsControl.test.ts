@@ -699,7 +699,7 @@ suite("SessionBackgroundShellsControl", () => {
       })(),
     );
     const startedAt = new Date(0).toISOString();
-    const stop = async () => true;
+    const stop = () => Promise.resolve(true);
     const output = constObservable<ChatBackgroundShellOutput>({
       status: "running",
       text: "",

@@ -20,7 +20,7 @@ class MockGrammarContributions implements IGrammarContributions {
     this.scopeName = scopeName;
   }
 
-  public getGrammar(mode: string): string {
+  public getGrammar(_mode: string): string {
     return this.scopeName;
   }
 }

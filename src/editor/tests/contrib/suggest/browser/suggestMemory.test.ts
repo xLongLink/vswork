@@ -39,13 +39,17 @@ suite("SuggestMemories", function () {
       constructor() {
         super("first");
       }
-      memorize(model: ITextModel, pos: IPosition, item: CompletionItem): void {
+      memorize(
+        _model: ITextModel,
+        _pos: IPosition,
+        _item: CompletionItem,
+      ): void {
         throw new Error("Method not implemented.");
       }
       toJSON(): object {
         throw new Error("Method not implemented.");
       }
-      fromJSON(data: object): void {
+      fromJSON(_data: object): void {
         throw new Error("Method not implemented.");
       }
     })();

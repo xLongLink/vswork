@@ -153,7 +153,7 @@ export abstract class BaseWindow extends Disposable {
     const that = this;
     targetWindow.HTMLElement.prototype.focus = function (
       this: HTMLElement,
-      options?: FocusOptions | undefined,
+      options?: FocusOptions,
     ): void {
       // Ensure the window the element belongs to is focused
       // in scenarios where auxiliary windows are present

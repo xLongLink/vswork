@@ -531,7 +531,7 @@ export class BrowserView extends Disposable {
             }
             // On success, stop searching
             return;
-          } catch (e) {
+          } catch {
             // On failure, just try the next one
           }
         }

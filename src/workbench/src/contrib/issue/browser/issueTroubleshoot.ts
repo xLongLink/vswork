@@ -302,7 +302,7 @@ class TroubleshootIssueService
   }
 
   private askToReproduceIssue(message: string): Promise<TroubleShootResult> {
-    return new Promise((c, e) => {
+    return new Promise((c, _e) => {
       const goodPrompt: IPromptChoice = {
         label: localize("I cannot reproduce", "I Can't Reproduce"),
         run: () => c("good"),

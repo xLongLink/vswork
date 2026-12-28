@@ -50,15 +50,15 @@ suite("debugConfigurationManager", () => {
 
   const adapterManager = <IAdapterManager>{
     getDebugAdapterDescriptor(
-      session: IDebugSession,
-      config: IConfig,
+      _session: IDebugSession,
+      _config: IConfig,
     ): Promise<IDebugAdapterExecutable | undefined> {
       return Promise.resolve(undefined);
     },
 
     activateDebuggers(
-      activationEvent: string,
-      debugType?: string,
+      _activationEvent: string,
+      _debugType?: string,
     ): Promise<void> {
       return Promise.resolve();
     },
@@ -108,7 +108,7 @@ suite("debugConfigurationManager", () => {
     disposables.add(
       _debugConfigurationManager.registerDebugConfigurationProvider({
         type: configurationProviderType,
-        resolveDebugConfiguration: (folderUri, config, token) => {
+        resolveDebugConfiguration: (folderUri, config, _token) => {
           assert.strictEqual(config.type, configurationProviderType);
           return Promise.resolve({
             ...config,
@@ -144,7 +144,7 @@ suite("debugConfigurationManager", () => {
     disposables.add(
       _debugConfigurationManager.registerDebugConfigurationProvider({
         type: configurationProviderType,
-        resolveDebugConfiguration: (folderUri, config, token) => {
+        resolveDebugConfiguration: (folderUri, config, _token) => {
           assert.strictEqual(config.type, configurationProviderType);
           return Promise.resolve({
             ...config,
@@ -157,7 +157,7 @@ suite("debugConfigurationManager", () => {
     disposables.add(
       _debugConfigurationManager.registerDebugConfigurationProvider({
         type: secondProviderType,
-        resolveDebugConfiguration: (folderUri, config, token) => {
+        resolveDebugConfiguration: (folderUri, config, _token) => {
           assert.strictEqual(config.type, secondProviderType);
           return Promise.resolve({
             ...config,

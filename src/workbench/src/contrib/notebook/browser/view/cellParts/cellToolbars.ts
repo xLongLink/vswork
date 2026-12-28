@@ -210,7 +210,7 @@ export class CellTitleToolbarPart extends CellOverlayPart {
 
   private _initialize(
     model: CellTitleToolbarModel,
-    element: ICellViewModel,
+    _element: ICellViewModel,
   ): CellTitleToolbarView {
     if (this._view) {
       return this._view;
@@ -250,7 +250,7 @@ export class CellTitleToolbarPart extends CellOverlayPart {
     return this._view;
   }
 
-  override prepareRenderCell(element: ICellViewModel): void {
+  override prepareRenderCell(_element: ICellViewModel): void {
     this._initializeModel();
   }
 

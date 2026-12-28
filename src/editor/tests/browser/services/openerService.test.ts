@@ -188,7 +188,7 @@ suite("OpenerService", function () {
     store.add(CommandsRegistry.registerCommand(id, function () {}));
 
     await openerService.open(
-      URI.parse("command:" + id).with({ query: '\"123\"' }),
+      URI.parse("command:" + id).with({ query: '"123"' }),
       { allowCommands: true },
     );
     assert.strictEqual(lastCommand!.id, id);
@@ -250,7 +250,7 @@ suite("OpenerService", function () {
     let openCount = 0;
     store.add(
       openerService.registerOpener({
-        open: (resource: URI) => {
+        open: (_resource: URI) => {
           openCount++;
           return Promise.resolve(true);
         },
@@ -679,7 +679,7 @@ suite("OpenerService", function () {
 
     let openCount = 0;
     openerService.registerOpener({
-      open: (resource: URI) => {
+      open: (_resource: URI) => {
         openCount++;
         return Promise.resolve(true);
       },
@@ -716,7 +716,7 @@ suite("OpenerService", function () {
 
     let openCount = 0;
     openerService.registerOpener({
-      open: (resource: URI) => {
+      open: (_resource: URI) => {
         openCount++;
         return Promise.resolve(true);
       },

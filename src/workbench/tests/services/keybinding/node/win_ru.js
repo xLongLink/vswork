@@ -211,7 +211,7 @@ define({
   Digit2: {
     vkey: "VK_2",
     value: "2",
-    withShift: '\"',
+    withShift: '"',
     withAltGr: "",
     withShiftAltGr: "",
   },

@@ -114,11 +114,11 @@ Registry.as<IEditorPaneRegistry>(
 );
 
 class ModelsManagementEditorInputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
-  serialize(input: ModelsManagementEditorInput): string {
+  serialize(_input: ModelsManagementEditorInput): string {
     return "";
   }
 

@@ -139,7 +139,7 @@ export class ChatQueueMessageAction extends Action2 {
     });
   }
 
-  override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
     if (!widget?.viewModel || widget.isTranscriptProgressActive) {
@@ -208,7 +208,7 @@ export class ChatSteerWithMessageAction extends Action2 {
     });
   }
 
-  override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const widgetService = accessor.get(IChatWidgetService);
     const widget = widgetService.lastFocusedWidget;
     if (!widget?.viewModel || widget.isTranscriptProgressActive) {
@@ -259,7 +259,7 @@ export class ChatAskInSideChatAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: unknown[]
+    ..._args: unknown[]
   ): Promise<void> {
     const widgetService = accessor.get(IChatWidgetService);
     const sideChatService = accessor.get(IChatSideChatService);

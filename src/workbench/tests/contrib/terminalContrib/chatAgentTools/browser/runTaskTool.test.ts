@@ -100,7 +100,7 @@ suite("RunTaskTool", () => {
       );
       const result = await tool.invoke(
         invocation({ sessionResource }),
-        async () => 0,
+        () => Promise.resolve(0),
         progress,
         CancellationToken.None,
       );
@@ -125,7 +125,7 @@ suite("RunTaskTool", () => {
     const tool = createTool(new (mock<ITaskService>())());
     const result = await tool.invoke(
       invocation(undefined),
-      async () => 0,
+      () => Promise.resolve(0),
       progress,
       CancellationToken.None,
     );

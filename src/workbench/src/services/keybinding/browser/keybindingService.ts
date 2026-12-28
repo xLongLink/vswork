@@ -1315,7 +1315,7 @@ class UserKeybindings extends Disposable {
                 "object" /* just typeof === object doesn't catch `null` */,
           )
         : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -1476,7 +1476,7 @@ class KeybindingsJsonSchema {
     const knownCommands = new Set<string>();
     const addKnownCommand = (
       commandId: string,
-      description?: string | ILocalizedString | undefined,
+      description?: string | ILocalizedString,
     ) => {
       if (!/^_/.test(commandId)) {
         if (!knownCommands.has(commandId)) {

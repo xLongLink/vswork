@@ -107,7 +107,7 @@ export class ExtensionTipsService
             });
           }
         }
-      } catch (error) {
+      } catch {
         /* Ignore */
       }
     }

@@ -41,7 +41,7 @@ export class RangeUtil {
       range.setEnd(endElement, endOffset);
 
       return range.getClientRects();
-    } catch (e) {
+    } catch {
       // This is life ...
       return null;
     } finally {

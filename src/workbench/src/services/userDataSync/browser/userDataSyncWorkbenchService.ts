@@ -978,7 +978,7 @@ export class UserDataSyncWorkbenchService
         await Event.toPromise(
           Event.filter(
             model.onDidChangeActiveViewDescriptors,
-            (e) => model.activeViewDescriptors.length > 0,
+            (_e) => model.activeViewDescriptors.length > 0,
           ),
         );
       }

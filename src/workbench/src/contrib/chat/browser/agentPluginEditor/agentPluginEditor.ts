@@ -690,7 +690,7 @@ export class AgentPluginEditor extends EditorPane {
       );
 
       return webview;
-    } catch (e) {
+    } catch {
       const p = append(container, $("p.nocontent"));
       p.textContent = noContentCopy;
       return p;

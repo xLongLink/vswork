@@ -193,7 +193,7 @@ class TreeDataProviderDelegate implements vscode.TreeDataProvider<undefined> {
     return (await this.provider).getTreeItem(element);
   }
 
-  async getChildren(parent?: unknown | undefined) {
+  async getChildren(parent?: unknown) {
     this._assertProvider();
     return (await this.provider).getChildren(parent);
   }

@@ -128,7 +128,7 @@ export class UserDataProfilesWorkbenchContribution
       this.userDataProfileService.currentProfile.id,
     );
     this._register(
-      this.userDataProfileService.onDidChangeCurrentProfile((e) => {
+      this.userDataProfileService.onDidChangeCurrentProfile((_e) => {
         this.currentProfileContext.set(
           this.userDataProfileService.currentProfile.id,
         );
@@ -141,7 +141,7 @@ export class UserDataProfilesWorkbenchContribution
         .length > 1,
     );
     this._register(
-      this.userDataProfilesService.onDidChangeProfiles((e) =>
+      this.userDataProfilesService.onDidChangeProfiles((_e) =>
         this.hasProfilesContext.set(
           this.userDataProfilesService.profiles.filter((p) => !p.isInternal)
             .length > 1,
@@ -259,7 +259,7 @@ export class UserDataProfilesWorkbenchContribution
               if (editor) {
                 try {
                   await editor.createNewProfile(resource);
-                } catch (error) {
+                } catch {
                   return false;
                 }
               }
@@ -379,7 +379,7 @@ export class UserDataProfilesWorkbenchContribution
             ],
           });
         }
-        async run(accessor: ServicesAccessor) {
+        async run(_accessor: ServicesAccessor) {
           if (that.userDataProfileService.currentProfile.id !== profile.id) {
             return that.userDataProfileManagementService.switchProfile(profile);
           }
@@ -440,7 +440,7 @@ export class UserDataProfilesWorkbenchContribution
   private registerNewWindowAction(profile: IUserDataProfile): IDisposable {
     const disposables = new DisposableStore();
 
-    const id = `workbench.action.openProfile.${profile.name.replace("/\s+/", "_")}`;
+    const id = `workbench.action.openProfile.${profile.name.replace("/s+/", "_")}`;
     const precondition: ContextKeyExpression | undefined = HAS_PROFILES_CONTEXT;
 
     disposables.add(
@@ -683,7 +683,7 @@ export class UserDataProfilesWorkbenchContribution
             });
           }
 
-          async run(accessor: ServicesAccessor) {
+          async run(_accessor: ServicesAccessor) {
             const editor = await that.openProfilesEditor();
             return editor?.createNewProfile();
           }

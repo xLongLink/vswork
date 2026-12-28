@@ -2064,7 +2064,7 @@ export class List<T> implements ISpliceable<T>, IDisposable {
   }
 
   protected createMouseController(
-    options: IListOptions<T>,
+    _options: IListOptions<T>,
   ): MouseController<T> {
     return new MouseController(this);
   }

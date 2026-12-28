@@ -344,8 +344,8 @@ export class TestHistoryService implements IHistoryService {
   getHistory(): readonly (EditorInput | IResourceEditorInput)[] {
     return [];
   }
-  async openNextRecentlyUsedEditor(group?: GroupIdentifier): Promise<void> {}
-  async openPreviouslyUsedEditor(group?: GroupIdentifier): Promise<void> {}
+  async openNextRecentlyUsedEditor(_group?: GroupIdentifier): Promise<void> {}
+  async openPreviouslyUsedEditor(_group?: GroupIdentifier): Promise<void> {}
   getLastActiveWorkspaceRoot(_schemeFilter: string): URI | undefined {
     return this.root;
   }
@@ -390,7 +390,7 @@ export class TestWorkingCopy extends Disposable implements IWorkingCopy {
     }
   }
 
-  setContent(content: string): void {
+  setContent(_content: string): void {
     this._onDidChangeContent.fire();
   }
 
@@ -415,12 +415,12 @@ export class TestWorkingCopy extends Disposable implements IWorkingCopy {
     return true;
   }
 
-  async revert(options?: IRevertOptions): Promise<void> {
+  async revert(_options?: IRevertOptions): Promise<void> {
     this.setDirty(false);
   }
 
-  async backup(token: CancellationToken): Promise<IWorkingCopyBackup> {
-    return {};
+  backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {
+    return Promise.resolve({});
   }
 }
 
@@ -430,15 +430,13 @@ export function createFileStat(
   isFile?: boolean,
   isDirectory?: boolean,
   isSymbolicLink?: boolean,
-  children?:
-    | {
-        resource: URI;
-        isFile?: boolean;
-        isDirectory?: boolean;
-        isSymbolicLink?: boolean;
-        executable?: boolean;
-      }[]
-    | undefined,
+  children?: {
+    resource: URI;
+    isFile?: boolean;
+    isDirectory?: boolean;
+    isSymbolicLink?: boolean;
+    executable?: boolean;
+  }[],
   executable?: boolean,
 ): IFileStatWithMetadata {
   return {
@@ -479,67 +477,67 @@ export class TestWorkingCopyFileService implements IWorkingCopyFileService {
     Event.None;
 
   addFileOperationParticipant(
-    participant: IWorkingCopyFileOperationParticipant,
+    _participant: IWorkingCopyFileOperationParticipant,
   ): IDisposable {
     return Disposable.None;
   }
 
   readonly hasSaveParticipants = false;
   addSaveParticipant(
-    participant: IStoredFileWorkingCopySaveParticipant,
+    _participant: IStoredFileWorkingCopySaveParticipant,
   ): IDisposable {
     return Disposable.None;
   }
   async runSaveParticipants(
-    workingCopy: IWorkingCopy,
-    context: IStoredFileWorkingCopySaveParticipantContext,
-    progress: IProgress<IProgressStep>,
-    token: CancellationToken,
+    _workingCopy: IWorkingCopy,
+    _context: IStoredFileWorkingCopySaveParticipantContext,
+    _progress: IProgress<IProgressStep>,
+    _token: CancellationToken,
   ): Promise<void> {}
 
   async delete(
-    operations: IDeleteOperation[],
-    token: CancellationToken,
-    undoInfo?: IFileOperationUndoRedoInfo,
+    _operations: IDeleteOperation[],
+    _token: CancellationToken,
+    _undoInfo?: IFileOperationUndoRedoInfo,
   ): Promise<void> {}
 
   registerWorkingCopyProvider(
-    provider: (resourceOrFolder: URI) => IWorkingCopy[],
+    _provider: (resourceOrFolder: URI) => IWorkingCopy[],
   ): IDisposable {
     return Disposable.None;
   }
 
-  getDirty(resource: URI): IWorkingCopy[] {
+  getDirty(_resource: URI): IWorkingCopy[] {
     return [];
   }
 
   create(
-    operations: ICreateFileOperation[],
-    token: CancellationToken,
-    undoInfo?: IFileOperationUndoRedoInfo,
+    _operations: ICreateFileOperation[],
+    _token: CancellationToken,
+    _undoInfo?: IFileOperationUndoRedoInfo,
   ): Promise<IFileStatWithMetadata[]> {
     throw new Error("Method not implemented.");
   }
   createFolder(
-    operations: ICreateOperation[],
-    token: CancellationToken,
-    undoInfo?: IFileOperationUndoRedoInfo,
+    _operations: ICreateOperation[],
+    _token: CancellationToken,
+    _undoInfo?: IFileOperationUndoRedoInfo,
   ): Promise<IFileStatWithMetadata[]> {
     throw new Error("Method not implemented.");
   }
 
   move(
-    operations: IMoveOperation[],
-    token: CancellationToken,
-    undoInfo?: IFileOperationUndoRedoInfo,
+    _operations: IMoveOperation[],
+    _token: CancellationToken,
+    _undoInfo?: IFileOperationUndoRedoInfo,
   ): Promise<IFileStatWithMetadata[]> {
     throw new Error("Method not implemented.");
   }
 
   copy(
-    operations: ICopyOperation[],
-    token: CancellationToken,
-    undoInfo?: IFileOperationUndoRedoInfo,
+    _operations: ICopyOperation[],
+    _token: CancellationToken,
+    _undoInfo?: IFileOperationUndoRedoInfo,
   ): Promise<IFileStatWithMetadata[]> {
     throw new Error("Method not implemented.");
   }
@@ -560,32 +558,32 @@ export const TestProductService = { _serviceBrand: undefined, ...product };
 export class TestActivityService implements IActivityService {
   _serviceBrand: undefined;
   onDidChangeActivity = Event.None;
-  getViewContainerActivities(viewContainerId: string): IActivity[] {
+  getViewContainerActivities(_viewContainerId: string): IActivity[] {
     return [];
   }
-  getActivity(id: string): IActivity[] {
+  getActivity(_id: string): IActivity[] {
     return [];
   }
   showViewContainerActivity(
-    viewContainerId: string,
-    badge: IActivity,
+    _viewContainerId: string,
+    _badge: IActivity,
   ): IDisposable {
     return this;
   }
-  showViewActivity(viewId: string, badge: IActivity): IDisposable {
+  showViewActivity(_viewId: string, _badge: IActivity): IDisposable {
     return this;
   }
   readonly onDidChangeViewTitleBadge = Event.None;
-  showViewTitleBadge(viewId: string, badge: IViewTitleBadge): IDisposable {
+  showViewTitleBadge(_viewId: string, _badge: IViewTitleBadge): IDisposable {
     return this;
   }
-  getViewTitleBadge(viewId: string): IViewTitleBadge | undefined {
+  getViewTitleBadge(_viewId: string): IViewTitleBadge | undefined {
     return undefined;
   }
-  showAccountsActivity(activity: IActivity): IDisposable {
+  showAccountsActivity(_activity: IActivity): IDisposable {
     return this;
   }
-  showGlobalActivity(activity: IActivity): IDisposable {
+  showGlobalActivity(_activity: IActivity): IDisposable {
     return this;
   }
 
@@ -617,24 +615,21 @@ export const NullFilesConfigurationService =
       throw new Error("Method not implemented.");
     }
     enableAutoSaveAfterShortDelay(
-      resourceOrEditor: URI | EditorInput,
+      _resourceOrEditor: URI | EditorInput,
     ): IDisposable {
       throw new Error("Method not implemented.");
     }
-    disableAutoSave(resourceOrEditor: URI | EditorInput): IDisposable {
+    disableAutoSave(_resourceOrEditor: URI | EditorInput): IDisposable {
       throw new Error("Method not implemented.");
     }
-    isReadonly(resource: URI, stat?: IBaseFileStat | undefined): boolean {
+    isReadonly(_resource: URI, _stat?: IBaseFileStat): boolean {
       return false;
     }
     async updateReadonly(
       _resource: URI | URI[],
       _readonly: boolean | IMarkdownString | "toggle" | "reset",
     ): Promise<void> {}
-    preventSaveConflicts(
-      resource: URI,
-      language?: string | undefined,
-    ): boolean {
+    preventSaveConflicts(_resource: URI, _language?: string): boolean {
       throw new Error("Method not implemented.");
     }
   })();
@@ -687,7 +682,7 @@ export class TestWorkspaceTrustManagementService
   }
 
   addWorkspaceTrustTransitionParticipant(
-    participant: IWorkspaceTrustTransitionParticipant,
+    _participant: IWorkspaceTrustTransitionParticipant,
   ): IDisposable {
     throw new Error("Method not implemented.");
   }
@@ -696,7 +691,7 @@ export class TestWorkspaceTrustManagementService
     throw new Error("Method not implemented.");
   }
 
-  setParentFolderTrust(trusted: boolean): Promise<void> {
+  setParentFolderTrust(_trusted: boolean): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
@@ -728,7 +723,7 @@ export class TestWorkspaceTrustManagementService
     this.trustedUris = new ResourceSet(folders);
   }
 
-  async setUrisTrust(uris: URI[], trusted: boolean): Promise<void> {
+  async setUrisTrust(_uris: URI[], _trusted: boolean): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
@@ -805,7 +800,7 @@ export class TestWorkspaceTrustRequestService
     super();
   }
 
-  requestOpenUrisHandler = async (uris: URI[]) => {
+  requestOpenUrisHandler = async (_uris: URI[]) => {
     return WorkspaceTrustUriResponse.Open;
   };
 
@@ -814,21 +809,21 @@ export class TestWorkspaceTrustRequestService
   }
 
   async completeOpenFilesTrustRequest(
-    result: WorkspaceTrustUriResponse,
-    saveResponse: boolean,
+    _result: WorkspaceTrustUriResponse,
+    _saveResponse: boolean,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
   async completeResourcesTrustRequest(
-    uri: URI,
-    result: WorkspaceTrustUriResponse,
+    _uri: URI,
+    _result: WorkspaceTrustUriResponse,
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
   async requestResourcesTrust(
-    options: ResourceTrustRequestOptions,
+    _options: ResourceTrustRequestOptions,
   ): Promise<boolean | undefined> {
     return this._trusted;
   }
@@ -837,12 +832,12 @@ export class TestWorkspaceTrustRequestService
     throw new Error("Method not implemented.");
   }
 
-  async completeWorkspaceTrustRequest(trusted?: boolean): Promise<void> {
+  async completeWorkspaceTrustRequest(_trusted?: boolean): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
   async requestWorkspaceTrust(
-    options?: WorkspaceTrustRequestOptions,
+    _options?: WorkspaceTrustRequestOptions,
   ): Promise<boolean> {
     return this._trusted;
   }
@@ -860,30 +855,26 @@ export class TestMarkerService implements IMarkerService {
   getStatistics(): MarkerStatistics {
     throw new Error("Method not implemented.");
   }
-  isSourceTruncated(resource: URI): boolean {
+  isSourceTruncated(_resource: URI): boolean {
     return false;
   }
   changeOne(
-    owner: string,
-    resource: URI,
-    markers: IMarkerData[],
-    options?: IMarkerChangeOptions,
+    _owner: string,
+    _resource: URI,
+    _markers: IMarkerData[],
+    _options?: IMarkerChangeOptions,
   ): void {}
-  changeAll(owner: string, data: IResourceMarker[]): void {}
-  remove(owner: string, resources: URI[]): void {}
-  read(
-    filter?:
-      | {
-          owner?: string | undefined;
-          resource?: URI | undefined;
-          severities?: number | undefined;
-          take?: number | undefined;
-        }
-      | undefined,
-  ): IMarker[] {
+  changeAll(_owner: string, _data: IResourceMarker[]): void {}
+  remove(_owner: string, _resources: URI[]): void {}
+  read(_filter?: {
+    owner?: string | undefined;
+    resource?: URI | undefined;
+    severities?: number | undefined;
+    take?: number | undefined;
+  }): IMarker[] {
     return [];
   }
-  installResourceFilter(resource: URI, reason: string): IDisposable {
+  installResourceFilter(_resource: URI, _reason: string): IDisposable {
     return {
       dispose: () => {
         /* TODO: Implement cleanup logic */
@@ -995,7 +986,7 @@ export class TestFileService implements IFileService {
 
   async readFile(
     resource: URI,
-    options?: IReadFileOptions | undefined,
+    _options?: IReadFileOptions,
   ): Promise<IFileContent> {
     if (this.readShouldThrowError) {
       throw this.readShouldThrowError;
@@ -1012,7 +1003,7 @@ export class TestFileService implements IFileService {
 
   async readFileStream(
     resource: URI,
-    options?: IReadFileStreamOptions | undefined,
+    _options?: IReadFileStreamOptions,
   ): Promise<IFileStreamContent> {
     if (this.readShouldThrowError) {
       throw this.readShouldThrowError;
@@ -1031,7 +1022,7 @@ export class TestFileService implements IFileService {
   async writeFile(
     resource: URI,
     bufferOrReadable: VSBuffer | VSBufferReadable,
-    options?: IWriteFileOptions,
+    _options?: IWriteFileOptions,
   ): Promise<IFileStatWithMetadata> {
     await timeout(0);
 
@@ -1143,7 +1134,7 @@ export class TestFileService implements IFileService {
     _options?: { useTrash?: boolean; recursive?: boolean },
   ): Promise<void> {}
 
-  createWatcher(resource: URI, options: IWatchOptions): IFileSystemWatcher {
+  createWatcher(_resource: URI, _options: IWatchOptions): IFileSystemWatcher {
     return {
       onDidChange: Event.None,
       dispose: () => {},
@@ -1169,33 +1160,34 @@ export class TestFileService implements IFileService {
   }
   dispose(): void {}
 
-  async canCreateFile(
-    source: URI,
-    options?: ICreateFileOptions,
+  canCreateFile(
+    _source: URI,
+    _options?: ICreateFileOptions,
   ): Promise<Error | true> {
-    return true;
+    return Promise.resolve(true);
   }
-  async canMove(
-    source: URI,
-    target: URI,
-    overwrite?: boolean | undefined,
+  canMove(
+    _source: URI,
+    _target: URI,
+    _overwrite?: boolean,
   ): Promise<Error | true> {
-    return true;
+    return Promise.resolve(true);
   }
-  async canCopy(
-    source: URI,
-    target: URI,
-    overwrite?: boolean | undefined,
+  canCopy(
+    _source: URI,
+    _target: URI,
+    _overwrite?: boolean,
   ): Promise<Error | true> {
-    return true;
+    return Promise.resolve(true);
   }
-  async canDelete(
-    resource: URI,
-    options?:
-      | { useTrash?: boolean | undefined; recursive?: boolean | undefined }
-      | undefined,
+  canDelete(
+    _resource: URI,
+    _options?: {
+      useTrash?: boolean | undefined;
+      recursive?: boolean | undefined;
+    },
   ): Promise<Error | true> {
-    return true;
+    return Promise.resolve(true);
   }
 }
 
@@ -1213,7 +1205,7 @@ export class InMemoryTestFileService extends TestFileService {
 
   override async readFile(
     resource: URI,
-    options?: IReadFileOptions | undefined,
+    _options?: IReadFileOptions,
   ): Promise<IFileContent> {
     if (this.readShouldThrowError) {
       throw this.readShouldThrowError;
@@ -1240,7 +1232,7 @@ export class InMemoryTestFileService extends TestFileService {
   override async writeFile(
     resource: URI,
     bufferOrReadable: VSBuffer | VSBufferReadable,
-    options?: IWriteFileOptions,
+    _options?: IWriteFileOptions,
   ): Promise<IFileStatWithMetadata> {
     await timeout(0);
 
@@ -1295,7 +1287,7 @@ export class TestChatEntitlementService implements IChatEntitlementService {
   readonly onDidChangeUsageBasedBilling = Event.None;
   readonly quotas = {};
 
-  update(token: CancellationToken): Promise<void> {
+  update(_token: CancellationToken): Promise<void> {
     throw new Error("Method not implemented.");
   }
 

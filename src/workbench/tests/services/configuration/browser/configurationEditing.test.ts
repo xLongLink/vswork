@@ -79,11 +79,11 @@ import { IEditorService } from "../../../../src/services/editor/common/editorSer
 const ROOT = URI.file("tests").with({ scheme: "vscode-tests" });
 
 class ConfigurationCache implements IConfigurationCache {
-  needsCaching(resource: URI): boolean {
+  needsCaching(_resource: URI): boolean {
     return false;
   }
-  async read(): Promise<string> {
-    return "";
+  read(): Promise<string> {
+    return Promise.resolve("");
   }
   async write(): Promise<void> {}
   async remove(): Promise<void> {}

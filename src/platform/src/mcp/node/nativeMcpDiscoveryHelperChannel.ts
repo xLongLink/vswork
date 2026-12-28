@@ -21,14 +21,14 @@ export class NativeMcpDiscoveryHelperChannel implements IServerChannel<RemoteAge
     private nativeMcpDiscoveryHelperService: INativeMcpDiscoveryHelperService,
   ) {}
 
-  listen<T>(context: RemoteAgentConnectionContext, event: string): Event<T> {
+  listen<T>(_context: RemoteAgentConnectionContext, _event: string): Event<T> {
     throw new Error("Invalid listen");
   }
 
   async call<T>(
     context: RemoteAgentConnectionContext,
     command: string,
-    args?: unknown,
+    _args?: unknown,
   ): Promise<T> {
     const uriTransformer = this.getUriTransformer?.(context);
     switch (command) {

@@ -543,7 +543,7 @@ export class RipgrepParser extends EventEmitter {
     let parsedLine: IRgMessage;
     try {
       parsedLine = JSON.parse(outputLine);
-    } catch (e) {
+    } catch {
       throw new Error(`malformed line from rg: ${outputLine}`);
     }
 
@@ -586,7 +586,7 @@ export class RipgrepParser extends EventEmitter {
     }
 
     const ranges = coalesce(
-      data.submatches.map((match, i) => {
+      data.submatches.map((match, _i) => {
         if (this.hitLimit) {
           return null;
         }

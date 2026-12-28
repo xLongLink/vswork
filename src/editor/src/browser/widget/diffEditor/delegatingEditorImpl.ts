@@ -42,7 +42,7 @@ export abstract class DelegatingEditor extends Disposable implements IEditor {
   abstract updateOptions(newOptions: IEditorOptions): void;
   abstract onVisible(): void;
   abstract onHide(): void;
-  abstract layout(dimension?: IDimension | undefined): void;
+  abstract layout(dimension?: IDimension): void;
   abstract hasTextFocus(): boolean;
   abstract saveViewState(): IEditorViewState | null;
   abstract restoreViewState(state: IEditorViewState | null): void;

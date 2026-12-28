@@ -40,7 +40,7 @@ suite("PathExecutableCache", () => {
     test("results are the same on successive calls when PATH lists a folder twice", async () => {
       const path = require("path");
       const fixtureDir = path.resolve(
-        __dirname.replace(/out[\/].*$/, "src/test/env"),
+        __dirname.replace(/out[/].*$/, "src/test/env"),
         "../fixtures/symlink-test",
       );
       const env = { PATH: `${fixtureDir}:${fixtureDir}` };
@@ -60,7 +60,7 @@ suite("PathExecutableCache", () => {
       const path = require("path");
       // Always use the source fixture directory to ensure symlinks are present
       const fixtureDir = path.resolve(
-        __dirname.replace(/out[\/].*$/, "src/test/env"),
+        __dirname.replace(/out[/].*$/, "src/test/env"),
         "../fixtures/symlink-test",
       );
       const env = { PATH: fixtureDir };

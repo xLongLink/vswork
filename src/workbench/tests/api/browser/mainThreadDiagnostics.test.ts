@@ -36,7 +36,7 @@ suite("MainThreadDiagnostics", function () {
         extensionHostKind = ExtensionHostKind.LocalProcess;
         dispose() {}
         assertRegistered() {}
-        set(v: any): any {
+        set(_v: any): any {
           return null;
         }
         getProxy(): any {
@@ -109,7 +109,7 @@ suite("MainThreadDiagnostics", function () {
           extensionHostKind = ExtensionHostKind.LocalProcess;
           dispose() {}
           assertRegistered() {}
-          set(v: any): any {
+          set(_v: any): any {
             return null;
           }
           getProxy(): any {
@@ -184,7 +184,7 @@ suite("MainThreadDiagnostics", function () {
           extensionHostKind = ExtensionHostKind.LocalProcess;
           dispose() {}
           assertRegistered() {}
-          set(v: any): any {
+          set(_v: any): any {
             return null;
           }
           getProxy(): any {

@@ -224,7 +224,7 @@ export class TerminalCompletionItem extends SimpleCompletionItem {
             this.completion.documentation = resolved.documentation;
           }
         }
-      } catch (error) {
+      } catch {
         return undefined;
       }
     })();
@@ -243,6 +243,6 @@ function isFile(completion: ITerminalCompletion): boolean {
 function shouldPenalizeForPunctuation(label: string): boolean {
   return (
     basename(label).startsWith("_") ||
-    /^[\[\]\{\}\(\)\.,;:!?\/\\\-_@#~*%^=$]+$/.test(label)
+    /^[[\]{}().,;:!?/\\\-_@#~*%^=$]+$/.test(label)
   );
 }

@@ -96,15 +96,15 @@ registerWorkbenchContribution2(
 );
 
 class ProcessExplorerEditorInputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
-  serialize(editorInput: EditorInput): string {
+  serialize(_editorInput: EditorInput): string {
     return "";
   }
 
-  deserialize(instantiationService: IInstantiationService): EditorInput {
+  deserialize(_instantiationService: IInstantiationService): EditorInput {
     return ProcessExplorerEditorInput.instance;
   }
 }

@@ -119,7 +119,7 @@ function parseRemoteUrl(
   try {
     // Normalize git shorthand syntax (git@github.com:user/repo.git) into an explicit ssh:// url
     // See https://git-scm.com/docs/git-clone/2.35.0#_git_urls
-    if (/^[\w\d\-]+@/i.test(fetchUrl)) {
+    if (/^[\w\d-]+@/i.test(fetchUrl)) {
       const parts = fetchUrl.split(":");
       if (parts.length !== 2) {
         return undefined;
@@ -152,8 +152,8 @@ function parseRemoteUrl(
     const rawHost = extractedHost.toLowerCase().replace(/:\d+$/, ""); // Remove optional port
 
     const normalizedHost = rawHost
-      .replace(/^[\w\-]+-/, "") // Remove common ssh syntax: abc-github.com
-      .replace(/-[\w\-]+$/, ""); // Remove common ssh syntax: github.com-abc
+      .replace(/^[\w-]+-/, "") // Remove common ssh syntax: abc-github.com
+      .replace(/-[\w-]+$/, ""); // Remove common ssh syntax: github.com-abc
 
     return {
       scheme: repoUrl.scheme,
@@ -161,7 +161,7 @@ function parseRemoteUrl(
       rawHost,
       path: path,
     };
-  } catch (err) {
+  } catch {
     return undefined;
   }
 }

@@ -38,7 +38,7 @@ function getParentWindowIfSameOrigin(w: Window): Window | null {
     ) {
       return null;
     }
-  } catch (e) {
+  } catch {
     return null;
   }
 

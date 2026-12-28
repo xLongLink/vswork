@@ -96,7 +96,7 @@ suite("richEditBrackets", () => {
 
   test("issue #3894: [Handlebars] Curly braces edit issues", () => {
     const result = findPrevBracketInRange(
-      /(\-\-!<)|(>\-\-)|(\{\{)|(\}\})/i,
+      /(--!<)|(>--)|(\{\{)|(\}\})/i,
       "{{asd}}",
       0,
       2,

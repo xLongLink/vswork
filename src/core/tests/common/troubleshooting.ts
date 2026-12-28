@@ -14,7 +14,7 @@ class DisposableTracker implements IDisposableTracker {
   trackDisposable(x: IDisposable): void {
     this.allDisposables.push([x, new Error().stack!]);
   }
-  setParent(child: IDisposable, parent: IDisposable): void {
+  setParent(child: IDisposable, _parent: IDisposable): void {
     for (let idx = 0; idx < this.allDisposables.length; idx++) {
       if (this.allDisposables[idx][0] === child) {
         this.allDisposables.splice(idx, 1);
@@ -30,7 +30,7 @@ class DisposableTracker implements IDisposableTracker {
       }
     }
   }
-  markAsSingleton(disposable: IDisposable): void {
+  markAsSingleton(_disposable: IDisposable): void {
     // noop
   }
 }

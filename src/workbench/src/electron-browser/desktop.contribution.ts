@@ -757,7 +757,7 @@ import product from "@vswork/platform/product/common/product.js";
         type: "array",
         description: localize(
           "argv.enebleProposedApi",
-          "Enable proposed APIs for a list of extension ids (such as \`vscode.git\`). Proposed APIs are unstable and subject to breaking without warning at any time. This should only be set for extension development and testing purposes.",
+          "Enable proposed APIs for a list of extension ids (such as `vscode.git`). Proposed APIs are unstable and subject to breaking without warning at any time. This should only be set for extension development and testing purposes.",
         ),
         items: {
           type: "string",

@@ -379,8 +379,8 @@ function renderWidget(
           override getMcpServers() {
             return [];
           }
-          override async whenCustomizationsReady(): Promise<boolean> {
-            return true;
+          override whenCustomizationsReady(): Promise<boolean> {
+            return Promise.resolve(true);
           }
         })(),
       );

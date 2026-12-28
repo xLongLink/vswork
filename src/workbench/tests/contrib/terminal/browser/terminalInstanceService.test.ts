@@ -15,7 +15,7 @@ suite("Workbench - TerminalInstanceService", () => {
 
   let terminalInstanceService: ITerminalInstanceService;
 
-  setup(async () => {
+  setup(() => {
     const instantiationService = workbenchInstantiationService(
       undefined,
       store,

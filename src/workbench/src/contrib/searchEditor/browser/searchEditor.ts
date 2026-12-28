@@ -105,7 +105,7 @@ import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDele
 import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
 import { ISearchResult } from "../../search/browser/searchTreeModel/searchTreeCommon.js";
 
-const RESULT_LINE_REGEX = /^(\s+)(\d+)(: |  )(\s*)(.*)$/;
+const RESULT_LINE_REGEX = /^(\s+)(\d+)(: | {2})(\s*)(.*)$/;
 const FILE_LINE_REGEX = /^(\S.*):$/;
 const DEFAULT_QUERY_EDITOR_LAYOUT_OFFSET = 28;
 
@@ -938,7 +938,7 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
         folderResources.map((folder) => folder.uri),
         options,
       );
-    } catch (err) {
+    } catch {
       return;
     }
 

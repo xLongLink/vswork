@@ -386,7 +386,7 @@ export function loadKeyTargets(storage: IStorage): IKeyTargets {
   if (keysRaw) {
     try {
       return JSON.parse(keysRaw);
-    } catch (error) {
+    } catch {
       // Fail gracefully
     }
   }
@@ -1021,7 +1021,7 @@ export class InMemoryStorageService extends AbstractStorageService {
     return false;
   }
 
-  hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean {
+  hasScope(_scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean {
     return false;
   }
 }
@@ -1039,7 +1039,7 @@ export async function logStorage(
   const safeParse = (value: string) => {
     try {
       return JSON.parse(value);
-    } catch (error) {
+    } catch {
       return value;
     }
   };

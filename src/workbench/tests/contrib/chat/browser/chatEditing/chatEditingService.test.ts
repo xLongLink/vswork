@@ -230,8 +230,8 @@ suite("ChatEditingService", function () {
     const chatAgentService = insta.get(IChatAgentService);
 
     const agent: IChatAgentImplementation = {
-      async invoke(request, progress, history, token) {
-        return {};
+      invoke(_request, _progress, _history, _token) {
+        return Promise.resolve({});
       },
     };
     store.add(
@@ -262,7 +262,7 @@ suite("ChatEditingService", function () {
     );
   });
 
-  teardown(async () => {
+  teardown(() => {
     store.clear();
   });
 

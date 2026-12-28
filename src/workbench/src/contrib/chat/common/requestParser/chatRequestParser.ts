@@ -50,8 +50,8 @@ import {
   chatVariableLeader,
 } from "./chatParserTypes.js";
 
-export const agentReg = /^@([\w_\-\.]+)(?=(\s|$|\b))/i; // An @-agent
-export const variableReg = /^#([\w_\-]+)(:\d+)?(?=(\s|$|\b))/i; // A #-variable with an optional numeric : arg (@response:2)
+export const agentReg = /^@([\w_\-.]+)(?=(\s|$|\b))/i; // An @-agent
+export const variableReg = /^#([\w_-]+)(:\d+)?(?=(\s|$|\b))/i; // A #-variable with an optional numeric : arg (@response:2)
 export const slashReg = new RegExp(
   String.raw`^/(${slashCommandNamePattern})(?=(\s|$|\b))`,
   "iu",

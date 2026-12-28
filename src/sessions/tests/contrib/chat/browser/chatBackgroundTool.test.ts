@@ -204,7 +204,7 @@ suite("Sessions - Set Chat Background tool", () => {
                 ? { sessionResource: chatResource }
                 : undefined,
           },
-          async () => 0,
+          () => Promise.resolve(0),
           { report: () => {} },
           token,
         );

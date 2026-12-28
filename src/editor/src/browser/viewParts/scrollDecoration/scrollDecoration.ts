@@ -73,7 +73,7 @@ export class ScrollDecorationViewPart extends ViewPart {
   // --- begin event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     const options = this._context.configuration.options;
     const scrollbar = options.get(EditorOption.scrollbar);
@@ -91,11 +91,11 @@ export class ScrollDecorationViewPart extends ViewPart {
 
   // --- end event handlers
 
-  public prepareRender(ctx: RenderingContext): void {
+  public prepareRender(_ctx: RenderingContext): void {
     // Nothing to read
   }
 
-  public render(ctx: RestrictedRenderingContext): void {
+  public render(_ctx: RestrictedRenderingContext): void {
     this._domNode.setWidth(this._width);
     this._domNode.setClassName(this._shouldShow ? "scroll-decoration" : "");
   }

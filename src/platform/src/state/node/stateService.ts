@@ -86,10 +86,7 @@ export class FileStorage extends Disposable {
     return res as T;
   }
 
-  setItem(
-    key: string,
-    data?: object | string | number | boolean | undefined | null,
-  ): void {
+  setItem(key: string, data?: object | string | number | boolean | null): void {
     this.setItems([{ key, data }]);
   }
 
@@ -225,10 +222,7 @@ export class StateService
 {
   declare readonly _serviceBrand: undefined;
 
-  setItem(
-    key: string,
-    data?: object | string | number | boolean | undefined | null,
-  ): void {
+  setItem(key: string, data?: object | string | number | boolean | null): void {
     this.fileStorage.setItem(key, data);
   }
 

@@ -35,7 +35,7 @@ suite("ExtHostTask", () => {
 
   function createTaskService(
     provider: vscode.TaskProvider,
-    createTaskId: () => Promise<string> = async () => "task-id",
+    createTaskId: () => Promise<string> = () => Promise.resolve("task-id"),
   ): TestExtHostTask {
     const proxy = new (class extends mock<MainThreadTaskShape>() {
       override async $registerSupportedExecutions(): Promise<void> {}

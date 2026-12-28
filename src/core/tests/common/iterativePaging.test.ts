@@ -34,7 +34,7 @@ function createTestPager(
   return {
     firstPage: createPage(currentPage++),
     getNextPage: async (
-      cancellationToken: CancellationToken,
+      _cancellationToken: CancellationToken,
     ): Promise<IIterativePage<number>> => {
       if (currentPage >= maxPages) {
         return { items: [], hasMore: false };
@@ -111,7 +111,7 @@ suite("IterativePagedModel", () => {
     assert.strictEqual(lengths[1], 30); // 30 items, no sentinel
   });
 
-  test("accessing regular items does not trigger loading", async () => {
+  test("accessing regular items does not trigger loading", () => {
     const pager = createTestPager(10, 3);
     const model = store.add(new IterativePagedModel(pager));
 

@@ -306,7 +306,7 @@ suite("Editor Model - Model Decorations", () => {
 
   test("decorations emit event on add", () => {
     let listenerCalled = 0;
-    const disposable = thisModel.onDidChangeDecorations((e) => {
+    const disposable = thisModel.onDidChangeDecorations((_e) => {
       listenerCalled++;
     });
     addDecoration(thisModel, 1, 2, 3, 2, "myType");
@@ -317,7 +317,7 @@ suite("Editor Model - Model Decorations", () => {
   test("decorations emit event on change", () => {
     let listenerCalled = 0;
     const decId = addDecoration(thisModel, 1, 2, 3, 2, "myType");
-    const disposable = thisModel.onDidChangeDecorations((e) => {
+    const disposable = thisModel.onDidChangeDecorations((_e) => {
       listenerCalled++;
     });
     thisModel.changeDecorations((changeAccessor) => {
@@ -330,7 +330,7 @@ suite("Editor Model - Model Decorations", () => {
   test("decorations emit event on remove", () => {
     let listenerCalled = 0;
     const decId = addDecoration(thisModel, 1, 2, 3, 2, "myType");
-    const disposable = thisModel.onDidChangeDecorations((e) => {
+    const disposable = thisModel.onDidChangeDecorations((_e) => {
       listenerCalled++;
     });
     thisModel.changeDecorations((changeAccessor) => {
@@ -344,7 +344,7 @@ suite("Editor Model - Model Decorations", () => {
     let listenerCalled = 0;
     addDecoration(thisModel, 1, 2, 3, 2, "myType");
 
-    const disposable = thisModel.onDidChangeDecorations((e) => {
+    const disposable = thisModel.onDidChangeDecorations((_e) => {
       listenerCalled++;
     });
 
@@ -356,7 +356,7 @@ suite("Editor Model - Model Decorations", () => {
   test("decorations do not emit event on no-op deltaDecorations", () => {
     let listenerCalled = 0;
 
-    const disposable = thisModel.onDidChangeDecorations((e) => {
+    const disposable = thisModel.onDidChangeDecorations((_e) => {
       listenerCalled++;
     });
 

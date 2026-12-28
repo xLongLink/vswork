@@ -95,7 +95,7 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
         return undefined;
       }
       if (!this._idle) {
-        this._idle = new Promise<any>((c, e) => {
+        this._idle = new Promise<any>((c, _e) => {
           this._completeIdle = c;
         });
       }
@@ -168,7 +168,7 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
 
   public dispose() {}
 
-  public assertRegistered(identifiers: ProxyIdentifier<any>[]): void {
+  public assertRegistered(_identifiers: ProxyIdentifier<any>[]): void {
     throw new Error("Not implemented!");
   }
 }

@@ -1241,7 +1241,7 @@ export class TerminalSandboxEngine extends Disposable {
   }
 
   private _containsGlobPattern(path: string): boolean {
-    return /[*?{\[]/.test(path);
+    return /[*?{[]/.test(path);
   }
 
   private _getCommandRuntimeFileSystemPaths(

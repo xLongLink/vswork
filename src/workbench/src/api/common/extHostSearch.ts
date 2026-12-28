@@ -256,9 +256,9 @@ export class ExtHostSearch implements IExtHostSearch {
   }
 
   async doInternalFileSearchWithCustomCallback(
-    query: IFileQuery,
-    token: CancellationToken,
-    handleFileMatch: (data: URI[]) => void,
+    _query: IFileQuery,
+    _token: CancellationToken,
+    _handleFileMatch: (data: URI[]) => void,
   ): Promise<ISearchCompleteStats> {
     return { messages: [] };
   }
@@ -327,7 +327,7 @@ export class ExtHostSearch implements IExtHostSearch {
     return new TextSearchManager(
       { query, provider },
       {
-        readdir: (resource) => Promise.resolve([]),
+        readdir: (_resource) => Promise.resolve([]),
         toCanonicalName: (encoding) => encoding,
       },
       "textSearchProvider",
@@ -341,7 +341,7 @@ export class ExtHostSearch implements IExtHostSearch {
     return new TextSearchManager(
       { query, provider },
       {
-        readdir: (resource) => Promise.resolve([]),
+        readdir: (_resource) => Promise.resolve([]),
         toCanonicalName: (encoding) => encoding,
       },
       "aiTextSearchProvider",

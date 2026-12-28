@@ -32,25 +32,25 @@ export class ExtHostInteractive implements ExtHostInteractiveShape {
         new ApiCommandArgument(
           "showOptions",
           "Show Options",
-          (v) => true,
+          (_v) => true,
           (v) => v,
         ),
         new ApiCommandArgument(
           "resource",
           "Interactive resource Uri",
-          (v) => true,
+          (_v) => true,
           (v) => v,
         ),
         new ApiCommandArgument(
           "controllerId",
           "Notebook controller Id",
-          (v) => true,
+          (_v) => true,
           (v) => v,
         ),
         new ApiCommandArgument(
           "title",
           "Interactive editor title",
-          (v) => true,
+          (_v) => true,
           (v) => v,
         ),
       ],
@@ -105,7 +105,7 @@ export class ExtHostInteractive implements ExtHostInteractiveShape {
     uri: UriComponents,
     eol: string,
     languageId: string,
-    notebookUri: UriComponents,
+    _notebookUri: UriComponents,
   ) {
     this._textDocumentsAndEditors.acceptDocumentsAndEditorsDelta({
       addedDocuments: [
@@ -124,7 +124,7 @@ export class ExtHostInteractive implements ExtHostInteractiveShape {
 
   $willRemoveInteractiveDocument(
     uri: UriComponents,
-    notebookUri: UriComponents,
+    _notebookUri: UriComponents,
   ) {
     this._textDocumentsAndEditors.acceptDocumentsAndEditorsDelta({
       removedDocuments: [uri],

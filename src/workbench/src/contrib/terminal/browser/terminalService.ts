@@ -1152,7 +1152,7 @@ export class TerminalService extends Disposable implements ITerminalService {
   }
 
   private async _onBeforeShutdownConfirmation(
-    reason: ShutdownReason,
+    _reason: ShutdownReason,
   ): Promise<boolean> {
     // veto if configured to show confirmation and the user chose not to exit
     const veto = await this._showTerminalCloseConfirmation();

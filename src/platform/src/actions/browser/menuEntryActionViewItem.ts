@@ -771,7 +771,7 @@ export class DropdownWithDefaultActionViewItem extends BaseActionViewItem {
       new (class extends ActionRunner {
         protected override async runAction(
           action: IAction,
-          context?: unknown,
+          _context?: unknown,
         ): Promise<void> {
           await action.run(undefined);
         }

@@ -155,7 +155,7 @@ export class NotebookCellEditorPool extends Disposable {
         };
 
         editorDisposable.add(
-          this._editor.onDidChangeModelContent((e) => {
+          this._editor.onDidChangeModelContent((_e) => {
             _update();
           }),
         );

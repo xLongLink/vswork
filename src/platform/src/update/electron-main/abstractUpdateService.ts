@@ -565,7 +565,7 @@ export abstract class AbstractUpdateService
     if (typeof raw === "string") {
       try {
         from = JSON.parse(raw);
-      } catch (error) {
+      } catch {
         // ignore
       }
     }
@@ -717,7 +717,9 @@ export abstract class AbstractUpdateService
     await this.doDownloadUpdate(this.state);
   }
 
-  protected async doDownloadUpdate(state: AvailableForDownload): Promise<void> {
+  protected async doDownloadUpdate(
+    _state: AvailableForDownload,
+  ): Promise<void> {
     // noop
   }
 
@@ -962,7 +964,7 @@ export abstract class AbstractUpdateService
     }
   }
 
-  async _applySpecificUpdate(packagePath: string): Promise<void> {
+  async _applySpecificUpdate(_packagePath: string): Promise<void> {
     // noop
   }
 
@@ -987,7 +989,7 @@ export abstract class AbstractUpdateService
     return UpdateType.Archive;
   }
 
-  protected doQuitAndInstall(options?: IQuitAndInstallOptions): void {
+  protected doQuitAndInstall(_options?: IQuitAndInstallOptions): void {
     // noop
   }
 

@@ -99,8 +99,8 @@ suite("DictationSession", () => {
       get currentBackend() {
         return "mai" as const;
       },
-      async switchMicrophone() {
-        return undefined;
+      switchMicrophone() {
+        return Promise.resolve(undefined);
       },
       async start(_window, surface = "chat") {
         currentSurface = surface;

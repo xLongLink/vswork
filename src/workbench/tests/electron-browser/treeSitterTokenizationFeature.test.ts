@@ -84,24 +84,24 @@ class MockTelemetryService implements ITelemetryService {
   devDeviceId: string = "";
   firstSessionDate: string = "";
   sendErrorTelemetry: boolean = false;
-  publicLog(eventName: string, data?: ITelemetryData): void {}
+  publicLog(_eventName: string, _data?: ITelemetryData): void {}
   publicLog2<
     E extends ClassifiedEvent<OmitMetadata<T>> = never,
     T extends IGDPRProperty = never,
-  >(eventName: string, data?: StrictPropertyCheck<T, E>): void {}
-  publicLogError(errorEventName: string, data?: ITelemetryData): void {}
+  >(_eventName: string, _data?: StrictPropertyCheck<T, E>): void {}
+  publicLogError(_errorEventName: string, _data?: ITelemetryData): void {}
   publicLogError2<
     E extends ClassifiedEvent<OmitMetadata<T>> = never,
     T extends IGDPRProperty = never,
-  >(eventName: string, data?: StrictPropertyCheck<T, E>): void {}
-  setExperimentProperty(name: string, value: string): void {}
-  setCommonProperty(name: string, value: string): void {}
+  >(_eventName: string, _data?: StrictPropertyCheck<T, E>): void {}
+  setExperimentProperty(_name: string, _value: string): void {}
+  setCommonProperty(_name: string, _value: string): void {}
 }
 
 class TestTreeSitterColorTheme extends TestColorTheme {
   public resolveScopes(
-    scopes: ProbeScope[],
-    definitions?: TextMateThemingRuleDefinitions,
+    _scopes: ProbeScope[],
+    _definitions?: TextMateThemingRuleDefinitions,
   ): TokenStyle | undefined {
     return new TokenStyle(
       Color.red,
@@ -131,7 +131,7 @@ suite("Tree Sitter TokenizationFeature", function () {
 
   let disposables: DisposableStore;
 
-  setup(async () => {
+  setup(() => {
     disposables = new DisposableStore();
     instantiationService = disposables.add(new TestInstantiationService());
 

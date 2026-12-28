@@ -540,7 +540,7 @@ suite("UserDataSyncStoreService", () => {
       try {
         await testObject.manifest(null);
         assert.fail("should fail");
-      } catch (e) {}
+      } catch {}
 
       const promise = Event.toPromise(
         testObject.onDidChangeDonotMakeRequestsUntil,
@@ -563,7 +563,7 @@ suite("UserDataSyncStoreService", () => {
     await testObject.manifest(null);
     try {
       await testObject.manifest(null);
-    } catch (e) {}
+    } catch {}
 
     const target = disposableStore.add(
       client.instantiationService.createInstance(UserDataSyncStoreService),
@@ -588,7 +588,7 @@ suite("UserDataSyncStoreService", () => {
       try {
         await testObject.manifest(null);
         assert.fail("should fail");
-      } catch (e) {}
+      } catch {}
 
       await timeout(300);
       const target = disposableStore.add(
@@ -625,17 +625,17 @@ suite("UserDataSyncRequestsSession", () => {
     async request() {
       return { res: { headers: {} }, stream: newWriteableBufferStream() };
     },
-    async resolveProxy() {
-      return undefined;
+    resolveProxy() {
+      return Promise.resolve(undefined);
     },
-    async lookupAuthorization() {
-      return undefined;
+    lookupAuthorization() {
+      return Promise.resolve(undefined);
     },
-    async lookupKerberosAuthorization() {
-      return undefined;
+    lookupKerberosAuthorization() {
+      return Promise.resolve(undefined);
     },
-    async loadCertificates() {
-      return [];
+    loadCertificates() {
+      return Promise.resolve([]);
     },
   };
 

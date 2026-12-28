@@ -144,7 +144,7 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
     this.hide();
 
     this._register(
-      this.editor.onDidChangeCursorSelection((e) => {
+      this.editor.onDidChangeCursorSelection((_e) => {
         if (this.visible) {
           this.editor.layoutContentWidget(this);
         }
@@ -179,7 +179,7 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
     );
 
     this._register(
-      this.editor.onDidLayoutChange((e) => this.updateMaxHeight()),
+      this.editor.onDidLayoutChange((_e) => this.updateMaxHeight()),
     );
     this.updateMaxHeight();
   }

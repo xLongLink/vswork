@@ -150,8 +150,8 @@ export class TreeSitterTree extends Disposable {
   }
 
   public getInjectionTrees(
-    startIndex: number,
-    languageId: string,
+    _startIndex: number,
+    _languageId: string,
   ): TreeSitterTree | undefined {
     // TODO
     return undefined;
@@ -446,7 +446,7 @@ export class TreeSitterTree extends Disposable {
   }
 
   private async _parseAndUpdateTree(
-    version: number,
+    _version: number,
   ): Promise<TreeSitter.Tree | undefined> {
     const tree = await this._parse();
     if (tree) {
@@ -486,7 +486,7 @@ export class TreeSitterTree extends Disposable {
       const timer = performance.now();
 
       newTree = this._parser.parse(
-        (index: number, position?: TreeSitter.Point) =>
+        (index: number, _position?: TreeSitter.Point) =>
           this._parseCallback(index),
         this._tree.get(),
         {

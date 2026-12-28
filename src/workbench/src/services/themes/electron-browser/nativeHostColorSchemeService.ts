@@ -87,7 +87,7 @@ export class NativeHostColorSchemeService
         ) {
           return scheme as IColorScheme;
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

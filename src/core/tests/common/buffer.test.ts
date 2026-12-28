@@ -242,12 +242,12 @@ suite("Buffer", () => {
     stream.end(VSBuffer.fromString("World"));
 
     let dataCalledAfterEnd = false;
-    stream.on("data", (data) => {
+    stream.on("data", (_data) => {
       dataCalledAfterEnd = true;
     });
 
     let errorCalledAfterEnd = false;
-    stream.on("error", (error) => {
+    stream.on("error", (_error) => {
       errorCalledAfterEnd = true;
     });
 

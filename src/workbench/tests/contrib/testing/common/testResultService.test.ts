@@ -129,7 +129,7 @@ suite("Workbench - Test Results Service", () => {
   // ensureNoDisposablesAreLeakedInTestSuite(); todo@connor4312
 
   suite("LiveTestResult", () => {
-    test("is empty if no tests are yet present", async () => {
+    test("is empty if no tests are yet present", () => {
       assert.deepStrictEqual(
         getLabelsIn(
           new TestLiveTestResult("foo", false, defaultOpts(["id-a"])).tests,
@@ -375,7 +375,7 @@ suite("Workbench - Test Results Service", () => {
       assert.strictEqual(typeof rehydrated.completedAt, "number");
     });
 
-    test("clears results but keeps ongoing tests", async () => {
+    test("clears results but keeps ongoing tests", () => {
       results.push(r);
       r.markComplete();
 
@@ -394,7 +394,7 @@ suite("Workbench - Test Results Service", () => {
       assert.strictEqual(r.disposed, true);
     });
 
-    test("keeps ongoing tests on top, restored order when done", async () => {
+    test("keeps ongoing tests on top, restored order when done", () => {
       results.push(r);
       const r2 = results.push(
         new LiveTestResult(
@@ -506,7 +506,7 @@ suite("Workbench - Test Results Service", () => {
   });
 
   suite("output controller", () => {
-    test("reads live output ranges", async () => {
+    test("reads live output ranges", () => {
       const ctrl = new TaskRawOutput();
 
       ctrl.append(VSBuffer.fromString("12345"));
@@ -530,7 +530,7 @@ suite("Workbench - Test Results Service", () => {
       );
     });
 
-    test("corrects offsets for marked ranges", async () => {
+    test("corrects offsets for marked ranges", () => {
       const ctrl = new TaskRawOutput();
 
       const a1 = ctrl.append(VSBuffer.fromString("12345"), 1);

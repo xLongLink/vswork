@@ -104,7 +104,7 @@ suite("NotebookEditorWidgetService", () => {
         override groups = [editorGroup1, editorGroup2];
         override getPart(group: IEditorGroup | GroupIdentifier): IEditorPart;
         override getPart(container: unknown): IEditorPart;
-        override getPart(container: unknown): IEditorPart {
+        override getPart(_container: unknown): IEditorPart {
           return { windowId: 0 } as IEditorPart;
         }
       })(),

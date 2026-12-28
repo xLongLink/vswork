@@ -431,7 +431,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
 
   test("bypasses only confirmed absence during explicit sign-in", async () => {
     requestHandler = () => response({}, 404);
-    resourceSessions = async () => [];
+    resourceSessions = () => Promise.resolve([]);
     const provider = createProvider();
     await provider.getAccount(marketplaceUrl);
     requestHandler = () => metadataResponse();
@@ -765,7 +765,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
         authorization_servers: authorizationServer,
         scopes_supported: resourceScopes,
       });
-    resourceSessions = async () => [];
+    resourceSessions = () => Promise.resolve([]);
     const provider = createProvider();
     await provider.getAccount(marketplaceUrl);
     await provider.signIn();
@@ -901,7 +901,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
       "https://login.microsoftonline.us/tenant/v2.0",
       "https://login.chinacloudapi.cn/tenant/v2.0",
     ];
-    resourceSessions = async () => [];
+    resourceSessions = () => Promise.resolve([]);
     for (const authority of authorities) {
       requestHandler = () => metadataResponse(marketplaceUrl, authority);
       const provider = createProvider();
@@ -937,7 +937,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
           authorization_servers: [authorizationServer],
           scopes_supported: scopes,
         });
-      resourceSessions = async () => [];
+      resourceSessions = () => Promise.resolve([]);
       const provider = createProvider();
       await provider.getAccount(marketplaceUrl);
       if (scopes?.length) {
@@ -968,7 +968,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
       await timeout(cacheLifetime);
       requestHandler = () =>
         metadataResponse(marketplaceUrl, "https://login.example.com/updated");
-      resourceSessions = async () => [];
+      resourceSessions = () => Promise.resolve([]);
       await provider.signIn();
 
       assert.deepStrictEqual(
@@ -992,7 +992,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
       await provider.getAccount(marketplaceUrl);
       await timeout(cacheLifetime);
       requestHandler = () => response({}, 404);
-      resourceSessions = async () => [];
+      resourceSessions = () => Promise.resolve([]);
       await provider.getAccount(marketplaceUrl);
       await provider.signIn();
 
@@ -1044,7 +1044,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
       await provider.getAccount(otherMarketplaceUrl);
       await pending.complete(metadataResponse());
       await oldAccount;
-      resourceSessions = async () => [];
+      resourceSessions = () => Promise.resolve([]);
       await provider.signIn();
       sessions = [session];
       await provider.getAccount(otherMarketplaceUrl);
@@ -1086,7 +1086,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
         status === 200 ? metadataResponse() : response({}, status),
       );
       await oldAccount;
-      resourceSessions = async () => [];
+      resourceSessions = () => Promise.resolve([]);
       await provider.signIn();
 
       assert.deepStrictEqual(
@@ -1135,7 +1135,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
               marketplaceUrl,
               "https://login.example.com/updated",
             );
-          resourceSessions = async () => [];
+          resourceSessions = () => Promise.resolve([]);
           await provider.getAccount(marketplaceUrl);
         } else {
           provider.dispose();
@@ -1157,7 +1157,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
       return pending.p;
     };
     sessions = [];
-    resourceSessions = async () => [];
+    resourceSessions = () => Promise.resolve([]);
     const provider = createProvider();
     await provider.getAccount(marketplaceUrl);
     const signIn = provider.signIn();
@@ -1188,7 +1188,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
         );
       accountService.setAccountProvider(createProvider());
       await accountService.getAccount(marketplaceUrl);
-      resourceSessions = async () => [];
+      resourceSessions = () => Promise.resolve([]);
       await accountService.signIn();
 
       assert.deepStrictEqual(

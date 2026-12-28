@@ -85,7 +85,7 @@ export class CommentFormActions implements IDisposable {
                 new (class extends ActionRunner {
                   protected override async runAction(
                     action: IAction,
-                    context?: unknown,
+                    _context?: unknown,
                   ): Promise<void> {
                     return actionHandler(action);
                   }

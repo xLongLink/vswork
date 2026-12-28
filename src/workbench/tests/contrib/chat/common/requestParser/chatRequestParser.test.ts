@@ -80,7 +80,7 @@ suite("ChatRequestParser", () => {
   let parser: ChatRequestParser;
 
   let variableService: MockChatVariablesService;
-  setup(async () => {
+  setup(() => {
     instantiationService = testDisposables.add(new TestInstantiationService());
     instantiationService.stub(
       IStorageService,
@@ -449,7 +449,7 @@ suite("ChatRequestParser", () => {
     await assertSnapshot(result);
   });
 
-  test("slash command after whitespace", async () => {
+  test("slash command after whitespace", () => {
     const slashCommandService = mockObject<IChatSlashCommandService>()({
       _serviceBrand: undefined,
     });
@@ -492,7 +492,7 @@ suite("ChatRequestParser", () => {
     });
     promptSlashCommandService.isValidSlashCommandName.callsFake(
       (command: string) => {
-        return !!command.match(/^[\w_\-\.]+$/);
+        return !!command.match(/^[\w_\-.]+$/);
       },
     );
     instantiationService.stub(IPromptsService, promptSlashCommandService);
@@ -515,7 +515,7 @@ suite("ChatRequestParser", () => {
     });
     promptSlashCommandService.isValidSlashCommandName.callsFake(
       (command: string) => {
-        return !!command.match(/^[\w_\-\.]+$/);
+        return !!command.match(/^[\w_\-.]+$/);
       },
     );
     instantiationService.stub(IPromptsService, promptSlashCommandService);
@@ -538,7 +538,7 @@ suite("ChatRequestParser", () => {
     });
     promptSlashCommandService.isValidSlashCommandName.callsFake(
       (command: string) => {
-        return !!command.match(/^[\w_\-\.]+$/);
+        return !!command.match(/^[\w_\-.]+$/);
       },
     );
     instantiationService.stub(IPromptsService, promptSlashCommandService);
@@ -561,7 +561,7 @@ suite("ChatRequestParser", () => {
     });
     promptSlashCommandService.isValidSlashCommandName.callsFake(
       (command: string) => {
-        return !!command.match(/^[\w_\-\.]+$/);
+        return !!command.match(/^[\w_\-.]+$/);
       },
     );
     instantiationService.stub(IPromptsService, promptSlashCommandService);
@@ -1436,7 +1436,7 @@ suite("ChatRequestParser", () => {
     });
     promptSlashCommandService.isValidSlashCommandName.callsFake(
       (command: string) => {
-        return !!command.match(/^[\w_\-\.]+$/);
+        return !!command.match(/^[\w_\-.]+$/);
       },
     );
     instantiationService.stub(IPromptsService, promptSlashCommandService);
@@ -1475,7 +1475,7 @@ suite("ChatRequestParser", () => {
     });
     promptSlashCommandService.isValidSlashCommandName.callsFake(
       (command: string) => {
-        return !!command.match(/^[\w_\-\.]+$/);
+        return !!command.match(/^[\w_\-.]+$/);
       },
     );
     instantiationService.stub(IPromptsService, promptSlashCommandService);
@@ -1514,7 +1514,7 @@ suite("ChatRequestParser", () => {
     });
     promptSlashCommandService.isValidSlashCommandName.callsFake(
       (command: string) => {
-        return !!command.match(/^[\w_\-\.]+$/);
+        return !!command.match(/^[\w_\-.]+$/);
       },
     );
     instantiationService.stub(IPromptsService, promptSlashCommandService);

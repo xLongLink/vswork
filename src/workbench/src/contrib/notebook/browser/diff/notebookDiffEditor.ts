@@ -321,34 +321,34 @@ export class NotebookTextDiffEditor
     return new NotebookDiffEditorSelection(selections);
   }
 
-  toggleNotebookCellSelection(cell: IGenericCellViewModel) {
+  toggleNotebookCellSelection(_cell: IGenericCellViewModel) {
     // throw new Error('Method not implemented.');
   }
 
   updatePerformanceMetadata(
-    cellId: string,
-    executionId: string,
-    duration: number,
-    rendererId: string,
+    _cellId: string,
+    _executionId: string,
+    _duration: number,
+    _rendererId: string,
   ): void {
     // throw new Error('Method not implemented.');
   }
 
   async focusNotebookCell(
-    cell: IGenericCellViewModel,
-    focus: "output" | "editor" | "container",
+    _cell: IGenericCellViewModel,
+    _focus: "output" | "editor" | "container",
   ): Promise<void> {
     // throw new Error('Method not implemented.');
   }
 
   async focusNextNotebookCell(
-    cell: IGenericCellViewModel,
-    focus: "output" | "editor" | "container",
+    _cell: IGenericCellViewModel,
+    _focus: "output" | "editor" | "container",
   ): Promise<void> {
     // throw new Error('Method not implemented.');
   }
 
-  didFocusOutputInputChange(inputFocused: boolean): void {
+  didFocusOutputInputChange(_inputFocused: boolean): void {
     // noop
   }
 
@@ -418,22 +418,25 @@ export class NotebookTextDiffEditor
     }
   }
 
-  setMarkupCellEditState(cellId: string, editState: CellEditState): void {
+  setMarkupCellEditState(_cellId: string, _editState: CellEditState): void {
     // throw new Error('Method not implemented.');
   }
-  didStartDragMarkupCell(cellId: string, event: { dragOffsetY: number }): void {
+  didStartDragMarkupCell(
+    _cellId: string,
+    _event: { dragOffsetY: number },
+  ): void {
     // throw new Error('Method not implemented.');
   }
-  didDragMarkupCell(cellId: string, event: { dragOffsetY: number }): void {
+  didDragMarkupCell(_cellId: string, _event: { dragOffsetY: number }): void {
     // throw new Error('Method not implemented.');
   }
-  didEndDragMarkupCell(cellId: string): void {
+  didEndDragMarkupCell(_cellId: string): void {
     // throw new Error('Method not implemented.');
   }
-  didDropMarkupCell(cellId: string) {
+  didDropMarkupCell(_cellId: string) {
     // throw new Error('Method not implemented.');
   }
-  didResizeOutput(cellId: string): void {
+  didResizeOutput(_cellId: string): void {
     // throw new Error('Method not implemented.');
   }
 
@@ -758,7 +761,7 @@ export class NotebookTextDiffEditor
       Event.any(
         this._model.original.notebook.onDidChangeContent,
         this._model.modified.notebook.onDidChangeContent,
-      )((e) => {
+      )((_e) => {
         // If the user has made changes to the notebook whilst in the diff editor,
         // then do not re-compute the diff of the notebook,
         // As change will result in re-computing diff and re-building entire diff view.
@@ -1332,7 +1335,7 @@ export class NotebookTextDiffEditor
     return cellInfo.diffElement.getCellByUri(cellInfo.cellUri);
   }
 
-  getCellById(cellId: string): IGenericCellViewModel | undefined {
+  getCellById(_cellId: string): IGenericCellViewModel | undefined {
     throw new Error("Not implemented");
   }
 

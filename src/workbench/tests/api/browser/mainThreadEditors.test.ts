@@ -213,11 +213,11 @@ suite("MainThreadEditors", () => {
           }
           return Promise.resolve(Object.create(null));
         }
-        override async getEncodedReadable(
-          resource: URI,
-          value?: string | ITextSnapshot,
+        override getEncodedReadable(
+          _resource: URI,
+          _value?: string | ITextSnapshot,
         ): Promise<any> {
-          return undefined;
+          return Promise.resolve(undefined);
         }
       })(),
     );

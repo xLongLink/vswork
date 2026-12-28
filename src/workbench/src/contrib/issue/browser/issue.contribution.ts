@@ -83,7 +83,7 @@ registerSingleton(
   InstantiationType.Delayed,
 );
 
-CommandsRegistry.registerCommand("_issues.getSystemStatus", (accessor) => {
+CommandsRegistry.registerCommand("_issues.getSystemStatus", (_accessor) => {
   return nls.localize(
     "statusUnsupported",
     "The --status argument is not yet supported in browsers.",

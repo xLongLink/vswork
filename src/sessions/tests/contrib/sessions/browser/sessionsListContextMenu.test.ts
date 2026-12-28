@@ -3824,8 +3824,8 @@ suite("Sessions list context menus", () => {
             readonly activeSession = constObservable(undefined);
             readonly gridShown = constObservable([]);
             override readonly slotPanes = testGridPanes(this.gridShown);
-            override async canOpenSession(): Promise<boolean> {
-              return true;
+            override canOpenSession(): Promise<boolean> {
+              return Promise.resolve(true);
             }
             override showSession(): void {}
             override async openChatToSide(

@@ -1037,7 +1037,7 @@ suite("Chat window", () => {
     );
   });
 
-  test(`with several chats, the end of one closes only its editor, and moving one chat's editor out of the window takes only that chat out`, async () => {
+  test(`with several chats, the end of one closes only its editor, and moving one chat's editor out of the window takes only that chat out`, () => {
     const { window, chat, chatInput, elsewhere, events } = createWindow();
     const second = addSecondChat(window, chat.group);
 
@@ -1494,10 +1494,8 @@ suite("Chat window", () => {
         target.main.group.refuseOpen = true;
       }
       if (when === "not taken") {
-        Reflect.set(
-          target.window.content,
-          "resolveChat",
-          async () => undefined,
+        Reflect.set(target.window.content, "resolveChat", () =>
+          Promise.resolve(undefined),
         );
       }
       await service.open(URI.parse("test:/c"), {

@@ -37,7 +37,7 @@ export function registerChatFileTreeActions() {
         });
       }
 
-      run(accessor: ServicesAccessor, ...args: unknown[]) {
+      run(accessor: ServicesAccessor, ..._args: unknown[]) {
         navigateTrees(accessor, false);
       }
     },
@@ -63,7 +63,7 @@ export function registerChatFileTreeActions() {
         });
       }
 
-      run(accessor: ServicesAccessor, ...args: unknown[]) {
+      run(accessor: ServicesAccessor, ..._args: unknown[]) {
         navigateTrees(accessor, true);
       }
     },

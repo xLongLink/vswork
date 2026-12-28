@@ -61,8 +61,8 @@ class MicrosoftAuthentication extends mock<IAuthenticationService>() {
     DeferredPromise<readonly AuthenticationSession[]> | undefined;
   pendingIdentityStarted: DeferredPromise<void> | undefined;
 
-  override async getOrActivateProviderIdForServer(): Promise<string> {
-    return "microsoft";
+  override getOrActivateProviderIdForServer(): Promise<string> {
+    return Promise.resolve("microsoft");
   }
 
   override async getSessions(

@@ -161,7 +161,7 @@ export async function downloadAndUnzipVSCodeServer(
         // Remove archive
         fs.unlinkSync(vscodeArchivePath);
       }
-    } catch (err) {
+    } catch {
       throw Error(
         `Failed to download and unzip VS Code ${quality} - ${commit}`,
       );

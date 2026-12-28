@@ -1848,7 +1848,7 @@ export class SettingsEditor2 extends EditorPane {
           const { element, height } = params;
           try {
             this.settingsTree.updateElementHeight(element, height);
-          } catch (e) {
+          } catch {
             // the element was not found
           }
         },
@@ -2405,7 +2405,7 @@ export class SettingsEditor2 extends EditorPane {
               ),
               EXTENSION_FETCH_TIMEOUT_MS,
             )) ?? null;
-        } catch (e) {
+        } catch {
           // Likely a networking issue.
           // Skip adding a button for this extension to the Settings editor.
           continue;
@@ -2562,7 +2562,7 @@ export class SettingsEditor2 extends EditorPane {
         if (newElement) {
           try {
             this.settingsTree.reveal(newElement, 0);
-          } catch (e) {
+          } catch {
             // Ignore the error
           }
         }

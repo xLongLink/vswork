@@ -146,7 +146,7 @@ class ValidatedIpcMain implements Event.NodeEventEmitter {
     let host = "unknown";
     try {
       host = new URL(url).host;
-    } catch (error) {
+    } catch {
       onUnexpectedError(
         `Refused to handle ipcMain event for channel '${channel}' because of a malformed URL '${url}'.`,
       );

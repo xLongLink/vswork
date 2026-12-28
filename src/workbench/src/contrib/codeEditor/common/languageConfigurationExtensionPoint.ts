@@ -851,7 +851,7 @@ const schema: IJSONSchema = {
       markdownDescription: nls.localize(
         "schema.brackets",
         "Defines the bracket symbols that increase or decrease the indentation. When bracket pair colorization is enabled and {0} is not defined, this also defines the bracket pairs that are colorized by their nesting level.",
-        "\`colorizedBracketPairs\`",
+        "`colorizedBracketPairs`",
       ),
       type: "array",
       items: {
@@ -867,7 +867,7 @@ const schema: IJSONSchema = {
       markdownDescription: nls.localize(
         "schema.colorizedBracketPairs",
         "Defines the bracket pairs that are colorized by their nesting level if bracket pair colorization is enabled. Any brackets included here that are not included in {0} will be automatically included in {0}.",
-        "\`brackets\`",
+        "`brackets`",
       ),
       type: "array",
       items: {

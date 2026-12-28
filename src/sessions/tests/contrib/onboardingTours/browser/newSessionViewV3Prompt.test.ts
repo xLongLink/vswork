@@ -1413,11 +1413,11 @@ suite("NewSessionViewV3Prompt", () => {
         override async getRecentAssignedIssues() {
           return [issue("Metadata issue", "2026-08-07T14:00:00Z")];
         }
-        override async getRecentAuthoredPullRequests() {
-          return [];
+        override getRecentAuthoredPullRequests() {
+          return Promise.resolve([]);
         }
-        override async getPullRequestReviewThreads() {
-          return [];
+        override getPullRequestReviewThreads() {
+          return Promise.resolve([]);
         }
         override async getIssuesWithLinkedPullRequests() {
           return new Set<number>();
@@ -1485,8 +1485,8 @@ suite("NewSessionViewV3Prompt", () => {
           }
           return [];
         }
-        override async getPullRequestReviewThreads() {
-          return [];
+        override getPullRequestReviewThreads() {
+          return Promise.resolve([]);
         }
         override async getIssuesWithLinkedPullRequests() {
           return new Set<number>();

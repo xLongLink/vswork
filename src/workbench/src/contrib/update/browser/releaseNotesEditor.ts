@@ -665,12 +665,12 @@ export class ReleaseNotesManager extends Disposable {
       };
 
       return text
-        .replace(/`kb\(([a-z.\d\-]+)\)`/gi, kbCode)
-        .replace(/`kbstyle\(([^\)]+)\)`/gi, kbstyleCode)
-        .replace(/kb\(([a-z.\d\-]+)\)/gi, (match, binding) =>
+        .replace(/`kb\(([a-z.\d-]+)\)`/gi, kbCode)
+        .replace(/`kbstyle\(([^)]+)\)`/gi, kbstyleCode)
+        .replace(/kb\(([a-z.\d-]+)\)/gi, (match, binding) =>
           escapeMarkdownSyntaxTokens(kb(match, binding)),
         )
-        .replace(/kbstyle\(([^\)]+)\)/gi, (match, binding) =>
+        .replace(/kbstyle\(([^)]+)\)/gi, (match, binding) =>
           escapeMarkdownSyntaxTokens(kbstyle(match, binding)),
         );
     };

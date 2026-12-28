@@ -1001,7 +1001,7 @@ export abstract class AbstractTaskService
 
     CommandsRegistry.registerCommand(
       "workbench.action.tasks.reRunTask",
-      async (accessor) => {
+      async (_accessor) => {
         if (await this._trust()) {
           this._reRunTaskCommand();
         }
@@ -1019,7 +1019,7 @@ export abstract class AbstractTaskService
 
     CommandsRegistry.registerCommand(
       RerunAllRunningTasksCommandId,
-      async (accessor) => {
+      async (_accessor) => {
         if (await this._trust()) {
           this._runRerunAllRunningTasksCommand()?.catch(onUnexpectedError);
         }
@@ -1561,7 +1561,7 @@ export abstract class AbstractTaskService
       if (resolvedTask && resolvedTask._id === configuringTask._id) {
         return TaskConfig.createCustomTask(resolvedTask, configuringTask);
       }
-    } catch (error) {
+    } catch {
       // Ignore errors. The task could not be provided by any of the providers.
     }
 
@@ -1702,7 +1702,7 @@ export abstract class AbstractTaskService
             this._recentlyUsedTasksV1.set(value, value);
           }
         }
-      } catch (error) {
+      } catch {
         // Ignore. We use the empty result
       }
     }
@@ -1771,7 +1771,7 @@ export abstract class AbstractTaskService
             this._recentlyUsedTasks.set(value[0], value[1]);
           }
         }
-      } catch (error) {
+      } catch {
         // Ignore. We use the empty result
       }
     }
@@ -1804,7 +1804,7 @@ export abstract class AbstractTaskService
             this._persistentTasks.set(value[0], value[1]);
           }
         }
-      } catch (error) {
+      } catch {
         // Ignore. We use the empty result
       }
     }
@@ -3798,7 +3798,7 @@ export abstract class AbstractTaskService
                       );
                       return;
                     }
-                  } catch (error) {
+                  } catch {
                     // Ignore errors. The task could not be provided by any of the providers.
                   }
                 }
@@ -4933,7 +4933,7 @@ export abstract class AbstractTaskService
       } else {
         this.run(task, { attachProblemMatcher: true }, TaskRunSource.User).then(
           undefined,
-          (reason) => {
+          (_reason) => {
             // eat the error, it has already been surfaced to the user and we don't care about it here
           },
         );
@@ -5078,7 +5078,7 @@ export abstract class AbstractTaskService
       ) {
         that
           .run(task, problemMatcherOptions, TaskRunSource.User)
-          .then(undefined, (reason) => {
+          .then(undefined, (_reason) => {
             // eat the error, it has already been surfaced to the user and we don't care about it here
           });
       }

@@ -69,7 +69,7 @@ suite("TestCoverage", () => {
     return { raw1, raw2 };
   }
 
-  test("should look up file coverage", async () => {
+  test("should look up file coverage", () => {
     const { raw1 } = addTests();
 
     const fileCoverage = testCoverage.getUri(raw1.uri);
@@ -89,7 +89,7 @@ suite("TestCoverage", () => {
     assert.strictEqual(testCoverage.getUri(URI.file("/path/to/x")), undefined);
   });
 
-  test("should compute coverage for directories", async () => {
+  test("should compute coverage for directories", () => {
     const { raw1 } = addTests();
     const dirCoverage = testCoverage.getComputedForUri(URI.file("/path/to"));
     assert.deepEqual(dirCoverage?.statement, { covered: 15, total: 30 });
@@ -97,7 +97,7 @@ suite("TestCoverage", () => {
     assert.deepEqual(dirCoverage?.declaration, raw1.declaration);
   });
 
-  test("should incrementally diff updates to existing files", async () => {
+  test("should incrementally diff updates to existing files", () => {
     addTests();
 
     const raw3: IFileCoverage = {
@@ -121,7 +121,7 @@ suite("TestCoverage", () => {
     assert.deepEqual(dirCoverage?.declaration, raw3.declaration);
   });
 
-  test("should emit changes", async () => {
+  test("should emit changes", () => {
     const changes: string[][] = [];
     ds.add(
       onObservableChange(testCoverage.didAddCoverage, (value) =>

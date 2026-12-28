@@ -53,7 +53,7 @@ export function update(numString: string, delta: number): string {
   if (padded) {
     // padded number: preserve padding
     output = output.replace(
-      /^(\-?)(\d+)/,
+      /^(-?)(\d+)/,
       (_, minus, prefix) =>
         minus +
         "0".repeat(Math.max(0, padded[1].length - prefix.length)) +
@@ -61,9 +61,9 @@ export function update(numString: string, delta: number): string {
     );
   }
 
-  if (/^\-?\./.test(numString)) {
+  if (/^-?\./.test(numString)) {
     // omit integer part
-    output = output.replace(/^(\-?)0+/, "$1");
+    output = output.replace(/^(-?)0+/, "$1");
   }
 
   return output;

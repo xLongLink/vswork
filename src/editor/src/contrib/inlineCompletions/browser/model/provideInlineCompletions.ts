@@ -438,7 +438,7 @@ export interface IInlineSuggestDataActionJumpTo {
 export class InlineSuggestData {
   public static createForTest(
     action: IInlineSuggestDataAction | undefined,
-    targetUri: URI,
+    _targetUri: URI,
   ): InlineSuggestData {
     const mockInlineCompletion: InlineCompletion = {
       insertText: action?.kind === "edit" ? action.insertText : "",

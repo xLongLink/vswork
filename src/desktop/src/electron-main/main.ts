@@ -500,7 +500,7 @@ class CodeMain {
     userDataProfilesMainService: UserDataProfilesMainService,
     configurationService: ConfigurationService,
     stateService: StateService,
-    productService: IProductService,
+    _productService: IProductService,
   ): Promise<void> {
     await Promises.settled<unknown>([
       // Environment service (paths)

@@ -181,7 +181,7 @@ suite("UnattendedRestartScheduler", () => {
       getItem: <T>(key: string) => stateItems.get(key) as T | undefined,
       setItem: (
         key: string,
-        data?: object | string | number | boolean | undefined | null,
+        data?: object | string | number | boolean | null,
       ) => {
         stateItems.set(key, data);
       },

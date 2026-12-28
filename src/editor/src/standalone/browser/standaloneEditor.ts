@@ -677,7 +677,7 @@ export function registerEditorOpener(opener: ICodeEditorOpener): IDisposable {
     async (
       input: ITextResourceEditorInput,
       source: ICodeEditor | null,
-      sideBySide?: boolean,
+      _sideBySide?: boolean,
     ) => {
       if (!source) {
         return null;

@@ -43,7 +43,7 @@ export class ColorizedBracketPairsDecorationProvider
       textModel.getOptions().bracketPairColorizationOptions;
 
     this._register(
-      textModel.bracketPairs.onDidChange((e) => {
+      textModel.bracketPairs.onDidChange((_e) => {
         this.onDidChangeEmitter.fire();
       }),
     );
@@ -51,7 +51,7 @@ export class ColorizedBracketPairsDecorationProvider
 
   //#region TextModel events
 
-  public handleDidChangeOptions(e: IModelOptionsChangedEvent): void {
+  public handleDidChangeOptions(_e: IModelOptionsChangedEvent): void {
     this.colorizationOptions =
       this.textModel.getOptions().bracketPairColorizationOptions;
   }

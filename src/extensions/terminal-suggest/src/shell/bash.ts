@@ -26,7 +26,7 @@ async function getAliases(
   return getAliasesHelper(
     "bash",
     args,
-    /^alias (?<alias>[a-zA-Z0-9\.:-]+)='(?<resolved>.+)'$/,
+    /^alias (?<alias>[a-zA-Z0-9.:-]+)='(?<resolved>.+)'$/,
     options,
   );
 }

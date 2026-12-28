@@ -591,7 +591,7 @@ export interface IEditData<T> {
 }
 
 export class VoidEditData implements IEditData<VoidEditData> {
-  join(other: VoidEditData): VoidEditData | undefined {
+  join(_other: VoidEditData): VoidEditData | undefined {
     return this;
   }
 }

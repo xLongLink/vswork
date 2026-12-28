@@ -1482,7 +1482,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.includePattern, "foo");
@@ -1522,7 +1522,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.includePattern, "glob/**");
@@ -1576,7 +1576,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.includePattern, "glob/**");
@@ -1622,8 +1622,8 @@ suite("ExtHostWorkspace", function () {
         new (class extends mock<MainThreadWorkspace>() {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
-            options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _options: IFileQueryBuilderOptions,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             return Promise.resolve(null);
@@ -1666,7 +1666,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.disregardExcludeSettings, false);
@@ -1711,7 +1711,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.filePattern, "foo");
@@ -1759,7 +1759,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.filePattern, "glob/**");
@@ -1818,7 +1818,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.filePattern, "glob/**");
@@ -1865,7 +1865,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.includePattern, undefined);
@@ -1910,8 +1910,8 @@ suite("ExtHostWorkspace", function () {
         new (class extends mock<MainThreadWorkspace>() {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
-            options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _options: IFileQueryBuilderOptions,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             return Promise.resolve(null);
@@ -1953,7 +1953,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.disregardExcludeSettings, false);
@@ -1994,7 +1994,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.disregardExcludeSettings, false);
@@ -2037,7 +2037,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.ignoreSymlinks, false);
@@ -2077,7 +2077,7 @@ suite("ExtHostWorkspace", function () {
           override $startFileSearch(
             _includeFolder: UriComponents | null,
             options: IFileQueryBuilderOptions,
-            token: CancellationToken,
+            _token: CancellationToken,
           ): Promise<URI[] | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.ignoreGlobCase, true);
@@ -2122,8 +2122,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2165,8 +2165,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2208,8 +2208,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2251,11 +2251,11 @@ suite("ExtHostWorkspace", function () {
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
           override async $startTextSearch(
-            query: IPatternInfo,
-            folder: UriComponents | null,
-            options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _query: IPatternInfo,
+            _folder: UriComponents | null,
+            _options: ITextQueryBuilderOptions,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             return null;
@@ -2295,8 +2295,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2341,8 +2341,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2383,8 +2383,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2425,8 +2425,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2467,11 +2467,11 @@ suite("ExtHostWorkspace", function () {
         MainContext.MainThreadWorkspace,
         new (class extends mock<MainThreadWorkspace>() {
           override async $startTextSearch(
-            query: IPatternInfo,
-            folder: UriComponents | null,
-            options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _query: IPatternInfo,
+            _folder: UriComponents | null,
+            _options: ITextQueryBuilderOptions,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             return null;
@@ -2510,8 +2510,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(query.pattern, "foo");
@@ -2553,8 +2553,8 @@ suite("ExtHostWorkspace", function () {
             query: IPatternInfo,
             folder: UriComponents | null,
             options: ITextQueryBuilderOptions,
-            requestId: number,
-            token: CancellationToken,
+            _requestId: number,
+            _token: CancellationToken,
           ): Promise<ITextSearchComplete | null> {
             mainThreadCalled = true;
             assert.strictEqual(options.ignoreGlobCase, true);

@@ -69,7 +69,7 @@ export namespace SocketDiagnostics {
   const socketIds = new WeakMap<any, string>();
   let lastUsedSocketId = 0;
 
-  function getSocketId(nativeObject: unknown, label: string): string {
+  function getSocketId(nativeObject: unknown, _label: string): string {
     if (!socketIds.has(nativeObject)) {
       const id = String(++lastUsedSocketId);
       socketIds.set(nativeObject, id);
@@ -486,7 +486,7 @@ class ProtocolWriter {
   public dispose(): void {
     try {
       this.flush();
-    } catch (err) {
+    } catch {
       // ignore error, since the socket could be already closed
     }
     this._isDisposed = true;

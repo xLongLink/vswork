@@ -43,13 +43,13 @@ const WEB_LINK_REGEX = new RegExp(
 );
 
 const WIN_ABSOLUTE_PATH =
-  /(?:[a-zA-Z]:(?:(?:\\|\/)[\w\s\.@\-\(\)\[\]{}!#$%^&'`~+=]+)+)/;
+  /(?:[a-zA-Z]:(?:(?:\\|\/)[\w\s.@\-()[\]{}!#$%^&'`~+=]+)+)/;
 const WIN_RELATIVE_PATH =
-  /(?:(?:\~|\.+)(?:(?:\\|\/)[\w\s\.@\-\(\)\[\]{}!#$%^&'`~+=]+)+)/;
+  /(?:(?:~|\.+)(?:(?:\\|\/)[\w\s.@\-()[\]{}!#$%^&'`~+=]+)+)/;
 const WIN_PATH = new RegExp(
   `(${WIN_ABSOLUTE_PATH.source}|${WIN_RELATIVE_PATH.source})`,
 );
-const POSIX_PATH = /((?:\~|\.+)?(?:\/[\w\s\.@\-\(\)\[\]{}!#$%^&'`~+=]+)+)/;
+const POSIX_PATH = /((?:~|\.+)?(?:\/[\w\s.@\-()[\]{}!#$%^&'`~+=]+)+)/;
 // Support both ":line 123" and ":123:45" formats for line/column numbers
 const LINE_COLUMN = /(?::(?:line\s+)?([\d]+))?(?::([\d]+))?/;
 const PATH_LINK_REGEX = new RegExp(
@@ -256,7 +256,7 @@ export class LinkDetector implements ILinkDetector {
             highlights,
           ),
         );
-      } catch (e) {
+      } catch {
         container.appendChild(document.createTextNode(part.value));
       }
     }

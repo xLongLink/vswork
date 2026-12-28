@@ -102,7 +102,7 @@ if (typeof nodeProcess === "object") {
       _regionalLocale = nlsConfig.regionalLocale ?? nlsConfig.osLocale;
       _language = nlsConfig.resolvedLanguage || LANGUAGE_DEFAULT;
       _translationsConfigFile = nlsConfig.languagePack?.translationsConfigFile;
-    } catch (e) {}
+    } catch {}
   }
   _isNative = true;
 }

@@ -83,7 +83,7 @@ export class InitialHintAddon extends Disposable implements ITerminalAddon {
   ) {
     super();
   }
-  activate(terminal: RawXtermTerminal): void {
+  activate(_terminal: RawXtermTerminal): void {
     const store = this._register(new DisposableStore());
     this._disposables.value = store;
     const capability = this._capabilities.get(

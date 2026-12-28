@@ -166,7 +166,7 @@ async function resolveNodeModulesPath(
     let moduleStat: vscode.FileStat | undefined;
     try {
       moduleStat = await vscode.workspace.fs.stat(moduleAbsoluteUrl);
-    } catch (err) {
+    } catch {
       // noop
     }
 

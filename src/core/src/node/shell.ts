@@ -53,7 +53,7 @@ function getSystemShellUnixLike(
           // It's possible for $SHELL to be unset, this API reads /etc/passwd. See https://github.com/github/codespaces/issues/1639
           // Node docs: "Throws a SystemError if a user has no username or homedir."
           unixLikeTerminal = userInfo().shell;
-        } catch (err) {}
+        } catch {}
       }
 
       if (!unixLikeTerminal) {

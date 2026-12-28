@@ -50,8 +50,8 @@ class TestHostService extends mock<IHostService>() {
   override hasFocus = false;
   readonly toasts: IToastOptions[] = [];
 
-  override async hadLastFocus(): Promise<boolean> {
-    return true;
+  override hadLastFocus(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
   override async focus(

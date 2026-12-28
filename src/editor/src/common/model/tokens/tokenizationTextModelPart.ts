@@ -135,7 +135,7 @@ export class TokenizationTextModelPart
       );
 
       reader.store.add(
-        tokens.onDidChangeBackgroundTokenizationState((e) => {
+        tokens.onDidChangeBackgroundTokenizationState((_e) => {
           this._bracketPairsTextModelPart.handleDidChangeBackgroundTokenizationState();
         }),
       );

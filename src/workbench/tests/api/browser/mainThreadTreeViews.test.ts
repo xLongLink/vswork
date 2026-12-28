@@ -93,14 +93,14 @@ suite("MainThreadHostTreeView", function () {
       this.releasedDragOperations.push(operationUuid);
     }
     override async $getChildren(
-      treeViewId: string,
-      treeItemHandle?: string[],
+      _treeViewId: string,
+      _treeItemHandle?: string[],
     ): Promise<TreeChildrenGroupDto[]> {
       return this.children;
     }
 
-    override async $hasResolve(): Promise<boolean> {
-      return false;
+    override $hasResolve(): Promise<boolean> {
+      return Promise.resolve(false);
     }
 
     override $setVisible(): void {}
@@ -174,7 +174,7 @@ suite("MainThreadHostTreeView", function () {
           extensionHostKind = ExtensionHostKind.LocalProcess;
           dispose() {}
           assertRegistered() {}
-          set(v: any): any {
+          set(_v: any): any {
             return null;
           }
           getProxy(): any {
@@ -323,8 +323,8 @@ suite("MainThreadHostTreeView", function () {
     const mockExtHostWithDrag =
       new (class extends mock<ExtHostTreeViewsShape>() {
         override async $getChildren(
-          treeViewId: string,
-          treeItemHandle?: string[],
+          _treeViewId: string,
+          _treeItemHandle?: string[],
         ): Promise<(number | ITreeItem)[][]> {
           return [
             [
@@ -337,8 +337,8 @@ suite("MainThreadHostTreeView", function () {
           ];
         }
 
-        override async $hasResolve(): Promise<boolean> {
-          return false;
+        override $hasResolve(): Promise<boolean> {
+          return Promise.resolve(false);
         }
 
         override $setVisible(): void {}
@@ -401,7 +401,7 @@ suite("MainThreadHostTreeView", function () {
           extensionHostKind = ExtensionHostKind.LocalProcess;
           dispose() {}
           assertRegistered() {}
-          set(v: any): any {
+          set(_v: any): any {
             return null;
           }
           getProxy(): any {

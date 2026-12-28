@@ -180,7 +180,7 @@ export class HoverService extends Disposable implements IHoverService {
     options: IHoverOptions,
     focus?: boolean,
     skipLastFocusedUpdate?: boolean,
-    dontShow?: boolean,
+    _dontShow?: boolean,
   ): IHoverWidget | undefined {
     const hover = this._createHover(options, skipLastFocusedUpdate);
     if (!hover) {
@@ -817,7 +817,7 @@ export class HoverService extends Disposable implements IHoverService {
     hoverDelegate: IHoverDelegate,
     targetElement: HTMLElement,
     content: IManagedHoverContentOrFactory,
-    options?: IManagedHoverOptions | undefined,
+    options?: IManagedHoverOptions,
   ): IManagedHover {
     if (hoverDelegate.showNativeHover) {
       return setupNativeHover(targetElement, content);

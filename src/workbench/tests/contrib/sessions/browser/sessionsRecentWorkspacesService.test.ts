@@ -871,7 +871,7 @@ suite("SessionsRecentWorkspacesService", () => {
     );
   });
 
-  test("retains older Agents picks across service recreation", async () => {
+  test("retains older Agents picks across service recreation", () => {
     const harness = createHarness([]);
     const folders = Array.from({ length: 15 }, (_, index) =>
       URI.file(`/picked-${index}`),

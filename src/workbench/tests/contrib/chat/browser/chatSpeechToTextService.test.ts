@@ -1164,7 +1164,7 @@ suite("ChatSpeechToTextService", () => {
     ) as MaiSessionTestService;
     service._sessionGeneration = 3;
     service._maiSessionDisposables = new DisposableStore();
-    service._getGitHubToken = async () => "github-token";
+    service._getGitHubToken = () => Promise.resolve("github-token");
     service._setPreparingModel = (preparing) =>
       calls.push(`preparing:${preparing}`);
     service._transcriptionClient = {
@@ -1206,7 +1206,7 @@ suite("ChatSpeechToTextService", () => {
     service._sessionCloseCode = 0;
     service._maiSessionDisposables = new DisposableStore();
     service._logService = { warn: () => {} };
-    service._getGitHubToken = async () => "github-token";
+    service._getGitHubToken = () => Promise.resolve("github-token");
     service._setPreparingModel = () => {};
     service._failMaiSession = (message) => failures.push(message);
     service._transcriptionClient = {

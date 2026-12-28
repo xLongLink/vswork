@@ -40,7 +40,7 @@ suite("Workbench - TerminalService", () => {
   let dialogService: TestDialogService;
   let instantiationService: ReturnType<typeof workbenchInstantiationService>;
 
-  setup(async () => {
+  setup(() => {
     dialogService = new TestDialogService();
     configurationService = new TestConfigurationService({
       files: {},

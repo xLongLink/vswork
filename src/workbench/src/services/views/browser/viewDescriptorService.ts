@@ -1405,7 +1405,7 @@ export class ViewDescriptorService
         viewContainerModel.onDidAddVisibleViewDescriptors,
         viewContainerModel.onDidRemoveVisibleViewDescriptors,
         viewContainerModel.onDidMoveVisibleViewDescriptors,
-      )((e) => {
+      )((_e) => {
         this.viewsVisibilityActionDisposables.deleteAndDispose(viewContainer);
         this.viewsVisibilityActionDisposables.set(
           viewContainer,

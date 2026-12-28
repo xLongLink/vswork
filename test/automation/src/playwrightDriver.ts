@@ -737,7 +737,7 @@ export class PlaywrightDriver {
         `startTracing${name ? ` for ${name}` : ""}`,
         this.options.logger,
       );
-    } catch (error) {
+    } catch {
       // Ignore
     }
   }
@@ -770,7 +770,7 @@ export class PlaywrightDriver {
       if (persist) {
         await this.takeScreenshot(name);
       }
-    } catch (error) {
+    } catch {
       // Ignore
     }
   }
@@ -909,7 +909,7 @@ export class PlaywrightDriver {
         "takeScreenshot",
         this.options.logger,
       );
-    } catch (error) {
+    } catch {
       // Ignore
     }
   }
@@ -963,7 +963,7 @@ export class PlaywrightDriver {
           this.options.logger,
         );
       }
-    } catch (error) {
+    } catch {
       // Ignore
     }
 
@@ -1070,11 +1070,7 @@ export class PlaywrightDriver {
     await accept?.();
   }
 
-  async click(
-    selector: string,
-    xoffset?: number | undefined,
-    yoffset?: number | undefined,
-  ) {
+  async click(selector: string, xoffset?: number, yoffset?: number) {
     const { x, y } = await this.getElementXY(selector, xoffset, yoffset);
     // getElementXY already incorporates both offsets (relative to the element's
     // top-left corner) when both are provided, so don't add them again.
@@ -1260,7 +1256,7 @@ export class PlaywrightDriver {
     try {
       await this.getDriverHandle();
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }

@@ -255,7 +255,7 @@ export class WebExtensionManagementService
     return this.install(location, { profileLocation });
   }
 
-  protected async deleteExtension(extension: ILocalExtension): Promise<void> {
+  protected async deleteExtension(_extension: ILocalExtension): Promise<void> {
     // do nothing
   }
 
@@ -484,10 +484,10 @@ export class WebExtensionManagementService
     );
   }
 
-  zip(extension: ILocalExtension): Promise<URI> {
+  zip(_extension: ILocalExtension): Promise<URI> {
     throw new Error("unsupported");
   }
-  getManifest(vsix: URI): Promise<IExtensionManifest> {
+  getManifest(_vsix: URI): Promise<IExtensionManifest> {
     throw new Error("unsupported");
   }
   download(): Promise<URI> {
@@ -599,7 +599,7 @@ class InstallExtensionTask
     this.source = extension;
   }
 
-  protected async doRun(token: CancellationToken): Promise<ILocalExtension> {
+  protected async doRun(_token: CancellationToken): Promise<ILocalExtension> {
     const userExtensions =
       await this.webExtensionsScannerService.scanUserExtensions(
         this.options.profileLocation,
@@ -671,7 +671,7 @@ class UninstallExtensionTask
     super();
   }
 
-  protected doRun(token: CancellationToken): Promise<void> {
+  protected doRun(_token: CancellationToken): Promise<void> {
     return this.webExtensionsScannerService.removeExtension(
       this.extension,
       this.options.profileLocation,

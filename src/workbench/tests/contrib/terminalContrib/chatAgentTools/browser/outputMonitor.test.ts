@@ -49,7 +49,7 @@ suite("OutputMonitor", () => {
       isActive: async () => false,
       instance: {
         instanceId: 1,
-        sendText: async (text?: string) => {
+        sendText: async (_text?: string) => {
           sendTextCalled = true;
         },
         onDidInputData: dataEmitter.event,
@@ -120,7 +120,7 @@ suite("OutputMonitor", () => {
   });
   test("startMonitoring returns idle when isActive is false", async () => {
     return runWithFakedTimers({}, async () => {
-      execution.isActive = async () => false;
+      execution.isActive = () => Promise.resolve(false);
       monitor = store.add(
         instantiationService.createInstance(
           OutputMonitor,
@@ -506,7 +506,7 @@ suite("OutputMonitor", () => {
   test("onDidDetectInputNeeded DOES fire for broad-pattern lines when execution is active (issue #315476 review feedback)", async () => {
     return runWithFakedTimers({}, async () => {
       execution.getOutput = () => "Enter your name: ";
-      execution.isActive = async () => true;
+      execution.isActive = () => Promise.resolve(true);
       monitor = store.add(
         instantiationService.createInstance(
           OutputMonitor,
@@ -803,7 +803,7 @@ suite("OutputMonitor", () => {
       // Simulate a process that stays active with output that doesn't
       // match any input-required pattern — the extended timeout should
       // fire onDidDetectInputNeeded so the agent can assess the output.
-      execution.isActive = async () => true;
+      execution.isActive = () => Promise.resolve(true);
       execution.getOutput = () => "Some unrecognised prompt waiting for input";
 
       monitor = store.add(
@@ -972,11 +972,11 @@ suite("OutputMonitor", () => {
         false,
       );
       assert.strictEqual(
-        detectsInputRequiredPattern("Continue? y/n y\/n"),
+        detectsInputRequiredPattern("Continue? y/n y/n"),
         false,
       );
       assert.strictEqual(
-        detectsInputRequiredPattern("Overwrite: yes/no yes\/n"),
+        detectsInputRequiredPattern("Overwrite: yes/no yes/n"),
         false,
       );
     });
@@ -1641,7 +1641,7 @@ suite("OutputMonitor", () => {
       // firing onDidFinishCommand. Any undisposed FunctionDisposable from onDidInputData
       // would be caught by ensureNoDisposablesAreLeakedInTestSuite.
       return runWithFakedTimers({}, async () => {
-        execution.isActive = async () => false;
+        execution.isActive = () => Promise.resolve(false);
         monitor = store.add(
           instantiationService.createInstance(
             OutputMonitor,

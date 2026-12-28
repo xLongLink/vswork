@@ -90,8 +90,8 @@ suite("TestingContinuousRunService", () => {
     override onDidChange = this.didChangeEmitter.event;
 
     override getGroupDefaultProfiles(
-      group: TestRunProfileBitset,
-      controllerId?: string,
+      _group: TestRunProfileBitset,
+      _controllerId?: string,
     ): ITestRunProfile[] {
       return [];
     }

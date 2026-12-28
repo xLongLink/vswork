@@ -347,7 +347,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     }
 
     this._register(
-      workspaceTrustManagementService.onDidChangeTrust((e) => {
+      workspaceTrustManagementService.onDidChangeTrust((_e) => {
         const baseUrl = this.asWebviewUri(this.getNotebookBaseUri(), undefined);
         const htmlContent = this.generateContent(baseUrl.toString());
         this.webview?.setHtml(htmlContent);
@@ -1087,7 +1087,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
             } else if (matchesScheme(data.href, Schemas.vscodeNotebookCell)) {
               const uri = URI.parse(data.href);
               await this._handleNotebookCellResource(uri);
-            } else if (!/^[\w\-]+:/.test(data.href)) {
+            } else if (!/^[\w-]+:/.test(data.href)) {
               // Uri without scheme, such as a file path
               await this._handleResourceOpening(
                 tryDecodeURIComponent(data.href),

@@ -52,7 +52,7 @@ import {
 } from "./javascriptSemanticTokens.js";
 
 const JS_WORD_REGEX =
-  /(-?\d*\.\d\w*)|([^\`\~\!\@\#\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>\/\?\s]+)/g;
+  /(-?\d*\.\d\w*)|([^`~!@#%^&*()\-=+[{\]}\\|;:'",.<>/?\s]+)/g;
 
 function getLanguageServiceHost(scriptKind: ts.ScriptKind) {
   const compilerOptions: ts.CompilerOptions = {
@@ -101,10 +101,7 @@ function getLanguageServiceHost(scriptKind: ts.ScriptKind) {
       },
       getCurrentDirectory: () => "",
       getDefaultLibFileName: (_options: ts.CompilerOptions) => "es2020.full",
-      readFile: (
-        path: string,
-        _encoding?: string | undefined,
-      ): string | undefined => {
+      readFile: (path: string, _encoding?: string): string | undefined => {
         if (path === currentTextDocument.uri) {
           return currentTextDocument.getText();
         } else {

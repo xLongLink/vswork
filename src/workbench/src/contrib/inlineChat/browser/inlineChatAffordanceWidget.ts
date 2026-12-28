@@ -82,7 +82,7 @@ class QuickFixActionViewItem extends MenuEntryActionViewItem {
 
       elementGetter: () => HTMLElement | undefined = () => undefined;
 
-      override async run(...args: unknown[]): Promise<void> {
+      override async run(..._args: unknown[]): Promise<void> {
         const controller = CodeActionController.get(editor);
         const info = controller?.lightBulbState.get();
         const element = this.elementGetter();

@@ -80,7 +80,7 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
   }
   async prepareToolInvocation(
     context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const args = context.parameters as IGetTaskOutputInputParams;
 
@@ -98,7 +98,7 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
         invocationMessage: new MarkdownString(
           localize(
             "copilotChat.taskNotFound",
-            "Task not found: \`{0}\`",
+            "Task not found: `{0}`",
             args.id,
           ),
         ),
@@ -111,7 +111,7 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
         invocationMessage: new MarkdownString(
           localize(
             "copilotChat.taskAlreadyRunning",
-            "The task \`{0}\` is already running.",
+            "The task `{0}` is already running.",
             taskLabel,
           ),
         ),
@@ -122,14 +122,14 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
       invocationMessage: new MarkdownString(
         localize(
           "copilotChat.checkingTerminalOutput",
-          "Checking output for task \`{0}\`",
+          "Checking output for task `{0}`",
           taskLabel,
         ),
       ),
       pastTenseMessage: new MarkdownString(
         localize(
           "copilotChat.checkedTerminalOutput",
-          "Checked output for task \`{0}\`",
+          "Checked output for task `{0}`",
           taskLabel,
         ),
       ),
@@ -158,7 +158,7 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
         toolResultMessage: new MarkdownString(
           localize(
             "copilotChat.taskNotFound",
-            "Task not found: \`{0}\`",
+            "Task not found: `{0}`",
             args.id,
           ),
         ),
@@ -192,7 +192,7 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
         toolResultMessage: new MarkdownString(
           localize(
             "copilotChat.terminalNotFound",
-            "Terminal not found for task \`{0}\`",
+            "Terminal not found for task `{0}`",
             taskLabel,
           ),
         ),

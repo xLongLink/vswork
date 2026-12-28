@@ -1310,7 +1310,7 @@ class InlineBreakpointWidget implements IContentWidget, IDisposable {
       dom.addDisposableListener(
         this.domNode,
         dom.EventType.CLICK,
-        handleAsync(async (e) => {
+        handleAsync(async (_e) => {
           switch (this.breakpoint?.enabled) {
             case undefined:
               await this.debugService.addBreakpoints(

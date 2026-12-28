@@ -231,7 +231,7 @@ export class ExtHostTunnelService
                   { port, pid, commandLine },
                   cancellationToken,
                 );
-            } catch (e) {
+            } catch {
               // Call with old signature for breaking API change
               providedAttributes = await (
                 provider.provider.providePortAttributes as unknown as (

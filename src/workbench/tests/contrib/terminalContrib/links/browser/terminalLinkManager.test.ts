@@ -240,9 +240,9 @@ suite("TerminalLinkManager", () => {
 
   suite("registerExternalLinkProvider", () => {
     test("should not leak disposables if the link manager is already disposed", () => {
-      linkManager.externalProvideLinksCb = async () => undefined;
+      linkManager.externalProvideLinksCb = () => Promise.resolve(undefined);
       linkManager.dispose();
-      linkManager.externalProvideLinksCb = async () => undefined;
+      linkManager.externalProvideLinksCb = () => Promise.resolve(undefined);
     });
   });
 

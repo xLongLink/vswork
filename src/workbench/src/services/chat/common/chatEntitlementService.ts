@@ -2217,7 +2217,7 @@ export class ChatEntitlementRequests extends Disposable {
               return { errorCode: response.res.statusCode };
             }
           }
-        } catch (error) {
+        } catch {
           // ignore - handled below
         }
       }
@@ -2237,7 +2237,7 @@ export class ChatEntitlementRequests extends Disposable {
     let responseText: string | null = null;
     try {
       responseText = await asText(response);
-    } catch (error) {
+    } catch {
       // ignore - handled below
     }
 

@@ -83,7 +83,7 @@ import { renderViewTree } from "./baseDebugView.js";
 const NEW_STYLE_COMPRESS = true;
 
 // RFC 2396, Appendix A: https://www.ietf.org/rfc/rfc2396.txt
-const URI_SCHEMA_PATTERN = /^[a-zA-Z][a-zA-Z0-9\+\-\.]+:/;
+const URI_SCHEMA_PATTERN = /^[a-zA-Z][a-zA-Z0-9+\-.]+:/;
 
 type LoadedScriptsItem = BaseTreeItem;
 
@@ -437,7 +437,7 @@ class SessionTreeItem extends BaseTreeItem {
     }
 
     let leaf: BaseTreeItem = this;
-    path.split(/[\/\\]/).forEach((segment, i) => {
+    path.split(/[/\\]/).forEach((segment, i) => {
       if (i === 0 && folder) {
         const f = folder;
         leaf = leaf.createIfNeeded(
@@ -801,11 +801,11 @@ export class LoadedScriptsView extends ViewPane {
 }
 
 class LoadedScriptsDelegate implements IListVirtualDelegate<LoadedScriptsItem> {
-  getHeight(element: LoadedScriptsItem): number {
+  getHeight(_element: LoadedScriptsItem): number {
     return 22;
   }
 
-  getTemplateId(element: LoadedScriptsItem): string {
+  getTemplateId(_element: LoadedScriptsItem): string {
     return LoadedScriptsRenderer.ID;
   }
 }
@@ -944,7 +944,7 @@ class LoadedScriptsFilter implements ITreeFilter<BaseTreeItem, FuzzyScore> {
 
   filter(
     element: BaseTreeItem,
-    parentVisibility: TreeVisibility,
+    _parentVisibility: TreeVisibility,
   ): TreeFilterResult<FuzzyScore> {
     if (!this.filterText) {
       return TreeVisibility.Visible;

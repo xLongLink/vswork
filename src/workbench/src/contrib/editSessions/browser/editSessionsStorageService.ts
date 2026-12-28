@@ -486,14 +486,14 @@ export class EditSessionsWorkbenchService
 
     return new Promise((resolve, reject) => {
       disposables.add(
-        quickpick.onDidHide((e) => {
+        quickpick.onDidHide((_e) => {
           reject(new CancellationError());
           disposables.dispose();
         }),
       );
 
       disposables.add(
-        quickpick.onDidAccept(async (e) => {
+        quickpick.onDidAccept(async (_e) => {
           const selection = quickpick.selectedItems[0];
           const session =
             "provider" in selection

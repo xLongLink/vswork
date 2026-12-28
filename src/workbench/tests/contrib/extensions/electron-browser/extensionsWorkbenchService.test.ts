@@ -176,8 +176,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       onDidChangeExtensionGalleryManifestStatus: Event.None,
       extensionGalleryManifestStatus:
         ExtensionGalleryManifestStatus.Unavailable,
-      async getExtensionGalleryManifest() {
-        return null;
+      getExtensionGalleryManifest() {
+        return Promise.resolve(null);
       },
     });
     instantiationService.stub(IURLService, NativeURLService);
@@ -208,11 +208,11 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       onDidUpdateExtensionMetadata: Event.None,
       onDidChangeProfile: Event.None,
       onProfileAwareDidInstallExtensions: Event.None,
-      async getInstalled() {
-        return [];
+      getInstalled() {
+        return Promise.resolve([]);
       },
-      async getInstalledWorkspaceExtensions() {
-        return [];
+      getInstalledWorkspaceExtensions() {
+        return Promise.resolve([]);
       },
       async getExtensionsControlManifest() {
         return {
@@ -231,11 +231,11 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         local.publisherId = metadata.publisherId!;
         return local;
       },
-      async canInstall() {
-        return true;
+      canInstall() {
+        return Promise.resolve(true);
       },
       getTargetPlatform: async () => getTargetPlatform(platform, arch),
-      async resetPinnedStateForAllUserExtensions(pinned: boolean) {},
+      async resetPinnedStateForAllUserExtensions(_pinned: boolean) {},
     });
 
     instantiationService.stub(
@@ -277,14 +277,14 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(IExtensionService, {
       onDidChangeExtensions: Event.None,
       extensions: [],
-      canAddExtension(extension: any) {
+      canAddExtension(_extension: any) {
         return false;
       },
-      canRemoveExtension(extension: any) {
+      canRemoveExtension(_extension: any) {
         return false;
       },
-      async whenInstalledExtensionsRegistered() {
-        return true;
+      whenInstalledExtensionsRegistered() {
+        return Promise.resolve(true);
       },
     });
 
@@ -3145,7 +3145,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
           .setEnablement(testObject.local[1], EnablementState.DisabledGlobally)
           .then(
             () => assert.fail("Should fail"),
-            (error) => assert.ok(true),
+            (_error) => assert.ok(true),
           );
       });
   });
@@ -3581,8 +3581,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       canRemoveExtension() {
         return false;
       },
-      async whenInstalledExtensionsRegistered() {
-        return true;
+      whenInstalledExtensionsRegistered() {
+        return Promise.resolve(true);
       },
     });
 
@@ -3632,8 +3632,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       canRemoveExtension() {
         return false;
       },
-      async whenInstalledExtensionsRegistered() {
-        return true;
+      whenInstalledExtensionsRegistered() {
+        return Promise.resolve(true);
       },
     });
 
@@ -4889,7 +4889,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     try {
       await testObject.updateAutoUpdateEnablementFor(testObject.local[0], true);
       assert.fail("error expected");
-    } catch (error) {
+    } catch {
       // expected
     }
   });
@@ -4910,7 +4910,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         true,
       );
       assert.fail("error expected");
-    } catch (error) {
+    } catch {
       // expected
     }
   });
@@ -5088,12 +5088,12 @@ suite("ExtensionsWorkbenchServiceTest", () => {
           affectedKeys: new Set([key]),
           source: ConfigurationTarget.USER,
           change: { keys: [], overrides: [] },
-          affectsConfiguration(configuration, overrides) {
+          affectsConfiguration(configuration, _overrides) {
             return configuration === key;
           },
         });
       },
-      inspect: (key: string) => {
+      inspect: (_key: string) => {
         return {};
       },
     });
@@ -5208,12 +5208,12 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       onDidUpdateExtensionMetadata: Event.None,
       onProfileAwareDidInstallExtensions: Event.None,
       getInstalled: () => Promise.resolve<ILocalExtension[]>(installed),
-      installFromGallery: (extension: IGalleryExtension) =>
+      installFromGallery: (_extension: IGalleryExtension) =>
         Promise.reject(new Error("not supported")),
       updateMetadata: async (
         local: Mutable<ILocalExtension>,
         metadata: Partial<Metadata>,
-        profileLocation: URI,
+        _profileLocation: URI,
       ) => {
         local.identifier.uuid = metadata.id;
         local.publisherDisplayName = metadata.publisherDisplayName!;
@@ -5229,7 +5229,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
           publisherMapping: {},
         };
       },
-      async resetPinnedStateForAllUserExtensions(pinned: boolean) {},
+      async resetPinnedStateForAllUserExtensions(_pinned: boolean) {},
     };
   }
 });

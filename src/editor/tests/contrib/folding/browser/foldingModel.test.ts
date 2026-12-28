@@ -498,7 +498,7 @@ suite("Folding Model", () => {
     );
 
     assertRegions(
-      foldingModel.getRegionsInside(region2, (r, level) => r.hidesLine(9)),
+      foldingModel.getRegionsInside(region2, (r, _level) => r.hidesLine(9)),
       [r3, r5],
       "7",
     );

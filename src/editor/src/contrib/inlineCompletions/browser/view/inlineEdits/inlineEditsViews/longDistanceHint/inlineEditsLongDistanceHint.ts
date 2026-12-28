@@ -537,7 +537,7 @@ export class InlineEditsLongDistanceHint
     [derived(this, (_reader) => [this._widgetContent])],
   );
 
-  private readonly _widgetContent = derived(this, (reader) =>
+  private readonly _widgetContent = derived(this, (_reader) =>
     // TODO@hediet: remove when n.div lazily creates previewEditor.element node
     n.div(
       {
@@ -585,7 +585,7 @@ export class InlineEditsLongDistanceHint
             },
           },
           [
-            derived(this, (r) => this._previewEditor.element), // --
+            derived(this, (_r) => this._previewEditor.element), // --
           ],
         ),
         n.div(

@@ -132,7 +132,7 @@ function validateLink(
     }
 
     return false;
-  } catch (e) {
+  } catch {
     return false;
   }
 }

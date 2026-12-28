@@ -361,7 +361,7 @@ export class InlineSuggestionHintsContentWidget
         {
           menuOptions: { renderShortTitle: true },
           toolbarOptions: { primaryGroup: (g) => g.startsWith("primary") },
-          actionViewItemProvider: (action, options) => {
+          actionViewItemProvider: (action, _options) => {
             if (action instanceof MenuItemAction) {
               return instantiationService.createInstance(
                 StatusBarViewItem,

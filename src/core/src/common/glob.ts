@@ -305,13 +305,12 @@ function parseRegExp(
 }
 
 // regexes to check for trivial glob patterns that just check for String#endsWith
-const T1 = /^\*\*\/\*\.[\w\.-]+$/; // **/*.something
-const T2 = /^\*\*\/([\w\.-]+)\/?$/; // **/something
-const T3 = /^{\*\*\/\*?[\w\.-]+\/?(,\*\*\/\*?[\w\.-]+\/?)*}$/; // {**/*.something,**/*.else} or {**/package.json,**/project.json}
-const T3_2 =
-  /^{\*\*\/\*?[\w\.-]+(\/(\*\*)?)?(,\*\*\/\*?[\w\.-]+(\/(\*\*)?)?)*}$/; // Like T3, with optional trailing /**
-const T4 = /^\*\*((\/[\w\.-]+)+)\/?$/; // **/something/else
-const T5 = /^([\w\.-]+(\/[\w\.-]+)*)\/?$/; // something/else
+const T1 = /^\*\*\/\*\.[\w.-]+$/; // **/*.something
+const T2 = /^\*\*\/([\w.-]+)\/?$/; // **/something
+const T3 = /^{\*\*\/\*?[\w.-]+\/?(,\*\*\/\*?[\w.-]+\/?)*}$/; // {**/*.something,**/*.else} or {**/package.json,**/project.json}
+const T3_2 = /^{\*\*\/\*?[\w.-]+(\/(\*\*)?)?(,\*\*\/\*?[\w.-]+(\/(\*\*)?)?)*}$/; // Like T3, with optional trailing /**
+const T4 = /^\*\*((\/[\w.-]+)+)\/?$/; // **/something/else
+const T5 = /^([\w.-]+(\/[\w.-]+)*)\/?$/; // something/else
 
 export type ParsedPattern = (path: string, basename?: string) => boolean;
 
@@ -536,7 +535,7 @@ function trivia1(
   pattern: string,
   options: IGlobOptionsInternal,
 ): ParsedStringPattern {
-  return function (path: string, basename?: string) {
+  return function (path: string, _basename?: string) {
     return typeof path === "string" && options.endsWith(path, base)
       ? pattern
       : null;
@@ -650,7 +649,7 @@ function trivia4and5(
 
   let parsedPattern: ParsedStringPattern;
   if (matchPathEnds) {
-    parsedPattern = function (path: string, basename?: string) {
+    parsedPattern = function (path: string, _basename?: string) {
       return typeof path === "string" &&
         (options.equals(path, nativePath) ||
           options.endsWith(path, nativePathEnd) ||
@@ -661,7 +660,7 @@ function trivia4and5(
         : null;
     };
   } else {
-    parsedPattern = function (path: string, basename?: string) {
+    parsedPattern = function (path: string, _basename?: string) {
       return typeof path === "string" &&
         (options.equals(path, nativePath) ||
           (!usingPosixSep && options.equals(path, targetPath)))

@@ -123,7 +123,7 @@ export class LocalFileSearchWorker
     const filePatternMatcher = query.filePattern
       ? (name: string) =>
           query.filePattern!.split("").every((c) => name.includes(c))
-      : (name: string) => true;
+      : (_name: string) => true;
 
     await time("listDirectory", () =>
       this.walkFolderQuery(
@@ -310,8 +310,8 @@ export class LocalFileSearchWorker
     ): Promise<DirNode> => {
       if (!folderQuery.disregardIgnoreFiles) {
         const ignoreFiles = await Promise.all([
-          directory.getFileHandle(".gitignore").catch((e) => undefined),
-          directory.getFileHandle(".ignore").catch((e) => undefined),
+          directory.getFileHandle(".gitignore").catch((_e) => undefined),
+          directory.getFileHandle(".ignore").catch((_e) => undefined),
         ]);
 
         await Promise.all(

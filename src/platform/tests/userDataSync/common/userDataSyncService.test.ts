@@ -1218,7 +1218,7 @@ suite("UserDataSyncService", () => {
     try {
       await syncTask.run();
       assert.fail("Should fail running the task again");
-    } catch (error) {
+    } catch {
       /* expected */
     }
   });

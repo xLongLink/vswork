@@ -65,21 +65,25 @@ export class WhitespaceOverlay extends DynamicViewOverlay {
     return false;
   }
   public override onDecorationsChanged(
-    e: viewEvents.ViewDecorationsChangedEvent,
+    _e: viewEvents.ViewDecorationsChangedEvent,
   ): boolean {
     return true;
   }
-  public override onFlushed(e: viewEvents.ViewFlushedEvent): boolean {
+  public override onFlushed(_e: viewEvents.ViewFlushedEvent): boolean {
     return true;
   }
-  public override onLinesChanged(e: viewEvents.ViewLinesChangedEvent): boolean {
+  public override onLinesChanged(
+    _e: viewEvents.ViewLinesChangedEvent,
+  ): boolean {
     return true;
   }
-  public override onLinesDeleted(e: viewEvents.ViewLinesDeletedEvent): boolean {
+  public override onLinesDeleted(
+    _e: viewEvents.ViewLinesDeletedEvent,
+  ): boolean {
     return true;
   }
   public override onLinesInserted(
-    e: viewEvents.ViewLinesInsertedEvent,
+    _e: viewEvents.ViewLinesInsertedEvent,
   ): boolean {
     return true;
   }
@@ -88,7 +92,9 @@ export class WhitespaceOverlay extends DynamicViewOverlay {
   ): boolean {
     return e.scrollTopChanged;
   }
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return true;
   }
   // --- end event handlers

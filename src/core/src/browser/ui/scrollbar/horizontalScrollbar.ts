@@ -114,7 +114,7 @@ export class HorizontalScrollbar extends AbstractScrollbar {
 
   protected _pointerDownRelativePosition(
     offsetX: number,
-    offsetY: number,
+    _offsetY: number,
   ): number {
     return offsetX;
   }

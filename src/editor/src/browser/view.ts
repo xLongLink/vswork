@@ -935,7 +935,9 @@ export class View extends ViewEventHandler {
     }
     return false;
   }
-  public override onFocusChanged(e: viewEvents.ViewFocusChangedEvent): boolean {
+  public override onFocusChanged(
+    _e: viewEvents.ViewFocusChangedEvent,
+  ): boolean {
     this.domNode.setClassName(this._getEditorClassName());
     return false;
   }

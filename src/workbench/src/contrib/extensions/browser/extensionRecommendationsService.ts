@@ -138,7 +138,7 @@ export class ExtensionRecommendationsService
         this.userDataInitializationService.whenInitializationFinished(),
         this.lifecycleService.when(LifecyclePhase.Restored),
       ]);
-    } catch (error) {
+    } catch {
       /* ignore */
     }
 

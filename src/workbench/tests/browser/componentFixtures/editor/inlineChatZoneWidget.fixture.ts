@@ -672,11 +672,11 @@ function renderInlineChatZoneWidget(
       reg.defineInstance(
         IWorkbenchAssignmentService,
         new (class extends mock<IWorkbenchAssignmentService>() {
-          override async getCurrentExperiments() {
-            return [];
+          override getCurrentExperiments() {
+            return Promise.resolve([]);
           }
-          override async getTreatment() {
-            return undefined;
+          override getTreatment() {
+            return Promise.resolve(undefined);
           }
           override readonly onDidRefetchAssignments = Event.None;
         })(),

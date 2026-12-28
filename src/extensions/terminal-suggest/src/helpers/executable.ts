@@ -23,7 +23,7 @@ export async function isExecutableUnix(filePath: string): Promise<boolean> {
     const stats = await fs.stat(filePath);
     // On macOS/Linux, check if the executable bit is set
     return (stats.mode & 0o100) !== 0;
-  } catch (error) {
+  } catch {
     // If the file does not exist or cannot be accessed, it's not executable
     return false;
   }

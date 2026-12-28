@@ -98,7 +98,7 @@ export class FileDialogService
     let fileHandle: FileSystemHandle | undefined = undefined;
     try {
       [fileHandle] = await activeWindow.showOpenFilePicker({ multiple: false });
-    } catch (error) {
+    } catch {
       return; // `showOpenFilePicker` will throw an error when the user cancels
     }
 
@@ -186,7 +186,7 @@ export class FileDialogService
         types: this.getFilePickerTypes(options.filters),
         ...{ suggestedName: basename(defaultUri), startIn },
       });
-    } catch (error) {
+    } catch {
       return; // `showSaveFilePicker` will throw an error when the user cancels
     }
 
@@ -251,7 +251,7 @@ export class FileDialogService
           : undefined),
         ...{ startIn },
       });
-    } catch (error) {
+    } catch {
       return undefined; // `showSaveFilePicker` will throw an error when the user cancels
     }
 
@@ -300,7 +300,7 @@ export class FileDialogService
           await this.fileSystemProvider.registerDirectoryHandle(handle),
         );
       }
-    } catch (error) {
+    } catch {
       // ignore - `showOpenFilePicker` / `showDirectoryPicker` will throw an error when the user cancels
     }
 

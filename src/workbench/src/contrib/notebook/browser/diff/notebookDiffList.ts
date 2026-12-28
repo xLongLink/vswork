@@ -98,7 +98,7 @@ export class NotebookCellTextDiffListDelegate implements IListVirtualDelegate<ID
     return element.getHeight(this.lineHeight);
   }
 
-  hasDynamicHeight(element: IDiffElementViewModelBase): boolean {
+  hasDynamicHeight(_element: IDiffElementViewModelBase): boolean {
     return false;
   }
 
@@ -714,7 +714,7 @@ export class NotebookTextDiffList
   }
 
   protected override createMouseController(
-    options: IListOptions<IDiffElementViewModelBase>,
+    _options: IListOptions<IDiffElementViewModelBase>,
   ): MouseController<IDiffElementViewModelBase> {
     return new NotebookMouseController(this);
   }

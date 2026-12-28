@@ -173,7 +173,7 @@ export function parseKeyboardLayoutDescription(
       return {
         label: macLayout.id
           .replace(/^.*inputmethod\./, "")
-          .replace(/[-\.]/g, " "),
+          .replace(/[-.]/g, " "),
         description: `Input Method (${macLayout.lang})`,
       };
     }

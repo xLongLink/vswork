@@ -309,7 +309,7 @@ export class TestExtensionEnablementService extends ExtensionEnablementService {
       workspaceTrustManagementService,
       new (class extends mock<IWorkspaceTrustRequestService>() {
         override requestWorkspaceTrust(
-          options?: WorkspaceTrustRequestOptions,
+          _options?: WorkspaceTrustRequestOptions,
         ): Promise<boolean> {
           return Promise.resolve(true);
         }
@@ -1411,7 +1411,7 @@ suite("ExtensionEnablementService Test", () => {
     assert.ok(!testObject.canChangeEnablement(extension));
   });
 
-  test("test extension is disabled when disabled in environment", async () => {
+  test("test extension is disabled when disabled in environment", () => {
     const extension = aLocalExtension("pub.a");
     installed.push(extension);
 
@@ -1429,7 +1429,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test extension is enabled globally when enabled in environment", async () => {
+  test("test extension is enabled globally when enabled in environment", () => {
     const extension = aLocalExtension("pub.a");
     installed.push(extension);
 
@@ -1549,7 +1549,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test extension does not support vitrual workspace is not enabled in virtual workspace", async () => {
+  test("test extension does not support vitrual workspace is not enabled in virtual workspace", () => {
     const extension = aLocalExtension2("pub.a", {
       capabilities: { virtualWorkspaces: false },
     });
@@ -1568,7 +1568,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension from web extension management server and does not support vitrual workspace is enabled in virtual workspace", async () => {
+  test("test web extension from web extension management server and does not support vitrual workspace is enabled in virtual workspace", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
@@ -1597,7 +1597,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension from remote extension management server and does not support vitrual workspace is disabled in virtual workspace", async () => {
+  test("test web extension from remote extension management server and does not support vitrual workspace is disabled in virtual workspace", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
@@ -1736,7 +1736,7 @@ suite("ExtensionEnablementService Test", () => {
     assert.ok(!testObject.canChangeEnablement(extension));
   });
 
-  test("test extension does not support vitrual workspace is enabled in normal workspace", async () => {
+  test("test extension does not support vitrual workspace is enabled in normal workspace", () => {
     const extension = aLocalExtension2("pub.a", {
       capabilities: { virtualWorkspaces: false },
     });
@@ -1753,7 +1753,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test extension supports virtual workspace is enabled in virtual workspace", async () => {
+  test("test extension supports virtual workspace is enabled in virtual workspace", () => {
     const extension = aLocalExtension2("pub.a", {
       capabilities: { virtualWorkspaces: true },
     });
@@ -1880,7 +1880,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test extension without any value for virtual workspace is enabled in virtual workspace", async () => {
+  test("test extension without any value for virtual workspace is enabled in virtual workspace", () => {
     const extension = aLocalExtension2("pub.a");
     instantiationService.stub(IWorkspaceContextService, "getWorkspace", <
       IWorkspace
@@ -1897,7 +1897,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test local workspace extension is disabled by kind", async () => {
+  test("test local workspace extension is disabled by kind", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -1917,7 +1917,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test local workspace + ui extension is enabled by kind", async () => {
+  test("test local workspace + ui extension is enabled by kind", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -1937,7 +1937,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test local ui extension is not disabled by kind", async () => {
+  test("test local ui extension is not disabled by kind", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -1995,7 +1995,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test remote ui extension is disabled by kind", async () => {
+  test("test remote ui extension is disabled by kind", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -2015,7 +2015,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test remote ui+workspace extension is disabled by kind", async () => {
+  test("test remote ui+workspace extension is disabled by kind", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -2035,7 +2035,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test remote ui extension is disabled by kind when there is no local server", async () => {
+  test("test remote ui extension is disabled by kind when there is no local server", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
@@ -2059,7 +2059,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test remote workspace extension is not disabled by kind", async () => {
+  test("test remote workspace extension is not disabled by kind", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -2117,7 +2117,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension on local server is disabled by kind when web worker is not enabled", async () => {
+  test("test web extension on local server is disabled by kind when web worker is not enabled", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -2140,7 +2140,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension on local server is not disabled by kind when web worker is enabled", async () => {
+  test("test web extension on local server is not disabled by kind when web worker is enabled", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       aMultiExtensionManagementServerService(instantiationService),
@@ -2163,7 +2163,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension on remote server is disabled by kind when web worker is not enabled", async () => {
+  test("test web extension on remote server is disabled by kind when web worker is not enabled", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
@@ -2190,7 +2190,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension on remote server is disabled by kind when web worker is enabled", async () => {
+  test("test web extension on remote server is disabled by kind when web worker is enabled", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
@@ -2217,7 +2217,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension on remote server is enabled in web", async () => {
+  test("test web extension on remote server is enabled in web", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
@@ -2244,7 +2244,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test web extension on web server is not disabled by kind", async () => {
+  test("test web extension on web server is not disabled by kind", () => {
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
@@ -2749,7 +2749,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test extension is disabled by invalidity", async () => {
+  test("test extension is disabled by invalidity", () => {
     const target = aLocalExtension2("pub.b", {}, { isValid: false });
     assert.strictEqual(
       testObject.getEnablementState(target),
@@ -3197,7 +3197,7 @@ suite("ExtensionEnablementService Test", () => {
     );
   });
 
-  test("test extension is disabled by allowed list", async () => {
+  test("test extension is disabled by allowed list", () => {
     const target = aLocalExtension2("unallowed.extension");
     assert.strictEqual(
       testObject.getEnablementState(target),

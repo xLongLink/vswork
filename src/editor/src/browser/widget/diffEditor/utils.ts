@@ -147,7 +147,7 @@ export class ObservableElementSizeObserver extends Disposable {
     this._height = observableValue(this, this.elementSizeObserver.getHeight());
 
     this._register(
-      this.elementSizeObserver.onDidChange((e) =>
+      this.elementSizeObserver.onDidChange((_e) =>
         transaction((tx) => {
           /** @description Set width/height from elementSizeObserver */
           this._width.set(this.elementSizeObserver.getWidth(), tx);
@@ -618,7 +618,7 @@ export abstract class RefCounted<T> implements IDisposable, IReference<T> {
     return new BaseRefCounted(value, disposable, debugOwner);
   }
 
-  public abstract createNewRef(debugOwner?: object | undefined): RefCounted<T>;
+  public abstract createNewRef(debugOwner?: object): RefCounted<T>;
 
   public abstract dispose(): void;
 
@@ -648,7 +648,7 @@ class BaseRefCounted<T> extends RefCounted<T> {
     }
   }
 
-  public createNewRef(debugOwner?: object | undefined): RefCounted<T> {
+  public createNewRef(debugOwner?: object): RefCounted<T> {
     this._refCount++;
     if (debugOwner) {
       this._addOwner(debugOwner);
@@ -664,7 +664,7 @@ class BaseRefCounted<T> extends RefCounted<T> {
     this._decreaseRefCount(this._debugOwner);
   }
 
-  public _decreaseRefCount(debugOwner?: object | undefined): void {
+  public _decreaseRefCount(debugOwner?: object): void {
     this._refCount--;
     if (this._refCount === 0) {
       this._disposable.dispose();
@@ -692,7 +692,7 @@ class ClonedRefCounted<T> extends RefCounted<T> {
     return this._base.object;
   }
 
-  public createNewRef(debugOwner?: object | undefined): RefCounted<T> {
+  public createNewRef(debugOwner?: object): RefCounted<T> {
     return this._base.createNewRef(debugOwner);
   }
 

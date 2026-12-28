@@ -395,7 +395,7 @@ export abstract class SimpleFindWidget
       );
 
       this._register(
-        resizeSash.onDidReset((e) => {
+        resizeSash.onDidReset((_e) => {
           const currentWidth = parseFloat(
             dom.getComputedStyle(this._domNode).width,
           );

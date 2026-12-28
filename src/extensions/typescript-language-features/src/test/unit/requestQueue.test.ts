@@ -7,14 +7,14 @@ import * as assert from "assert";
 import { RequestQueue, RequestQueueingType } from "../../tsServer/requestQueue";
 
 suite("RequestQueue", () => {
-  test("should be empty on creation", async () => {
+  test("should be empty on creation", () => {
     const queue = new RequestQueue();
     assert.strictEqual(queue.length, 0);
     assert.strictEqual(queue.dequeue(), undefined);
   });
 
   suite("RequestQueue.createRequest", () => {
-    test("should create items with increasing sequence numbers", async () => {
+    test("should create items with increasing sequence numbers", () => {
       const queue = new RequestQueue();
 
       for (let i = 0; i < 100; ++i) {
@@ -27,7 +27,7 @@ suite("RequestQueue", () => {
     });
   });
 
-  test("should queue normal requests in first in first out order", async () => {
+  test("should queue normal requests in first in first out order", () => {
     const queue = new RequestQueue();
     assert.strictEqual(queue.length, 0);
 
@@ -66,7 +66,7 @@ suite("RequestQueue", () => {
     }
   });
 
-  test("should put normal requests in front of low priority requests", async () => {
+  test("should put normal requests in front of low priority requests", () => {
     const queue = new RequestQueue();
     assert.strictEqual(queue.length, 0);
 
@@ -117,7 +117,7 @@ suite("RequestQueue", () => {
     }
   });
 
-  test("should not push fence requests front of low priority requests", async () => {
+  test("should not push fence requests front of low priority requests", () => {
     const queue = new RequestQueue();
     assert.strictEqual(queue.length, 0);
 

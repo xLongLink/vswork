@@ -6669,7 +6669,7 @@ suite("Automation dialog creation", () => {
   });
 
   test("keeps Advanced for duration when customizations are unsupported", async () => {
-    for (const loader of [undefined, async () => undefined]) {
+    for (const loader of [undefined, () => Promise.resolve(undefined)]) {
       const dialog = openDialog({}, loader);
       await timeout(0);
       const display = dialog.container.querySelector<HTMLElement>(
@@ -8694,7 +8694,7 @@ suite("Automation session draft synchronization", () => {
     const synchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         service,
-        async () => true,
+        () => Promise.resolve(true),
         () => errorCount++,
       ),
     );
@@ -8790,7 +8790,7 @@ suite("Automation session draft synchronization", () => {
     const synchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         service,
-        async () => true,
+        () => Promise.resolve(true),
         () => {},
       ),
     );
@@ -8848,7 +8848,7 @@ suite("Automation session draft synchronization", () => {
     const synchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         service,
-        async () => true,
+        () => Promise.resolve(true),
         () => {},
       ),
     );
@@ -8908,7 +8908,7 @@ suite("Automation session draft synchronization", () => {
     const supportedSynchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         supported.service,
-        async () => true,
+        () => Promise.resolve(true),
         () => {},
       ),
     );
@@ -8928,7 +8928,7 @@ suite("Automation session draft synchronization", () => {
     const unsupportedSynchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         unsupported.service,
-        async () => true,
+        () => Promise.resolve(true),
         () => {},
       ),
     );
@@ -8964,7 +8964,7 @@ suite("Automation session draft synchronization", () => {
     const synchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         service,
-        async () => true,
+        () => Promise.resolve(true),
         () => errorCount++,
       ),
     );
@@ -9005,7 +9005,7 @@ suite("Automation session draft synchronization", () => {
     const synchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         service,
-        async () => true,
+        () => Promise.resolve(true),
         () => errorCount++,
         1,
       ),
@@ -9143,7 +9143,7 @@ suite("Automation session draft synchronization", () => {
     const synchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         service,
-        async () => true,
+        () => Promise.resolve(true),
         () => {},
       ),
     );
@@ -9298,7 +9298,7 @@ suite("Automation session draft synchronization", () => {
     const synchronizer = disposables.add(
       new AutomationSessionDraftSynchronizer(
         service,
-        async () => true,
+        () => Promise.resolve(true),
         () => errorCount++,
       ),
     );

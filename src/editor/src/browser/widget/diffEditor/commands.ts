@@ -45,7 +45,7 @@ export class ToggleCollapseUnchangedRegions extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const configurationService = accessor.get(IConfigurationService);
     const newValue = !configurationService.getValue<boolean>(
       "diffEditor.hideUnchangedRegions.enabled",
@@ -68,7 +68,7 @@ export class ToggleShowMovedCodeBlocks extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const configurationService = accessor.get(IConfigurationService);
     const newValue = !configurationService.getValue<boolean>(
       "diffEditor.experimental.showMoves",
@@ -91,7 +91,7 @@ export class ToggleUseInlineViewWhenSpaceIsLimited extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  run(accessor: ServicesAccessor, ..._args: unknown[]): void {
     const configurationService = accessor.get(IConfigurationService);
     const newValue = !configurationService.getValue<boolean>(
       "diffEditor.useInlineViewWhenSpaceIsLimited",
@@ -156,8 +156,8 @@ export class ExitCompareMove extends EditorAction2 {
 
   runEditorCommand(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
-    ...args: unknown[]
+    _editor: ICodeEditor,
+    ..._args: unknown[]
   ): void {
     const diffEditor = findFocusedDiffEditor(accessor);
     if (diffEditor instanceof DiffEditorWidget) {
@@ -183,8 +183,8 @@ export class CollapseAllUnchangedRegions extends EditorAction2 {
 
   runEditorCommand(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
-    ...args: unknown[]
+    _editor: ICodeEditor,
+    ..._args: unknown[]
   ): void {
     const diffEditor = findFocusedDiffEditor(accessor);
     if (diffEditor instanceof DiffEditorWidget) {
@@ -207,8 +207,8 @@ export class ShowAllUnchangedRegions extends EditorAction2 {
 
   runEditorCommand(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
-    ...args: unknown[]
+    _editor: ICodeEditor,
+    ..._args: unknown[]
   ): void {
     const diffEditor = findFocusedDiffEditor(accessor);
     if (diffEditor instanceof DiffEditorWidget) {

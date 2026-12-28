@@ -51,7 +51,7 @@ suite("vscode API - workspace-fs", () => {
     try {
       await vscode.workspace.fs.stat(root.with({ path: root.path + ".bad" }));
       assert.ok(false);
-    } catch (e) {
+    } catch {
       assert.ok(true);
     }
   });
@@ -163,7 +163,7 @@ suite("vscode API - workspace-fs", () => {
     try {
       await vscode.workspace.fs.delete(someFolder, { recursive: true });
       assert.ok(false);
-    } catch (err) {
+    } catch {
       assert.ok(true);
     }
   });

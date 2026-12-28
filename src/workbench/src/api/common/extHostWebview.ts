@@ -188,7 +188,7 @@ export class ExtHostWebview implements vscode.Webview {
         : undefined;
     return value
       .replace(
-        /(["'])(?:vscode-resource):(\/\/([^\s\/'"]+?)(?=\/))?([^\s'"]+?)(["'])/gi,
+        /(["'])(?:vscode-resource):(\/\/([^\s/'"]+?)(?=\/))?([^\s'"]+?)(["'])/gi,
         (_match, startQuote, _1, scheme, path, endQuote) => {
           const uri = URI.from({
             scheme: scheme || "file",
@@ -202,7 +202,7 @@ export class ExtHostWebview implements vscode.Webview {
         },
       )
       .replace(
-        /(["'])(?:vscode-webview-resource):(\/\/[^\s\/'"]+\/([^\s\/'"]+?)(?=\/))?([^\s'"]+?)(["'])/gi,
+        /(["'])(?:vscode-webview-resource):(\/\/[^\s/'"]+\/([^\s/'"]+?)(?=\/))?([^\s'"]+?)(["'])/gi,
         (_match, startQuote, _1, scheme, path, endQuote) => {
           const uri = URI.from({
             scheme: scheme || "file",

@@ -181,7 +181,7 @@ suite("ChatViewPane sessions refresh", () => {
     ]);
   });
 
-  test("a sessions list that a provider gives shows, while it asks for only the sessions, also with a chat and the sessions off in settings", async () => {
+  test("a sessions list that a provider gives shows, while it asks for only the sessions, also with a chat and the sessions off in settings", () => {
     const visibility: boolean[] = [];
     const sessionsOnly = observableValue("sessionsOnly", true);
     const host = {

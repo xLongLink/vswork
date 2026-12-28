@@ -925,7 +925,7 @@ export class WorkbenchThemeService
         await theme.reload(this.extensionResourceLoaderService);
         theme.setCustomizations(this.settings);
         await this.applyTheme(theme, undefined, false);
-      } catch (error) {
+      } catch {
         this.logService.info(
           "Unable to reload {0}: {1}",
           this.currentColorTheme.location?.toString(),

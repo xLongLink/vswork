@@ -32,11 +32,11 @@ export class TestClipboardService implements IClipboardService {
     return Promise.resolve();
   }
 
-  async writeText(text: string, type?: string): Promise<void> {
+  async writeText(text: string, _type?: string): Promise<void> {
     this.text = text;
   }
 
-  async readText(type?: string): Promise<string> {
+  async readText(_type?: string): Promise<string> {
     return this.text ?? "";
   }
 

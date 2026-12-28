@@ -855,7 +855,7 @@ export namespace Event {
 
     reduce<R>(
       merge: (last: R | undefined, event: any) => R,
-      initial?: R | undefined,
+      initial?: R,
     ): this {
       let last = initial;
       this.steps.push((v) => {

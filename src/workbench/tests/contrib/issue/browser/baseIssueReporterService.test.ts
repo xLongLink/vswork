@@ -118,7 +118,7 @@ suite("BaseIssueReporterService", () => {
     instantiationService.stub(IContextMenuService, {});
     instantiationService.stub(IAuthenticationService, {
       onDidChangeSessions: submission.onDidChangeSessions ?? VSCodeEvent.None,
-      getSessions: submission.getSessions ?? (async () => []),
+      getSessions: submission.getSessions ?? (() => Promise.resolve([])),
     });
     instantiationService.stub(IOpenerService, {
       open: async (uri, options) => {

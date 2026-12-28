@@ -139,7 +139,7 @@ export class AuthenticationMcpUsageService
     if (storedUsages) {
       try {
         usages = JSON.parse(storedUsages);
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

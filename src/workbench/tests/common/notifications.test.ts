@@ -410,7 +410,7 @@ suite("Notifications", () => {
 
     called = 0;
     disposables.add(
-      item1.onDidChangeVisibility((e) => {
+      item1.onDidChangeVisibility((_e) => {
         called++;
       }),
     );

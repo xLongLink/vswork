@@ -696,7 +696,7 @@ suite("Debug - Breakpoints", () => {
     const model1 = disposables.add(
       new DebugModel(
         debugStorage1,
-        <any>{ isDirty: (e: any) => false },
+        <any>{ isDirty: (_e: any) => false },
         mockUriIdentityService,
         new NullLogService(),
       ),
@@ -718,7 +718,7 @@ suite("Debug - Breakpoints", () => {
     const model2 = disposables.add(
       new DebugModel(
         disposables.add(new MockDebugStorage(storage2)),
-        <any>{ isDirty: (e: any) => false },
+        <any>{ isDirty: (_e: any) => false },
         mockUriIdentityService,
         new NullLogService(),
       ),

@@ -283,7 +283,7 @@ export function registerNewChatActions() {
           precondition: ChatContextKeys.enabled,
         });
       }
-      async run(accessor: ServicesAccessor, ...args: unknown[]) {
+      async run(accessor: ServicesAccessor, ..._args: unknown[]) {
         await clearChatEditor(accessor);
       }
     },

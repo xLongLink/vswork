@@ -749,7 +749,7 @@ export class VoiceClientService
         undefined,
         request.token,
       );
-    } catch (error) {
+    } catch {
       if (!this._isActiveConnectionAttempt(connectionAttempt)) {
         return true;
       }

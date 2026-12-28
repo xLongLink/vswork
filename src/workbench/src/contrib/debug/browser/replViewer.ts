@@ -404,7 +404,7 @@ export class ReplVariablesRenderer extends AbstractExpressionsRenderer<
   }
 
   protected getInputBoxOptions(
-    expression: IExpression,
+    _expression: IExpression,
   ): IInputBoxOptions | undefined {
     return undefined;
   }

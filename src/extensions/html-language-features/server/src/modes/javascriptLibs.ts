@@ -30,7 +30,7 @@ export function loadLibrary(name: string) {
     try {
       // TypeScript getScriptSnapshot/readFile callbacks must return library text immediately; async reads require preloading before language-service queries.
       content = readFileSync(libPath).toString();
-    } catch (e) {
+    } catch {
       console.log(`Unable to load library ${name} at ${libPath}`);
       content = "";
     }

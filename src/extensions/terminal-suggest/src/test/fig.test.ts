@@ -237,7 +237,7 @@ export const figGenericTestSuites: ISuiteSpec[] = [
               custom: async (
                 tokens: string[],
                 executeCommand: Fig.ExecuteCommandFunction,
-                generatorContext: Fig.GeneratorContext,
+                _generatorContext: Fig.GeneratorContext,
               ) => {
                 if (tokens.length) {
                   return tokens.map((token) => ({ name: token }));

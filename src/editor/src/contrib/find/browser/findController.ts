@@ -784,7 +784,7 @@ StartFindAction.addImplementation(
   (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: any,
+    _args: any,
   ): boolean | Promise<void> => {
     const controller = CommonFindController.get(editor);
     if (!controller) {
@@ -1083,7 +1083,7 @@ NextMatchFindAction.addImplementation(
   async (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: any,
+    _args: any,
   ): Promise<void> => {
     return matchFindAction(editor, true);
   },
@@ -1121,7 +1121,7 @@ PreviousMatchFindAction.addImplementation(
   async (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: any,
+    _args: any,
   ): Promise<void> => {
     return matchFindAction(editor, false);
   },
@@ -1384,7 +1384,7 @@ StartFindReplaceAction.addImplementation(
   (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: any,
+    _args: any,
   ): boolean | Promise<void> => {
     if (!editor.hasModel() || editor.getOption(EditorOption.readOnly)) {
       return false;

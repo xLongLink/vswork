@@ -105,7 +105,7 @@ export class WorkingCopyBackupsModel {
             }),
         );
       }
-    } catch (error) {
+    } catch {
       // ignore any errors
     }
   }
@@ -711,7 +711,7 @@ class WorkingCopyBackupServiceImpl
             meta = undefined;
           }
         }
-      } catch (error) {
+      } catch {
         // ignore JSON parse errors
       }
     }
@@ -747,7 +747,7 @@ export class InMemoryWorkingCopyBackupService
 
   hasBackupSync(
     identifier: IWorkingCopyIdentifier,
-    versionId?: number,
+    _versionId?: number,
   ): boolean {
     const backupResource = this.toBackupResource(identifier);
 
@@ -759,7 +759,7 @@ export class InMemoryWorkingCopyBackupService
     content?: VSBufferReadable | VSBufferReadableStream,
     versionId?: number,
     meta?: IWorkingCopyBackupMeta,
-    token?: CancellationToken,
+    _token?: CancellationToken,
   ): Promise<void> {
     const backupResource = this.toBackupResource(identifier);
     this.backups.set(backupResource, {

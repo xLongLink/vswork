@@ -447,7 +447,7 @@ suite("Chat setup Microsoft sign-in probe", () => {
   test("does not ask GitHub when there are no Microsoft accounts or the probe was cancelled", async () => {
     const noAccountCalls: IProbeCall[] = [];
     const noAccounts = await probeMicrosoftSignIn(
-      recordingAuthenticationService(noAccountCalls, async () => []),
+      recordingAuthenticationService(noAccountCalls, () => Promise.resolve([])),
       "github",
       CancellationToken.None,
     );

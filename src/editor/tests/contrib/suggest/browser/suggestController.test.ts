@@ -140,7 +140,7 @@ suite("SuggestController", function () {
         { scheme: "test-ctrl" },
         {
           _debugDisplayName: "test",
-          provideCompletionItems(doc, pos) {
+          provideCompletionItems(_doc, _pos) {
             return {
               suggestions: [
                 {

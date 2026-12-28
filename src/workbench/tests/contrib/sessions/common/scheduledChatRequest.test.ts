@@ -176,7 +176,7 @@ suite("Scheduled chat request", () => {
   });
 
   test("refuses remote and unsupported context rather than silently dropping attachments", async () => {
-    const readSelection = async () => "";
+    const readSelection = () => Promise.resolve("");
     const readFile = async () => VSBuffer.alloc(0);
     await assert.rejects(
       () =>

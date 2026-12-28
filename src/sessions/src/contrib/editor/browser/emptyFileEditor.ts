@@ -175,7 +175,7 @@ export class EmptyFileEditor extends EditorPane {
     this.container?.focus();
   }
 
-  override layout(dimension: Dimension): void {
+  override layout(_dimension: Dimension): void {
     this.emptyStateLayout?.layout();
   }
 }

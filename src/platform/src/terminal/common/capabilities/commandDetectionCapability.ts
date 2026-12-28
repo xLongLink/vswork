@@ -1165,7 +1165,7 @@ class WindowsPtyHeuristics extends Disposable {
     );
   }
 
-  handleCommandExecuted(options: IHandleCommandOptions | undefined) {
+  handleCommandExecuted(_options: IHandleCommandOptions | undefined) {
     if (this._tryAdjustCommandStartMarkerScheduler) {
       this._flushPendingHandleCommandStartTask();
     }
@@ -1319,7 +1319,7 @@ class WindowsPtyHeuristics extends Disposable {
     const cursorX = this._terminal.buffer.active.cursorX;
     const cursorY = this._terminal.buffer.active.cursorY;
     let totalDelay = 0;
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, _reject) => {
       const interval = setInterval(() => {
         if (
           cursorX !== this._terminal.buffer.active.cursorX ||

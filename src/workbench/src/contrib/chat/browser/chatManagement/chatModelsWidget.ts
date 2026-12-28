@@ -553,9 +553,9 @@ abstract class ModelsTableColumnRenderer<
   ): void;
 
   protected renderStatusElement(
-    element: IStatusEntry,
-    index: number,
-    templateData: T,
+    _element: IStatusEntry,
+    _index: number,
+    _templateData: T,
   ): void {}
 
   disposeTemplate(templateData: T): void {
@@ -1129,15 +1129,15 @@ export class TokenLimitsColumnRenderer extends ModelsTableColumnRenderer<ITokenL
   }
 
   override renderVendorElement(
-    entry: ILanguageModelProviderEntry,
-    index: number,
-    templateData: ITokenLimitsColumnTemplateData,
+    _entry: ILanguageModelProviderEntry,
+    _index: number,
+    _templateData: ITokenLimitsColumnTemplateData,
   ): void {}
 
   override renderGroupElement(
-    entry: ILanguageModelGroupEntry,
-    index: number,
-    templateData: ITokenLimitsColumnTemplateData,
+    _entry: ILanguageModelGroupEntry,
+    _index: number,
+    _templateData: ITokenLimitsColumnTemplateData,
   ): void {}
 
   override renderModelElement(
@@ -1222,15 +1222,15 @@ class CapabilitiesColumnRenderer
   }
 
   override renderVendorElement(
-    entry: ILanguageModelProviderEntry,
-    index: number,
-    templateData: ICapabilitiesColumnTemplateData,
+    _entry: ILanguageModelProviderEntry,
+    _index: number,
+    _templateData: ICapabilitiesColumnTemplateData,
   ): void {}
 
   override renderGroupElement(
-    entry: ILanguageModelGroupEntry,
-    index: number,
-    templateData: ICapabilitiesColumnTemplateData,
+    _entry: ILanguageModelGroupEntry,
+    _index: number,
+    _templateData: ICapabilitiesColumnTemplateData,
   ): void {}
 
   override renderModelElement(
@@ -1476,9 +1476,9 @@ class ActionsColumnRenderer extends ModelsTableColumnRenderer<IActionsColumnTemp
   }
 
   override renderGroupElement(
-    entry: ILanguageModelGroupEntry,
-    index: number,
-    templateData: IActionsColumnTemplateData,
+    _entry: ILanguageModelGroupEntry,
+    _index: number,
+    _templateData: IActionsColumnTemplateData,
   ): void {}
 
   override renderModelElement(
@@ -1826,7 +1826,7 @@ export class ChatModelsWidget extends Disposable {
     this.addButton.element.classList.add("models-add-model-button");
     this.updateAddModelsButton();
     this._register(
-      this.addButton.onDidClick((e) => {
+      this.addButton.onDidClick((_e) => {
         if (this.dropdownActions.length > 0) {
           this.contextMenuService.showContextMenu({
             getAnchor: () => this.addButton.element,

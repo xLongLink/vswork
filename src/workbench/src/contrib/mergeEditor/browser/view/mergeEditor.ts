@@ -1049,8 +1049,8 @@ export class MergeEditorOpenHandlerContribution extends Disposable {
   private async openCodeEditorFromMergeEditor(
     input: ITextResourceEditorInput,
     _source: ICodeEditor | null,
-    sideBySide?: boolean | undefined,
-    modal?: boolean | undefined,
+    sideBySide?: boolean,
+    modal?: boolean,
   ): Promise<ICodeEditor | null> {
     const activePane = this._editorService.activeEditorPane;
     if (

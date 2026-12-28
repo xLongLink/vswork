@@ -205,7 +205,7 @@ export class ViewGpuContext extends Disposable {
 
     const contentLeft = observableValue(this, 0);
     this._register(
-      this.configurationService.onDidChangeConfiguration((e) => {
+      this.configurationService.onDidChangeConfiguration((_e) => {
         contentLeft.set(
           context.configuration.options.get(EditorOption.layoutInfo)
             .contentLeft,

@@ -1358,7 +1358,7 @@ suite("observables", () => {
       await p;
 
       assert.deepStrictEqual(log.getAndClearEntries(), [
-        'resolved {\"state\":\"ready\"}',
+        'resolved {"state":"ready"}',
       ]);
     });
 
@@ -1398,7 +1398,7 @@ suite("observables", () => {
       await p;
 
       assert.deepStrictEqual(log.getAndClearEntries(), [
-        'resolved {\"state\":\"ready\"}',
+        'resolved {"state":"ready"}',
       ]);
     });
 
@@ -1439,7 +1439,7 @@ suite("observables", () => {
       await p;
 
       assert.deepStrictEqual(log.getAndClearEntries(), [
-        'rejected {\"state\":\"error\"}',
+        'rejected {"state":"error"}',
       ]);
     });
 
@@ -2233,21 +2233,21 @@ export class LoggingObserver implements IObserver {
     private readonly log: Log,
   ) {}
 
-  beginUpdate<T>(observable: IObservable<T>): void {
+  beginUpdate<T>(_observable: IObservable<T>): void {
     this.count++;
     this.log.log(`${this.debugName}.beginUpdate (count ${this.count})`);
   }
-  endUpdate<T>(observable: IObservable<T>): void {
+  endUpdate<T>(_observable: IObservable<T>): void {
     this.log.log(`${this.debugName}.endUpdate (count ${this.count})`);
     this.count--;
   }
   handleChange<T, TChange>(
-    observable: IObservableWithChange<T, TChange>,
-    change: TChange,
+    _observable: IObservableWithChange<T, TChange>,
+    _change: TChange,
   ): void {
     this.log.log(`${this.debugName}.handleChange (count ${this.count})`);
   }
-  handlePossibleChange<T>(observable: IObservable<T>): void {
+  handlePossibleChange<T>(_observable: IObservable<T>): void {
     this.log.log(`${this.debugName}.handlePossibleChange`);
   }
 }

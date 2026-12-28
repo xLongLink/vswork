@@ -296,7 +296,7 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
         group,
         runHandler,
         isDefault,
-        tag?: vscode.TestTag | undefined,
+        tag?: vscode.TestTag,
         supportsContinuousRun?: boolean,
       ) => {
         // Derive the profile ID from a hash so that the same profile will tend
@@ -792,7 +792,7 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
   }
 
   private async runControllerTestRequest(
-    req: ICallProfileRunHandler | ICallProfileRunHandler,
+    req: ICallProfileRunHandler,
     isContinuous: boolean,
     token: CancellationToken,
   ): Promise<IStartControllerTestsResult> {

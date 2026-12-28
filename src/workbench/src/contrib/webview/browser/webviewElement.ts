@@ -437,7 +437,7 @@ export class WebviewElement
               ifNoneMatch: entry.ifNoneMatch,
               range: entry.range,
             })?.catch(onUnexpectedError);
-          } catch (e) {
+          } catch {
             this._send("did-load-resource", {
               id: entry.id,
               status: 404,

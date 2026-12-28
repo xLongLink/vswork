@@ -154,7 +154,7 @@ export class NotebookKernelHistoryService
     if (serialized) {
       try {
         this._deserialize(JSON.parse(serialized));
-      } catch (e) {
+      } catch {
         this._mostRecentKernelsMap = {};
       }
     } else {

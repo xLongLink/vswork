@@ -105,7 +105,7 @@ export function normalizeModelRouterTelemetryId<T extends string | undefined>(
 export function escapeModelIdForTelemetry(
   modelId: string | undefined,
 ): string | undefined {
-  return normalizeModelRouterTelemetryId(modelId)?.replace(/[\/\\]/g, "|");
+  return normalizeModelRouterTelemetryId(modelId)?.replace(/[/\\]/g, "|");
 }
 
 export interface ITelemetryEndpoint {

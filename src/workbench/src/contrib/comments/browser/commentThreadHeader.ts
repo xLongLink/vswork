@@ -177,7 +177,7 @@ export class CommentThreadHeader<T = IRange> extends Disposable {
 
     this._register(menu);
     this._register(
-      menu.onDidChange((e) => {
+      menu.onDidChange((_e) => {
         this.setActionBarActions(menu);
       }),
     );

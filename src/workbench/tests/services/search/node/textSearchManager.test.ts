@@ -34,8 +34,8 @@ suite("NativeTextSearchManager", () => {
       provideTextSearchResults(
         query: TextSearchQuery2,
         options: TextSearchProviderOptions,
-        progress: Progress<TextSearchResult2>,
-        token: CancellationToken,
+        _progress: Progress<TextSearchResult2>,
+        _token: CancellationToken,
       ): ProviderResult<TextSearchComplete2> {
         correctEncoding = options.folderOptions[0].encoding === "windows-1252";
 
@@ -69,7 +69,7 @@ suite("NativeTextSearchManager", () => {
         query: TextSearchQuery2,
         options: TextSearchProviderOptions,
         progress: Progress<TextSearchResult2>,
-        token: CancellationToken,
+        _token: CancellationToken,
       ): ProviderResult<TextSearchComplete2> {
         const range = new Range(0, 0, 0, 5);
 
@@ -122,7 +122,7 @@ suite("NativeTextSearchManager", () => {
         query: TextSearchQuery2,
         options: TextSearchProviderOptions,
         progress: Progress<TextSearchResult2>,
-        token: CancellationToken,
+        _token: CancellationToken,
       ): ProviderResult<TextSearchComplete2> {
         const range = new Range(0, 0, 0, 1);
         progress.report(

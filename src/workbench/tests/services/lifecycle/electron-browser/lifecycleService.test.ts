@@ -32,7 +32,7 @@ suite("Lifecycleservice", function () {
     }
   }
 
-  setup(async () => {
+  setup(() => {
     const instantiationService = workbenchInstantiationService(
       undefined,
       disposables,
@@ -42,7 +42,7 @@ suite("Lifecycleservice", function () {
     );
   });
 
-  teardown(async () => {
+  teardown(() => {
     disposables.clear();
   });
 

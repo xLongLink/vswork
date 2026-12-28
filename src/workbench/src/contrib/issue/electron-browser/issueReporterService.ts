@@ -207,7 +207,7 @@ export class IssueReporter extends BaseIssueReporterService {
               VSBuffer.fromString(extensionData),
             );
           }
-        } catch (e) {
+        } catch {
           console.error("Writing extension data to file failed");
           return false;
         }

@@ -262,14 +262,14 @@ export class NativeIssueService implements IWorkbenchIssueService {
       githubAccessToken = session?.accessToken ?? "";
       githubAuthorization =
         session && toGitHubAuthorizationContext("github", session);
-    } catch (e) {
+    } catch {
       // Ignore
     }
 
     let isInstallationPure = true;
     try {
       isInstallationPure = (await this.integrityService.isPure()).isPure;
-    } catch (e) {
+    } catch {
       // Ignore
     }
 
@@ -341,7 +341,7 @@ export class NativeIssueService implements IWorkbenchIssueService {
           };
         },
       );
-    } catch (e) {
+    } catch {
       // Ignore — extensions will be empty
     } finally {
       void extensionsLoaded?.complete();
@@ -351,7 +351,7 @@ export class NativeIssueService implements IWorkbenchIssueService {
     try {
       const experiments = await this.experimentService.getCurrentExperiments();
       data.experiments = experiments?.join("\n");
-    } catch (e) {
+    } catch {
       // Ignore
     }
 
@@ -360,14 +360,14 @@ export class NativeIssueService implements IWorkbenchIssueService {
       if (data.getGitHubAccessToken) {
         data.githubAccessToken = await data.getGitHubAccessToken();
       }
-    } catch (e) {
+    } catch {
       // Ignore
     }
 
     // Integrity check
     try {
       data.isInstallationPure = (await this.integrityService.isPure()).isPure;
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }

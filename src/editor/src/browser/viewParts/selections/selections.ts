@@ -105,7 +105,7 @@ export class SelectionsOverlay extends DynamicViewOverlay {
   // --- begin event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     const options = this._context.configuration.options;
     this._roundedSelection = options.get(EditorOption.roundedSelection);
@@ -121,22 +121,26 @@ export class SelectionsOverlay extends DynamicViewOverlay {
     return true;
   }
   public override onDecorationsChanged(
-    e: viewEvents.ViewDecorationsChangedEvent,
+    _e: viewEvents.ViewDecorationsChangedEvent,
   ): boolean {
     // true for inline decorations that can end up relayouting text
     return true; //e.inlineDecorationsChanged;
   }
-  public override onFlushed(e: viewEvents.ViewFlushedEvent): boolean {
+  public override onFlushed(_e: viewEvents.ViewFlushedEvent): boolean {
     return true;
   }
-  public override onLinesChanged(e: viewEvents.ViewLinesChangedEvent): boolean {
+  public override onLinesChanged(
+    _e: viewEvents.ViewLinesChangedEvent,
+  ): boolean {
     return true;
   }
-  public override onLinesDeleted(e: viewEvents.ViewLinesDeletedEvent): boolean {
+  public override onLinesDeleted(
+    _e: viewEvents.ViewLinesDeletedEvent,
+  ): boolean {
     return true;
   }
   public override onLinesInserted(
-    e: viewEvents.ViewLinesInsertedEvent,
+    _e: viewEvents.ViewLinesInsertedEvent,
   ): boolean {
     return true;
   }
@@ -145,7 +149,9 @@ export class SelectionsOverlay extends DynamicViewOverlay {
   ): boolean {
     return e.scrollTopChanged;
   }
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return true;
   }
 

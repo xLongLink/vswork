@@ -241,7 +241,7 @@ export class FinalNewLineParticipant implements ITextFileSaveParticipant {
 
   async participate(
     model: ITextFileEditorModel,
-    context: ITextFileSaveParticipantContext,
+    _context: ITextFileSaveParticipantContext,
   ): Promise<void> {
     if (!model.textEditorModel) {
       return;

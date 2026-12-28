@@ -11,7 +11,7 @@ import {
 } from "../languageFeatures/copyFiles/copyFiles";
 
 suite("resolveCopyDestination", () => {
-  test("Relative destinations should resolve next to document", async () => {
+  test("Relative destinations should resolve next to document", () => {
     const documentUri = vscode.Uri.parse(
       "test://projects/project/sub/readme.md",
     );
@@ -51,7 +51,7 @@ suite("resolveCopyDestination", () => {
     }
   });
 
-  test("Destination starting with / should go to workspace root", async () => {
+  test("Destination starting with / should go to workspace root", () => {
     const documentUri = vscode.Uri.parse(
       "test://projects/project/sub/readme.md",
     );
@@ -65,7 +65,7 @@ suite("resolveCopyDestination", () => {
     assert.strictEqual(dest.toString(), "test://projects/project/img.png");
   });
 
-  test("If there is no workspace root, / should resolve to document dir", async () => {
+  test("If there is no workspace root, / should resolve to document dir", () => {
     const documentUri = vscode.Uri.parse(
       "test://projects/project/sub/readme.md",
     );
@@ -79,7 +79,7 @@ suite("resolveCopyDestination", () => {
     assert.strictEqual(dest.toString(), "test://projects/project/sub/img.png");
   });
 
-  test("If path ends in /, we should automatically add the fileName", async () => {
+  test("If path ends in /, we should automatically add the fileName", () => {
     {
       const documentUri = vscode.Uri.parse(
         "test://projects/project/sub/readme.md",
@@ -119,7 +119,7 @@ suite("resolveCopyDestination", () => {
     }
   });
 
-  test("Basic transform", async () => {
+  test("Basic transform", () => {
     const documentUri = vscode.Uri.parse(
       "test://projects/project/sub/readme.md",
     );
@@ -133,7 +133,7 @@ suite("resolveCopyDestination", () => {
     assert.strictEqual(dest.toString(), "test://projects/project/sub/img.gif");
   });
 
-  test("Transforms should support capture groups", async () => {
+  test("Transforms should support capture groups", () => {
     const documentUri = vscode.Uri.parse(
       "test://projects/project/sub/readme.md",
     );
@@ -147,7 +147,7 @@ suite("resolveCopyDestination", () => {
     assert.strictEqual(dest.toString(), "test://projects/project/sub/png.img");
   });
 
-  test("Should support escaping snippet variables ", async () => {
+  test("Should support escaping snippet variables ", () => {
     const documentUri = vscode.Uri.parse(
       "test://projects/project/sub/readme.md",
     );
@@ -175,7 +175,7 @@ suite("resolveCopyDestination", () => {
     );
   });
 
-  test("Transforms should support escaped slashes", async () => {
+  test("Transforms should support escaped slashes", () => {
     const documentUri = vscode.Uri.parse(
       "test://projects/project/sub/readme.md",
     );

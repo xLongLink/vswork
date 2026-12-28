@@ -430,8 +430,8 @@ suite("SessionsTelemetryContribution", () => {
       })();
     const tasksService = new (class extends mock<ISessionsTasksService>() {
       override readonly onDidRunTask = Event.None;
-      override async getAllTasks() {
-        return [];
+      override getAllTasks() {
+        return Promise.resolve([]);
       }
     })();
     const modelService = new (class extends mock<IModelService>() {

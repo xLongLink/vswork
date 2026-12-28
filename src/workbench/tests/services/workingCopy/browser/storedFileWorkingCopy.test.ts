@@ -91,8 +91,8 @@ export class TestStoredFileWorkingCopyModel
   }
 
   async snapshot(
-    context: SnapshotContext,
-    token: CancellationToken,
+    _context: SnapshotContext,
+    _token: CancellationToken,
   ): Promise<VSBufferReadableStream> {
     if (this.throwOnSnapshot) {
       throw new Error("Fail");
@@ -106,7 +106,7 @@ export class TestStoredFileWorkingCopyModel
 
   async update(
     contents: VSBufferReadableStream,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<void> {
     this.doUpdate((await streamToBuffer(contents)).toString());
   }
@@ -179,7 +179,7 @@ export class TestStoredFileWorkingCopyModelFactory implements IStoredFileWorking
   async createModel(
     resource: URI,
     contents: VSBufferReadableStream,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<TestStoredFileWorkingCopyModel> {
     return new TestStoredFileWorkingCopyModel(
       resource,
@@ -192,7 +192,7 @@ export class TestStoredFileWorkingCopyModelWithCustomSaveFactory implements ISto
   async createModel(
     resource: URI,
     contents: VSBufferReadableStream,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<TestStoredFileWorkingCopyModelWithCustomSave> {
     return new TestStoredFileWorkingCopyModelWithCustomSave(
       resource,
@@ -394,7 +394,7 @@ suite("StoredFileWorkingCopy", function () {
     disposables.clear();
   });
 
-  test("registers with working copy service", async () => {
+  test("registers with working copy service", () => {
     assert.strictEqual(accessor.workingCopyService.workingCopies.length, 1);
 
     workingCopy.dispose();
@@ -943,7 +943,7 @@ suite("StoredFileWorkingCopy", function () {
   test("save (no errors) - multiple", async () => {
     let savedCounter = 0;
     disposables.add(
-      workingCopy.onDidSave((e) => {
+      workingCopy.onDidSave((_e) => {
         savedCounter++;
       }),
     );
@@ -973,7 +973,7 @@ suite("StoredFileWorkingCopy", function () {
   test("save (no errors) - multiple, cancellation", async () => {
     let savedCounter = 0;
     disposables.add(
-      workingCopy.onDidSave((e) => {
+      workingCopy.onDidSave((_e) => {
         savedCounter++;
       }),
     );
@@ -1003,7 +1003,7 @@ suite("StoredFileWorkingCopy", function () {
   test("save (no errors) - not forced but not dirty", async () => {
     let savedCounter = 0;
     disposables.add(
-      workingCopy.onDidSave((e) => {
+      workingCopy.onDidSave((_e) => {
         savedCounter++;
       }),
     );
@@ -1026,7 +1026,7 @@ suite("StoredFileWorkingCopy", function () {
   test("save (no errors) - forced but not dirty", async () => {
     let savedCounter = 0;
     disposables.add(
-      workingCopy.onDidSave((e) => {
+      workingCopy.onDidSave((_e) => {
         savedCounter++;
       }),
     );
@@ -1050,7 +1050,7 @@ suite("StoredFileWorkingCopy", function () {
     return runWithFakedTimers({}, async () => {
       let savedCounter = 0;
       disposables.add(
-        workingCopy.onDidSave((e) => {
+        workingCopy.onDidSave((_e) => {
           savedCounter++;
         }),
       );
@@ -1095,7 +1095,7 @@ suite("StoredFileWorkingCopy", function () {
   test("save (errors)", async () => {
     let savedCounter = 0;
     disposables.add(
-      workingCopy.onDidSave((reason) => {
+      workingCopy.onDidSave((_reason) => {
         savedCounter++;
       }),
     );
@@ -1193,7 +1193,7 @@ suite("StoredFileWorkingCopy", function () {
       );
 
       await workingCopy.save({ force: true });
-    } catch (error) {
+    } catch {
       // error is expected
     } finally {
       accessor.fileService.writeShouldThrowError = undefined;
@@ -1342,7 +1342,7 @@ suite("StoredFileWorkingCopy", function () {
     );
 
     const disposable = accessor.workingCopyFileService.addSaveParticipant({
-      participate: async (wc, context) => {
+      participate: async (_wc, _context) => {
         if (async) {
           await timeout(10);
         }
@@ -1433,7 +1433,7 @@ suite("StoredFileWorkingCopy", function () {
       );
 
       await workingCopy.revert({ force: true });
-    } catch (error) {
+    } catch {
       // expected (our error)
     } finally {
       accessor.fileService.readShouldThrowError = undefined;
@@ -1451,7 +1451,7 @@ suite("StoredFileWorkingCopy", function () {
       );
 
       await workingCopy.revert({ force: true });
-    } catch (error) {
+    } catch {
       // expected (our error)
     } finally {
       accessor.fileService.readShouldThrowError = undefined;

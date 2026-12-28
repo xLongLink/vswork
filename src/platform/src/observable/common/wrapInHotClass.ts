@@ -38,7 +38,7 @@ class BaseClass {
 
   constructor(public readonly instantiationService: IInstantiationService) {}
 
-  public init(...params: any[]): void {}
+  public init(..._params: any[]): void {}
 }
 
 function createWrapper<T extends any[]>(

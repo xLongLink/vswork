@@ -362,7 +362,7 @@ export function registerNotificationCommands(
 
   // Hide Toasts
   registrations.add(
-    CommandsRegistry.registerCommand(HIDE_NOTIFICATION_TOAST, (accessor) => {
+    CommandsRegistry.registerCommand(HIDE_NOTIFICATION_TOAST, (_accessor) => {
       toasts.hide();
     }),
   );

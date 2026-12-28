@@ -438,8 +438,8 @@ export class ChatEditingAcceptAllAction extends EditingSessionAction {
   override async runEditingSessionAction(
     accessor: ServicesAccessor,
     editingSession: IChatEditingSession,
-    chatWidget: IChatWidget,
-    ...args: unknown[]
+    _chatWidget: IChatWidget,
+    ..._args: unknown[]
   ) {
     await editingSession.accept();
   }
@@ -480,8 +480,8 @@ export class ChatEditingDiscardAllAction extends EditingSessionAction {
   override async runEditingSessionAction(
     accessor: ServicesAccessor,
     editingSession: IChatEditingSession,
-    chatWidget: IChatWidget,
-    ...args: unknown[]
+    _chatWidget: IChatWidget,
+    ..._args: unknown[]
   ) {
     await discardAllEditsWithConfirmation(accessor, editingSession);
   }
@@ -519,8 +519,8 @@ export class ToggleExplanationWidgetAction extends EditingSessionAction {
   override async runEditingSessionAction(
     accessor: ServicesAccessor,
     editingSession: IChatEditingSession,
-    chatWidget: IChatWidget,
-    ...args: unknown[]
+    _chatWidget: IChatWidget,
+    ..._args: unknown[]
   ) {
     if (editingSession.hasExplanations()) {
       editingSession.clearExplanations();
@@ -590,8 +590,8 @@ export class ChatEditingShowChangesAction extends EditingSessionAction {
   override async runEditingSessionAction(
     accessor: ServicesAccessor,
     editingSession: IChatEditingSession,
-    chatWidget: IChatWidget,
-    ...args: unknown[]
+    _chatWidget: IChatWidget,
+    ..._args: unknown[]
   ): Promise<void> {
     await editingSession.show();
   }
@@ -1562,8 +1562,8 @@ export class ViewPreviousEditsAction extends EditingSessionAction {
   override async runEditingSessionAction(
     accessor: ServicesAccessor,
     editingSession: IChatEditingSession,
-    chatWidget: IChatWidget,
-    ...args: unknown[]
+    _chatWidget: IChatWidget,
+    ..._args: unknown[]
   ): Promise<void> {
     await editingSession.show(true);
   }

@@ -859,7 +859,7 @@ export class InlineCompletionsSource extends Disposable {
     );
   }
 
-  public clearSuggestWidgetInlineCompletions(tx: ITransaction): void {
+  public clearSuggestWidgetInlineCompletions(_tx: ITransaction): void {
     if (this._updateOperation.value?.request.context.selectedSuggestionInfo) {
       this._updateOperation.clear();
     }

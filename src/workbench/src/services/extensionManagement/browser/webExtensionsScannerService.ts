@@ -1261,7 +1261,7 @@ export class WebExtensionsScannerService
         await this.extensionResourceLoaderService.readExtensionResource(
           fallbackPackageNLSUri,
         );
-      } catch (error) {
+      } catch {
         fallbackPackageNLSUri = undefined;
       }
     }
@@ -1419,7 +1419,7 @@ export class WebExtensionsScannerService
           fallbackTranslations,
         );
       }
-    } catch (error) {
+    } catch {
       /* ignore */
     }
     return manifest;

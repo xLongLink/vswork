@@ -19,7 +19,7 @@ export function urlToUri(
     const parsedUrl = new URL(url, base.toString());
     const uri = vscode.Uri.parse(parsedUrl.toString());
     return uri;
-  } catch (e) {
+  } catch {
     // Don't crash if `URL` cannot parse `src`.
     return undefined;
   }

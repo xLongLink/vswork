@@ -64,7 +64,7 @@ export class NotebookCellOverlays extends Disposable {
     return overlaysHaveChanged;
   }
 
-  onCellsChanged(e: INotebookViewCellsUpdateEvent): void {
+  onCellsChanged(_e: INotebookViewCellsUpdateEvent): void {
     this.layout();
   }
 

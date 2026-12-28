@@ -28,7 +28,7 @@ class InspectKeyMap extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor, editor: ICodeEditor): void {
+  run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const keybindingService = accessor.get(IKeybindingService);
     const editorService = accessor.get(IEditorService);
 

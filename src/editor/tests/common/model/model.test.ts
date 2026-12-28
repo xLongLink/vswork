@@ -143,7 +143,7 @@ suite("Editor Model - Model", () => {
         e = _e.rawContentChangedEvent;
       }
       override emitContentChangeEvent(
-        e: InternalModelContentChangeEvent | ModelInjectedTextChangedEvent,
+        _e: InternalModelContentChangeEvent | ModelInjectedTextChangedEvent,
       ): void {}
     })();
     thisModel.registerViewModel(spyViewModel);

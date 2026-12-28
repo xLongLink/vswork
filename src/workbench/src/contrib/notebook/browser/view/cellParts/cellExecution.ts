@@ -144,7 +144,7 @@ export class CellExecutionPart extends CellContentPart {
     }
   }
 
-  override updateInternalLayoutNow(element: ICellViewModel): void {
+  override updateInternalLayoutNow(_element: ICellViewModel): void {
     this._updatePosition();
   }
 

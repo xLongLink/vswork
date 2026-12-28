@@ -278,7 +278,7 @@ export class IndexedDBFileSystemProvider
     }
   }
 
-  watch(resource: URI, opts: IWatchOptions): IDisposable {
+  watch(_resource: URI, _opts: IWatchOptions): IDisposable {
     return Disposable.None;
   }
 
@@ -288,7 +288,7 @@ export class IndexedDBFileSystemProvider
       if (resourceStat.type === FileType.File) {
         throw ERR_FILE_NOT_DIR;
       }
-    } catch (error) {
+    } catch {
       /* Ignore */
     }
     (await this.getFiletree()).add(resource.path, { type: "dir" });

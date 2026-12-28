@@ -548,7 +548,7 @@ export class SuggestAddon
         ? firstDir.label
         : firstDir?.label.label;
       // Get path separator from the completion label, which is coming from the extension host
-      const labelSep = textLabel?.match(/(?<sep>[\\\/])/)?.groups?.sep;
+      const labelSep = textLabel?.match(/(?<sep>[\\/])/)?.groups?.sep;
       if (labelSep) {
         this._pathSeparator = labelSep;
       }
@@ -731,11 +731,11 @@ export class SuggestAddon
   }
 
   private _wasLastInputRightArrowKey(): boolean {
-    return !!this._lastUserData?.match(/^\x1b[\[O]?C$/);
+    return !!this._lastUserData?.match(/^\x1b[[O]?C$/);
   }
 
   private _wasLastInputVerticalArrowKey(): boolean {
-    return !!this._lastUserData?.match(/^\x1b[\[O]?[A-B]$/);
+    return !!this._lastUserData?.match(/^\x1b[[O]?[A-B]$/);
   }
 
   /**
@@ -749,7 +749,7 @@ export class SuggestAddon
   private _wasLastInputArrowKey(): boolean {
     // Never request completions if the last key sequence was up or down as the user was likely
     // navigating history
-    return !!this._lastUserData?.match(/^\x1b[\[O]?[A-D]$/);
+    return !!this._lastUserData?.match(/^\x1b[[O]?[A-D]$/);
   }
 
   private _wasLastInputTabKey(): boolean {
@@ -800,10 +800,10 @@ export class SuggestAddon
           if (
             // Only trigger on `-` if it's after a space. This is required to not clear
             // completions when typing the `-` in `git cherry-pick`
-            prefix?.match(/\s[\-]$/) ||
+            prefix?.match(/\s[-]$/) ||
             // Only trigger on `\` and `/` if it's a directory. Not doing so causes problems
             // with git branches in particular
-            (this._isFilteringDirectories && prefix?.match(/[\\\/]$/))
+            (this._isFilteringDirectories && prefix?.match(/[\\/]$/))
           ) {
             sent = this._requestTriggerCharQuickSuggestCompletions();
           }
@@ -847,7 +847,7 @@ export class SuggestAddon
               char &&
               // Only trigger on `\` and `/` if it's a directory. Not doing so causes problems
               // with git branches in particular
-              ((this._isFilteringDirectories && char.match(/[\\\/]$/)) ||
+              ((this._isFilteringDirectories && char.match(/[\\/]$/)) ||
                 // Check if the character is a trigger character from providers
                 this._checkProviderTriggerCharacters(char))
             ) {
@@ -907,7 +907,7 @@ export class SuggestAddon
         this._currentPromptInputState.cursorIndex <= 0 ||
         previousPromptInputState?.value[
           this._currentPromptInputState.cursorIndex
-        ]?.match(/[\\\/\s]/)
+        ]?.match(/[\\/\s]/)
       ) {
         this.hideSuggestWidget(false);
         return;
@@ -1429,7 +1429,7 @@ export class SuggestAddon
             if (completion.isFileOverride) {
               runOnEnter ||=
                 replacementText.toLowerCase() ===
-                completionText.toLowerCase().replace(/\.[^\.]+$/, "");
+                completionText.toLowerCase().replace(/\.[^.]+$/, "");
             }
             break;
           }

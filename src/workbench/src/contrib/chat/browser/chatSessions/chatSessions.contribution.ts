@@ -1044,7 +1044,7 @@ export class ChatSessionsService
 
   private _registerMenuItems(
     contribution: IChatSessionsExtensionPoint,
-    extensionDescription: IRelaxedExtensionDescription,
+    _extensionDescription: IRelaxedExtensionDescription,
   ): IDisposable {
     const disposables = new DisposableStore();
 

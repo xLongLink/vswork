@@ -420,7 +420,7 @@ suite("renderViewLine", () => {
   // issue microsoft/monaco-editor#280: Improved source code rendering for RTL languages
   test("monaco-280", async () => {
     const lineContent =
-      'var קודמות = \"מיותר קודמות צ\'ט של, אם לשון העברית שינויים ויש, אם\";';
+      'var קודמות = "מיותר קודמות צ\'ט של, אם לשון העברית שינויים ויש, אם";';
     const lineTokens = createViewLineTokens([
       createPart(3, 6),
       createPart(13, 1),
@@ -443,7 +443,7 @@ suite("renderViewLine", () => {
 
   // issue #137036: Issue in RTL languages in recent versions
   test("issue-137036", async () => {
-    const lineContent = '<option value=\"العربية\">العربية</option>';
+    const lineContent = '<option value="العربية">العربية</option>';
     const lineTokens = createViewLineTokens([
       createPart(1, 2),
       createPart(7, 3),
@@ -473,7 +473,7 @@ suite("renderViewLine", () => {
 
   // issue #99589: Rendering whitespace influences bidi layout
   test("issue-99589", async () => {
-    const lineContent = '    [\"🖨️ چاپ فاکتور\",\"🎨 تنظیمات\"]';
+    const lineContent = '    ["🖨️ چاپ فاکتور","🎨 تنظیمات"]';
     const lineTokens = createViewLineTokens([
       createPart(5, 2),
       createPart(21, 3),
@@ -602,7 +602,7 @@ suite("renderViewLine", () => {
   });
 
   // issue #6885: Splits large tokens
-  test("issue-6885", async () => {
+  test("issue-6885", () => {
     //                                                                                                                  1         1         1
     //                        1         2         3         4         5         6         7         8         9         0         1         2
     //               1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234
@@ -679,7 +679,7 @@ suite("renderViewLine", () => {
   });
 
   // issue #21476: Does not split large tokens when ligatures are on
-  test("issue-21476", async () => {
+  test("issue-21476", () => {
     //                                                                                                                  1         1         1
     //                        1         2         3         4         5         6         7         8         9         0         1         2
     //               1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234
@@ -1668,7 +1668,7 @@ suite("renderViewLine2", () => {
     lineContent: string,
     tabSize: number,
     parts: TestLineToken[],
-    expectedPartLengths: number[],
+    _expectedPartLengths: number[],
   ): (
     partIndex: number,
     partLength: number,

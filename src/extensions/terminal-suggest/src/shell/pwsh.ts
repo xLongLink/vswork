@@ -62,7 +62,7 @@ const pwshCommandTypeToCompletionKind: Map<
 
 async function getAliases(
   options: ExecOptionsWithStringEncoding,
-  existingCommands?: Set<string>,
+  _existingCommands?: Set<string>,
 ): Promise<ICompletionResource[]> {
   const output = await execHelper(
     'Get-Command -CommandType Alias | Select-Object Name, CommandType, Definition, DisplayName, ModuleName, @{Name="Version";Expression={$_.Version.ToString()}} | ConvertTo-Json',
@@ -112,7 +112,7 @@ async function getAliases(
 
 async function getCommands(
   options: ExecOptionsWithStringEncoding,
-  existingCommands?: Set<string>,
+  _existingCommands?: Set<string>,
 ): Promise<ICompletionResource[]> {
   const output = await execHelper(
     'Get-Command -All | Select-Object Name, CommandType, Definition, ModuleName, @{Name="Version";Expression={$_.Version.ToString()}} | ConvertTo-Json',

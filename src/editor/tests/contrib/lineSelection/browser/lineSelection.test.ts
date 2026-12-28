@@ -32,7 +32,7 @@ suite("LineSelection", () => {
     const TEXT =
       LINE1 + "\r\n" + LINE2 + "\n" + LINE3 + "\n" + LINE4 + "\r\n" + LINE5;
 
-    withTestCodeEditor(TEXT, {}, (editor, viewModel) => {
+    withTestCodeEditor(TEXT, {}, (editor, _viewModel) => {
       const action = new ExpandLineSelectionAction();
 
       //              0          1         2

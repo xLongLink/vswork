@@ -829,7 +829,7 @@ suite("Desktop layout strategies", () => {
     );
   });
 
-  test("New Session composition changes stay global while another chat is simultaneously visible", async () => {
+  test("New Session composition changes stay global while another chat is simultaneously visible", () => {
     const ctx = setup();
     ctx.chatLayoutActive = () => true;
     const draft = makeSession(URI.parse("session:/new"), {

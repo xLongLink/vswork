@@ -339,7 +339,7 @@ function registerExecCommandImpl(
   target.addImplementation(
     10000,
     "code-editor",
-    (accessor: ServicesAccessor, args: unknown) => {
+    (accessor: ServicesAccessor, _args: unknown) => {
       const logService = accessor.get(ILogService);
       const clipboardService = accessor.get(IClipboardService);
       logService.trace(
@@ -405,7 +405,7 @@ function registerExecCommandImpl(
   target.addImplementation(
     0,
     "generic-dom",
-    (accessor: ServicesAccessor, args: unknown) => {
+    (accessor: ServicesAccessor, _args: unknown) => {
       const logService = accessor.get(ILogService);
       logService.trace(
         "registerExecCommandImpl (addImplementation generic-dom for : ",
@@ -444,7 +444,7 @@ if (PasteAction) {
   PasteAction.addImplementation(
     10000,
     "code-editor",
-    (accessor: ServicesAccessor, args: unknown) => {
+    (accessor: ServicesAccessor, _args: unknown) => {
       const logService = accessor.get(ILogService);
       logService.trace(
         "registerExecCommandImpl (addImplementation code-editor for : paste)",
@@ -536,7 +536,7 @@ if (PasteAction) {
   PasteAction.addImplementation(
     0,
     "generic-dom",
-    (accessor: ServicesAccessor, args: unknown) => {
+    (accessor: ServicesAccessor, _args: unknown) => {
       const logService = accessor.get(ILogService);
       logService.trace(
         "registerExecCommandImpl (addImplementation generic-dom for : paste)",

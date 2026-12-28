@@ -54,7 +54,7 @@ export class NotebookExecutionService
   async executeNotebookCells(
     notebook: INotebookTextModel,
     cells: Iterable<NotebookCellTextModel>,
-    contextKeyService: IContextKeyService,
+    _contextKeyService: IContextKeyService,
   ): Promise<void> {
     const cellsArr = Array.from(cells).filter(
       (c) => c.cellKind === CellKind.Code,

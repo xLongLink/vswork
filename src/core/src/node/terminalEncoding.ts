@@ -63,7 +63,7 @@ export async function resolveTerminalEncoding(
         console.log('Running "chcp" to detect terminal encoding...');
       }
 
-      exec("chcp", (err, stdout, stderr) => {
+      exec("chcp", (err, stdout, _stderr) => {
         if (stdout) {
           if (verbose) {
             console.log(`Output from "chcp" command is: ${stdout}`);
@@ -90,7 +90,7 @@ export async function resolveTerminalEncoding(
         console.log('Running "locale charmap" to detect terminal encoding...');
       }
 
-      exec("locale charmap", (err, stdout, stderr) => resolve(stdout));
+      exec("locale charmap", (err, stdout, _stderr) => resolve(stdout));
     });
   }
 

@@ -1239,7 +1239,7 @@ export class ExtensionsScanner extends Disposable {
           extensionLocation,
           "removeExisting",
         );
-      } catch (error) {
+      } catch {
         throw new ExtensionManagementError(
           nls.localize(
             "errorDeleting",
@@ -1328,7 +1328,7 @@ export class ExtensionsScanner extends Disposable {
           );
           try {
             await this.fileService.del(tempLocation, { recursive: true });
-          } catch (e) {
+          } catch {
             /* ignore */
           }
         } else {
@@ -1344,7 +1344,7 @@ export class ExtensionsScanner extends Disposable {
     } catch (error) {
       try {
         await this.fileService.del(tempLocation, { recursive: true });
-      } catch (e) {
+      } catch {
         /* ignore */
       }
       throw error;
@@ -1657,7 +1657,7 @@ export class ExtensionsScanner extends Disposable {
       if (raw) {
         try {
           removed = JSON.parse(raw);
-        } catch (e) {
+        } catch {
           /* ignore */
         }
       }
@@ -1752,7 +1752,7 @@ export class ExtensionsScanner extends Disposable {
     let stat: IFileStat | undefined;
     try {
       stat = await this.fileService.resolve(extension.location);
-    } catch (error) {
+    } catch {
       /* ignore */
     }
 
@@ -1968,7 +1968,7 @@ export class ExtensionsScanner extends Disposable {
           }
         }),
       );
-    } catch (error) {
+    } catch {
       /* ignore */
     }
   }
@@ -2103,7 +2103,7 @@ class InstallExtensionInProfileTask
               existingExtension,
               "existing",
             );
-          } catch (e) {
+          } catch {
             throw new Error(
               nls.localize(
                 "restartCode",
@@ -2126,7 +2126,7 @@ class InstallExtensionInProfileTask
             existingWithSameVersion,
             "existing",
           );
-        } catch (e) {
+        } catch {
           throw new Error(
             nls.localize(
               "restartCode",
@@ -2288,7 +2288,7 @@ class InstallExtensionInProfileTask
           this.options.profileLocation,
         );
       }
-    } catch (error) {
+    } catch {
       /* Ignore Error */
     }
   }
@@ -2306,7 +2306,7 @@ class UninstallExtensionInProfileTask
     super();
   }
 
-  protected doRun(token: CancellationToken): Promise<void> {
+  protected doRun(_token: CancellationToken): Promise<void> {
     return this.extensionsProfileScannerService.removeExtensionsFromProfile(
       [this.extension.identifier],
       this.options.profileLocation,

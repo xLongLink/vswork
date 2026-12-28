@@ -75,7 +75,7 @@ function isUpToDate(destination: string, version: string): boolean {
   try {
     const diskVersion = JSON.parse(packageContents).version;
     return diskVersion === version;
-  } catch (err) {
+  } catch {
     return false;
   }
 }
@@ -280,7 +280,7 @@ interface IControlFile {
 function readControlFile(): IControlFile {
   try {
     return JSON.parse(fs.readFileSync(controlFilePath, "utf8"));
-  } catch (err) {
+  } catch {
     return {};
   }
 }

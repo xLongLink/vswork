@@ -1327,7 +1327,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
         if (stat.isFile) {
           return await this.matchFilenameCasing(resource);
         }
-      } catch (error) {
+      } catch {
         // ignore if file does not exist
       }
     }
@@ -1366,7 +1366,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
           if (stat.isFile) {
             resources.push(await this.matchFilenameCasing(resource));
           }
-        } catch (error) {
+        } catch {
           // ignore if file does not exist
         }
       }
@@ -1585,7 +1585,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
           ignoreError: true,
         },
       });
-    } catch (error) {
+    } catch {
       return []; // return if resource cannot be opened
     }
 
@@ -1607,7 +1607,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
         }
 
         model = modelReference.object.textEditorModel;
-      } catch (error) {
+      } catch {
         return []; // return if model cannot be resolved
       }
     }

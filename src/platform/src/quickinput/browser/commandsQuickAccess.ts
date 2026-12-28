@@ -723,7 +723,7 @@ export class CommandsHistory extends Disposable {
 
   static clearHistory(
     configurationService: IConfigurationService,
-    storageService: IStorageService,
+    _storageService: IStorageService,
   ): void {
     const commandHistoryLength =
       CommandsHistory.getConfiguredCommandHistoryLength(configurationService);

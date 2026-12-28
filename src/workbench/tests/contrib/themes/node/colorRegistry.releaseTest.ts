@@ -156,7 +156,7 @@ suite("Color Registry", function () {
     );
     const content = (await asTextOrError(reqContext))!;
 
-    const expression = /-\s*\`([\w\.]+)\`: (.*)/g;
+    const expression = /-\s*`([\w.]+)`: (.*)/g;
 
     let m: RegExpExecArray | null;
     const colorsInDoc: { [id: string]: ColorInfo } = Object.create(null);
@@ -265,7 +265,7 @@ async function getColorsFromExtension(): Promise<{ [id: string]: string }> {
           }
         }
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
   }

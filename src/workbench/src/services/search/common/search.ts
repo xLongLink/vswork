@@ -67,8 +67,8 @@ export interface ISearchService {
   getAIName(): Promise<string | undefined>;
   textSearchSplitSyncAsync(
     query: ITextQuery,
-    token?: CancellationToken | undefined,
-    onProgress?: ((result: ISearchProgressItem) => void) | undefined,
+    token?: CancellationToken,
+    onProgress?: (result: ISearchProgressItem) => void,
     notebookFilesToIgnore?: ResourceSet,
     asyncNotebookFilesToIgnore?: Promise<ResourceSet>,
   ): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> };
@@ -728,7 +728,7 @@ export function deserializeSearchError(error: Error): SearchError {
   try {
     const details = JSON.parse(errorMsg);
     return new SearchError(details.message, details.code);
-  } catch (e) {
+  } catch {
     return new SearchError(errorMsg, SearchErrorCode.other);
   }
 }

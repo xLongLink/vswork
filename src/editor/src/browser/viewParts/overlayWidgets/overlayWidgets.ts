@@ -271,13 +271,13 @@ export class ViewOverlayWidgets extends ViewPart {
     }
   }
 
-  public prepareRender(ctx: RenderingContext): void {
+  public prepareRender(_ctx: RenderingContext): void {
     this._viewDomNodeRect = dom.getDomNodePagePosition(
       this._viewDomNode.domNode,
     );
   }
 
-  public render(ctx: RestrictedRenderingContext): void {
+  public render(_ctx: RestrictedRenderingContext): void {
     this._domNode.setWidth(this._editorWidth);
 
     const keys = Object.keys(this._widgets);

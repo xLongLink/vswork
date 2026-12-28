@@ -123,9 +123,9 @@ suite("NotebookKernelHistoryService", () => {
           disposable: DisposableStore,
         ): Event<IApplicationSharedStorageValueChangeEvent>;
         override onDidChangeValue(
-          scope: StorageScope,
-          key: string | undefined,
-          disposable: DisposableStore,
+          _scope: StorageScope,
+          _key: string | undefined,
+          _disposable: DisposableStore,
         ): Event<IStorageValueChangeEvent> {
           return Event.None;
         }
@@ -137,12 +137,12 @@ suite("NotebookKernelHistoryService", () => {
         override get(
           key: string,
           scope: StorageScope,
-          fallbackValue?: string | undefined,
+          fallbackValue?: string,
         ): string | undefined;
         override get(
           key: unknown,
-          scope: unknown,
-          fallbackValue?: unknown,
+          _scope: unknown,
+          _fallbackValue?: unknown,
         ): string | undefined {
           if (key === "notebook.kernelHistory") {
             return JSON.stringify({
@@ -221,9 +221,9 @@ suite("NotebookKernelHistoryService", () => {
           disposable: DisposableStore,
         ): Event<IApplicationSharedStorageValueChangeEvent>;
         override onDidChangeValue(
-          scope: StorageScope,
-          key: string | undefined,
-          disposable: DisposableStore,
+          _scope: StorageScope,
+          _key: string | undefined,
+          _disposable: DisposableStore,
         ): Event<IStorageValueChangeEvent> {
           return Event.None;
         }
@@ -235,12 +235,12 @@ suite("NotebookKernelHistoryService", () => {
         override get(
           key: string,
           scope: StorageScope,
-          fallbackValue?: string | undefined,
+          fallbackValue?: string,
         ): string | undefined;
         override get(
           key: unknown,
-          scope: unknown,
-          fallbackValue?: unknown,
+          _scope: unknown,
+          _fallbackValue?: unknown,
         ): string | undefined {
           if (key === "notebook.kernelHistory") {
             return JSON.stringify({
@@ -298,11 +298,11 @@ class TestNotebookKernel implements INotebookKernel {
     throw new Error("Method not implemented.");
   }
   provideVariables(
-    notebookUri: URI,
-    parentId: number | undefined,
-    kind: "named" | "indexed",
-    start: number,
-    token: CancellationToken,
+    _notebookUri: URI,
+    _parentId: number | undefined,
+    _kind: "named" | "indexed",
+    _start: number,
+    _token: CancellationToken,
   ): AsyncIterableProducer<VariablesResult> {
     return AsyncIterableProducer.EMPTY;
   }

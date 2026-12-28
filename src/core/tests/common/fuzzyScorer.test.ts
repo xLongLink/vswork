@@ -74,15 +74,15 @@ class ResourceWithBackslashAccessorClass implements IItemAccessor<URI> {
 const ResourceWithBackslashAccessor = new ResourceWithBackslashAccessorClass();
 
 class NullAccessorClass implements IItemAccessor<URI> {
-  getItemLabel(resource: URI): string {
+  getItemLabel(_resource: URI): string {
     return undefined!;
   }
 
-  getItemDescription(resource: URI): string {
+  getItemDescription(_resource: URI): string {
     return undefined!;
   }
 
-  getItemPath(resource: URI): string {
+  getItemPath(_resource: URI): string {
     return undefined!;
   }
 }

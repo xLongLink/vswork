@@ -24,7 +24,7 @@ export const createNpmSearchHandler =
   async (
     context: string[],
     executeShellCommand: Fig.ExecuteCommandFunction,
-    shellContext: Fig.ShellContext,
+    _shellContext: Fig.ShellContext,
   ): Promise<Fig.Suggestion[]> => {
     const searchTerm = context[context.length - 1];
     if (searchTerm === "") {

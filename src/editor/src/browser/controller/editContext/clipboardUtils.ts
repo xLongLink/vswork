@@ -188,7 +188,7 @@ const ClipboardEventUtils = {
         if (metadata.version !== 1) {
           metadata = null;
         }
-      } catch (err) {
+      } catch {
         // no problem!
       }
     }

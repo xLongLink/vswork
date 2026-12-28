@@ -108,7 +108,7 @@ export class TestLineTokens implements IViewLineTokens {
     return this._actual[tokenIndex].getPresentation();
   }
 
-  public findTokenIndexAtOffset(offset: number): number {
+  public findTokenIndexAtOffset(_offset: number): number {
     throw new Error("Not implemented");
   }
 
@@ -116,19 +116,19 @@ export class TestLineTokens implements IViewLineTokens {
     throw new Error("Not implemented");
   }
 
-  public getMetadata(tokenIndex: number): number {
+  public getMetadata(_tokenIndex: number): number {
     throw new Error("Method not implemented.");
   }
 
-  public getLanguageId(tokenIndex: number): string {
+  public getLanguageId(_tokenIndex: number): string {
     throw new Error("Method not implemented.");
   }
 
-  public getTokenText(tokenIndex: number): string {
+  public getTokenText(_tokenIndex: number): string {
     throw new Error("Method not implemented.");
   }
 
-  public forEach(callback: (tokenIndex: number) => void): void {
+  public forEach(_callback: (tokenIndex: number) => void): void {
     throw new Error("Not implemented");
   }
 

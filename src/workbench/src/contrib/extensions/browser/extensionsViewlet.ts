@@ -1420,7 +1420,7 @@ export class ExtensionsViewPaneContainer
     super.saveState();
   }
 
-  private doSearch(refresh?: boolean): Promise<void> {
+  private doSearch(_refresh?: boolean): Promise<void> {
     const value = this.normalizedQuery();
     this.contextKeyService.bufferChangeEvents(() => {
       const isRecommendedExtensionsQuery =

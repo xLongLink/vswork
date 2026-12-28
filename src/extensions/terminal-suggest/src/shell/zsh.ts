@@ -38,7 +38,7 @@ async function getAliases(
   return getAliasesHelper(
     "zsh",
     args,
-    /^(?<alias>[a-zA-Z0-9\._:-]+)=(?<quote>['"]?)(?<resolved>.+?)\k<quote>$/,
+    /^(?<alias>[a-zA-Z0-9._:-]+)=(?<quote>['"]?)(?<resolved>.+?)\k<quote>$/,
     options,
   );
 }

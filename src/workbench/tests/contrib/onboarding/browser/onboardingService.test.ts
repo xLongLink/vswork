@@ -576,7 +576,7 @@ suite("OnboardingScenarioService", () => {
     const later = await runWithOnboardingPresentation(
       mainWindow,
       CancellationToken.None,
-      async () => "released",
+      () => Promise.resolve("released"),
     );
     dialog.item.close();
     await dialog.result;

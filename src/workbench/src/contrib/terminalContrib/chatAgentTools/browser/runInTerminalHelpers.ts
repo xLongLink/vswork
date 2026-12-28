@@ -78,7 +78,7 @@ export function truncateOutputKeepingTail(
 export function normalizeTerminalCommandForDisplay(
   commandLine: string,
 ): string {
-  return commandLine.replace(/\\(["'\/])/g, "$1");
+  return commandLine.replace(/\\(["'/])/g, "$1");
 }
 
 /**

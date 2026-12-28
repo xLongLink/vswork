@@ -171,8 +171,8 @@ suite("NativeCustomizationMarketplaceService", () => {
             resources: [],
           };
         }
-        override async getDefaultMcpGalleryManifest() {
-          return null;
+        override getDefaultMcpGalleryManifest() {
+          return Promise.resolve(null);
         }
       })(),
     );
@@ -232,8 +232,8 @@ suite("NativeCustomizationMarketplaceService", () => {
         }
         override readonly onDidChangeMcpGalleryManifestStatus =
           statusChanges.event;
-        override async getMcpGalleryManifest() {
-          return null;
+        override getMcpGalleryManifest() {
+          return Promise.resolve(null);
         }
       })(),
     );

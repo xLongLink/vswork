@@ -315,7 +315,7 @@ class MergeModelInterface extends Disposable {
       async computeDiff(
         textModel1: ITextModel,
         textModel2: ITextModel,
-        reader: IReader,
+        _reader: IReader,
       ): Promise<IMergeDiffComputerResult> {
         const result = linesDiffComputers
           .getLegacy()

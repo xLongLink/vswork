@@ -204,9 +204,9 @@ export class ChatEditingDeletedFileEntry
   }
 
   createSnapshot(
-    chatSessionResource: URI,
-    requestId: string | undefined,
-    undoStop: string | undefined,
+    _chatSessionResource: URI,
+    _requestId: string | undefined,
+    _undoStop: string | undefined,
   ): ISnapshotEntry {
     return {
       resource: this.modifiedURI,
@@ -253,7 +253,7 @@ export class ChatEditingDeletedFileEntry
   }
 
   protected override _createUndoRedoElement(
-    response: IChatResponseModel,
+    _response: IChatResponseModel,
   ): IUndoRedoElement {
     return {
       type: UndoRedoElementType.Resource,

@@ -380,7 +380,7 @@ async function exec(
         onceEvent(cancellationToken.onCancellationRequested)(() => {
           try {
             child.kill();
-          } catch (err) {
+          } catch {
             // noop
           }
 
@@ -488,7 +488,7 @@ function getGitErrorCode(stderr: string): string | undefined {
     return GitErrorCodes.CantAccessRemote;
   } else if (/branch '.+' is not fully merged/.test(stderr)) {
     return GitErrorCodes.BranchNotFullyMerged;
-  } else if (/Couldn\'t find remote ref/.test(stderr)) {
+  } else if (/Couldn't find remote ref/.test(stderr)) {
     return GitErrorCodes.NoRemoteReference;
   } else if (/A branch named '.+' already exists/.test(stderr)) {
     return GitErrorCodes.BranchAlreadyExists;
@@ -610,8 +610,8 @@ export class Git {
     const baseFolderName =
       options.targetName ||
       decodeURI(url)
-        .replace(/[\/]+$/, "")
-        .replace(/^.*[\/\\]/, "")
+        .replace(/[/]+$/, "")
+        .replace(/^.*[/\\]/, "")
         .replace(/\.git$/, "") ||
       "repository";
     let folderName = baseFolderName;
@@ -734,7 +734,7 @@ export class Git {
       const repoUri = Uri.file(repositoryRootPath);
       const pathUri = Uri.file(pathInsidePossibleRepository);
       if (repoUri.authority.length !== 0 && pathUri.authority.length === 0) {
-        const match = /^[\/]?([a-zA-Z])[:\/]/.exec(pathUri.path);
+        const match = /^[/]?([a-zA-Z])[:/]/.exec(pathUri.path);
         if (match !== null) {
           const [, letter] = match;
 
@@ -1068,7 +1068,7 @@ class GitConfigParser {
 
   private static readonly _propertyRegex = /^\s*(\w+)\s*=\s*"?([^"]+)"?$/;
   private static readonly _sectionRegex =
-    /^\s*\[\s*([^\]]+?)\s*(\"[^"]+\")*\]\s*$/;
+    /^\s*\[\s*([^\]]+?)\s*("[^"]+")*\]\s*$/;
 
   static parse(raw: string): GitConfigSection[] {
     const config: { sections: GitConfigSection[] } = { sections: [] };
@@ -2307,7 +2307,7 @@ export class Repository {
 
     try {
       child.kill();
-    } catch (err) {
+    } catch {
       // noop
     }
 
@@ -2383,8 +2383,8 @@ export class Repository {
 
   diffWithHEAD(): Promise<Change[]>;
   diffWithHEAD(path: string): Promise<string>;
-  diffWithHEAD(path?: string | undefined): Promise<string | Change[]>;
-  async diffWithHEAD(path?: string | undefined): Promise<string | Change[]> {
+  diffWithHEAD(path?: string): Promise<string | Change[]>;
+  async diffWithHEAD(path?: string): Promise<string | Change[]> {
     if (!path) {
       return await this.diffFiles(undefined, { cached: false });
     }
@@ -2400,7 +2400,7 @@ export class Repository {
 
   diffWith(ref: string): Promise<Change[]>;
   diffWith(ref: string, path: string): Promise<string>;
-  diffWith(ref: string, path?: string | undefined): Promise<string | Change[]>;
+  diffWith(ref: string, path?: string): Promise<string | Change[]>;
   async diffWith(ref: string, path?: string): Promise<string | Change[]> {
     if (!path) {
       return await this.diffFiles(ref, { cached: false });
@@ -2413,7 +2413,7 @@ export class Repository {
 
   diffIndexWithHEAD(): Promise<Change[]>;
   diffIndexWithHEAD(path: string): Promise<string>;
-  diffIndexWithHEAD(path?: string | undefined): Promise<Change[]>;
+  diffIndexWithHEAD(path?: string): Promise<Change[]>;
   async diffIndexWithHEAD(path?: string): Promise<string | Change[]> {
     if (!path) {
       return await this.diffFiles(undefined, { cached: true });
@@ -2430,10 +2430,7 @@ export class Repository {
 
   diffIndexWith(ref: string): Promise<Change[]>;
   diffIndexWith(ref: string, path: string): Promise<string>;
-  diffIndexWith(
-    ref: string,
-    path?: string | undefined,
-  ): Promise<string | Change[]>;
+  diffIndexWith(ref: string, path?: string): Promise<string | Change[]>;
   async diffIndexWith(ref: string, path?: string): Promise<string | Change[]> {
     if (!path) {
       return await this.diffFiles(ref, { cached: true });
@@ -2461,7 +2458,7 @@ export class Repository {
   diffBetween(
     ref1: string,
     ref2: string,
-    path?: string | undefined,
+    path?: string,
   ): Promise<string | Change[]>;
   async diffBetween(
     ref1: string,
@@ -2623,7 +2620,7 @@ export class Repository {
       const result = await this.exec(args);
 
       return result.stdout.trim();
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }
@@ -3529,7 +3526,7 @@ export class Repository {
       const result = await this.exec(args);
 
       return parseGitBlame(result.stdout.trim());
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }
@@ -3772,7 +3769,7 @@ export class Repository {
           onceEvent(opts.cancellationToken!.onCancellationRequested)(() => {
             try {
               child.kill();
-            } catch (err) {
+            } catch {
               // noop
             }
 
@@ -3820,7 +3817,7 @@ export class Repository {
           HEAD = { ...HEAD, name: tag.name, type: RefType.Tag };
         }
       }
-    } catch (err) {
+    } catch {
       // noop
     }
 
@@ -3865,7 +3862,7 @@ export class Repository {
         commit: undefined,
         type: RefType.Head,
       };
-    } catch (err) {}
+    } catch {}
 
     // Detached HEAD
     const result = await this.exec(["rev-parse", "HEAD"]);
@@ -4353,7 +4350,7 @@ export class Repository {
       let templatePath = result.stdout
         .trim()
         .replace(
-          /^~([^\/]*)\//,
+          /^~([^/]*)\//,
           (_, user) =>
             `${user ? path.join(path.dirname(homedir), user) : homedir}/`,
         );
@@ -4364,7 +4361,7 @@ export class Repository {
 
       const raw = await fs.readFile(templatePath, "utf8");
       return stripCommitMessageComments(raw);
-    } catch (err) {
+    } catch {
       return "";
     }
   }
@@ -4465,7 +4462,7 @@ export class Repository {
         return undefined;
       }
       return result.stdout.trim();
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }

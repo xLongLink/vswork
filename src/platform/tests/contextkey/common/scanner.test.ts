@@ -202,9 +202,9 @@ suite("Context Key Scanner", () => {
       ]);
     });
 
-    test("editorLangId in testely.supportedLangIds && resourceFilename =~ /^.+(.test.(\w+))$/gm", () => {
+    test("editorLangId in testely.supportedLangIds && resourceFilename =~ /^.+(.test.(w+))$/gm", () => {
       const input =
-        "editorLangId in testely.supportedLangIds && resourceFilename =~ /^.+(.test.(\w+))$/gm";
+        "editorLangId in testely.supportedLangIds && resourceFilename =~ /^.+(.test.(w+))$/gm";
       assert.deepStrictEqual(scan(input), [
         { type: "Str", lexeme: "editorLangId", offset: 0 },
         { type: "in", offset: 13 },
@@ -525,7 +525,7 @@ suite("Context Key Scanner", () => {
     });
 
     test(`foo =~ /file:\// || bar`, () => {
-      const input = JSON.parse('"foo =~ /file:\// || bar"');
+      const input = JSON.parse('"foo =~ /file:// || bar"');
       assert.deepStrictEqual(scan(input), [
         { type: "Str", offset: 0, lexeme: "foo" },
         { type: "=~", offset: 4 },

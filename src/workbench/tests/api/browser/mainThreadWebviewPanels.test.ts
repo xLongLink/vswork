@@ -113,8 +113,8 @@ suite("MainThreadWebviewPanels", () => {
         new (class extends mock<IExtensionService>() {
           override extensions = [];
           override async activateByEvent() {}
-          override async whenInstalledExtensionsRegistered() {
-            return true;
+          override whenInstalledExtensionsRegistered() {
+            return Promise.resolve(true);
           }
           override async getExtension(id: string) {
             assert.strictEqual(id, extensionId.value);

@@ -537,7 +537,7 @@ export class ModelDecorationsChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }
@@ -553,7 +553,7 @@ export class ModelLanguageChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }
@@ -570,7 +570,7 @@ export class ModelLanguageConfigurationChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }
@@ -586,7 +586,7 @@ export class ModelContentChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }
@@ -602,7 +602,7 @@ export class ModelOptionsChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }
@@ -618,7 +618,7 @@ export class ModelTokensChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }
@@ -634,7 +634,7 @@ export class ModelLineHeightChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }
@@ -650,7 +650,7 @@ export class ModelFontChangedEvent {
   }
 
   public attemptToMerge(
-    other: OutgoingViewModelEvent,
+    _other: OutgoingViewModelEvent,
   ): OutgoingViewModelEvent | null {
     return null;
   }

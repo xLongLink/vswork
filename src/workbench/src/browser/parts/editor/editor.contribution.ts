@@ -1360,7 +1360,7 @@ function appendEditorToolItem(
   when: ContextKeyExpression | undefined,
   order: number,
   alternative?: ICommandAction,
-  precondition?: ContextKeyExpression | undefined,
+  precondition?: ContextKeyExpression,
   enableInCompactMode?: boolean,
   enableInModalMode?: boolean,
 ): void {

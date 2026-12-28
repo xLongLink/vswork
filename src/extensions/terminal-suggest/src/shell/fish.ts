@@ -22,13 +22,13 @@ const commandDescriptionsCache:
 
 export async function getFishGlobals(
   options: ExecOptionsWithStringEncoding,
-  existingCommands?: Set<string>,
+  _existingCommands?: Set<string>,
 ): Promise<(string | ICompletionResource)[]> {
   return [...(await getAliases(options)), ...(await getBuiltins(options))];
 }
 
 async function getBuiltins(
-  options: ExecOptionsWithStringEncoding,
+  _options: ExecOptionsWithStringEncoding,
 ): Promise<(string | ICompletionResource)[]> {
   const completions: ICompletionResource[] = [];
 
@@ -50,7 +50,7 @@ async function getBuiltins(
           kind: vscode.TerminalCompletionItemKind.Method,
         });
       }
-    } catch (e) {
+    } catch {
       // Ignore errors
       completions.push({
         label: cmd,
@@ -119,7 +119,7 @@ async function getAliases(
   return getAliasesHelper(
     "fish",
     ["-ic", "alias"],
-    /^alias (?<alias>[a-zA-Z0-9\.:-]+) (?<resolved>.+)$/,
+    /^alias (?<alias>[a-zA-Z0-9.:-]+) (?<resolved>.+)$/,
     options,
   );
 }

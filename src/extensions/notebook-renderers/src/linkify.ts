@@ -15,13 +15,13 @@ const WEB_LINK_REGEX = new RegExp(
   "ug",
 );
 
-const WIN_ABSOLUTE_PATH = /(?<=^|\s)(?:[a-zA-Z]:(?:(?:\\|\/)[\w\.-]*)+)/;
-const WIN_RELATIVE_PATH = /(?<=^|\s)(?:(?:\~|\.)(?:(?:\\|\/)[\w\.-]*)+)/;
+const WIN_ABSOLUTE_PATH = /(?<=^|\s)(?:[a-zA-Z]:(?:(?:\\|\/)[\w.-]*)+)/;
+const WIN_RELATIVE_PATH = /(?<=^|\s)(?:(?:~|\.)(?:(?:\\|\/)[\w.-]*)+)/;
 const WIN_PATH = new RegExp(
   `(${WIN_ABSOLUTE_PATH.source}|${WIN_RELATIVE_PATH.source})`,
 );
-const POSIX_PATH = /(?<=^|\s)((?:\~|\.)?(?:\/[\w\.-]*)+)/;
-const LINE_COLUMN = /(?:\:([\d]+))?(?:\:([\d]+))?/;
+const POSIX_PATH = /(?<=^|\s)((?:~|\.)?(?:\/[\w.-]*)+)/;
+const LINE_COLUMN = /(?::([\d]+))?(?::([\d]+))?/;
 const isWindows =
   typeof navigator !== "undefined"
     ? navigator.userAgent && navigator.userAgent.indexOf("Windows") >= 0
@@ -116,7 +116,7 @@ export class LinkDetector {
             container.appendChild(span);
             break;
         }
-      } catch (e) {
+      } catch {
         container.appendChild(document.createTextNode(part.value));
       }
     }

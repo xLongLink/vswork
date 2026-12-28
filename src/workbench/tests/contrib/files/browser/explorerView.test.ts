@@ -456,7 +456,7 @@ suite("Files - ExplorerView", () => {
       d,
     );
     const noNavigationController = {
-      getCompressedNavigationController: (stat: ExplorerItem) => undefined,
+      getCompressedNavigationController: (_stat: ExplorerItem) => undefined,
     };
 
     assert.deepStrictEqual(

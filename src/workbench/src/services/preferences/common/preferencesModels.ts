@@ -306,7 +306,7 @@ export class Settings2EditorModel
     this._register(
       Registry.as<IConfigurationRegistry>(
         Extensions.Configuration,
-      ).onDidSchemaChange((e) => {
+      ).onDidSchemaChange((_e) => {
         this.dirty = true;
         this._onDidChangeGroups.fire();
       }),
@@ -518,7 +518,7 @@ function parse(
       }
     },
     onLiteralValue: onValue,
-    onError: (error) => {
+    onError: (_error) => {
       const setting = settings[settings.length - 1];
       if (
         setting &&

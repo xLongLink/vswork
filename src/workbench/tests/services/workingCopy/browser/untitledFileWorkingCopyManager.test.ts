@@ -104,21 +104,21 @@ suite("UntitledFileWorkingCopyManager", () => {
   test("basics", async () => {
     let createCounter = 0;
     disposables.add(
-      manager.untitled.onDidCreate((e) => {
+      manager.untitled.onDidCreate((_e) => {
         createCounter++;
       }),
     );
 
     let disposeCounter = 0;
     disposables.add(
-      manager.untitled.onWillDispose((e) => {
+      manager.untitled.onWillDispose((_e) => {
         disposeCounter++;
       }),
     );
 
     let dirtyCounter = 0;
     disposables.add(
-      manager.untitled.onDidChangeDirty((e) => {
+      manager.untitled.onDidChangeDirty((_e) => {
         dirtyCounter++;
       }),
     );
@@ -204,7 +204,7 @@ suite("UntitledFileWorkingCopyManager", () => {
   test("dirty - scratchpads are never dirty", async () => {
     let dirtyCounter = 0;
     disposables.add(
-      manager.untitled.onDidChangeDirty((e) => {
+      manager.untitled.onDidChangeDirty((_e) => {
         dirtyCounter++;
       }),
     );
@@ -236,7 +236,7 @@ suite("UntitledFileWorkingCopyManager", () => {
   test("resolve - with initial value", async () => {
     let dirtyCounter = 0;
     disposables.add(
-      manager.untitled.onDidChangeDirty((e) => {
+      manager.untitled.onDidChangeDirty((_e) => {
         dirtyCounter++;
       }),
     );
@@ -270,7 +270,7 @@ suite("UntitledFileWorkingCopyManager", () => {
   test("resolve - with initial value but markDirty: false", async () => {
     let dirtyCounter = 0;
     disposables.add(
-      manager.untitled.onDidChangeDirty((e) => {
+      manager.untitled.onDidChangeDirty((_e) => {
         dirtyCounter++;
       }),
     );
@@ -304,7 +304,7 @@ suite("UntitledFileWorkingCopyManager", () => {
   test("resolve - existing", async () => {
     let createCounter = 0;
     disposables.add(
-      manager.untitled.onDidCreate((e) => {
+      manager.untitled.onDidCreate((_e) => {
         createCounter++;
       }),
     );

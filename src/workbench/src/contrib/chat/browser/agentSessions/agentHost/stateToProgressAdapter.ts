@@ -1074,7 +1074,7 @@ function updateFusionPhaseToolSpecificData(
 
 function getSubagentToolSpecificData(
   tc: ToolCallState,
-  sessionResource: URI,
+  _sessionResource: URI,
 ): IChatSubagentToolInvocationData | undefined {
   const phase = readToolCallMeta(tc).fusionPhase;
   if (getToolKind(tc) === "fusionPhase" && phase) {

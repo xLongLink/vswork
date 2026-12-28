@@ -113,7 +113,7 @@ class TestSynchroniser extends AbstractSynchroniser {
     let fileContent = null;
     try {
       fileContent = await this.fileService.readFile(this.localResource);
-    } catch (error) {}
+    } catch {}
 
     return [
       {
@@ -146,15 +146,15 @@ class TestSynchroniser extends AbstractSynchroniser {
     ];
   }
 
-  protected async hasRemoteChanged(
-    lastSyncUserData: IRemoteUserData,
+  protected hasRemoteChanged(
+    _lastSyncUserData: IRemoteUserData,
   ): Promise<boolean> {
-    return true;
+    return Promise.resolve(true);
   }
 
   protected async getMergeResult(
     resourcePreview: ITestResourcePreview,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IMergeResult> {
     return {
       content: resourcePreview.ref,
@@ -168,7 +168,7 @@ class TestSynchroniser extends AbstractSynchroniser {
     resourcePreview: ITestResourcePreview,
     resource: URI,
     content: string | null | undefined,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAcceptResult> {
     if (isEqual(resource, resourcePreview.localResource)) {
       return {
@@ -225,7 +225,7 @@ class TestSynchroniser extends AbstractSynchroniser {
     remoteUserData: IRemoteUserData,
     lastSyncUserData: IRemoteUserData | null,
     resourcePreviews: [IResourcePreview, IAcceptResult][],
-    force: boolean,
+    _force: boolean,
   ): Promise<void> {
     if (resourcePreviews[0][1].localChange === Change.Deleted) {
       await this.fileService.del(this.localResource);
@@ -282,8 +282,8 @@ class TestSynchroniser extends AbstractSynchroniser {
   hasLocalData(): Promise<boolean> {
     throw new Error("not implemented");
   }
-  async resolveContent(uri: URI): Promise<string | null> {
-    return null;
+  resolveContent(_uri: URI): Promise<string | null> {
+    return Promise.resolve(null);
   }
 }
 
@@ -385,7 +385,7 @@ suite("TestSynchronizer - Auto Sync", () => {
       try {
         await testObject.sync(await client.getLatestRef(testObject.resource));
         assert.fail("Should fail");
-      } catch (e) {
+      } catch {
         assert.deepStrictEqual(actual, [SyncStatus.Syncing, SyncStatus.Idle]);
         assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
       }
@@ -860,7 +860,7 @@ suite("TestSynchronizer - Auto Sync", () => {
       try {
         await testObject.sync(await client.getLatestRef(testObject.resource));
         assert.fail("Should throw an error");
-      } catch (error) {}
+      } catch {}
 
       assert.strictEqual(testObject.status, SyncStatus.Idle);
     });

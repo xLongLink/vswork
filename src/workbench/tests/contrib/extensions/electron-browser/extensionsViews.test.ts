@@ -206,8 +206,8 @@ suite("ExtensionsViews Tests", () => {
       onDidChangeExtensionGalleryManifestStatus: Event.None,
       extensionGalleryManifestStatus:
         ExtensionGalleryManifestStatus.Unavailable,
-      async getExtensionGalleryManifest() {
-        return null;
+      getExtensionGalleryManifest() {
+        return Promise.resolve(null);
       },
     });
     instantiationService.stub(ISharedProcessService, TestSharedProcessService);
@@ -220,14 +220,14 @@ suite("ExtensionsViews Tests", () => {
       onDidUpdateExtensionMetadata: Event.None,
       onDidChangeProfile: Event.None,
       onProfileAwareDidInstallExtensions: Event.None,
-      async getInstalled() {
-        return [];
+      getInstalled() {
+        return Promise.resolve([]);
       },
-      async getInstalledWorkspaceExtensions() {
-        return [];
+      getInstalledWorkspaceExtensions() {
+        return Promise.resolve([]);
       },
-      async canInstall() {
-        return true;
+      canInstall() {
+        return Promise.resolve(true);
       },
       async getExtensionsControlManifest() {
         return {
@@ -397,7 +397,7 @@ suite("ExtensionsViews Tests", () => {
         toExtensionDescription(builtInTheme),
         toExtensionDescription(builtInBasic),
       ],
-      canAddExtension: (extension) => true,
+      canAddExtension: (_extension) => true,
       whenInstalledExtensionsRegistered: () => Promise.resolve(true),
     });
     await (<TestExtensionEnablementService>(

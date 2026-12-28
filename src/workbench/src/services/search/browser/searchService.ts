@@ -148,7 +148,7 @@ export class LocalFileSearchWorkerClient
         query.folderQueries.map(async (fq) => {
           const queryId = this.queryId++;
           queryDisposables.add(
-            token?.onCancellationRequested((e) => this.cancelQuery(queryId)) ||
+            token?.onCancellationRequested((_e) => this.cancelQuery(queryId)) ||
               Disposable.None,
           );
 
@@ -232,7 +232,7 @@ export class LocalFileSearchWorkerClient
         query.folderQueries.map(async (fq) => {
           const queryId = this.queryId++;
           queryDisposables.add(
-            token?.onCancellationRequested((e) => this.cancelQuery(queryId)) ||
+            token?.onCancellationRequested((_e) => this.cancelQuery(queryId)) ||
               Disposable.None,
           );
 

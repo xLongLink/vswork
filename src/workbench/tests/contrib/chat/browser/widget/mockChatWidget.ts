@@ -30,33 +30,33 @@ export class MockChatWidgetService implements IChatWidgetService {
    */
   readonly lastFocusedWidget: IChatWidget | undefined;
 
-  getWidgetByInputUri(uri: URI): IChatWidget | undefined {
+  getWidgetByInputUri(_uri: URI): IChatWidget | undefined {
     return undefined;
   }
 
-  getWidgetBySessionResource(sessionResource: URI): IChatWidget | undefined {
+  getWidgetBySessionResource(_sessionResource: URI): IChatWidget | undefined {
     return undefined;
   }
 
   getWidgetsByLocations(
-    location: ChatAgentLocation,
+    _location: ChatAgentLocation,
   ): ReadonlyArray<IChatWidget> {
     return [];
   }
 
-  revealWidget(preserveFocus?: boolean): Promise<IChatWidget | undefined> {
+  revealWidget(_preserveFocus?: boolean): Promise<IChatWidget | undefined> {
     return Promise.resolve(undefined);
   }
 
-  registerWidgetRevealer(revealer: IChatWidgetRevealer): IDisposable {
+  registerWidgetRevealer(_revealer: IChatWidgetRevealer): IDisposable {
     return Disposable.None;
   }
 
-  revealChatView(preserveFocus?: boolean): Promise<IChatWidget | undefined> {
+  revealChatView(_preserveFocus?: boolean): Promise<IChatWidget | undefined> {
     return Promise.resolve(undefined);
   }
 
-  reveal(widget: IChatWidget, preserveFocus?: boolean): Promise<boolean> {
+  reveal(_widget: IChatWidget, _preserveFocus?: boolean): Promise<boolean> {
     return Promise.resolve(true);
   }
 
@@ -66,11 +66,11 @@ export class MockChatWidgetService implements IChatWidgetService {
     return [];
   }
 
-  openSession(sessionResource: URI): Promise<IChatWidget | undefined> {
+  openSession(_sessionResource: URI): Promise<IChatWidget | undefined> {
     throw new Error("Method not implemented.");
   }
 
-  register(newWidget: IChatWidget): IDisposable {
+  register(_newWidget: IChatWidget): IDisposable {
     return Disposable.None;
   }
 }

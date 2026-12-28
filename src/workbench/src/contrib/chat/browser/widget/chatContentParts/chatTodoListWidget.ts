@@ -34,11 +34,11 @@ import {
 } from "../input/chatInputStack.js";
 
 class TodoListDelegate implements IListVirtualDelegate<IChatTodo> {
-  getHeight(element: IChatTodo): number {
+  getHeight(_element: IChatTodo): number {
     return 22;
   }
 
-  getTemplateId(element: IChatTodo): string {
+  getTemplateId(_element: IChatTodo): string {
     return TodoListRenderer.TEMPLATE_ID;
   }
 }

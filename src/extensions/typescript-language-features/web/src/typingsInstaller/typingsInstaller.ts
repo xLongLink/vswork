@@ -230,7 +230,7 @@ class WebTypingsInstallerServer
         });
         await resolved.restore();
         onRequestCompleted(true);
-      } catch (e) {
+      } catch {
         onRequestCompleted(false);
       }
     })().catch(console.error);

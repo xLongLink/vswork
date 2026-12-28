@@ -464,7 +464,7 @@ export class QuickInputController extends Disposable {
     const ok = this._register(new Button(okContainer, this.styles.button));
     ok.label = localize("ok", "OK");
     this._register(
-      ok.onDidClick((e) => {
+      ok.onDidClick((_e) => {
         this.onDidAcceptEmitter.fire();
       }),
     );
@@ -481,7 +481,7 @@ export class QuickInputController extends Disposable {
     );
     customButton.label = localize("custom", "Custom");
     this._register(
-      customButton.onDidClick((e) => {
+      customButton.onDidClick((_e) => {
         this.onDidCustomEmitter.fire();
       }),
     );
@@ -681,7 +681,7 @@ export class QuickInputController extends Disposable {
       dom.addDisposableListener(
         container,
         dom.EventType.FOCUS,
-        (e: FocusEvent) => {
+        (_e: FocusEvent) => {
           inputBox.setFocus();
         },
       ),
@@ -1959,7 +1959,7 @@ class QuickInputDragAndDropController extends Disposable {
         );
         const mouseUpListener = dom.addDisposableGenericMouseUpListener(
           activeWindow,
-          (e: MouseEvent) => {
+          (_e: MouseEvent) => {
             if (isMovingQuickInput) {
               // Save position
               const state = this.dndViewState.get();

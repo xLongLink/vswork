@@ -214,7 +214,7 @@ class ResourceModelCollection extends ReferenceCollection<
 
         // Finally we can dispose the model
         model.dispose();
-      } catch (error) {
+      } catch {
         // ignore
       } finally {
         this.modelsToDispose.delete(key); // Untrack as being disposed

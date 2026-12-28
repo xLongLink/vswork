@@ -132,7 +132,7 @@ export class ViewportSemanticTokensContribution
       }),
     );
     this._register(
-      this._editor.onDidChangeModelContent((e) => {
+      this._editor.onDidChangeModelContent((_e) => {
         this._cancelAll();
         scheduleTokenizeViewport();
       }),

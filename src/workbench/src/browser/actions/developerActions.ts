@@ -480,7 +480,7 @@ class ToggleScreencastModeAction extends Action2 {
     );
 
     disposables.add(
-      onCompositionStart.event((e) => {
+      onCompositionStart.event((_e) => {
         imeBackSpace = true;
       }),
     );
@@ -503,7 +503,7 @@ class ToggleScreencastModeAction extends Action2 {
     );
 
     disposables.add(
-      onCompositionEnd.event((e) => {
+      onCompositionEnd.event((_e) => {
         composing = undefined;
         length++;
       }),
@@ -1267,7 +1267,7 @@ class PolicyDiagnosticsAction extends Action2 {
               break;
             }
           }
-        } catch (error) {
+        } catch {
           // Fallback to just session info
         }
 

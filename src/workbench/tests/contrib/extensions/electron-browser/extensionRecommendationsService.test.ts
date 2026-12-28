@@ -297,8 +297,8 @@ suite("ExtensionRecommendationsService Test", () => {
       onDidChangeExtensionGalleryManifestStatus: Event.None,
       extensionGalleryManifestStatus:
         ExtensionGalleryManifestStatus.Unavailable,
-      async getExtensionGalleryManifest() {
-        return null;
+      getExtensionGalleryManifest() {
+        return Promise.resolve(null);
       },
     });
     instantiationService.stub(ISharedProcessService, TestSharedProcessService);
@@ -337,11 +337,11 @@ suite("ExtensionRecommendationsService Test", () => {
       onDidUpdateExtensionMetadata: Event.None,
       onDidChangeProfile: Event.None,
       onProfileAwareDidInstallExtensions: Event.None,
-      async getInstalled() {
-        return [];
+      getInstalled() {
+        return Promise.resolve([]);
       },
-      async canInstall() {
-        return true;
+      canInstall() {
+        return Promise.resolve(true);
       },
       async getExtensionsControlManifest() {
         return {
@@ -358,8 +358,8 @@ suite("ExtensionRecommendationsService Test", () => {
     instantiationService.stub(IExtensionService, {
       onDidChangeExtensions: Event.None,
       extensions: [],
-      async whenInstalledExtensionsRegistered() {
-        return true;
+      whenInstalledExtensionsRegistered() {
+        return Promise.resolve(true);
       },
     });
     instantiationService.stub(
@@ -577,7 +577,7 @@ suite("ExtensionRecommendationsService Test", () => {
   }
 
   function testNoPromptOrRecommendationsForValidRecommendations(
-    recommendations: string[],
+    _recommendations: string[],
   ) {
     return setUpFolderWorkspace(
       "myFolder",

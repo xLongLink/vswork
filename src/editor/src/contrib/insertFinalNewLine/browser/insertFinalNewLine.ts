@@ -27,7 +27,7 @@ export class InsertFinalNewLineAction extends EditorAction {
   public run(
     _accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args: unknown,
+    _args: unknown,
   ): void {
     const selection = editor.getSelection();
     if (selection === null) {

@@ -4123,7 +4123,7 @@ export class LanguageModelsService implements ILanguageModelsService {
     );
     try {
       this._restrictedChatParticipants.set(JSON.parse(raw ?? "{}"), undefined);
-    } catch (err) {
+    } catch {
       this._storageService.remove(
         CHAT_PARTICIPANT_NAME_REGISTRY_STORAGE_KEY,
         StorageScope.APPLICATION,
@@ -4140,7 +4140,7 @@ export class LanguageModelsService implements ILanguageModelsService {
       if (isObject(models)) {
         this._setModelsControlManifest(models);
       }
-    } catch (err) {
+    } catch {
       this._storageService.remove(
         CHAT_MODELS_CONTROL_STORAGE_KEY,
         StorageScope.APPLICATION,

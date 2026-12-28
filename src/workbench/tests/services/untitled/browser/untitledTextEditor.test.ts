@@ -454,7 +454,7 @@ suite("Untitled text editors", () => {
     void config.setUserConfiguration("files", { defaultLanguage: undefined });
   });
 
-  test("created with files.defaultLanguage setting (${activeEditorLanguage})", async () => {
+  test("created with files.defaultLanguage setting (${activeEditorLanguage})", () => {
     const config = accessor.testConfigurationService;
     void config.setUserConfiguration("files", {
       defaultLanguage: "${activeEditorLanguage}",
@@ -514,7 +514,7 @@ suite("Untitled text editors", () => {
     assert.strictEqual(input.getLanguageId(), PLAINTEXT_LANGUAGE_ID);
   });
 
-  test("remembers that language was set explicitly", async () => {
+  test("remembers that language was set explicitly", () => {
     const language = "untitled-input-test";
 
     disposables.add(

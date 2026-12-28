@@ -544,7 +544,7 @@ function configureCrashReporter(): void {
     if (!fs.existsSync(crashReporterDirectory)) {
       try {
         fs.mkdirSync(crashReporterDirectory, { recursive: true });
-      } catch (error) {
+      } catch {
         console.error(
           `The path '${crashReporterDirectory}' specified for --crash-reporter-directory does not seem to exist or cannot be created.`,
         );
@@ -740,7 +740,7 @@ async function mkdirpIgnoreError(
       await fs.promises.mkdir(dir, { recursive: true });
 
       return dir;
-    } catch (error) {
+    } catch {
       // ignore
     }
   }

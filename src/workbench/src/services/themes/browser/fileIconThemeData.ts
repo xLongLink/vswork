@@ -158,7 +158,7 @@ export class FileIconThemeData implements IWorkbenchFileIconTheme {
         }
       }
       return theme;
-    } catch (e) {
+    } catch {
       return undefined;
     }
   }

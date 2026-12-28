@@ -159,7 +159,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       IExtensionService,
       new (class extends mock<IExtensionService>() {
         override async activateByEvent() {}
-        override activationEventIsDone(activationEvent: string): boolean {
+        override activationEventIsDone(_activationEvent: string): boolean {
           return true;
         }
       })(),
@@ -473,8 +473,8 @@ suite("ExtHostLanguageFeatureCommands", function () {
         defaultSelector,
         new (class implements vscode.RenameProvider {
           prepareRename(
-            document: vscode.TextDocument,
-            position: vscode.Position,
+            _document: vscode.TextDocument,
+            _position: vscode.Position,
           ) {
             return {
               range: new types.Range(0, 12, 0, 24),
@@ -633,7 +633,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         nullExtensionDescription,
         defaultSelector,
         {
-          provideDefinition(doc: any): any {
+          provideDefinition(_doc: any): any {
             return new types.Location(
               URI.parse("file:///b"),
               new types.Range(1, 0, 0, 0),
@@ -647,7 +647,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         nullExtensionDescription,
         defaultSelector,
         {
-          provideDefinition(doc: any): any {
+          provideDefinition(_doc: any): any {
             // duplicate result will get removed
             return new types.Location(
               URI.parse("file:///b"),
@@ -662,7 +662,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         nullExtensionDescription,
         defaultSelector,
         {
-          provideDefinition(doc: any): any {
+          provideDefinition(_doc: any): any {
             return [
               new types.Location(
                 URI.parse("file:///a"),
@@ -1831,7 +1831,10 @@ suite("ExtHostLanguageFeatureCommands", function () {
         nullExtensionDescription,
         defaultSelector,
         {
-          provideCodeActions(document, rangeOrSelection): vscode.CodeAction[] {
+          provideCodeActions(
+            _document,
+            _rangeOrSelection,
+          ): vscode.CodeAction[] {
             return [
               new MyAction("title", types.CodeActionKind.Empty.append("foo")),
             ];
@@ -2364,7 +2367,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         new (class implements vscode.CallHierarchyProvider {
           prepareCallHierarchy(
             document: vscode.TextDocument,
-            position: vscode.Position,
+            _position: vscode.Position,
           ): vscode.ProviderResult<vscode.CallHierarchyItem> {
             return new types.CallHierarchyItem(
               types.SymbolKind.Constant,
@@ -2378,7 +2381,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
 
           provideCallHierarchyIncomingCalls(
             item: vscode.CallHierarchyItem,
-            token: vscode.CancellationToken,
+            _token: vscode.CancellationToken,
           ): vscode.ProviderResult<vscode.CallHierarchyIncomingCall[]> {
             return [
               new types.CallHierarchyIncomingCall(
@@ -2397,7 +2400,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
 
           provideCallHierarchyOutgoingCalls(
             item: vscode.CallHierarchyItem,
-            token: vscode.CancellationToken,
+            _token: vscode.CancellationToken,
           ): vscode.ProviderResult<vscode.CallHierarchyOutgoingCall[]> {
             return [
               new types.CallHierarchyOutgoingCall(
@@ -2449,20 +2452,20 @@ suite("ExtHostLanguageFeatureCommands", function () {
         defaultSelector,
         new (class implements vscode.CallHierarchyProvider {
           prepareCallHierarchy(
-            document: vscode.TextDocument,
-            position: vscode.Position,
+            _document: vscode.TextDocument,
+            _position: vscode.Position,
           ): vscode.ProviderResult<vscode.CallHierarchyItem[]> {
             return [];
           }
           provideCallHierarchyIncomingCalls(
-            item: vscode.CallHierarchyItem,
-            token: vscode.CancellationToken,
+            _item: vscode.CallHierarchyItem,
+            _token: vscode.CancellationToken,
           ): vscode.ProviderResult<vscode.CallHierarchyIncomingCall[]> {
             return [];
           }
           provideCallHierarchyOutgoingCalls(
-            item: vscode.CallHierarchyItem,
-            token: vscode.CancellationToken,
+            _item: vscode.CallHierarchyItem,
+            _token: vscode.CancellationToken,
           ): vscode.ProviderResult<vscode.CallHierarchyOutgoingCall[]> {
             return [];
           }
@@ -2492,8 +2495,8 @@ suite("ExtHostLanguageFeatureCommands", function () {
         new (class implements vscode.TypeHierarchyProvider {
           prepareTypeHierarchy(
             document: vscode.TextDocument,
-            position: vscode.Position,
-            token: vscode.CancellationToken,
+            _position: vscode.Position,
+            _token: vscode.CancellationToken,
           ): vscode.ProviderResult<vscode.TypeHierarchyItem[]> {
             return [
               new types.TypeHierarchyItem(
@@ -2508,7 +2511,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
           }
           provideTypeHierarchySupertypes(
             item: vscode.TypeHierarchyItem,
-            token: vscode.CancellationToken,
+            _token: vscode.CancellationToken,
           ): vscode.ProviderResult<vscode.TypeHierarchyItem[]> {
             return [
               new types.TypeHierarchyItem(
@@ -2523,7 +2526,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
           }
           provideTypeHierarchySubtypes(
             item: vscode.TypeHierarchyItem,
-            token: vscode.CancellationToken,
+            _token: vscode.CancellationToken,
           ): vscode.ProviderResult<vscode.TypeHierarchyItem[]> {
             return [
               new types.TypeHierarchyItem(

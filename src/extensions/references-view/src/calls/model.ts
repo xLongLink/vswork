@@ -285,7 +285,7 @@ class CallItemDataProvider implements vscode.TreeDataProvider<CallItem> {
     return item;
   }
 
-  getChildren(element?: CallItem | undefined) {
+  getChildren(element?: CallItem) {
     return element ? this._model.getCallChildren(element) : this._model.roots;
   }
 

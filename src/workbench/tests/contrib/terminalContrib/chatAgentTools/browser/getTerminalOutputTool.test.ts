@@ -111,7 +111,7 @@ suite("GetTerminalOutputTool", () => {
         isComplete: () => false,
         isCancellationRequested: false,
       } as unknown as IToolInvocation,
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -125,7 +125,7 @@ suite("GetTerminalOutputTool", () => {
 
     const result = await tool.invoke(
       createInvocation(UNKNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -142,7 +142,7 @@ suite("GetTerminalOutputTool", () => {
 
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -163,13 +163,13 @@ suite("GetTerminalOutputTool", () => {
 
     await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -193,14 +193,14 @@ suite("GetTerminalOutputTool", () => {
 
     await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
     execution.setOutput("line1\nline2");
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -226,7 +226,7 @@ suite("GetTerminalOutputTool", () => {
 
     await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -234,7 +234,7 @@ suite("GetTerminalOutputTool", () => {
     execution.setOutput("line1\nline2");
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -256,7 +256,7 @@ suite("GetTerminalOutputTool", () => {
 
     await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -264,7 +264,7 @@ suite("GetTerminalOutputTool", () => {
     execution.setOutput("line1\nline2");
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -286,14 +286,14 @@ suite("GetTerminalOutputTool", () => {
 
     await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
     execution.setOutput("new screen");
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -318,7 +318,7 @@ suite("GetTerminalOutputTool", () => {
 
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -341,7 +341,7 @@ suite("GetTerminalOutputTool", () => {
 
     await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );
@@ -356,7 +356,7 @@ suite("GetTerminalOutputTool", () => {
 
     const result = await tool.invoke(
       createInvocation(KNOWN_TERMINAL_ID),
-      async () => 0,
+      () => Promise.resolve(0),
       { report: () => {} },
       CancellationToken.None,
     );

@@ -87,7 +87,7 @@ suite("ChatMcpAuthenticationContentPart", () => {
   function createPart(
     dataServers: readonly IChatMcpAuthenticationRequiredServer[],
     liveServers: readonly McpServer[],
-    authenticate = async (_serverId: string) => true,
+    authenticate = (_serverId: string) => Promise.resolve(true),
     onDidAuthenticate = () => {},
     onDidRemoveFocusedAction = () => {},
   ) {

@@ -147,7 +147,7 @@ export class CellStatusBarLanguageDetectionProvider
   async provideCellStatusBarItems(
     uri: URI,
     index: number,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<INotebookCellStatusBarItemList | undefined> {
     const doc = this._notebookService.getNotebookTextModel(uri);
     const cell = doc?.cells[index];

@@ -175,7 +175,7 @@ export class JSONEditingService implements IJSONEditingService {
 
   private async resolveAndValidate(
     resource: URI,
-    checkDirty: boolean,
+    _checkDirty: boolean,
   ): Promise<IReference<IResolvedTextEditorModel>> {
     const reference = await this.resolveModelReference(resource);
 

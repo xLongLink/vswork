@@ -350,7 +350,7 @@ export class CopilotAssignmentFilterProvider
    * @param version Version string to be trimmed.
    */
   private static trimVersionSuffix(version: string): string {
-    const regex = /\-[a-zA-Z0-9]+$/;
+    const regex = /-[a-zA-Z0-9]+$/;
     const result = version.split(regex);
 
     return result[0];

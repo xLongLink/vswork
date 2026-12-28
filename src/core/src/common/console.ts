@@ -52,7 +52,7 @@ export function parse(entry: IRemoteConsoleLog): {
     }
 
     args.push(...parsedArguments);
-  } catch (error) {
+  } catch {
     args.push("Unable to log remote console arguments", entry.arguments);
   }
 
@@ -89,7 +89,7 @@ export function getFirstFrame(
     // (?:.+) => simple pattern for the path, only works because of the line/col pattern after
     // :(?:\d+):(?:\d+) => :line:column data
     const matches =
-      /at [^\/]*((?:(?:[a-zA-Z]+:)|(?:[\/])|(?:\\\\))(?:.+)):(\d+):(\d+)/.exec(
+      /at [^/]*((?:(?:[a-zA-Z]+:)|(?:[/])|(?:\\\\))(?:.+)):(\d+):(\d+)/.exec(
         topFrame || "",
       );
     if (matches && matches.length === 4) {

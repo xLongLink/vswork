@@ -114,8 +114,8 @@ suite("AutomaticPortForwarding", () => {
           }
         })(),
         new (class extends mock<IHostService>() {
-          override async hadLastFocus(): Promise<boolean> {
-            return true;
+          override hadLastFocus(): Promise<boolean> {
+            return Promise.resolve(true);
           }
         })(),
         new NullLogService(),

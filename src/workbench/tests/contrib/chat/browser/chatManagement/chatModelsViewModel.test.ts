@@ -107,15 +107,15 @@ class MockLanguageModelsService implements ILanguageModelsService {
   }
 
   registerLanguageModelProvider(
-    vendor: string,
-    provider: ILanguageModelChatProvider,
+    _vendor: string,
+    _provider: ILanguageModelChatProvider,
   ): IDisposable {
     throw new Error("Method not implemented.");
   }
 
   deltaLanguageModelChatProviderDescriptors(
-    added: IUserFriendlyLanguageModel[],
-    removed: IUserFriendlyLanguageModel[],
+    _added: IUserFriendlyLanguageModel[],
+    _removed: IUserFriendlyLanguageModel[],
   ): void {
     throw new Error("Method not implemented.");
   }
@@ -199,43 +199,43 @@ class MockLanguageModelsService implements ILanguageModelsService {
   }
 
   async configureLanguageModelsProviderGroup(
-    vendorId: string,
-    name?: string,
+    _vendorId: string,
+    _name?: string,
   ): Promise<void> {}
 
   async renameLanguageModelsProviderGroup(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async updateLanguageModelsProviderGroupApiKey(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
-  async resolveLanguageModelsProviderGroupApiKey(
-    vendorId: string,
-    providerGroupName: string,
+  resolveLanguageModelsProviderGroupApiKey(
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<string | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   async addLanguageModelsProviderGroupModel(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async openLanguageModelsProviderGroupSettings(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async configureModel(_modelId: string): Promise<void> {}
 
   async addLanguageModelsProviderGroup(
-    name: string,
-    vendorId: string,
-    configuration: IStringDictionary<unknown> | undefined,
+    _name: string,
+    _vendorId: string,
+    _configuration: IStringDictionary<unknown> | undefined,
   ): Promise<void> {}
 
   getLanguageModelGroups(vendor: string): ILanguageModelsGroup[] {
@@ -247,12 +247,12 @@ class MockLanguageModelsService implements ILanguageModelsService {
   }
 
   async removeLanguageModelsProviderGroup(
-    vendorId: string,
-    providerGroupName: string,
+    _vendorId: string,
+    _providerGroupName: string,
   ): Promise<void> {}
 
   async migrateLanguageModelsProviderGroup(
-    languageModelsProviderGroup: ILanguageModelsProviderGroup,
+    _languageModelsProviderGroup: ILanguageModelsProviderGroup,
   ): Promise<void> {}
 
   getPinnedModelIds(): string[] {

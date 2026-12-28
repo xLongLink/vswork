@@ -197,7 +197,7 @@ class PromptValidatorContribution extends Disposable {
         }),
       );
       store.add(
-        editor.onDidChangeModelLanguage((e) => {
+        editor.onDidChangeModelLanguage((_e) => {
           const model = editor.getModel();
           if (model) {
             release(model.uri);

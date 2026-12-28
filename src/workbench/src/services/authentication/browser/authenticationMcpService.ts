@@ -762,7 +762,7 @@ export class AuthenticationMcpService
 
     const accessCommand = CommandsRegistry.registerCommand({
       id: `${providerId}${mcpServerId}Access`,
-      handler: async (accessor) => {
+      handler: async (_accessor) => {
         this.completeSessionAccessRequest(
           provider,
           mcpServerId,

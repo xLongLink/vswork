@@ -872,8 +872,8 @@ export abstract class ExtHostDebugServiceBase
   // RPC methods (ExtHostDebugServiceShape)
 
   public async $runInTerminal(
-    args: DebugProtocol.RunInTerminalRequestArguments,
-    sessionId: string,
+    _args: DebugProtocol.RunInTerminalRequestArguments,
+    _sessionId: string,
   ): Promise<number | undefined> {
     return Promise.resolve(undefined);
   }
@@ -897,7 +897,7 @@ export abstract class ExtHostDebugServiceBase
 
   protected createDebugAdapter(
     adapter: vscode.DebugAdapterDescriptor,
-    session: ExtHostDebugSession,
+    _session: ExtHostDebugSession,
   ): AbstractDebugAdapter | undefined {
     if (adapter instanceof DebugAdapterInlineImplementation) {
       return new DirectDebugAdapter(adapter.implementation);
@@ -1386,7 +1386,7 @@ export abstract class ExtHostDebugServiceBase
   }
 
   protected convertImplementationToDto(
-    x: DebugAdapterInlineImplementation,
+    _x: DebugAdapterInlineImplementation,
   ): IDebugAdapterImpl {
     return {
       type: "implementation",
@@ -1453,7 +1453,7 @@ export abstract class ExtHostDebugServiceBase
           tuple.factory.createDebugAdapterTracker(session.api),
         ).then(
           (p) => p,
-          (err) => null,
+          (_err) => null,
         ),
       );
 
@@ -1468,7 +1468,7 @@ export abstract class ExtHostDebugServiceBase
       new Promise<undefined>((resolve) => {
         setTimeout(() => resolve(undefined), 1000);
       }),
-    ]).catch((err) => {
+    ]).catch((_err) => {
       // ignore errors
       return undefined;
     });
@@ -1509,8 +1509,8 @@ export abstract class ExtHostDebugServiceBase
   }
 
   protected daExecutableFromPackage(
-    session: ExtHostDebugSession,
-    extensionRegistry: ExtensionDescriptionRegistry,
+    _session: ExtHostDebugSession,
+    _extensionRegistry: ExtensionDescriptionRegistry,
   ): DebugAdapterExecutable | undefined {
     return undefined;
   }

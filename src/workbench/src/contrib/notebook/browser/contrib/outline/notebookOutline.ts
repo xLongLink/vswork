@@ -1405,7 +1405,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]) {
+    run(accessor: ServicesAccessor, ..._args: unknown[]) {
       const configurationService = accessor.get(IConfigurationService);
       const showMarkdownHeadersOnly = configurationService.getValue<boolean>(
         NotebookSetting.outlineShowMarkdownHeadersOnly,
@@ -1441,7 +1441,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]) {
+    run(accessor: ServicesAccessor, ..._args: unknown[]) {
       const configurationService = accessor.get(IConfigurationService);
       const showCodeCells = configurationService.getValue<boolean>(
         NotebookSetting.outlineShowCodeCells,
@@ -1474,7 +1474,7 @@ registerAction2(
       });
     }
 
-    run(accessor: ServicesAccessor, ...args: unknown[]) {
+    run(accessor: ServicesAccessor, ..._args: unknown[]) {
       const configurationService = accessor.get(IConfigurationService);
       const showCodeCellSymbols = configurationService.getValue<boolean>(
         NotebookSetting.outlineShowCodeCellSymbols,

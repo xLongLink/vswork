@@ -79,7 +79,7 @@ export class ChatDebugHomeView extends Disposable {
 
     // Re-render when a new session appears so it surfaces at the top.
     this._register(
-      this.chatDebugService.onDidAddEvent((e) => {
+      this.chatDebugService.onDidAddEvent((_e) => {
         const currentCount = this.chatDebugService.getSessionResources().length;
         if (currentCount !== this._lastKnownSessionCount) {
           this._lastKnownSessionCount = currentCount;

@@ -311,7 +311,7 @@ export class NodeSocket implements ISocket {
 
   public drain(): Promise<void> {
     this.traceSocketEvent(SocketDiagnosticsEventType.NodeDrainBegin);
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, _reject) => {
       if (this.socket.bufferSize === 0) {
         this.traceSocketEvent(SocketDiagnosticsEventType.NodeDrainEnd);
         resolve();
@@ -715,7 +715,7 @@ class WebSocketFlowManager extends Disposable {
     zlibDeflateStream: ZlibDeflateStream,
     buffer: VSBuffer,
   ): Promise<VSBuffer> {
-    return new Promise<VSBuffer>((resolve, reject) => {
+    return new Promise<VSBuffer>((resolve, _reject) => {
       zlibDeflateStream.write(buffer);
       zlibDeflateStream.flush((data) => resolve(data));
     });
@@ -769,7 +769,7 @@ class WebSocketFlowManager extends Disposable {
     buffer: VSBuffer,
     isLastFrameOfMessage: boolean,
   ): Promise<VSBuffer> {
-    return new Promise<VSBuffer>((resolve, reject) => {
+    return new Promise<VSBuffer>((resolve, _reject) => {
       // See https://tools.ietf.org/html/rfc7692#section-7.2.2
       zlibInflateStream.write(buffer);
       if (isLastFrameOfMessage) {
@@ -886,7 +886,7 @@ class ZlibDeflateStream extends Disposable {
 
   constructor(
     private readonly _tracer: ISocketTracer,
-    options: ZlibOptions,
+    _options: ZlibOptions,
   ) {
     super();
 

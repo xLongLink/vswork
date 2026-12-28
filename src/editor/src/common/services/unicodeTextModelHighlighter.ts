@@ -158,7 +158,7 @@ export class UnicodeTextModelHighlighter {
 
 function buildRegExpCharClassExpr(
   codePoints: number[],
-  flags?: string,
+  _flags?: string,
 ): string {
   const src = `[${strings.escapeRegExpCharacters(codePoints.map((i) => String.fromCodePoint(i)).join(""))}]`;
   return src;

@@ -80,7 +80,9 @@ suite("NotebookExecutionStateService", () => {
         override getNotebookTextModels() {
           return [];
         }
-        override getNotebookTextModel(uri: URI): NotebookTextModel | undefined {
+        override getNotebookTextModel(
+          _uri: URI,
+        ): NotebookTextModel | undefined {
           return testNotebookModel;
         }
       })(),
@@ -103,7 +105,7 @@ suite("NotebookExecutionStateService", () => {
     instantiationService.stub(
       INotebookLoggingService,
       new (class extends mock<INotebookLoggingService>() {
-        override debug(category: string, output: string): void {
+        override debug(_category: string, _output: string): void {
           //
         }
       })(),
@@ -623,15 +625,15 @@ class TestNotebookKernel implements INotebookKernel {
   supportedLanguages: string[] = [];
   async executeNotebookCellsRequest(): Promise<void> {}
   async cancelNotebookCellExecution(
-    uri: URI,
-    cellHandles: number[],
+    _uri: URI,
+    _cellHandles: number[],
   ): Promise<void> {}
   provideVariables(
-    notebookUri: URI,
-    parentId: number | undefined,
-    kind: "named" | "indexed",
-    start: number,
-    token: CancellationToken,
+    _notebookUri: URI,
+    _parentId: number | undefined,
+    _kind: "named" | "indexed",
+    _start: number,
+    _token: CancellationToken,
   ): AsyncIterableProducer<VariablesResult> {
     return AsyncIterableProducer.EMPTY;
   }

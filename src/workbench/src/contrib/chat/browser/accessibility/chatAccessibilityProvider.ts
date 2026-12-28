@@ -185,7 +185,7 @@ export class ChatAccessibilityProvider implements IListAccessibilityProvider<Cha
     return "list";
   }
 
-  getRole(element: ChatTreeItem): AriaRole | undefined {
+  getRole(_element: ChatTreeItem): AriaRole | undefined {
     return "listitem";
   }
 

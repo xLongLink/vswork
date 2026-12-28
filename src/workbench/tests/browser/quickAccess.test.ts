@@ -76,7 +76,7 @@ suite("QuickAccess", () => {
     constructor(
       @IQuickInputService
       private readonly quickInputService: IQuickInputService,
-      disposables: DisposableStore,
+      _disposables: DisposableStore,
     ) {}
 
     provide(
@@ -455,9 +455,9 @@ suite("QuickAccess", () => {
     }
 
     protected _getPicks(
-      filter: string,
-      disposables: DisposableStore,
-      token: CancellationToken,
+      _filter: string,
+      _disposables: DisposableStore,
+      _token: CancellationToken,
     ): Array<IQuickPickItem> {
       fastProviderCalled = true;
 
@@ -587,7 +587,7 @@ suite("QuickAccess", () => {
     restore();
   });
 
-  test("quick pick access - pick()", async () => {
+  test("quick pick access - pick()", () => {
     const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
     const restore = (registry as QuickAccessRegistry).clear();
 

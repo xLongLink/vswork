@@ -204,7 +204,7 @@ suite("HandleDialogBrowserTool", () => {
           context: { sessionResource },
           ...overrides,
         },
-        async () => 0,
+        () => Promise.resolve(0),
         cancellation.token,
       );
       const invocation = await Promise.race([
@@ -266,7 +266,7 @@ suite("HandleDialogBrowserTool", () => {
               parameters: { pageId: "page-1", selectFiles },
               context: { sessionResource },
             },
-            async () => 0,
+            () => Promise.resolve(0),
             CancellationToken.None,
           ),
           {
@@ -354,7 +354,7 @@ suite("HandleDialogBrowserTool", () => {
                 context: { sessionResource },
                 preApproved,
               },
-              async () => 0,
+              () => Promise.resolve(0),
               CancellationToken.None,
             ),
             { message: error },
@@ -367,7 +367,7 @@ suite("HandleDialogBrowserTool", () => {
             parameters,
             context: { sessionResource },
           },
-          async () => 0,
+          () => Promise.resolve(0),
           { report: () => {} },
           CancellationToken.None,
         );

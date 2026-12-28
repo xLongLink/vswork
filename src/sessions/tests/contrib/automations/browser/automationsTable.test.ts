@@ -535,7 +535,7 @@ suite("Automations modal table", () => {
     );
   });
 
-  test("row context menu reflects provider mutation capabilities", async () => {
+  test("row context menu reflects provider mutation capabilities", () => {
     const { automations, openContextMenu, filter } = setup();
     automations.mutable = false;
     automations.runnable = false;
@@ -1677,7 +1677,7 @@ suite("Automations modal table", () => {
     );
   });
 
-  test("modal menu contributions do not enter the cards menu", async () => {
+  test("modal menu contributions do not enter the cards menu", () => {
     const extra = store.add(
       MenuRegistry.appendMenuItem(
         AgentsWindowMenus.AutomationsModalRowContext,

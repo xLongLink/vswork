@@ -180,7 +180,7 @@ export class SnippetsSynchroniser
 
   protected async getMergeResult(
     resourcePreview: ISnippetsResourcePreview,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IMergeResult> {
     return resourcePreview.previewResult;
   }
@@ -189,7 +189,7 @@ export class SnippetsSynchroniser
     resourcePreview: ISnippetsResourcePreview,
     resource: URI,
     content: string | null | undefined,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAcceptResult> {
     /* Accept local resource */
     if (
@@ -325,7 +325,7 @@ export class SnippetsSynchroniser
       // Delete the preview
       try {
         await this.fileService.del(previewResource);
-      } catch (e) {
+      } catch {
         /* ignore */
       }
     }
@@ -665,7 +665,7 @@ export class SnippetsSynchroniser
       if (Object.keys(localSnippets).length) {
         return true;
       }
-    } catch (error) {
+    } catch {
       /* ignore error */
     }
     return false;

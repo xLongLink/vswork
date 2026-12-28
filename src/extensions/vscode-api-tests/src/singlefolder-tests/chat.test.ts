@@ -369,7 +369,7 @@ suite("chat", () => {
         const nodePty = require(modulePath);
         assert.ok(nodePty, `Successfully required node-pty from ${modulePath}`);
         return;
-      } catch (err) {
+      } catch {
         // failed to require, try next
       }
     }

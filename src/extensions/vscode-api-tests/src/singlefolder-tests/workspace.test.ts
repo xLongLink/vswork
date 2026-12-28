@@ -1124,7 +1124,7 @@ suite("vscode API - workspace", () => {
       try {
         await vscode.workspace.openTextDocument(docUri);
         assert.ok(false);
-      } catch (e) {
+      } catch {
         assert.ok(true);
       }
     }),
@@ -1147,7 +1147,7 @@ suite("vscode API - workspace", () => {
     try {
       await vscode.workspace.openTextDocument(docUri);
       assert.ok(false);
-    } catch (e) {
+    } catch {
       assert.ok(true);
     }
 

@@ -62,9 +62,9 @@ export class TextMateTokenizationSupport
   }
 
   public tokenize(
-    line: string,
-    hasEOL: boolean,
-    state: IState,
+    _line: string,
+    _hasEOL: boolean,
+    _state: IState,
   ): TokenizationResult {
     throw new Error("Not supported!");
   }

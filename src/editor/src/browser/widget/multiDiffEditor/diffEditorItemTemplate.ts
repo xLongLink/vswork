@@ -450,7 +450,7 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<
     );
 
     this._register(
-      this.editor.getModifiedEditor().onDidLayoutChange((e) => {
+      this.editor.getModifiedEditor().onDidLayoutChange((_e) => {
         const width = this.editor
           .getModifiedEditor()
           .getLayoutInfo().contentWidth;
@@ -459,7 +459,7 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<
     );
 
     this._register(
-      this.editor.getOriginalEditor().onDidLayoutChange((e) => {
+      this.editor.getOriginalEditor().onDidLayoutChange((_e) => {
         const width = this.editor
           .getOriginalEditor()
           .getLayoutInfo().contentWidth;
@@ -938,7 +938,7 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<
     );
     this._elements.header.style.transform = `translateY(${delta}px)`;
 
-    globalTransaction((tx) => {
+    globalTransaction((_tx) => {
       this.editor.layout({
         width:
           width -

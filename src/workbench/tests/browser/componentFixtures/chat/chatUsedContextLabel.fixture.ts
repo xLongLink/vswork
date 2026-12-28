@@ -51,8 +51,8 @@ function renderUsedContextLabel(
         IEditorService,
         new (class extends mock<IEditorService>() {
           override onDidActiveEditorChange = Event.None;
-          override async openEditor() {
-            return undefined;
+          override openEditor() {
+            return Promise.resolve(undefined);
           }
         })(),
       );

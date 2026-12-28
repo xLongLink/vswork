@@ -1351,7 +1351,7 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
         }
 
         this._onDidChangeClientId.fire();
-      } catch (promptErr) {
+      } catch {
         this._logger.error(
           `Failed to fetch new client ID and user did not provide one: ${err}`,
         );
@@ -1532,14 +1532,14 @@ export class TokenStore implements Disposable {
     if (token.id_token) {
       try {
         claims = getClaimsFromJWT(token.id_token);
-      } catch (e) {
+      } catch {
         // log
       }
     }
     if (!claims) {
       try {
         claims = getClaimsFromJWT(token.access_token);
-      } catch (e) {
+      } catch {
         // log
       }
     }

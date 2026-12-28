@@ -1797,8 +1797,8 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
     const result: null[] = [];
     return {
       addRequest: (
-        lineNumber: number,
-        previousLineBreakData: ModelLineProjectionData | null,
+        _lineNumber: number,
+        _previousLineBreakData: ModelLineProjectionData | null,
       ) => {
         result.push(null);
       },
@@ -1822,7 +1822,7 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
     _versionId: number | null,
     fromLineNumber: number,
     toLineNumber: number,
-    lineBreaks: (ModelLineProjectionData | null)[],
+    _lineBreaks: (ModelLineProjectionData | null)[],
   ): viewEvents.ViewLinesInsertedEvent | null {
     return new viewEvents.ViewLinesInsertedEvent(fromLineNumber, toLineNumber);
   }
@@ -1830,7 +1830,7 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
   public onModelLineChanged(
     _versionId: number | null,
     lineNumber: number,
-    lineBreakData: ModelLineProjectionData | null,
+    _lineBreakData: ModelLineProjectionData | null,
   ): [
     boolean,
     viewEvents.ViewLinesChangedEvent | null,
@@ -1866,7 +1866,7 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
   public getViewLinesBracketGuides(
     startLineNumber: number,
     endLineNumber: number,
-    activePosition: IPosition | null,
+    _activePosition: IPosition | null,
   ): IndentGuide[][] {
     return Array.from(
       { length: endLineNumber - startLineNumber + 1 },
@@ -1972,7 +1972,7 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
     return this.model.getLineIndentColumn(lineNumber);
   }
 
-  public getInjectedTextAt(position: Position): InjectedText | null {
+  public getInjectedTextAt(_position: Position): InjectedText | null {
     // Identity lines collection does not support injected text.
     return null;
   }

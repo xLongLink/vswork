@@ -177,7 +177,7 @@ suite("TerminalCompletionService", () => {
       },
       async resolve(
         resource: URI,
-        options: IResolveMetadataFileOptions,
+        _options: IResolveMetadataFileOptions,
       ): Promise<IFileStatWithMetadata> {
         if (!doesResourceExist(resource)) {
           throw new Error(`Doesn't exist`);

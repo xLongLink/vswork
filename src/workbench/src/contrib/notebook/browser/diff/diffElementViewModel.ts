@@ -85,7 +85,7 @@ export abstract class DiffElementViewModelBase extends Disposable {
     super();
 
     this._register(
-      this.editorEventDispatcher.onDidChangeLayout((e) =>
+      this.editorEventDispatcher.onDidChangeLayout((_e) =>
         this._layoutInfoEmitter.fire({ outerWidth: true }),
       ),
     );
@@ -762,7 +762,7 @@ export abstract class DiffElementCellViewModelBase extends DiffElementViewModelB
     return totalHeight;
   }
 
-  public computeInputEditorHeight(lineHeight: number): number {
+  public computeInputEditorHeight(_lineHeight: number): number {
     const lineCount = Math.max(
       this.original?.textModel.textBuffer.getLineCount() ?? 1,
       this.modified?.textModel.textBuffer.getLineCount() ?? 1,
@@ -1240,7 +1240,7 @@ export class SingleSideDiffElementViewModel extends DiffElementCellViewModelBase
     };
   }
 
-  getNestedCellViewModel(diffSide: DiffSide): DiffNestedCellViewModel {
+  getNestedCellViewModel(_diffSide: DiffSide): DiffNestedCellViewModel {
     return this.type === "insert" ? this.modified! : this.original!;
   }
 
@@ -1291,7 +1291,7 @@ export class SingleSideDiffElementViewModel extends DiffElementCellViewModelBase
     return this.cellViewModel?.getOutputTotalHeight() ?? 0;
   }
 
-  getCellByUri(cellUri: URI): IGenericCellViewModel {
+  getCellByUri(_cellUri: URI): IGenericCellViewModel {
     return this.cellViewModel;
   }
 }

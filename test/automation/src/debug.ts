@@ -128,7 +128,7 @@ export class Debug extends Viewlet {
 
   async waitForStackFrame(
     func: (stackFrame: IStackFrame) => boolean,
-    message: string,
+    _message: string,
   ): Promise<IStackFrame> {
     const elements = await this.code.waitForElements(
       STACK_FRAME,
@@ -146,7 +146,7 @@ export class Debug extends Viewlet {
     );
   }
 
-  async focusStackFrame(name: string, message: string): Promise<any> {
+  async focusStackFrame(name: string, _message: string): Promise<any> {
     await this.code.waitAndClick(SPECIFIC_STACK_FRAME(name), 0, 0);
     await this.editors.waitForTab(name);
   }

@@ -716,7 +716,7 @@ export abstract class AbstractSynchroniser
       return;
     }
 
-    this.syncPreviewPromise = createCancelablePromise(async (token) => {
+    this.syncPreviewPromise = createCancelablePromise(async (_token) => {
       const resourcePreviews = [...preview.resourcePreviews];
       resourcePreviews[index] = await updateResourcePreview(
         resourcePreviews[index],
@@ -788,7 +788,7 @@ export abstract class AbstractSynchroniser
   private async clearPreviewFolder(): Promise<void> {
     try {
       await this.fileService.del(this.syncPreviewFolder, { recursive: true });
-    } catch (error) {
+    } catch {
       /* Ignore */
     }
   }
@@ -1317,7 +1317,7 @@ export abstract class AbstractFileSynchroniser extends AbstractSynchroniser {
   protected async getLocalFileContent(): Promise<IFileContent | null> {
     try {
       return await this.fileService.readFile(this.file);
-    } catch (error) {
+    } catch {
       return null;
     }
   }

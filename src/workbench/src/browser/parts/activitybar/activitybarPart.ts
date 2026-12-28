@@ -426,8 +426,8 @@ export class ActivitybarPart extends Part {
         preventLoopNavigation: true,
         recomputeSizes: false,
         fillExtraContextMenuActions: (
-          actions,
-          e?: MouseEvent | GestureEvent,
+          _actions,
+          _e?: MouseEvent | GestureEvent,
         ) => {},
         compositeSize,
         colors: (theme: IColorTheme) => ({

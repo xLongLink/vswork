@@ -526,7 +526,7 @@ export class NotebookFileWorkingCopyModelFactory
   async createModel(
     resource: URI,
     stream: VSBufferReadableStream,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<NotebookFileWorkingCopyModel> {
     const notebookModel =
       this._notebookService.getNotebookTextModel(resource) ??

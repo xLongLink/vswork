@@ -411,7 +411,7 @@ suite("NotebookCommon", () => {
     );
 
     assert.deepStrictEqual(
-      diff<TestCell>([], cells, (cell) => {
+      diff<TestCell>([], cells, (_cell) => {
         return false;
       }),
       [

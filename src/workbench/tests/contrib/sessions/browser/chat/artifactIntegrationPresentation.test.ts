@@ -5148,7 +5148,7 @@ suite("Artifact Integration Presentation", () => {
       }));
     }
 
-    test("the trailing pill section counts saved boolean and enum rules once per provider", async () => {
+    test("the trailing pill section counts saved boolean and enum rules once per provider", () => {
       const f = fixture();
       const a = f.artifact();
       const absent = automationBadge(a) === null;

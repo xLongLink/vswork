@@ -48,7 +48,7 @@ suite("UserDataProfileService (Common)", () => {
   let testObject: UserDataProfilesService;
   let environmentService: TestEnvironmentService;
 
-  setup(async () => {
+  setup(() => {
     const logService = new NullLogService();
     const fileService = disposables.add(new FileService(logService));
     const fileSystemProvider = disposables.add(

@@ -145,7 +145,7 @@ class ShareWorkbenchContribution extends Disposable {
 
           override async run(
             accessor: ServicesAccessor,
-            ...args: unknown[]
+            ..._args: unknown[]
           ): Promise<void> {
             const shareService = accessor.get(IShareService);
             const activeEditor = accessor.get(IEditorService)?.activeEditor;

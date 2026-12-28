@@ -45,7 +45,7 @@ export class MockLabelService implements ILabelService {
   }
   getUriLabel(
     resource: URI,
-    options?: {
+    _options?: {
       relative?: boolean | undefined;
       noPrefix?: boolean | undefined;
     },
@@ -65,26 +65,26 @@ export class MockLabelService implements ILabelService {
     return basename(resource.fsPath);
   }
   getWorkspaceLabel(
-    workspace: URI | IWorkspaceIdentifier | IWorkspace,
-    options?: { verbose?: Verbosity; withLocation?: boolean },
+    _workspace: URI | IWorkspaceIdentifier | IWorkspace,
+    _options?: { verbose?: Verbosity; withLocation?: boolean },
   ): string {
     return "";
   }
-  getFolderLocationLabel(folder: URI): string | undefined {
+  getFolderLocationLabel(_folder: URI): string | undefined {
     return undefined;
   }
   registerWorkspaceLabelDecorator(
-    decorator: IWorkspaceLabelDecorator,
+    _decorator: IWorkspaceLabelDecorator,
   ): IDisposable {
     return { dispose: () => {} };
   }
-  getHostLabel(scheme: string, authority?: string): string {
+  getHostLabel(_scheme: string, _authority?: string): string {
     return "";
   }
   public getHostTooltip(): string | undefined {
     return "";
   }
-  getSeparator(scheme: string, authority?: string): "/" | "\\" {
+  getSeparator(_scheme: string, _authority?: string): "/" | "\\" {
     return "/";
   }
   registerFormatter(

@@ -373,8 +373,8 @@ export class ChatEditingCodeEditorIntegration implements IModifiedFileEntryEdito
             enabledObs,
             (visible, tx) => this._accessibleDiffViewVisible.set(visible, tx),
             constObservable(true),
-            codeEditorObs.layoutInfo.map((v, r) => v.width),
-            codeEditorObs.layoutInfo.map((v, r) => v.height),
+            codeEditorObs.layoutInfo.map((v, _r) => v.width),
+            codeEditorObs.layoutInfo.map((v, _r) => v.height),
             documentDiffInfo.map((diff) => diff.changes.slice()),
             instantiationService.createInstance(
               AccessibleDiffViewerModel,

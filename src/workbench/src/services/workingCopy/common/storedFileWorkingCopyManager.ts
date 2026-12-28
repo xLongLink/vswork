@@ -790,7 +790,7 @@ export class StoredFileWorkingCopyManager<M extends IStoredFileWorkingCopyModel>
       currentWorkingCopyResolve = nextPendingWorkingCopyResolve;
       try {
         await nextPendingWorkingCopyResolve;
-      } catch (error) {
+      } catch {
         // ignore any error here, it will bubble to the original requestor
       }
     }

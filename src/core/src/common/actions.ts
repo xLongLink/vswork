@@ -191,7 +191,7 @@ export class Action extends Disposable implements IAction {
     }
   }
 
-  async run(event?: unknown, data?: ITelemetryData): Promise<void> {
+  async run(event?: unknown, _data?: ITelemetryData): Promise<void> {
     if (this._actionCallback) {
       await this._actionCallback(event);
     }

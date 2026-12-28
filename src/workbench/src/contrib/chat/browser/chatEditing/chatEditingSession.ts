@@ -917,7 +917,7 @@ export class ChatEditingSession
   startDeletion(
     resource: URI,
     responseModel: IChatResponseModel,
-    undoStopId: string,
+    _undoStopId: string,
   ): void {
     this._assertNotDisposed();
 
@@ -935,7 +935,7 @@ export class ChatEditingSession
         try {
           const content = await this._fileService.readFile(resource);
           fileContent = content.value.toString();
-        } catch (e) {
+        } catch {
           // File doesn't exist, nothing to delete
           this._logService.warn(
             `Cannot delete file ${resource.toString()}: file does not exist`,
@@ -1776,7 +1776,7 @@ export class ChatEditingSession
 
     try {
       return await doCreate(ChatEditKind.Modified);
-    } catch (err) {
+    } catch {
       if (ifNotExists === NotExistBehavior.Abort) {
         return undefined;
       }

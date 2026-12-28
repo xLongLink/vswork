@@ -498,7 +498,7 @@ export class QuickChat extends Disposable {
         }
       }),
     );
-    this._register(this.widget.onDidChangeHeight((e) => this.sash.layout()));
+    this._register(this.widget.onDidChangeHeight((_e) => this.sash.layout()));
     const width = parent.offsetWidth;
     this._register(
       this.sash.onDidStart(() => {

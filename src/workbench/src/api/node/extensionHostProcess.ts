@@ -197,7 +197,7 @@ interface IRendererConnection {
 
 // This calls exit directly in case the initialization is not finished and we need to exit
 // Otherwise, if initialization completed we go to extensionHostMain.terminate()
-let onTerminate = function (reason: string) {
+let onTerminate = function (_reason: string) {
   nativeExit();
 };
 
@@ -233,7 +233,7 @@ function _createExtHostProtocol(): Promise<IMessagePassingProtocol> {
   const extHostConnection = readExtHostConnection(process.env);
 
   if (extHostConnection.type === ExtHostConnectionType.MessagePort) {
-    return new Promise<IMessagePassingProtocol>((resolve, reject) => {
+    return new Promise<IMessagePassingProtocol>((resolve, _reject) => {
       const withPorts = (ports: MessagePortMain[]) => {
         const port = ports[0];
         const onMessage = new BufferedEmitter<VSBuffer>();
@@ -265,7 +265,7 @@ function _createExtHostProtocol(): Promise<IMessagePassingProtocol> {
       );
     });
   } else if (extHostConnection.type === ExtHostConnectionType.Socket) {
-    return new Promise<PersistentProtocol>((resolve, reject) => {
+    return new Promise<PersistentProtocol>((resolve, _reject) => {
       let protocol: PersistentProtocol | null = null;
 
       const timer = setTimeout(() => {

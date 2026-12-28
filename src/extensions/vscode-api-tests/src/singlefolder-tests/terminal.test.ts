@@ -463,7 +463,7 @@ import { assertNoRpc, poll } from "../utils";
       });
 
       suite("selection", () => {
-        test("should be undefined immediately after creation", async () => {
+        test("should be undefined immediately after creation", () => {
           const terminal = window.createTerminal({ name: "selection test" });
           terminal.show();
           equal(terminal.selection, undefined);

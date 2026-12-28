@@ -530,7 +530,7 @@ export class CommandLineAutoApprover extends Disposable {
         }
 
         return regex;
-      } catch (error) {
+      } catch {
         return neverMatchRegex;
       }
     }

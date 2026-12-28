@@ -123,7 +123,7 @@ export class LaunchMainService implements ILaunchMainService {
         args._urls.map((url) => {
           try {
             return { uri: URI.parse(url), originalUrl: url };
-          } catch (err) {
+          } catch {
             return null;
           }
         }),

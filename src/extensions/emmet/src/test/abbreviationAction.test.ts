@@ -60,7 +60,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
       "html",
       new Selection(3, 23, 3, 23),
       "img",
-      '<img src=\"\" alt=\"\">',
+      '<img src="" alt="">',
     );
   });
 
@@ -68,7 +68,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
     return testHtmlCompletionProvider(
       new Selection(3, 23, 3, 23),
       "img",
-      '<img src=\"\" alt=\"\">',
+      '<img src="" alt="">',
     );
   });
 
@@ -76,7 +76,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
     return withRandomFileEditor("img", "html", async (editor, _doc) => {
       editor.selection = new Selection(0, 3, 0, 3);
       await expandEmmetAbbreviation(null);
-      assert.strictEqual(editor.document.getText(), '<img src=\"\" alt=\"\">');
+      assert.strictEqual(editor.document.getText(), '<img src="" alt="">');
       return Promise.resolve();
     });
   });
@@ -113,7 +113,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
             /\|/g,
             "",
           ),
-          '<img src=\"\" alt=\"\">',
+          '<img src="" alt="">',
         );
       }
       return Promise.resolve();

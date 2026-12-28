@@ -69,7 +69,7 @@ function registerVariableCompletions(pattern: string): vscode.Disposable {
 
           let range = document.getWordRangeAtPosition(
             position,
-            /\$\{[^"\}]*\}?/,
+            /\$\{[^"}]*\}?/,
           );
           if (
             !range ||

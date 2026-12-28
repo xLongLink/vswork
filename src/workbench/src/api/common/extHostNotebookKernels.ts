@@ -126,7 +126,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
         new ApiCommandArgument<ExtHostSelectKernelArgs, SelectKernelReturnArgs>(
           "options",
           "Select kernel options",
-          (v) => true,
+          (_v) => true,
           (v: ExtHostSelectKernelArgs) => {
             if (v && "notebookEditor" in v && "id" in v) {
               const notebookEditorId = this._extHostNotebook.getIdByEditor(
@@ -168,7 +168,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
       [ApiCommandArgument.Uri],
       new ApiCommandResult<VariablesResult[], vscode.VariablesResult[]>(
         "A promise that resolves to an array of variables",
-        (value, apiArgs) => {
+        (value, _apiArgs) => {
           return value.map((variable) => {
             return {
               variable: {

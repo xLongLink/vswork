@@ -382,8 +382,8 @@ suite("Chat Paste Providers", () => {
         }
       })(),
       new (class extends mock<IFileService>() {
-        override async exists(): Promise<boolean> {
-          return true;
+        override exists(): Promise<boolean> {
+          return Promise.resolve(true);
         }
         override async resolve(): Promise<IFileStatWithMetadata> {
           return upcastPartial<IFileStatWithMetadata>({ children: [] });

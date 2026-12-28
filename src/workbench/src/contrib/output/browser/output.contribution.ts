@@ -972,7 +972,7 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             }
             async runInView(
               serviceAccessor: ServicesAccessor,
-              view: OutputViewPane,
+              _view: OutputViewPane,
             ): Promise<void> {
               this.toggleLogLevelFilter(
                 serviceAccessor.get(IOutputService),

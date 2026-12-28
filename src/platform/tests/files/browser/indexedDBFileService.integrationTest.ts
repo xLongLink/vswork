@@ -359,7 +359,7 @@ flakySuite("IndexedDBFileSystemProvider", function () {
         }
         await creationPromises;
         await Promise.all(
-          batch.map(async (entry, i) => {
+          batch.map(async (entry, _i) => {
             assert.strictEqual(
               (await userdataFileProvider.stat(entry.resource)).type,
               FileType.File,

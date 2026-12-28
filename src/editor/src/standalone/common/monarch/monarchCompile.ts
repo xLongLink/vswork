@@ -300,7 +300,7 @@ function createGuard(
       };
     } else {
       const patx = monarchCommon.fixCase(lexer, pat);
-      tester = function (s, id, matches, state, eos) {
+      tester = function (s, id, matches, state, _eos) {
         const patexp = monarchCommon.substituteMatches(
           lexer,
           patx,

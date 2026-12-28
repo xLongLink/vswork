@@ -50,8 +50,8 @@ class MockQuickInputService implements Partial<IQuickInputService> {
   ): Promise<T>;
   public async pick<T extends IQuickPickItem>(
     picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
-    options?: Omit<IPickOptions<T>, "canPickMany">,
-    token?: CancellationToken,
+    _options?: Omit<IPickOptions<T>, "canPickMany">,
+    _token?: CancellationToken,
   ): Promise<T | undefined> {
     const resolvedPicks = await picks;
     const item = resolvedPicks[this.pickIndex];

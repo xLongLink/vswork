@@ -118,7 +118,7 @@ export function getExactExpressionStartAndEnd(
 
   // Some example supported expressions: myVar.prop, a.b.c.d, myVar?.prop, myVar->prop, MyClass::StaticProp, *myVar, ...foo
   // Match any character except a set of characters which often break interesting sub-expressions
-  const expression: RegExp = /([^()\[\]{}<>\s+\-/%~#^;=|,`!]|\->)+/g;
+  const expression: RegExp = /([^()[\]{}<>\s+\-/%~#^;=|,`!]|->)+/g;
   let result: RegExpExecArray | null = null;
 
   // First find the full expression under the cursor
@@ -190,7 +190,7 @@ export async function getEvaluatableExpressionAtPosition(
               position,
               token ?? CancellationToken.None,
             );
-          } catch (err) {
+          } catch {
             return undefined;
           }
         }),
@@ -237,7 +237,7 @@ export async function getEvaluatableExpressionAtPosition(
 }
 
 // RFC 2396, Appendix A: https://www.ietf.org/rfc/rfc2396.txt
-const _schemePattern = /^[a-zA-Z][a-zA-Z0-9\+\-\.]+:/;
+const _schemePattern = /^[a-zA-Z][a-zA-Z0-9+\-.]+:/;
 
 export function isUriString(s: string | undefined): boolean {
   // heuristics: a valid uri starts with a scheme and

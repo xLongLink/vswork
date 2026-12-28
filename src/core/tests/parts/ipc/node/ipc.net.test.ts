@@ -85,7 +85,7 @@ class EtherStream extends EventEmitter {
     super();
   }
 
-  write(data: Buffer, cb?: Function): boolean {
+  write(data: Buffer, _cb?: Function): boolean {
     if (!Buffer.isBuffer(data)) {
       throw new Error(`Invalid data`);
     }
@@ -198,7 +198,7 @@ suite("IPC, Socket Protocol", () => {
     b.dispose();
   });
 
-  test("issue #211462: destroy socket after end timeout", async () => {
+  test("issue #211462: destroy socket after end timeout", () => {
     const socket = new EventEmitter();
     Object.assign(socket, { destroy: () => socket.emit("close") });
     const protocol = ds.add(new Protocol(new NodeSocket(socket as Socket)));
@@ -832,8 +832,8 @@ suite("WebSocketNodeSocket", () => {
     public writtenData: VSBuffer[] = [];
 
     public traceSocketEvent(
-      type: SocketDiagnosticsEventType,
-      data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any,
+      _type: SocketDiagnosticsEventType,
+      _data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any,
     ): void {}
 
     constructor() {

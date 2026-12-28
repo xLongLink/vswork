@@ -311,8 +311,8 @@ suite("Sessions - View Menu", () => {
     const shown = observableValue<ISession | undefined>("shown", undefined);
     const opened: string[] = [];
     // Whether a session may open, such as whether its folder is trusted, as the list asks before it opens one
-    let canOpenSession: (session: ISession) => Promise<boolean> = async () =>
-      true;
+    let canOpenSession: (session: ISession) => Promise<boolean> = () =>
+      Promise.resolve(true);
     if (windowOptions?.sessionsWindow) {
       IsSessionsWindowContext.bindTo(contextKeyService).set(true);
       WorkbenchModeContext.bindTo(contextKeyService).set("agents");
@@ -4393,7 +4393,7 @@ suite("Sessions - View Menu", () => {
     await picking;
     await timeout(0);
     const superseded = [...menu.opened];
-    menu.setCanOpenSession(async () => true);
+    menu.setCanOpenSession(() => Promise.resolve(true));
     await pick("vscode");
     await pick("first");
     const opened = [...menu.opened];

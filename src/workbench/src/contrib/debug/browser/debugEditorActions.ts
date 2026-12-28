@@ -462,8 +462,8 @@ class ToggleDisassemblyViewSourceCodeAction extends Action2 {
 
   run(
     accessor: ServicesAccessor,
-    editor: ICodeEditor,
-    ...args: unknown[]
+    _editor: ICodeEditor,
+    ..._args: unknown[]
   ): void {
     const configService = accessor.get(IConfigurationService);
     if (configService) {

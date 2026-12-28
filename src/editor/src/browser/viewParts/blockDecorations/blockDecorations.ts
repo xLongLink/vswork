@@ -62,7 +62,7 @@ export class BlockDecorations extends ViewPart {
   // --- begin event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     return this.update();
   }
@@ -72,17 +72,19 @@ export class BlockDecorations extends ViewPart {
     return e.scrollTopChanged || e.scrollLeftChanged;
   }
   public override onDecorationsChanged(
-    e: viewEvents.ViewDecorationsChangedEvent,
+    _e: viewEvents.ViewDecorationsChangedEvent,
   ): boolean {
     return true;
   }
 
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return true;
   }
 
   // --- end event handlers
-  public prepareRender(ctx: RenderingContext): void {
+  public prepareRender(_ctx: RenderingContext): void {
     // Nothing to read
   }
 

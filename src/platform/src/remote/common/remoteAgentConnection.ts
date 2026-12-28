@@ -677,7 +677,7 @@ export async function connectRemoteAgentTunnel(
 
 function sleep(seconds: number): CancelablePromise<void> {
   return createCancelablePromise((token) => {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve, _reject) => {
       const timeout = setTimeout(resolve, seconds * 1000);
       token.onCancellationRequested(() => {
         clearTimeout(timeout);

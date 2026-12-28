@@ -62,8 +62,8 @@ suite("ModelService", () => {
         return <IColorTheme>{
           getTokenStyleMetadata: (
             tokenType,
-            tokenModifiers,
-            languageId,
+            _tokenModifiers,
+            _languageId,
           ): ITokenStyle => {
             return {
               foreground: parseInt(tokenType.substr(2), 10),
@@ -164,8 +164,8 @@ suite("ModelService", () => {
         return <IColorTheme>{
           getTokenStyleMetadata: (
             tokenType,
-            tokenModifiers,
-            languageId,
+            _tokenModifiers,
+            _languageId,
           ): ITokenStyle => {
             return {
               foreground: parseInt(tokenType.substr(2), 10),
@@ -231,8 +231,8 @@ suite("ModelService", () => {
         return <IColorTheme>{
           getTokenStyleMetadata: (
             tokenType,
-            tokenModifiers,
-            languageId,
+            _tokenModifiers,
+            _languageId,
           ): ITokenStyle => {
             return {
               foreground: parseInt(tokenType.substr(2), 10),

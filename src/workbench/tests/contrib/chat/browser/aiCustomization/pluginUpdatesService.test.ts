@@ -131,7 +131,7 @@ suite("PluginUpdatesService", () => {
     >();
     const marketplaces: (string | undefined)[] = [];
     const { service } = createService(
-      async () => [],
+      () => Promise.resolve([]),
       (_session, marketplace) => {
         marketplaces.push(marketplace);
         return refreshed.p;
@@ -166,7 +166,7 @@ suite("PluginUpdatesService", () => {
     const refreshed: (string | undefined)[] = [];
     let available = false;
     const { service, updates } = createService(
-      async () => [],
+      () => Promise.resolve([]),
       async (_session, marketplace) => {
         refreshed.push(marketplace);
         return [
@@ -220,7 +220,7 @@ suite("PluginUpdatesService", () => {
       { ...manualMarketplace, name: "unknown", autoUpdate: undefined },
     ];
     const { service, updates } = createService(
-      async () => [],
+      () => Promise.resolve([]),
       async () => [
         ...marketplaces.map((marketplace) => ({
           name: "stale",
@@ -286,7 +286,7 @@ suite("PluginUpdatesService", () => {
       readonly ICustomizationPluginUpdateCheck[]
     >();
     const { service, updates, harnessService } = createService(
-      async () => [],
+      () => Promise.resolve([]),
       () => refreshed.p,
       [manualMarketplace],
     );
@@ -309,7 +309,7 @@ suite("PluginUpdatesService", () => {
 
   test("never applies an update after a failed check", async () => {
     const { service, updates } = createService(
-      async () => [],
+      () => Promise.resolve([]),
       async () => {
         throw new Error("Chat is not active");
       },

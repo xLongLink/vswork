@@ -260,10 +260,7 @@ export class Storage extends Disposable implements IStorage {
   }
 
   getObject(key: string, fallbackValue: object): object;
-  getObject(
-    key: string,
-    fallbackValue?: object | undefined,
-  ): object | undefined;
+  getObject(key: string, fallbackValue?: object): object | undefined;
   getObject(key: string, fallbackValue?: object): object | undefined {
     const value = this.get(key);
 

@@ -49,7 +49,7 @@ export class Rulers extends ViewPart {
   // --- begin event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     const options = this._context.configuration.options;
     this._rulers = options.get(EditorOption.rulers);
@@ -66,7 +66,7 @@ export class Rulers extends ViewPart {
 
   // --- end event handlers
 
-  public prepareRender(ctx: RenderingContext): void {
+  public prepareRender(_ctx: RenderingContext): void {
     // Nothing to read
   }
 

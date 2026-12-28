@@ -134,7 +134,7 @@ export class VSCodeDocument extends Disposable implements IObservableDocument {
     );
 
     this._register(
-      this.textModel.onDidChangeLanguage((e) => {
+      this.textModel.onDidChangeLanguage((_e) => {
         transaction((tx) => {
           this._languageId.set(this.textModel.getLanguageId(), tx);
         });

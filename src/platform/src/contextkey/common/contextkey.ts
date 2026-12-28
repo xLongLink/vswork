@@ -388,7 +388,7 @@ export class Parser {
                 regexLexeme.substring(1, closingSlashIndex),
                 flags,
               );
-            } catch (e) {
+            } catch {
               throw this._errExpectedButGot(`REGEX`, expr);
             }
             return ContextKeyRegexExpr.create(key, regexp);
@@ -455,7 +455,7 @@ export class Parser {
                   regexLexeme.substring(1, closingSlashIndex),
                   flags,
                 );
-              } catch (e) {
+              } catch {
                 throw this._errExpectedButGot(`REGEX`, expr);
               }
               return ContextKeyExpr.regex(key, regexp);
@@ -812,7 +812,7 @@ export class ContextKeyFalseExpr implements IContextKeyExpression {
     return this;
   }
 
-  public evaluate(context: IContext): boolean {
+  public evaluate(_context: IContext): boolean {
     return false;
   }
 
@@ -824,7 +824,7 @@ export class ContextKeyFalseExpr implements IContextKeyExpression {
     return [];
   }
 
-  public map(mapFnc: IContextKeyExprMapper): ContextKeyExpression {
+  public map(_mapFnc: IContextKeyExprMapper): ContextKeyExpression {
     return this;
   }
 
@@ -852,7 +852,7 @@ export class ContextKeyTrueExpr implements IContextKeyExpression {
     return this;
   }
 
-  public evaluate(context: IContext): boolean {
+  public evaluate(_context: IContext): boolean {
     return true;
   }
 
@@ -864,7 +864,7 @@ export class ContextKeyTrueExpr implements IContextKeyExpression {
     return [];
   }
 
-  public map(mapFnc: IContextKeyExprMapper): ContextKeyExpression {
+  public map(_mapFnc: IContextKeyExprMapper): ContextKeyExpression {
     return this;
   }
 

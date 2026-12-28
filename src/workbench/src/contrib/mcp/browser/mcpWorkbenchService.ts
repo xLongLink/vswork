@@ -602,7 +602,7 @@ class McpWorkbenchServer implements IWorkbenchMcpServer {
   }
 
   async getManifest(
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IGalleryMcpServerConfiguration> {
     if (this.local?.manifest) {
       return this.local.manifest;
@@ -708,7 +708,7 @@ export class McpWorkbenchService
       ),
     );
     this._register(
-      this.mcpManagementService.onDidChangeProfile((e) =>
+      this.mcpManagementService.onDidChangeProfile((_e) =>
         this.onDidChangeProfile(),
       ),
     );

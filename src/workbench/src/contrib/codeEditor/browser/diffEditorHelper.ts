@@ -134,7 +134,7 @@ Registry.as<IConfigurationMigrationRegistry>(
 ).registerConfigurationMigrations([
   {
     key: "diffEditor.experimental.collapseUnchangedRegions",
-    migrateFn: (value, accessor) => {
+    migrateFn: (value, _accessor) => {
       return [
         ["diffEditor.hideUnchangedRegions.enabled", { value }],
         [

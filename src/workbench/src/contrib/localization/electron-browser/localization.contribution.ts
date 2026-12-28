@@ -87,7 +87,7 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 
   private async onDidInstallExtension(
     localExtension: ILocalExtension,
-    fromSettingsSync: boolean,
+    _fromSettingsSync: boolean,
   ): Promise<void> {
     const localization =
       localExtension.manifest.contributes?.localizations?.[0];

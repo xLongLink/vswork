@@ -33,10 +33,10 @@ exports.applyReporter = (
   let Reporter;
   try {
     Reporter = exports.importMochaReporter(argv.reporter);
-  } catch (err) {
+  } catch {
     try {
       Reporter = require(argv.reporter);
-    } catch (err) {
+    } catch {
       Reporter =
         process.platform === "win32"
           ? mocha.reporters.List

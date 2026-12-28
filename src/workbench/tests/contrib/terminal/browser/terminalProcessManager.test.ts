@@ -63,7 +63,7 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
   fireReady(pid: number): void {
     this._onProcessReady.fire({ pid, cwd: "", windowsPty: undefined });
   }
-  updateProperty(property: any, value: any): Promise<void> {
+  updateProperty(_property: any, _value: any): Promise<void> {
     throw new Error("Method not implemented.");
   }
 
@@ -81,24 +81,24 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
     this.calls.push("start");
     return undefined;
   }
-  shutdown(immediate: boolean): void {}
-  input(data: string): void {}
-  sendSignal(signal: string): void {}
-  resize(cols: number, rows: number): void {}
+  shutdown(_immediate: boolean): void {}
+  input(_data: string): void {}
+  sendSignal(_signal: string): void {}
+  resize(_cols: number, _rows: number): void {}
   clearBuffer(): void {}
   setParentWindow(handle: VSBuffer): void {
     this.calls.push(`setParentWindow ${encodeHex(handle)}`);
   }
-  acknowledgeDataEvent(charCount: number): void {}
-  async setUnicodeVersion(version: "6" | "11"): Promise<void> {}
-  async getInitialCwd(): Promise<string> {
-    return "";
+  acknowledgeDataEvent(_charCount: number): void {}
+  async setUnicodeVersion(_version: "6" | "11"): Promise<void> {}
+  getInitialCwd(): Promise<string> {
+    return Promise.resolve("");
   }
-  async getCwd(): Promise<string> {
-    return "";
+  getCwd(): Promise<string> {
+    return Promise.resolve("");
   }
-  async processBinary(data: string): Promise<void> {}
-  refreshProperty(property: any): Promise<any> {
+  async processBinary(_data: string): Promise<void> {}
+  refreshProperty(_property: any): Promise<any> {
     return Promise.resolve("");
   }
 }

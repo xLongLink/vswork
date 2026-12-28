@@ -277,7 +277,7 @@ suite("Sessions - Sessions list tools", () => {
           parameters,
           context: sessionResource && { sessionResource },
         },
-        async () => 0,
+        () => Promise.resolve(0),
         { report: () => {} },
         CancellationToken.None,
       );

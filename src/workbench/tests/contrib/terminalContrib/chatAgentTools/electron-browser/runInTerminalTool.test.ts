@@ -522,7 +522,7 @@ suite("RunInTerminalTool", () => {
       "Expected toolSpecificData to be defined",
     );
 
-    const countTokens = async () => 0;
+    const countTokens = () => Promise.resolve(0);
     const noProgress: ToolProgress = { report() {} };
     return runInTerminalTool.invoke(
       {

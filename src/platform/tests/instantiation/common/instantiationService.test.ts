@@ -373,7 +373,7 @@ suite("Instantiation Service", () => {
     collection.set(IService1, new Service1());
     collection.set(IService2, new Service2());
 
-    function test(accessor: ServicesAccessor) {
+    function test(_accessor: ServicesAccessor) {
       throw new Error();
     }
 
@@ -821,7 +821,7 @@ suite("Instantiation Service", () => {
     insta.dispose();
 
     assert.throws(() => insta.createInstance(Consumer));
-    assert.throws(() => insta.invokeFunction((accessor) => {}));
+    assert.throws(() => insta.invokeFunction((_accessor) => {}));
     assert.throws(() => insta.createChild(new ServiceCollection()));
   });
 

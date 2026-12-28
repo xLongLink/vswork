@@ -1213,7 +1213,7 @@ suite("IssueReporterOverlay", () => {
     });
 
     for (const action of ["paste", "drop"] as const) {
-      test(`inserts mixed ${action} text at the selection with undo and quiet completion`, async () => {
+      test(`inserts mixed ${action} text at the selection with undo and quiet completion`, () => {
         const { files, editor, setSelection, feedback, completeImport } =
           createReporter({ issueBody: "before selected after" });
         setSelection(7, 15);

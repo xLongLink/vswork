@@ -1875,8 +1875,8 @@ class ConfigurationCache implements IConfigurationCache {
   needsCaching(resource: URI): boolean {
     return this.cachedSchemes.includes(resource.scheme);
   }
-  async read(): Promise<string> {
-    return "";
+  read(): Promise<string> {
+    return Promise.resolve("");
   }
   async write(): Promise<void> {}
   async remove(): Promise<void> {}

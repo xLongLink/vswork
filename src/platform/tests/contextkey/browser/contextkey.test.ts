@@ -97,7 +97,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      child.onDidChangeContext((e) => {
+      child.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -253,7 +253,7 @@ suite("ContextKeyService", () => {
 
     let fired = false;
     const event = testDisposables.add(
-      child.onDidChangeContext((e) => (fired = true)),
+      child.onDidChangeContext((_e) => (fired = true)),
     );
     root.setContext("testA", 10);
     assert.strictEqual(
@@ -282,7 +282,7 @@ suite("ContextKeyService", () => {
 
     let fired = false;
     const event = testDisposables.add(
-      child.onDidChangeContext((e) => (fired = true)),
+      child.onDidChangeContext((_e) => (fired = true)),
     );
     root.bufferChangeEvents(() => {
       root.setContext("testA", 10);
@@ -347,7 +347,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -370,7 +370,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -397,7 +397,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -424,7 +424,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -447,7 +447,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -471,7 +471,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -494,7 +494,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );
@@ -517,7 +517,7 @@ suite("ContextKeyService", () => {
 
     let eventFired = false;
     testDisposables.add(
-      root.onDidChangeContext((e) => {
+      root.onDidChangeContext((_e) => {
         eventFired = true;
       }),
     );

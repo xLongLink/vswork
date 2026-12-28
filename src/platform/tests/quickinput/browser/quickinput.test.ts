@@ -195,9 +195,9 @@ suite("QuickInput", () => {
         setContextKey() {
           return undefined;
         },
-        linkOpenerDelegate(content) {},
+        linkOpenerDelegate(_content) {},
         hoverDelegate: {
-          showHover(options, focus) {
+          showHover(_options, _focus) {
             return undefined;
           },
           delay: 200,
@@ -1613,7 +1613,7 @@ suite("QuickInput", () => {
     assert.strictEqual(value, "foo");
   });
 
-  test("onDidChangeValue - gets triggered when .value is set", async () => {
+  test("onDidChangeValue - gets triggered when .value is set", () => {
     const quickpick = store.add(controller.createQuickPick());
 
     let value: string | undefined = undefined;
@@ -1625,7 +1625,7 @@ suite("QuickInput", () => {
     assert.strictEqual(value, quickpick.value);
   });
 
-  test("keepScrollPosition - works with activeItems", async () => {
+  test("keepScrollPosition - works with activeItems", () => {
     const quickpick = store.add(
       controller.createQuickPick() as QuickPick<IQuickPickItem>,
     );
@@ -1652,7 +1652,7 @@ suite("QuickInput", () => {
     assert.strictEqual(quickpick.scrollTop, 0);
   });
 
-  test("keepScrollPosition - works with items", async () => {
+  test("keepScrollPosition - works with items", () => {
     const quickpick = store.add(
       controller.createQuickPick() as QuickPick<IQuickPickItem>,
     );
@@ -1703,7 +1703,7 @@ suite("QuickInput", () => {
     assert.strictEqual(quickpick.selectedItems.length, 0);
   });
 
-  test("activeItems - verify onDidChangeActive is triggered after setting items", async () => {
+  test("activeItems - verify onDidChangeActive is triggered after setting items", () => {
     const quickpick = store.add(controller.createQuickPick());
 
     // Setup listener for verification
@@ -1725,7 +1725,7 @@ suite("QuickInput", () => {
     assert.strictEqual(quickpick.activeItems[0], item);
   });
 
-  test("activeItems - verify setting itemActivation to None still triggers onDidChangeActive after selection #207832", async () => {
+  test("activeItems - verify setting itemActivation to None still triggers onDidChangeActive after selection #207832", () => {
     const quickpick = store.add(controller.createQuickPick());
     const item = { label: "step 1" };
     quickpick.items = [item];

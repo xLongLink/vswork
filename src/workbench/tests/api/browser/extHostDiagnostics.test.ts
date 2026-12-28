@@ -38,10 +38,10 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 
 suite("ExtHostDiagnostics", () => {
   class DiagnosticsShape extends mock<MainThreadDiagnosticsShape>() {
-    override $changeMany(owner: string, entries: IMarkerChange[]): void {
+    override $changeMany(_owner: string, _entries: IMarkerChange[]): void {
       //
     }
-    override $clear(owner: string): void {
+    override $clear(_owner: string): void {
       //
     }
   }
@@ -51,7 +51,7 @@ suite("ExtHostDiagnostics", () => {
       override readonly extUri = extUri;
     })();
 
-  const versionProvider = (uri: URI): number | undefined => {
+  const versionProvider = (_uri: URI): number | undefined => {
     return undefined;
   };
 
@@ -584,7 +584,7 @@ suite("ExtHostDiagnostics", () => {
     const ownerHistory: string[] = [];
     const diags = new ExtHostDiagnostics(
       new (class implements IMainContext {
-        getProxy(id: any): any {
+        getProxy(_id: any): any {
           return new (class DiagnosticsShape {
             $clear(owner: string): void {
               ownerHistory.push(owner);
@@ -637,8 +637,8 @@ suite("ExtHostDiagnostics", () => {
       extUri,
       new (class extends DiagnosticsShape {
         override $changeMany(
-          owner: string,
-          entries: [UriComponents, IMarkerData[]][],
+          _owner: string,
+          _entries: [UriComponents, IMarkerData[]][],
         ) {
           callCount += 1;
         }
@@ -717,7 +717,7 @@ suite("ExtHostDiagnostics", () => {
       "test",
       100,
       100,
-      (uri) => {
+      (_uri) => {
         return 7;
       },
       extUri,
@@ -752,7 +752,7 @@ suite("ExtHostDiagnostics", () => {
     return runWithFakedTimers({}, async function () {
       const diags = new ExtHostDiagnostics(
         new (class implements IMainContext {
-          getProxy(id: any): any {
+          getProxy(_id: any): any {
             return {};
           }
           set(): any {
@@ -801,7 +801,7 @@ suite("ExtHostDiagnostics", () => {
   test(`languages.getDiagnostics doesn't handle case insensitivity correctly #128198`, function () {
     const diags = new ExtHostDiagnostics(
       new (class implements IMainContext {
-        getProxy(id: any): any {
+        getProxy(_id: any): any {
           return new DiagnosticsShape();
         }
         set(): any {

@@ -334,7 +334,7 @@ export class ViewLines extends ViewPart implements IViewLines {
     return false;
   }
   public override onCursorStateChanged(
-    e: viewEvents.ViewCursorStateChangedEvent,
+    _e: viewEvents.ViewCursorStateChangedEvent,
   ): boolean {
     const rendStartLineNumber = this._visibleLines.getStartLineNumber();
     const rendEndLineNumber = this._visibleLines.getEndLineNumber();
@@ -350,7 +350,7 @@ export class ViewLines extends ViewPart implements IViewLines {
     return r;
   }
   public override onDecorationsChanged(
-    e: viewEvents.ViewDecorationsChangedEvent,
+    _e: viewEvents.ViewDecorationsChangedEvent,
   ): boolean {
     const rendStartLineNumber = this._visibleLines.getStartLineNumber();
     const rendEndLineNumber = this._visibleLines.getEndLineNumber();
@@ -488,7 +488,9 @@ export class ViewLines extends ViewPart implements IViewLines {
     this._context.viewModel.viewLayout.setMaxLineWidth(this._maxLineWidth);
     return this._visibleLines.onZonesChanged(e);
   }
-  public override onThemeChanged(e: viewEvents.ViewThemeChangedEvent): boolean {
+  public override onThemeChanged(
+    _e: viewEvents.ViewThemeChangedEvent,
+  ): boolean {
     return this._onOptionsMaybeChanged();
   }
 

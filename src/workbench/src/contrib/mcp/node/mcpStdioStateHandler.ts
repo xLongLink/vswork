@@ -51,7 +51,7 @@ export class McpStdioStateHandler implements IDisposable {
       let graceTime = this._graceTimeMs;
       try {
         this._child.stdin.end();
-      } catch (error) {
+      } catch {
         // If stdin.end() fails, continue with termination sequence
         // This can happen if the stream is already in an error state
         graceTime = 1;

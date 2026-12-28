@@ -62,7 +62,7 @@ export class DynamicAuthenticationProviderStorageService
           | undefined;
         try {
           payload = JSON.parse(key);
-        } catch (error) {
+        } catch {
           // Ignore errors... must not be a dynamic auth provider
         }
         if (payload?.isDynamicAuthProvider) {

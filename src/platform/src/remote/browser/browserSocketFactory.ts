@@ -146,7 +146,7 @@ class BrowserWebSocket extends Disposable implements IWebSocket {
     this._socket.addEventListener("message", this._socketMessageListener);
 
     this._register(
-      dom.addDisposableListener(this._socket, "open", (e) => {
+      dom.addDisposableListener(this._socket, "open", (_e) => {
         this.traceSocketEvent(SocketDiagnosticsEventType.Open);
         this._onOpen.fire();
       }),
@@ -321,7 +321,7 @@ class BrowserSocket implements ISocket {
     return this.socket.onClose(adapter);
   }
 
-  public onEnd(listener: () => void): IDisposable {
+  public onEnd(_listener: () => void): IDisposable {
     return Disposable.None;
   }
 
@@ -345,7 +345,7 @@ export class BrowserSocketFactory implements ISocketFactory<RemoteConnectionType
     this._webSocketFactory = webSocketFactory || defaultWebSocketFactory;
   }
 
-  supports(connectTo: WebSocketRemoteConnection): boolean {
+  supports(_connectTo: WebSocketRemoteConnection): boolean {
     return true;
   }
 

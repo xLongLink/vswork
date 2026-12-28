@@ -50,22 +50,22 @@ export class TestLifecycleMainService implements ILifecycleMainService {
 
   phase = LifecycleMainPhase.Ready;
 
-  registerWindow(window: ICodeWindow): void {}
-  registerAuxWindow(auxWindow: IAuxiliaryWindow): void {}
-  async reload(window: ICodeWindow, cli?: NativeParsedArgs): Promise<void> {}
-  async unload(window: ICodeWindow, reason: UnloadReason): Promise<boolean> {
-    return true;
+  registerWindow(_window: ICodeWindow): void {}
+  registerAuxWindow(_auxWindow: IAuxiliaryWindow): void {}
+  async reload(_window: ICodeWindow, _cli?: NativeParsedArgs): Promise<void> {}
+  unload(_window: ICodeWindow, _reason: UnloadReason): Promise<boolean> {
+    return Promise.resolve(true);
   }
-  setRelaunchHandler(handler: IRelaunchHandler): void {}
-  async relaunch(options?: {
+  setRelaunchHandler(_handler: IRelaunchHandler): void {}
+  async relaunch(_options?: {
     addArgs?: string[] | undefined;
     removeArgs?: string[] | undefined;
   }): Promise<void> {}
-  async quit(willRestart?: boolean): Promise<boolean> {
-    return true;
+  quit(_willRestart?: boolean): Promise<boolean> {
+    return Promise.resolve(true);
   }
-  async kill(code?: number): Promise<void> {}
-  async when(phase: LifecycleMainPhase): Promise<void> {}
+  async kill(_code?: number): Promise<void> {}
+  async when(_phase: LifecycleMainPhase): Promise<void> {}
 }
 
 export class InMemoryTestStateMainService implements IStateService {
@@ -76,10 +76,7 @@ export class InMemoryTestStateMainService implements IStateService {
     object | string | number | boolean | undefined | null
   >();
 
-  setItem(
-    key: string,
-    data?: object | string | number | boolean | undefined | null,
-  ): void {
+  setItem(key: string, data?: object | string | number | boolean | null): void {
     this.data.set(key, data);
   }
 

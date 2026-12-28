@@ -167,7 +167,7 @@ suite("NavigateBrowserTool", () => {
       );
       await tool.invoke(
         upcastPartial<IToolInvocation>({ parameters: parameter }),
-        async () => 0,
+        () => Promise.resolve(0),
         upcastPartial<ToolProgress>({ report: () => {} }),
         CancellationToken.None,
       );
@@ -230,7 +230,7 @@ suite("NavigateBrowserTool", () => {
     );
     const result = await tool.invoke(
       upcastPartial<IToolInvocation>({ parameters }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );
@@ -284,7 +284,7 @@ suite("NavigateBrowserTool", () => {
         upcastPartial<IToolInvocation>({
           parameters: { pageId: "page", type: "url", url },
         }),
-        async () => 0,
+        () => Promise.resolve(0),
         upcastPartial<ToolProgress>({ report: () => {} }),
         CancellationToken.None,
       );
@@ -338,7 +338,7 @@ suite("NavigateBrowserTool", () => {
     );
     const result = await tool.invoke(
       upcastPartial<IToolInvocation>({ parameters }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );
@@ -411,7 +411,7 @@ suite("NavigateBrowserTool", () => {
       );
       await tool.invoke(
         upcastPartial<IToolInvocation>({ parameters }),
-        async () => 0,
+        () => Promise.resolve(0),
         upcastPartial<ToolProgress>({ report: () => {} }),
         CancellationToken.None,
       );
@@ -461,7 +461,7 @@ suite("NavigateBrowserTool", () => {
     allowed = false;
     const result = await tool.invoke(
       upcastPartial<IToolInvocation>({ parameters }),
-      async () => 0,
+      () => Promise.resolve(0),
       upcastPartial<ToolProgress>({ report: () => {} }),
       CancellationToken.None,
     );

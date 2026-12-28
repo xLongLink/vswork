@@ -131,7 +131,7 @@ export class ExtensionsLifecycle extends Disposable {
       });
 
       // on exit
-      extensionLifecycleProcess.on("exit", (code: number, signal: string) => {
+      extensionLifecycleProcess.on("exit", (code: number, _signal: string) => {
         onexit(
           code
             ? `post-${lifecycleType} process exited with code ${code}`

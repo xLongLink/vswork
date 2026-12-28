@@ -255,7 +255,7 @@ suite("vscode API - window", () => {
           const editor = await window.showTextDocument(doc);
 
           return editor.document.uri;
-        } catch (error) {
+        } catch {
           return undefined;
         }
       }),

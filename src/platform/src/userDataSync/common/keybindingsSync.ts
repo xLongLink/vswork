@@ -304,7 +304,7 @@ export class KeybindingsSynchroniser
 
   protected async getMergeResult(
     resourcePreview: IKeybindingsResourcePreview,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IMergeResult> {
     return resourcePreview.previewResult;
   }
@@ -313,7 +313,7 @@ export class KeybindingsSynchroniser
     resourcePreview: IKeybindingsResourcePreview,
     resource: URI,
     content: string | null | undefined,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IAcceptResult> {
     /* Accept local resource */
     if (this.extUri.isEqual(resource, this.localResource)) {
@@ -425,7 +425,7 @@ export class KeybindingsSynchroniser
     // Delete the preview
     try {
       await this.fileService.del(this.previewResource);
-    } catch (e) {
+    } catch {
       /* ignore */
     }
 

@@ -359,7 +359,7 @@ class TunnelProvider implements vscode.TunnelProvider {
             };
             void progressP.complete();
           }
-        } catch (e) {
+        } catch {
           this.logger.log('error', `[forwarding] ${line}`);
         }
       })

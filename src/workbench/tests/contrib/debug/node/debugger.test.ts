@@ -142,8 +142,8 @@ suite("Debug - Debugger", () => {
 
   const adapterManager = <IAdapterManager>{
     getDebugAdapterDescriptor(
-      session: IDebugSession,
-      config: IConfig,
+      _session: IDebugSession,
+      _config: IConfig,
     ): Promise<IDebugAdapterExecutable | undefined> {
       return Promise.resolve(undefined);
     },

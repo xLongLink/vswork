@@ -201,7 +201,7 @@ export class ConfigurationService
     value: unknown,
     arg3?: unknown,
     arg4?: unknown,
-    options?: IConfigurationUpdateOptions,
+    _options?: IConfigurationUpdateOptions,
   ): Promise<void> {
     const overrides: IConfigurationUpdateOverrides | undefined =
       isConfigurationUpdateOverrides(arg3)

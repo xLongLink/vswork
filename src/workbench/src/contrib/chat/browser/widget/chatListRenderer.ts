@@ -4676,7 +4676,7 @@ export class ChatListItemRenderer
           {
             actionHandler: {
               disposables: templateData.elementDisposables,
-              callback: (content) => {
+              callback: (_content) => {
                 this._onDidClickRerunWithAgentOrCommandDetection.fire(element);
               },
             },
@@ -6844,7 +6844,7 @@ export class ChatListItemRenderer
     element: IChatResponseViewModel,
     index: number,
     templateData: IChatListItemTemplate,
-    isInRenderElement: boolean,
+    _isInRenderElement: boolean,
   ): boolean {
     if (!this._isVisible) {
       return true;
@@ -8915,7 +8915,7 @@ export class ChatListItemRenderer
     subagentPart: ChatSubagentContentPart,
     context: IChatContentPartRenderContext,
     templateData: IChatListItemTemplate,
-    codeBlockStartIndex: number,
+    _codeBlockStartIndex: number,
   ): void {
     // A preview, such as an agent session's hover, leaves the chat's input requests to the widget that shows the chat
     if (
@@ -9581,7 +9581,7 @@ export class ChatListItemRenderer
   private renderChatErrorDetails(
     context: IChatContentPartRenderContext,
     content: IChatErrorDetailsPart,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): IChatContentPart {
     if (!isResponseVM(context.element)) {
       return this.renderNoContent((other) => content.kind === other.kind);
@@ -9722,7 +9722,7 @@ export class ChatListItemRenderer
     references: IChatReferences,
     labelOverride: string | undefined,
     context: IChatContentPartRenderContext,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): ChatCollapsibleListContentPart {
     const referencesPart = this.instantiationService.createInstance(
       ChatUsedReferencesListContentPart,
@@ -9744,7 +9744,7 @@ export class ChatListItemRenderer
   private renderCodeCitations(
     citations: IChatCodeCitations,
     context: IChatContentPartRenderContext,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): ChatCodeCitationContentPart {
     const citationsPart = this.instantiationService.createInstance(
       ChatCodeCitationContentPart,
@@ -10318,8 +10318,8 @@ export class ChatListItemRenderer
 
   private renderExtensionsContent(
     extensionsContent: IChatExtensionsContent,
-    context: IChatContentPartRenderContext,
-    templateData: IChatListItemTemplate,
+    _context: IChatContentPartRenderContext,
+    _templateData: IChatListItemTemplate,
   ): IChatContentPart | undefined {
     const part = this.instantiationService.createInstance(
       ChatExtensionsContentPart,
@@ -10435,7 +10435,7 @@ export class ChatListItemRenderer
   private renderPullRequestContent(
     pullRequestContent: IChatPullRequestContent,
     context: IChatContentPartRenderContext,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): IChatContentPart | undefined {
     const part = this.instantiationService.createInstance(
       ChatPullRequestContentPart,
@@ -10469,7 +10469,7 @@ export class ChatListItemRenderer
   private renderConfirmation(
     context: IChatContentPartRenderContext,
     confirmation: IChatConfirmation,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): IChatContentPart {
     const part = this.instantiationService.createInstance(
       ChatConfirmationContentPart,
@@ -11042,7 +11042,7 @@ export class ChatListItemRenderer
   private renderChangesSummary(
     content: IChatChangesSummaryPart,
     context: IChatContentPartRenderContext,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): IChatContentPart {
     const part = this.instantiationService.createInstance(
       ChatCheckpointFileChangesSummaryContentPart,
@@ -11101,7 +11101,7 @@ export class ChatListItemRenderer
   private renderTextEdit(
     context: IChatContentPartRenderContext,
     chatTextEdit: IChatTextEditGroup,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): IChatContentPart {
     const textEditPart = this.instantiationService.createInstance(
       ChatTextEditContentPart,
@@ -11657,7 +11657,7 @@ export class ChatListItemRenderer
   private renderMcpServersInteractionRequired(
     content: IChatMcpServersStarting | IChatMcpServersStartingSerialized,
     context: IChatContentPartRenderContext,
-    templateData: IChatListItemTemplate,
+    _templateData: IChatListItemTemplate,
   ): IChatContentPart {
     return this.instantiationService.createInstance(
       ChatMcpServersInteractionContentPart,
@@ -11702,11 +11702,11 @@ export class ChatListDelegate extends CachedListVirtualDelegate<ChatTreeItem> {
     return element.currentRenderedHeight ?? this.defaultElementHeight;
   }
 
-  getTemplateId(element: ChatTreeItem): string {
+  getTemplateId(_element: ChatTreeItem): string {
     return ChatListItemRenderer.ID;
   }
 
-  hasDynamicHeight(element: ChatTreeItem): boolean {
+  hasDynamicHeight(_element: ChatTreeItem): boolean {
     return true;
   }
 

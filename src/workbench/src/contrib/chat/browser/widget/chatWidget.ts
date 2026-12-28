@@ -4111,7 +4111,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
         );
 
         editingStore.add(
-          this.inlineInputPart.inputEditor.onDidChangeCursorSelection((e) => {
+          this.inlineInputPart.inputEditor.onDidChangeCursorSelection((_e) => {
             this.listWidget.scrollToCurrentItem(currentElement);
           }),
         );
@@ -7535,7 +7535,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
    */
   private async _applyPromptMetadata(
     { agent, tools, model }: PromptHeader,
-    requestInput: IChatRequestInputOptions,
+    _requestInput: IChatRequestInputOptions,
   ): Promise<boolean> {
     if (
       tools !== undefined &&

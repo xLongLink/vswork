@@ -262,7 +262,7 @@ export class UserDataProfilesEditor
     );
   }
 
-  layout(dimension: Dimension, position?: IDomPosition | undefined): void {
+  layout(dimension: Dimension, _position?: IDomPosition): void {
     if (this.container && this.splitView) {
       const height = dimension.height - 20;
       this.splitView.layout(this.container?.clientWidth, height);
@@ -416,7 +416,7 @@ export class UserDataProfilesEditor
       }),
     );
     button.label = localize("newProfile", "New Profile");
-    this._register(button.onDidClick((e) => this.createNewProfile()));
+    this._register(button.onDidClick((_e) => this.createNewProfile()));
   }
 
   private getCreateFromTemplateActions(): IAction[] {
@@ -656,7 +656,7 @@ interface IProfileElementTemplateData {
 }
 
 class ProfileElementDelegate implements IListVirtualDelegate<AbstractUserDataProfileElement> {
-  getHeight(element: AbstractUserDataProfileElement) {
+  getHeight(_element: AbstractUserDataProfileElement) {
     return 22;
   }
   getTemplateId() {
@@ -928,7 +928,7 @@ class ProfileWidget extends Disposable {
     );
 
     this._register(
-      this.profileTree.onDidChangeContentHeight((e) => {
+      this.profileTree.onDidChangeContentHeight((_e) => {
         if (this.dimension) {
           this.layout(this.dimension);
         }
@@ -1176,7 +1176,7 @@ class ProfileContentTreeElementDelegate implements IListVirtualDelegate<ProfileC
     return ExistingProfileResourceTreeRenderer.TEMPLATE_ID;
   }
 
-  getHeight(element: ProfileContentTreeElement): number {
+  getHeight(_element: ProfileContentTreeElement): number {
     return 24;
   }
 }
@@ -1722,7 +1722,7 @@ class UseForCurrentWindowPropertyRenderer extends ProfilePropertyRenderer {
         profileElement = element;
         renderUseCurrentProfile(profileElement);
         elementDisposables.add(
-          that.userDataProfileService.onDidChangeCurrentProfile((e) => {
+          that.userDataProfileService.onDidChangeCurrentProfile((_e) => {
             renderUseCurrentProfile(element);
           }),
         );
@@ -2998,14 +2998,14 @@ class WorkspaceUriEmptyColumnRenderer implements ITableRenderer<
 
   readonly templateId: string = WorkspaceUriEmptyColumnRenderer.TEMPLATE_ID;
 
-  renderTemplate(container: HTMLElement): {} {
+  renderTemplate(_container: HTMLElement): {} {
     return {};
   }
 
   renderElement(
-    item: WorkspaceTableElement,
-    index: number,
-    templateData: {},
+    _item: WorkspaceTableElement,
+    _index: number,
+    _templateData: {},
   ): void {}
 
   disposeTemplate(): void {}
@@ -3371,7 +3371,7 @@ export class UserDataProfilesEditorInput extends EditorInput {
     );
     this._register(
       this.model.onDidChange(
-        (e) =>
+        (_e) =>
           (this.dirty = this.model.profiles.some(
             (profile) => profile instanceof NewProfileElement,
           )),
@@ -3422,10 +3422,10 @@ export class UserDataProfilesEditorInput extends EditorInput {
 }
 
 export class UserDataProfilesEditorInputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
-  serialize(editorInput: EditorInput): string {
+  serialize(_editorInput: EditorInput): string {
     return "";
   }
   deserialize(instantiationService: IInstantiationService): EditorInput {

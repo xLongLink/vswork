@@ -1331,23 +1331,23 @@ function createLineBreakData(
 function createModel(text: string): ISimpleModel {
   return {
     tokenization: {
-      getLineTokens: (lineNumber: number) => {
+      getLineTokens: (_lineNumber: number) => {
         return null!;
       },
     },
-    getLineContent: (lineNumber: number) => {
+    getLineContent: (_lineNumber: number) => {
       return text;
     },
-    getLineLength: (lineNumber: number) => {
+    getLineLength: (_lineNumber: number) => {
       return text.length;
     },
-    getLineMinColumn: (lineNumber: number) => {
+    getLineMinColumn: (_lineNumber: number) => {
       return 1;
     },
-    getLineMaxColumn: (lineNumber: number) => {
+    getLineMaxColumn: (_lineNumber: number) => {
       return text.length + 1;
     },
-    getValueInRange: (range: IRange, eol?: EndOfLinePreference) => {
+    getValueInRange: (range: IRange, _eol?: EndOfLinePreference) => {
       return text.substring(range.startColumn - 1, range.endColumn - 1);
     },
   };

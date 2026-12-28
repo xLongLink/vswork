@@ -361,9 +361,9 @@ export class ChatCollapsibleInputOutputContentPart extends Disposable {
   }
 
   hasSameContent(
-    other: IChatRendererContent,
-    followingContent: IChatRendererContent[],
-    element: ChatTreeItem,
+    _other: IChatRendererContent,
+    _followingContent: IChatRendererContent[],
+    _element: ChatTreeItem,
   ): boolean {
     // For now, we consider content different unless it's exactly the same instance
     return false;

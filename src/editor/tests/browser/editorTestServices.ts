@@ -31,8 +31,8 @@ export class TestCodeEditorService extends AbstractCodeEditorService {
   public lastInput?: IResourceEditorInput;
   override openCodeEditor(
     input: IResourceEditorInput,
-    source: ICodeEditor | null,
-    sideBySide?: boolean,
+    _source: ICodeEditor | null,
+    _sideBySide?: boolean,
   ): Promise<ICodeEditor | null> {
     this.lastInput = input;
     return Promise.resolve(null);

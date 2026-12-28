@@ -24,9 +24,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 class TestKeyboardMapperFactory extends BrowserKeyboardMapperFactoryBase {
   constructor(
     configurationService: IConfigurationService,
-    notificationService: INotificationService,
-    storageService: IStorageService,
-    commandService: ICommandService,
+    _notificationService: INotificationService,
+    _storageService: IStorageService,
+    _commandService: ICommandService,
   ) {
     // super(notificationService, storageService, commandService);
     super(configurationService);

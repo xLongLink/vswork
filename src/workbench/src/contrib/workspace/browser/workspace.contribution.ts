@@ -1116,7 +1116,7 @@ export class WorkspaceTrustUXHandler
             ) {
               return true;
             }
-          } catch (e) {
+          } catch {
             // Ignore errors when resolving file contents
           }
         }
@@ -1356,11 +1356,11 @@ registerWorkbenchContribution2(
  * Trusted Workspace GUI Editor
  */
 class WorkspaceTrustEditorInputSerializer implements IEditorSerializer {
-  canSerialize(editorInput: EditorInput): boolean {
+  canSerialize(_editorInput: EditorInput): boolean {
     return true;
   }
 
-  serialize(input: WorkspaceTrustEditorInput): string {
+  serialize(_input: WorkspaceTrustEditorInput): string {
     return "";
   }
 

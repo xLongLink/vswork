@@ -52,19 +52,19 @@ function createMockWorkspaceService(): IAICustomizationWorkspaceService {
     override getActiveProjectRoot(): URI {
       return URI.file("/workspace");
     }
-    override async commitFiles(): Promise<boolean> {
-      return true;
+    override commitFiles(): Promise<boolean> {
+      return Promise.resolve(true);
     }
-    override async deleteFiles(): Promise<boolean> {
-      return true;
+    override deleteFiles(): Promise<boolean> {
+      return Promise.resolve(true);
     }
     override async generateCustomization(): Promise<void> {}
     override setOverrideProjectRoot(): void {}
     override clearOverrideProjectRoot(): void {}
-    override async getFilteredPromptSlashCommands(
+    override getFilteredPromptSlashCommands(
       _token: CancellationToken,
     ): Promise<readonly IChatPromptSlashCommand[]> {
-      return [];
+      return Promise.resolve([]);
     }
     override getSkillUIIntegrations(): ReadonlyMap<string, string> {
       return new Map();

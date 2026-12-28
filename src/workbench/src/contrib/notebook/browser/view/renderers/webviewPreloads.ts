@@ -1113,7 +1113,7 @@ async function webviewPreloads(ctx: PreloadContext) {
             console.log(e);
           }
         },
-        update: (color: string | undefined, className: string | undefined) => {
+        update: (color: string | undefined, _className: string | undefined) => {
           selectRange(_range);
           try {
             document.designMode = "On";
@@ -2536,7 +2536,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           }),
         });
       } else {
-        record.queue = record.queue.then(async (r) => {
+        record.queue = record.queue.then(async (_r) => {
           if (!record.abort.signal.aborted) {
             await action(record.abort.signal);
           }

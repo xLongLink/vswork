@@ -1280,8 +1280,8 @@ export async function renderNewChatWidget(
             return mobileWorkbench ? [this.selectedHost] : [];
           }
           override readonly isDiscovering = false;
-          override async rediscover(): Promise<boolean> {
-            return true;
+          override rediscover(): Promise<boolean> {
+            return Promise.resolve(true);
           }
         })(),
       );
@@ -1328,8 +1328,8 @@ export async function renderNewChatWidget(
           override getActiveProjectRoot() {
             return projectRoot;
           }
-          override async getFilteredPromptSlashCommands() {
-            return [];
+          override getFilteredPromptSlashCommands() {
+            return Promise.resolve([]);
           }
         })(),
       );
@@ -1340,8 +1340,8 @@ export async function renderNewChatWidget(
           override readonly onDidChangeCustomAgents = Event.None;
           override readonly onDidChangeInstructions = Event.None;
           override readonly onDidChangeAgentInstructions = Event.None;
-          override async listAgentInstructions() {
-            return [];
+          override listAgentInstructions() {
+            return Promise.resolve([]);
           }
         })(),
       );
@@ -1457,8 +1457,8 @@ export async function renderNewChatWidget(
         ICustomizationHarnessService,
         new (class extends mock<ICustomizationHarnessService>() {
           override readonly onDidChangeSlashCommands = Event.None;
-          override async getSlashCommands() {
-            return [];
+          override getSlashCommands() {
+            return Promise.resolve([]);
           }
         })(),
       );

@@ -26,7 +26,7 @@ export class TestViewDescriptorService implements Partial<IViewDescriptorService
     to: ViewContainerLocation;
   }>();
   onDidChangeLocation = this._onDidChangeLocation.event;
-  getViewLocationById(id: string) {
+  getViewLocationById(_id: string) {
     return this._location;
   }
   moveTerminalToLocation(to: ViewContainerLocation) {

@@ -3914,7 +3914,7 @@ export class SessionsList extends Disposable implements ISessionsList {
     }
   }
 
-  update(expandAll?: boolean): void {
+  update(_expandAll?: boolean): void {
     this.updateList(false);
   }
 

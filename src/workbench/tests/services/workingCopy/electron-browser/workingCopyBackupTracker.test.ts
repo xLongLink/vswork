@@ -489,7 +489,7 @@ suite("WorkingCopyBackupTracker (native)", function () {
       }
 
       override async backup(
-        token: CancellationToken,
+        _token: CancellationToken,
       ): Promise<IWorkingCopyBackup> {
         throw new Error("unable to backup");
       }
@@ -528,7 +528,7 @@ suite("WorkingCopyBackupTracker (native)", function () {
         WorkingCopyCapabilities.Untitled | WorkingCopyCapabilities.Scratchpad;
 
       override async backup(
-        token: CancellationToken,
+        _token: CancellationToken,
       ): Promise<IWorkingCopyBackup> {
         throw new Error("unable to backup");
       }

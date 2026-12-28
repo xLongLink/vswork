@@ -22,7 +22,7 @@ export class CellDecorations extends CellContentPart {
   override didRenderCell(element: ICellViewModel): void {
     const removedClassNames: string[] = [];
     this.rootContainer.classList.forEach((className) => {
-      if (/^nb\-.*$/.test(className)) {
+      if (/^nb-.*$/.test(className)) {
         removedClassNames.push(className);
       }
     });

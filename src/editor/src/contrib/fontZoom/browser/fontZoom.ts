@@ -24,7 +24,7 @@ class EditorFontZoomIn extends EditorAction {
     });
   }
 
-  public run(accessor: ServicesAccessor, editor: ICodeEditor): void {
+  public run(_accessor: ServicesAccessor, _editor: ICodeEditor): void {
     EditorZoom.setZoomLevel(EditorZoom.getZoomLevel() + 1);
   }
 }
@@ -41,7 +41,7 @@ class EditorFontZoomOut extends EditorAction {
     });
   }
 
-  public run(accessor: ServicesAccessor, editor: ICodeEditor): void {
+  public run(_accessor: ServicesAccessor, _editor: ICodeEditor): void {
     EditorZoom.setZoomLevel(EditorZoom.getZoomLevel() - 1);
   }
 }
@@ -58,7 +58,7 @@ class EditorFontZoomReset extends EditorAction {
     });
   }
 
-  public run(accessor: ServicesAccessor, editor: ICodeEditor): void {
+  public run(_accessor: ServicesAccessor, _editor: ICodeEditor): void {
     EditorZoom.setZoomLevel(0);
   }
 }

@@ -201,9 +201,9 @@ class ModernUITestPane extends Pane {
     this.render();
   }
 
-  protected renderHeader(container: HTMLElement): void {}
-  protected renderBody(container: HTMLElement): void {}
-  protected layoutBody(height: number, width: number): void {}
+  protected renderHeader(_container: HTMLElement): void {}
+  protected renderBody(_container: HTMLElement): void {}
+  protected layoutBody(_height: number, _width: number): void {}
 }
 
 class ModernUITestLayoutService extends TestLayoutService {
@@ -5976,17 +5976,17 @@ suite("ModernUIContribution", () => {
       },
       {
         activityBarVisible: {
-          leftPrimarySideBarGrip: '\"\"',
-          rightPrimarySideBarGrip: '\"\"',
-          minimumAuxiliaryBarGrip: '\"\"',
-          maximumAuxiliaryBarGrip: '\"\"',
+          leftPrimarySideBarGrip: '""',
+          rightPrimarySideBarGrip: '""',
+          minimumAuxiliaryBarGrip: '""',
+          maximumAuxiliaryBarGrip: '""',
           panelGrip: "none",
         },
         activityBarHidden: {
           leftPrimarySideBarGrip: "none",
           rightPrimarySideBarGrip: "none",
-          minimumAuxiliaryBarGrip: '\"\"',
-          maximumAuxiliaryBarGrip: '\"\"',
+          minimumAuxiliaryBarGrip: '""',
+          maximumAuxiliaryBarGrip: '""',
           panelGrip: "none",
         },
       },

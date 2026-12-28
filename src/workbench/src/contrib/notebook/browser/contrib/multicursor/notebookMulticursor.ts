@@ -460,36 +460,36 @@ export class NotebookMultiCursorController
       },
       validateViewPosition(
         viewPosition: Position,
-        expectedModelPosition: Position,
+        _expectedModelPosition: Position,
       ): Position {
         return viewPosition;
       },
-      validateViewRange(viewRange: Range, expectedModelRange: Range): Range {
+      validateViewRange(viewRange: Range, _expectedModelRange: Range): Range {
         return viewRange;
       },
       convertModelPositionToViewPosition(
         modelPosition: Position,
-        affinity?: PositionAffinity,
-        allowZeroLineNumber?: boolean,
-        belowHiddenRanges?: boolean,
+        _affinity?: PositionAffinity,
+        _allowZeroLineNumber?: boolean,
+        _belowHiddenRanges?: boolean,
       ): Position {
         return modelPosition;
       },
       convertModelRangeToViewRange(
         modelRange: Range,
-        affinity?: PositionAffinity,
+        _affinity?: PositionAffinity,
       ): Range {
         return modelRange;
       },
-      modelPositionIsVisible(modelPosition: Position): boolean {
+      modelPositionIsVisible(_modelPosition: Position): boolean {
         return true;
       },
-      getModelLineViewLineCount(modelLineNumber: number): number {
+      getModelLineViewLineCount(_modelLineNumber: number): number {
         return 1;
       },
       getViewLineNumberOfModelPosition(
         modelLineNumber: number,
-        modelColumn: number,
+        _modelColumn: number,
       ): number {
         return modelLineNumber;
       },
@@ -518,7 +518,7 @@ export class NotebookMultiCursorController
       },
       normalizePosition(
         position: Position,
-        affinity: PositionAffinity,
+        _affinity: PositionAffinity,
       ): Position {
         return position;
       },
@@ -1515,7 +1515,7 @@ class NotebookExitMultiSelectionAction extends NotebookAction {
 
   override async runWithContext(
     accessor: ServicesAccessor,
-    context: INotebookActionContext,
+    _context: INotebookActionContext,
   ): Promise<void> {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
@@ -1573,7 +1573,7 @@ class NotebookDeleteLeftMultiSelectionAction extends NotebookAction {
 
   override async runWithContext(
     accessor: ServicesAccessor,
-    context: INotebookActionContext,
+    _context: INotebookActionContext,
   ): Promise<void> {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
@@ -1631,7 +1631,7 @@ class NotebookDeleteRightMultiSelectionAction extends NotebookAction {
 
   override async runWithContext(
     accessor: ServicesAccessor,
-    context: INotebookActionContext,
+    _context: INotebookActionContext,
   ): Promise<void> {
     const editorService = accessor.get(IEditorService);
     const nbEditor = getNotebookEditorFromEditorPane(

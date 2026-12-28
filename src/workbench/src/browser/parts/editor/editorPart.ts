@@ -1181,7 +1181,7 @@ export class EditorPart
       ) {
         this.arrangeGroups(GroupsArrangement.EXPAND, group);
       }
-    } catch (error) {
+    } catch {
       // ignore: method might be called too early before view is known to grid
     }
   }
@@ -1884,8 +1884,8 @@ export class EditorPart
 
     this._register(
       CompositeDragAndDropObserver.INSTANCE.registerTarget(this.element, {
-        onDragStart: (e) => overlay.classList.add("visible"),
-        onDragEnd: (e) => overlay.classList.remove("visible"),
+        onDragStart: (_e) => overlay.classList.add("visible"),
+        onDragEnd: (_e) => overlay.classList.remove("visible"),
       }),
     );
 

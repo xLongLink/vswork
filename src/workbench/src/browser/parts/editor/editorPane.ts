@@ -114,7 +114,7 @@ export abstract class EditorPane<MementoType extends object = object>
    * while the group shows its title area, such as its tabs, as it holds other editors too, where the editor's title
    * then is; the editor then does not show its own title.
    */
-  setProvidedTitleVisible(visible: boolean): void {}
+  setProvidedTitleVisible(_visible: boolean): void {}
 
   /**
    * The menu of the editor's own actions, which the tab bar of its group shows in place of the group's editor actions,
@@ -184,8 +184,8 @@ export abstract class EditorPane<MementoType extends object = object>
   async setInput(
     input: EditorInput,
     options: IEditorOptions | undefined,
-    context: IEditorOpenContext,
-    token: CancellationToken,
+    _context: IEditorOpenContext,
+    _token: CancellationToken,
   ): Promise<void> {
     this._input = input;
     this._options = options;
@@ -230,7 +230,7 @@ export abstract class EditorPane<MementoType extends object = object>
    *
    * @param visible the state of visibility of this editor
    */
-  protected setEditorVisible(visible: boolean): void {
+  protected setEditorVisible(_visible: boolean): void {
     // Subclasses can implement
   }
 

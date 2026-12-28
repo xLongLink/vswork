@@ -32,9 +32,9 @@ export function mockObject<TObject extends object>(
     {
       get: <T extends keyof TObject>(
         _target: TObject,
-        key: string | number | Symbol,
+        key: string | number | symbol,
       ): TObject[T] => {
-        assert(isOneOf(key, keys), `The '${key}' is not mocked.`);
+        assert(isOneOf(key, keys), `The '${String(key)}' is not mocked.`);
 
         // note! it's ok to type assert here, because of the explicit runtime
         //       assertion  above

@@ -207,7 +207,7 @@ Registry.as<IDragAndDropContributionRegistry>(
       for (const terminalEditor of terminalEditors) {
         editors.push({ resource: URI.parse(terminalEditor) });
       }
-    } catch (error) {
+    } catch {
       // Invalid transfer
     }
     return editors;

@@ -185,7 +185,7 @@ suite("MockFilesystem", () => {
 
   let instantiationService: TestInstantiationService;
   let fileService: IFileService;
-  setup(async () => {
+  setup(() => {
     instantiationService = disposables.add(new TestInstantiationService());
     instantiationService.stub(ILogService, new NullLogService());
 

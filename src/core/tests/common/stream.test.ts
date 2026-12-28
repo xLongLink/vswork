@@ -54,7 +54,7 @@ suite("Stream", () => {
     const stream = newWriteableStream<string>((strings) => strings.join());
 
     let error = false;
-    stream.on("error", (e) => {
+    stream.on("error", (_e) => {
       error = true;
     });
 
@@ -119,7 +119,7 @@ suite("Stream", () => {
     const stream = newWriteableStream<TestMessage>(null);
 
     let error = false;
-    stream.on("error", (e) => {
+    stream.on("error", (_e) => {
       error = true;
     });
 
@@ -228,7 +228,7 @@ suite("Stream", () => {
     const stream = newWriteableStream<string>((strings) => strings.join());
 
     let error = false;
-    const errorListener = (e: Error) => {
+    const errorListener = (_e: Error) => {
       error = true;
     };
     stream.on("error", errorListener);
@@ -397,7 +397,7 @@ suite("Stream", () => {
     assert.ok(!error);
 
     stream.on("error", (err) => (error = err));
-    stream.on("data", (chunk) => {});
+    stream.on("data", (_chunk) => {});
     assert.ok(error);
   });
 
@@ -456,7 +456,7 @@ suite("Stream", () => {
       onData: (d) => {
         data = d;
       },
-      onError: (e) => {
+      onError: (_e) => {
         error = true;
       },
       onEnd: () => {
@@ -496,7 +496,7 @@ suite("Stream", () => {
         onData: (d) => {
           data = d;
         },
-        onError: (e) => {
+        onError: (_e) => {
           error = true;
         },
         onEnd: () => {
@@ -567,7 +567,7 @@ suite("Stream", () => {
     assert.strictEqual(consumed, "1,2,3,4,5");
   });
 
-  test("toReadable", async () => {
+  test("toReadable", () => {
     const readable = toReadable("1,2,3,4,5");
     const consumed = consumeReadable(readable, (strings) => strings.join());
     assert.strictEqual(consumed, "1,2,3,4,5");

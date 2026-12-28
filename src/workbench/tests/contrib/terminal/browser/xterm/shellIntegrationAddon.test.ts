@@ -431,22 +431,22 @@ suite("ShellIntegrationAddon", () => {
       );
     });
     suite("parseMarkSequence", () => {
-      test("basic", async () => {
+      test("basic", () => {
         deepEqual(parseMarkSequence(["", ""]), {
           id: undefined,
           hidden: false,
         });
       });
-      test("ID", async () => {
+      test("ID", () => {
         deepEqual(parseMarkSequence(["Id=3", ""]), { id: "3", hidden: false });
       });
-      test("hidden", async () => {
+      test("hidden", () => {
         deepEqual(parseMarkSequence(["", "Hidden"]), {
           id: undefined,
           hidden: true,
         });
       });
-      test("ID + hidden", async () => {
+      test("ID + hidden", () => {
         deepEqual(parseMarkSequence(["Id=4555", "Hidden"]), {
           id: "4555",
           hidden: true,

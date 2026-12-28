@@ -25,7 +25,7 @@ function makeTestDoc(contents: string) {
 }
 
 suite("createEditAddingLinksForUriList", () => {
-  test("Markdown Link Pasting should occur for a valid link (end to end)", async () => {
+  test("Markdown Link Pasting should occur for a valid link (end to end)", () => {
     const result = createInsertUriListEdit(
       new InMemoryDocument(vscode.Uri.file("test.md"), "hello world!"),
       [new vscode.Range(0, 0, 0, 12)],

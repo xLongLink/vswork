@@ -247,7 +247,7 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
         );
       }
       if (
-        /[\/\\]/.test(environmentId) ||
+        /[/\\]/.test(environmentId) ||
         pathSegment(environmentId) !== ports.environmentId ||
         !this.endpoint.portsApiBaseUri ||
         (ports.port === undefined

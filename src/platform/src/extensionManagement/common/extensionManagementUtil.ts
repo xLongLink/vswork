@@ -246,7 +246,7 @@ async function isAlpineLinux(
   try {
     const fileContent = await fileService.readFile(URI.file("/etc/os-release"));
     content = fileContent.value.toString();
-  } catch (error) {
+  } catch {
     try {
       const fileContent = await fileService.readFile(
         URI.file("/usr/lib/os-release"),

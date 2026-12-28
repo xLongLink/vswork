@@ -62,7 +62,7 @@ suite("ChangesetReviewAction", () => {
       );
       override readonly activeSessionChangesObs = constObservable(changes);
       override getSessionChanges(
-        sessionObs: IObservable<ITestSessionWithChat | undefined>,
+        _sessionObs: IObservable<ITestSessionWithChat | undefined>,
       ): IChangesSessionObservables {
         return upcastPartial<IChangesSessionObservables>({
           changesetObs: constObservable(

@@ -30,7 +30,7 @@ suite("Suggest", function () {
   setup(function () {
     registry = new LanguageFeatureRegistry();
     model = createTextModel(
-      "FOO\nbar\BAR\nfoo",
+      "FOO\nbarBAR\nfoo",
       undefined,
       undefined,
       URI.parse("foo:bar/path"),

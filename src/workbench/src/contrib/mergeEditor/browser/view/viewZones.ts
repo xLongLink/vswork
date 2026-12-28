@@ -277,7 +277,7 @@ class Spacer extends MergeEditorViewZone {
   override create(
     viewZoneChangeAccessor: IViewZoneChangeAccessor,
     viewZoneIdsToCleanUp: string[],
-    disposableStore: DisposableStore,
+    _disposableStore: DisposableStore,
   ): void {
     viewZoneIdsToCleanUp.push(
       viewZoneChangeAccessor.addZone({
@@ -300,7 +300,7 @@ class Placeholder extends MergeEditorViewZone {
   override create(
     viewZoneChangeAccessor: IViewZoneChangeAccessor,
     viewZoneIdsToCleanUp: string[],
-    disposableStore: DisposableStore,
+    _disposableStore: DisposableStore,
   ): void {
     viewZoneIdsToCleanUp.push(
       viewZoneChangeAccessor.addZone({

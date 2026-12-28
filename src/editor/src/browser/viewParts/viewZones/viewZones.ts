@@ -143,12 +143,14 @@ export class ViewZones extends ViewPart {
   }
 
   public override onLineMappingChanged(
-    e: viewEvents.ViewLineMappingChangedEvent,
+    _e: viewEvents.ViewLineMappingChangedEvent,
   ): boolean {
     return this._recomputeWhitespacesProps();
   }
 
-  public override onLinesDeleted(e: viewEvents.ViewLinesDeletedEvent): boolean {
+  public override onLinesDeleted(
+    _e: viewEvents.ViewLinesDeletedEvent,
+  ): boolean {
     return true;
   }
 
@@ -158,12 +160,14 @@ export class ViewZones extends ViewPart {
     return e.scrollTopChanged || e.scrollWidthChanged;
   }
 
-  public override onZonesChanged(e: viewEvents.ViewZonesChangedEvent): boolean {
+  public override onZonesChanged(
+    _e: viewEvents.ViewZonesChangedEvent,
+  ): boolean {
     return true;
   }
 
   public override onLinesInserted(
-    e: viewEvents.ViewLinesInsertedEvent,
+    _e: viewEvents.ViewLinesInsertedEvent,
   ): boolean {
     return true;
   }
@@ -424,7 +428,7 @@ export class ViewZones extends ViewPart {
     }
   }
 
-  public prepareRender(ctx: RenderingContext): void {
+  public prepareRender(_ctx: RenderingContext): void {
     // Nothing to read
   }
 

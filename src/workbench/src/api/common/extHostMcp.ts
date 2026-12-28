@@ -588,7 +588,7 @@ export class McpHTTPHandle extends Disposable {
 
     try {
       await this._addAuthHeader(headers, { errorOnUserInteraction: true });
-    } catch (e) {
+    } catch {
       // If auth is no longer available (e.g. user signed out), skip the close request
       this._log(
         LogLevel.Debug,
@@ -812,7 +812,7 @@ export class McpHTTPHandle extends Disposable {
           headers,
           transportHeaders,
         );
-      } catch (e) {
+      } catch {
         this._log(
           LogLevel.Info,
           `Error connecting to ${this._launch.uri} for async notifications, will retry`,
@@ -1358,7 +1358,7 @@ function isJSON(str: string): boolean {
   try {
     JSON.parse(str);
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }

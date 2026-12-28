@@ -83,8 +83,8 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
   }
 
   async prepareToolInvocation(
-    context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _context: IToolInvocationPreparationContext,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     return {
       invocationMessage: localize(
@@ -102,7 +102,7 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     const args = invocation.parameters as IGetTerminalOutputInputParams;
 

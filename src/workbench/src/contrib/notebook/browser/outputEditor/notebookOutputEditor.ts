@@ -406,20 +406,20 @@ export class NotebookOutputEditor
   }
 
   async focusNotebookCell(
-    cell: IGenericCellViewModel,
-    focus: "output" | "editor" | "container",
+    _cell: IGenericCellViewModel,
+    _focus: "output" | "editor" | "container",
   ): Promise<void> {}
 
   async focusNextNotebookCell(
-    cell: IGenericCellViewModel,
-    focus: "output" | "editor" | "container",
+    _cell: IGenericCellViewModel,
+    _focus: "output" | "editor" | "container",
   ): Promise<void> {}
 
-  toggleNotebookCellSelection(cell: IGenericCellViewModel) {
+  toggleNotebookCellSelection(_cell: IGenericCellViewModel) {
     throw new Error("Not implemented.");
   }
 
-  getCellById(cellId: string): IGenericCellViewModel | undefined {
+  getCellById(_cellId: string): IGenericCellViewModel | undefined {
     throw new Error("Not implemented");
   }
 
@@ -429,54 +429,54 @@ export class NotebookOutputEditor
     ) as IGenericCellViewModel;
   }
 
-  layout(dimension: DOM.Dimension, position: DOM.IDomPosition): void {}
+  layout(_dimension: DOM.Dimension, _position: DOM.IDomPosition): void {}
 
-  setScrollTop(scrollTop: number): void {}
+  setScrollTop(_scrollTop: number): void {}
 
-  triggerScroll(event: any): void {}
+  triggerScroll(_event: any): void {}
 
   getOutputRenderer(): any {}
 
   updateOutputHeight(
-    cellInfo: ICommonCellInfo,
-    output: ICellOutputViewModel,
-    height: number,
-    isInit: boolean,
-    source?: string,
+    _cellInfo: ICommonCellInfo,
+    _output: ICellOutputViewModel,
+    _height: number,
+    _isInit: boolean,
+    _source?: string,
   ): void {}
 
   updateMarkupCellHeight(
-    cellId: string,
-    height: number,
-    isInit: boolean,
+    _cellId: string,
+    _height: number,
+    _isInit: boolean,
   ): void {}
 
-  setMarkupCellEditState(cellId: string, editState: CellEditState): void {}
+  setMarkupCellEditState(_cellId: string, _editState: CellEditState): void {}
 
-  didResizeOutput(cellId: string): void {}
+  didResizeOutput(_cellId: string): void {}
 
   didStartDragMarkupCell(
-    cellId: string,
-    event: { dragOffsetY: number },
+    _cellId: string,
+    _event: { dragOffsetY: number },
   ): void {}
 
-  didDragMarkupCell(cellId: string, event: { dragOffsetY: number }): void {}
+  didDragMarkupCell(_cellId: string, _event: { dragOffsetY: number }): void {}
 
   didDropMarkupCell(
-    cellId: string,
-    event: { dragOffsetY: number; ctrlKey: boolean; altKey: boolean },
+    _cellId: string,
+    _event: { dragOffsetY: number; ctrlKey: boolean; altKey: boolean },
   ): void {}
 
-  didEndDragMarkupCell(cellId: string): void {}
+  didEndDragMarkupCell(_cellId: string): void {}
 
   updatePerformanceMetadata(
-    cellId: string,
-    executionId: string,
-    duration: number,
-    rendererId: string,
+    _cellId: string,
+    _executionId: string,
+    _duration: number,
+    _rendererId: string,
   ): void {}
 
-  didFocusOutputInputChange(inputFocused: boolean): void {}
+  didFocusOutputInputChange(_inputFocused: boolean): void {}
 
   override dispose() {
     this._isDisposed = true;

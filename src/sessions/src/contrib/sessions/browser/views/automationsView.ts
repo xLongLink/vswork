@@ -510,7 +510,7 @@ export class AutomationsCardsWidget extends Disposable {
     );
   }
 
-  layout(width: number, height: number): void {
+  layout(width: number, _height: number): void {
     this.element.style.width = `${width}px`;
     this.historySection.layout();
   }

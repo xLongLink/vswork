@@ -311,7 +311,7 @@ export class ChatModelFeedbackSurveyWidget extends Disposable {
       "active",
     );
 
-    options.forEach((option, index) => {
+    options.forEach((option, _index) => {
       const item = dom.append(
         listbox.domNode,
         dom.$(".chat-feedback-survey-list-item"),

@@ -235,7 +235,7 @@ function getMassagedTopLevelDeclarationText(
             usage.push(`a = (<${instanceTypeName}>b)${memberAccess};`);
           }
         }
-      } catch (err) {
+      } catch {
         // life..
       }
     });
@@ -389,10 +389,7 @@ function createReplacer(data: string): (str: string) => string {
     let findStr = pieces[0];
     const replaceStr = pieces[1];
 
-    findStr = findStr.replace(
-      /[\-\\\{\}\*\+\?\|\^\$\.\,\[\]\(\)\#\s]/g,
-      "\\$&",
-    );
+    findStr = findStr.replace(/[-\\{}*+?|^$.,[\]()#\s]/g, "\\$&");
     findStr = "\\b" + findStr + "\\b";
     directives.push([new RegExp(findStr, "g"), replaceStr]);
   });
@@ -449,7 +446,7 @@ function generateDeclarationFile(
       version = m0[1];
     }
 
-    const m1 = line.match(/^\s*#include\(([^;)]*)(;[^)]*)?\)\:(.*)$/);
+    const m1 = line.match(/^\s*#include\(([^;)]*)(;[^)]*)?\):(.*)$/);
     if (m1) {
       const moduleId = m1[1];
       const sourceFile = sourceFileGetter(moduleId);
@@ -493,7 +490,7 @@ function generateDeclarationFile(
       return;
     }
 
-    const m2 = line.match(/^\s*#includeAll\(([^;)]*)(;[^)]*)?\)\:(.*)$/);
+    const m2 = line.match(/^\s*#includeAll\(([^;)]*)(;[^)]*)?\):(.*)$/);
     if (m2) {
       const moduleId = m2[1];
       const sourceFile = sourceFileGetter(moduleId);

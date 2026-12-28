@@ -55,19 +55,19 @@ class MockMainThreadSearch implements MainThreadSearchShape {
 
   keywords: Array<AISearchKeyword> = [];
 
-  $registerFileSearchProvider(handle: number, scheme: string): void {
+  $registerFileSearchProvider(handle: number, _scheme: string): void {
     this.lastHandle = handle;
   }
 
-  $registerTextSearchProvider(handle: number, scheme: string): void {
+  $registerTextSearchProvider(handle: number, _scheme: string): void {
     this.lastHandle = handle;
   }
 
-  $registerAITextSearchProvider(handle: number, scheme: string): void {
+  $registerAITextSearchProvider(handle: number, _scheme: string): void {
     this.lastHandle = handle;
   }
 
-  $unregisterProvider(handle: number): void {}
+  $unregisterProvider(_handle: number): void {}
 
   $handleFileMatch(
     handle: number,
@@ -93,7 +93,7 @@ class MockMainThreadSearch implements MainThreadSearchShape {
     this.keywords.push(data);
   }
 
-  $handleTelemetry(eventName: string, data: any): void {}
+  $handleTelemetry(_eventName: string, _data: any): void {}
 
   dispose() {}
 }
@@ -286,9 +286,9 @@ suite("ExtHostSearch", () => {
     test("no results", async () => {
       await registerTestFileSearchProvider({
         provideFileSearchResults(
-          query: vscode.FileSearchQuery,
-          options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _query: vscode.FileSearchQuery,
+          _options: vscode.FileSearchOptions,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           return Promise.resolve(null!);
         },
@@ -308,9 +308,9 @@ suite("ExtHostSearch", () => {
 
       await registerTestFileSearchProvider({
         provideFileSearchResults(
-          query: vscode.FileSearchQuery,
-          options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _query: vscode.FileSearchQuery,
+          _options: vscode.FileSearchOptions,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           return Promise.resolve(reportedResults);
         },
@@ -330,7 +330,7 @@ suite("ExtHostSearch", () => {
           options: vscode.FileSearchOptions,
           token: vscode.CancellationToken,
         ): Promise<URI[]> {
-          return new Promise((resolve, reject) => {
+          return new Promise((resolve, _reject) => {
             function onCancel() {
               cancelRequested = true;
 
@@ -358,7 +358,7 @@ suite("ExtHostSearch", () => {
         provideFileSearchResults(
           query: vscode.FileSearchQuery,
           options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           disposables.push(
             options.session?.onCancellationRequested(() => {
@@ -380,9 +380,9 @@ suite("ExtHostSearch", () => {
     test("provider returns null", async () => {
       await registerTestFileSearchProvider({
         provideFileSearchResults(
-          query: vscode.FileSearchQuery,
-          options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _query: vscode.FileSearchQuery,
+          _options: vscode.FileSearchOptions,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           return null!;
         },
@@ -401,7 +401,7 @@ suite("ExtHostSearch", () => {
         provideFileSearchResults(
           query: vscode.FileSearchQuery,
           options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           assert(
             options.excludes.length === 2 && options.includes.length === 2,
@@ -434,7 +434,7 @@ suite("ExtHostSearch", () => {
         provideFileSearchResults(
           query: vscode.FileSearchQuery,
           options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           if (options.folder.toString() === rootFolderA.toString()) {
             assert.deepStrictEqual(options.includes.sort(), ["*.ts", "foo"]);
@@ -484,7 +484,7 @@ suite("ExtHostSearch", () => {
         provideFileSearchResults(
           query: vscode.FileSearchQuery,
           options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           assert.deepStrictEqual(options.includes.sort(), ["*.jsx", "*.ts"]);
           assert.deepStrictEqual(options.excludes.sort(), []);
@@ -532,7 +532,7 @@ suite("ExtHostSearch", () => {
         provideFileSearchResults(
           query: vscode.FileSearchQuery,
           options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           return Promise.resolve(
             reportedResults.map((relativePath) =>
@@ -566,7 +566,7 @@ suite("ExtHostSearch", () => {
         provideFileSearchResults(
           query: vscode.FileSearchQuery,
           options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           return Promise.resolve(
             reportedResults.map((relativePath) =>
@@ -598,7 +598,7 @@ suite("ExtHostSearch", () => {
         provideFileSearchResults(
           query: vscode.FileSearchQuery,
           options: vscode.FileSearchOptions,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<URI[]> {
           let reportedResults: URI[];
           if (options.folder.fsPath === rootFolderA.fsPath) {
@@ -847,9 +847,9 @@ suite("ExtHostSearch", () => {
       await registerTestFileSearchProvider(
         {
           provideFileSearchResults(
-            query: vscode.FileSearchQuery,
-            options: vscode.FileSearchOptions,
-            token: vscode.CancellationToken,
+            _query: vscode.FileSearchQuery,
+            _options: vscode.FileSearchOptions,
+            _token: vscode.CancellationToken,
           ): Promise<URI[]> {
             return Promise.resolve(reportedResults);
           },
@@ -875,9 +875,9 @@ suite("ExtHostSearch", () => {
       await registerTestFileSearchProvider(
         {
           provideFileSearchResults(
-            query: vscode.FileSearchQuery,
-            options: vscode.FileSearchOptions,
-            token: vscode.CancellationToken,
+            _query: vscode.FileSearchQuery,
+            _options: vscode.FileSearchOptions,
+            _token: vscode.CancellationToken,
           ): Promise<URI[]> {
             fancySchemeCalled = true;
             return Promise.resolve([]);
@@ -1018,10 +1018,10 @@ suite("ExtHostSearch", () => {
     test("no results", async () => {
       await registerTestTextSearchProvider({
         provideTextSearchResults(
-          query: vscode.TextSearchQuery,
-          options: vscode.TextSearchOptions,
-          progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _query: vscode.TextSearchQuery,
+          _options: vscode.TextSearchOptions,
+          _progress: vscode.Progress<vscode.TextSearchResult>,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           return Promise.resolve(null!);
         },
@@ -1043,7 +1043,7 @@ suite("ExtHostSearch", () => {
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
           progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           providedResults.forEach((r) => progress.report(r));
           return Promise.resolve(null!);
@@ -1060,8 +1060,8 @@ suite("ExtHostSearch", () => {
         provideTextSearchResults(
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
-          progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _progress: vscode.Progress<vscode.TextSearchResult>,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           assert.strictEqual(options.includes.length, 1);
           assert.strictEqual(options.excludes.length, 1);
@@ -1092,8 +1092,8 @@ suite("ExtHostSearch", () => {
         provideTextSearchResults(
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
-          progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _progress: vscode.Progress<vscode.TextSearchResult>,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           if (options.folder.toString() === rootFolderA.toString()) {
             assert.deepStrictEqual(options.includes.sort(), ["*.ts", "foo"]);
@@ -1143,8 +1143,8 @@ suite("ExtHostSearch", () => {
         provideTextSearchResults(
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
-          progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _progress: vscode.Progress<vscode.TextSearchResult>,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           assert.deepStrictEqual(options.includes.sort(), ["*.jsx", "*.ts"]);
           assert.deepStrictEqual(options.excludes.sort(), []);
@@ -1188,10 +1188,10 @@ suite("ExtHostSearch", () => {
     test("provider fail", async () => {
       await registerTestTextSearchProvider({
         provideTextSearchResults(
-          query: vscode.TextSearchQuery,
-          options: vscode.TextSearchOptions,
-          progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _query: vscode.TextSearchQuery,
+          _options: vscode.TextSearchOptions,
+          _progress: vscode.Progress<vscode.TextSearchResult>,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           throw new Error("Provider fail");
         },
@@ -1226,7 +1226,7 @@ suite("ExtHostSearch", () => {
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
           progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           providedResults.forEach((r) => progress.report(r));
           return Promise.resolve(null!);
@@ -1268,7 +1268,7 @@ suite("ExtHostSearch", () => {
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
           progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           let reportedResults;
           if (options.folder.fsPath === rootFolderA.fsPath) {
@@ -1347,7 +1347,7 @@ suite("ExtHostSearch", () => {
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
           progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           providedResults.forEach((r) => progress.report(r));
           return Promise.resolve(null!);
@@ -1493,7 +1493,7 @@ suite("ExtHostSearch", () => {
           query: vscode.TextSearchQuery,
           options: vscode.TextSearchOptions,
           progress: vscode.Progress<vscode.TextSearchResult>,
-          token: vscode.CancellationToken,
+          _token: vscode.CancellationToken,
         ): Promise<vscode.TextSearchComplete> {
           providedResults.forEach((r) => progress.report(r));
           return Promise.resolve({ limitHit: true });
@@ -1561,7 +1561,7 @@ suite("ExtHostSearch", () => {
             query: vscode.TextSearchQuery,
             options: vscode.TextSearchOptions,
             progress: vscode.Progress<vscode.TextSearchResult>,
-            token: vscode.CancellationToken,
+            _token: vscode.CancellationToken,
           ): Promise<vscode.TextSearchComplete> {
             providedResults.forEach((r) => progress.report(r));
             return Promise.resolve(null!);

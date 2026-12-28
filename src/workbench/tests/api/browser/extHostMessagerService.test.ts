@@ -56,7 +56,7 @@ const emptyCommandService: ICommandService = {
   _serviceBrand: undefined,
   onWillExecuteCommand: () => Disposable.None,
   onDidExecuteCommand: () => Disposable.None,
-  executeCommand: (commandId: string, ...args: unknown[]): Promise<any> => {
+  executeCommand: (_commandId: string, ..._args: unknown[]): Promise<any> => {
     return Promise.resolve(undefined);
   },
 };
@@ -64,42 +64,42 @@ const emptyCommandService: ICommandService = {
 const emptyNotificationService = new (class implements INotificationService {
   declare readonly _serviceBrand: undefined;
   readonly onDidChangeFilter: Event<void> = Event.None;
-  notify(...args: unknown[]): never {
+  notify(..._args: unknown[]): never {
     throw new Error("not implemented");
   }
-  info(...args: unknown[]): never {
+  info(..._args: unknown[]): never {
     throw new Error("not implemented");
   }
-  warn(...args: unknown[]): never {
+  warn(..._args: unknown[]): never {
     throw new Error("not implemented");
   }
-  error(...args: unknown[]): never {
+  error(..._args: unknown[]): never {
     throw new Error("not implemented");
   }
   prompt(
-    severity: Severity,
-    message: string,
-    choices: IPromptChoice[],
-    options?: IPromptOptions,
+    _severity: Severity,
+    _message: string,
+    _choices: IPromptChoice[],
+    _options?: IPromptOptions,
   ): INotificationHandle {
     throw new Error("not implemented");
   }
   status(
-    message: string | Error,
-    options?: IStatusMessageOptions,
+    _message: string | Error,
+    _options?: IStatusMessageOptions,
   ): IStatusHandle {
     return { close: () => {} };
   }
   setFilter(): void {
     throw new Error("not implemented");
   }
-  getFilter(source?: INotificationSource | undefined): NotificationsFilter {
+  getFilter(_source?: INotificationSource): NotificationsFilter {
     throw new Error("not implemented");
   }
   getFilters(): INotificationSourceFilter[] {
     throw new Error("not implemented");
   }
-  removeFilter(sourceId: string): void {
+  removeFilter(_sourceId: string): void {
     throw new Error("not implemented");
   }
 })();
@@ -115,36 +115,36 @@ class EmptyNotificationService implements INotificationService {
 
     return new NoOpNotification();
   }
-  info(message: any): void {
+  info(_message: any): void {
     throw new Error("Method not implemented.");
   }
-  warn(message: any): void {
+  warn(_message: any): void {
     throw new Error("Method not implemented.");
   }
-  error(message: any): void {
+  error(_message: any): void {
     throw new Error("Method not implemented.");
   }
   prompt(
-    severity: Severity,
-    message: string,
-    choices: IPromptChoice[],
-    options?: IPromptOptions,
+    _severity: Severity,
+    _message: string,
+    _choices: IPromptChoice[],
+    _options?: IPromptOptions,
   ): INotificationHandle {
     throw new Error("Method not implemented");
   }
-  status(message: string, options?: IStatusMessageOptions): IStatusHandle {
+  status(_message: string, _options?: IStatusMessageOptions): IStatusHandle {
     return { close: () => {} };
   }
   setFilter(): void {
     throw new Error("Method not implemented.");
   }
-  getFilter(source?: INotificationSource | undefined): NotificationsFilter {
+  getFilter(_source?: INotificationSource): NotificationsFilter {
     throw new Error("Method not implemented.");
   }
   getFilters(): INotificationSourceFilter[] {
     throw new Error("Method not implemented.");
   }
-  removeFilter(sourceId: string): void {
+  removeFilter(_sourceId: string): void {
     throw new Error("Method not implemented.");
   }
 }

@@ -111,7 +111,7 @@ export class NativeClipboardService implements IClipboardService {
 
     try {
       return bufferValue.split("\n").map((f) => URI.parse(f));
-    } catch (error) {
+    } catch {
       return []; // do not trust clipboard data
     }
   }

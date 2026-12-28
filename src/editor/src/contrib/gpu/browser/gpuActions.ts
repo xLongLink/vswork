@@ -38,7 +38,7 @@ class DebugEditorGpuRendererAction extends EditorAction {
     });
   }
 
-  async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  async run(accessor: ServicesAccessor, _editor: ICodeEditor): Promise<void> {
     const instantiationService = accessor.get(IInstantiationService);
     const quickInputService = accessor.get(IQuickInputService);
     const choice = await quickInputService.pick(
@@ -195,7 +195,7 @@ class DebugEditorGpuRendererAction extends EditorAction {
             const blob = await canvas.convertToBlob({ type: "image/png" });
             const resource = URI.joinPath(
               folders[0].uri,
-              `glyph_${chars}_${tokenMetadata}_${fontSize}px_${fontFamily.replaceAll(/[,\\\/\.'\s]/g, "_")}.png`,
+              `glyph_${chars}_${tokenMetadata}_${fontSize}px_${fontFamily.replaceAll(/[,\\/.'\s]/g, "_")}.png`,
             );
             await fileService.writeFile(
               resource,

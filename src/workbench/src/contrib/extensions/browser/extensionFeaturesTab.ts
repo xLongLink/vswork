@@ -143,7 +143,7 @@ class RuntimeStatusMarkdownRenderer
       }),
     );
     disposables.add(
-      this.extensionFeaturesManagementService.onDidChangeAccessData((e) =>
+      this.extensionFeaturesManagementService.onDidChangeAccessData((_e) =>
         emitter.fire(this.createElement(manifest, disposables)),
       ),
     );

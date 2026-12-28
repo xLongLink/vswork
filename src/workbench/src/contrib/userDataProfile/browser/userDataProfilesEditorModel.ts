@@ -433,7 +433,7 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
   }
 
   protected async getChildrenForResourceType(
-    resourceType: ProfileResourceType,
+    _resourceType: ProfileResourceType,
   ): Promise<IProfileChildElement[]> {
     return [];
   }
@@ -1573,7 +1573,7 @@ export class UserDataProfilesEditorModel extends EditorModel {
         }),
       );
       disposables.add(
-        this.userDataProfilesService.onDidChangeProfiles((e) => {
+        this.userDataProfilesService.onDidChangeProfiles((_e) => {
           updateCreateActionLabel();
           this.newProfileElement?.validate();
         }),
@@ -1621,7 +1621,7 @@ export class UserDataProfilesEditorModel extends EditorModel {
     }
   }
 
-  private async exportNewProfile(token: CancellationToken): Promise<void> {
+  private async exportNewProfile(_token: CancellationToken): Promise<void> {
     if (!this.newProfileElement) {
       return;
     }
@@ -1755,7 +1755,7 @@ export class UserDataProfilesEditorModel extends EditorModel {
       if (profile) {
         try {
           await this.userDataProfileManagementService.removeProfile(profile);
-        } catch (error) {
+        } catch {
           // ignore
         }
       }

@@ -1279,7 +1279,7 @@ abstract class ComputedEditorOption<
     return applyUpdate(value, update);
   }
 
-  public validate(input: unknown): V {
+  public validate(_input: unknown): V {
     return this.defaultValue;
   }
 
@@ -2464,8 +2464,8 @@ export class EditorFontVariations extends BaseEditorOption<
 
   public override compute(
     env: IEnvironmentalOptions,
-    options: IComputedEditorOptions,
-    value: string,
+    _options: IComputedEditorOptions,
+    _value: string,
   ): string {
     // The value is computed from the fontWeight if it is true.
     // So take the result from env.fontInfo
@@ -2510,7 +2510,7 @@ class EditorFontInfo extends ComputedEditorOption<
 
   public compute(
     env: IEnvironmentalOptions,
-    options: IComputedEditorOptions,
+    _options: IComputedEditorOptions,
     _: FontInfo,
   ): FontInfo {
     return env.fontInfo;
@@ -2638,8 +2638,8 @@ class EditorFontSize extends SimpleEditorOption<EditorOption.fontSize, number> {
   }
   public override compute(
     env: IEnvironmentalOptions,
-    options: IComputedEditorOptions,
-    value: number,
+    _options: IComputedEditorOptions,
+    _value: number,
   ): number {
     // The final fontSize respects the editor zoom level.
     // So take the result from env.fontInfo
@@ -4426,8 +4426,8 @@ class EditorLineHeight extends EditorFloatOption<EditorOption.lineHeight> {
 
   public override compute(
     env: IEnvironmentalOptions,
-    options: IComputedEditorOptions,
-    value: number,
+    _options: IComputedEditorOptions,
+    _value: number,
   ): number {
     // The lineHeight is computed from the fontSize if it is 0.
     // Moreover, the final lineHeight respects the editor zoom level.
@@ -4533,7 +4533,7 @@ class EditorMinimap extends BaseEditorOption<
       scale: 1,
       showRegionSectionHeaders: true,
       showMarkSectionHeaders: true,
-      markSectionHeaderRegex: "\\bMARK:\\s*(?<separator>\-?)\\s*(?<label>.*)$",
+      markSectionHeaderRegex: "\\bMARK:\\s*(?<separator>-?)\\s*(?<label>.*)$",
       sectionHeaderFontSize: 9,
       sectionHeaderLetterSpacing: 1,
     };
@@ -4922,7 +4922,7 @@ class EditorPixelRatio extends ComputedEditorOption<
 
   public compute(
     env: IEnvironmentalOptions,
-    options: IComputedEditorOptions,
+    _options: IComputedEditorOptions,
     _: number,
   ): number {
     return env.pixelRatio;
@@ -7424,8 +7424,8 @@ class EditorTabFocusMode extends EditorBooleanOption<EditorOption.tabFocusMode> 
 
   public override compute(
     env: IEnvironmentalOptions,
-    options: IComputedEditorOptions,
-    value: boolean,
+    _options: IComputedEditorOptions,
+    _value: boolean,
   ): boolean {
     return env.tabFocusMode;
   }

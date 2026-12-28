@@ -407,7 +407,7 @@ suite("BrowserViewInspector", () => {
       );
     });
 
-    test("prunes frames removed before the attach begins", async () => {
+    test("prunes frames removed before the attach begins", () => {
       const { inspector, webContents } = createInspector();
       const iframe = createFrame();
       webContents.emit(

@@ -303,7 +303,7 @@ export class McpDevModeDebugging implements IMcpDevModeDebugging {
     }
   }
 
-  protected ensureListeningOnPort(port: number): Promise<void> {
+  protected ensureListeningOnPort(_port: number): Promise<void> {
     return Promise.resolve();
   }
 

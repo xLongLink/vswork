@@ -30,7 +30,7 @@ export abstract class CellContentPart extends Disposable {
    * Prepare model for cell part rendering
    * No DOM operations recommended within this operation
    */
-  prepareRenderCell(element: ICellViewModel): void {}
+  prepareRenderCell(_element: ICellViewModel): void {}
 
   /**
    * Update the DOM for the cell `element`
@@ -40,12 +40,12 @@ export abstract class CellContentPart extends Disposable {
     safeInvokeNoArg(() => this.didRenderCell(element));
   }
 
-  didRenderCell(element: ICellViewModel): void {}
+  didRenderCell(_element: ICellViewModel): void {}
 
   /**
    * Dispose any disposables generated from `didRenderCell`
    */
-  unrenderCell(element: ICellViewModel): void {
+  unrenderCell(_element: ICellViewModel): void {
     this.currentCell = undefined;
     this.cellDisposables.clear();
   }
@@ -60,22 +60,22 @@ export abstract class CellContentPart extends Disposable {
    * Note that a cell part doesn't need to call `DOM.scheduleNextFrame`,
    * the list view will ensure that layout call is invoked in the right frame
    */
-  updateInternalLayoutNow(element: ICellViewModel): void {}
+  updateInternalLayoutNow(_element: ICellViewModel): void {}
 
   /**
    * Update per cell state change
    */
   updateState(
-    element: ICellViewModel,
-    e: CellViewModelStateChangeEvent,
+    _element: ICellViewModel,
+    _e: CellViewModelStateChangeEvent,
   ): void {}
 
   /**
    * Update per execution state change.
    */
   updateForExecutionState(
-    element: ICellViewModel,
-    e: ICellExecutionStateChangedEvent,
+    _element: ICellViewModel,
+    _e: ICellExecutionStateChangedEvent,
   ): void {}
 }
 
@@ -95,7 +95,7 @@ export abstract class CellOverlayPart extends Disposable {
    * Prepare model for cell part rendering
    * No DOM operations recommended within this operation
    */
-  prepareRenderCell(element: ICellViewModel): void {}
+  prepareRenderCell(_element: ICellViewModel): void {}
 
   /**
    * Update the DOM for the cell `element`
@@ -105,12 +105,12 @@ export abstract class CellOverlayPart extends Disposable {
     this.didRenderCell(element);
   }
 
-  didRenderCell(element: ICellViewModel): void {}
+  didRenderCell(_element: ICellViewModel): void {}
 
   /**
    * Dispose any disposables generated from `didRenderCell`
    */
-  unrenderCell(element: ICellViewModel): void {
+  unrenderCell(_element: ICellViewModel): void {
     this.currentCell = undefined;
     this.cellDisposables.clear();
   }
@@ -120,22 +120,22 @@ export abstract class CellOverlayPart extends Disposable {
    * Note that a cell part doesn't need to call `DOM.scheduleNextFrame`,
    * the list view will ensure that layout call is invoked in the right frame
    */
-  updateInternalLayoutNow(element: ICellViewModel): void {}
+  updateInternalLayoutNow(_element: ICellViewModel): void {}
 
   /**
    * Update per cell state change
    */
   updateState(
-    element: ICellViewModel,
-    e: CellViewModelStateChangeEvent,
+    _element: ICellViewModel,
+    _e: CellViewModelStateChangeEvent,
   ): void {}
 
   /**
    * Update per execution state change.
    */
   updateForExecutionState(
-    element: ICellViewModel,
-    e: ICellExecutionStateChangedEvent,
+    _element: ICellViewModel,
+    _e: ICellExecutionStateChangedEvent,
   ): void {}
 }
 

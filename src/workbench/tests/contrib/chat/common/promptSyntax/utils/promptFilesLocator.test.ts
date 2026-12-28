@@ -188,7 +188,7 @@ suite("PromptFilesLocator", () => {
       new TestUserDataProfileService(),
     );
     instantiationService.stub(ISearchService, {
-      schemeHasFileSearchProvider(scheme: string): boolean {
+      schemeHasFileSearchProvider(_scheme: string): boolean {
         return true;
       },
       async fileSearch(query: IFileQuery) {
@@ -205,7 +205,7 @@ suite("PromptFilesLocator", () => {
                 await findFilesInLocation(child.resource, results);
               }
             }
-          } catch (error) {}
+          } catch {}
           return results;
         };
         const results: IFileMatch[] = [];
@@ -2507,8 +2507,8 @@ suite("PromptFilesLocator", () => {
     testT("valid patterns", async () => {
       const globs = [
         "**",
-        "\*",
-        "\**",
+        "*",
+        "**",
         "**/*",
         "**/*.prompt.md",
         "/Users/legomushroom/**/*.prompt.md",

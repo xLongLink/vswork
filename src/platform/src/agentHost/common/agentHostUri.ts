@@ -364,7 +364,7 @@ export function agentHostAuthority(address: string): string {
   if (/^[a-z0-9]+$/.test(normalized)) {
     return normalized;
   }
-  if (/^[a-z0-9.:\-]+$/.test(normalized) && !/^hex-/i.test(normalized)) {
+  if (/^[a-z0-9.:-]+$/.test(normalized) && !/^hex-/i.test(normalized)) {
     return normalized.replaceAll(":", "__");
   }
   return `${HEX_AGENT_HOST_AUTHORITY_PREFIX}${encodeHex(VSBuffer.fromString(normalized))}`;
@@ -379,7 +379,7 @@ export function agentHostAuthorityPrefixPattern(addressPrefix: string): string {
   const forms = [
     `${HEX_AGENT_HOST_AUTHORITY_PREFIX}${encodeHex(VSBuffer.fromString(addressPrefix))}`,
   ];
-  if (/^[a-z0-9.:\-]+$/.test(addressPrefix) && !/^hex-/i.test(addressPrefix)) {
+  if (/^[a-z0-9.:-]+$/.test(addressPrefix) && !/^hex-/i.test(addressPrefix)) {
     forms.push(addressPrefix.replaceAll(":", "__"));
   }
   return `(?:${forms.map(escapeRegExpCharacters).join("|")})`;

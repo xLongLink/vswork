@@ -1306,7 +1306,7 @@ export class ExtHostChatAgents2
             userInvocable: item.userInvocable,
           }) satisfies IChatSessionCustomizationItemDto,
       );
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }
@@ -1341,7 +1341,7 @@ export class ExtHostChatAgents2
             destinationGroupId: folder.destinationGroupId,
           }) satisfies IChatSessionCustomizationSourceFolderDto,
       );
-    } catch (err) {
+    } catch {
       return undefined;
     }
   }
@@ -1701,8 +1701,8 @@ export class ExtHostChatAgents2
   private async getToolsForRequest(
     extension: IExtensionDescription,
     tools: UserSelectedTools | undefined,
-    modelId: string,
-    token: CancellationToken,
+    _modelId: string,
+    _token: CancellationToken,
   ): Promise<Map<vscode.LanguageModelToolInformation, boolean>> {
     if (!tools) {
       return new Map();

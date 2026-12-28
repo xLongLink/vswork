@@ -46,8 +46,8 @@ export class GetTerminalLastCommandTool
   }
 
   async prepareToolInvocation(
-    context: IToolInvocationPreparationContext,
-    token: CancellationToken,
+    _context: IToolInvocationPreparationContext,
+    _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     return {
       invocationMessage: localize(
@@ -62,10 +62,10 @@ export class GetTerminalLastCommandTool
   }
 
   async invoke(
-    invocation: IToolInvocation,
+    _invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IToolResult> {
     const activeInstance = this._terminalService.activeInstance;
     if (!activeInstance) {

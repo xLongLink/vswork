@@ -77,7 +77,7 @@ const USER_TRUSTED_EXTENSIONS_STORAGE_KEY =
   "extensionUrlHandler.confirmedExtensions";
 
 function isExtensionId(value: string): boolean {
-  return /^[a-z0-9][a-z0-9\-]*\.[a-z0-9][a-z0-9\-]*$/i.test(value);
+  return /^[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*$/i.test(value);
 }
 
 class UserTrustedExtensionIdStorage {

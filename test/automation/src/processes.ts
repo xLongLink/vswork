@@ -30,7 +30,7 @@ export async function teardown(
         logger.log(
           `Error tearing down process (pid: ${pid}, attempt: ${retries}): ${String(error)}`,
         );
-      } catch (error) {
+      } catch {
         return; // Expected when process is gone
       }
     }

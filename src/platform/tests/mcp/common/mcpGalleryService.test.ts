@@ -178,17 +178,17 @@ class StatusRequestService implements IRequestService {
     };
   }
 
-  async resolveProxy() {
-    return undefined;
+  resolveProxy() {
+    return Promise.resolve(undefined);
   }
-  async lookupAuthorization() {
-    return undefined;
+  lookupAuthorization() {
+    return Promise.resolve(undefined);
   }
-  async lookupKerberosAuthorization() {
-    return undefined;
+  lookupKerberosAuthorization() {
+    return Promise.resolve(undefined);
   }
-  async loadCertificates() {
-    return [];
+  loadCertificates() {
+    return Promise.resolve([]);
   }
 }
 

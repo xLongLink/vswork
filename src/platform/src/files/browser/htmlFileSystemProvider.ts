@@ -573,10 +573,10 @@ export class HTMLFileSystemProvider
         const name = extUri.basename(resource);
         try {
           handle = await parent.getFileHandle(name);
-        } catch (error) {
+        } catch {
           try {
             handle = await parent.getDirectoryHandle(name);
-          } catch (error) {
+          } catch {
             // Ignore
           }
         }
@@ -598,7 +598,7 @@ export class HTMLFileSystemProvider
 
     try {
       return await parent?.getFileHandle(extUri.basename(resource));
-    } catch (error) {
+    } catch {
       return undefined; // guard against possible DOMException
     }
   }
@@ -620,7 +620,7 @@ export class HTMLFileSystemProvider
 
     try {
       return await parent?.getDirectoryHandle(extUri.basename(resource));
-    } catch (error) {
+    } catch {
       return undefined; // guard against possible DOMException
     }
   }

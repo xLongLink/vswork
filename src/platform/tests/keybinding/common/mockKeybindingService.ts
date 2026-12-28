@@ -70,7 +70,7 @@ export class MockContextKeyService implements IContextKeyService {
     this._keys.set(key, ret);
     return ret;
   }
-  public contextMatchesRules(rules: ContextKeyExpression): boolean {
+  public contextMatchesRules(_rules: ContextKeyExpression): boolean {
     return false;
   }
   public get onDidChangeContext(): Event<IContextKeyChangeEvent> {
@@ -85,10 +85,10 @@ export class MockContextKeyService implements IContextKeyService {
       return value.get();
     }
   }
-  public getContext(domNode: HTMLElement): any {
+  public getContext(_domNode: HTMLElement): any {
     return null;
   }
-  public createScoped(domNode: HTMLElement): IScopedContextKeyService {
+  public createScoped(_domNode: HTMLElement): IScopedContextKeyService {
     return this;
   }
   public createOverlay(): IContextKeyService {
@@ -103,7 +103,9 @@ export class MockScopableContextKeyService extends MockContextKeyService {
   /**
    * Don't implement this for all tests since we rarely depend on this behavior and it isn't implemented fully
    */
-  public override createScoped(domNote: HTMLElement): IScopedContextKeyService {
+  public override createScoped(
+    _domNote: HTMLElement,
+  ): IScopedContextKeyService {
     return new MockScopableContextKeyService();
   }
 }
@@ -146,15 +148,15 @@ export class MockKeybindingService implements IKeybindingService {
     return this.resolveKeybinding(chord.toKeybinding())[0];
   }
 
-  public resolveUserBinding(userBinding: string): ResolvedKeybinding[] {
+  public resolveUserBinding(_userBinding: string): ResolvedKeybinding[] {
     return [];
   }
 
-  public lookupKeybindings(commandId: string): ResolvedKeybinding[] {
+  public lookupKeybindings(_commandId: string): ResolvedKeybinding[] {
     return [];
   }
 
-  public lookupKeybinding(commandId: string): ResolvedKeybinding | undefined {
+  public lookupKeybinding(_commandId: string): ResolvedKeybinding | undefined {
     return undefined;
   }
 
@@ -163,29 +165,29 @@ export class MockKeybindingService implements IKeybindingService {
   }
 
   public softDispatch(
-    keybinding: IKeyboardEvent,
-    target: IContextKeyServiceTarget,
+    _keybinding: IKeyboardEvent,
+    _target: IContextKeyServiceTarget,
   ): ResolutionResult {
     return NoMatchingKb;
   }
 
   public dispatchByUserSettingsLabel(
-    userSettingsLabel: string,
-    target: IContextKeyServiceTarget,
+    _userSettingsLabel: string,
+    _target: IContextKeyServiceTarget,
   ): void {}
 
   public dispatchEvent(
-    e: IKeyboardEvent,
-    target: IContextKeyServiceTarget,
+    _e: IKeyboardEvent,
+    _target: IContextKeyServiceTarget,
   ): boolean {
     return false;
   }
 
-  public enableKeybindingHoldMode(commandId: string): undefined {
+  public enableKeybindingHoldMode(_commandId: string): undefined {
     return undefined;
   }
 
-  public mightProducePrintableCharacter(e: IKeyboardEvent): boolean {
+  public mightProducePrintableCharacter(_e: IKeyboardEvent): boolean {
     return false;
   }
 

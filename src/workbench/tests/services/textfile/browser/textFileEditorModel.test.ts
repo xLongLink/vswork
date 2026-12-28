@@ -89,7 +89,7 @@ suite("Files - TextFileEditorModel", () => {
     );
   });
 
-  teardown(async () => {
+  teardown(() => {
     for (const textFileEditorModel of accessor.textFileService.files.models) {
       textFileEditorModel.dispose();
     }

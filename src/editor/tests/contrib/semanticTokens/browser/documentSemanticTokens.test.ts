@@ -389,9 +389,9 @@ suite("ModelSemanticColoring", () => {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
             async provideDocumentSemanticTokens(
-              model: ITextModel,
-              lastResultId: string | null,
-              token: CancellationToken,
+              _model: ITextModel,
+              _lastResultId: string | null,
+              _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
               callCount++;
               if (callCount === 1) {
@@ -408,7 +408,9 @@ suite("ModelSemanticColoring", () => {
               }
               assert.fail("Unexpected call");
             }
-            releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+            releaseDocumentSemanticTokens(
+              _resultId: string | undefined,
+            ): void {}
           })(),
         ),
       );
@@ -456,7 +458,7 @@ suite("ModelSemanticColoring", () => {
             async provideDocumentSemanticTokens(
               model: ITextModel,
               lastResultId: string | null,
-              token: CancellationToken,
+              _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
               if (!lastResultId) {
                 // this is the first call
@@ -481,7 +483,9 @@ suite("ModelSemanticColoring", () => {
               }
               return lastResult;
             }
-            releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+            releaseDocumentSemanticTokens(
+              _resultId: string | undefined,
+            ): void {}
           })(),
         ),
       );
@@ -523,7 +527,7 @@ suite("ModelSemanticColoring", () => {
             async provideDocumentSemanticTokens(
               model: ITextModel,
               lastResultId: string | null,
-              token: CancellationToken,
+              _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
               lastResultIds.push(lastResultId);
               if (lastResultIds.length === 1) {
@@ -592,9 +596,9 @@ suite("ModelSemanticColoring", () => {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
             async provideDocumentSemanticTokens(
-              model: ITextModel,
-              lastResultId: string | null,
-              token: CancellationToken,
+              _model: ITextModel,
+              _lastResultId: string | null,
+              _token: CancellationToken,
             ): Promise<SemanticTokensEdits> {
               requestCount++;
               resultProvided.open();
@@ -646,9 +650,9 @@ suite("ModelSemanticColoring", () => {
               return { tokenTypes: ["class"], tokenModifiers: [] };
             }
             async provideDocumentSemanticTokens(
-              model: ITextModel,
-              lastResultId: string | null,
-              token: CancellationToken,
+              _model: ITextModel,
+              _lastResultId: string | null,
+              _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
               requestCount++;
               if (requestCount === 1) {
@@ -660,7 +664,9 @@ suite("ModelSemanticColoring", () => {
               }
               return null;
             }
-            releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+            releaseDocumentSemanticTokens(
+              _resultId: string | undefined,
+            ): void {}
           })(),
         ),
       );
@@ -690,7 +696,7 @@ suite("ModelSemanticColoring", () => {
             async provideDocumentSemanticTokens(
               model: ITextModel,
               lastResultId: string | null,
-              token: CancellationToken,
+              _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
               callCount++;
               // For a secondary request return a different value
@@ -704,7 +710,9 @@ suite("ModelSemanticColoring", () => {
                 data: new Uint32Array([0, 1, 1, 1, 1, 0, 2, 1, 1, 1]),
               };
             }
-            releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+            releaseDocumentSemanticTokens(
+              _resultId: string | undefined,
+            ): void {}
           })(),
         ),
       );
@@ -716,14 +724,16 @@ suite("ModelSemanticColoring", () => {
               return { tokenTypes: ["class2"], tokenModifiers: [] };
             }
             async provideDocumentSemanticTokens(
-              model: ITextModel,
-              lastResultId: string | null,
-              token: CancellationToken,
+              _model: ITextModel,
+              _lastResultId: string | null,
+              _token: CancellationToken,
             ): Promise<SemanticTokens | SemanticTokensEdits | null> {
               callCount++;
               return null;
             }
-            releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+            releaseDocumentSemanticTokens(
+              _resultId: string | undefined,
+            ): void {}
           })(),
         ),
       );

@@ -133,9 +133,9 @@ class TestConfigurationResolverService {
   resolveWithInteraction(
     folder: IWorkspaceFolderData | undefined,
     config: unknown,
-    section?: string,
-    variables?: Record<string, string>,
-    target?: ConfigurationTarget,
+    _section?: string,
+    _variables?: Record<string, string>,
+    _target?: ConfigurationTarget,
   ): Promise<Map<string, string> | undefined> {
     const parsed = ConfigurationResolverExpression.parse(config);
     // For testing, we simulate interaction by returning a map with some variables
@@ -268,7 +268,7 @@ class TestMcpSandboxService implements IMcpSandboxService {
     return Promise.resolve(launch);
   }
 
-  isEnabled(serverDef: McpServerDefinition): Promise<boolean> {
+  isEnabled(_serverDef: McpServerDefinition): Promise<boolean> {
     return Promise.resolve(this.enabled);
   }
 
@@ -1319,7 +1319,7 @@ suite("Workbench - MCP - Registry", () => {
       assert.strictEqual(registry.collections.get().length, 0);
     });
 
-    test("simulates extension host restart scenario with when clause", async () => {
+    test("simulates extension host restart scenario with when clause", () => {
       // Simulates the bug: ExtensionMcpDiscovery registers lazy collection,
       // then MainThreadMcp tries to register non-lazy version on ext host restart
 

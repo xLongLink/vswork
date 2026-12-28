@@ -59,7 +59,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<boolean> {
+    async run(_accessor: ServicesAccessor): Promise<boolean> {
       return assertReturnsDefined(NewFileTemplatesManager.Instance).run();
     }
   },
@@ -243,7 +243,7 @@ class NewFileTemplatesManager extends Disposable {
     );
 
     disposables.add(
-      qp.onDidAccept(async (e) => {
+      qp.onDidAccept(async (_e) => {
         const selected = qp.selectedItems[0] as IQuickPickItem & NewFileItem;
         resolveResult(!!selected);
 

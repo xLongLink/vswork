@@ -151,8 +151,8 @@ suite("Edit session sync", () => {
     instantiationService.stub(
       IRemoteAgentService,
       new (class extends mock<IRemoteAgentService>() {
-        override async getEnvironment() {
-          return null;
+        override getEnvironment() {
+          return Promise.resolve(null);
         }
       })(),
     );
@@ -217,8 +217,8 @@ suite("Edit session sync", () => {
     instantiationService.stub(
       IEditSessionIdentityService,
       new (class extends mock<IEditSessionIdentityService>() {
-        override async getEditSessionIdentifier() {
-          return "test-identity";
+        override getEditSessionIdentifier() {
+          return Promise.resolve("test-identity");
         }
       })(),
     );

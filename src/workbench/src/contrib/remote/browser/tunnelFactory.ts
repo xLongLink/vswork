@@ -77,7 +77,7 @@ export class TunnelFactoryContribution
                 tunnelOptions,
                 tunnelCreationOptions,
               );
-            } catch (e) {
+            } catch {
               logService.trace("tunnelFactory: tunnel provider error");
             }
 

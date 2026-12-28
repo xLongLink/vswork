@@ -58,24 +58,22 @@ class TestRequestService extends AbstractRequestService {
 
   async request(
     options: IRequestOptions,
-    token: CancellationToken,
+    _token: CancellationToken,
   ): Promise<IRequestContext> {
     return this.logAndRequest(options, () => this.handler(options));
   }
 
-  async resolveProxy(_url: string): Promise<string | undefined> {
-    return undefined;
+  resolveProxy(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
-  async lookupAuthorization(
-    _authInfo: AuthInfo,
-  ): Promise<Credentials | undefined> {
-    return undefined;
+  lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
+    return Promise.resolve(undefined);
   }
-  async lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
-    return undefined;
+  lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
-  async loadCertificates(): Promise<string[]> {
-    return [];
+  loadCertificates(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 }
 
