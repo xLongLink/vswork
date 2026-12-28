@@ -25,6 +25,7 @@ import {
 } from "@vswork/platform/configuration/common/configuration.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Emitter } from "@vswork/core/common/event.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IRemoteAgentService } from "../services/remote/common/remoteAgentService.js";
 import { OperatingSystem, isWindows } from "@vswork/core/common/platform.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -170,11 +171,14 @@ export class ConfigurationMigrationWorkbenchContribution
     folder: IWorkspaceFolder | undefined,
     migrations: ConfigurationMigration[],
   ): Promise<void> {
-    await Promise.all([
+    await Promise.all(
       migrations.map((migration) =>
-        this.migrateConfigurationsForFolderAndOverride(migration, folder?.uri),
+        this.migrateConfigurationsForFolderAndOverride(
+          migration,
+          folder?.uri,
+        ).catch(onUnexpectedError),
       ),
-    ]);
+    );
   }
 
   private async migrateConfigurationsForFolderAndOverride(

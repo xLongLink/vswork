@@ -567,13 +567,10 @@ suite.skip("File Watcher (node.js)", function () {
       FileChangeType.UPDATED,
     );
 
-    await Promise.all([
-      await Promises.writeFile(filePath, "Hello Update 1"),
-      await Promises.writeFile(filePath, "Hello Update 2"),
-      await Promises.writeFile(filePath, "Hello Update 3"),
-    ]);
-
-    await Promise.all([changeFuture1]);
+    await Promises.writeFile(filePath, "Hello Update 1");
+    await Promises.writeFile(filePath, "Hello Update 2");
+    await Promises.writeFile(filePath, "Hello Update 3");
+    await changeFuture1;
   });
 
   test("excludes can be updated (folder watch)", async function () {

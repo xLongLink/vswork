@@ -4,10 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   ConfigurationTarget,
+  IConfigurationOverrides,
   IConfigurationValue,
 } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
@@ -26,9 +27,49 @@ import {
   IConfigurationMigrationRegistry,
 } from "../../src/common/configuration.js";
 import { testIWorkspace } from "@vswork/platform/tests/workspace/common/testWorkspace.js";
+import { TestContextService } from "./workbenchTestServices.js";
 
 suite("ConfigurationMigrationWorkbenchContribution", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+
+  test("folder migrations see completed user settings writes", async () => {
+    const key = "configurationMigration.test.folderOrder";
+    Registry.as<IConfigurationMigrationRegistry>(
+      Extensions.ConfigurationMigration,
+    ).registerConfigurationMigrations([
+      { key, migrateFn: () => ({ value: "updated" }) },
+    ]);
+
+    let value = "original";
+    const folderValue = new DeferredPromise<string>();
+    const configuration = new (class extends TestConfigurationService {
+      override inspect<T>(
+        name: string,
+        overrides?: IConfigurationOverrides,
+      ): IConfigurationValue<T> {
+        if (name !== key) {
+          return {};
+        }
+        if (overrides?.resource) {
+          folderValue.complete(value);
+          return {};
+        }
+        return { user: { value: value as T } };
+      }
+
+      override async updateValue(_key: string, next: unknown): Promise<void> {
+        await timeout(0);
+        value = String(next);
+      }
+    })();
+    disposables.add(
+      new ConfigurationMigrationWorkbenchContribution(
+        configuration,
+        new TestContextService(),
+      ),
+    );
+    assert.strictEqual(await folderValue.p, "updated");
+  });
 
   async function migrate(
     includeApplication: boolean | undefined,

@@ -83,7 +83,7 @@ export class ExtHostNotebookDocumentSaveParticipant implements ExtHostNotebookDo
       token,
       async (thenable: Promise<unknown>, listener) => {
         const now = Date.now();
-        const data = await await Promise.resolve(thenable);
+        const data = await thenable;
         if (Date.now() - now > this._thresholds.timeout) {
           this._logService.warn(
             "onWillSaveNotebookDocument-listener from extension",
