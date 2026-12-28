@@ -5,6 +5,11 @@
 
 import assert from "assert";
 import {
+  readInboxFlag,
+  readGrouping,
+  offeredGroupings,
+} from "./sessionsViewTestUtils.js";
+import {
   asPromise,
   DeferredPromise,
   timeout,
@@ -306,14 +311,14 @@ suite("Sessions - SessionsViewPane", () => {
       _globalToolbarContainer: { style: { display: "" } },
       _setVisible: () => {},
     };
-    const setSession = SessionViewFloatingToolbar.prototype.setSession;
+
     const contexts: Array<string | undefined> = [];
     for (const resource of [
       URI.parse("agent-host-copilot:/draft"),
       URI.parse("agent-host-claude:/draft"),
       undefined,
     ]) {
-      setSession.call(
+      SessionViewFloatingToolbar.prototype.setSession.call(
         host,
         resource
           ? upcastPartial<ISession>({
@@ -422,32 +427,30 @@ suite("Sessions - SessionsViewPane", () => {
         SessionsView.prototype,
         "readStoredSorting",
       ) as (key: string) => SessionsSorting | undefined,
-      setSorting: SessionsView.prototype.setSorting,
+      setSorting(sorting: SessionsSorting) {
+        return SessionsView.prototype.setSorting.call(this, sorting);
+      },
       _register: <T extends IDisposable>(disposable: T): T =>
         disposables.add(disposable),
       get grouping(): SessionsGrouping {
         return Reflect.get(SessionsView.prototype, "grouping", this);
       },
       get offeredGroupings(): readonly SessionsGrouping[] {
-        return Reflect.get(SessionsView.prototype, "offeredGroupings", this);
+        return offeredGroupings(this);
       },
       get nonInboxGrouping(): SessionsGrouping {
-        return Reflect.get(SessionsView.prototype, "nonInboxGrouping", this);
+        return readGrouping(this, "nonInboxGrouping");
       },
       get storedNonInboxGrouping(): SessionsGrouping {
-        return Reflect.get(
-          SessionsView.prototype,
-          "storedNonInboxGrouping",
-          this,
-        );
+        return readGrouping(this, "storedNonInboxGrouping");
       },
       mountedNonInboxGrouping: undefined as SessionsGrouping | undefined,
       inProfileTransition: false,
       get inboxAvailable(): boolean {
-        return Reflect.get(SessionsView.prototype, "inboxAvailable", this);
+        return readInboxFlag(this, "inboxAvailable");
       },
       get canEnterInbox(): boolean {
-        return Reflect.get(SessionsView.prototype, "canEnterInbox", this);
+        return readInboxFlag(this, "canEnterInbox");
       },
       profileChange,
       userDataProfileService: {
@@ -501,8 +504,12 @@ suite("Sessions - SessionsViewPane", () => {
         SessionsView.prototype,
         "leaveInbox",
       ) as () => void,
-      setGrouping: SessionsView.prototype.setGrouping,
-      toggleInbox: SessionsView.prototype.toggleInbox,
+      setGrouping(grouping: SessionsGrouping) {
+        return SessionsView.prototype.setGrouping.call(this, grouping);
+      },
+      toggleInbox() {
+        return SessionsView.prototype.toggleInbox.call(this);
+      },
       updateHeaderLayout: () => {},
     };
     host.initializeGrouping();
@@ -880,11 +887,11 @@ suite("Sessions - SessionsViewPane", () => {
         return Reflect.get(SessionsView.prototype, "grouping", this);
       },
       get offeredGroupings(): readonly SessionsGrouping[] {
-        return Reflect.get(SessionsView.prototype, "offeredGroupings", this);
+        return offeredGroupings(this);
       },
       updateHeaderLayout: () => {},
     });
-    const setGrouping = SessionsView.prototype.setGrouping;
+
     const saved = () =>
       storageService.get("sessionsViewPane.grouping", StorageScope.PROFILE);
 
@@ -892,7 +899,10 @@ suite("Sessions - SessionsViewPane", () => {
       EDITOR_WINDOW_SESSIONS_GROUPINGS,
     ).grouping;
     const agentsWindow = createHost(undefined);
-    setGrouping.call(agentsWindow, SessionsGrouping.Repository);
+    SessionsView.prototype.setGrouping.call(
+      agentsWindow,
+      SessionsGrouping.Repository,
+    );
     const editorWindow = createHost(EDITOR_WINDOW_SESSIONS_GROUPINGS);
     const fallback = { shown: editorWindow.grouping, saved: saved() };
     for (const grouping of [
@@ -900,7 +910,7 @@ suite("Sessions - SessionsViewPane", () => {
       SessionsGrouping.Repository,
       SessionsGrouping.Inbox,
     ]) {
-      setGrouping.call(editorWindow, grouping);
+      SessionsView.prototype.setGrouping.call(editorWindow, grouping);
     }
     const notOffered = { shown: editorWindow.grouping, saved: saved() };
     storageService.store(
@@ -1101,10 +1111,17 @@ suite("Sessions - SessionsViewPane", () => {
           SessionsView.prototype,
           "followSeparateGroupsAndWorkspaces",
         ) as () => void,
-        setSeparateGroupsAndWorkspaces:
-          SessionsView.prototype.setSeparateGroupsAndWorkspaces,
-        toggleSeparateGroupsAndWorkspaces:
-          SessionsView.prototype.toggleSeparateGroupsAndWorkspaces,
+        setSeparateGroupsAndWorkspaces(separate: boolean) {
+          return SessionsView.prototype.setSeparateGroupsAndWorkspaces.call(
+            this,
+            separate,
+          );
+        },
+        toggleSeparateGroupsAndWorkspaces() {
+          return SessionsView.prototype.toggleSeparateGroupsAndWorkspaces.call(
+            this,
+          );
+        },
         telemetryService,
       };
       view.separateGroupsAndWorkspacesContextKey.set(
@@ -2225,13 +2242,13 @@ suite("Sessions - SessionsViewPane", () => {
           return Reflect.get(SessionsView.prototype, "grouping", this);
         },
         get offeredGroupings(): readonly SessionsGrouping[] {
-          return Reflect.get(SessionsView.prototype, "offeredGroupings", this);
+          return offeredGroupings(this);
         },
         updateHeaderLayout: () => {},
       };
       const initial = host.grouping;
-      const setGrouping = SessionsView.prototype.setGrouping;
-      setGrouping.call(host, initial);
+
+      SessionsView.prototype.setGrouping.call(host, initial);
       await configurationService.setUserConfiguration(
         SESSIONS_LIST_INBOX_ENABLED_SETTING,
         !enabled,
@@ -2485,7 +2502,7 @@ suite("Sessions - SessionsViewPane", () => {
       SessionsView.prototype,
       "layoutSidebarSplitView",
     ) as (this: typeof host) => void;
-    const focusCustomizations = SessionsView.prototype.focusCustomizations;
+
     const snapshot = () => ({
       panes: splitView.length,
       sessionsHeight: splitView.getViewSize(0),
@@ -2499,23 +2516,23 @@ suite("Sessions - SessionsViewPane", () => {
 
     updatePane.call(host);
     host.layoutSidebarSplitView();
-    focusCustomizations.call(host);
+    SessionsView.prototype.focusCustomizations.call(host);
     const phone = snapshot();
     mainContainer.classList.remove("phone-layout");
     updatePane.call(host);
     updatePane.call(host);
     host.layoutSidebarSplitView();
-    focusCustomizations.call(host);
+    SessionsView.prototype.focusCustomizations.call(host);
     const desktop = snapshot();
     mainContainer.classList.add("phone-layout");
-    focusCustomizations.call(host);
+    SessionsView.prototype.focusCustomizations.call(host);
     updatePane.call(host);
     host.layoutSidebarSplitView();
     const phoneAgain = snapshot();
     mainContainer.classList.remove("phone-layout");
     updatePane.call(host);
     host.layoutSidebarSplitView();
-    focusCustomizations.call(host);
+    SessionsView.prototype.focusCustomizations.call(host);
 
     assert.deepStrictEqual(
       { phone, desktop, phoneAgain, desktopAgain: snapshot() },

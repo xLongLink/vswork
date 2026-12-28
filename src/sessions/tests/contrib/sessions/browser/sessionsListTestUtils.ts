@@ -556,8 +556,9 @@ export function createListHarness(
   const options: IListHarnessOptions =
     typeof optionsOrConfigure === "function" ? {} : optionsOrConfigure;
   const groups = [...(options.groups ?? [])];
-  const memberships = options.memberships ?? new Map();
-  const sectionMemberships = options.sectionMemberships ?? new Map();
+  const memberships = options.memberships ?? new Map<string, string>();
+  const sectionMemberships =
+    options.sectionMemberships ?? new Map<string, string>();
   const pinnedSessionIds = options.pinnedSessionIds ?? new Set();
   const livePinnedSessionIds = new Set<string>();
   const pinnedSectionIds = observableValue<readonly string[]>(

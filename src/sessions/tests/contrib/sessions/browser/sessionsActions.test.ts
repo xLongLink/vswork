@@ -1162,7 +1162,7 @@ suite("Sessions - Actions", () => {
     );
   });
 
-  test("parent session action marks unread nested sessions as read", async () => {
+  test("parent session action marks unread nested sessions as read", () => {
     const instantiationService = disposables.add(
       workbenchInstantiationService(undefined, disposables),
     );
@@ -1346,12 +1346,13 @@ suite("Sessions - Actions", () => {
       new (class extends mock<ISessionsService>() {
         readonly gridShown = constObservable([reference]);
         override readonly slotPanes = testGridPanes(this.gridShown);
-        override async openSessionsAt(
+        override openSessionsAt(
           ...[sessions, reference, direction, options]: Parameters<
             ISessionsService["openSessionsAt"]
           >
         ): Promise<void> {
           opens.push({ sessions, reference, direction, options });
+          return Promise.resolve();
         }
       })(),
     );
@@ -5230,7 +5231,9 @@ suite("Sessions - Actions", () => {
         ISessionsPartService,
         upcastPartial<ISessionsPartService>({
           getSessionView: (sessionId) => {
-            events.push(`view:${sessionId ?? "empty"}`);
+            events.push(
+              `view:${typeof sessionId === "string" ? sessionId : (sessionId?.sessionId ?? "empty")}`,
+            );
             return upcastPartial<SessionView>({
               focusWorkspacePicker: () => {
                 events.push("focusPicker");

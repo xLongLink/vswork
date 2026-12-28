@@ -380,9 +380,11 @@ suite("SessionsLifecycleTracker", () => {
     );
 
     // Rewrite the stored identities the way an earlier build wrote them.
-    const stored = JSON.parse(
-      storage.get(SESSIONS_KEY, StorageScope.APPLICATION)!,
-    );
+    const stored = storage.getObject<Record<string, Record<string, unknown>>>(
+      SESSIONS_KEY,
+      StorageScope.APPLICATION,
+    )!;
+
     stored[session.sessionId].typedFileHashes = [123, 456];
     storage.store(
       SESSIONS_KEY,
@@ -452,9 +454,11 @@ suite("SessionsLifecycleTracker", () => {
     tracker.bumpCounter(session, "commit");
 
     // Rewrite the stored row the way an earlier build wrote it.
-    const stored = JSON.parse(
-      storage.get(SESSIONS_KEY, StorageScope.APPLICATION)!,
-    );
+    const stored = storage.getObject<Record<string, Record<string, unknown>>>(
+      SESSIONS_KEY,
+      StorageScope.APPLICATION,
+    )!;
+
     delete stored[session.sessionId].syncChanges;
     delete stored[session.sessionId].mergeChanges;
     stored[session.sessionId].updatePullRequest = 2;
@@ -689,9 +693,11 @@ suite("SessionsLifecycleTracker", () => {
     const earlier = createSession("earlier");
     tracker.bumpCounter(earlier, "commit");
     // Rewrite the stored row the way an earlier build wrote it.
-    const stored = JSON.parse(
-      storage.get(SESSIONS_KEY, StorageScope.APPLICATION)!,
-    );
+    const stored = storage.getObject<Record<string, Record<string, unknown>>>(
+      SESSIONS_KEY,
+      StorageScope.APPLICATION,
+    )!;
+
     delete stored[earlier.sessionId].workspaceKind;
     storage.store(
       SESSIONS_KEY,

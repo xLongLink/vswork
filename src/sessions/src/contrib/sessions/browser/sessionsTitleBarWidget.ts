@@ -727,7 +727,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 
     // Click handler on pill
     this._dynamicDisposables.add(
-      addDisposableGenericMouseDownListener(sessionPill, (e) => {
+      addDisposableGenericMouseDownListener(sessionPill, (e: MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
       }),
@@ -799,7 +799,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
     pill.appendChild(labelEl);
 
     this._dynamicDisposables.add(
-      addDisposableGenericMouseDownListener(pill, (e) => {
+      addDisposableGenericMouseDownListener(pill, (e: MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
       }),
@@ -853,7 +853,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
     // The confirmation is transient but stays clickable: clicking does whatever
     // the widget's underlying (non-approved) state would do.
     this._dynamicDisposables.add(
-      addDisposableGenericMouseDownListener(pill, (e) => {
+      addDisposableGenericMouseDownListener(pill, (e: MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
       }),

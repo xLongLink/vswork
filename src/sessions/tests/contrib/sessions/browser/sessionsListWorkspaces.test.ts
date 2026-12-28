@@ -1748,7 +1748,7 @@ suite("Sessions - SessionsList workspaces", () => {
       const unpinned = pinnedRows();
       // Expanding the row stores its state under its own key, in place of the former one
       list.setHeaderCollapsed(agentsRowId, false);
-      const collapseState = JSON.parse(
+      const collapseState: unknown = JSON.parse(
         harness.instantiationService
           .get(IStorageService)
           .get(

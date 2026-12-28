@@ -342,7 +342,7 @@ suite("Sessions - Bulk archive undo", () => {
               label: "Section",
               sessions: targets,
             } satisfies ISessionSection);
-      return instantiationService.invokeFunction((accessor) =>
+      return await instantiationService.invokeFunction((accessor) =>
         action.run(accessor, context),
       );
     };
@@ -831,7 +831,9 @@ suite("Sessions - Bulk archive undo", () => {
   test("a lone cancellation remains identifiable and successful archives stay undoable", async () => {
     const harness = setup();
     const cancellation = new CancellationError();
-    const archiveSession = harness.managementService.archiveSession;
+    const archiveSession = harness.managementService.archiveSession.bind(
+      harness.managementService,
+    );
     harness.managementService.archiveSession = async (session) => {
       if (session.sessionId === "second") {
         throw cancellation;
@@ -901,7 +903,9 @@ suite("Sessions - Bulk archive undo", () => {
     runWithFakedTimers({ useFakeTimers: true }, async () => {
       const harness = setup(ChatSessionArchiveActionWording.MarkAsDone, true);
       harness.state.failArchive = "first";
-      const archiveSession = harness.managementService.archiveSession;
+      const archiveSession = harness.managementService.archiveSession.bind(
+        harness.managementService,
+      );
       harness.managementService.archiveSession = async (session) => {
         if (session.sessionId === "second") {
           await timeout(10);

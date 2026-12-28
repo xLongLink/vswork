@@ -6,7 +6,6 @@
 import * as DOM from "@vswork/core/browser/dom.js";
 import {
   Gesture,
-  GestureEvent,
   EventType as TouchEventType,
 } from "@vswork/core/browser/touch.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
@@ -1352,20 +1351,26 @@ class AutomationCardsSection extends Disposable {
 
     for (const eventType of [DOM.EventType.CLICK, TouchEventType.Tap]) {
       disposables.add(
-        DOM.addDisposableListener(card, eventType, (event) => {
-          const target = (event as GestureEvent).initialTarget ?? event.target;
-          if (target instanceof Node && DOM.isAncestor(target, actions)) {
-            return;
-          }
-          const currentAutomation = this.latestAutomations.get(automation.id);
-          if (
-            !currentAutomation ||
-            !this.automationService.canUpdateAutomation(automation.id)
-          ) {
-            return;
-          }
-          void this.openEditDialog(currentAutomation);
-        }),
+        DOM.addDisposableListener(
+          card,
+          eventType,
+          (event: globalThis.Event) => {
+            const target =
+              ("initialTarget" in event ? event.initialTarget : undefined) ??
+              event.target;
+            if (target instanceof Node && DOM.isAncestor(target, actions)) {
+              return;
+            }
+            const currentAutomation = this.latestAutomations.get(automation.id);
+            if (
+              !currentAutomation ||
+              !this.automationService.canUpdateAutomation(automation.id)
+            ) {
+              return;
+            }
+            void this.openEditDialog(currentAutomation);
+          },
+        ),
       );
     }
 

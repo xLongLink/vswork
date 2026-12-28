@@ -18,7 +18,10 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
-import { createErrorWithActions } from "@vswork/core/common/errorMessage.js";
+import {
+  createErrorWithActions,
+  toErrorMessage,
+} from "@vswork/core/common/errorMessage.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -195,7 +198,11 @@ import {
   SessionsProvidersService,
 } from "@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js";
 import { LOCAL_AGENT_HOST_PROVIDER_ID } from "@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js";
-import { SessionsHasClosedItemContext } from "@vswork/workbench/contrib/sessions/common/contextkeys.js";
+import {
+  CanGoBackContext,
+  CanGoForwardContext,
+  SessionsHasClosedItemContext,
+} from "@vswork/workbench/contrib/sessions/common/contextkeys.js";
 import {
   COPILOT_CLI_EH_SCHEME,
   COPILOT_CLI_LOCAL_AH_SCHEME,
@@ -942,31 +949,31 @@ suite("SessionsManagementService", () => {
     };
     const healthy = new (class extends TestSessionsProvider {
       override readonly id = "healthy";
-      override async listManagedWorktrees(repositories: readonly URI[] = []) {
+      override listManagedWorktrees(repositories: readonly URI[] = []) {
         calls.push({
           provider: this.id,
           repositories: repositories.map((uri) => uri.toString()),
         });
-        return [entry];
+        return Promise.resolve([entry]);
       }
     })(session);
     const failing = new (class extends TestSessionsProvider {
       override readonly id = "offline";
-      override async listManagedWorktrees(
+      override listManagedWorktrees(
         repositories: readonly URI[] = [],
       ): Promise<never> {
         calls.push({
           provider: this.id,
           repositories: repositories.map((uri) => uri.toString()),
         });
-        throw new Error("Host disconnected");
+        return Promise.reject(new Error("Host disconnected"));
       }
     })(session);
     const { service } = createSessionsManagementService(session, disposables, [
       healthy,
       failing,
     ]);
-    assert.ok(service.listManagedWorktrees);
+    assert.ok(typeof service.listManagedWorktrees === "function");
     const result = await service.listManagedWorktrees([
       { ...entry, providerId: healthy.id },
       {
@@ -2074,7 +2081,7 @@ suite("SessionsManagementService", () => {
       const tab = content
         .getSessionView("a")!
         .element.querySelector<HTMLElement>(
-          `.chat-composite-bar-tab[data-chat-resource="${child.resource}"]`,
+          `.chat-composite-bar-tab[data-chat-resource="${child.resource.toString()}"]`,
         )!;
       const dataTransfer = new DataTransfer();
       tab.dispatchEvent(
@@ -8835,8 +8842,7 @@ suite("SessionsManagementService", () => {
         await view.openPreviousSession();
         backward.push(destination());
       }
-      const canGoFurtherBack =
-        contextKeyService.getContextKeyValue("sessionsCanGoBack");
+      const canGoFurtherBack = CanGoBackContext.getValue(contextKeyService);
       const forward: string[] = [];
       for (let i = 0; i < 3; i++) {
         await view.openNextSession();
@@ -8848,9 +8854,7 @@ suite("SessionsManagementService", () => {
           backward,
           forward,
           canGoFurtherBack,
-          canGoFurtherForward: contextKeyService.getContextKeyValue(
-            "sessionsCanGoForward",
-          ),
+          canGoFurtherForward: CanGoForwardContext.getValue(contextKeyService),
           recentBeforeNavigation,
           recentAfterNavigation: view
             .getRecentlyOpenedSessions()
@@ -8906,9 +8910,7 @@ suite("SessionsManagementService", () => {
         await view.openSession(second.resource);
         await view.openPreviousSession();
         await open();
-        const canGoForward = contextKeyService.getContextKeyValue(
-          "sessionsCanGoForward",
-        );
+        const canGoForward = CanGoForwardContext.getValue(contextKeyService);
         const backward: string[] = [];
         for (let i = 0; i < (newSession ? 2 : 3); i++) {
           await view.openPreviousSession();
@@ -8919,8 +8921,7 @@ suite("SessionsManagementService", () => {
           {
             canGoForward,
             backward,
-            canGoFurtherBack:
-              contextKeyService.getContextKeyValue("sessionsCanGoBack"),
+            canGoFurtherBack: CanGoBackContext.getValue(contextKeyService),
             recent: view
               .getRecentlyOpenedSessions()
               .recent.map((session) => session.sessionId),
@@ -8980,9 +8981,7 @@ suite("SessionsManagementService", () => {
           customViewService.activeCustomView.get()?.id ??
           activeSessionOf(view)?.sessionId ??
           "newSession";
-        const canGoForward = contextKeyService.getContextKeyValue(
-          "sessionsCanGoForward",
-        );
+        const canGoForward = CanGoForwardContext.getValue(contextKeyService);
         await view.openPreviousSession();
 
         assert.deepStrictEqual(
@@ -9171,8 +9170,7 @@ suite("SessionsManagementService", () => {
           await view.openPreviousSession();
           backward.push(destination());
         }
-        const canGoFurtherBack =
-          contextKeyService.getContextKeyValue("sessionsCanGoBack");
+        const canGoFurtherBack = CanGoBackContext.getValue(contextKeyService);
         const forward: string[] = [];
         for (let i = 0; i < 3; i++) {
           await view.openNextSession();
@@ -9279,8 +9277,7 @@ suite("SessionsManagementService", () => {
             await view.openPreviousSession();
             backward.push(destination());
           }
-          const canGoFurtherBack =
-            contextKeyService.getContextKeyValue("sessionsCanGoBack");
+          const canGoFurtherBack = CanGoBackContext.getValue(contextKeyService);
           const forward: string[] = [];
           for (let i = 0; i < 3; i++) {
             await view.openNextSession();
@@ -9377,8 +9374,7 @@ suite("SessionsManagementService", () => {
         {
           opened,
           backward,
-          canGoFurtherBack:
-            contextKeyService.getContextKeyValue("sessionsCanGoBack"),
+          canGoFurtherBack: CanGoBackContext.getValue(contextKeyService),
         },
         {
           opened: main.resource.toString(),
@@ -9577,9 +9573,7 @@ suite("SessionsManagementService", () => {
             back,
             canvas: canvasService.activeCanvasOpen.get(),
             chat: activeChatOf(view)?.resource.toString(),
-            canGoForward: contextKeyService.getContextKeyValue(
-              "sessionsCanGoForward",
-            ),
+            canGoForward: CanGoForwardContext.getValue(contextKeyService),
             recent: view
               .getRecentlyOpenedSessions()
               .recent.map((session) => session.sessionId),
@@ -10053,10 +10047,8 @@ suite("SessionsManagementService", () => {
         {
           active: activeSessionOf(view)?.sessionId,
           draftPreserved: service.newSession.get() === draft,
-          canGoBack: contextKeyService.getContextKeyValue("sessionsCanGoBack"),
-          canGoForward: contextKeyService.getContextKeyValue(
-            "sessionsCanGoForward",
-          ),
+          canGoBack: CanGoBackContext.getValue(contextKeyService),
+          canGoForward: CanGoForwardContext.getValue(contextKeyService),
         },
         {
           active: "draft",
@@ -18090,7 +18082,7 @@ suite("SessionsManagementService", () => {
         )
         .then(
           () => undefined,
-          (e) => e,
+          (e: unknown) => e,
         );
 
       assert.deepStrictEqual(
@@ -18127,7 +18119,7 @@ suite("SessionsManagementService", () => {
         .applyNestedChatWorkspace(session, stubChat, { kind: "scratch" }, "")
         .then(
           () => undefined,
-          (e) => e,
+          (e: unknown) => e,
         );
 
       assert.strictEqual(
@@ -21459,7 +21451,7 @@ suite("SessionsManagementService", () => {
       disposables.add(
         service.onDidEndNewSessionRequest((e) =>
           log.push(
-            `end ${e.session.sessionId} ${nameOf(e.owner)} started=${e.started} readopted=${e.readopted}${e.error ? ` error=${e.error instanceof Error ? e.error.message : String(e.error)}` : ""}`,
+            `end ${e.session.sessionId} ${nameOf(e.owner)} started=${e.started} readopted=${e.readopted}${e.error ? ` error=${toErrorMessage(e.error)}` : ""}`,
           ),
         ),
       );

@@ -17,8 +17,8 @@ export class NullExtensionRecommendationNotificationService implements IExtensio
     return true;
   }
 
-  async promptImportantExtensionsInstallNotification(): Promise<RecommendationsNotificationResult> {
-    return RecommendationsNotificationResult.Ignored;
+  promptImportantExtensionsInstallNotification(): Promise<RecommendationsNotificationResult> {
+    return Promise.resolve(RecommendationsNotificationResult.Ignored);
   }
 
   async promptWorkspaceRecommendations(): Promise<void> {

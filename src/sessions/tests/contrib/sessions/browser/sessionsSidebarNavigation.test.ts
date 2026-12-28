@@ -50,10 +50,11 @@ suite("Sessions sidebar separate navigation", () => {
       registry.getConfigurationProperties()[
         SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING
       ];
+    const defaultValue: unknown = property.default;
     assert.deepStrictEqual(
       {
         type: property.type,
-        default: property.default,
+        default: defaultValue,
         scope: property.scope,
         experiment: property.experiment,
         included: property.included,

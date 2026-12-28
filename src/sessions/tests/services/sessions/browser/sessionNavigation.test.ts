@@ -23,6 +23,10 @@ import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
 import { InMemoryStorageService } from "@vswork/platform/storage/common/storage.js";
+import {
+  CanGoBackContext,
+  CanGoForwardContext,
+} from "@vswork/workbench/contrib/sessions/common/contextkeys.js";
 import { MockContextKeyService } from "@vswork/platform/tests/keybinding/common/mockKeybindingService.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import {
@@ -694,13 +698,11 @@ suite("SessionsNavigation", () => {
   });
 
   function canGoBack(): boolean {
-    return contextKeyService.getContextKeyValue("sessionsCanGoBack") ?? false;
+    return CanGoBackContext.getValue(contextKeyService) ?? false;
   }
 
   function canGoForward(): boolean {
-    return (
-      contextKeyService.getContextKeyValue("sessionsCanGoForward") ?? false
-    );
+    return CanGoForwardContext.getValue(contextKeyService) ?? false;
   }
 
   function registerCustomView(
