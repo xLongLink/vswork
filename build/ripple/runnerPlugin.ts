@@ -31,12 +31,26 @@ export function isModulePath(value: string, aliases: string[]) {
 	);
 }
 
-export function moduleReferences(source: Context['sourceCode']) {
+export function moduleReferences(source: Context['sourceCode'], namespaceBindings?: Set<number>) {
 	const { scopes, globalScope } = source.scopeManager;
 	// CommonJS wraps the program in a function scope.
 	const root = scopes.find(scope => scope.type === 'module' || (scope.type === 'function' && scope.block.type === 'Program')) ?? globalScope!;
 	const references = new Map<number, Reference[]>();
-	for (const variable of root.variables) {
+	const bindings = [...root.variables];
+	if (namespaceBindings) {
+		for (const scope of root.childScopes) {
+			if (scope.block.type === 'TSModuleDeclaration') {
+				for (const variable of scope.variables) {
+					const id = variable.identifiers[0];
+					if (id) {
+						namespaceBindings.add(id.start);
+						bindings.push(variable);
+					}
+				}
+			}
+		}
+	}
+	for (const variable of bindings) {
 		const id = variable.identifiers[0];
 		if (!id) {
 			continue;

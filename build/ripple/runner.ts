@@ -21,7 +21,7 @@ const fatalMessages = new Set([
 	'Expected a semicolon or an implicit semicolon after a statement, but found none'
 ]);
 
-type Diagnostic = { filename: string; message: string; severity: string; code?: string; labels?: { span: { offset: number } }[] };
+type Diagnostic = { filename: string; message: string; severity: string; code?: string; labels?: { label?: string; span: { offset: number } }[] };
 
 function diagnostics(output: Buffer) {
 	const files = new Map<string, Diagnostic[]>();
@@ -50,7 +50,13 @@ function recover(source: string, errors: Diagnostic[]) {
 		const offset = labels?.[0]?.span.offset;
 		const initializer =
 			message === 'Unterminated string' && offset !== undefined && /^\s*(?:export\s+)?const\s+[\w$]+\s*=\s*$/.test(bytes.toString('utf8', 0, offset));
-		if (initializer || fatalMessages.has(message) || (expected && /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message))) {
+		const truncatedConditional = message === 'Expected `:` but found `EOF`' && labels?.[1]?.label === 'Conditional starts here';
+		if (
+			initializer ||
+			truncatedConditional ||
+			fatalMessages.has(message) ||
+			(expected && /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message))
+		) {
 			return `{"Fatal":${Bun.hash.xxHash3(bytes)}}`;
 		}
 	}

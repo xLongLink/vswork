@@ -36,6 +36,7 @@ fn analyze_modules(
 	let mut pending = Vec::new();
 	// Feed bounded Bun batches through the same queue as individual native parses.
 	let jobs = std::iter::from_fn(|| {
+		let mut size = 0;
 		for i in missing.by_ref() {
 			let bytes = match snapshots.next_blob() {
 				Ok(bytes) => bytes,
@@ -45,14 +46,12 @@ fn analyze_modules(
 					return Some(Err(error));
 				}
 			};
-			if bytes.len() > 65536 {
-				return Some(Ok(AnalysisJob::Source(i, bytes)));
-			}
+			size += bytes.len();
 			match String::from_utf8(bytes) {
 				Ok(text) => pending.push((i, text)),
 				Err(error) => return Some(Ok(AnalysisJob::Source(i, error.into_bytes()))),
 			}
-			if pending.len() == 256 {
+			if pending.len() == 256 || size >= 4 * 1024 * 1024 {
 				break;
 			}
 		}
