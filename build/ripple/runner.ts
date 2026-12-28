@@ -73,10 +73,10 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 	}
 }
 
-export function scanModules(modules: string[], aliases: string[]) {
+export function scanModules(modules: string[], policy: string) {
 	const results = modules.map(() => 'null');
 	const files = modules.map((source, index) => ({ file: index + '.ts', source, index }));
-	scanFiles(files, process.env.RIPPLE_MODULES!, JSON.stringify({ aliases }), (item, json) => (results[item.index] = json), true);
+	scanFiles(files, process.env.RIPPLE_MODULES!, policy, (item, json) => (results[item.index] = json), true);
 	return '[' + results.join(',') + ']';
 }
 

@@ -21,7 +21,7 @@ use crate::graph::{Entry, Graph, Snapshot, Store};
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
 
-// Avoid staging large or executable modules for the declaration-only frontend.
+// Avoid staging large modules or common unsupported constructs.
 // The plugin makes the final decision from the syntax tree.
 fn declaration_source<'a>(path: &str, bytes: &'a [u8]) -> Option<&'a str> {
 	if !path.ends_with(".ts") || path.ends_with(".d.ts") || bytes.len() > 65536 {
@@ -34,6 +34,10 @@ fn declaration_source<'a>(path: &str, bytes: &'a [u8]) -> Option<&'a str> {
 		.and_then(|s| s.split_once("*/"))
 		.map_or(text, |(_, s)| s);
 	if !body.contains('(')
+		|| (body.len() <= 2048
+			&& !["=>", "import(", "`", "namespace ", "if ("]
+				.iter()
+				.any(|word| body.contains(word)))
 		|| ((body.contains("interface ") || body.contains("type "))
 			&& !["class ", "function ", "const ", "let ", "var "]
 				.iter()

@@ -272,7 +272,7 @@ export async function serve(
 ) {
 	let classify: ReturnType<typeof classifier>['classify'] | undefined;
 	let scan: ReturnType<typeof parser> | undefined;
-	let prefixes: string[] = [];
+	let policy: string;
 	// The caller waits for a reply before sending the next batch.
 	let chunks: Uint8Array[] = [];
 	for await (const chunk of Bun.stdin.stream()) {
@@ -299,7 +299,7 @@ export async function serve(
 			}
 		} else if (typeof input === 'object') {
 			if (input.modules) {
-				console.log(modules(input.modules, prefixes));
+				console.log(modules(input.modules, policy!));
 				continue;
 			}
 			if (input.runners) {
@@ -324,22 +324,24 @@ export async function serve(
 		} else {
 			try {
 				const config = parseConfig(input);
-				prefixes = Object.keys(config.pathAliases);
+				const prefixes = Object.keys(config.pathAliases);
 				scan = parser(prefixes, config.moduleLoaders, process.env.RIPPLE_PARSER!);
 				classify = classifier(config).classify;
 				const aliases = Object.entries(config.pathAliases).sort(([a], [b]) => Buffer.byteLength(b) - Buffer.byteLength(a) || compare(a, b));
 				const injectedGlobals = Object.entries(config.injectedGlobals).sort(([a], [b]) => compare(a, b));
+				const pure = {
+					functions: ['Symbol', 'Number', 'String', 'Boolean', 'parseInt', 'parseFloat', ...config.pure.functions],
+					objects: ['Object', 'Math', 'JSON', 'Array', 'Number', 'String', 'Date', ...config.pure.objects],
+					mutators: ['assign', 'defineProperty', 'defineProperties', 'setPrototypeOf', 'freeze', 'seal', 'preventExtensions']
+				};
+				policy = JSON.stringify({ aliases: prefixes, loaders: config.moduleLoaders, pure });
 				console.log(
 					JSON.stringify({
 						Ok: {
 							aliases,
 							injectedGlobals,
 							...config.packages,
-							pure: {
-								functions: ['Symbol', 'Number', 'String', 'Boolean', 'parseInt', 'parseFloat', ...config.pure.functions],
-								objects: ['Object', 'Math', 'JSON', 'Array', 'Number', 'String', 'Date', ...config.pure.objects],
-								mutators: ['assign', 'defineProperty', 'defineProperties', 'setPrototypeOf', 'freeze', 'seal', 'preventExtensions']
-							},
+							pure,
 							implicitMethods: config.implicitMethods,
 							moduleLoaders: config.moduleLoaders
 						}
