@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -163,17 +164,19 @@ export class BrowserViewMainService
     );
   }
 
-  async getOrCreateBrowserView(
+  getOrCreateBrowserView(
     id: string,
     options: IBrowserViewCreateOptions,
   ): Promise<IBrowserViewInfo> {
-    if (this.browserViews.has(id)) {
-      const view = this.browserViews.get(id)!;
-      return this._getViewInfo(view);
-    }
+    return asPromise(() => {
+      if (this.browserViews.has(id)) {
+        const view = this.browserViews.get(id)!;
+        return this._getViewInfo(view);
+      }
 
-    const view = this._createBrowserView(id, options);
-    return this._getViewInfo(view);
+      const view = this._createBrowserView(id, options);
+      return this._getViewInfo(view);
+    });
   }
 
   tryGetBrowserView(id: string): BrowserView | undefined {
@@ -267,8 +270,8 @@ export class BrowserViewMainService
     };
   }
 
-  async getBrowserViews(windowId?: number): Promise<IBrowserViewInfo[]> {
-    return this.getBrowserViewInfos(windowId);
+  getBrowserViews(windowId?: number): Promise<IBrowserViewInfo[]> {
+    return asPromise(() => this.getBrowserViewInfos(windowId));
   }
 
   private getBrowserViewInfos(windowId?: number): IBrowserViewInfo[] {
@@ -303,20 +306,22 @@ export class BrowserViewMainService
     };
   }
 
-  async getState(id: string): Promise<IBrowserViewState> {
-    return this._getBrowserView(id).getState();
+  getState(id: string): Promise<IBrowserViewState> {
+    return asPromise(() => this._getBrowserView(id).getState());
   }
 
-  async setAudience(
+  setAudience(
     id: string,
     audience: IBrowserViewAudience,
     enabled: boolean,
   ): Promise<void> {
-    const view = this._getBrowserView(id);
-    if (enabled && audience.type === "agent") {
-      this.validateAgentAccess(view);
-    }
-    view.setAudience(audience, enabled);
+    return asPromise(() => {
+      const view = this._getBrowserView(id);
+      if (enabled && audience.type === "agent") {
+        this.validateAgentAccess(view);
+      }
+      view.setAudience(audience, enabled);
+    });
   }
 
   validateAgentAccess(view: BrowserView): void {
@@ -336,12 +341,14 @@ export class BrowserViewMainService
     }
   }
 
-  async destroyBrowserView(id: string): Promise<void> {
-    return this.browserViews.deleteAndDispose(id);
+  destroyBrowserView(id: string): Promise<void> {
+    return asPromise(() => this.browserViews.deleteAndDispose(id));
   }
 
-  async setOwner(id: string, owner: IBrowserViewOwner): Promise<void> {
-    this._getBrowserView(id).setOwner(owner);
+  setOwner(id: string, owner: IBrowserViewOwner): Promise<void> {
+    return asPromise(() => {
+      this._getBrowserView(id).setOwner(owner);
+    });
   }
 
   async getAccessibilitySnapshot(
@@ -358,44 +365,44 @@ export class BrowserViewMainService
     return formatBrowserViewAccessibility(tree.nodes, tree.truncated);
   }
 
-  async layout(id: string, bounds: IBrowserViewBounds): Promise<void> {
-    return this._getBrowserView(id).layout(bounds);
+  layout(id: string, bounds: IBrowserViewBounds): Promise<void> {
+    return asPromise(() => this._getBrowserView(id).layout(bounds));
   }
 
-  async setVisible(id: string, visible: boolean): Promise<void> {
-    return this._getBrowserView(id).setVisible(visible);
+  setVisible(id: string, visible: boolean): Promise<void> {
+    return asPromise(() => this._getBrowserView(id).setVisible(visible));
   }
 
   async loadURL(id: string, url: string): Promise<void> {
     return this._getBrowserView(id).loadURL(url);
   }
 
-  async getURL(id: string): Promise<string> {
-    return this._getBrowserView(id).getURL();
+  getURL(id: string): Promise<string> {
+    return asPromise(() => this._getBrowserView(id).getURL());
   }
 
-  async goBack(id: string): Promise<void> {
-    return this._getBrowserView(id).goBack();
+  goBack(id: string): Promise<void> {
+    return asPromise(() => this._getBrowserView(id).goBack());
   }
 
-  async goForward(id: string): Promise<void> {
-    return this._getBrowserView(id).goForward();
+  goForward(id: string): Promise<void> {
+    return asPromise(() => this._getBrowserView(id).goForward());
   }
 
-  async reload(id: string, hard?: boolean): Promise<void> {
-    return this._getBrowserView(id).reload(hard);
+  reload(id: string, hard?: boolean): Promise<void> {
+    return asPromise(() => this._getBrowserView(id).reload(hard));
   }
 
-  async toggleDevTools(id: string): Promise<void> {
-    return this._getBrowserView(id).toggleDevTools();
+  toggleDevTools(id: string): Promise<void> {
+    return asPromise(() => this._getBrowserView(id).toggleDevTools());
   }
 
-  async canGoBack(id: string): Promise<boolean> {
-    return this._getBrowserView(id).canGoBack();
+  canGoBack(id: string): Promise<boolean> {
+    return asPromise(() => this._getBrowserView(id).canGoBack());
   }
 
-  async canGoForward(id: string): Promise<boolean> {
-    return this._getBrowserView(id).canGoForward();
+  canGoForward(id: string): Promise<boolean> {
+    return asPromise(() => this._getBrowserView(id).canGoForward());
   }
 
   async captureScreenshot(
@@ -429,8 +436,10 @@ export class BrowserViewMainService
     return this._getBrowserView(id).clearStorage();
   }
 
-  async setBrowserZoomIndex(id: string, zoomIndex: number): Promise<void> {
-    return this._getBrowserView(id).setBrowserZoomIndex(zoomIndex);
+  setBrowserZoomIndex(id: string, zoomIndex: number): Promise<void> {
+    return asPromise(() =>
+      this._getBrowserView(id).setBrowserZoomIndex(zoomIndex),
+    );
   }
 
   async setDeviceEmulation(
@@ -456,37 +465,45 @@ export class BrowserViewMainService
     return this._getBrowserView(id).untrustCertificate(host, fingerprint);
   }
 
-  async deleteBrowserHistory(
+  deleteBrowserHistory(
     id: string,
     entryIds?: readonly number[],
   ): Promise<void> {
-    this._getBrowserView(id).session.history.delete(entryIds);
+    return asPromise(() => {
+      this._getBrowserView(id).session.history.delete(entryIds);
+    });
   }
 
-  async setPermissions(
+  setPermissions(
     id: string,
     origin: string,
     grants: readonly IPermissionCategoryState[],
   ): Promise<void> {
-    this._getBrowserView(id).session.permissions.set(origin, grants);
+    return asPromise(() => {
+      this._getBrowserView(id).session.permissions.set(origin, grants);
+    });
   }
 
-  async selectDevice(
+  selectDevice(
     id: string,
     requestId: string,
     deviceId: string | null,
   ): Promise<void> {
-    this._getBrowserView(id).selectDevice(requestId, deviceId);
+    return asPromise(() => {
+      this._getBrowserView(id).selectDevice(requestId, deviceId);
+    });
   }
 
-  async respondToDialog(
+  respondToDialog(
     id: string,
     requestId: string,
     response: IBrowserViewDialogResponse,
   ): Promise<void> {
-    if (!this._getBrowserView(id).dialogs.respond(requestId, response)) {
-      throw new Error("The dialog is no longer pending");
-    }
+    return asPromise(() => {
+      if (!this._getBrowserView(id).dialogs.respond(requestId, response)) {
+        throw new Error("The dialog is no longer pending");
+      }
+    });
   }
 
   async clearGlobalStorage(): Promise<void> {
@@ -506,8 +523,8 @@ export class BrowserViewMainService
     );
   }
 
-  async getConsoleLogs(id: string): Promise<string> {
-    return this._getBrowserView(id).getConsoleLogs();
+  getConsoleLogs(id: string): Promise<string> {
+    return asPromise(() => this._getBrowserView(id).getConsoleLogs());
   }
 
   async toggleElementSelection(
@@ -521,51 +538,55 @@ export class BrowserViewMainService
     );
   }
 
-  async setElementComments(
+  setElementComments(
     id: string,
     update: IBrowserElementCommentsUpdate,
   ): Promise<void> {
-    this._getBrowserView(id).inspector.setElementComments(update);
+    return asPromise(() => {
+      this._getBrowserView(id).inspector.setElementComments(update);
+    });
   }
 
   async toggleAreaSelection(id: string, enabled?: boolean): Promise<void> {
     return this._getBrowserView(id).inspector.toggleAreaSelection(enabled);
   }
 
-  async updateWindowConfiguration(
+  updateWindowConfiguration(
     windowId: number,
     config: IBrowserViewWindowConfiguration,
   ): Promise<void> {
-    const oldConfig = this._windowConfigurations.get(windowId);
-    const didThemeChange = !equals(oldConfig?.theme, config.theme);
-    const didProxyChange = !equals(getProxies(oldConfig), getProxies(config));
-    const didUserAgentChange = oldConfig?.userAgent !== config.userAgent;
+    return asPromise(() => {
+      const oldConfig = this._windowConfigurations.get(windowId);
+      const didThemeChange = !equals(oldConfig?.theme, config.theme);
+      const didProxyChange = !equals(getProxies(oldConfig), getProxies(config));
+      const didUserAgentChange = oldConfig?.userAgent !== config.userAgent;
 
-    this._windowConfigurations.set(windowId, config);
-    this._ensureWindowCloseSubscription(windowId);
+      this._windowConfigurations.set(windowId, config);
+      this._ensureWindowCloseSubscription(windowId);
 
-    for (const [, view] of this.browserViews) {
-      if (view.host.windowId === windowId) {
-        if (didThemeChange) {
-          view.inspector.setTheme(config.theme);
-        }
-        if (didUserAgentChange) {
-          view.emulator.setBaseUserAgent(config.userAgent);
-        }
-        // A network without a proxy keeps its previous one rather than use the local network.
-        const proxyInfo = didProxyChange
-          ? getSessionProxyInfo(view.session, config)
-          : undefined;
-        if (proxyInfo) {
-          view.session.remote.acquire(view.id, proxyInfo, windowId);
-        }
-        if (typeof config.maxHistoryEntries === "number") {
-          view.session.history.setMaxEntries(config.maxHistoryEntries);
+      for (const [, view] of this.browserViews) {
+        if (view.host.windowId === windowId) {
+          if (didThemeChange) {
+            view.inspector.setTheme(config.theme);
+          }
+          if (didUserAgentChange) {
+            view.emulator.setBaseUserAgent(config.userAgent);
+          }
+          // A network without a proxy keeps its previous one rather than use the local network.
+          const proxyInfo = didProxyChange
+            ? getSessionProxyInfo(view.session, config)
+            : undefined;
+          if (proxyInfo) {
+            view.session.remote.acquire(view.id, proxyInfo, windowId);
+          }
+          if (typeof config.maxHistoryEntries === "number") {
+            view.session.history.setMaxEntries(config.maxHistoryEntries);
+          }
         }
       }
-    }
 
-    this._recomputeFileAccess();
+      this._recomputeFileAccess();
+    });
   }
 
   private _ensureWindowCloseSubscription(windowId: number): void {
@@ -848,34 +869,38 @@ export class BrowserViewMainService
     }
   }
 
-  async setSessionNetworkRestrictions(
+  setSessionNetworkRestrictions(
     sessionId: string,
     restrictions: ISandboxNetworkRestrictions,
   ): Promise<void> {
-    for (const [, view] of this.browserViews) {
-      if (
-        view.owner.type === "agent" &&
-        view.owner.sessionId === sessionId &&
-        view.session.sandboxSessionId === sessionId
-      ) {
-        view.session.setSandboxNetworkRestrictions(sessionId, restrictions);
+    return asPromise(() => {
+      for (const [, view] of this.browserViews) {
+        if (
+          view.owner.type === "agent" &&
+          view.owner.sessionId === sessionId &&
+          view.session.sandboxSessionId === sessionId
+        ) {
+          view.session.setSandboxNetworkRestrictions(sessionId, restrictions);
+        }
       }
-    }
+    });
   }
 
-  private async openNew(
+  private openNew(
     url: string,
     context: IBrowserViewCreationContext,
     editorOpenRequest: IBrowserViewEditorOpenOptions | undefined,
     source: IntegratedBrowserOpenSource,
   ): Promise<BrowserView> {
-    const targetId = generateUuid();
-    const view = this._createBrowserView(
-      targetId,
-      { ...context, initialUrl: url || undefined, openSource: source },
-      editorOpenRequest,
-    );
-    return view;
+    return asPromise(() => {
+      const targetId = generateUuid();
+      const view = this._createBrowserView(
+        targetId,
+        { ...context, initialUrl: url || undefined, openSource: source },
+        editorOpenRequest,
+      );
+      return view;
+    });
   }
 
   private async showContextMenu(

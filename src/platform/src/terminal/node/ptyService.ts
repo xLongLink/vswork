@@ -5,6 +5,7 @@
 
 import { execFile, exec } from "child_process";
 import {
+  asPromise,
   AutoOpenBarrier,
   ProcessTimeRunOnceScheduler,
   Promises,
@@ -70,6 +71,7 @@ import { localize } from "@vswork/core/nls.js";
 import { ignoreProcessNames } from "./childProcessMonitor.js";
 import {
   onUnexpectedError,
+  getErrorMessage,
   ErrorNoTelemetry,
 } from "@vswork/core/common/errors.js";
 import { ShellIntegrationAddon } from "../common/xterm/shellIntegrationAddon.js";
@@ -81,12 +83,7 @@ import { memoize } from "@vswork/core/common/decorators.js";
 import * as performance from "@vswork/core/common/performance.js";
 import pkg from "@xterm/headless";
 import { AutoRepliesPtyServiceContribution } from "./terminalContrib/autoReplies/autoRepliesContribController.js";
-import {
-  hasKey,
-  isFunction,
-  isNumber,
-  isString,
-} from "@vswork/core/common/types.js";
+import { hasKey, isNumber, isString } from "@vswork/core/common/types.js";
 import { getWindowsBuildNumberAsync } from "@vswork/core/node/windowsVersion.js";
 
 type XtermTerminal = pkg.Terminal;
@@ -115,19 +112,18 @@ interface ITraceRpcArgs {
   simulatedLatency: number;
 }
 
-export function traceRpc(
-  _target: Object,
+export function traceRpc<Args extends unknown[], Result>(
+  _target: object,
   key: string,
-  descriptor: PropertyDescriptor,
+  descriptor: { value?: (...args: Args) => Promise<Result> },
 ) {
-  if (!isFunction(descriptor.value)) {
+  if (typeof descriptor.value !== "function") {
     throw new Error("not supported");
   }
-  const fnKey = "value";
   const fn = descriptor.value;
-  descriptor[fnKey] = async function <
+  descriptor.value = async function <
     TThis extends { traceRpcArgs: ITraceRpcArgs },
-  >(this: TThis, ...args: unknown[]) {
+  >(this: TThis, ...args: Args) {
     if (this.traceRpcArgs.logService.getLevel() === LogLevel.Trace) {
       const sanitizedArgs = sanitizeArgsForLogging(fn.name, args);
       this.traceRpcArgs.logService.trace(
@@ -137,7 +133,7 @@ export function traceRpc(
     if (this.traceRpcArgs.simulatedLatency) {
       await timeout(this.traceRpcArgs.simulatedLatency);
     }
-    let result: unknown;
+    let result: Result;
     try {
       result = await fn.apply(this, args);
     } catch (e) {
@@ -299,9 +295,8 @@ export class PtyService extends Disposable implements IPtyService {
       new RequestStore(undefined, this._logService),
     );
     this._register(
-      this._detachInstanceRequestStore.onCreateRequest(
-        this._onDidRequestDetach.fire,
-        this._onDidRequestDetach,
+      this._detachInstanceRequestStore.onCreateRequest((request) =>
+        this._onDidRequestDetach.fire(request),
       ),
     );
 
@@ -313,9 +308,11 @@ export class PtyService extends Disposable implements IPtyService {
   }
 
   @traceRpc
-  async refreshIgnoreProcessNames(names: string[]): Promise<void> {
-    ignoreProcessNames.length = 0;
-    ignoreProcessNames.push(...names);
+  refreshIgnoreProcessNames(names: string[]): Promise<void> {
+    return asPromise(() => {
+      ignoreProcessNames.length = 0;
+      ignoreProcessNames.push(...names);
+    });
   }
 
   @traceRpc
@@ -357,7 +354,11 @@ export class PtyService extends Disposable implements IPtyService {
         {},
         (err, stdout) => {
           if (err) {
-            return reject("Problem occurred when listing active processes");
+            return reject(
+              new Error("Problem occurred when listing active processes", {
+                cause: err,
+              }),
+            );
           }
           resolve(stdout);
         },
@@ -370,7 +371,9 @@ export class PtyService extends Disposable implements IPtyService {
       if (processId) {
         try {
           process.kill(Number.parseInt(processId));
-        } catch {}
+        } catch (error) {
+          this._logService.trace("Could not stop process on port", port, error);
+        }
       } else {
         throw new Error(`Processes for port ${port} were not found`);
       }
@@ -496,12 +499,14 @@ export class PtyService extends Disposable implements IPtyService {
   }
 
   @traceRpc
-  async shutdownAll(): Promise<void> {
-    this.dispose();
+  shutdownAll(): Promise<void> {
+    return asPromise(() => {
+      this.dispose();
+    });
   }
 
   @traceRpc
-  async createProcess(
+  createProcess(
     shellLaunchConfig: IShellLaunchConfig,
     cwd: string,
     cols: number,
@@ -516,79 +521,81 @@ export class PtyService extends Disposable implements IPtyService {
     isReviving?: boolean,
     rawReviveBuffer?: string,
   ): Promise<number> {
-    if (shellLaunchConfig.attachPersistentProcess) {
-      throw new Error(
-        "Attempt to create a process when attach object was provided",
+    return asPromise(() => {
+      if (shellLaunchConfig.attachPersistentProcess) {
+        throw new Error(
+          "Attempt to create a process when attach object was provided",
+        );
+      }
+      const id = ++this._lastPtyId;
+      const process = new TerminalProcess(
+        shellLaunchConfig,
+        cwd,
+        cols,
+        rows,
+        env,
+        executableEnv,
+        options,
+        this._logService,
+        this._productService,
       );
-    }
-    const id = ++this._lastPtyId;
-    const process = new TerminalProcess(
-      shellLaunchConfig,
-      cwd,
-      cols,
-      rows,
-      env,
-      executableEnv,
-      options,
-      this._logService,
-      this._productService,
-    );
-    const processLaunchOptions: IPersistentTerminalProcessLaunchConfig = {
-      env,
-      executableEnv,
-      options,
-    };
-    const persistentProcess = new PersistentTerminalProcess(
-      id,
-      process,
-      workspaceId,
-      workspaceName,
-      shouldPersist,
-      cols,
-      rows,
-      processLaunchOptions,
-      unicodeVersion,
-      this._reconnectConstants,
-      this._logService,
-      isReviving && isString(shellLaunchConfig.initialText)
-        ? shellLaunchConfig.initialText
-        : undefined,
-      rawReviveBuffer,
-      shellLaunchConfig.icon,
-      shellLaunchConfig.color,
-      shellLaunchConfig.name,
-      shellLaunchConfig.fixedDimensions,
-    );
-    process.onProcessExit((event) => {
-      for (const contrib of this._contributions) {
-        contrib.handleProcessDispose(id);
-      }
-      persistentProcess.dispose();
-      this._ptys.delete(id);
-      this._onProcessExit.fire({ id, event });
+      const processLaunchOptions: IPersistentTerminalProcessLaunchConfig = {
+        env,
+        executableEnv,
+        options,
+      };
+      const persistentProcess = new PersistentTerminalProcess(
+        id,
+        process,
+        workspaceId,
+        workspaceName,
+        shouldPersist,
+        cols,
+        rows,
+        processLaunchOptions,
+        unicodeVersion,
+        this._reconnectConstants,
+        this._logService,
+        isReviving && isString(shellLaunchConfig.initialText)
+          ? shellLaunchConfig.initialText
+          : undefined,
+        rawReviveBuffer,
+        shellLaunchConfig.icon,
+        shellLaunchConfig.color,
+        shellLaunchConfig.name,
+        shellLaunchConfig.fixedDimensions,
+      );
+      process.onProcessExit((event) => {
+        for (const contrib of this._contributions) {
+          contrib.handleProcessDispose(id);
+        }
+        persistentProcess.dispose();
+        this._ptys.delete(id);
+        this._onProcessExit.fire({ id, event });
+      });
+      persistentProcess.onProcessData((event) =>
+        this._onProcessData.fire({ id, event }),
+      );
+      persistentProcess.onProcessReplay((event) =>
+        this._onProcessReplay.fire({ id, event }),
+      );
+      persistentProcess.onProcessReady((event) =>
+        this._onProcessReady.fire({ id, event }),
+      );
+      persistentProcess.onProcessOrphanQuestion(() =>
+        this._onProcessOrphanQuestion.fire({ id }),
+      );
+      persistentProcess.onDidChangeProperty((property) =>
+        this._onDidChangeProperty.fire({ id, property }),
+      );
+      persistentProcess.onPersistentProcessReady(() => {
+        for (const contrib of this._contributions) {
+          contrib.handleProcessReady(id, process);
+        }
+      });
+      this._ptys.set(id, persistentProcess);
+      return id;
     });
-    persistentProcess.onProcessData((event) =>
-      this._onProcessData.fire({ id, event }),
-    );
-    persistentProcess.onProcessReplay((event) =>
-      this._onProcessReplay.fire({ id, event }),
-    );
-    persistentProcess.onProcessReady((event) =>
-      this._onProcessReady.fire({ id, event }),
-    );
-    persistentProcess.onProcessOrphanQuestion(() =>
-      this._onProcessOrphanQuestion.fire({ id }),
-    );
-    persistentProcess.onDidChangeProperty((property) =>
-      this._onDidChangeProperty.fire({ id, property }),
-    );
-    persistentProcess.onPersistentProcessReady(() => {
-      for (const contrib of this._contributions) {
-        contrib.handleProcessReady(id, process);
-      }
-    });
-    this._ptys.set(id, persistentProcess);
-    return id;
   }
 
   @traceRpc
@@ -605,40 +612,48 @@ export class PtyService extends Disposable implements IPtyService {
     } catch (e) {
       this._logService.warn(
         `Persistent process reconnection "${id}" failed`,
-        e.message,
+        getErrorMessage(e),
       );
       throw e;
     }
   }
 
   @traceRpc
-  async updateTitle(
+  updateTitle(
     id: number,
     title: string,
     titleSource: TitleEventSource,
   ): Promise<void> {
-    this._throwIfNoPty(id).setTitle(title, titleSource);
+    return asPromise(() => {
+      this._throwIfNoPty(id).setTitle(title, titleSource);
+    });
   }
 
   @traceRpc
-  async updateIcon(
+  updateIcon(
     id: number,
     userInitiated: boolean,
     icon:
       URI | { light: URI; dark: URI } | { id: string; color?: { id: string } },
     color?: string,
   ): Promise<void> {
-    this._throwIfNoPty(id).setIcon(userInitiated, icon, color);
+    return asPromise(() => {
+      this._throwIfNoPty(id).setIcon(userInitiated, icon, color);
+    });
   }
 
   @traceRpc
-  async clearBuffer(id: number): Promise<void> {
-    this._throwIfNoPty(id).clearBuffer()?.catch(onUnexpectedError);
+  clearBuffer(id: number): Promise<void> {
+    return asPromise(() => {
+      this._throwIfNoPty(id).clearBuffer()?.catch(onUnexpectedError);
+    });
   }
 
   @traceRpc
-  async setParentWindow(id: number, handle: VSBuffer): Promise<void> {
-    this._throwIfNoPty(id).setParentWindow(handle);
+  setParentWindow(id: number, handle: VSBuffer): Promise<void> {
+    return asPromise(() => {
+      this._throwIfNoPty(id).setParentWindow(handle);
+    });
   }
 
   @traceRpc
@@ -664,10 +679,12 @@ export class PtyService extends Disposable implements IPtyService {
   }
 
   @traceRpc
-  async reduceConnectionGraceTime(): Promise<void> {
-    for (const pty of this._ptys.values()) {
-      pty.reduceGraceTime();
-    }
+  reduceConnectionGraceTime(): Promise<void> {
+    return asPromise(() => {
+      for (const pty of this._ptys.values()) {
+        pty.reduceGraceTime();
+      }
+    });
   }
 
   @traceRpc
@@ -688,8 +705,8 @@ export class PtyService extends Disposable implements IPtyService {
   }
 
   @traceRpc
-  async getPerformanceMarks(): Promise<performance.PerformanceMark[]> {
-    return performance.getMarks();
+  getPerformanceMarks(): Promise<performance.PerformanceMark[]> {
+    return asPromise(() => performance.getMarks());
   }
 
   @traceRpc
@@ -703,43 +720,49 @@ export class PtyService extends Disposable implements IPtyService {
   }
 
   @traceRpc
-  async shutdown(id: number, immediate: boolean): Promise<void> {
-    // Don't throw if the pty is already shutdown
-    return this._ptys.get(id)?.shutdown(immediate);
+  shutdown(id: number, immediate: boolean): Promise<void> {
+    return asPromise(() => {
+      // Don't throw if the pty is already shutdown
+      return this._ptys.get(id)?.shutdown(immediate);
+    });
   }
   @traceRpc
-  async input(id: number, data: string): Promise<void> {
-    const pty = this._throwIfNoPty(id);
-    if (pty) {
-      for (const contrib of this._contributions) {
-        contrib.handleProcessInput(id, data);
+  input(id: number, data: string): Promise<void> {
+    return asPromise(() => {
+      const pty = this._throwIfNoPty(id);
+      if (pty) {
+        for (const contrib of this._contributions) {
+          contrib.handleProcessInput(id, data);
+        }
+        pty.input(data);
       }
-      pty.input(data);
-    }
+    });
   }
   @traceRpc
-  async sendSignal(id: number, signal: string): Promise<void> {
-    return this._throwIfNoPty(id).sendSignal(signal);
+  sendSignal(id: number, signal: string): Promise<void> {
+    return asPromise(() => this._throwIfNoPty(id).sendSignal(signal));
   }
   @traceRpc
   async processBinary(id: number, data: string): Promise<void> {
     return this._throwIfNoPty(id).writeBinary(data);
   }
   @traceRpc
-  async resize(
+  resize(
     id: number,
     cols: number,
     rows: number,
     pixelWidth?: number,
     pixelHeight?: number,
   ): Promise<void> {
-    const pty = this._throwIfNoPty(id);
-    if (pty) {
-      for (const contrib of this._contributions) {
-        contrib.handleProcessResize(id, cols, rows, pixelWidth, pixelHeight);
+    return asPromise(() => {
+      const pty = this._throwIfNoPty(id);
+      if (pty) {
+        for (const contrib of this._contributions) {
+          contrib.handleProcessResize(id, cols, rows, pixelWidth, pixelHeight);
+        }
+        pty.resize(cols, rows, pixelWidth, pixelHeight);
       }
-      pty.resize(cols, rows, pixelWidth, pixelHeight);
-    }
+    });
   }
   @traceRpc
   async getInitialCwd(id: number): Promise<string> {
@@ -750,12 +773,14 @@ export class PtyService extends Disposable implements IPtyService {
     return this._throwIfNoPty(id).getCwd();
   }
   @traceRpc
-  async acknowledgeDataEvent(id: number, charCount: number): Promise<void> {
-    return this._throwIfNoPty(id).acknowledgeDataEvent(charCount);
+  acknowledgeDataEvent(id: number, charCount: number): Promise<void> {
+    return asPromise(() =>
+      this._throwIfNoPty(id).acknowledgeDataEvent(charCount),
+    );
   }
   @traceRpc
-  async setUnicodeVersion(id: number, version: "6" | "11"): Promise<void> {
-    return this._throwIfNoPty(id).setUnicodeVersion(version);
+  setUnicodeVersion(id: number, version: "6" | "11"): Promise<void> {
+    return asPromise(() => this._throwIfNoPty(id).setUnicodeVersion(version));
   }
 
   @traceRpc
@@ -767,12 +792,12 @@ export class PtyService extends Disposable implements IPtyService {
     return this._throwIfNoPty(id).setNextCommandId(commandLine, commandId);
   }
   @traceRpc
-  async getLatency(): Promise<IPtyHostLatencyMeasurement[]> {
-    return [];
+  getLatency(): Promise<IPtyHostLatencyMeasurement[]> {
+    return asPromise(() => []);
   }
   @traceRpc
-  async orphanQuestionReply(id: number): Promise<void> {
-    return this._throwIfNoPty(id).orphanQuestionReply();
+  orphanQuestionReply(id: number): Promise<void> {
+    return asPromise(() => this._throwIfNoPty(id).orphanQuestionReply());
   }
 
   @traceRpc
@@ -783,15 +808,12 @@ export class PtyService extends Disposable implements IPtyService {
   }
 
   @traceRpc
-  async getEnvironment(): Promise<IProcessEnvironment> {
-    return { ...process.env };
+  getEnvironment(): Promise<IProcessEnvironment> {
+    return asPromise(() => ({ ...process.env }));
   }
 
   @traceRpc
-  async getWslPath(
-    original: string,
-    direction: "unix-to-win" | "win-to-unix" | unknown,
-  ): Promise<string> {
+  async getWslPath(original: string, direction: unknown): Promise<string> {
     if (direction === "win-to-unix") {
       if (isLinux) {
         // Use this distro's mount configuration; the remote shell handles quoting.
@@ -865,7 +887,8 @@ export class PtyService extends Disposable implements IPtyService {
 
   private async _getWSLExecutablePath(): Promise<string | undefined> {
     const useWSLexe = (await getWindowsBuildNumberAsync()) >= 16299;
-    const is32ProcessOn64Windows = process.env.hasOwnProperty(
+    const is32ProcessOn64Windows = Object.hasOwn(
+      process.env,
       "PROCESSOR_ARCHITEW6432",
     );
     const systemRoot = process.env["SystemRoot"];
@@ -880,26 +903,30 @@ export class PtyService extends Disposable implements IPtyService {
   }
 
   @traceRpc
-  async getRevivedPtyNewId(
+  getRevivedPtyNewId(
     workspaceId: string,
     id: number,
   ): Promise<number | undefined> {
-    try {
-      return this._revivedPtyIdMap.get(
-        this._getRevivingProcessId(workspaceId, id),
-      )?.newId;
-    } catch (e) {
-      this._logService.warn(
-        `Couldn't find terminal ID ${workspaceId}-${id}`,
-        e.message,
-      );
-    }
-    return undefined;
+    return asPromise(() => {
+      try {
+        return this._revivedPtyIdMap.get(
+          this._getRevivingProcessId(workspaceId, id),
+        )?.newId;
+      } catch (e) {
+        this._logService.warn(
+          `Couldn't find terminal ID ${workspaceId}-${id}`,
+          getErrorMessage(e),
+        );
+      }
+      return undefined;
+    });
   }
 
   @traceRpc
-  async setTerminalLayoutInfo(args: ISetTerminalLayoutInfoArgs): Promise<void> {
-    this._workspaceLayoutInfos.set(args.workspaceId, args);
+  setTerminalLayoutInfo(args: ISetTerminalLayoutInfoArgs): Promise<void> {
+    return asPromise(() => {
+      this._workspaceLayoutInfos.set(args.workspaceId, args);
+    });
   }
 
   @traceRpc
@@ -988,7 +1015,7 @@ export class PtyService extends Disposable implements IPtyService {
     } catch (e) {
       this._logService.warn(
         `Couldn't get layout info, a terminal was probably disconnected`,
-        e.message,
+        getErrorMessage(e),
       );
       this._logService.debug(
         "Reattach to wrong terminal debug info - layout info by id",
@@ -1277,30 +1304,34 @@ class PersistentTerminalProcess extends Disposable {
     this._register(this.onProcessData((e) => this._serializer.handleData(e)));
   }
 
-  async attach(): Promise<void> {
-    if (
-      !this._disconnectRunner1.isScheduled() &&
-      !this._disconnectRunner2.isScheduled()
-    ) {
-      this._logService.warn(
-        `Persistent process "${this._persistentProcessId}": Process had no disconnect runners but was an orphan`,
-      );
-    }
-    this._disconnectRunner1.cancel();
-    this._disconnectRunner2.cancel();
+  attach(): Promise<void> {
+    return asPromise(() => {
+      if (
+        !this._disconnectRunner1.isScheduled() &&
+        !this._disconnectRunner2.isScheduled()
+      ) {
+        this._logService.warn(
+          `Persistent process "${this._persistentProcessId}": Process had no disconnect runners but was an orphan`,
+        );
+      }
+      this._disconnectRunner1.cancel();
+      this._disconnectRunner2.cancel();
+    });
   }
 
-  async detach(forcePersist?: boolean): Promise<void> {
-    // Keep the process around if it was indicated to persist and it has had some iteraction or
-    // was replayed
-    if (
-      this.shouldPersistTerminal &&
-      (this._interactionState.value !== InteractionState.None || forcePersist)
-    ) {
-      this._disconnectRunner1.schedule();
-    } else {
-      this.shutdown(true);
-    }
+  detach(forcePersist?: boolean): Promise<void> {
+    return asPromise(() => {
+      // Keep the process around if it was indicated to persist and it has had some iteraction or
+      // was replayed
+      if (
+        this.shouldPersistTerminal &&
+        (this._interactionState.value !== InteractionState.None || forcePersist)
+      ) {
+        this._disconnectRunner1.schedule();
+      } else {
+        this.shutdown(true);
+      }
+    });
   }
 
   serializeNormalBuffer(): Promise<IPtyHostProcessReplayEvent> {
@@ -1316,15 +1347,17 @@ class PersistentTerminalProcess extends Disposable {
     return this._terminalProcess.refreshProperty(type);
   }
 
-  async updateProperty<T extends ProcessPropertyType>(
+  updateProperty<T extends ProcessPropertyType>(
     type: T,
     value: IProcessPropertyMap[T],
   ): Promise<void> {
-    if (type === ProcessPropertyType.FixedDimensions) {
-      return this._setFixedDimensions(
-        value as IProcessPropertyMap[ProcessPropertyType.FixedDimensions],
-      );
-    }
+    return asPromise(() => {
+      if (type === ProcessPropertyType.FixedDimensions) {
+        return this._setFixedDimensions(
+          value as IProcessPropertyMap[ProcessPropertyType.FixedDimensions],
+        );
+      }
+    });
   }
 
   async start(): Promise<
@@ -1403,9 +1436,11 @@ class PersistentTerminalProcess extends Disposable {
 
     return this._terminalProcess.resize(cols, rows, pixelWidth, pixelHeight);
   }
-  async clearBuffer(): Promise<void> {
-    this._serializer.clearBuffer();
-    this._terminalProcess.clearBuffer();
+  clearBuffer(): Promise<void> {
+    return asPromise(() => {
+      this._serializer.clearBuffer();
+      this._terminalProcess.clearBuffer();
+    });
   }
   setParentWindow(handle: VSBuffer): void {
     this._terminalProcess.setParentWindow(handle);
@@ -1418,11 +1453,10 @@ class PersistentTerminalProcess extends Disposable {
     // TODO: Pass in unicode version in ctor
   }
 
-  async setNextCommandId(
-    commandLine: string,
-    commandId: string,
-  ): Promise<void> {
-    this._serializer.setNextCommandId?.(commandLine, commandId);
+  setNextCommandId(commandLine: string, commandId: string): Promise<void> {
+    return asPromise(() => {
+      this._serializer.setNextCommandId?.(commandLine, commandId);
+    });
   }
 
   acknowledgeDataEvent(charCount: number): void {
@@ -1537,7 +1571,7 @@ class MutationLogger<T> {
 
   private _log(reason: string): void {
     this._logService.debug(
-      `MutationLogger "${this._name}" set to "${this._value}", reason: ${reason}`,
+      `MutationLogger "${this._name}" set to "${String(this._value)}", reason: ${reason}`,
     );
   }
 }
