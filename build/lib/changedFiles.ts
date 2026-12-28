@@ -34,7 +34,6 @@ const hygieneFullCheckPaths = [
   "build/hygiene.ts",
   "build/tasks.ts",
   "build/filters.ts",
-  "build/lib/formatter.ts",
   "bunfig.toml",
   "build/stylelint.ts",
   "build/lib/stylelint/",
@@ -118,24 +117,6 @@ function git(args: readonly string[]): string {
     );
   }
   return result.stdout.toString();
-}
-
-// Leave room for flags and quoting within the Windows command line limit.
-export function splitFiles(
-  files: readonly string[],
-  maxLength = 24000,
-): string[][] {
-  const batches: string[][] = [];
-  let length = 0;
-  for (const file of files) {
-    if (!length || length + file.length + 3 > maxLength) {
-      batches.push([]);
-      length = 0;
-    }
-    batches[batches.length - 1].push(file);
-    length += file.length + 3;
-  }
-  return batches;
 }
 
 /**

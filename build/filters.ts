@@ -221,23 +221,6 @@ export const copyrightFilter = Object.freeze<string[]>([
   "!src/core/src/common/signals-core/**",
 ]);
 
-export const tsFormattingFilter = Object.freeze<string[]>([
-  "{build,src,test,tools}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}",
-  "!src/*/dist/**",
-  "!src/*/src/*/**/*.d.ts",
-  "!src/typings/**/*.d.ts",
-  "!src/extensions/**/*.d.ts",
-  "!**/fixtures/**",
-  "!**/typings/**",
-  "!**/node_modules/**",
-  "!src/extensions/**/colorize-fixtures/**",
-  "!src/extensions/vscode-api-tests/testWorkspace/**",
-  "!src/extensions/vscode-api-tests/testWorkspace2/**",
-  "!src/extensions/html-language-features/server/lib/jquery.d.ts",
-  "!src/extensions/terminal-suggest/src/shell/zshBuiltinsCache.ts",
-  "!src/extensions/terminal-suggest/src/shell/fishBuiltinsCache.ts",
-]);
-
 export const stylelintFilter = Object.freeze<string[]>([
   "src/*/src/**/*.css",
   "src/*/tests/**/*.css",

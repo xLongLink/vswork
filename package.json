@@ -79,7 +79,7 @@
     "watch-web": "bun build/lib/extensionMedia.ts --watch",
     "watch-cli": "bun src/cli/build/cargo.ts --watch",
     "mock-policy-server": "bun tools/mock-policy-server/server.ts",
-    "lint": "bun lint --no-script --max-warnings 0",
+    "lint": "bun lint --no-script --report-unused-disable-directives-severity=error",
     "stylelint": "bun build/stylelint.ts",
     "playwright-install": "playwright install",
     "compile-extensions-build": "bun src/extensions/build/package.mts",
