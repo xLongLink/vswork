@@ -115,12 +115,10 @@ export class VscodeDevShareProvider
           remote.name === repository.state.HEAD?.upstream?.remote
         ) {
           repo = foundRepo;
-          return;
         } else if (foundRepo && !repo) {
           repo = foundRepo;
         }
       }
-      return;
     });
 
     if (!repo) {

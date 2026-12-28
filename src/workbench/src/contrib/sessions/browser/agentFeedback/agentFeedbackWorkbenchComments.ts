@@ -856,7 +856,7 @@ export class AgentFeedbackWorkbenchCommentsContribution
           comment.sessionResource,
           comment.sourceId,
         );
-        return;
+        return undefined;
     }
   }
 

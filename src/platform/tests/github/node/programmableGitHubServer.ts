@@ -624,7 +624,6 @@ export class ProgrammableGitHubServer extends Disposable {
           "application/json",
           { ...step, headers: { ...headers, ...step.headers } },
         );
-        return;
       }
     }
   }

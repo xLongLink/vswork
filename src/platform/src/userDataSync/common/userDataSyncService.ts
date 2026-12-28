@@ -634,8 +634,6 @@ export class UserDataSyncService
         return undefined;
       },
     );
-
-    return;
   }
 
   async accept(

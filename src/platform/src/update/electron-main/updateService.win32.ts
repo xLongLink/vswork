@@ -1026,7 +1026,7 @@ export class Win32UpdateService
       } catch (err) {
         const error = err as NodeJS.ErrnoException;
         if (error && error.code === "ENOENT") {
-          return;
+          return undefined;
         } else {
           this.logService.warn(
             `update#unlink: failed to unlink ${basename(path)}`,

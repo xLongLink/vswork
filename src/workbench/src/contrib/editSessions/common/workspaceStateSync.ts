@@ -48,9 +48,7 @@ import { IWorkspaceIdentityService } from "../../../services/workspaces/common/w
 
 class NullBackupStoreService implements IUserDataSyncLocalStoreService {
   _serviceBrand: undefined;
-  async writeResource(): Promise<void> {
-    return;
-  }
+  async writeResource(): Promise<void> {}
   async getAllResourceRefs(): Promise<IResourceRefHandle[]> {
     return [];
   }

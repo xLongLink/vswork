@@ -120,5 +120,5 @@ function findEditPoint(
   if (winner > -1) {
     return new vscode.Selection(lineNum, winner + 1, lineNum, winner + 1);
   }
-  return;
+  return undefined;
 }

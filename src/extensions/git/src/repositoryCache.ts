@@ -159,7 +159,7 @@ export class RepositoryCache {
       }
       return folderPathOrWorkspaceFile;
     } catch {
-      return;
+      return undefined;
     }
   }
 

@@ -81,5 +81,5 @@ export async function getOSReleaseInfo(
     await handle.close();
   }
 
-  return;
+  return undefined;
 }

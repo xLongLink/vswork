@@ -298,8 +298,6 @@ export class NotebookCellList
           notebookEditorCursorAtLineBoundaryContext.set("none");
           break;
       }
-
-      return;
     };
 
     // Cursor Boundary context
@@ -1216,7 +1214,7 @@ export class NotebookCellList
       return getEditorAttachedPromise(cell);
     }
 
-    return;
+    return undefined;
   }
 
   private _revealInternal(
@@ -1635,7 +1633,6 @@ export class NotebookCellList
     this.view.updateElementHeight(index, size, null);
     this.viewZones.layout();
     this.cellOverlays.layout();
-    return;
   }
 
   changeViewZones(

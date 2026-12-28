@@ -235,11 +235,11 @@ export class DesktopDetailPanelCoordinator extends Disposable {
           SESSIONS_FILES_CONTAINER_ID,
           false,
         );
-        return;
+        break;
       case DetailPanelTarget.Hidden:
       case DetailPanelTarget.EditorHidden:
       case DetailPanelTarget.Preserve:
-        return;
+        break;
     }
   }
 }

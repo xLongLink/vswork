@@ -1336,7 +1336,6 @@ class FindWidget<T, TFilterData> extends Disposable {
           e.stopPropagation();
           // Upward through history
           this.findInput.inputBox.showPreviousValue();
-          return;
         }
       }),
     );
@@ -3594,7 +3593,6 @@ class TreeNodeListMouseController<T, TFilterData, TRef> extends MouseController<
     const target = e.browserEvent.target as HTMLElement;
     if (!isStickyScrollContainer(target) && !isStickyScrollElement(target)) {
       super.onMouseDown(e);
-      return;
     }
   }
 
@@ -3604,7 +3602,6 @@ class TreeNodeListMouseController<T, TFilterData, TRef> extends MouseController<
     const target = e.browserEvent.target as HTMLElement;
     if (!isStickyScrollContainer(target) && !isStickyScrollElement(target)) {
       super.onContextMenu(e);
-      return;
     }
   }
 }

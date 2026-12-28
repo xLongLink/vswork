@@ -459,7 +459,6 @@ export class PromptFilesLocator {
         }
         if (parentFolders.some((folder) => e.affects(folder.searchRoot))) {
           eventEmitter.fire();
-          return;
         }
       }),
     );

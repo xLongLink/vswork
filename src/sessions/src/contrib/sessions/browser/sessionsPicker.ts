@@ -31,7 +31,7 @@ export function groupSessionsForPicker(
   const groupSession = (session: ISession, remaining: ISession[]): void => {
     const status = session.status.read(reader);
     if (session.isArchived.read(reader)) {
-      return;
+      return undefined;
     } else if (status === SessionStatus.NeedsInput) {
       needsInput.push(session);
     } else if (!isActiveSessionStatus(status) && !session.isRead.read(reader)) {

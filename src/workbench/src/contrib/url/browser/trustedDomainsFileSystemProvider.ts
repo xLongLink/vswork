@@ -181,9 +181,7 @@ export class TrustedDomainsFileSystemProvider
 
   watch(resource: URI, opts: IWatchOptions): IDisposable {
     return {
-      dispose() {
-        return;
-      },
+      dispose() {},
     };
   }
   mkdir(resource: URI): Promise<void> {

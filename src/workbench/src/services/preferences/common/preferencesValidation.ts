@@ -152,7 +152,7 @@ export function getInvalidTypeError(
     );
   }
 
-  return;
+  return undefined;
 }
 
 function valueValidatesAsType(value: any, type: string): boolean {

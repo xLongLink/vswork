@@ -966,7 +966,6 @@ export class PreferencesService
       ) {
         try {
           await this.textFileService.write(resource, contents);
-          return;
         } catch (error2) {
           throw new Error(
             nls.localize(

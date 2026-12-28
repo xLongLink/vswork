@@ -225,7 +225,7 @@ export class TerminalCompletionItem extends SimpleCompletionItem {
           }
         }
       } catch (error) {
-        return;
+        return undefined;
       }
     })();
 

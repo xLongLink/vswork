@@ -181,7 +181,7 @@ class KernelStatus extends Disposable implements IWorkbenchContribution {
 
     if (all.length === 0) {
       // no kernel -> no status
-      return;
+      return undefined;
     } else if (selected || suggested) {
       // selected or single kernel
       let kernel = selected;

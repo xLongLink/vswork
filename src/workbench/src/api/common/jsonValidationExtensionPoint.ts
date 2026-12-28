@@ -181,7 +181,6 @@ export class JSONValidationExtensionPoint {
                 "'configuration.jsonValidation.url' must be an absolute URL or start with './'  to reference schemas located in the extension.",
               ),
             );
-            return;
           }
         });
       }

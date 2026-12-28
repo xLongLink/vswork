@@ -790,7 +790,6 @@ export class MainThreadEditorTabs implements MainThreadEditorTabsShape {
     }
     // Move the editor to the target group
     sourceGroup.moveEditor(editorInput, targetGroup, { index, preserveFocus });
-    return;
   }
 
   async $closeTab(tabIds: string[], preserveFocus?: boolean): Promise<boolean> {

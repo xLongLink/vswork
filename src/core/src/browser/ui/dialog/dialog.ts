@@ -455,7 +455,6 @@ export class Dialog extends Disposable {
           button: this.options.cancelId || 0,
           checkboxChecked: this.checkbox ? this.checkbox.checked : undefined,
         });
-        return;
       };
       this._register(toDisposable(close));
 

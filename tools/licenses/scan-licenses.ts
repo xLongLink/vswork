@@ -375,7 +375,6 @@ export function fetchCratesIoJson(
         if (data.length > MAX_BODY_SIZE) {
           req.destroy();
           resolve(undefined);
-          return;
         }
       });
       res.on("end", () => {
@@ -1182,7 +1181,6 @@ export function fetchNpmRegistryJson(
         if (data.length > MAX_BODY_SIZE) {
           req.destroy();
           resolve(undefined);
-          return;
         }
       });
       res.on("end", () => {

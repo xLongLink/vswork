@@ -1634,7 +1634,6 @@ export class Task implements vscode.Task {
       this.clear();
       this._problemMatchers = [];
       this._hasDefinedMatchers = false;
-      return;
     } else {
       this.clear();
       this._problemMatchers = value;

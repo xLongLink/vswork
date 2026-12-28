@@ -1476,9 +1476,7 @@ export class TerminalService extends Disposable implements ITerminalService {
     sourceInstance = this._terminalEditorService.getInstanceFromResource(e.uri);
     if (sourceInstance) {
       this.moveToTerminalView(sourceInstance, instance, e.side);
-      return;
     }
-    return;
   }
 
   registerProcessSupport(isSupported: boolean): void {

@@ -191,7 +191,7 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
           return userDataSyncStoreClient;
         } catch (error) {
           this.logService.error(error);
-          return;
+          return undefined;
         }
       })();
     }

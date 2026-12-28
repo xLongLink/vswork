@@ -468,7 +468,6 @@ export class ChannelServer<TContext = string>
           responseTypeToStr(response.type),
           response.data,
         );
-        return;
       }
     }
   }
@@ -951,7 +950,6 @@ export class ChannelClient implements IChannelClient, IDisposable {
           RequestInitiator.LocalSide,
           requestTypeToStr(request.type),
         );
-        return;
       }
     }
   }

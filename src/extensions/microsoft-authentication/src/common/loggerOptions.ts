@@ -44,7 +44,7 @@ export class MsalLoggerOptions {
         return;
       default:
         this._output.debug(message);
-        return;
+        break;
     }
   }
 

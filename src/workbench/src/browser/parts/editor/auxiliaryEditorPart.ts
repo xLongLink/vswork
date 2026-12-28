@@ -639,7 +639,7 @@ export class AuxiliaryEditorPartImpl
   }
 
   protected override saveState(): void {
-    return; // disabled, auxiliary editor part state is tracked outside
+    // disabled, auxiliary editor part state is tracked outside
   }
 
   close(options?: {

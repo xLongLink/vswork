@@ -517,7 +517,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
                 [extension],
                 EnablementState.EnabledByEnvironment,
               );
-              return;
+              break;
             default:
               break;
           }

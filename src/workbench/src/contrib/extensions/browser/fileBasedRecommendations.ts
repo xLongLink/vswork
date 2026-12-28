@@ -444,7 +444,7 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
         [...importantRecommendations],
       )
     ) {
-      return;
+      return undefined;
     }
   }
 

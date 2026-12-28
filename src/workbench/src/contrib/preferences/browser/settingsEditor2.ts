@@ -1017,7 +1017,6 @@ export class SettingsEditor2 extends EditorPane {
         );
         if (control) {
           (<HTMLElement>control).focus();
-          return;
         }
       }
     } else if (this._currentFocusContext === SettingsFocusContext.SettingTree) {
@@ -2680,13 +2679,11 @@ export class SettingsEditor2 extends EditorPane {
         this.refreshSingleElement(elements[0]);
       } else {
         // Refresh requested for a key that we don't know about
-        return;
+        return undefined;
       }
     } else {
       this.refreshTree();
     }
-
-    return;
   }
 
   private refreshSingleElement(element: SettingsTreeSettingElement): void {
@@ -3256,7 +3253,6 @@ export class SettingsEditor2 extends EditorPane {
 
       this.rootElement.classList.remove("no-results");
       this.splitView.el.style.visibility = "visible";
-      return;
     } else {
       const count = this.searchResultModel.getUniqueResultsCount();
       let resultString: string;

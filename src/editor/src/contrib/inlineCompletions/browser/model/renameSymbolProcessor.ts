@@ -498,7 +498,6 @@ class RenameSymbolRunnable {
         newName,
         this._cancellationTokenSource.token,
       );
-      return;
     } else {
       this._promise = this.sendNesRenameRequest(
         textModel,

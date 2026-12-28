@@ -1232,7 +1232,6 @@ function deliverMockedResponse(
       const timer = setTimeout(() => res.destroy(), 10_000);
       timer.unref();
       res.on("close", () => clearTimeout(timer));
-      return;
     }
   }
 }

@@ -368,7 +368,7 @@ export class CommentThreadBody<
       };
     }
 
-    return;
+    return undefined;
   }
 
   async updateCommentThread(

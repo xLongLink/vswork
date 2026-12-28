@@ -357,7 +357,7 @@ export class NotebookMultiTextDiffEditor extends EditorPane {
             c.original?.uri.toString() === uri.toString()
           );
         default:
-          return;
+          return undefined;
       }
     });
   }

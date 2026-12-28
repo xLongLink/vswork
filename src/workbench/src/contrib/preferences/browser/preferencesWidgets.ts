@@ -181,7 +181,7 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
       case KeyCode.Enter:
       case KeyCode.Space:
         this.onClick(event);
-        return;
+        break;
     }
   }
 

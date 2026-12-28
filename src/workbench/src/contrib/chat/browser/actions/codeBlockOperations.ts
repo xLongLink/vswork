@@ -676,9 +676,7 @@ export class ApplyCodeBlockOperation {
 
     if (result.done) {
       return {
-        async *[Symbol.asyncIterator]() {
-          return;
-        },
+        async *[Symbol.asyncIterator]() {},
       };
     }
 

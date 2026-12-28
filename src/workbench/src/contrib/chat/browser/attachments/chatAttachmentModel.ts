@@ -75,7 +75,6 @@ export class ChatAttachmentModel extends Disposable {
       if (context) {
         this.addContext(context);
       }
-      return;
     } else if (uri.scheme === Schemas.vscodeBrowser) {
       const entry =
         await this.chatAttachmentResolveService.resolveEditorAttachContext({
@@ -84,7 +83,6 @@ export class ChatAttachmentModel extends Disposable {
       if (entry) {
         this.addContext(entry);
       }
-      return;
     } else {
       this.addContext(this.asFileVariableEntry(uri, range));
     }

@@ -268,7 +268,7 @@ export class AutoInstallerFs
       await vsfs.stat(incomingUri.with({ path: join(ret, "package.json") }));
       return ret;
     } catch (e) {
-      return;
+      return undefined;
     }
   }
 }

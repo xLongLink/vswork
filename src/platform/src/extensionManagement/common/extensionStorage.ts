@@ -196,7 +196,6 @@ export class ExtensionStorageService
         versions.push(extensionIdWithVersion.version);
         this._onDidChangeExtensionStorageToSync.fire();
       }
-      return;
     }
   }
 

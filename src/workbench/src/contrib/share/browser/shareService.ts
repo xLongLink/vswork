@@ -147,7 +147,7 @@ export class ShareService implements IShareService {
       return selected.provider.provideShare(item, token);
     }
 
-    return;
+    return undefined;
   }
 }
 

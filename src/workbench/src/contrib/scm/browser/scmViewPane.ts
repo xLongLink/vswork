@@ -2901,10 +2901,9 @@ export class SCMViewPane extends ViewPane {
 
   private async open(e: IOpenEvent<TreeElement | undefined>): Promise<void> {
     if (!e.element) {
-      return;
+      return undefined;
     } else if (isSCMRepository(e.element)) {
       this.scmViewService.focus(e.element);
-      return;
     } else if (isSCMInput(e.element)) {
       this.scmViewService.focus(e.element.repository);
 
@@ -2920,22 +2919,16 @@ export class SCMViewPane extends ViewPane {
           setTimeout(() => this.tree.setSelection([]));
         }
       }
-
-      return;
     } else if (isSCMActionButton(e.element)) {
       this.scmViewService.focus(e.element.repository);
 
       // Focus the action button
       this.actionButtonRenderer.focusActionButton(e.element);
       this.tree.setFocus([], e.browserEvent);
-
-      return;
     } else if (isSCMRepositoryNotice(e.element)) {
       this.scmViewService.focus(e.element.repository);
       this.noticeRenderer.focusNotice(e.element);
       this.tree.setFocus([], e.browserEvent);
-
-      return;
     } else if (isSCMResourceGroup(e.element)) {
       const provider = e.element.provider;
       const repository = Iterable.find(
@@ -2945,7 +2938,6 @@ export class SCMViewPane extends ViewPane {
       if (repository) {
         this.scmViewService.focus(repository);
       }
-      return;
     } else if (isSCMStructuralDiffElement(e.element)) {
       const element = e.element;
       if (
@@ -2969,7 +2961,6 @@ export class SCMViewPane extends ViewPane {
       if (repository) {
         this.scmViewService.focus(repository);
       }
-      return;
     } else if (isSCMResource(e.element)) {
       if (
         e.element.command?.id === API_OPEN_EDITOR_COMMAND_ID ||
@@ -3031,7 +3022,6 @@ export class SCMViewPane extends ViewPane {
       if (repository) {
         this.scmViewService.focus(repository);
       }
-      return;
     }
   }
 

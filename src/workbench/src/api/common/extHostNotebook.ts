@@ -698,7 +698,6 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
             ),
         ),
       );
-      return;
     };
 
     await runFileQueries(viewTypeFileTargets, token, textQuery);
@@ -801,9 +800,8 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
           cellResults: cellMatches,
         };
         results.set(uri, fileMatch);
-        return;
       } catch (e) {
-        return;
+        return undefined;
       }
     });
 
@@ -837,8 +835,6 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
         options,
       );
     }
-
-    return;
   }
 
   private _resourceForError(uri: URI): string {

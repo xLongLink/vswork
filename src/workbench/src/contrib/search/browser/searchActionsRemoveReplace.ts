@@ -194,7 +194,6 @@ registerAction2(
       }
 
       viewer.domFocus();
-      return;
     }
   },
 );

@@ -89,7 +89,6 @@ export const manageTrustedDomainSettingsCommand = {
   handler: async (accessor: ServicesAccessor) => {
     const editorService = accessor.get(IEditorService);
     await openInEditor(editorService, TRUSTED_DOMAINS_URI);
-    return;
   },
 };
 

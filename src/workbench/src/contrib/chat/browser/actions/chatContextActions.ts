@@ -627,7 +627,6 @@ export class AttachSearchResultAction extends Action2 {
       logService.trace(
         `InsertSearchResultAction: failed to insert "${insertText}"`,
       );
-      return;
     }
   }
 }

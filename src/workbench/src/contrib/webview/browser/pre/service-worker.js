@@ -540,7 +540,6 @@ sw.addEventListener("message", async (event) => {
     }
     default: {
       console.log("Unknown message");
-      return;
     }
   }
 });

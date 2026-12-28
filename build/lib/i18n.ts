@@ -562,7 +562,6 @@ export function createXlfFilesForCoreBundle(): ThroughStream {
         "error",
         new Error(`File ${file.relative} is not a core meta data file.`),
       );
-      return;
     }
   });
 }
@@ -758,7 +757,6 @@ export function createXlfFilesForExtensions(): ThroughStream {
                 "error",
                 new Error(`${file.path} is not a valid extension nls file`),
               );
-              return;
             }
           },
           function (done) {

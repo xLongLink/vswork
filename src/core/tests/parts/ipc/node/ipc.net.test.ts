@@ -144,7 +144,6 @@ class Ether {
       this._ba.length = 0;
       this._a.emit("data", data);
       setTimeout(() => this._deliver(), 0);
-      return;
     }
   }
 }

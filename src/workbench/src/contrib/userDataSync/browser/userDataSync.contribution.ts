@@ -123,7 +123,6 @@ class UserDataSyncReportIssueContribution
             ],
           },
         });
-        return;
       }
     }
   }

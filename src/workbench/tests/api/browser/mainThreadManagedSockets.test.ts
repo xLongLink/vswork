@@ -52,7 +52,7 @@ suite("MainThreadManagedSockets", () => {
           d.add(
             this.onDidFire.event(() => {
               if (this.events.some(test)) {
-                return;
+                resolve();
               }
             }),
           );

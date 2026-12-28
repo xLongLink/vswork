@@ -222,9 +222,7 @@ export class NotebookDiffViewModel
       this.model.modified.notebook,
       diffResult,
     );
-    if (isEqual(cellDiffInfo, this.originalCellViewModels, this.model)) {
-      return;
-    } else {
+    if (!isEqual(cellDiffInfo, this.originalCellViewModels, this.model)) {
       await raceCancellation(
         this.updateViewModels(
           cellDiffInfo,

@@ -2119,8 +2119,6 @@ export class DebugModel extends Disposable implements IDebugModel {
       await (<Thread>thread).fetchCallStack(levels);
       this._onDidChangeCallStack.fire();
     }
-
-    return;
   }
 
   refreshTopOfCallstack(

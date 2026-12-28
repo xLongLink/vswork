@@ -532,7 +532,6 @@ export class FindModel extends Disposable {
           findMatches,
           this._matchesCountBeforeIndex(findMatches, matchAfterSelection),
         );
-        return;
       } else {
         // there are still some search results in current cell
         let currMatchRangeInEditor =
@@ -576,7 +575,6 @@ export class FindModel extends Disposable {
             findMatches,
             this._matchesCountBeforeIndex(findMatches, matchAfterSelection),
           );
-          return;
         }
       }
     } else {

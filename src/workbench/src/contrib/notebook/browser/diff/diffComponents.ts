@@ -1146,8 +1146,6 @@ abstract class AbstractElementRenderer extends Disposable {
           );
         }),
       );
-
-      return;
     } else {
       this._metadataEditor = this.instantiationService.createInstance(
         CodeEditorWidget,

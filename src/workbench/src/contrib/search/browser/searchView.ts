@@ -2169,7 +2169,6 @@ export class SearchView extends ViewPane {
 
     if (this.inputPatternExcludes.inputHasFocus()) {
       this.selectTreeIfNotSelected();
-      return;
     }
   }
 
@@ -2204,7 +2203,6 @@ export class SearchView extends ViewPane {
 
     if (this.tree.isDOMFocused()) {
       this.moveFocusFromResults();
-      return;
     }
   }
 

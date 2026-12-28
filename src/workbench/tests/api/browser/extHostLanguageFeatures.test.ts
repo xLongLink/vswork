@@ -1980,9 +1980,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.RenameProvider {
-          provideRenameEdits(): any {
-            return;
-          }
+          provideRenameEdits(): any {}
         })(),
       ),
     );

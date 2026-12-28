@@ -113,8 +113,6 @@ export class GitProtocolHandler implements UriHandler {
           Uri.parse("https://aka.ms/vscode-download-git"),
         );
       }
-
-      return;
     } else {
       const cloneTarget = cloneUri.toString(true);
       this.logger.info(

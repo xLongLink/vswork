@@ -251,7 +251,7 @@ function getNextAttribute(
     }
   }
 
-  return;
+  return undefined;
 }
 
 function getPrevAttribute(
@@ -323,5 +323,5 @@ function getPrevAttribute(
     }
   }
 
-  return;
+  return undefined;
 }

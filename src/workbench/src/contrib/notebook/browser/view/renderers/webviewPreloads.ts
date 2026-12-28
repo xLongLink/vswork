@@ -173,7 +173,7 @@ async function webviewPreloads(ctx: PreloadContext) {
         };
       }
     }
-    return;
+    return undefined;
   }
   let lastFocusedOutput: { id: string } | undefined = undefined;
   const handleOutputFocusOut = (event: FocusEvent) => {
@@ -434,7 +434,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 
     if ((e.key === "a" && e.ctrlKey) || (e.metaKey && e.key === "a")) {
       e.preventDefault(); // We will handle selection in editor code.
-      return;
     }
   };
 

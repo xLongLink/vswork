@@ -796,7 +796,6 @@ export abstract class SimpleFindReplaceWidget extends Widget {
       if (e.equals(KeyCode.Escape)) {
         this.hide();
         e.preventDefault();
-        return;
       }
     });
 

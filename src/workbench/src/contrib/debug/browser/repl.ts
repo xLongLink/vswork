@@ -1774,7 +1774,7 @@ registerAction2(
         );
         return evaluation?.body.result;
       } catch (e) {
-        return;
+        return undefined;
       }
     }
   },

@@ -424,7 +424,6 @@ export class BrowserUrlBarWidget extends Disposable {
             e.preventDefault();
             event.stopPropagation();
             this._selectAll();
-            return;
           }
         },
       ),

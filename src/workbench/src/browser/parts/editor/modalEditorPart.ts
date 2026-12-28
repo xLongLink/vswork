@@ -2143,7 +2143,7 @@ class ModalEditorPartImpl extends EditorPart implements IModalEditorPart {
   }
 
   protected override saveState(): void {
-    return; // disabled, modal editor part state is not persisted
+    // disabled, modal editor part state is not persisted
   }
 
   async close(options?: {

@@ -3440,7 +3440,7 @@ export class SCMHistoryViewPane extends ViewPane {
     e: IOpenEvent<TreeElement | undefined>,
   ): Promise<void> {
     if (!e.element) {
-      return;
+      return undefined;
     } else if (isSCMHistoryItemChangeViewModelTreeElement(e.element)) {
       const input = getHistoryItemChangeEditorInput(e.element);
       if (input) {

@@ -714,7 +714,6 @@ export class OutputService
       } finally {
         modelRef.dispose();
       }
-      return;
     } finally {
       if (channels.length > 1) {
         Registry.as<IOutputChannelRegistry>(

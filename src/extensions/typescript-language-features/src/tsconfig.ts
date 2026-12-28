@@ -171,7 +171,7 @@ export async function openProjectConfigOrPromptToCreate(
         rootPath,
         client.configuration,
       );
-      return;
+      break;
   }
 }
 

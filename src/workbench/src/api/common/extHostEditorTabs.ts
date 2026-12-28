@@ -513,7 +513,7 @@ export class ExtHostEditorTabs implements IExtHostEditorTabs {
             changed: [tab.apiObject],
           }),
         );
-        return;
+        break;
     }
   }
 
@@ -527,7 +527,7 @@ export class ExtHostEditorTabs implements IExtHostEditorTabs {
         }
       }
     }
-    return;
+    return undefined;
   }
 
   private _findExtHostTabGroupFromApi(

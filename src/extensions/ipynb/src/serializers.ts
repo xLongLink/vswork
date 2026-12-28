@@ -347,7 +347,7 @@ function getOutputStreamType(output: NotebookCellOutput): string | undefined {
       : "stdout";
   }
 
-  return;
+  return undefined;
 }
 
 type JupyterOutput =

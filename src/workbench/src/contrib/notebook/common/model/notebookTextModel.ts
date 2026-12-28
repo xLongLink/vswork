@@ -1498,8 +1498,6 @@ export class NotebookTextModel
       synchronous: synchronous,
       endSelectionState: endSelections,
     });
-
-    return;
   }
 
   private _removeCell(

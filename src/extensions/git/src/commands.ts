@@ -5153,7 +5153,6 @@ export class CommandCenter {
     } else if (choice === openWorktreeInNewWindow) {
       await this.openWorktreeInNewWindow(worktreeRepository);
     }
-    return;
   }
 
   @command("git.deleteWorktree", {

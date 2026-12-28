@@ -1331,7 +1331,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
       }
     }
 
-    return;
+    return undefined;
   }
 
   private async getRelativePathFileResults(
@@ -1373,7 +1373,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
       return resources;
     }
 
-    return;
+    return undefined;
   }
 
   /**

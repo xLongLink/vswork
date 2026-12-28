@@ -158,9 +158,6 @@ export class InlineChatEditReviewSession
     this._externalEditListener.clear();
     try {
       await this._processExternalEdits(response);
-      if (this._store.isDisposed) {
-        return;
-      }
     } finally {
       if (!this._store.isDisposed) {
         for (const entry of this._entries.values()) {
@@ -283,9 +280,6 @@ export class InlineChatEditReviewSession
     this._externalEditEntriesInFlight.set(edit.uri, createEntry);
     try {
       await createEntry;
-      if (this._store.isDisposed) {
-        return;
-      }
     } finally {
       if (this._externalEditEntriesInFlight.get(edit.uri) === createEntry) {
         this._externalEditEntriesInFlight.delete(edit.uri);
@@ -317,9 +311,6 @@ export class InlineChatEditReviewSession
       true,
       editKind,
     );
-    if (this._store.isDisposed) {
-      return;
-    }
   }
 
   private async _readCurrentContent(resource: URI): Promise<string> {

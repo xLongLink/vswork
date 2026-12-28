@@ -367,7 +367,7 @@ export function getEmmetMode(
   ) {
     return language;
   }
-  return;
+  return undefined;
 }
 
 const closeBrace = 125;
@@ -539,7 +539,7 @@ export function parsePartialStylesheet(
       document.getText().substring(startOffset, endOffset);
     return parseStylesheet(buffer);
   } catch (e) {
-    return;
+    return undefined;
   }
 }
 
@@ -575,7 +575,7 @@ export function getFlatNode(
         return getFlatNodeChildren(htmlChild.children);
       }
     }
-    return;
+    return undefined;
   }
 
   function getFlatNodeChildren(children: FlatNode[]): FlatNode | undefined {
@@ -585,7 +585,7 @@ export function getFlatNode(
         return foundChild;
       }
     }
-    return;
+    return undefined;
   }
 
   return getFlatNodeChildren(root.children);
@@ -1008,7 +1008,7 @@ export function getEmbeddedCssNodeIfAny(
       }
     }
   }
-  return;
+  return undefined;
 }
 
 export function isStyleAttribute(

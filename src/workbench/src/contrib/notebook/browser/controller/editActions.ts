@@ -1007,7 +1007,7 @@ registerAction2(
       }
       action.run();
       context.notebookEditor.focus();
-      return;
+      return undefined;
     }
   },
 );

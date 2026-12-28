@@ -8358,9 +8358,7 @@ export class VoiceSessionController
       // The backend's direct response can still be playing when the model
       // settles to idle. Requesting the summary here queues a second reading
       // of that same turn, which may surface just before its next prompt.
-      if (this._hasResponseAudioInFlight(sessionKey)) {
-        return;
-      } else {
+      if (!this._hasResponseAudioInFlight(sessionKey)) {
         this._narrate(sessionId, "response", lastResponseSummary);
         if (
           alreadyNarrated ||

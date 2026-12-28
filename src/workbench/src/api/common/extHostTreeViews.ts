@@ -1023,7 +1023,7 @@ class ExtHostTreeView<T> extends Disposable {
         return node.item;
       }
     }
-    return;
+    return undefined;
   }
 
   private _resolveUnknownParentChain(element: T): Promise<TreeNode[]> {

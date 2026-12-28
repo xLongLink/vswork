@@ -391,7 +391,6 @@ export function matchCellBasedOnSimilarties(
     if (percentage < 90 || (i === 0 && results.length === 1)) {
       trackMappedIndexes(i, index);
       results[i].original = index;
-      return;
     }
   });
 

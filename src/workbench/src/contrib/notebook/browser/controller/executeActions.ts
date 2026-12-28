@@ -5,10 +5,8 @@
 
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
-import { isEqual } from "@vswork/core/common/resources.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
-import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -158,23 +156,6 @@ async function runCell(
       handleAutoReveal(firstCell, context.notebookEditor);
     }
     await context.notebookEditor.executeNotebookCells(selectedCells);
-  }
-
-  let foundEditor: ICodeEditor | undefined = undefined;
-  for (const [, codeEditor] of context.notebookEditor.codeEditors) {
-    if (
-      isEqual(
-        codeEditor.getModel()?.uri,
-        (context.cell ?? context.selectedCells?.[0])?.uri,
-      )
-    ) {
-      foundEditor = codeEditor;
-      break;
-    }
-  }
-
-  if (!foundEditor) {
-    return;
   }
 }
 
@@ -804,7 +785,7 @@ registerAction2(
             );
           }
         }
-        return;
+        return undefined;
       } else {
         const nextCell = context.notebookEditor.cellAt(idx + 1);
         if (nextCell) {

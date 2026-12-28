@@ -528,7 +528,6 @@ export class ReviewZoneWidget
           this._isExpanded
         ) {
           this.hide();
-          return;
         }
       }),
     );

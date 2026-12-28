@@ -1370,7 +1370,6 @@ export class NotebookViewModel
         { edits: textEdits },
         { quotableLabel: "Notebook Replace All" },
       );
-      return;
     });
   }
 

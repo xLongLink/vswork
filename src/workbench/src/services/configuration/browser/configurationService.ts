@@ -989,7 +989,7 @@ export class WorkspaceService
 
       case ConfigurationTarget.LAYOUT:
         await this.reloadLayoutConfiguration();
-        return;
+        break;
     }
   }
 

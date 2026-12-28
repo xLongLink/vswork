@@ -191,7 +191,7 @@ export class PatternInputWidget extends Widget {
         return;
       case KeyCode.Escape:
         this._onCancel.fire();
-        return;
+        break;
     }
   }
 }

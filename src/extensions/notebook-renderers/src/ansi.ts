@@ -570,6 +570,6 @@ export function calcANSI8bitColor(colorNumber: number): RGBA | undefined {
     const colorLevel: number = Math.round((colorNumber / 23) * 255);
     return new RGBA(colorLevel, colorLevel, colorLevel);
   } else {
-    return;
+    return undefined;
   }
 }

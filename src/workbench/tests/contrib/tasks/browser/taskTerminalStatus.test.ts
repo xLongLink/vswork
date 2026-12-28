@@ -64,9 +64,7 @@ class TestTaskService implements Partial<ITaskService> {
 }
 
 class TestaccessibilitySignalService implements Partial<IAccessibilitySignalService> {
-  async playSignal(cue: AccessibilitySignal): Promise<void> {
-    return;
-  }
+  async playSignal(cue: AccessibilitySignal): Promise<void> {}
 }
 
 class TestTerminal extends Disposable implements Partial<ITerminalInstance> {

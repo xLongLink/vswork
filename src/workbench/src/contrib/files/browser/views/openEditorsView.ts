@@ -507,7 +507,7 @@ export class OpenEditorsView extends ViewPane {
       this.list.onDidOpen((e) => {
         const element = e.element;
         if (!element) {
-          return;
+          return undefined;
         } else if (element instanceof OpenEditor) {
           if (dom.isMouseEvent(e.browserEvent) && e.browserEvent.button === 1) {
             return; // middle click already handled above: closes the editor

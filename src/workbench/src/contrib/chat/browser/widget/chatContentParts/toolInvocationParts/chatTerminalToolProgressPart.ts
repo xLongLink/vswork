@@ -1321,7 +1321,6 @@ export class ChatTerminalToolProgressPart
       if (resolvedImmediately?.endMarker) {
         commandDetectionListener.clear();
         this._handleCommandCompletion(resolvedImmediately.exitCode);
-        return;
       }
     };
 

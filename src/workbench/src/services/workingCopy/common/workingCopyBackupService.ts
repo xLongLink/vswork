@@ -832,9 +832,7 @@ export class InMemoryWorkingCopyBackupService
     });
   }
 
-  async joinBackups(): Promise<void> {
-    return;
-  }
+  async joinBackups(): Promise<void> {}
 }
 
 /*

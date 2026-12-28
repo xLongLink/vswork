@@ -101,9 +101,7 @@ export const ServerNullTelemetryService = new (class
   extends NullTelemetryServiceShape
   implements IServerTelemetryService
 {
-  async updateInjectedTelemetryLevel(): Promise<void> {
-    return;
-  } // No-op, telemetry is already disabled
+  async updateInjectedTelemetryLevel(): Promise<void> {} // No-op, telemetry is already disabled
 })();
 
 export const IServerTelemetryService = refineServiceDecorator<

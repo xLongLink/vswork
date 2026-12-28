@@ -299,7 +299,6 @@ export abstract class SimpleFindWidget
       if (e.equals(KeyCode.Escape)) {
         this.hide();
         e.preventDefault();
-        return;
       }
     });
 

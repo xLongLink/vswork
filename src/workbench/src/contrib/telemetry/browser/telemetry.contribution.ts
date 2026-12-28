@@ -999,7 +999,7 @@ export class ConfigurationTelemetryContribution
           settingValue: this.getValueToReport(key, target),
           source,
         });
-        return;
+        break;
     }
   }
 }

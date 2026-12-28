@@ -2221,7 +2221,6 @@ export class CommentController
             : (widget) => widget.expand(true),
         );
         this.processNextThreadToAdd();
-        return;
       } else {
         this.addCommentAtLine(commentRange, e);
       }
@@ -2420,7 +2419,6 @@ export class CommentController
       this.editor.getId(),
     );
     this.processNextThreadToAdd();
-    return;
   }
 
   private getExistingCommentEditorOptions(editor: ICodeEditor) {

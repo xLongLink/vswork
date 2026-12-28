@@ -166,14 +166,11 @@ export abstract class BreadcrumbsPicker<TInput, TElement> {
     this._disposables.add(
       this._tree.onDidOpen(async (e) => {
         const { element, editorOptions, sideBySide } = e;
-        const didReveal = await this._revealElement(
+        await this._revealElement(
           element,
           { ...editorOptions, preserveFocus: false },
           sideBySide,
         );
-        if (!didReveal) {
-          return;
-        }
       }),
     );
     this._disposables.add(

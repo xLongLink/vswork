@@ -120,6 +120,6 @@ export class CollapsedCodeCellExecutionIcon extends Disposable {
       };
     }
 
-    return;
+    return undefined;
   }
 }

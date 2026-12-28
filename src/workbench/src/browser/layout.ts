@@ -3447,7 +3447,7 @@ export abstract class Layout
 
         break;
       default:
-        return; // Cannot resize other parts
+        break; // Cannot resize other parts
     }
   }
 

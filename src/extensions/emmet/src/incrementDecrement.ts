@@ -118,7 +118,7 @@ export function locate(
     return new vscode.Range(pos.line, start, pos.line, end);
   }
 
-  return;
+  return undefined;
 }
 
 /**

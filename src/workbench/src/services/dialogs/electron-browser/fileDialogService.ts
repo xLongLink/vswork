@@ -222,7 +222,7 @@ export class FileDialogService
         return uri;
       }
     }
-    return;
+    return undefined;
   }
 
   private toNativeSaveDialogOptions(
@@ -257,7 +257,7 @@ export class FileDialogService
       return URI.file(result.filePath);
     }
 
-    return;
+    return undefined;
   }
 
   async showOpenDialog(

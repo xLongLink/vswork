@@ -487,7 +487,6 @@ export class RemoteTunnelWorkbenchContribution
       if (status.type === "connected") {
         this.connectionInfo = status.info;
         this.connectionStateContext.set("connected");
-        return;
       }
     };
 

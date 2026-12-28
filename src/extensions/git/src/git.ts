@@ -1017,7 +1017,6 @@ export class Git {
       "safe.directory",
       repositoryPath,
     ]);
-    return;
   }
 }
 

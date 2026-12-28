@@ -39,7 +39,6 @@ export function runSafeAsync<T>(
         (result) => {
           if (token.isCancellationRequested) {
             resolve(cancelValue());
-            return;
           } else {
             resolve(result);
           }
@@ -69,7 +68,6 @@ export function runSafe<T, E>(
           const result = func();
           if (token.isCancellationRequested) {
             resolve(cancelValue());
-            return;
           } else {
             resolve(result);
           }

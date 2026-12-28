@@ -310,7 +310,7 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
       );
       return metadataEdit;
     }
-    return;
+    return undefined;
   }
 
   private analyzeMissingAttachments(document: vscode.TextDocument): void {

@@ -308,7 +308,7 @@ export class DebugVisualizerService implements IDebugVisualizerService {
       );
     } catch (e) {
       this.logService.warn("Failed to get visualized node", e);
-      return;
+      return undefined;
     }
   }
 

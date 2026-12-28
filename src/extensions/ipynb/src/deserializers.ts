@@ -433,7 +433,7 @@ function createNotebookCellDataFromJupyterCell(
     }
   }
 
-  return;
+  return undefined;
 }
 
 /**

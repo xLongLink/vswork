@@ -568,7 +568,7 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
       }
       domNode = domNode.parentElement;
     }
-    return;
+    return undefined;
   }
 }
 

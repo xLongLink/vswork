@@ -503,7 +503,7 @@ export class InteractiveEditor
         };
       }
     }
-    return;
+    return undefined;
   }
 
   override async setInput(

@@ -455,7 +455,7 @@ export class CellDiffSingleSideRenderer implements IListRenderer<
             templateData,
           ),
         );
-        return;
+        break;
       default:
         break;
     }
@@ -637,7 +637,7 @@ export class CellDiffSideBySideRenderer implements IListRenderer<
             templateData,
           ),
         );
-        return;
+        break;
       default:
         break;
     }

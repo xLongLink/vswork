@@ -160,7 +160,7 @@ export class LazyCreateExtensionHostManager
         `contains ${extensionsDelta.myToAdd.length} new extension(s) (installed or enabled): ${extensionsDelta.myToAdd.map((extId) => extId.value)}`,
       );
       await actual.ready();
-      return;
+      return undefined;
     }
   }
 

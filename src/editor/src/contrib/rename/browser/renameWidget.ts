@@ -973,7 +973,7 @@ class RenameCandidateListView {
     if (focusedElement !== undefined) {
       return focusedElement.newSymbolName;
     }
-    return;
+    return undefined;
   }
 
   public focusNext(): boolean {

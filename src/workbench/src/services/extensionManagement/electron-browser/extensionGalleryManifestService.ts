@@ -366,7 +366,7 @@ export class WorkbenchExtensionGalleryManifestService
             );
             this.update(null, ExtensionGalleryManifestStatus.AccessDenied);
           }
-          return;
+          break;
       }
     } catch (error) {
       if (token.isCancellationRequested) {

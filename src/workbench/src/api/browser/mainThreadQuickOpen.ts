@@ -392,7 +392,7 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
   ) {
     const icon = target.iconPathDto;
     if (!icon) {
-      return;
+      return undefined;
     } else if (ThemeIcon.isThemeIcon(icon)) {
       // TODO: Since IQuickPickItem and IQuickInputButton do not support ThemeIcon directly, the color ID is lost here.
       // We should consider changing changing iconPath/iconClass to IconPath in both interfaces.

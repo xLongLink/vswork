@@ -589,7 +589,6 @@ export class SessionDesktopEditor extends EditorPane {
           this.forwarding = false;
           this.connect(preview);
         }
-        return;
       }
     }
   }
@@ -776,7 +775,7 @@ export class SessionDesktopEditor extends EditorPane {
         if (state.reason === "notForwarded") {
           this.ports?.refresh();
         }
-        return;
+        break;
     }
   }
 
@@ -892,7 +891,6 @@ export class SessionDesktopEditor extends EditorPane {
         } else {
           this.update(ports, ports.state.get(), ports.desktopSupport?.get());
         }
-        return;
       }
     }
   }

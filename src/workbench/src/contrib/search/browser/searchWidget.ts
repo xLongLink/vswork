@@ -142,7 +142,6 @@ function stopPropagationForMultiLineUpwards(
     textarea.selectionStart > 0
   ) {
     event.stopPropagation();
-    return;
   }
 }
 
@@ -158,7 +157,6 @@ function stopPropagationForMultiLineDownwards(
     textarea.selectionEnd < textarea.value.length
   ) {
     event.stopPropagation();
-    return;
   }
 }
 

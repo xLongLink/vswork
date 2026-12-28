@@ -1467,7 +1467,7 @@ function checkYamlSubset(
       for (const item of node.items) {
         checkYamlSubset(content, item, report);
       }
-      return;
+      break;
   }
 }
 

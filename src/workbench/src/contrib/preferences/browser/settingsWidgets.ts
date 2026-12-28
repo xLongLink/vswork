@@ -279,7 +279,7 @@ export abstract class AbstractListSettingWidget<
   };
 
   protected renderHeader(): HTMLElement | undefined {
-    return;
+    return undefined;
   }
 
   protected isAddButtonVisible(): boolean {
@@ -977,9 +977,7 @@ export class ExcludeSettingWidget extends ListSettingWidget<IIncludeExcludeDataI
     rowElement: HTMLElement,
     item: IIncludeExcludeDataItem,
     idx: number,
-  ) {
-    return;
-  }
+  ) {}
 
   protected override addTooltipsToRow(
     rowElementGroup: RowElementGroup,
@@ -1043,9 +1041,7 @@ export class IncludeSettingWidget extends ListSettingWidget<IIncludeExcludeDataI
     rowElement: HTMLElement,
     item: IIncludeExcludeDataItem,
     idx: number,
-  ) {
-    return;
-  }
+  ) {}
 
   protected override addTooltipsToRow(
     rowElementGroup: RowElementGroup,

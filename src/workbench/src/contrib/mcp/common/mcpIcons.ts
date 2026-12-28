@@ -91,7 +91,7 @@ function validateIcon(
   logger.debug(
     `Ignoring icon with unsupported scheme: ${icon.src}. Allowed: data:, http:, https:, file:`,
   );
-  return;
+  return undefined;
 }
 
 export function parseAndValidateMcpIcon(

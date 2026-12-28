@@ -127,7 +127,7 @@ export class LogLevelMonitor extends Disposable {
             true,
           );
         }
-        return;
+        return undefined;
       });
   }
 }

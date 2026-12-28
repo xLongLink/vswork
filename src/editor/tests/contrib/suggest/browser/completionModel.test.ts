@@ -46,9 +46,7 @@ export function createSuggestItem(
   };
   const provider: languages.CompletionItemProvider = {
     _debugDisplayName: "test",
-    provideCompletionItems(): any {
-      return;
-    },
+    provideCompletionItems(): any {},
   };
 
   return new CompletionItem(position, suggestion, container, provider);

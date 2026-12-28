@@ -162,7 +162,7 @@ export class TaskQuickPick extends Disposable {
       ];
       return disposable;
     }
-    return;
+    return undefined;
   }
 
   private _createTaskEntry(

@@ -1450,7 +1450,6 @@ registerAction2(
       );
 
       editorService.openEditor(input, { pinned: true });
-      return;
     }
   },
 );
