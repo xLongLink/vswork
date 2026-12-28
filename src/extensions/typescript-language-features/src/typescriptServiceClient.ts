@@ -5,6 +5,7 @@
 
 import * as path from "path";
 import * as vscode from "vscode";
+import { isRecord } from "./utils/objects";
 import {
   ServiceConfigurationProvider,
   SyntaxServerConfiguration,
@@ -36,7 +37,9 @@ import { PluginManager } from "./tsServer/plugins";
 import * as Proto from "./tsServer/protocol/protocol";
 import { EventName } from "./tsServer/protocol/protocol.const";
 import {
+  ExecuteInfo,
   ITypeScriptServer,
+  RequestExecution,
   TsServerLog,
   TsServerProcessFactory,
   TypeScriptServerExitEvent,
@@ -74,55 +77,53 @@ interface ToCancelOnResourceChanged {
   cancel(): void;
 }
 
-namespace ServerState {
-  export const enum Type {
-    None,
-    Running,
-    Errored,
-  }
-
-  export const None = { type: Type.None } as const;
-
-  export class Running {
-    readonly type = Type.Running;
-
-    constructor(
-      public readonly server: ITypeScriptServer,
-
-      /**
-       * API version obtained from the version picker after checking the corresponding path exists.
-       */
-      public readonly apiVersion: API,
-
-      /**
-       * Version reported by currently-running tsserver.
-       */
-      public tsserverVersion: string | undefined,
-      public languageServiceEnabled: boolean,
-    ) {}
-
-    public readonly toCancelOnResourceChange =
-      new Set<ToCancelOnResourceChanged>();
-
-    updateTsserverVersion(tsserverVersion: string) {
-      this.tsserverVersion = tsserverVersion;
-    }
-
-    updateLanguageServiceEnabled(enabled: boolean) {
-      this.languageServiceEnabled = enabled;
-    }
-  }
-
-  export class Errored {
-    readonly type = Type.Errored;
-    constructor(
-      public readonly error: Error,
-      public readonly tsServerLog: TsServerLog | undefined,
-    ) {}
-  }
-
-  export type State = typeof None | Running | Errored;
+const enum ServerStateType {
+  None,
+  Running,
+  Errored,
 }
+
+const None = { type: ServerStateType.None } as const;
+
+class Running {
+  readonly type = ServerStateType.Running;
+
+  constructor(
+    public readonly server: ITypeScriptServer,
+
+    /**
+     * API version obtained from the version picker after checking the corresponding path exists.
+     */
+    public readonly apiVersion: API,
+
+    /**
+     * Version reported by currently-running tsserver.
+     */
+    public tsserverVersion: string | undefined,
+    public languageServiceEnabled: boolean,
+  ) {}
+
+  public readonly toCancelOnResourceChange =
+    new Set<ToCancelOnResourceChanged>();
+
+  updateTsserverVersion(tsserverVersion: string) {
+    this.tsserverVersion = tsserverVersion;
+  }
+
+  updateLanguageServiceEnabled(enabled: boolean) {
+    this.languageServiceEnabled = enabled;
+  }
+}
+
+class Errored {
+  readonly type = ServerStateType.Errored;
+  constructor(
+    public readonly error: Error,
+    public readonly tsServerLog: TsServerLog | undefined,
+  ) {}
+}
+
+type ServerState = typeof None | Running | Errored;
 
 export const emptyAuthority = "ts-nul-authority";
 
@@ -154,7 +155,7 @@ export default class TypeScriptServiceClient
   private readonly tracer: Tracer;
 
   private readonly typescriptServerSpawner: TypeScriptServerSpawner;
-  private serverState: ServerState.State = ServerState.None;
+  private serverState: ServerState = None;
   private recentCrashTimes: number[] = [];
   private _isPromptingAfterCrash = false;
   private isRestarting: boolean = false;
@@ -278,7 +279,7 @@ export default class TypeScriptServiceClient
           .updateConfiguration(this._configuration)
           .catch(console.error);
 
-        if (this.serverState.type === ServerState.Type.Running) {
+        if (this.serverState.type === ServerStateType.Running) {
           if (
             !this._configuration.implicitProjectConfiguration.isEqualTo(
               oldConfiguration.implicitProjectConfiguration,
@@ -310,7 +311,7 @@ export default class TypeScriptServiceClient
     this.telemetryReporter = new VSCodeTelemetryReporter(
       services.experimentTelemetryReporter,
       () => {
-        if (this.serverState.type === ServerState.Type.Running) {
+        if (this.serverState.type === ServerStateType.Running) {
           if (this.serverState.tsserverVersion) {
             return this.serverState.tsserverVersion;
           }
@@ -404,7 +405,7 @@ export default class TypeScriptServiceClient
   }
 
   private cancelInflightRequestsForResource(resource: vscode.Uri): void {
-    if (this.serverState.type !== ServerState.Type.Running) {
+    if (this.serverState.type !== ServerStateType.Running) {
       return;
     }
 
@@ -424,7 +425,7 @@ export default class TypeScriptServiceClient
 
     this.bufferSyncSupport.dispose();
 
-    if (this.serverState.type === ServerState.Type.Running) {
+    if (this.serverState.type === ServerStateType.Running) {
       this.serverState.server.kill();
     }
 
@@ -434,7 +435,7 @@ export default class TypeScriptServiceClient
   }
 
   public restartTsServer(fromUserAction = false): void {
-    if (this.serverState.type === ServerState.Type.Running) {
+    if (this.serverState.type === ServerStateType.Running) {
       this.logger.info("Killing TS Server");
       this.isRestarting = true;
       this.serverState.server.kill();
@@ -510,7 +511,7 @@ export default class TypeScriptServiceClient
   public readonly onSurveyReady = this._onSurveyReady.event;
 
   public get apiVersion(): API {
-    if (this.serverState.type === ServerState.Type.Running) {
+    if (this.serverState.type === ServerStateType.Running) {
       return this.serverState.apiVersion;
     }
     return API.defaultVersion;
@@ -521,23 +522,23 @@ export default class TypeScriptServiceClient
   }
 
   public ensureServiceStarted() {
-    if (this.serverState.type !== ServerState.Type.Running) {
+    if (this.serverState.type !== ServerStateType.Running) {
       this.startService();
     }
   }
 
   private token: number = 0;
-  private startService(resendModels: boolean = false): ServerState.State {
+  private startService(resendModels: boolean = false): ServerState {
     this.logger.info(`Starting TS Server`);
 
     if (this.isDisposed) {
       this.logger.info(`Not starting server: disposed`);
-      return ServerState.None;
+      return None;
     }
 
     if (this.hasServerFatallyCrashedTooManyTimes) {
       this.logger.info(`Not starting server: too many crashes`);
-      return ServerState.None;
+      return None;
     }
 
     let version = this._versionManager.currentVersion;
@@ -584,12 +585,7 @@ export default class TypeScriptServiceClient
         onFatalError: (command, err) => this.fatalError(command, err),
       },
     );
-    this.serverState = new ServerState.Running(
-      handle,
-      apiVersion,
-      undefined,
-      true,
-    );
+    this.serverState = new Running(handle, apiVersion, undefined, true);
 
     /* __GDPR__FRAGMENT__
 			"TypeScriptServerEnvCommonProperties" : {
@@ -648,7 +644,7 @@ export default class TypeScriptServiceClient
         );
       }
 
-      this.serverState = new ServerState.Errored(err, handle.tsServerLog);
+      this.serverState = new Errored(err, handle.tsServerLog);
       this.logger.error("TSServer errored with error.", err);
       if (handle.tsServerLog?.type === "file") {
         this.logger.error(
@@ -720,7 +716,7 @@ export default class TypeScriptServiceClient
         () => this.token,
         () =>
           !this.isDisposed &&
-          this.serverState.type === ServerState.Type.Running &&
+          this.serverState.type === ServerStateType.Running &&
           this.serverState.server === handle,
         (event) => this.dispatchEvent(event),
       ),
@@ -742,8 +738,9 @@ export default class TypeScriptServiceClient
     disposeAll(Array.from(this.watches.values()));
   }
 
-  public async showVersionPicker(): Promise<void> {
+  public showVersionPicker(): Promise<void> {
     this._versionManager.promptUserForVersion().catch(console.error);
+    return Promise.resolve();
   }
 
   public async openTsServerLogFile(): Promise<boolean> {
@@ -772,7 +769,7 @@ export default class TypeScriptServiceClient
     }
 
     if (
-      this.serverState.type !== ServerState.Type.Running ||
+      this.serverState.type !== ServerStateType.Running ||
       !this.serverState.server.tsServerLog
     ) {
       vscode.window.showWarningMessage(
@@ -882,7 +879,7 @@ export default class TypeScriptServiceClient
     this.resetWatchers();
     this.loadingIndicator.reset();
 
-    this.serverState = ServerState.None;
+    this.serverState = None;
 
     if (this.isDisposed) {
       return;
@@ -1088,7 +1085,7 @@ export default class TypeScriptServiceClient
         !options.suppressAlertOnFailure &&
         !fileSchemes.disabledSchemes.has(uri.scheme)
       ) {
-        console.error(`Unexpected resource ${uri}`);
+        console.error(`Unexpected resource ${uri.toString()}`);
       }
       return undefined;
     }
@@ -1210,7 +1207,7 @@ export default class TypeScriptServiceClient
 
     if (config?.cancelOnResourceChange) {
       const runningServerState = this.serverState;
-      if (runningServerState.type === ServerState.Type.Running) {
+      if (runningServerState.type === ServerStateType.Running) {
         const source = new vscode.CancellationTokenSource();
         token.onCancellationRequested(() => source.cancel());
 
@@ -1281,7 +1278,7 @@ export default class TypeScriptServiceClient
     command: keyof TypeScriptRequests,
     args: Proto.GeterrRequestArgs,
     token: vscode.CancellationToken,
-  ): Promise<ServerResponse.Response<Proto.Response>> {
+  ): Promise<ServerResponse.Response<Proto.Response> | undefined> {
     return this.executeImpl(command, args, {
       isAsync: true,
       token,
@@ -1292,16 +1289,20 @@ export default class TypeScriptServiceClient
   private executeImpl(
     command: keyof TypeScriptRequests,
     args: unknown,
-    executeInfo: {
-      isAsync: boolean;
-      token?: vscode.CancellationToken;
-      expectsResult: boolean;
-      lowPriority?: boolean;
-      requireSemantic?: boolean;
-    },
-  ): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+    executeInfo: ExecuteInfo & { isAsync: false },
+  ): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined>;
+  private executeImpl(
+    command: keyof TypeScriptRequests,
+    args: unknown,
+    executeInfo: ExecuteInfo,
+  ): RequestExecution[];
+  private executeImpl(
+    command: keyof TypeScriptRequests,
+    args: unknown,
+    executeInfo: ExecuteInfo,
+  ): RequestExecution[] {
     const serverState = this.serverState;
-    if (serverState.type === ServerState.Type.Running) {
+    if (serverState.type === ServerStateType.Running) {
       this.bufferSyncSupport.beforeCommand(command);
       return serverState.server.executeImpl(command, args, executeInfo);
     } else {
@@ -1336,12 +1337,12 @@ export default class TypeScriptServiceClient
       console.error(error.serverErrorText);
     }
 
-    if (this.serverState.type === ServerState.Type.Running) {
+    if (this.serverState.type === ServerStateType.Running) {
       this.logger.info("Killing TS Server");
       const logfile = this.serverState.server.tsServerLog;
       this.serverState.server.kill();
       if (error instanceof TypeScriptServerError) {
-        this.serverState = new ServerState.Errored(error, logfile);
+        this.serverState = new Errored(error, logfile);
       }
     }
   }
@@ -1379,7 +1380,7 @@ export default class TypeScriptServiceClient
       }
       case EventName.projectLanguageServiceState: {
         const body = (event as Proto.ProjectLanguageServiceStateEvent).body!;
-        if (this.serverState.type === ServerState.Type.Running) {
+        if (this.serverState.type === ServerStateType.Running) {
           this.serverState.updateLanguageServiceEnabled(
             body.languageServiceEnabled,
           );
@@ -1460,9 +1461,13 @@ export default class TypeScriptServiceClient
         );
         return;
       }
-      case EventName.closeFileWatcher:
-        this.closeFileSystemWatcher(event.body.id);
+      case EventName.closeFileWatcher: {
+        const body: unknown = event.body;
+        if (isRecord(body) && typeof body.id === "number") {
+          this.closeFileSystemWatcher(body.id);
+        }
         return;
+      }
 
       case EventName.requestCompleted: {
         const diagnosticsDuration = (
@@ -1586,7 +1591,8 @@ export default class TypeScriptServiceClient
   private dispatchTelemetryEvent(
     telemetryData: Proto.TelemetryEventBody,
   ): void {
-    const properties: { [key: string]: string } = Object.create(null);
+    const properties: Record<string, string> = {};
+    Object.setPrototypeOf(properties, null);
     switch (telemetryData.telemetryEventName) {
       case "typingsInstalled": {
         const typingsInstalledPayload: Proto.TypingsInstalledTelemetryEventPayload =
@@ -1607,16 +1613,12 @@ export default class TypeScriptServiceClient
         break;
       }
       default: {
-        const payload = telemetryData.payload;
-        if (payload) {
-          Object.keys(payload).forEach((key) => {
+        const payload: unknown = telemetryData.payload;
+        if (isRecord(payload)) {
+          Object.entries(payload).forEach(([key, value]) => {
             try {
-              if (payload.hasOwnProperty(key)) {
-                properties[key] =
-                  typeof payload[key] === "string"
-                    ? payload[key]
-                    : JSON.stringify(payload[key]);
-              }
+              properties[key] =
+                typeof value === "string" ? value : JSON.stringify(value);
             } catch {
               // noop
             }
@@ -1628,7 +1630,7 @@ export default class TypeScriptServiceClient
 
     // Add plugin data here
     if (telemetryData.telemetryEventName === "projectInfo") {
-      if (this.serverState.type === ServerState.Type.Running) {
+      if (this.serverState.type === ServerStateType.Running) {
         this.serverState.updateTsserverVersion(properties.version);
       }
     }

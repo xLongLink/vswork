@@ -12,25 +12,13 @@ import { API } from "./tsServer/api";
 import { TypeScriptServiceConfiguration } from "./configuration/configuration";
 import { PluginManager } from "./tsServer/plugins";
 import { TelemetryReporter } from "./logging/telemetry";
+import * as ServerResponse from "./serverResponse";
+
+export { ServerResponse };
 
 export enum ServerType {
   Syntax = "syntax",
   Semantic = "semantic",
-}
-
-export namespace ServerResponse {
-  export class Cancelled {
-    public readonly type = "cancelled";
-
-    constructor(public readonly reason: string) {}
-  }
-
-  export const NoContent = { type: "noContent" } as const;
-
-  export const NoServer = { type: "noServer" } as const;
-
-  export type Response<T extends Proto.Response> =
-    T | Cancelled | typeof NoContent | typeof NoServer;
 }
 
 interface StandardTsServerRequests {
@@ -269,7 +257,7 @@ export interface ITypeScriptServiceClient {
     command: K,
     args: AsyncTsServerRequests[K][0],
     token: vscode.CancellationToken,
-  ): Promise<ServerResponse.Response<Proto.Response>>;
+  ): Promise<ServerResponse.Response<Proto.Response> | undefined>;
 
   /**
    * Cancel on going geterr requests and re-queue them after `f` has been evaluated.

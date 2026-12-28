@@ -102,7 +102,7 @@ export class AutoInstallerFs
   }
 
   async stat(uri: vscode.Uri): Promise<vscode.FileStat> {
-    this.logger.trace(`AutoInstallerFs.stat: ${uri}`);
+    this.logger.trace(`AutoInstallerFs.stat: ${uri.toString()}`);
 
     const mapped = new MappedUri(uri);
 
@@ -128,7 +128,7 @@ export class AutoInstallerFs
   }
 
   async readDirectory(uri: vscode.Uri): Promise<[string, vscode.FileType][]> {
-    this.logger.trace(`AutoInstallerFs.readDirectory: ${uri}`);
+    this.logger.trace(`AutoInstallerFs.readDirectory: ${uri.toString()}`);
 
     const mapped = new MappedUri(uri);
     await this.ensurePackageContents(mapped);
@@ -137,7 +137,7 @@ export class AutoInstallerFs
   }
 
   async readFile(uri: vscode.Uri): Promise<Uint8Array> {
-    this.logger.trace(`AutoInstallerFs.readFile: ${uri}`);
+    this.logger.trace(`AutoInstallerFs.readFile: ${uri.toString()}`);
 
     const mapped = new MappedUri(uri);
     await this.ensurePackageContents(mapped);
@@ -239,7 +239,9 @@ export class AutoInstallerFs
           originalUri.with({ path: join(root, "package-lock.kdl") }),
         ),
       );
-    } catch {}
+    } catch {
+      // The file may not exist.
+    }
 
     let npmLock;
     try {
@@ -248,7 +250,9 @@ export class AutoInstallerFs
           originalUri.with({ path: join(root, "package-lock.json") }),
         ),
       );
-    } catch {}
+    } catch {
+      // The file may not exist.
+    }
 
     return {
       pkgJson,

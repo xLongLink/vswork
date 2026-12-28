@@ -6,6 +6,7 @@
 import * as vscode from "vscode";
 import * as arrays from "../utils/arrays";
 import { Disposable } from "../utils/dispose";
+import { isRecord } from "../utils/objects";
 
 export interface TypeScriptServerPlugin {
   readonly extension: vscode.Extension<unknown>;
@@ -16,19 +17,17 @@ export interface TypeScriptServerPlugin {
   readonly configNamespace?: string;
 }
 
-namespace TypeScriptServerPlugin {
-  export function equals(
-    a: TypeScriptServerPlugin,
-    b: TypeScriptServerPlugin,
-  ): boolean {
-    return (
-      a.uri.toString() === b.uri.toString() &&
-      a.name === b.name &&
-      a.enableForWorkspaceTypeScriptVersions ===
-        b.enableForWorkspaceTypeScriptVersions &&
-      arrays.equals(a.languages, b.languages)
-    );
-  }
+function pluginsEqual(
+  a: TypeScriptServerPlugin,
+  b: TypeScriptServerPlugin,
+): boolean {
+  return (
+    a.uri.toString() === b.uri.toString() &&
+    a.name === b.name &&
+    a.enableForWorkspaceTypeScriptVersions ===
+      b.enableForWorkspaceTypeScriptVersions &&
+    arrays.equals(a.languages, b.languages)
+  );
 }
 
 export class PluginManager extends Disposable {
@@ -50,7 +49,7 @@ export class PluginManager extends Disposable {
           !arrays.equals(
             Array.from(this._plugins.values()).flat(),
             Array.from(newPlugins.values()).flat(),
-            TypeScriptServerPlugin.equals,
+            pluginsEqual,
           )
         ) {
           this._plugins = newPlugins;
@@ -89,21 +88,32 @@ export class PluginManager extends Disposable {
   private readPlugins() {
     const pluginMap = new Map<string, ReadonlyArray<TypeScriptServerPlugin>>();
     for (const extension of vscode.extensions.all) {
-      const pack = extension.packageJSON;
+      const pack: unknown = extension.packageJSON;
       if (
-        pack.contributes &&
+        isRecord(pack) &&
+        isRecord(pack.contributes) &&
         Array.isArray(pack.contributes.typescriptServerPlugins)
       ) {
         const plugins: TypeScriptServerPlugin[] = [];
         for (const plugin of pack.contributes.typescriptServerPlugins) {
+          if (!isRecord(plugin) || typeof plugin.name !== "string") {
+            continue;
+          }
           plugins.push({
             extension,
             name: plugin.name,
             enableForWorkspaceTypeScriptVersions:
               !!plugin.enableForWorkspaceTypeScriptVersions,
             uri: extension.extensionUri,
-            languages: Array.isArray(plugin.languages) ? plugin.languages : [],
-            configNamespace: plugin.configNamespace,
+            languages: Array.isArray(plugin.languages)
+              ? plugin.languages.filter(
+                  (language: unknown) => typeof language === "string",
+                )
+              : [],
+            configNamespace:
+              typeof plugin.configNamespace === "string"
+                ? plugin.configNamespace
+                : undefined,
           });
         }
         if (plugins.length) {

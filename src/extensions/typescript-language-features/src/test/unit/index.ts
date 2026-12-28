@@ -15,8 +15,8 @@
 // to report the results back to the caller. When the tests are finished, return
 // a possible error to the callback or null if none.
 
-const path = require("path");
-const testRunner = require("../../../../../../test/integration/electron/testrunner");
+import path = require("path");
+import testRunner = require("../../../../../../test/integration/electron/testrunner");
 
 const suite = "Integration TypeScript Tests";
 

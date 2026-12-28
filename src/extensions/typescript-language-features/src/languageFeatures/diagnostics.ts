@@ -345,7 +345,7 @@ export class DiagnosticsManager extends Disposable {
   private readonly _diagnostics: ResourceMap<FileDiagnostics>;
   private readonly _settings = new DiagnosticSettings();
   private readonly _currentDiagnostics: vscode.DiagnosticCollection;
-  private readonly _pendingUpdates: ResourceMap</* timeout */ any>;
+  private readonly _pendingUpdates: ResourceMap<ReturnType<typeof setTimeout>>;
 
   private readonly _updateDelay = 50;
 
@@ -362,9 +362,12 @@ export class DiagnosticsManager extends Disposable {
     this._diagnostics = new ResourceMap<FileDiagnostics>(undefined, {
       onCaseInsensitiveFileSystem,
     });
-    this._pendingUpdates = new ResourceMap<any>(undefined, {
-      onCaseInsensitiveFileSystem,
-    });
+    this._pendingUpdates = new ResourceMap<ReturnType<typeof setTimeout>>(
+      undefined,
+      {
+        onCaseInsensitiveFileSystem,
+      },
+    );
 
     this._currentDiagnostics = this._register(
       vscode.languages.createDiagnosticCollection(owner),

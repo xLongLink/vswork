@@ -6,6 +6,7 @@
 import * as vscode from "vscode";
 import {
   SyntaxServerConfiguration,
+  formatTsServerLogLevel,
   TsServerLogLevel,
   TypeScriptServiceConfiguration,
 } from "../configuration/configuration";
@@ -315,7 +316,7 @@ export class TypeScriptServerSpawner {
       if (isWeb()) {
         args.push(
           "--logVerbosity",
-          TsServerLogLevel.toString(configuration.tsServerLogLevel),
+          formatTsServerLogLevel(configuration.tsServerLogLevel),
         );
         tsServerLog = {
           type: "output",
@@ -329,7 +330,7 @@ export class TypeScriptServerSpawner {
 
           args.push(
             "--logVerbosity",
-            TsServerLogLevel.toString(configuration.tsServerLogLevel),
+            formatTsServerLogLevel(configuration.tsServerLogLevel),
           );
           args.push("--logFile", logFilePath.fsPath);
         }

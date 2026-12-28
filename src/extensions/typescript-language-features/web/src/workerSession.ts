@@ -22,10 +22,13 @@ export interface StartSessionOptions {
   readonly disableAutomaticTypingAcquisition: boolean;
 }
 
+type WorkerRequest = ts.server.protocol.Request & {
+  $cancellationData?: SharedArrayBuffer;
+};
 type ServerModule = typeof ts.server;
 
 interface TsServerInternals extends ServerModule {
-  indent(str: string): string;
+  indent(this: void, str: string): string;
 }
 
 export function startWorkerSession(
@@ -39,9 +42,10 @@ export function startWorkerSession(
 ): void {
   const indent = (ts.server as TsServerInternals).indent;
 
-  const worker = new (class WorkerSession extends ts.server.Session<{}> {
+  const worker = new (class WorkerSession extends ts.server
+    .Session<WorkerRequest> {
     private readonly wasmCancellationToken: WasmCancellationToken;
-    private readonly listener: (message: any) => void;
+    private readonly listener: (message: MessageEvent<WorkerRequest>) => void;
 
     constructor() {
       const cancellationToken = new WasmCancellationToken();
@@ -67,9 +71,9 @@ export function startWorkerSession(
       });
       this.wasmCancellationToken = cancellationToken;
 
-      this.listener = (message: any) => {
+      this.listener = (message: MessageEvent<WorkerRequest>) => {
         // TEMP fix since Cancellation.retrieveCheck is not correct
-        function retrieveCheck2(data: any) {
+        function retrieveCheck2(data: WorkerRequest) {
           if (
             !globalThis.crossOriginIsolated ||
             !(data.$cancellationData instanceof SharedArrayBuffer)
@@ -120,11 +124,13 @@ export function startWorkerSession(
       port.postMessage(msg);
     }
 
-    protected override parseMessage(message: {}): ts.server.protocol.Request {
-      return message as ts.server.protocol.Request;
+    protected override parseMessage(
+      message: WorkerRequest,
+    ): ts.server.protocol.Request {
+      return message;
     }
 
-    protected override toStringMessage(message: {}) {
+    protected override toStringMessage(message: WorkerRequest) {
       return JSON.stringify(message, undefined, 2);
     }
 

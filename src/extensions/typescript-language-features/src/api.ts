@@ -9,12 +9,12 @@ import { PluginManager } from "./tsServer/plugins";
 class ApiV0 {
   public constructor(
     public readonly onCompletionAccepted: vscode.Event<
-      vscode.CompletionItem & { metadata?: any }
+      vscode.CompletionItem & { metadata?: unknown }
     >,
     private readonly _pluginManager: PluginManager,
   ) {}
 
-  configurePlugin(pluginId: string, configuration: {}): void {
+  configurePlugin(pluginId: string, configuration: NonNullable<unknown>): void {
     this._pluginManager.setConfiguration(pluginId, configuration);
   }
 }

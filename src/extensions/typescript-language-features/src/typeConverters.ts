@@ -12,50 +12,47 @@ import type * as Proto from "./tsServer/protocol/protocol";
 import * as PConst from "./tsServer/protocol/protocol.const";
 import { ITypeScriptServiceClient } from "./typescriptService";
 
-export namespace Range {
-  export const fromTextSpan = (span: Proto.TextSpan): vscode.Range =>
-    fromLocations(span.start, span.end);
+export const Range = {
+  fromTextSpan: (span: Proto.TextSpan): vscode.Range =>
+    Range.fromLocations(span.start, span.end),
 
-  export const toTextSpan = (range: vscode.Range): Proto.TextSpan => ({
+  toTextSpan: (range: vscode.Range): Proto.TextSpan => ({
     start: Position.toLocation(range.start),
     end: Position.toLocation(range.end),
-  });
+  }),
 
-  export const fromLocations = (
-    start: Proto.Location,
-    end: Proto.Location,
-  ): vscode.Range =>
+  fromLocations: (start: Proto.Location, end: Proto.Location): vscode.Range =>
     new vscode.Range(
       Math.max(0, start.line - 1),
       Math.max(start.offset - 1, 0),
       Math.max(0, end.line - 1),
       Math.max(0, end.offset - 1),
-    );
+    ),
 
-  export const toFileRange = (range: vscode.Range): Proto.FileRange => ({
+  toFileRange: (range: vscode.Range): Proto.FileRange => ({
     startLine: range.start.line + 1,
     startOffset: range.start.character + 1,
     endLine: range.end.line + 1,
     endOffset: range.end.character + 1,
-  });
+  }),
 
-  export const toFileRangeRequestArgs = (
+  toFileRangeRequestArgs: (
     file: string,
     range: vscode.Range,
   ): Proto.FileRangeRequestArgs => ({
     file,
-    ...toFileRange(range),
-  });
+    ...Range.toFileRange(range),
+  }),
 
-  export const toFileRangesRequestArgs = (
+  toFileRangesRequestArgs: (
     file: string,
     ranges: vscode.Range[],
   ): Proto.FileRangesRequestArgs => ({
     file,
-    ranges: ranges.map(toFileRange),
-  });
+    ranges: ranges.map(Range.toFileRange),
+  }),
 
-  export const toFormattingRequestArgs = (
+  toFormattingRequestArgs: (
     file: string,
     range: vscode.Range,
   ): Proto.FormatRequestArgs => ({
@@ -64,50 +61,56 @@ export namespace Range {
     offset: range.start.character + 1,
     endLine: range.end.line + 1,
     endOffset: range.end.character + 1,
-  });
-}
+  }),
+};
 
-export namespace Position {
-  export const fromLocation = (tslocation: Proto.Location): vscode.Position =>
-    new vscode.Position(tslocation.line - 1, tslocation.offset - 1);
+export const Position = {
+  fromLocation: (tslocation: Proto.Location): vscode.Position =>
+    new vscode.Position(tslocation.line - 1, tslocation.offset - 1),
 
-  export const toLocation = (vsPosition: vscode.Position): Proto.Location => ({
+  toLocation: (vsPosition: vscode.Position): Proto.Location => ({
     line: vsPosition.line + 1,
     offset: vsPosition.character + 1,
-  });
+  }),
 
-  export const toFileLocationRequestArgs = (
+  toFileLocationRequestArgs: (
     file: string,
     position: vscode.Position,
   ): Proto.FileLocationRequestArgs => ({
     file,
     line: position.line + 1,
     offset: position.character + 1,
-  });
-}
+  }),
+};
 
-export namespace Location {
-  export const fromTextSpan = (
+export const Location = {
+  fromTextSpan: (
     resource: vscode.Uri,
     tsTextSpan: Proto.TextSpan,
   ): vscode.Location =>
-    new vscode.Location(resource, Range.fromTextSpan(tsTextSpan));
-}
+    new vscode.Location(resource, Range.fromTextSpan(tsTextSpan)),
+};
 
-export namespace TextEdit {
-  export const fromCodeEdit = (edit: Proto.CodeEdit): vscode.TextEdit =>
-    new vscode.TextEdit(Range.fromTextSpan(edit), edit.newText);
-}
+export const TextEdit = {
+  fromCodeEdit: (edit: Proto.CodeEdit): vscode.TextEdit =>
+    new vscode.TextEdit(Range.fromTextSpan(edit), edit.newText),
+};
 
-export namespace WorkspaceEdit {
-  export function fromFileCodeEdits(
+export const WorkspaceEdit = {
+  fromFileCodeEdits(
+    this: void,
     client: ITypeScriptServiceClient,
     edits: Iterable<Proto.FileCodeEdits>,
   ): vscode.WorkspaceEdit {
-    return withFileCodeEdits(new vscode.WorkspaceEdit(), client, edits);
-  }
+    return WorkspaceEdit.withFileCodeEdits(
+      new vscode.WorkspaceEdit(),
+      client,
+      edits,
+    );
+  },
 
-  export function withFileCodeEdits(
+  withFileCodeEdits(
+    this: void,
     workspaceEdit: vscode.WorkspaceEdit,
     client: ITypeScriptServiceClient,
     edits: Iterable<Proto.FileCodeEdits>,
@@ -124,11 +127,11 @@ export namespace WorkspaceEdit {
     }
 
     return workspaceEdit;
-  }
-}
+  },
+};
 
-export namespace SymbolKind {
-  export function fromProtocolScriptElementKind(kind: Proto.ScriptElementKind) {
+export const SymbolKind = {
+  fromProtocolScriptElementKind(this: void, kind: Proto.ScriptElementKind) {
     switch (kind) {
       case PConst.Kind.module:
         return vscode.SymbolKind.Module;
@@ -177,11 +180,12 @@ export namespace SymbolKind {
       default:
         return vscode.SymbolKind.Variable;
     }
-  }
-}
+  },
+};
 
-export namespace CompletionTriggerKind {
-  export function toProtocolCompletionTriggerKind(
+export const CompletionTriggerKind = {
+  toProtocolCompletionTriggerKind(
+    this: void,
     kind: vscode.CompletionTriggerKind,
   ): Proto.CompletionTriggerKind {
     switch (kind) {
@@ -192,11 +196,12 @@ export namespace CompletionTriggerKind {
       case vscode.CompletionTriggerKind.TriggerForIncompleteCompletions:
         return 3;
     }
-  }
-}
+  },
+};
 
-export namespace OrganizeImportsMode {
-  export function toProtocolOrganizeImportsMode(
+export const OrganizeImportsMode = {
+  toProtocolOrganizeImportsMode(
+    this: void,
     mode: PConst.OrganizeImportsMode,
   ): Proto.OrganizeImportsMode {
     switch (mode) {
@@ -207,5 +212,5 @@ export namespace OrganizeImportsMode {
       case PConst.OrganizeImportsMode.RemoveUnused:
         return "RemoveUnused" as Proto.OrganizeImportsMode.RemoveUnused;
     }
-  }
-}
+  },
+};

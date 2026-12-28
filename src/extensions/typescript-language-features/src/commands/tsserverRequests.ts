@@ -10,9 +10,14 @@ import { nulToken } from "../utils/cancellation";
 import { Lazy } from "../utils/lazy";
 import { Command } from "./commandManager";
 
-function isCancellationToken(value: any): value is vscode.CancellationToken {
+function isCancellationToken(
+  value: unknown,
+): value is vscode.CancellationToken {
   return (
-    value &&
+    typeof value === "object" &&
+    value !== null &&
+    "isCancellationRequested" in value &&
+    "onCancellationRequested" in value &&
     typeof value.isCancellationRequested === "boolean" &&
     typeof value.onCancellationRequested === "function"
   );

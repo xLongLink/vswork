@@ -52,7 +52,7 @@ class StaticVersionProvider implements ITypeScriptVersionProvider {
   readonly localVersions = [];
 }
 
-export async function activate(context: vscode.ExtensionContext): Promise<Api> {
+export function activate(context: vscode.ExtensionContext): Promise<Api> {
   const pluginManager = new PluginManager();
   context.subscriptions.push(pluginManager);
 
@@ -141,7 +141,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
 
   context.subscriptions.push(registerAtaSupport(logger));
 
-  return getExtensionApi(onCompletionAccepted.event, pluginManager);
+  return Promise.resolve(
+    getExtensionApi(onCompletionAccepted.event, pluginManager),
+  );
 }
 
 async function startPreloadWorkspaceContentsIfNeeded(

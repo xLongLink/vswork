@@ -99,7 +99,9 @@ export function lazilyActivateClient(
   }
 
   return new vscode.Disposable(() => {
-    disposables.forEach((d) => d.dispose());
+    disposables.forEach((d) => {
+      d.dispose();
+    });
   });
 }
 

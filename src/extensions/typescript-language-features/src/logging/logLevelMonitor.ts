@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from "vscode";
-import { TsServerLogLevel } from "../configuration/configuration";
+import {
+  parseTsServerLogLevel,
+  TsServerLogLevel,
+} from "../configuration/configuration";
 import {
   UnifiedConfigValue,
   unifiedConfigSection,
@@ -43,7 +46,7 @@ export class LogLevelMonitor extends Disposable {
   }
 
   private get logLevel(): TsServerLogLevel {
-    return TsServerLogLevel.fromString(this._logLevel.getValue());
+    return parseTsServerLogLevel(this._logLevel.getValue());
   }
 
   /**

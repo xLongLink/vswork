@@ -90,7 +90,7 @@ suite("Notification security", () => {
     try {
       for (const extendsValue of values) {
         await commandRegistration.firstCall.args[1]({
-          resourceUri: vscode.Uri.file(path.resolve("tsconfig.json")).toJSON(),
+          resourceUri: vscode.Uri.file(path.resolve("tsconfig.json")),
           extendsValue,
           linkType: 0,
         });

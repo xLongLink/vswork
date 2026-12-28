@@ -341,8 +341,8 @@ export default class LanguageProvider extends Disposable {
     diagnosticsKind: DiagnosticKind,
     file: vscode.Uri,
     diagnostics: (vscode.Diagnostic & {
-      reportUnnecessary: any;
-      reportDeprecated: any;
+      reportUnnecessary: unknown;
+      reportDeprecated: unknown;
     })[],
     ranges: vscode.Range[] | undefined,
   ): void {

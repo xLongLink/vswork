@@ -151,7 +151,7 @@ export class FileWatcherManager implements IDisposable {
   delete(id: number): void {
     const entry = this._fileWatchers.get(id);
     if (entry) {
-      this.logger.trace(`Deleting file watcher for ${entry.uri}`);
+      this.logger.trace(`Deleting file watcher for ${entry.uri.toString()}`);
 
       for (const dirWatcher of entry.dirWatchers) {
         disposeAll(dirWatcher.disposables);
@@ -159,7 +159,9 @@ export class FileWatcherManager implements IDisposable {
         const dirWatcherEntry = this._dirWatchers.get(dirWatcher.uri);
         if (dirWatcherEntry) {
           if (--dirWatcherEntry.refCount <= 0) {
-            this.logger.trace(`Deleting parent dir ${dirWatcherEntry.uri}`);
+            this.logger.trace(
+              `Deleting parent dir ${dirWatcherEntry.uri.toString()}`,
+            );
             dirWatcherEntry.watcher.dispose();
             this._dirWatchers.delete(dirWatcher.uri);
           }

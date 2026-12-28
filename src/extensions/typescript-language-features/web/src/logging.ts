@@ -37,17 +37,17 @@ export class Logger {
     };
   }
 
-  log(level: LogLevel, message: string, data?: any) {
+  log(level: LogLevel, message: string, data?: unknown) {
     if (this.tsLogger.hasLevel(level)) {
       this.tsLogger.info(message + (data ? " " + JSON.stringify(data) : ""));
     }
   }
 
-  logNormal(message: string, data?: any) {
+  logNormal(message: string, data?: unknown) {
     this.log(LogLevel.normal, message, data);
   }
 
-  logVerbose(message: string, data?: any) {
+  logVerbose(message: string, data?: unknown) {
     this.log(LogLevel.verbose, message, data);
   }
 }

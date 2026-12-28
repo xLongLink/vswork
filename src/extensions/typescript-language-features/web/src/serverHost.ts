@@ -21,9 +21,14 @@ import { URI } from "vscode-uri";
 type TsModule = typeof ts;
 
 interface TsInternals extends TsModule {
-  combinePaths(path: string, ...paths: (string | undefined)[]): string;
+  combinePaths(
+    this: void,
+    path: string,
+    ...paths: (string | undefined)[]
+  ): string;
 
   matchFiles(
+    this: void,
     path: string,
     extensions: readonly string[] | undefined,
     excludes: readonly string[] | undefined,
@@ -38,7 +43,7 @@ interface TsInternals extends TsModule {
     realpath: (path: string) => string,
   ): string[];
 
-  generateDjb2Hash(data: string): string;
+  generateDjb2Hash(this: void, data: string): string;
 
   memoize: <T>(callback: () => T) => () => T;
   ensureTrailingDirectorySeparator: (path: string) => string;
@@ -79,7 +84,7 @@ function createServerHost(
   const getDirectoryPath = (ts as TsInternals).getDirectoryPath;
   const directorySeparator = (ts as TsInternals).directorySeparator;
   const executingFilePath =
-    findArgument(args, "--executingFilePath") || location + "";
+    findArgument(args, "--executingFilePath") || String(location);
   const getExecutingDirectoryPath = memoize(() =>
     memoize(() =>
       ensureTrailingDirectorySeparator(getDirectoryPath(executingFilePath)),
@@ -93,6 +98,24 @@ function createServerHost(
   const textDecoder = new TextDecoder();
   const textEncoder = new TextEncoder();
 
+  function statResource(uri: URI): FileStat | undefined {
+    if (!fs) {
+      return undefined;
+    }
+    try {
+      return fs.stat(uri);
+    } catch {
+      if (!enabledExperimentalTypeAcquisition) {
+        return undefined;
+      }
+      try {
+        return fs.stat(mapUri(uri, "vscode-node-modules"));
+      } catch {
+        return undefined;
+      }
+    }
+  }
+
   return {
     watchFile: watchManager.watchFile.bind(watchManager),
     watchDirectory: watchManager.watchDirectory.bind(watchManager),
@@ -103,7 +126,7 @@ function createServerHost(
     ): unknown {
       return setTimeout(callback, ms, ...args);
     },
-    clearTimeout(timeoutId: any): void {
+    clearTimeout(timeoutId: ReturnType<typeof setTimeout>): void {
       clearTimeout(timeoutId);
     },
     setImmediate(
@@ -118,7 +141,7 @@ function createServerHost(
     importPlugin: async (root, moduleName) => {
       const packageRoot = combinePaths(root, moduleName);
 
-      let packageJson: any | undefined;
+      let packageJson: unknown;
       try {
         const packageJsonResponse = await fetch(
           combinePaths(packageRoot, "package.json"),
@@ -133,8 +156,13 @@ function createServerHost(
         };
       }
 
-      const browser = packageJson.browser;
-      if (!browser) {
+      const browser =
+        packageJson &&
+        typeof packageJson === "object" &&
+        "browser" in packageJson
+          ? packageJson.browser
+          : undefined;
+      if (typeof browser !== "string" || !browser) {
         return {
           module: undefined,
           error: new Error(
@@ -146,12 +174,23 @@ function createServerHost(
       const scriptPath = combinePaths(packageRoot, browser);
       try {
         // This file isn't bundled so we really do want a dynamic import here
-        const { default: module } = await import(
+        const imported: unknown = await import(
           /* webpackIgnore: true */ scriptPath
         );
-        return { module, error: undefined };
-      } catch (e) {
-        return { module: undefined, error: e };
+        if (
+          !imported ||
+          typeof imported !== "object" ||
+          !("default" in imported) ||
+          imported.default == null
+        ) {
+          throw new Error("Missing plugin default export");
+        }
+        return { module: imported.default, error: undefined };
+      } catch (e: unknown) {
+        return {
+          module: undefined,
+          error: e instanceof Error ? e : new Error(String(e)),
+        };
       }
     },
     args: Array.from(args),
@@ -208,18 +247,7 @@ function createServerHost(
         throw new Error("not supported");
       }
 
-      const uri = pathMapper.toResource(path);
-      let ret = 0;
-      try {
-        ret = fs.stat(uri).size;
-      } catch (_error) {
-        if (enabledExperimentalTypeAcquisition) {
-          try {
-            ret = fs.stat(mapUri(uri, "vscode-node-modules")).size;
-          } catch (_error) {}
-        }
-      }
-      return ret;
+      return statResource(pathMapper.toResource(path))?.size ?? 0;
     },
     writeFile(path, data, writeByteOrderMark) {
       logger.logVerbose("fs.writeFile", { path });
@@ -250,7 +278,7 @@ function createServerHost(
         ) {
           fs.writeFile(mapUri(uri, "vscode-node-modules"), encoded);
         }
-      } catch (error) {
+      } catch (error: unknown) {
         console.error("fs.writeFile", { path, error });
       }
     },
@@ -278,19 +306,7 @@ function createServerHost(
       } catch {
         return false;
       }
-      let ret = false;
-      try {
-        ret = fs.stat(uri).type === FileType.File;
-      } catch (_error) {
-        if (enabledExperimentalTypeAcquisition) {
-          try {
-            ret =
-              fs.stat(mapUri(uri, "vscode-node-modules")).type ===
-              FileType.File;
-          } catch (_error) {}
-        }
-      }
-      return ret;
+      return statResource(uri)?.type === FileType.File;
     },
     directoryExists(path: string): boolean {
       logger.logVerbose("fs.directoryExists", { path });
@@ -302,20 +318,11 @@ function createServerHost(
       let uri;
       try {
         uri = pathMapper.toResource(path);
-      } catch (_error) {
+      } catch {
         return false;
       }
 
-      let stat: FileStat | undefined = undefined;
-      try {
-        stat = fs.stat(uri);
-      } catch (_error) {
-        if (enabledExperimentalTypeAcquisition) {
-          try {
-            stat = fs.stat(mapUri(uri, "vscode-node-modules"));
-          } catch (_error) {}
-        }
-      }
+      const stat = statResource(uri);
       if (stat) {
         if (path.startsWith("/https") && !path.endsWith(".d.ts")) {
           // TODO: Hack, https 'file system' can't actually tell what is a file vs directory
@@ -337,10 +344,10 @@ function createServerHost(
 
       try {
         fs.createDirectory(pathMapper.toResource(path));
-      } catch (error) {
+      } catch (error: unknown) {
         logger.logNormal("Error fs.createDirectory", {
           path,
-          error: error + "",
+          error: String(error),
         });
       }
     },
@@ -383,18 +390,8 @@ function createServerHost(
         throw new Error("not supported");
       }
 
-      const uri = pathMapper.toResource(path);
-      let s: FileStat | undefined = undefined;
-      try {
-        s = fs.stat(uri);
-      } catch (_e) {
-        if (enabledExperimentalTypeAcquisition) {
-          try {
-            s = fs.stat(mapUri(uri, "vscode-node-modules"));
-          } catch (_e) {}
-        }
-      }
-      return s && new Date(s.mtime);
+      const stat = statResource(pathMapper.toResource(path));
+      return stat && new Date(stat.mtime);
     },
     deleteFile(path: string): void {
       logger.logVerbose("fs.deleteFile", { path });
@@ -405,8 +402,8 @@ function createServerHost(
 
       try {
         fs.delete(pathMapper.toResource(path));
-      } catch (error) {
-        logger.logNormal("Error fs.deleteFile", { path, error: error + "" });
+      } catch (error: unknown) {
+        logger.logNormal("Error fs.deleteFile", { path, error: String(error) });
       }
     },
     createHash: generateDjb2Hash,
@@ -478,15 +475,17 @@ function createServerHost(
     }
 
     const uri = pathMapper.toResource(path || ".");
-    let entries: [string, FileType][] = [];
+    let entries: [string, FileType][];
     const files: string[] = [];
     const directories: string[] = [];
     try {
       entries = fs.readDirectory(uri);
-    } catch (_e) {
+    } catch {
       try {
         entries = fs.readDirectory(mapUri(uri, "vscode-node-modules"));
-      } catch (_e) {}
+      } catch {
+        return { files, directories };
+      }
     }
     for (const [entry, type] of entries) {
       // This is necessary because on some file system node fails to exclude

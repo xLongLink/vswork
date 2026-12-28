@@ -16,7 +16,7 @@ export class MemFs implements vscode.FileSystemProvider {
   ) {}
 
   stat(uri: vscode.Uri): vscode.FileStat {
-    this.logger.trace(`MemFs.stat ${this.id}. uri: ${uri}`);
+    this.logger.trace(`MemFs.stat ${this.id}. uri: ${uri.toString()}`);
     const entry = this.getEntry(uri);
     if (!entry) {
       throw vscode.FileSystemError.FileNotFound();
@@ -26,7 +26,7 @@ export class MemFs implements vscode.FileSystemProvider {
   }
 
   readDirectory(uri: vscode.Uri): [string, vscode.FileType][] {
-    this.logger.trace(`MemFs.readDirectory ${this.id}. uri: ${uri}`);
+    this.logger.trace(`MemFs.readDirectory ${this.id}. uri: ${uri.toString()}`);
 
     const entry = this.getEntry(uri);
     if (!entry) {
@@ -43,7 +43,7 @@ export class MemFs implements vscode.FileSystemProvider {
   }
 
   readFile(uri: vscode.Uri): Uint8Array {
-    this.logger.trace(`MemFs.readFile ${this.id}. uri: ${uri}`);
+    this.logger.trace(`MemFs.readFile ${this.id}. uri: ${uri.toString()}`);
 
     const entry = this.getEntry(uri);
     if (!entry) {
@@ -62,7 +62,7 @@ export class MemFs implements vscode.FileSystemProvider {
     content: Uint8Array,
     { create, overwrite }: { create: boolean; overwrite: boolean },
   ): void {
-    this.logger.trace(`MemFs.writeFile ${this.id}. uri: ${uri}`);
+    this.logger.trace(`MemFs.writeFile ${this.id}. uri: ${uri.toString()}`);
 
     const dir = this.getParent(uri);
 
@@ -108,11 +108,15 @@ export class MemFs implements vscode.FileSystemProvider {
       const dir = this.getParent(uri);
       dir.contents.delete(basename(uri.path));
       this._emitter.fire([{ type: vscode.FileChangeType.Deleted, uri }]);
-    } catch {}
+    } catch {
+      // The file may not exist.
+    }
   }
 
   createDirectory(uri: vscode.Uri): void {
-    this.logger.trace(`MemFs.createDirectory ${this.id}. uri: ${uri}`);
+    this.logger.trace(
+      `MemFs.createDirectory ${this.id}. uri: ${uri.toString()}`,
+    );
 
     const dir = this.getParent(uri);
     const now = Date.now() / 1000;

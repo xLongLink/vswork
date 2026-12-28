@@ -21,8 +21,8 @@ export default class ManagedFileContextManager extends Disposable {
   constructor(activeJsTsEditorTracker: ActiveJsTsEditorTracker) {
     super();
     activeJsTsEditorTracker.onDidChangeActiveJsTsEditor(
-      this.onDidChangeActiveTextEditor,
-      this,
+      this.onDidChangeActiveTextEditor.bind(this),
+      undefined,
       this._disposables,
     );
 

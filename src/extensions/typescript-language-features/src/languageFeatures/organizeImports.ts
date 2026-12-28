@@ -63,7 +63,7 @@ class DidOrganizeImportsCommand implements Command {
 
   constructor(private readonly telemetryReporter: TelemetryReporter) {}
 
-  public async execute(): Promise<void> {
+  public execute(): Promise<void> {
     /* __GDPR__
 			"organizeImports.execute" : {
 				"owner": "mjbvz",
@@ -73,6 +73,7 @@ class DidOrganizeImportsCommand implements Command {
 			}
 		*/
     this.telemetryReporter.logTelemetry("organizeImports.execute", {});
+    return Promise.resolve();
   }
 }
 

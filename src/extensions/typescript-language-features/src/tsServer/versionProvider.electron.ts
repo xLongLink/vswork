@@ -8,6 +8,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { TypeScriptServiceConfiguration } from "../configuration/configuration";
 import { RelativeWorkspacePathResolver } from "../utils/relativePathResolver";
+import { getPackageVersion } from "../utils/packageInfo";
 import { API } from "./api";
 import {
   ITypeScriptVersionProvider,
@@ -252,15 +253,12 @@ export class DiskTypeScriptVersionProvider implements ITypeScriptVersionProvider
 
     // TODO: preload the API version before exposing synchronous version getters; server launch options depend on the parsed package version.
     const contents = fs.readFileSync(fileName).toString();
-    let desc: any;
+    let version: string | undefined;
     try {
-      desc = JSON.parse(contents);
+      version = getPackageVersion(JSON.parse(contents));
     } catch {
       return undefined;
     }
-    if (!desc?.version) {
-      return undefined;
-    }
-    return desc.version ? API.fromVersionString(desc.version) : undefined;
+    return version ? API.fromVersionString(version) : undefined;
   }
 }

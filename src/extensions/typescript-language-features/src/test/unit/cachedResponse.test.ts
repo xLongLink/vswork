@@ -142,7 +142,7 @@ suite("CachedResponse", () => {
 });
 
 function respondWith(command: string) {
-  return async () => createResponse(command);
+  return () => Promise.resolve(createResponse(command));
 }
 
 function createTextDocument() {

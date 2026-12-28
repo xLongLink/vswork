@@ -212,8 +212,8 @@ export default class TypeScriptServiceClientHost extends Disposable {
     });
 
     vscode.workspace.onDidChangeConfiguration(
-      this.configurationChanged,
-      this,
+      this.configurationChanged.bind(this),
+      undefined,
       this._disposables,
     );
     this.configurationChanged();
@@ -358,10 +358,7 @@ export default class TypeScriptServiceClientHost extends Disposable {
       .catch(console.error);
   }
 
-  private createMarkerDatas(
-    diagnostics: Proto.Diagnostic[],
-    source: string,
-  ): (vscode.Diagnostic & { reportUnnecessary: any; reportDeprecated: any })[] {
+  private createMarkerDatas(diagnostics: Proto.Diagnostic[], source: string) {
     return diagnostics.map((tsDiag) =>
       this.tsDiagnosticToVsDiagnostic(tsDiag, source),
     );
@@ -370,7 +367,7 @@ export default class TypeScriptServiceClientHost extends Disposable {
   private tsDiagnosticToVsDiagnostic(
     diagnostic: Proto.Diagnostic,
     source: string,
-  ): vscode.Diagnostic & { reportUnnecessary: any; reportDeprecated: any } {
+  ) {
     const { start, end, text } = diagnostic;
     const range = new vscode.Range(
       typeConverters.Position.fromLocation(start),
@@ -388,7 +385,7 @@ export default class TypeScriptServiceClientHost extends Disposable {
     const relatedInformation = diagnostic.relatedInformation;
     if (relatedInformation) {
       converted.relatedInformation = coalesce(
-        relatedInformation.map((info: any) => {
+        relatedInformation.map((info) => {
           const span = info.span;
           if (!span) {
             return undefined;
@@ -412,13 +409,10 @@ export default class TypeScriptServiceClientHost extends Disposable {
     }
     converted.tags = tags.length ? tags : undefined;
 
-    const resultConverted = converted as vscode.Diagnostic & {
-      reportUnnecessary: any;
-      reportDeprecated: any;
-    };
-    resultConverted.reportUnnecessary = diagnostic.reportsUnnecessary;
-    resultConverted.reportDeprecated = diagnostic.reportsDeprecated;
-    return resultConverted;
+    return Object.assign(converted, {
+      reportUnnecessary: diagnostic.reportsUnnecessary,
+      reportDeprecated: diagnostic.reportsDeprecated,
+    });
   }
 
   private getDiagnosticSeverity(

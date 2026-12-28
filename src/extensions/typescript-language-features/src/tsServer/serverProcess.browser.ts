@@ -80,7 +80,7 @@ class WorkerServerProcess implements TsServerProcess {
 
   private readonly id = WorkerServerProcess.idPool++;
 
-  private readonly _onDataHandlers = new Set<(data: Proto.Response) => void>();
+  private readonly _onDataHandlers = new Set<(data: Proto.Message) => void>();
   private readonly _onErrorHandlers = new Set<(err: Error) => void>();
   private readonly _onExitHandlers = new Set<
     (code: number | null, signal: string | null) => void
@@ -117,7 +117,9 @@ class WorkerServerProcess implements TsServerProcess {
     this._watcher = watcherChannel.port2;
     this._syncFs = syncChannel.port2;
 
-    this._tsserver.onmessage = (event) => {
+    this._tsserver.onmessage = (
+      event: MessageEvent<Proto.Message | { type: "log" }>,
+    ) => {
       if (event.data.type === "log") {
         console.error(
           `unexpected log message on tsserver channel: ${JSON.stringify(event)}`,
@@ -172,7 +174,9 @@ class WorkerServerProcess implements TsServerProcess {
       }
     };
 
-    this._worker.onmessage = (msg: any) => {
+    this._worker.onmessage = (
+      msg: MessageEvent<{ type: "log"; body: string }>,
+    ) => {
       // for logging only
       if (msg.data.type === "log") {
         this.appendLog(msg.data.body);
@@ -186,8 +190,9 @@ class WorkerServerProcess implements TsServerProcess {
     this._worker.onerror = (err: ErrorEvent) => {
       console.error("error! " + JSON.stringify(err));
       for (const handler of this._onErrorHandlers) {
-        // TODO: The ErrorEvent type might be wrong; previously this was typed as Error and didn't have the property access.
-        handler(err.error);
+        handler(
+          err.error instanceof Error ? err.error : new Error(err.message),
+        );
       }
     };
 
@@ -206,7 +211,7 @@ class WorkerServerProcess implements TsServerProcess {
     this._tsserver.postMessage(serverRequest);
   }
 
-  onData(handler: (response: Proto.Response) => void): void {
+  onData(handler: (response: Proto.Message) => void): void {
     this._onDataHandlers.add(handler);
   }
 

@@ -5,10 +5,18 @@
 
 import * as vscode from "vscode";
 
+export function commandUriComponents(uri: vscode.Uri) {
+  const data: unknown = uri.toJSON();
+  if (!data || typeof data !== "object") {
+    throw new Error("Invalid URI");
+  }
+  return { ...data, scheme: uri.scheme, $mid: undefined };
+}
+
 export interface Command {
   readonly id: string;
 
-  execute(...args: unknown[]): void | unknown;
+  execute(...args: unknown[]): unknown;
 }
 
 export class CommandManager {
@@ -31,8 +39,7 @@ export class CommandManager {
         refCount: 1,
         registration: vscode.commands.registerCommand(
           command.id,
-          command.execute,
-          command,
+          command.execute.bind(command),
         ),
       };
       this.commands.set(command.id, entry);

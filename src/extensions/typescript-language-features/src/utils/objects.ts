@@ -5,29 +5,22 @@
 
 import * as array from "./arrays";
 
-export function equals(one: any, other: any): boolean {
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function equals(one: unknown, other: unknown): boolean {
   if (one === other) {
     return true;
   }
-  if (
-    one === null ||
-    one === undefined ||
-    other === null ||
-    other === undefined
-  ) {
-    return false;
-  }
-  if (typeof one !== typeof other) {
-    return false;
-  }
-  if (typeof one !== "object") {
+  if (!isRecord(one) || !isRecord(other)) {
     return false;
   }
   if (Array.isArray(one) !== Array.isArray(other)) {
     return false;
   }
 
-  if (Array.isArray(one)) {
+  if (Array.isArray(one) && Array.isArray(other)) {
     return array.equals(one, other, equals);
   } else {
     const oneKeys: string[] = [];

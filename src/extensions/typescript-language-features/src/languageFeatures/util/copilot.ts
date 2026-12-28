@@ -106,10 +106,8 @@ export class CompositeCommand implements Command {
 
   public async execute(...commands: vscode.Command[]): Promise<void> {
     for (const command of commands) {
-      await vscode.commands.executeCommand(
-        command.command,
-        ...(command.arguments ?? []),
-      );
+      const args: unknown[] = command.arguments ?? [];
+      await vscode.commands.executeCommand(command.command, ...args);
     }
   }
 }

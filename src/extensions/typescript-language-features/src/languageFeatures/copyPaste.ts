@@ -15,6 +15,7 @@ import {
   ServerResponse,
 } from "../typescriptService";
 import { raceTimeout } from "../utils/async";
+import { isRecord } from "../utils/objects";
 import { readUnifiedConfig } from "../utils/configuration";
 import FileConfigurationManager from "./fileConfigurationManager";
 import {
@@ -24,14 +25,38 @@ import {
   requireSomeCapability,
 } from "./util/dependentRegistration";
 
+function parsePosition(value: unknown) {
+  if (
+    !isRecord(value) ||
+    typeof value.line !== "number" ||
+    typeof value.character !== "number"
+  ) {
+    throw new Error("Invalid copy position");
+  }
+  return new vscode.Position(value.line, value.character);
+}
+
 class CopyMetadata {
   static parse(data: string): CopyMetadata | undefined {
     try {
-      const parsedData = JSON.parse(data);
+      const parsedData: unknown = JSON.parse(data);
+      if (
+        !isRecord(parsedData) ||
+        typeof parsedData.resource !== "string" ||
+        !Array.isArray(parsedData.ranges)
+      ) {
+        return undefined;
+      }
       const resource = vscode.Uri.parse(parsedData.resource);
-      const ranges = parsedData.ranges.map(
-        (range: any) => new vscode.Range(range.start, range.end),
-      );
+      const ranges = parsedData.ranges.map((range: unknown) => {
+        if (!isRecord(range)) {
+          throw new Error("Invalid copy range");
+        }
+        return new vscode.Range(
+          parsePosition(range.start),
+          parsePosition(range.end),
+        );
+      });
       const copyOperation = parsedData.copyOperation
         ? Promise.resolve(parsedData.copyOperation)
         : undefined;
@@ -44,9 +69,7 @@ class CopyMetadata {
   constructor(
     public readonly resource: vscode.Uri,
     public readonly ranges: readonly vscode.Range[],
-    public readonly copyOperation:
-      | Promise<ServerResponse.Response<protocol.PreparePasteEditsResponse>>
-      | undefined,
+    public readonly copyOperation: Promise<unknown> | undefined,
   ) {}
 }
 
@@ -213,7 +236,11 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
     // If we have a copy operation, use that to potentially eagerly cancel the paste if it resolves to false
     metadata?.copyOperation?.then(
       (copyResponse) => {
-        if (copyResponse.type !== "response" || !copyResponse.body) {
+        if (
+          !isRecord(copyResponse) ||
+          copyResponse.type !== "response" ||
+          !copyResponse.body
+        ) {
           pasteCts.cancel();
         }
       },
@@ -277,7 +304,7 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
     dataTransfer: vscode.DataTransfer,
     token: vscode.CancellationToken,
   ): Promise<CopyMetadata | undefined> {
-    const metadata = await dataTransfer.get(
+    const metadata: unknown = await dataTransfer.get(
       DocumentPasteProvider.metadataMimeType,
     )?.value;
     if (token.isCancellationRequested) {

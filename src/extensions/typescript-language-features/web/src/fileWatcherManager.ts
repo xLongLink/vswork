@@ -52,8 +52,12 @@ export class FileWatcherManager {
     private readonly pathMapper: PathMapper,
     private readonly logger: Logger,
   ) {
-    watchPort.onmessage = (e: any) =>
-      this.updateWatch(e.data.event, URI.from(e.data.uri), extensionUri);
+    watchPort.onmessage = (
+      e: MessageEvent<{
+        event: "create" | "change" | "delete";
+        uri: Parameters<typeof URI.from>[0];
+      }>,
+    ) => this.updateWatch(e.data.event, URI.from(e.data.uri), extensionUri);
   }
 
   watchFile(
@@ -175,6 +179,6 @@ export class FileWatcherManager {
     } else if (event === "delete") {
       return FileWatcherEventKind.Deleted;
     }
-    throw new Error(`Unknown event: ${event}`);
+    throw new Error(`Unknown event: ${String(event)}`);
   }
 }
