@@ -4,14 +4,15 @@
 	"type": "module",
 	"exports": {
 		"./tests/*.js": "./tests/*.ts",
-		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
-		"./*": "./src/*"
+		"./*.css": "./src/*.css",
+		"./window/common/window.ts": "./src/window/common/window.ts"
 	},
 	"scripts": {
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
+		"lint": "bun run --cwd ../.. lint src/platform",
 		"ci": "bun build/index.ts ci",
 		"clean": "bun build/index.ts clean"
 	},
@@ -56,6 +57,7 @@
 	},
 	"devDependencies": {
 		"@vswork/build": "workspace:*",
+		"electron": "43.8.13",
 		"events": "^3.3.0",
 		"sinon": "^12.0.1"
 	},

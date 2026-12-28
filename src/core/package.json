@@ -4,9 +4,8 @@
 	"type": "module",
 	"exports": {
 		"./tests/*.js": "./tests/*.ts",
-		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
-		"./*": "./src/*",
+		"./*.css": "./src/*.css",
 		"./tests/common/filters.perf.data.js": "./tests/common/filters.perf.data.js",
 		"./common/jsonc-parser.js": "./src/common/jsonc-parser.js",
 		"./common/yaml-parser.js": "./src/common/yaml-parser.js",
@@ -18,6 +17,7 @@
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
+		"lint": "bun run --cwd ../.. lint src/core",
 		"ci": "bun build/index.ts ci",
 		"clean": "bun build/index.ts clean"
 	},
@@ -33,9 +33,11 @@
 		"yazl": "^2.4.3"
 	},
 	"devDependencies": {
+		"@types/trusted-types": "^2.0.7",
 		"@vswork/build": "workspace:*",
 		"@vswork/platform": "workspace:*",
 		"dompurify": "3.5.0",
+		"electron": "43.8.13",
 		"events": "^3.3.0",
 		"jsonc-parser": "3.3.1",
 		"marked": "14.0.0",

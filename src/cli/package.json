@@ -1,0 +1,13 @@
+{
+  "name": "@vswork/cli",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build/cargo.ts",
+    "check": "bun build/cargo.ts check",
+    "test": "bun build/cargo.ts test",
+    "lint": "bun build/cargo.ts clippy -- -D warnings",
+    "ci": "bun run build && bun run lint && bun run test",
+    "clean": "cargo clean"
+  }
+}

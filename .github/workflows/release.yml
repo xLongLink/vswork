@@ -62,10 +62,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
           GITHUB_TOKEN="${{ github.token }}" VSCODE_SKIP_REMOTE_INSTALL=1 bun run setup
-          VSCODE_NO_SOURCEMAP=1 bun run package
-          mkdir dist
-          bash src/artcraft/build/install.sh ../VSCode-linux-x64/resources/app
-          VSWORK_VERSION="${GITHUB_REF_NAME#v}" bash src/desktop/build/deb.sh
+          VSCODE_NO_SOURCEMAP=1 VSWORK_VERSION="${GITHUB_REF_NAME#v}" bun run build:linux
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
@@ -91,14 +88,11 @@ jobs:
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev pigz
           # The separate remote install builds these modules for Node.js, not Electron.
           GITHUB_TOKEN="${{ github.token }}" VSWORK_SKIP_DESKTOP_NATIVE=1 bun run setup
-          target="vscode-reh-web-linux-$(bun -p process.arch)"
-          VSCODE_NO_SOURCEMAP=1 bun run --cwd src/server package:web
-          bash src/artcraft/build/install.sh "../$target"
-          bash src/server/build/linux.sh
+          VSCODE_NO_SOURCEMAP=1 bun run build:server:web
           sudo dpkg -i dist/*.deb
           work-server --version
           (cd /opt/vswork-server && ./node -e 'for (const name of ["@vscode/sqlite3", "@vscode/spdlog", "@parcel/watcher", "kerberos", "node-pty"]) require(name)')
-          docker build --pull --cache-from "$IMAGE:latest" --build-arg BUILDKIT_INLINE_CACHE=1 -f src/server/docker/Dockerfile -t vswork:test dist
+          bun run build:docker --reuse --pull --cache-from "$IMAGE:latest" --tag vswork:test
           docker run --rm --entrypoint /opt/vswork-server/node vswork:test -e 'require("/opt/vswork-server/node_modules/node-pty").spawn("/bin/true", []).onExit(e => process.exitCode = e.exitCode)'
           docker run -d --name server -p 127.0.0.1:8080:8080 vswork:test --connection-token smoke-test
           curl --retry 12 --retry-delay 2 --retry-all-errors -fsSL -c cookies 'http://127.0.0.1:8080/?tkn=smoke-test' -o editor.html
@@ -107,7 +101,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: release-server-${{ runner.arch }}
-          path: dist/*
+          path: dist/VSWork-server-linux-*
+          if-no-files-found: error
           compression-level: 0
       - run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
