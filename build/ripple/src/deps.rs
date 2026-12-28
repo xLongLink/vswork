@@ -7,34 +7,16 @@
 //! dependency bump only selects the tests that load the bumped package.
 
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::process::{Command, Stdio};
 
+use anyhow::{Context, Result, ensure};
+use serde::Deserialize;
 use serde_json::{Map, Value};
 
 use crate::config::{Config, Scope};
 
-/// `package.json` fields that only describe the package. Code that reads the manifest at runtime
-/// (see `injectedGlobals` in the configuration) can see the other fields, except `scripts`.
-const METADATA_FIELDS: &[&str] = &[
-	"description",
-	"repository",
-	"bugs",
-	"homepage",
-	"author",
-	"license",
-	"private",
-	"funding",
-	"keywords",
-];
-
-const DEP_FIELDS: &[&str] = &[
-	"dependencies",
-	"devDependencies",
-	"optionalDependencies",
-	"peerDependencies",
-	"overrides",
-];
-
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DepImpact {
 	pub run_all: Option<String>,
 	/// Why every integration test must run: a package that only the scripts of
@@ -47,6 +29,7 @@ pub struct DepImpact {
 	/// packages that depend on them are affected too.
 	installed: HashSet<String>,
 	/// The packages that depend on a package, by name, from the lockfiles read.
+	#[serde(skip)]
 	dependents: HashMap<String, HashSet<String>>,
 }
 
@@ -55,62 +38,50 @@ fn name_of(path: &str) -> Option<String> {
 	path.rsplit_once("node_modules/").map(|(_, n)| n.to_owned())
 }
 
-fn changed_keys(a: Option<&Map<String, Value>>, b: Option<&Map<String, Value>>) -> Vec<String> {
-	let empty = Map::new();
-	let (a, b) = (a.unwrap_or(&empty), b.unwrap_or(&empty));
-	let mut keys: Vec<String> = a
-		.keys()
-		.chain(b.keys())
-		.filter(|k| a.get(*k) != b.get(*k))
-		.cloned()
-		.collect();
-	keys.sort_unstable();
-	keys.dedup();
-	keys
-}
-
 fn parse(text: Option<&str>) -> Value {
 	text.and_then(|t| serde_json::from_str(t).ok())
 		.unwrap_or(Value::Null)
 }
 
 impl DepImpact {
-	pub fn add_package_json(&mut self, config: &Config, before: Option<&str>, after: Option<&str>) {
-		let (a, b) = (parse(before), parse(after));
-		for key in changed_keys(a.as_object(), b.as_object()) {
-			if key == "allowScripts" {
-				// Allowing an install script changes how that package is installed.
-				for dep in changed_keys(a[&key].as_object(), b[&key].as_object()) {
-					let name = dep
-						.char_indices()
-						.skip(1)
-						.find(|(_, c)| *c == '@')
-						.map_or(dep.as_str(), |(i, _)| &dep[..i]);
-					self.installed.insert(name.to_owned());
-				}
-			} else if key == "scripts" {
-				for script in changed_keys(a[&key].as_object(), b[&key].as_object()) {
-					let bare = script
-						.strip_prefix("pre")
-						.or_else(|| script.strip_prefix("post"));
-					if config.test_scripts.contains(&script)
-						|| bare.is_some_and(|s| config.test_scripts.contains(s))
-					{
-						self.run_all
-							.get_or_insert_with(|| format!("package.json script '{script}'"));
-					}
-				}
-			} else if DEP_FIELDS.contains(&key.as_str()) {
-				self.package_json = true;
-				for dep in changed_keys(a[&key].as_object(), b[&key].as_object()) {
-					self.packages.insert(dep);
-				}
-			} else if !METADATA_FIELDS.contains(&key.as_str())
-				&& !config.ignored_fields.contains(&key)
-			{
-				self.package_json = true;
-			}
-		}
+	pub fn add_package_json(
+		&mut self,
+		config: &Config,
+		before: Option<&str>,
+		after: Option<&str>,
+	) -> Result<()> {
+		// Embed the same classifier as CI so historical revisions supply data only.
+		let mut child = Command::new("bun")
+			.arg("--no-env-file")
+			.arg(if cfg!(windows) {
+				"--config=NUL"
+			} else {
+				"--config=/dev/null"
+			})
+			.args(["-e", include_str!("../packageImpact.ts")])
+			.stdin(Stdio::piped())
+			.stdout(Stdio::piped())
+			.spawn()
+			.context("cannot start Bun for package.json analysis")?;
+		let input = serde_json::json!({
+			"config": {"testScripts": config.test_scripts, "ignoredFields": config.ignored_fields},
+			"before": parse(before),
+			"after": parse(after),
+		});
+		let write = serde_json::to_writer(child.stdin.take().context("missing Bun stdin")?, &input);
+		let output = child.wait_with_output()?;
+		ensure!(
+			output.status.success(),
+			"Bun package.json analysis failed: {}",
+			output.status
+		);
+		write?;
+		let impact: DepImpact = serde_json::from_slice(&output.stdout)?;
+		self.packages.extend(impact.packages);
+		self.installed.extend(impact.installed);
+		self.package_json |= impact.package_json;
+		self.run_all = self.run_all.take().or(impact.run_all);
+		Ok(())
 	}
 
 	/// Adds every package whose resolved version changed. `finish` adds the packages that depend on
@@ -227,7 +198,8 @@ mod tests {
 			for_tests(),
 			Some(r#"{"scripts":{"a":"1"},"dependencies":{"x":"1","y":"1"}}"#),
 			Some(r#"{"scripts":{"a":"2"},"dependencies":{"x":"2","y":"1"}}"#),
-		);
+		)
+		.unwrap();
 		i.finish(for_tests(), &HashMap::new());
 		assert_eq!(
 			(i.run_all, i.packages.into_iter().collect::<Vec<_>>()),
@@ -243,7 +215,8 @@ mod tests {
 				for_tests(),
 				Some(r#"{"scripts":{}}"#),
 				Some(&format!(r#"{{"scripts":{{"{script}":"x"}}}}"#)),
-			);
+			)
+			.unwrap();
 			i.finish(for_tests(), &HashMap::new());
 			assert_eq!(i.run_all, Some(format!("package.json script '{script}'")));
 		}
@@ -253,7 +226,8 @@ mod tests {
 	fn metadata_and_ignored_fields_are_not_read_by_code() {
 		let changed = |before: &str, after: &str| {
 			let mut i = DepImpact::default();
-			i.add_package_json(for_tests(), Some(before), Some(after));
+			i.add_package_json(for_tests(), Some(before), Some(after))
+				.unwrap();
 			i.package_json
 		};
 		assert!(!changed(
@@ -276,7 +250,8 @@ mod tests {
 					for_tests(),
 					Some(r#"{"dependencies":{"addon":"^1"}}"#),
 					Some(r#"{"dependencies":{"addon":"^2"}}"#),
-				);
+				)
+				.unwrap();
 			}
 			i.finish(for_tests(), &HashMap::new());
 			let mut p: Vec<String> = i.packages.into_iter().collect();
@@ -298,7 +273,8 @@ mod tests {
 			for_tests(),
 			Some(r#"{"allowScripts":{"bufferutil@4.1.0":true}}"#),
 			Some(r#"{"allowScripts":{"bufferutil@4.1.0":false}}"#),
-		);
+		)
+		.unwrap();
 		i.add_unchanged_lockfile(lockfile);
 		i.finish(for_tests(), &HashMap::new());
 		let mut p: Vec<String> = i.packages.into_iter().collect();
@@ -315,7 +291,8 @@ mod tests {
 			for_tests(),
 			Some(r#"{"devDependencies":{}}"#),
 			Some(r#"{"devDependencies":{"js-yaml":"^4"}}"#),
-		);
+		)
+		.unwrap();
 		i.add_lockfile(Some(lockfile), Some(lockfile));
 		i.finish(for_tests(), &HashMap::new());
 		assert_eq!(
@@ -374,7 +351,8 @@ mod tests {
 			for_tests(),
 			Some(r#"{"devDependencies":{"mocha":"1"}}"#),
 			Some(r#"{"devDependencies":{"mocha":"2"}}"#),
-		);
+		)
+		.unwrap();
 		i.finish(for_tests(), &HashMap::new());
 		assert!(i.run_all.is_some());
 	}
