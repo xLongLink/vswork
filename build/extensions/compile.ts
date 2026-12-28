@@ -22,12 +22,25 @@ const lifecycle = new BuildLifecycle(
 );
 
 const typescript = /\.[cm]?ts$/;
+const scanner = new Bun.Transpiler({ loader: 'ts', deadCodeElimination: false });
+const possibleImport = /\bimport\s*(?:\(|\/)/;
 type BuildMode = 'transpile' | 'compile' | 'watch';
 
 function hasDynamicImport(file: string): boolean {
 	const source = ts.sys.readFile(file);
-	if (!source || !/\bimport\s*(?:\(|\/)/.test(source)) {
+	if (!source || !possibleImport.test(source)) {
 		return false;
+	}
+	try {
+		if (scanner.scanImports(source).some(entry => entry.kind === 'dynamic-import')) {
+			return true;
+		}
+		// scanImports omits computed paths. Strip types before distinguishing calls from strings and methods.
+		if (!possibleImport.test(scanner.transformSync(source))) {
+			return false;
+		}
+	} catch {
+		// Leave syntax diagnostics to the project compiler so they include the source filename.
 	}
 	function visit(node: ts.Node): boolean | undefined {
 		return ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword || ts.forEachChild(node, visit);
