@@ -11,24 +11,31 @@ for multiple AI agents.
 - DO keep product code and assets in `src/`.
 - DO keep standalone test suites and automation in `test/`.
 - DO keep shared build tools and development scripts in `build/`.
-- DO keep target-specific build tasks in `src/<component>/build/`.
+- DO keep distribution entry points in `build/<target>/index.ts`.
+- DO keep component build and test tasks in `src/<component>/build/`.
 - DO preserve `extensions/` and `resources/` at the application root in packaged builds.
 
 ```text
 vswork/                # Repository root
 ├── .github/           # GitHub workflows, actions, and issue templates
 ├── build/             # Compilation, bundling, and release tooling
-│   ├── shared/        # Workspace builds and runtime module paths
+│   ├── shared/        # Workspace builds, CI selection and runtime module paths
+│   ├── linux/         # Linux desktop packages
+│   ├── windows/       # Windows installers
+│   ├── macos/         # macOS disk images
+│   ├── client/        # Standalone browser UI
+│   ├── server/        # Headless and combined server packages
 │   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
 │   ├── runtimes/      # Server and web dependency manifests
 │   └── scripts/       # Commands to launch, test, and maintain VSWork
 ├── src/               # Product source and assets
 │   ├── agents/        # Agent Host services and provider integration
+│   ├── artcraft/      # Rust editing engines and browser bindings
 │   ├── cli/           # Rust command-line client and remote tunnels
 │   ├── core/          # Shared utilities, bootstrap and localization
 │   ├── desktop/       # Electron entry points and native windows
-│   │   ├── build/     # Desktop packages and installers
+│   │   ├── build/     # Desktop development and launcher tasks
 │   │   └── packaging/ # Linux and Windows installer inputs
 │   ├── editor/        # Code editor and Monaco
 │   ├── extensions/    # Built-in extensions, themes, and language support
@@ -41,6 +48,7 @@ vswork/                # Repository root
 │   ├── web/           # Browser entry points
 │   └── workbench/     # Workspace UI, contributions and extension host
 ├── test/              # Test suites, fixtures, and automation
+├── dist/              # Distributions and release archives
 ├── .build/            # Build caches, downloaded binaries, and logs
 ├── .vscode-test/      # Isolated user data and extensions for test runs
 ├── node_modules/      # Installed JavaScript dependencies
@@ -49,12 +57,12 @@ vswork/                # Repository root
 
 ## Component workspaces
 
-The application uses private Bun workspaces. Each has a `package.json`,
-`tsconfig.json`, and `src/` tree. Install dependencies at the repository
-root with `bun run setup`. The Rust CLI uses Cargo in `src/cli/`.
+Install dependencies at the repository root with `bun run setup`.
+Bun discovers component manifests under `src/*`. The CLI and ArtCraft use Cargo through Bun scripts.
 
 - DO keep production dependencies acyclic.
 - DO use relative imports within a component.
+- DO give each component a workflow in `.github/workflows/`.
 - DO keep component tests in `src/<component>/tests/`, mirroring feature paths under `src/`.
 - DO declare each dependency in the consuming workspace's `package.json`.
 - DO use `workspace:*` for local packages and import their exported subpaths, such as `@vswork/core/common/uri.js`.
