@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
@@ -236,7 +237,7 @@ class Point {
           "\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n",
         ]);
 
-        model.accept();
+        Promise.resolve(model.accept()).catch(onUnexpectedError);
 
         assert.deepStrictEqual(
           editor.getValue(),

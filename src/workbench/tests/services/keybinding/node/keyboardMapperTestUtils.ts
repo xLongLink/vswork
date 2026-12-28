@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import assert from "assert";
 import * as path from "@vswork/core/common/path.js";
@@ -102,7 +103,9 @@ export function assertMapping(
         /[\/\\]out[\/\\]vs[\/\\]workbench/,
         "/src/workbench/src",
       );
-      Promises.writeFile(destPath, actual);
+      Promise.resolve(Promises.writeFile(destPath, actual)).catch(
+        onUnexpectedError,
+      );
     }
     assert.deepStrictEqual(actual, expected);
   });

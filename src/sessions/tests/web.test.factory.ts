@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IWorkbench,
   IWorkbenchConstructionOptions,
@@ -31,13 +32,16 @@ export function create(
     .then((workbench) => {
       instantiatedWorkbench = workbench;
       void workbenchPromise.complete(workbench);
-    });
+    })
+    .catch(onUnexpectedError);
 
   return toDisposable(() => {
     if (instantiatedWorkbench) {
-      instantiatedWorkbench.shutdown();
+      Promise.resolve(instantiatedWorkbench.shutdown()).catch(
+        onUnexpectedError,
+      );
     } else {
-      workbenchPromise.p.then((w) => w.shutdown());
+      workbenchPromise.p.then((w) => w.shutdown()).catch(onUnexpectedError);
     }
   });
 }

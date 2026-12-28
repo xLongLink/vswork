@@ -476,9 +476,9 @@ suite("StorageMainService", function () {
       }),
     );
 
-    applicationtorage.init();
-    profileStorage.init();
-    workspaceStorage.init();
+    await applicationtorage.init();
+    await profileStorage.init();
+    await workspaceStorage.init();
 
     await applicationtorage.close();
     await profileStorage.close();

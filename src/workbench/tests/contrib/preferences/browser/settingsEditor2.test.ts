@@ -176,7 +176,7 @@ suite("SettingsTargetsWidget Agents mode", () => {
     );
   });
 
-  test("the focus in the Layout tab goes to the User tab as the tab hides, as no named layout is active anymore, and the focus elsewhere stays", () => {
+  test("the focus in the Layout tab goes to the User tab as the tab hides, as no named layout is active anymore, and the focus elsewhere stays", async () => {
     const onDidChangeLayoutSettings = store.add(new Emitter<void>());
     const configuration = new (class extends TestConfigurationService {
       readonly onDidChangeLayoutSettings = onDidChangeLayoutSettings.event;
@@ -213,13 +213,13 @@ suite("SettingsTargetsWidget Agents mode", () => {
         : DOM.getActiveElement()?.textContent;
 
     setLayout("Debug");
-    widget.updateTarget(ConfigurationTarget.LAYOUT);
+    await widget.updateTarget(ConfigurationTarget.LAYOUT);
     tab("Layout").focus();
     setLayout(undefined);
     const tabFocused = { target: widget.settingsTarget, focused: focused() };
 
     setLayout("Debug");
-    widget.updateTarget(ConfigurationTarget.LAYOUT);
+    await widget.updateTarget(ConfigurationTarget.LAYOUT);
     outside.focus();
     setLayout(undefined);
 

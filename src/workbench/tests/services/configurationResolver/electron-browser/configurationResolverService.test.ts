@@ -275,8 +275,8 @@ suite("Configuration Resolver Service", () => {
     }
   });
 
-  test("workspace folder with invalid argument and undefined workspace folder", () => {
-    assert.rejects(
+  test("workspace folder with invalid argument and undefined workspace folder", async () => {
+    await assert.rejects(
       async () =>
         await configurationResolverService!.resolveAsync(
           undefined,
@@ -325,8 +325,8 @@ suite("Configuration Resolver Service", () => {
     );
   });
 
-  test("relative file with invalid argument", () => {
-    assert.rejects(
+  test("relative file with invalid argument", async () => {
+    await assert.rejects(
       async () =>
         await configurationResolverService!.resolveAsync(
           workspace,
@@ -365,8 +365,8 @@ suite("Configuration Resolver Service", () => {
     );
   });
 
-  test("relative file with invalid argument and undefined workspace folder", () => {
-    assert.rejects(
+  test("relative file with invalid argument and undefined workspace folder", async () => {
+    await assert.rejects(
       async () =>
         await configurationResolverService!.resolveAsync(
           undefined,
@@ -808,7 +808,7 @@ suite("Configuration Resolver Service", () => {
     );
   });
 
-  test("configuration variables with invalid accessor", () => {
+  test("configuration variables with invalid accessor", async () => {
     const configurationService = new TestConfigurationService({
       editor: {
         fontFamily: "foo",
@@ -829,30 +829,30 @@ suite("Configuration Resolver Service", () => {
       disposables.add(new TestStorageService()),
     );
 
-    assert.rejects(
+    await assert.rejects(
       async () => await service.resolveAsync(workspace, "abc ${env} xyz"),
     );
-    assert.rejects(
+    await assert.rejects(
       async () => await service.resolveAsync(workspace, "abc ${env:} xyz"),
     );
-    assert.rejects(
+    await assert.rejects(
       async () => await service.resolveAsync(workspace, "abc ${config} xyz"),
     );
-    assert.rejects(
+    await assert.rejects(
       async () => await service.resolveAsync(workspace, "abc ${config:} xyz"),
     );
-    assert.rejects(
+    await assert.rejects(
       async () =>
         await service.resolveAsync(workspace, "abc ${config:editor} xyz"),
     );
-    assert.rejects(
+    await assert.rejects(
       async () =>
         await service.resolveAsync(
           workspace,
           "abc ${config:editor..fontFamily} xyz",
         ),
     );
-    assert.rejects(
+    await assert.rejects(
       async () =>
         await service.resolveAsync(
           workspace,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -278,7 +279,9 @@ suite("Files - TextFileEditorModelManager", () => {
       );
     });
 
-    manager.resolve(resource, { reload: { async: true } });
+    Promise.resolve(
+      manager.resolve(resource, { reload: { async: true } }),
+    ).catch(onUnexpectedError);
 
     await onDidResolve;
 
@@ -599,10 +602,10 @@ suite("Files - TextFileEditorModelManager", () => {
     let canDispose = false;
     (async () => {
       canDispose = await canDisposePromise;
-    })();
+    })().catch(onUnexpectedError);
 
     assert.strictEqual(canDispose, false);
-    model.revert({ soft: true });
+    await model.revert({ soft: true });
 
     await timeout(0);
 
@@ -669,7 +672,7 @@ suite("Files - TextFileEditorModelManager", () => {
       .files as ITestTextFileEditorModelManager;
     const resource = URI.file("/path/index.txt");
 
-    manager.resolve(resource);
+    Promise.resolve(manager.resolve(resource)).catch(onUnexpectedError);
 
     let didResolve = false;
     let resolvedCounter = 0;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -878,7 +879,7 @@ suite("ExtensionService", () => {
         new TestDialogService(),
       );
 
-      this._initializeIfNeeded();
+      Promise.resolve(this._initializeIfNeeded()).catch(onUnexpectedError);
     }
 
     private _extHostId = 0;

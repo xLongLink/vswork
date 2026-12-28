@@ -2837,7 +2837,7 @@ suite("ExtHostLanguageFeatures", function () {
 
     await rpcProtocol.sync();
 
-    provideSelectionRanges(
+    await provideSelectionRanges(
       languageFeaturesService.selectionRangeProvider,
       model,
       [new Position(1, 17)],

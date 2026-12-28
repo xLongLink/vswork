@@ -8,7 +8,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   DeferredPromise,
   RunOnceScheduler,
@@ -2509,13 +2512,15 @@ suite("ChatViewPane widget readiness", () => {
     const store = disposables.add(new DisposableStore());
     // The order of the real Chat view: its title control, then its widget, which it renders
     const { pane, widget, createChatControl } = createPane(store, {}, steps);
-    pane.whenWidget.then((created) =>
-      steps.push(
-        created === widget
-          ? "resolved to the widget"
-          : `resolved to ${created}`,
-      ),
-    );
+    pane.whenWidget
+      .then((created) =>
+        steps.push(
+          created === widget
+            ? "resolved to the widget"
+            : `resolved to ${created}`,
+        ),
+      )
+      .catch(onUnexpectedError);
 
     createChatControl();
     await timeout(0);

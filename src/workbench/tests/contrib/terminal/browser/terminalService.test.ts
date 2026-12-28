@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { deepStrictEqual, fail, strictEqual } from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -244,46 +245,56 @@ suite("Workbench - TerminalService", () => {
     });
     test("should not show prompt when any terminal editor is closed (handled by editor itself)", async () => {
       await setConfirmOnKill(configurationService, "editor");
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Editor,
-        hasChildProcesses: true,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Editor,
+          hasChildProcesses: true,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
       await setConfirmOnKill(configurationService, "always");
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Editor,
-        hasChildProcesses: true,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Editor,
+          hasChildProcesses: true,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
     });
     test("should not show prompt when confirmOnKill is editor and panel terminal is closed", async () => {
       await setConfirmOnKill(configurationService, "editor");
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Panel,
-        hasChildProcesses: true,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Panel,
+          hasChildProcesses: true,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
     });
     test("should show prompt when confirmOnKill is panel and panel terminal is closed", async () => {
       await setConfirmOnKill(configurationService, "panel");
       // No child process cases
       dialogService.setConfirmResult({ confirmed: false });
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Panel,
-        hasChildProcesses: false,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Panel,
+          hasChildProcesses: false,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
       dialogService.setConfirmResult({ confirmed: true });
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Panel,
-        hasChildProcesses: false,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Panel,
+          hasChildProcesses: false,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
       // Child process cases
       dialogService.setConfirmResult({ confirmed: false });
       await terminalService.safeDisposeTerminal({
@@ -292,30 +303,36 @@ suite("Workbench - TerminalService", () => {
         dispose: () => fail(),
       } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
       dialogService.setConfirmResult({ confirmed: true });
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Panel,
-        hasChildProcesses: true,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Panel,
+          hasChildProcesses: true,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
     });
     test("should show prompt when confirmOnKill is always and panel terminal is closed", async () => {
       await setConfirmOnKill(configurationService, "always");
       // No child process cases
       dialogService.setConfirmResult({ confirmed: false });
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Panel,
-        hasChildProcesses: false,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Panel,
+          hasChildProcesses: false,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
       dialogService.setConfirmResult({ confirmed: true });
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Panel,
-        hasChildProcesses: false,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Panel,
+          hasChildProcesses: false,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
       // Child process cases
       dialogService.setConfirmResult({ confirmed: false });
       await terminalService.safeDisposeTerminal({
@@ -324,12 +341,14 @@ suite("Workbench - TerminalService", () => {
         dispose: () => fail(),
       } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
       dialogService.setConfirmResult({ confirmed: true });
-      terminalService.safeDisposeTerminal({
-        target: TerminalLocation.Panel,
-        hasChildProcesses: true,
-        onExit: onExitEmitter.event,
-        dispose: () => onExitEmitter.fire(undefined),
-      } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
+      Promise.resolve(
+        terminalService.safeDisposeTerminal({
+          target: TerminalLocation.Panel,
+          hasChildProcesses: true,
+          onExit: onExitEmitter.event,
+          dispose: () => onExitEmitter.fire(undefined),
+        } satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance),
+      ).catch(onUnexpectedError);
     });
   });
 

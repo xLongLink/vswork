@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -200,10 +201,12 @@ suite("ConfigurationService.test.ts", () => {
             c();
           }),
         );
-        fileService.writeFile(
-          settingsResource,
-          VSBuffer.fromString('{ "foo": "barz" }'),
-        );
+        Promise.resolve(
+          fileService.writeFile(
+            settingsResource,
+            VSBuffer.fromString('{ "foo": "barz" }'),
+          ),
+        ).catch(onUnexpectedError);
       });
     }));
 

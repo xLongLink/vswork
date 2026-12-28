@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -228,10 +229,12 @@ suite("AgentPlugin enablement", () => {
       const storage = store.add(
         new (class extends InMemoryStorageService {
           clearIdentities(): void {
-            this.getStorage(StorageScope.APPLICATION).delete(
-              "agentPlugins.enablementIdentities",
-              true,
-            );
+            Promise.resolve(
+              this.getStorage(StorageScope.APPLICATION).delete(
+                "agentPlugins.enablementIdentities",
+                true,
+              ),
+            ).catch(onUnexpectedError);
           }
         })(),
       );

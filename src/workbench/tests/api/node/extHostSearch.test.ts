@@ -372,7 +372,7 @@ suite("ExtHostSearch", () => {
 
       await runFileSearch({ ...getSimpleQuery(), cacheKey: "1" }, true);
       await runFileSearch({ ...getSimpleQuery(), cacheKey: "2" }, true);
-      extHostSearch.$clearCache("1");
+      await extHostSearch.$clearCache("1");
       assert.strictEqual(numSessionCancelled, 1);
       disposables.forEach((d) => d?.dispose());
     });

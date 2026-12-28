@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -2158,11 +2159,15 @@ suite("SessionsListFilters", () => {
     const closed = withEnabledFilter();
     const failed = await load(closed);
     const retried = await load(closed);
-    setMode(AutomationSessionsListMode.Never);
+    Promise.resolve(setMode(AutomationSessionsListMode.Never)).catch(
+      onUnexpectedError,
+    );
     const changedWhileClosed = await load(closed);
 
     // Chosen during the session whose write failed, even the value that session saw
-    setMode(AutomationSessionsListMode.AfterReply);
+    Promise.resolve(setMode(AutomationSessionsListMode.AfterReply)).catch(
+      onUnexpectedError,
+    );
     const open = withEnabledFilter();
     await load(open);
     configurationService.onDidChangeConfigurationEmitter.fire({

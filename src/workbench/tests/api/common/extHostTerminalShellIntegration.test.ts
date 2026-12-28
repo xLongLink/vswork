@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   type Terminal,
   type TerminalShellExecution,
@@ -179,7 +180,9 @@ suite("InternalTerminalShellIntegration", () => {
     const execution1 = await startExecutionAwaitObject(testCommandLine);
     const endedExecution = await new Promise<TerminalShellExecution>((r) => {
       store.add(si.onDidRequestEndExecution((e) => r(e.execution)));
-      startExecutionAwaitObject(testCommandLine2);
+      Promise.resolve(startExecutionAwaitObject(testCommandLine2)).catch(
+        onUnexpectedError,
+      );
     });
     strictEqual(
       execution1,

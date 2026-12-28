@@ -159,7 +159,7 @@ suite("Streamed working copy backups", () => {
     const stream = newWriteableBufferStream();
     const pending = service.backup(identifier, stream, 2);
     for (let i = 0; i < 4; i++) {
-      stream.write(chunk);
+      void stream.write(chunk);
     }
     await firstWrite.p;
     const whileWriting = await fs.readFile(backup.fsPath);
@@ -205,7 +205,7 @@ suite("Streamed working copy backups", () => {
     const pending = service.backup(identifier, stream, 2, { etag: "new" });
     const failure = assert.rejects(pending, /interrupted/);
     for (let i = 0; i < 4; i++) {
-      stream.write(VSBuffer.fromString("partial".repeat(1024)));
+      void stream.write(VSBuffer.fromString("partial".repeat(1024)));
     }
     await firstWrite.p;
     stream.error(new Error("interrupted"));
@@ -384,7 +384,7 @@ suite("Streamed working copy backups", () => {
       service.backup(identifier, stream, 1),
       /interrupted/,
     );
-    stream.write(VSBuffer.fromString("partial"));
+    void stream.write(VSBuffer.fromString("partial"));
     await firstWrite.p;
 
     let joinSettled = false;
@@ -402,7 +402,7 @@ suite("Streamed working copy backups", () => {
     provider.onWrite = () => laterWrite.complete();
     const laterStream = newWriteableBufferStream();
     const laterBackup = service.backup(laterIdentifier, laterStream, 1);
-    laterStream.write(VSBuffer.fromString("later"));
+    void laterStream.write(VSBuffer.fromString("later"));
     await laterWrite.p;
 
     stream.error(new Error("interrupted"));
@@ -453,7 +453,7 @@ suite("Streamed working copy backups", () => {
     provider.onWrite = () => firstWrite.complete();
     const stream = newWriteableBufferStream();
     const writing = service.backup(identifier, stream, 1);
-    stream.write(VSBuffer.fromString("first"));
+    void stream.write(VSBuffer.fromString("first"));
     await firstWrite.p;
 
     const entered = new DeferredPromise<void>();
@@ -522,7 +522,7 @@ suite("Streamed working copy backups", () => {
       service.backup(identifier, stream, 1),
       /interrupted/,
     );
-    stream.write(VSBuffer.fromString("partial"));
+    void stream.write(VSBuffer.fromString("partial"));
     await firstWrite.p;
     let entered = false;
     const failedMigration = assert.rejects(

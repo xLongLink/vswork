@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -19,7 +20,9 @@ suite("Debug - AbstractDebugAdapter", () => {
       output = [];
       adapter.onEvent((ev) => {
         output.push((ev as DebugProtocol.OutputEvent).body.output);
-        Promise.resolve().then(() => output.push("--end microtask--"));
+        Promise.resolve()
+          .then(() => output.push("--end microtask--"))
+          .catch(onUnexpectedError);
       });
     });
 
@@ -28,7 +31,9 @@ suite("Debug - AbstractDebugAdapter", () => {
         adapter.sendRequest("evaluate", { expression }, resolve);
       });
       output.push(`=${expression}`);
-      Promise.resolve().then(() => output.push("--end microtask--"));
+      Promise.resolve()
+        .then(() => output.push("--end microtask--"))
+        .catch(onUnexpectedError);
     };
 
     test("inserts task boundary before response", async () => {

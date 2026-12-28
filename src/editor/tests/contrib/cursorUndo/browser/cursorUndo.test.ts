@@ -33,17 +33,17 @@ suite("FindController", () => {
       editor.trigger("test", Handler.Type, { text: "hello" });
 
       // press left
-      editor.runCommand(CoreNavigationCommands.CursorLeft, {});
+      editor.runCommandSync(CoreNavigationCommands.CursorLeft, {});
 
       // press Delete
-      editor.runCommand(CoreEditingCommands.DeleteRight, {});
+      editor.runCommandSync(CoreEditingCommands.DeleteRight, {});
       assert.deepStrictEqual(editor.getValue(), "hell");
       assert.deepStrictEqual(editor.getSelections(), [
         new Selection(1, 5, 1, 5),
       ]);
 
       // press left
-      editor.runCommand(CoreNavigationCommands.CursorLeft, {});
+      editor.runCommandSync(CoreNavigationCommands.CursorLeft, {});
       assert.deepStrictEqual(editor.getSelections(), [
         new Selection(1, 4, 1, 4),
       ]);

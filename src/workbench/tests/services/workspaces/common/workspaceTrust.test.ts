@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -2851,7 +2852,9 @@ suite("Workspace Trust", () => {
 
       const setWorkspaceTrustPromise = testObject.setWorkspaceTrust(true);
       let setWorkspaceTrustResolved = false;
-      setWorkspaceTrustPromise.then(() => (setWorkspaceTrustResolved = true));
+      setWorkspaceTrustPromise
+        .then(() => (setWorkspaceTrustResolved = true))
+        .catch(onUnexpectedError);
 
       try {
         await participantStarted;

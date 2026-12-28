@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import {
@@ -533,7 +534,9 @@ function createHarness(
     visible,
     showSessionActions,
     openChat: (resource) => {
-      sessionsService.openChat(session, resource);
+      Promise.resolve(sessionsService.openChat(session, resource)).catch(
+        onUnexpectedError,
+      );
     },
   };
   bar.setGroup(delegate);

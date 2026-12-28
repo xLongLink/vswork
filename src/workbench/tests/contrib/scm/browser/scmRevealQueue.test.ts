@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import { extUri } from "@vswork/core/common/resources.js";
@@ -37,8 +38,8 @@ suite("SCM reveal queue", () => {
   test("expands the resource of an editor change when showing the view replaces its waiting reveal", async () => {
     const { queue, reveals, firstReveal } = createQueue();
 
-    queue.queue(a, true);
-    queue.queue(b, true);
+    Promise.resolve(queue.queue(a, true)).catch(onUnexpectedError);
+    Promise.resolve(queue.queue(b, true)).catch(onUnexpectedError);
     const done = queue.queue(b, false);
     void firstReveal.complete();
     await done;
@@ -52,8 +53,8 @@ suite("SCM reveal queue", () => {
   test("does not expand another resource whose reveal replaces a waiting reveal that expands", async () => {
     const { queue, reveals, firstReveal } = createQueue();
 
-    queue.queue(a, true);
-    queue.queue(b, true);
+    Promise.resolve(queue.queue(a, true)).catch(onUnexpectedError);
+    Promise.resolve(queue.queue(b, true)).catch(onUnexpectedError);
     const done = queue.queue(c, false);
     void firstReveal.complete();
     await done;

@@ -886,13 +886,16 @@ suite("ExtHostTreeView", function () {
 
     store.add(
       target.onRefresh.event(() => {
-        testObject.$getChildren("testNodeTreeProvider").then((elements) => {
-          assert.deepStrictEqual(
-            unBatchChildren(elements)?.map((e) => e.handle),
-            ["0/0:a//0:b"],
-          );
-          done();
-        });
+        testObject
+          .$getChildren("testNodeTreeProvider")
+          .then((elements) => {
+            assert.deepStrictEqual(
+              unBatchChildren(elements)?.map((e) => e.handle),
+              ["0/0:a//0:b"],
+            );
+            done();
+          })
+          .catch(done);
       }),
     );
     onDidChangeTreeNode.fire(undefined);
@@ -931,31 +934,34 @@ suite("ExtHostTreeView", function () {
 
     store.add(
       target.onRefresh.event(() => {
-        testObject.$getChildren("testNodeTreeProvider").then((elements) => {
-          const actuals = unBatchChildren(elements)?.map((e) => e.handle);
-          assert.deepStrictEqual(actuals, [
-            "0/0:a",
-            "0/0:b",
-            "0/1:a",
-            "0/0:d",
-            "0/1:b",
-            "0/0:f",
-            "0/2:a",
-          ]);
-          return testObject
-            .$getChildren("testNodeTreeProvider", ["0/1:b"])
-            .then((elements) => {
-              const actuals = unBatchChildren(elements)?.map((e) => e.handle);
-              assert.deepStrictEqual(actuals, [
-                "0/1:b/0:h",
-                "0/1:b/1:h",
-                "0/1:b/0:j",
-                "0/1:b/1:j",
-                "0/1:b/2:h",
-              ]);
-              done();
-            });
-        });
+        testObject
+          .$getChildren("testNodeTreeProvider")
+          .then((elements) => {
+            const actuals = unBatchChildren(elements)?.map((e) => e.handle);
+            assert.deepStrictEqual(actuals, [
+              "0/0:a",
+              "0/0:b",
+              "0/1:a",
+              "0/0:d",
+              "0/1:b",
+              "0/0:f",
+              "0/2:a",
+            ]);
+            return testObject
+              .$getChildren("testNodeTreeProvider", ["0/1:b"])
+              .then((elements) => {
+                const actuals = unBatchChildren(elements)?.map((e) => e.handle);
+                assert.deepStrictEqual(actuals, [
+                  "0/1:b/0:h",
+                  "0/1:b/1:h",
+                  "0/1:b/0:j",
+                  "0/1:b/1:j",
+                  "0/1:b/2:h",
+                ]);
+                done();
+              });
+          })
+          .catch(done);
       }),
     );
 
@@ -969,13 +975,16 @@ suite("ExtHostTreeView", function () {
 
     store.add(
       target.onRefresh.event(() => {
-        testObject.$getChildren("testNodeTreeProvider").then((elements) => {
-          assert.deepStrictEqual(
-            unBatchChildren(elements)?.map((e) => e.handle),
-            ["0/0:c"],
-          );
-          done();
-        });
+        testObject
+          .$getChildren("testNodeTreeProvider")
+          .then((elements) => {
+            assert.deepStrictEqual(
+              unBatchChildren(elements)?.map((e) => e.handle),
+              ["0/0:c"],
+            );
+            done();
+          })
+          .catch(done);
       }),
     );
 

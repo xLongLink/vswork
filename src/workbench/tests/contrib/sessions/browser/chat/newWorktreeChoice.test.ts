@@ -5,7 +5,10 @@
 
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   constObservable,
   observableValue,
@@ -163,7 +166,7 @@ suite("NewWorktreeChoice", () => {
     choice.applyDefault();
     applyWrites();
     const byDefault = state();
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     applyWrites();
     // As its configuration changes again, the user's choice stays
     choice.applyDefault();
@@ -186,7 +189,7 @@ suite("NewWorktreeChoice", () => {
     show("a");
     resolve("a");
     choice.applyDefault();
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
 
     assert.deepStrictEqual(
       { state: state(), writes },
@@ -202,10 +205,10 @@ suite("NewWorktreeChoice", () => {
     show("a");
     resolve("a");
     // Chosen where its agent's remembered isolation is a new worktree already: nothing to write
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     applyWrites();
     // The folder is picked: the picker leaves New Worktree, then the folder's draft replaces the first
-    choice.setSelected(false);
+    Promise.resolve(choice.setSelected(false)).catch(onUnexpectedError);
     show("b");
     choice.applyDefault();
     const beforeResolved = state();
@@ -227,7 +230,7 @@ suite("NewWorktreeChoice", () => {
     const { choice, show, resolve, writes, state } = create({ readOnly: true });
     show("a");
     resolve("a");
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     choice.applyDefault();
 
     assert.deepStrictEqual(
@@ -301,9 +304,9 @@ suite("NewWorktreeChoice", () => {
     resolve("a");
     // New Worktree, then the folder and New Worktree again before the agent answers: the user's latest choice stands
     // as the agent rejects the first
-    choice.setSelected(true);
-    choice.setSelected(false);
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
+    Promise.resolve(choice.setSelected(false)).catch(onUnexpectedError);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     rejects.shift()!();
     await timeout(0);
     remember("a", "worktree");
@@ -313,7 +316,7 @@ suite("NewWorktreeChoice", () => {
     // A draft whose latest choice is rejected is as before: it works in its folder by default
     show("b");
     resolve("b");
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     rejects.pop()!();
     await timeout(0);
     remember("b", "worktree");
@@ -341,9 +344,9 @@ suite("NewWorktreeChoice", () => {
     resolve("b");
     // The user chooses New Worktree for a draft, which the composer then leaves for another before the agent answers
     const first = show("a");
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     const second = show("b");
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     rejects.shift()!();
     await timeout(0);
     // The second draft's choice stands as the first's write is rejected
@@ -377,9 +380,9 @@ suite("NewWorktreeChoice", () => {
     });
     show("a");
     resolve("a");
-    choice.setSelected(true);
-    choice.setSelected(false);
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
+    Promise.resolve(choice.setSelected(false)).catch(onUnexpectedError);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     const beforeTaken = state();
     applyWrites();
 
@@ -420,7 +423,7 @@ suite("NewWorktreeChoice", () => {
     show("a");
     resolve("a");
     choice.applyDefault();
-    choice.setSelected(true);
+    Promise.resolve(choice.setSelected(true)).catch(onUnexpectedError);
     applyWrites();
     const other = another();
     other.applyDefault();

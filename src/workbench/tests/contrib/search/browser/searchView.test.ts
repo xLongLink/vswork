@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
@@ -388,7 +389,7 @@ suite("Search View - folder location change", () => {
       } = Object.assign(Object.create(SearchView.prototype), {
         progressService: {
           withProgress: (_options: object, task: () => Promise<void>) => {
-            task();
+            Promise.resolve(task()).catch(onUnexpectedError);
           },
         },
         getProgressLocation: () => "workbench.view.search",

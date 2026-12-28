@@ -167,7 +167,7 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
       ],
       ["feedback", "  It took too long to start.  "],
     ]);
-    rendered.options.onSubmit(answers);
+    await rendered.options.onSubmit(answers);
     const clearedBeforeAcknowledgementDismiss = cleared.length;
     rendered.options.submissionAcknowledgement?.onDidDismiss();
     await Promise.resolve();
@@ -279,7 +279,7 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
         ["feedback", "Keep the startup flow simpler."],
       ]),
     );
-    rendered.options.onSubmit(undefined);
+    await rendered.options.onSubmit(undefined);
     await Promise.resolve();
     const commonData = getExpectedEventData(rendered.carousel);
 
@@ -317,16 +317,16 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
     "reliability",
     "other",
   ]) {
-    test(`logs predefined reason ${answerId} only once`, () => {
+    test(`logs predefined reason ${answerId} only once`, async () => {
       const { service, events, carousels } = createService();
       service.prompt(inputUri, context);
       const rendered = carousels[0];
       const answers = new Map<string, IChatQuestionAnswerValue>([
         ["reason", { selectedValue: answerId }],
       ]);
-      rendered.options.onSubmit(answers);
-      rendered.options.onSubmit(answers);
-      rendered.options.onSubmit(undefined);
+      await rendered.options.onSubmit(answers);
+      await rendered.options.onSubmit(answers);
+      await rendered.options.onSubmit(undefined);
       const commonData = getExpectedEventData(rendered.carousel);
 
       assert.deepStrictEqual(events, [
@@ -346,7 +346,7 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
     });
   }
 
-  test("does not log free text, unknown reason IDs, or unrelated answers", () => {
+  test("does not log free text, unknown reason IDs, or unrelated answers", async () => {
     const invalidReasons: IChatQuestionAnswerValue[] = [
       "arbitrary feedback",
       { selectedValue: "unknown reason" },
@@ -357,7 +357,7 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
       const { service, events, carousels } = createService();
       service.prompt(inputUri, context);
       const rendered = carousels[0];
-      rendered.options.onSubmit(
+      await rendered.options.onSubmit(
         new Map<string, IChatQuestionAnswerValue>([
           ["reason", reason],
           ["feedback", "private feedback"],
@@ -449,7 +449,7 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
           ["reason", { selectedValue: "other" }],
         ]),
       );
-      carousels[0].options.onSubmit(undefined);
+      await carousels[0].options.onSubmit(undefined);
 
       assert.deepStrictEqual(events, [
         {
@@ -463,10 +463,10 @@ suite("ChatHarnessSwitchFeedbackSurveyService", () => {
     });
   }
 
-  test("prompts only once after the survey is shown", () => {
+  test("prompts only once after the survey is shown", async () => {
     const { service, carousels } = createService();
     service.prompt(inputUri, context);
-    carousels[0].options.onSubmit(undefined);
+    await carousels[0].options.onSubmit(undefined);
     service.prompt(inputUri, context);
 
     assert.strictEqual(carousels.length, 1);

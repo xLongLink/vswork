@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -144,15 +145,23 @@ suite("CustomEditorService", () => {
     });
     instantiationService.stub(IEditorService, editorService);
     instantiationService.invokeFunction((accessor) => {
-      UndoCommand.runCommand(accessor, {});
-      RedoCommand.runCommand(accessor, {});
+      Promise.resolve(UndoCommand.runCommand(accessor, {})).catch(
+        onUnexpectedError,
+      );
+      Promise.resolve(RedoCommand.runCommand(accessor, {})).catch(
+        onUnexpectedError,
+      );
     });
     assert.deepStrictEqual(calls, []);
 
     readonly = false;
     instantiationService.invokeFunction((accessor) => {
-      UndoCommand.runCommand(accessor, {});
-      RedoCommand.runCommand(accessor, {});
+      Promise.resolve(UndoCommand.runCommand(accessor, {})).catch(
+        onUnexpectedError,
+      );
+      Promise.resolve(RedoCommand.runCommand(accessor, {})).catch(
+        onUnexpectedError,
+      );
     });
     assert.deepStrictEqual(calls, ["undo", "redo"]);
   });

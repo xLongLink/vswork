@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import sinon from "sinon";
 import {
@@ -1580,7 +1581,7 @@ suite("QuickInput", () => {
     const pickPromise = controller.pick([item, { label: "bar" }]);
     await wait;
 
-    controller.accept();
+    Promise.resolve(controller.accept()).catch(onUnexpectedError);
     const pick = await raceTimeout(pickPromise, 2000);
 
     assert.strictEqual(pick, item);
@@ -1595,7 +1596,7 @@ suite("QuickInput", () => {
     });
     await wait;
 
-    controller.accept();
+    Promise.resolve(controller.accept()).catch(onUnexpectedError);
     const pick = await pickPromise;
 
     assert.strictEqual(pick, item);
@@ -1606,7 +1607,7 @@ suite("QuickInput", () => {
     const inputPromise = controller.input({ value: "foo" });
     await wait;
 
-    controller.accept();
+    Promise.resolve(controller.accept()).catch(onUnexpectedError);
     const value = await raceTimeout(inputPromise, 2000);
 
     assert.strictEqual(value, "foo");
@@ -1692,11 +1693,11 @@ suite("QuickInput", () => {
       );
 
       // accept 'step 1'
-      controller.accept();
+      Promise.resolve(controller.accept()).catch(onUnexpectedError);
     }));
 
     // accept in multi-select
-    controller.accept();
+    Promise.resolve(controller.accept()).catch(onUnexpectedError);
 
     // Since we don't select any items, the selected items should be empty
     assert.strictEqual(quickpick.selectedItems.length, 0);

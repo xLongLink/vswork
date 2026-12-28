@@ -151,7 +151,7 @@ suite("TasksSync", () => {
           },
         ],
       });
-      fileService.writeFile(tasksResource, VSBuffer.fromString(content));
+      await fileService.writeFile(tasksResource, VSBuffer.fromString(content));
 
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
@@ -235,7 +235,7 @@ suite("TasksSync", () => {
       const tasksResource = client.instantiationService.get(
         IUserDataProfilesService,
       ).defaultProfile.tasksResource;
-      fileService.writeFile(
+      await fileService.writeFile(
         tasksResource,
         VSBuffer.fromString(
           JSON.stringify({
@@ -257,7 +257,7 @@ suite("TasksSync", () => {
           },
         ],
       });
-      fileService.writeFile(tasksResource, VSBuffer.fromString(content));
+      await fileService.writeFile(tasksResource, VSBuffer.fromString(content));
 
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
@@ -317,7 +317,10 @@ suite("TasksSync", () => {
           },
         ],
       });
-      fileService2.writeFile(tasksResource2, VSBuffer.fromString(content));
+      await fileService2.writeFile(
+        tasksResource2,
+        VSBuffer.fromString(content),
+      );
 
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
@@ -382,10 +385,13 @@ suite("TasksSync", () => {
           },
         ],
       });
-      fileService2.writeFile(tasksResource2, VSBuffer.fromString(content));
+      await fileService2.writeFile(
+        tasksResource2,
+        VSBuffer.fromString(content),
+      );
       await client2.sync();
 
-      fileService.writeFile(tasksResource, VSBuffer.fromString(content));
+      await fileService.writeFile(tasksResource, VSBuffer.fromString(content));
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
@@ -438,7 +444,7 @@ suite("TasksSync", () => {
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
-      fileService2.writeFile(
+      await fileService2.writeFile(
         tasksResource2,
         VSBuffer.fromString(
           JSON.stringify({
@@ -464,7 +470,7 @@ suite("TasksSync", () => {
           },
         ],
       });
-      fileService.writeFile(tasksResource, VSBuffer.fromString(content));
+      await fileService.writeFile(tasksResource, VSBuffer.fromString(content));
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
       const previewContent = (
@@ -541,7 +547,7 @@ suite("TasksSync", () => {
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
-      fileService2.writeFile(
+      await fileService2.writeFile(
         tasksResource2,
         VSBuffer.fromString(
           JSON.stringify({
@@ -557,7 +563,7 @@ suite("TasksSync", () => {
       );
       await client2.sync();
 
-      fileService.writeFile(
+      await fileService.writeFile(
         tasksResource,
         VSBuffer.fromString(
           JSON.stringify({
@@ -648,10 +654,13 @@ suite("TasksSync", () => {
           },
         ],
       });
-      fileService2.writeFile(tasksResource2, VSBuffer.fromString(content));
+      await fileService2.writeFile(
+        tasksResource2,
+        VSBuffer.fromString(content),
+      );
       await client2.sync();
 
-      fileService.writeFile(
+      await fileService.writeFile(
         tasksResource,
         VSBuffer.fromString(
           JSON.stringify({
@@ -721,7 +730,7 @@ suite("TasksSync", () => {
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
-      fileService2.writeFile(
+      await fileService2.writeFile(
         tasksResource2,
         VSBuffer.fromString(
           JSON.stringify({
@@ -747,7 +756,7 @@ suite("TasksSync", () => {
           },
         ],
       });
-      fileService.writeFile(tasksResource, VSBuffer.fromString(content));
+      await fileService.writeFile(tasksResource, VSBuffer.fromString(content));
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
       assert.deepStrictEqual(testObject.status, SyncStatus.HasConflicts);
 
@@ -802,7 +811,7 @@ suite("TasksSync", () => {
         IUserDataProfilesService,
       ).defaultProfile.tasksResource;
       const fileService2 = client2.instantiationService.get(IFileService);
-      fileService2.del(tasksResource2);
+      await fileService2.del(tasksResource2);
       await client2.sync();
 
       await testObject.sync(await client.getLatestRef(SyncResource.Tasks));

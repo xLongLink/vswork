@@ -159,7 +159,7 @@ suite("PermissionPickerActionItem", () => {
     };
   }
 
-  test("closes the owning dropdown after accepting Off in an unsupported running container", () => {
+  test("closes the owning dropdown after accepting Off in an unsupported running container", async () => {
     const { picker, toggle, hides, isOpen, writes, sandboxEnabled } = setup(
       true,
       false,
@@ -173,7 +173,7 @@ suite("PermissionPickerActionItem", () => {
       },
       { open: true, checked: true, disabled: false },
     );
-    toggle()!.onChange(false);
+    await toggle()!.onChange(false);
     assert.deepStrictEqual(
       {
         open: isOpen(),
@@ -203,7 +203,7 @@ suite("PermissionPickerActionItem", () => {
         explainsDocker: true,
       },
     );
-    toggle()!.onChange(true);
+    await toggle()!.onChange(true);
     assert.deepStrictEqual(
       { checked: toggle()?.checked, requested: sandboxEnabled.get(), writes },
       { checked: false, requested: false, writes: [false] },
@@ -265,7 +265,7 @@ suite("PermissionPickerActionItem", () => {
     });
     fixture.picker.show();
     const toggle = fixture.toggle()!;
-    toggle.onChange(true);
+    await toggle.onChange(true);
     assert.deepStrictEqual(
       {
         checked: toggle.checked,
@@ -510,7 +510,7 @@ suite("PermissionPickerActionItem", () => {
     );
   });
 
-  test("closes on managed policy changes and keeps required sandboxing checked and disabled", () => {
+  test("closes on managed policy changes and keeps required sandboxing checked and disabled", async () => {
     const { picker, toggle, isOpen, writes, managedSandboxEnforced } = setup(
       false,
       true,
@@ -519,7 +519,7 @@ suite("PermissionPickerActionItem", () => {
     managedSandboxEnforced.set(true, undefined);
     assert.strictEqual(isOpen(), false);
     picker.show();
-    toggle()!.onChange(false);
+    await toggle()!.onChange(false);
     assert.deepStrictEqual(
       { checked: toggle()?.checked, disabled: toggle()?.disabled, writes },
       { checked: true, disabled: true, writes: [] },

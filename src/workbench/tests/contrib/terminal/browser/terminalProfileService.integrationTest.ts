@@ -120,7 +120,7 @@ class MockQuickInputService implements Partial<IQuickInputService> {
     options?: any,
     token?: any,
   ): Promise<SingleOrMany<IProfileQuickPickItem> | undefined> {
-    Promise.resolve(picks);
+    await Promise.resolve(picks);
     return this._pick;
   }
 

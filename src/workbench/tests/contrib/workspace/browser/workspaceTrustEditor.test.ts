@@ -1039,10 +1039,10 @@ suite("WorkspaceTrustedUrisTable", () => {
     );
   });
 
-  test("edit selects the row matching an equivalent URI", () => {
+  test("edit selects the row matching an equivalent URI", async () => {
     createTable(["c-two", "m-middle", "z-last"]);
     selectRow("z-last");
-    table.edit({ uri: folder("m-middle"), parentOfWorkspaceItem: false });
+    await table.edit({ uri: folder("m-middle"), parentOfWorkspaceItem: false });
     assert.deepStrictEqual(
       [getState().selected, getState().focused],
       [["m-middle"], ["m-middle"]],

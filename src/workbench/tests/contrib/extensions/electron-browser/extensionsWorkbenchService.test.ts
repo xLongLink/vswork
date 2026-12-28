@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as sinon from "sinon";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
@@ -2059,7 +2060,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       assert.strictEqual(ExtensionState.Installed, actual.state);
       assert.strictEqual(1, testObject.local.length);
 
-      testObject.uninstall(actual);
+      Promise.resolve(testObject.uninstall(actual)).catch(onUnexpectedError);
 
       // Uninstalling
       uninstallEvent.fire({ identifier, profileLocation: null! });
@@ -2294,7 +2295,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     );
     testObject = await aWorkbenchService();
     const target = testObject.local[0];
-    testObject.uninstall(target);
+    Promise.resolve(testObject.uninstall(target)).catch(onUnexpectedError);
     uninstallEvent.fire({
       identifier: local.identifier,
       profileLocation: null!,
@@ -2676,7 +2677,9 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     testObject = await aWorkbenchService();
     const target = sinon.spy();
 
-    testObject.uninstall(testObject.local[0]);
+    Promise.resolve(testObject.uninstall(testObject.local[0])).catch(
+      onUnexpectedError,
+    );
     disposableStore.add(testObject.onChange(target));
     uninstallEvent.fire({
       identifier: local.identifier,
@@ -2696,7 +2699,9 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     testObject = await aWorkbenchService();
     const target = sinon.spy();
 
-    testObject.uninstall(testObject.local[0]);
+    Promise.resolve(testObject.uninstall(testObject.local[0])).catch(
+      onUnexpectedError,
+    );
     uninstallEvent.fire({
       identifier: local.identifier,
       profileLocation: null!,

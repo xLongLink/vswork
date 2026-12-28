@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -167,7 +168,9 @@ suite("StoredFileWorkingCopyManager", () => {
       );
     });
 
-    manager.resolve(resource, { reload: { async: true, force: true } });
+    Promise.resolve(
+      manager.resolve(resource, { reload: { async: true, force: true } }),
+    ).catch(onUnexpectedError);
 
     await onDidResolve;
 
@@ -611,7 +614,7 @@ suite("StoredFileWorkingCopyManager", () => {
   test("file change event triggers working copy resolve (when working copy is pending to resolve)", async () => {
     const resource = URI.file("/path/index.txt");
 
-    manager.resolve(resource);
+    Promise.resolve(manager.resolve(resource)).catch(onUnexpectedError);
 
     let didResolve = false;
     let resolvedCounter = 0;
@@ -754,10 +757,10 @@ suite("StoredFileWorkingCopyManager", () => {
     let canDispose = false;
     (async () => {
       canDispose = await canDisposePromise;
-    })();
+    })().catch(onUnexpectedError);
 
     assert.strictEqual(canDispose, false);
-    workingCopy.revert({ soft: true });
+    await workingCopy.revert({ soft: true });
 
     await timeout(0);
 
@@ -778,14 +781,20 @@ suite("StoredFileWorkingCopyManager", () => {
     workingCopy2.model?.updateContents("make dirty");
 
     let saved1 = false;
-    workingCopy1.save().then(() => {
-      saved1 = true;
-    });
+    workingCopy1
+      .save()
+      .then(() => {
+        saved1 = true;
+      })
+      .catch(onUnexpectedError);
 
     let saved2 = false;
-    workingCopy2.save().then(() => {
-      saved2 = true;
-    });
+    workingCopy2
+      .save()
+      .then(() => {
+        saved2 = true;
+      })
+      .catch(onUnexpectedError);
 
     const event = new TestWillShutdownEvent();
     accessor.lifecycleService.fireWillShutdown(event);

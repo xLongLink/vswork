@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -103,8 +104,10 @@ suite("ProfileStorageService", () => {
 
   test("read storage with data", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      storage.set("foo", "bar");
-      storage.set(TARGET_KEY, JSON.stringify({ foo: StorageTarget.USER }));
+      Promise.resolve(storage.set("foo", "bar")).catch(onUnexpectedError);
+      Promise.resolve(
+        storage.set(TARGET_KEY, JSON.stringify({ foo: StorageTarget.USER })),
+      ).catch(onUnexpectedError);
       await storage.flush();
 
       const actual = await testObject.readStorageData(profile);
@@ -132,8 +135,10 @@ suite("ProfileStorageService", () => {
 
   test("write in storage with data", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      storage.set("foo", "bar");
-      storage.set(TARGET_KEY, JSON.stringify({ foo: StorageTarget.USER }));
+      Promise.resolve(storage.set("foo", "bar")).catch(onUnexpectedError);
+      Promise.resolve(
+        storage.set(TARGET_KEY, JSON.stringify({ foo: StorageTarget.USER })),
+      ).catch(onUnexpectedError);
       await storage.flush();
 
       const data = new Map<string, string>();
@@ -151,12 +156,17 @@ suite("ProfileStorageService", () => {
 
   test("write in storage with data (insert, update, remove)", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      storage.set("foo", "bar");
-      storage.set("abc", "xyz");
-      storage.set(
-        TARGET_KEY,
-        JSON.stringify({ foo: StorageTarget.USER, abc: StorageTarget.MACHINE }),
-      );
+      Promise.resolve(storage.set("foo", "bar")).catch(onUnexpectedError);
+      Promise.resolve(storage.set("abc", "xyz")).catch(onUnexpectedError);
+      Promise.resolve(
+        storage.set(
+          TARGET_KEY,
+          JSON.stringify({
+            foo: StorageTarget.USER,
+            abc: StorageTarget.MACHINE,
+          }),
+        ),
+      ).catch(onUnexpectedError);
       await storage.flush();
 
       const data = new Map<string, string | undefined>();

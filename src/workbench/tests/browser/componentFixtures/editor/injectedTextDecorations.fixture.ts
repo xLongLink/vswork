@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IEditorConstructionOptions } from "@vswork/editor/browser/config/editorConfiguration.js";
@@ -113,13 +114,15 @@ async function renderInlineProgress(
       editor,
     ),
   );
-  progress.showWhile(
-    { lineNumber: 1, column: 15 },
-    "Computing result",
-    new Promise(() => {}),
-    { cancel() {} },
-    0,
-  );
+  Promise.resolve(
+    progress.showWhile(
+      { lineNumber: 1, column: 15 },
+      "Computing result",
+      new Promise(() => {}),
+      { cancel() {} },
+      0,
+    ),
+  ).catch(onUnexpectedError);
   await timeout(0);
 }
 

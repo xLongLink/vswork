@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { IReference } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -217,7 +218,7 @@ function renderPeekReference({
 
   const model = new ReferencesModel(links, "processFile");
   disposableStore.add(model);
-  referenceWidget.setModel(model);
+  Promise.resolve(referenceWidget.setModel(model)).catch(onUnexpectedError);
 }
 
 export default defineThemedFixtureGroup({

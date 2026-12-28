@@ -37,8 +37,8 @@ suite("AIAdapter", () => {
   let adapter: OneDataSystemWebAppender;
   const prefix = "prefix";
 
-  teardown(() => {
-    adapter.flush();
+  teardown(async () => {
+    await adapter.flush();
   });
 
   ensureNoDisposablesAreLeakedInTestSuite();

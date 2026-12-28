@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -245,12 +246,20 @@ suite("DebugModel", () => {
         let top2Resolved = false;
         let whole2Resolved = false;
         const result1 = model.refreshTopOfCallstack(fakeThread as any);
-        result1.topCallStack.then(() => (top1Resolved = true));
-        result1.wholeCallStack.then(() => (whole1Resolved = true));
+        result1.topCallStack
+          .then(() => (top1Resolved = true))
+          .catch(onUnexpectedError);
+        result1.wholeCallStack
+          .then(() => (whole1Resolved = true))
+          .catch(onUnexpectedError);
 
         const result2 = model.refreshTopOfCallstack(fakeThread as any);
-        result2.topCallStack.then(() => (top2Resolved = true));
-        result2.wholeCallStack.then(() => (whole2Resolved = true));
+        result2.topCallStack
+          .then(() => (top2Resolved = true))
+          .catch(onUnexpectedError);
+        result2.wholeCallStack
+          .then(() => (whole2Resolved = true))
+          .catch(onUnexpectedError);
 
         assert.ok(!top1Resolved);
         assert.ok(!whole1Resolved);

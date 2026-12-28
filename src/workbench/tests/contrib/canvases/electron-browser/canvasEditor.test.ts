@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
   $,
@@ -315,7 +316,9 @@ suite("CanvasEditor", () => {
       const initialLoad = new DeferredPromise<void>();
       const first = createHarness({ initialLoad });
       const second = createHarness({ initialLoad });
-      second.setView(Promise.resolve(first.model));
+      Promise.resolve(second.setView(Promise.resolve(first.model))).catch(
+        onUnexpectedError,
+      );
       first.showDialog();
       await first.show();
       await first.open();
@@ -739,7 +742,7 @@ suite("CanvasEditor", () => {
     harness.failPage();
     const failedOffered = button.style.display !== "none";
     const pending = new DeferredPromise<IBrowserViewModel>();
-    harness.setView(pending.p);
+    Promise.resolve(harness.setView(pending.p)).catch(onUnexpectedError);
     button.focus();
     button.click();
     button.click();
@@ -787,7 +790,7 @@ suite("CanvasEditor", () => {
     await timeout(0);
     harness.failPage();
     const pending = new DeferredPromise<IBrowserViewModel>();
-    harness.setView(pending.p);
+    Promise.resolve(harness.setView(pending.p)).catch(onUnexpectedError);
     harness.reloadButton().click();
     void pending.error(new Error("load failed"));
     await timeout(0);
@@ -796,7 +799,9 @@ suite("CanvasEditor", () => {
       attached: harness.attached.at(-1) === harness.model,
       message: harness.message(),
     };
-    harness.setView(Promise.resolve(harness.model));
+    Promise.resolve(harness.setView(Promise.resolve(harness.model))).catch(
+      onUnexpectedError,
+    );
     harness.reloadButton().click();
     harness.loadingState.fire({ loading: true });
     harness.loadingState.fire({ loading: false });
@@ -846,7 +851,7 @@ suite("CanvasEditor", () => {
       harness.failPage();
       const button = harness.reloadButton();
       const pending = new DeferredPromise<IBrowserViewModel>();
-      harness.setView(pending.p);
+      Promise.resolve(harness.setView(pending.p)).catch(onUnexpectedError);
       button.click();
       if (transition === "source" || transition === "membership") {
         const canvas = harness.input.canvas.get()!;
@@ -950,12 +955,14 @@ suite("CanvasEditor", () => {
     const canvas = harness.input.canvas.get();
     assert.ok(canvas);
     const pendingLoad = new DeferredPromise<IBrowserViewModel>();
-    harness.setView(pendingLoad.p);
+    Promise.resolve(harness.setView(pendingLoad.p)).catch(onUnexpectedError);
     harness.input.setCanvas({
       ...canvas,
       source: URI.parse("https://example.test/next"),
     });
-    harness.setView(Promise.resolve(harness.model));
+    Promise.resolve(harness.setView(Promise.resolve(harness.model))).catch(
+      onUnexpectedError,
+    );
     harness.input.setCanvas(canvas);
     await timeout(0);
     await pendingLoad.complete(harness.model);
@@ -1108,7 +1115,7 @@ suite("CanvasEditor", () => {
   test("leaves a late service-owned model detached when its owner is hidden", async () => {
     const harness = createHarness();
     const pending = new DeferredPromise<IBrowserViewModel>();
-    harness.setView(pending.p);
+    Promise.resolve(harness.setView(pending.p)).catch(onUnexpectedError);
     await harness.open();
     await timeout(0);
     harness.ownerVisible.set(false, undefined);

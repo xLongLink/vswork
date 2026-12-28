@@ -304,7 +304,7 @@ suite("SuggestController", function () {
     assert.strictEqual(editor.getValue(), "I came latehello\nhallohello");
 
     // single undo stop
-    editor.getModel()?.undo();
+    await editor.getModel()?.undo();
     assert.strictEqual(editor.getValue(), "hello\nhallo");
   });
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
@@ -287,7 +288,9 @@ suite("Progress Indicator", () => {
     testObject.show(true);
     testObject.show(true, 200);
     const replacedWhileShowing = shows();
-    testObject.showWhile(new Promise<void>(() => {}));
+    Promise.resolve(testObject.showWhile(new Promise<void>(() => {}))).catch(
+      onUnexpectedError,
+    );
     const replacedByShowWhile = shows();
     testObject.show(true).done();
     const done = shows();

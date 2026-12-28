@@ -252,7 +252,7 @@ suite("Extension Gallery Service", () => {
   let productService: IProductService;
   let configurationService: IConfigurationService;
 
-  setup(() => {
+  setup(async () => {
     const serviceMachineIdResource = joinPath(
       URI.file("tests").with({ scheme: "vscode-tests" }),
       "machineid",
@@ -266,7 +266,7 @@ suite("Extension Gallery Service", () => {
     configurationService = new TestConfigurationService({
       [TELEMETRY_SETTING_ID]: TelemetryConfiguration.ON,
     });
-    configurationService.updateValue(
+    await configurationService.updateValue(
       TELEMETRY_SETTING_ID,
       TelemetryConfiguration.ON,
     );

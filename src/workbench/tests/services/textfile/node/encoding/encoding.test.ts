@@ -517,7 +517,7 @@ suite("Encoding", () => {
     const stream = newWriteableBufferStream();
     buffers.map(VSBuffer.wrap).forEach((buffer) => {
       setTimeout(() => {
-        stream.write(buffer);
+        void stream.write(buffer);
       });
     });
     setTimeout(() => {

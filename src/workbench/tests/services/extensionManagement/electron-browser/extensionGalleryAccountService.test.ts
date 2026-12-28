@@ -10,7 +10,10 @@ import {
   encodeBase64,
   VSBuffer,
 } from "@vswork/core/common/buffer.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   IRequestContext,
@@ -388,7 +391,7 @@ suite("MicrosoftGalleryAccountProvider - protected resource metadata", () => {
         provider.getAccount(otherMarketplaceUrl),
         provider.getAccount(otherMarketplaceUrl),
       ]);
-      accounts.then(() => (settled = true));
+      accounts.then(() => (settled = true)).catch(onUnexpectedError);
       await started.p;
       await timeout(absenceLifetime + 1);
       const joinedAccount = provider.getAccount(otherMarketplaceUrl);

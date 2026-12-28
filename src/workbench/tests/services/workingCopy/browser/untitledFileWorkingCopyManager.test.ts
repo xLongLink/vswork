@@ -506,7 +506,7 @@ suite("UntitledFileWorkingCopyManager", () => {
         untitled1OtherType.resource.toString(),
       );
     } finally {
-      manager.destroy();
+      await manager.destroy();
     }
   });
 
@@ -546,7 +546,7 @@ suite("UntitledFileWorkingCopyManager", () => {
       assert.strictEqual(result.resource.authority, "");
       assert.strictEqual(result.resource.fragment, "");
     } finally {
-      manager.destroy();
+      await manager.destroy();
     }
   });
 

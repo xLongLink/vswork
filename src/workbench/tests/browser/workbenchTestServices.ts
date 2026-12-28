@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { IDimension } from "@vswork/core/browser/dom.js";
 import { Direction, IViewSize } from "@vswork/core/browser/ui/grid/grid.js";
@@ -2889,7 +2890,7 @@ export class TestInMemoryFileSystemProvider
       } catch (error) {
         stream.end(error);
       }
-    })();
+    })().catch(onUnexpectedError);
 
     return stream;
   }
@@ -3044,7 +3045,9 @@ export function registerTestEditor(
       context: IEditorOpenContext,
       token: CancellationToken,
     ): Promise<void> {
-      super.setInput(input, options, context, token);
+      Promise.resolve(super.setInput(input, options, context, token)).catch(
+        onUnexpectedError,
+      );
 
       await input.resolve();
     }

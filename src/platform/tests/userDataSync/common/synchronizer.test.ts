@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Barrier } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -263,7 +264,7 @@ class TestSynchroniser extends AbstractSynchroniser {
   override async stop(): Promise<void> {
     this.cancelled = true;
     this.syncBarrier.open();
-    super.stop();
+    await super.stop();
   }
 
   testTriggerLocalChange(): void {
@@ -322,13 +323,15 @@ suite("TestSynchronizer - Auto Sync", () => {
 
       const promise = Event.toPromise(testObject.onDoSyncCall.event);
 
-      testObject.sync(await client.getLatestRef(testObject.resource));
+      Promise.resolve(
+        testObject.sync(await client.getLatestRef(testObject.resource)),
+      ).catch(onUnexpectedError);
       await promise;
 
       assert.deepStrictEqual(actual, [SyncStatus.Syncing]);
       assert.deepStrictEqual(testObject.status, SyncStatus.Syncing);
 
-      testObject.stop();
+      await testObject.stop();
     });
   });
 
@@ -429,7 +432,9 @@ suite("TestSynchronizer - Auto Sync", () => {
       );
       const promise = Event.toPromise(testObject.onDoSyncCall.event);
 
-      testObject.sync(await client.getLatestRef(testObject.resource));
+      Promise.resolve(
+        testObject.sync(await client.getLatestRef(testObject.resource)),
+      ).catch(onUnexpectedError);
       await promise;
 
       const actual: SyncStatus[] = [];

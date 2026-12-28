@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/virtualScheduling/index.js";
@@ -582,9 +583,11 @@ suite("ExtensionsViews Tests", () => {
           c();
         }
       });
-      instantiationService
-        .get(IExtensionsWorkbenchService)
-        .queryGallery(CancellationToken.None);
+      Promise.resolve(
+        instantiationService
+          .get(IExtensionsWorkbenchService)
+          .queryGallery(CancellationToken.None),
+      ).catch(onUnexpectedError);
     });
 
     const result = await testableView.show("@installed");

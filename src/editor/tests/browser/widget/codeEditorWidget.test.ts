@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { IME } from "@vswork/core/common/ime.js";
@@ -358,8 +359,8 @@ suite("CodeEditorWidget", () => {
       );
 
       viewModel.type("a", "test");
-      viewModel.model.undo();
-      viewModel.model.redo();
+      Promise.resolve(viewModel.model.undo()).catch(onUnexpectedError);
+      Promise.resolve(viewModel.model.redo()).catch(onUnexpectedError);
 
       assert.deepStrictEqual(calls, [
         "contentchange(a, 0, 0)",

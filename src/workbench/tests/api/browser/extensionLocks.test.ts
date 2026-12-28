@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -184,10 +185,10 @@ suite("ExtensionLocks", () => {
     logOutcome(log, "window 2", window2.lock.withLock(task2.run));
     await settle();
     log.push("--- window 1 finishes");
-    task1.finish();
+    void task1.finish();
     await settle();
     log.push("--- window 2 finishes");
-    task2.finish();
+    void task2.finish();
     await settle();
 
     assert.deepStrictEqual(log, [
@@ -214,9 +215,9 @@ suite("ExtensionLocks", () => {
     logOutcome(log, "second", lock.withLock(second.run));
     await settle();
     log.push("--- first finishes");
-    first.finish();
+    void first.finish();
     await settle();
-    second.finish();
+    void second.finish();
     await settle();
 
     assert.deepStrictEqual(log, [
@@ -316,10 +317,10 @@ suite("ExtensionLocks", () => {
       log.push(`--- the extension host of window 1 ${reason}`);
       goAway(window1);
       await settle();
-      task2.finish();
+      void task2.finish();
       await settle();
       log.push("--- the task of window 1 finishes after all");
-      task1.finish();
+      void task1.finish();
       await settle();
 
       assert.deepStrictEqual(log, [
@@ -356,12 +357,12 @@ suite("ExtensionLocks", () => {
     log.push("--- connection back");
     remote.restoreConnection();
     await settle();
-    holding.finish();
+    void holding.finish();
     await settle();
     log.push("--- local finishes");
-    other.finish();
+    void other.finish();
     await settle();
-    waiting.finish();
+    void waiting.finish();
     await settle();
 
     assert.deepStrictEqual(log, [
@@ -397,7 +398,7 @@ suite("ExtensionLocks", () => {
       "--- the connection breaks, the lock is granted to the remote extension host",
     );
     remote.interruptConnection();
-    first.finish();
+    void first.finish();
     await settle();
     log.push("--- the window notices and takes the lock back");
     remote.isConnected.set(false, undefined);
@@ -407,9 +408,9 @@ suite("ExtensionLocks", () => {
     remote.restoreConnection();
     await settle();
     log.push("--- local 2 finishes");
-    second.finish();
+    void second.finish();
     await settle();
-    delayed.finish();
+    void delayed.finish();
     await settle();
 
     assert.deepStrictEqual(log, [
@@ -445,7 +446,7 @@ suite("ExtensionLocks", () => {
       await mainThreadLocks.drain();
       await mainThreadLocks.drain();
       log.push(`drained twice after ${Date.now() - start}ms`);
-      held.finish();
+      void held.finish();
       await settle();
 
       assert.deepStrictEqual(log, [
@@ -470,7 +471,10 @@ suite("ExtensionLocks", () => {
     logOutcome(log, "waiting", lock.withLock(waiting.run));
     await settle();
     log.push("--- shutdown starts");
-    extHostLocks.closeAll().then(() => log.push("locks are drained"));
+    extHostLocks
+      .closeAll()
+      .then(() => log.push("locks are drained"))
+      .catch(onUnexpectedError);
     logOutcome(log, "late", lock.withLock(late.run));
     logOutcome(
       log,
@@ -481,7 +485,7 @@ suite("ExtensionLocks", () => {
     );
     await settle();
     log.push("--- running finishes");
-    running.finish();
+    void running.finish();
     await settle();
 
     const closed = (id: string) =>
@@ -517,13 +521,14 @@ suite("ExtensionLocks", () => {
     log.push("--- the extension host is about to be stopped");
     stopping.mainThreadLocks
       .drain()
-      .then(() => log.push("the extension host is drained"));
+      .then(() => log.push("the extension host is drained"))
+      .catch(onUnexpectedError);
     logOutcome(log, "late", stopping.lock.withLock(late.run));
     await settle();
     log.push("--- the task that holds the lock finishes");
-    held.finish();
+    void held.finish();
     await settle();
-    otherWindow.finish();
+    void otherWindow.finish();
     await settle();
 
     const closed = `The lock of extension 'publisher.extension' is no longer available because the extension is being deactivated.`;
@@ -559,10 +564,11 @@ suite("ExtensionLocks", () => {
     log.push("--- the extension host is about to be stopped");
     stopping.mainThreadLocks
       .drain()
-      .then(() => log.push("the extension host is drained"));
+      .then(() => log.push("the extension host is drained"))
+      .catch(onUnexpectedError);
     logOutcome(log, "late", stopping.lock.withLock(late.run));
     await settle();
-    otherWindow.finish();
+    void otherWindow.finish();
     await settle();
 
     assert.deepStrictEqual(log, [

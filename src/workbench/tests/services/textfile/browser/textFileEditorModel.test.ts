@@ -473,7 +473,9 @@ suite("Files - TextFileEditorModel", () => {
     model.updateTextEditorModel(createTextBufferFactory("bar"));
     assert.strictEqual(model.isDirty(), true);
 
-    assertThrowsAsync(() => model.setEncoding("utf16", EncodingMode.Decode));
+    await assertThrowsAsync(() =>
+      model.setEncoding("utf16", EncodingMode.Decode),
+    );
   });
 
   test("encoding updates with language based configuration", async function () {

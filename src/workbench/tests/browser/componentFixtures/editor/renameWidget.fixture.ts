@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -98,18 +99,20 @@ function renderRenameWidget(options: RenameFixtureOptions): void {
   const cts = new CancellationTokenSource();
   disposableStore.add(cts);
 
-  renameWidget.getInput(
-    {
-      startLineNumber: options.cursorLine,
-      startColumn: options.rangeStartColumn,
-      endLineNumber: options.cursorLine,
-      endColumn: options.rangeEndColumn,
-    },
-    options.currentName,
-    false,
-    undefined,
-    cts,
-  );
+  Promise.resolve(
+    renameWidget.getInput(
+      {
+        startLineNumber: options.cursorLine,
+        startColumn: options.rangeStartColumn,
+        endLineNumber: options.cursorLine,
+        endColumn: options.rangeEndColumn,
+      },
+      options.currentName,
+      false,
+      undefined,
+      cts,
+    ),
+  ).catch(onUnexpectedError);
   disposableStore.add(
     toDisposable(() => renameWidget.cancelInput(false, "fixture-teardown")),
   );

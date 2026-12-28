@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -1519,7 +1520,7 @@ suite("StoredFileWorkingCopy", function () {
       contents: bufferToStream(VSBuffer.fromString("hello state")),
     });
 
-    workingCopy.save();
+    Promise.resolve(workingCopy.save()).catch(onUnexpectedError);
     assert.strictEqual(
       workingCopy.hasState(StoredFileWorkingCopyState.PENDING_SAVE),
       true,

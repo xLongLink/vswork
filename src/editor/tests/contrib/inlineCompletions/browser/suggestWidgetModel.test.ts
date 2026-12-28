@@ -170,7 +170,7 @@ suite("Suggest Widget Model", () => {
           SuggestController.ID,
         ) as SuggestController;
         suggestController.triggerSuggest();
-        model.triggerExplicitly();
+        await model.triggerExplicitly();
         await timeout(1000);
 
         // Regression guard: the focused suggest item must be exposed to the inline model

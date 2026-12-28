@@ -1050,8 +1050,8 @@ suite("Workbench - TerminalProcessManager", () => {
           return lookup.p;
         },
       );
-      manager.setParentWindow(4);
-      manager.setParentWindow(5);
+      await manager.setParentWindow(4);
+      await manager.setParentWindow(5);
       const created = manager.createProcess({}, 80, 24, false);
       await lookups.get(4)?.complete(windowHandle(4));
       await timeout(0);

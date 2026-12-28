@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -388,7 +389,9 @@ suite("NotebookCellList", () => {
 
         cellList.setFocus([1]);
 
-        editor.focusNotebookCell(cellList.viewModel?.cellAt(1)!, "editor");
+        Promise.resolve(
+          editor.focusNotebookCell(cellList.viewModel?.cellAt(1)!, "editor"),
+        ).catch(onUnexpectedError);
         cellList.updateElementHeight2(viewModel.cellAt(0)!, 100);
         assert.deepStrictEqual(cellList.scrollHeight, 400);
 

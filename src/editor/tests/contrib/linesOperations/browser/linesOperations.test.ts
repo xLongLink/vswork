@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { CoreEditingCommands } from "../../../../src/browser/coreCommands.js";
@@ -47,7 +48,9 @@ function assertSelection(
 }
 
 function executeAction(action: EditorAction, editor: ICodeEditor): void {
-  action.run(null!, editor, undefined);
+  Promise.resolve(action.run(null!, editor, undefined)).catch(
+    onUnexpectedError,
+  );
 }
 
 suite("Editor Contrib - Line Operations", () => {
@@ -504,7 +507,7 @@ suite("Editor Contrib - Line Operations", () => {
           new Selection(1, 1, 1, 1),
         );
 
-        editor.runCommand(CoreEditingCommands.Undo, null);
+        editor.runCommandSync(CoreEditingCommands.Undo, null);
         assert.strictEqual(
           model.getLineContent(1),
           "Typing some text here on line one",
@@ -647,7 +650,7 @@ suite("Editor Contrib - Line Operations", () => {
           new Selection(1, 14, 1, 14),
         );
 
-        editor.runCommand(CoreEditingCommands.Undo, null);
+        editor.runCommandSync(CoreEditingCommands.Undo, null);
         assert.strictEqual(model.getLineContent(1), "hello my dear");
         assert.deepStrictEqual(
           editor.getSelection(),
@@ -1630,13 +1633,13 @@ suite("Editor Contrib - Line Operations", () => {
           new Selection(2, 4, 2, 4),
         ]);
 
-        editor.runCommand(CoreEditingCommands.Undo, null);
+        editor.runCommandSync(CoreEditingCommands.Undo, null);
         assert.deepStrictEqual(editor.getSelections(), [
           new Selection(1, 3, 1, 3),
           new Selection(1, 6, 1, 6),
           new Selection(3, 4, 3, 4),
         ]);
-        editor.runCommand(CoreEditingCommands.Redo, null);
+        editor.runCommandSync(CoreEditingCommands.Redo, null);
         assert.deepStrictEqual(editor.getSelections(), [
           new Selection(1, 3, 1, 3),
           new Selection(2, 4, 2, 4),
@@ -1758,7 +1761,7 @@ suite("Editor Contrib - Line Operations", () => {
       assert.strictEqual(model.getLineContent(1), "\tfunction baz() {");
       assert.deepStrictEqual(editor.getSelection(), new Selection(1, 3, 1, 3));
 
-      editor.runCommand(CoreEditingCommands.Tab, null);
+      editor.runCommandSync(CoreEditingCommands.Tab, null);
       assert.strictEqual(model.getLineContent(1), "\tf\tunction baz() {");
     });
 

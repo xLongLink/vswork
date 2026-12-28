@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { deepStrictEqual, strictEqual } from "assert";
 import type * as cp from "child_process";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -48,12 +49,14 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new WindowsExternalTerminalService();
-    testService.spawnTerminal(
-      mockSpawner,
-      mockConfig.terminal.external,
-      testShell,
-      testCwd,
-    );
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        mockConfig.terminal.external,
+        testShell,
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
   test(`WinTerminalService - uses default terminal when configuration.terminal.external.windowsExec is undefined`, (done) => {
@@ -73,12 +76,14 @@ suite("ExternalTerminalService", () => {
     };
     mockConfig.terminal.external.windowsExec = undefined;
     const testService = new WindowsExternalTerminalService();
-    testService.spawnTerminal(
-      mockSpawner,
-      mockConfig.terminal.external,
-      testShell,
-      testCwd,
-    );
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        mockConfig.terminal.external,
+        testShell,
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
   test(`WinTerminalService - cwd is correct regardless of case`, (done) => {
@@ -98,12 +103,14 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new WindowsExternalTerminalService();
-    testService.spawnTerminal(
-      mockSpawner,
-      mockConfig.terminal.external,
-      testShell,
-      testCwd,
-    );
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        mockConfig.terminal.external,
+        testShell,
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
   test(`WinTerminalService - cmder should be spawned differently`, (done) => {
@@ -118,12 +125,14 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new WindowsExternalTerminalService();
-    testService.spawnTerminal(
-      mockSpawner,
-      { windowsExec: "cmder" },
-      testShell,
-      testCwd,
-    );
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        { windowsExec: "cmder" },
+        testShell,
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
   test(`WinTerminalService - windows terminal should open workspace directory`, (done) => {
@@ -137,23 +146,31 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new WindowsExternalTerminalService();
-    testService.spawnTerminal(
-      mockSpawner,
-      mockConfig.terminal.external,
-      testShell,
-      testCwd,
-    );
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        mockConfig.terminal.external,
+        testShell,
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
-  test(`WinTerminalService - does not spawn detached, which would disable Ctrl+C in the terminal (#205417)`, () => {
+  test(`WinTerminalService - does not spawn detached, which would disable Ctrl+C in the terminal (#205417)`, async () => {
     const spawnOptions: cp.SpawnOptions[] = [];
     const mockSpawner = {
       spawn: (_command: string, _args: string[], opts: cp.SpawnOptions) => {
         spawnOptions.push(opts);
-        return { on: () => {} };
+        return {
+          on(event: string, listener: () => void) {
+            if (event === "exit") {
+              listener();
+            }
+          },
+        };
       },
     } as unknown as typeof cp;
-    new WindowsExternalTerminalService().spawnTerminal(
+    await new WindowsExternalTerminalService().spawnTerminal(
       mockSpawner,
       mockConfig.terminal.external,
       "cmd",
@@ -177,11 +194,13 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new MacExternalTerminalService();
-    testService.spawnTerminal(
-      mockSpawner,
-      mockConfig.terminal.external,
-      testCwd,
-    );
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        mockConfig.terminal.external,
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
   test(`MacTerminalService - uses default terminal when configuration.terminal.external.osxExec is undefined`, (done) => {
@@ -196,7 +215,9 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new MacExternalTerminalService();
-    testService.spawnTerminal(mockSpawner, { osxExec: undefined }, testCwd);
+    Promise.resolve(
+      testService.spawnTerminal(mockSpawner, { osxExec: undefined }, testCwd),
+    ).catch(onUnexpectedError);
   });
 
   test(`MacTerminalService - Ghostty.app should be spawned correctly`, (done) => {
@@ -215,7 +236,13 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new MacExternalTerminalService();
-    testService.spawnTerminal(mockSpawner, { osxExec: "Ghostty.app" }, testCwd);
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        { osxExec: "Ghostty.app" },
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
   test(`LinuxTerminalService - uses terminal from configuration`, (done) => {
@@ -231,11 +258,13 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new LinuxExternalTerminalService();
-    testService.spawnTerminal(
-      mockSpawner,
-      mockConfig.terminal.external,
-      testCwd,
-    );
+    Promise.resolve(
+      testService.spawnTerminal(
+        mockSpawner,
+        mockConfig.terminal.external,
+        testCwd,
+      ),
+    ).catch(onUnexpectedError);
   });
 
   test(`LinuxTerminalService - Ghostty should be spawned with working directory`, (done) => {
@@ -252,12 +281,14 @@ suite("ExternalTerminalService", () => {
       },
     };
     const testService = new LinuxExternalTerminalService();
-    testService.spawnTerminal(mockSpawner, { linuxExec: "ghostty" }, testCwd);
+    Promise.resolve(
+      testService.spawnTerminal(mockSpawner, { linuxExec: "ghostty" }, testCwd),
+    ).catch(onUnexpectedError);
   });
 
   test(`LinuxTerminalService - uses default terminal when configuration.terminal.external.linuxExec is undefined`, (done) => {
-    LinuxExternalTerminalService.getDefaultTerminalLinuxReady().then(
-      (defaultTerminalLinux) => {
+    LinuxExternalTerminalService.getDefaultTerminalLinuxReady()
+      .then((defaultTerminalLinux) => {
         const testCwd = "path/to/workspace";
         const mockSpawner: any = {
           spawn: (command: any, args: any, opts: any) => {
@@ -270,12 +301,14 @@ suite("ExternalTerminalService", () => {
         };
         mockConfig.terminal.external.linuxExec = undefined;
         const testService = new LinuxExternalTerminalService();
-        testService.spawnTerminal(
-          mockSpawner,
-          mockConfig.terminal.external,
-          testCwd,
-        );
-      },
-    );
+        Promise.resolve(
+          testService.spawnTerminal(
+            mockSpawner,
+            mockConfig.terminal.external,
+            testCwd,
+          ),
+        ).catch(onUnexpectedError);
+      })
+      .catch(done);
   });
 });

@@ -760,7 +760,7 @@ suite("EditorPane", () => {
       IWorkspaceTrustManagementService,
       workspaceTrustService,
     );
-    workspaceTrustService.setWorkspaceTrust(false);
+    await workspaceTrustService.setWorkspaceTrust(false);
 
     const editorPart = await createEditorPart(
       instantiationService,
@@ -803,11 +803,11 @@ suite("EditorPane", () => {
         );
       });
 
-    workspaceTrustService.setWorkspaceTrust(true);
+    await workspaceTrustService.setWorkspaceTrust(true);
 
     assert.strictEqual(await getEditorPaneIdAsync(), "trustRequiredTestEditor");
 
-    workspaceTrustService.setWorkspaceTrust(false);
+    await workspaceTrustService.setWorkspaceTrust(false);
     assert.strictEqual(
       await getEditorPaneIdAsync(),
       WorkspaceTrustRequiredPlaceholderEditor.ID,

@@ -336,68 +336,73 @@ function main() {
     }
 
     // replace the default unexpected error handler to be useful during tests
-    import(`${baseUrl}/vs/base/common/errors.js`).then((errors) => {
-      // the handler receives whatever was thrown, see setUnexpectedErrorHandler in src/vs/base/common/errors.ts
-      errors.setUnexpectedErrorHandler(function (err: any) {
-        const stack = (err && err.stack) || new Error().stack;
-        unexpectedErrors.push(
-          (err && err.message ? err.message : err) + "\n" + stack,
-        );
-      });
-
-      /** failed tests and hooks that belong to a test file */
-      const failures: IFailure[] = [];
-      const passed: IPassed[] = [];
-      /** failures that do not belong to a test file, such as the runner's own checks */
-      const unattributedFailures: string[] = [];
-
-      if (testFiles && args.worker && args.workerDir) {
-        distributeTestFiles(runner.suite, testFiles, {
-          workerId: args.worker,
-          workerDir: args.workerDir,
-        });
-      }
-
-      // fire up mocha
-      const mochaRunner = runner.run((failureCount) => {
-        const result: IAttemptResult = {
-          failureCount,
-          failures,
-          passed,
-          unattributedFailures,
-        };
-        const reportPath = process.env[RESULT_REPORT_ENV];
-        if (reportPath) {
-          fs.writeFileSync(reportPath, JSON.stringify(result));
-        }
-        if (args.worker && args.workerDir) {
-          // the process that started this worker reruns the failures
-          writeWorkerReport(
-            { workerId: args.worker, workerDir: args.workerDir },
-            result,
+    import(`${baseUrl}/vs/base/common/errors.js`)
+      .then((errors) => {
+        // the handler receives whatever was thrown, see setUnexpectedErrorHandler in src/vs/base/common/errors.ts
+        errors.setUnexpectedErrorHandler(function (err: any) {
+          const stack = (err && err.stack) || new Error().stack;
+          unexpectedErrors.push(
+            (err && err.message ? err.message : err) + "\n" + stack,
           );
-        }
+        });
 
-        process.exit(failureCount ? rerunFailedTests(result) : 0);
-      });
+        /** failed tests and hooks that belong to a test file */
+        const failures: IFailure[] = [];
+        const passed: IPassed[] = [];
+        /** failures that do not belong to a test file, such as the runner's own checks */
+        const unattributedFailures: string[] = [];
 
-      mochaRunner.on("pass", (test) =>
-        passed.push({ title: test.fullTitle(), file: test.file }),
-      );
-      mochaRunner.on("fail", (runnable) => {
-        if (runnable.file) {
-          // a failed test is rerun by itself, a failed hook with the rest of its suite
-          failures.push({
-            title: runnable.fullTitle(),
-            file: runnable.file,
-            type: runnable.type,
-            parentTitle: runnable.parent?.fullTitle(),
+        if (testFiles && args.worker && args.workerDir) {
+          distributeTestFiles(runner.suite, testFiles, {
+            workerId: args.worker,
+            workerDir: args.workerDir,
           });
-        } else {
-          unattributedFailures.push(runnable.fullTitle());
         }
+
+        // fire up mocha
+        const mochaRunner = runner.run((failureCount) => {
+          const result: IAttemptResult = {
+            failureCount,
+            failures,
+            passed,
+            unattributedFailures,
+          };
+          const reportPath = process.env[RESULT_REPORT_ENV];
+          if (reportPath) {
+            fs.writeFileSync(reportPath, JSON.stringify(result));
+          }
+          if (args.worker && args.workerDir) {
+            // the process that started this worker reruns the failures
+            writeWorkerReport(
+              { workerId: args.worker, workerDir: args.workerDir },
+              result,
+            );
+          }
+
+          process.exit(failureCount ? rerunFailedTests(result) : 0);
+        });
+
+        mochaRunner.on("pass", (test) =>
+          passed.push({ title: test.fullTitle(), file: test.file }),
+        );
+        mochaRunner.on("fail", (runnable) => {
+          if (runnable.file) {
+            // a failed test is rerun by itself, a failed hook with the rest of its suite
+            failures.push({
+              title: runnable.fullTitle(),
+              file: runnable.file,
+              type: runnable.type,
+              parentTitle: runnable.parent?.fullTitle(),
+            });
+          } else {
+            unattributedFailures.push(runnable.fullTitle());
+          }
+        });
+      })
+      .catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
       });
-    });
   });
 }
 

@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -264,7 +265,7 @@ suite("SnippetController", () => {
       editor.setPosition({ lineNumber: 4, column: 2 });
       snippetController.insert(codeSnippet);
 
-      editor.getModel()!.undo();
+      Promise.resolve(editor.getModel()!.undo()).catch(onUnexpectedError);
 
       assert.strictEqual(snippetController.isInSnippetMode(), false);
     });

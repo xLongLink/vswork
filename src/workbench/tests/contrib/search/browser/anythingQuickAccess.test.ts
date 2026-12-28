@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -524,7 +525,7 @@ suite("AnythingQuickAccess - links", () => {
   ]) {
     for (const link of ["https://example.com", "https://"]) {
       test(`refreshes file picks after ${before} -> ${link} -> ${after}`, async () => {
-        provider.getPicks(before);
+        Promise.resolve(provider.getPicks(before)).catch(onUnexpectedError);
         await getLinkPick(link);
         const picks = provider.getPicks(after);
         assert.notStrictEqual(picks, null);
@@ -542,7 +543,7 @@ suite("AnythingQuickAccess - links", () => {
   }
 
   test("refreshes file picks after a link was filtered out", async () => {
-    provider.getPicks("readme.md");
+    Promise.resolve(provider.getPicks("readme.md")).catch(onUnexpectedError);
     assert.deepStrictEqual(
       await provider.getPicks("https://example.com", { filter: () => false }),
       [],

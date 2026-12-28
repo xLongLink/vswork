@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { Mutable } from "@vswork/core/common/types.js";
@@ -248,7 +249,9 @@ suite("ExtensionsActivator", () => {
       disposables,
     );
 
-    activator.activateByEvent("*", false);
+    Promise.resolve(activator.activateByEvent("*", false)).catch(
+      onUnexpectedError,
+    );
     assert.deepStrictEqual(host.activateCalls, [idB, idC]);
 
     extActivationB.resolve();

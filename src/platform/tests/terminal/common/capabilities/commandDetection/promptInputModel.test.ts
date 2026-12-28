@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal } from "@xterm/headless";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "../../../../../src/log/common/log.js";
@@ -182,7 +183,9 @@ suite("PromptInputModel", () => {
         }),
       );
       xterm.input("\x03");
-      writePromise("^C").then(() => fireCommandExecuted());
+      writePromise("^C")
+        .then(() => fireCommandExecuted())
+        .catch(onUnexpectedError);
     });
   });
 

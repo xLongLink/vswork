@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../src/common/errors.js";
 import assert from "assert";
 import { mainWindow } from "../../src/browser/window.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "../common/utils.js";
@@ -107,7 +108,7 @@ suite("Isolation check", () => {
       const before = scrollDetector.snapshot();
       scroll(120);
       const scrolled = scrollDetector.check(before).length > 0;
-      scrollDetector.reset!(before);
+      Promise.resolve(scrollDetector.reset!(before)).catch(onUnexpectedError);
       assert.deepStrictEqual(
         { scrolled, reset: scrollDetector.check(before) },
         { scrolled: true, reset: [] },

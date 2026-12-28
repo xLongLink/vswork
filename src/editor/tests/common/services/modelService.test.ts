@@ -334,7 +334,7 @@ suite("ModelService", () => {
     assertComputeEdits(file1, file2);
   });
 
-  test("maintains undo for same resource and same content", () => {
+  test("maintains undo for same resource and same content", async () => {
     const resource = URI.parse("file://test.txt");
 
     // create a model
@@ -352,7 +352,7 @@ suite("ModelService", () => {
     // create a new model with the same content
     const model2 = modelService.createModel("text1", null, resource);
     // undo
-    model2.undo();
+    await model2.undo();
     assert.strictEqual(model2.getValue(), "text");
     // dispose it
     modelService.destroyModel(resource);
@@ -383,7 +383,7 @@ suite("ModelService", () => {
     modelService.destroyModel(resource);
   });
 
-  test("does not maintain undo for same resource and different content", () => {
+  test("does not maintain undo for same resource and different content", async () => {
     const resource = URI.parse("file://test.txt");
 
     // create a model
@@ -401,13 +401,13 @@ suite("ModelService", () => {
     // create a new model with the same content
     const model2 = modelService.createModel("text2", null, resource);
     // undo
-    model2.undo();
+    await model2.undo();
     assert.strictEqual(model2.getValue(), "text2");
     // dispose it
     modelService.destroyModel(resource);
   });
 
-  test("setValue should clear undo stack", () => {
+  test("setValue should clear undo stack", async () => {
     const resource = URI.parse("file://test.txt");
 
     const model = modelService.createModel("text", null, resource);
@@ -419,7 +419,7 @@ suite("ModelService", () => {
     assert.strictEqual(model.getValue(), "text1");
 
     model.setValue("text2");
-    model.undo();
+    await model.undo();
     assert.strictEqual(model.getValue(), "text2");
     // dispose it
     modelService.destroyModel(resource);

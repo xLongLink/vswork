@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { range } from "@vswork/core/common/arrays.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -38,7 +39,9 @@ suite("Workbench - Test Result Storage", () => {
 
     t.addTask({ id: taskName, name: "n", running: true, ctrlId: "ctrlId" });
     const tests = ds.add(testStubs.nested());
-    tests.expand(tests.root.id, Infinity);
+    Promise.resolve(tests.expand(tests.root.id, Infinity)).catch(
+      onUnexpectedError,
+    );
     t.addTestChainToRun("ctrlId", [
       tests.root.toTestItem(),
       tests.root.children.get("id-a")!.toTestItem(),

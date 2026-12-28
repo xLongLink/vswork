@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -132,9 +133,13 @@ suite("OutlineModel", function () {
 
     assert.strictEqual(isCancelled, false);
     const s1 = new CancellationTokenSource();
-    service.getOrCreate(model, s1.token);
+    Promise.resolve(service.getOrCreate(model, s1.token)).catch(
+      onUnexpectedError,
+    );
     const s2 = new CancellationTokenSource();
-    service.getOrCreate(model, s2.token);
+    Promise.resolve(service.getOrCreate(model, s2.token)).catch(
+      onUnexpectedError,
+    );
 
     s1.cancel();
     assert.strictEqual(isCancelled, false);
@@ -178,7 +183,9 @@ suite("OutlineModel", function () {
     );
 
     const s1 = new CancellationTokenSource();
-    service.getOrCreate(model, s1.token);
+    Promise.resolve(service.getOrCreate(model, s1.token)).catch(
+      onUnexpectedError,
+    );
     model.applyEdits([{ text: "XXX", range: new Range(1, 1, 1, 1) }]);
     const s2 = new CancellationTokenSource();
     const first = service.getOrCreate(model, s2.token);

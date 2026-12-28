@@ -49,7 +49,7 @@ suite("MCP - Sampling Log", () => {
   });
 
   test("logs a single request", async () => {
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "test request" } }],
       "test response here",
@@ -90,7 +90,7 @@ suite("MCP - Sampling Log", () => {
 
   test("logs multiple requests on the same day", async () => {
     // First request
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "first request" } }],
       "first response",
@@ -101,7 +101,7 @@ suite("MCP - Sampling Log", () => {
     clock.tick(5 * 60 * 60 * 1000); // 5 hours
 
     // Second request
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "second request" } }],
       "second response",
@@ -133,7 +133,7 @@ suite("MCP - Sampling Log", () => {
 
   test("shifts bins when adding requests on different days", async () => {
     // First request on day 1
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "day 1 request" } }],
       "day 1 response",
@@ -144,7 +144,7 @@ suite("MCP - Sampling Log", () => {
     clock.tick(24 * 60 * 60 * 1000);
 
     // Second request on day 2
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "day 2 request" } }],
       "day 2 response",
@@ -167,7 +167,7 @@ suite("MCP - Sampling Log", () => {
     clock.tick(5 * 24 * 60 * 60 * 1000);
 
     // Request on day 7
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "day 7 request" } }],
       "day 7 response",
@@ -191,7 +191,7 @@ suite("MCP - Sampling Log", () => {
   test("limits the number of stored requests", async () => {
     // Add more than the maximum number of requests (Constants.SamplingLastNMessage = 30)
     for (let i = 0; i < 35; i++) {
-      log.add(
+      await log.add(
         fakeServer,
         [{ role: "user", content: { type: "text", text: `request ${i}` } }],
         `response ${i}`,
@@ -223,7 +223,7 @@ suite("MCP - Sampling Log", () => {
 
   test("handles different content types", async () => {
     // Add a request with text content
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "text request" } }],
       "text response",
@@ -231,7 +231,7 @@ suite("MCP - Sampling Log", () => {
     );
 
     // Add a request with image content
-    log.add(
+    await log.add(
       fakeServer,
       [
         {
@@ -248,7 +248,7 @@ suite("MCP - Sampling Log", () => {
     );
 
     // Add a request with mixed content
-    log.add(
+    await log.add(
       fakeServer,
       [
         { role: "user", content: { type: "text", text: "text and image" } },
@@ -294,14 +294,14 @@ suite("MCP - Sampling Log", () => {
       }),
     } as IMcpServer;
 
-    log.add(
+    await log.add(
       fakeServer,
       [{ role: "user", content: { type: "text", text: "server1 request" } }],
       "server1 response",
       "foobar9000",
     );
 
-    log.add(
+    await log.add(
       fakeServer2,
       [{ role: "user", content: { type: "text", text: "server2 request" } }],
       "server2 response",

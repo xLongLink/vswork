@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { isWeb } from "@vswork/core/common/platform.js";
@@ -242,9 +243,9 @@ suite("SessionsListUndoService", () => {
       );
       test.lifecycleService.fireShutdown();
       let settled = false;
-      Promise.all(test.lifecycleService.shutdownJoiners).then(
-        () => (settled = true),
-      );
+      Promise.all(test.lifecycleService.shutdownJoiners)
+        .then(() => (settled = true))
+        .catch(onUnexpectedError);
       await timeout(0);
       const settledBeforeCommit = settled;
       await commit.error(error);

@@ -303,7 +303,7 @@ suite("UserDataProfilesManifestSync", () => {
       );
       await client2.sync();
 
-      testClient.instantiationService
+      await testClient.instantiationService
         .get(IUserDataProfilesService)
         .removeProfile(profile);
       await testObject.sync(
@@ -376,7 +376,7 @@ suite("UserDataProfilesManifestSync", () => {
       const profile = testClient.instantiationService
         .get(IUserDataProfilesService)
         .profiles.find((p) => p.id === "1")!;
-      testClient.instantiationService
+      await testClient.instantiationService
         .get(IUserDataProfilesService)
         .updateProfile(profile, { useDefaultFlags: { keybindings: true } });
 
@@ -414,7 +414,7 @@ suite("UserDataProfilesManifestSync", () => {
         await testClient.getLatestRef(SyncResource.Profiles),
       );
 
-      client2.instantiationService
+      await client2.instantiationService
         .get(IUserDataProfilesService)
         .updateProfile(profile, { useDefaultFlags: { keybindings: true } });
       await client2.sync();
