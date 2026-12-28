@@ -10,7 +10,7 @@ const changed = (await $`git diff --name-only --no-renames -z ${base} HEAD --`.t
 const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|src\/resources\/readme\/.*\.(?:png|svg|jpg)|\.github\/(?:ISSUE_TEMPLATE\/.*|pull_request_template\.md))$/i;
 const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const lightweight = changed.length > 0 && changed.every(file => docs.test(file) || (workflow.test(file) && file !== '.github/workflows/checks.yml'));
-const build = changed.some(file => /^(?:build\/|src\/[^/]+\/(?:build\/|packaging\/|package\.json$)|\.github\/workflows\/|[^/]+$)/.test(file));
+const build = changed.some(file => /^(?:build\/|tools\/|src\/[^/]+\/(?:build\/|packaging\/|package\.json$)|\.github\/workflows\/|[^/]+$)/.test(file));
 const extensions = changed.some(file => file.startsWith('src/extensions/') || /^build\/scripts\/(test-integration|integration-test-suites)\.sh$/.test(file));
 const extensionSuites = new Set<string>();
 for (const file of changed) {

@@ -13,7 +13,7 @@ import * as ext from '../../../build/lib/extensions.ts';
 import * as task from '../../../build/lib/task.ts';
 import * as util from '../../../build/lib/util.ts';
 import { extensionProjectName, extensionProjects } from '../../../build/lib/extensionProjects.ts';
-import { buildExtension } from '../../../build/extensions/compile.ts';
+import { buildExtension } from './compile.mts';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 

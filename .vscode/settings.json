@@ -70,7 +70,6 @@
 		"src/workbench/tests/api/browser/extHostDocumentData.test.perf-data.ts": true,
 		"src/core/tests/node/uri.test.data.txt": true,
 		"src/editor/tests/node/diffing/fixtures/**": true,
-		"build/loader.min": true,
 		"**/*.snap": true
 	},
 

@@ -12,7 +12,7 @@ import { writeExtensionPointNames } from '../lib/extractExtensionPoints.ts';
 import { MonacoGenerator } from '../lib/monacoGenerator.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
 import { runTypeScript } from '../lib/typescript.ts';
-import { buildExtensions } from '../extensions/compile.ts';
+import { buildExtensions } from '../../src/extensions/build/compile.mts';
 import { runtimePath } from './layout.ts';
 import { clientFiles, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, needsBomAdded, transpileFiles, UTF8_BOM } from './transpile.ts';
 

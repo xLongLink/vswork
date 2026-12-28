@@ -21,7 +21,7 @@ import { withFilePublishLock } from '@vswork/core/node/filePublishLock.js';
  * and `foundry_local_preload.node`) and native libraries (Foundry Local + ONNX
  * Runtime + ONNX Runtime GenAI). These native files may require a newer glibc
  * than VS Code supports, so we republish the per-target payload to VS Code's CDN
- * at build time (see `build/dictation-runtime/`) and download it here, at
+ * at build time (see `src/desktop/build/dictation-runtime/`) and download it here, at
  * runtime, into a per-user writable cache. This keeps the shipped package's
  * glibc floor intact and avoids any runtime dependency on the npm registry or
  * NuGet.
@@ -316,7 +316,7 @@ function detectGlibcVersion(): [number, number] | undefined {
  * Download the per-target runtime tarball from `url` and extract it into
  * `stagingDir`, which then contains
  * `prebuilds/<target>/<native files>`. The tarball is published
- * to VS Code's CDN by `build/dictation-runtime/`.
+ * to VS Code's CDN by `src/desktop/build/dictation-runtime/`.
  */
 async function downloadAndExtractTarball(url: string, stagingDir: string, expectedSha256: string, token: CancellationToken): Promise<void> {
 	await fs.promises.mkdir(stagingDir, { recursive: true });

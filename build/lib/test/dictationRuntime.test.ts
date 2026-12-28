@@ -16,8 +16,8 @@ import {
 	normalizeOrtLibraryName,
 	requiredDependencyLibraryNames,
 	verifyNugetPackageHash,
-} from '../../dictation-runtime/nuget.ts';
-import { getPinnedRuntimeIntegrityByTarget, getRuntimeVersion, resolveSdkPackageRoot, SDK_PACKAGE_NAME, SUPPORTED_TARGETS } from '../../dictation-runtime/common.ts';
+} from '../../../src/desktop/build/dictation-runtime/nuget.ts';
+import { getPinnedRuntimeIntegrityByTarget, getRuntimeVersion, resolveSdkPackageRoot, SDK_PACKAGE_NAME, SUPPORTED_TARGETS } from '../../../src/desktop/build/dictation-runtime/common.ts';
 
 const dependencies: IFoundryDependencyVersions = {
 	onnxruntime: { version: '1.31.0' },

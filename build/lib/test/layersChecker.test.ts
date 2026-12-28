@@ -8,7 +8,7 @@ import { afterEach, beforeEach, suite, test } from 'node:test';
 import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
-import { checkLayers, createRuleMatcher, type ILayerViolation, type IRule } from '../../checker/layersChecker.ts';
+import { checkLayers, createRuleMatcher, type ILayerViolation, type IRule } from '../../config/checker/layersChecker.ts';
 
 suite('layersChecker', () => {
 	let rootPath: string;

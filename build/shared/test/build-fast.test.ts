@@ -277,7 +277,7 @@ suite('build-fast orchestration', () => {
 					}
 				`);
 			await write(repoRoot, 'build/lib/prepareClient.ts', `import '../../build-task.ts';`);
-			await write(repoRoot, 'build/extensions/compile.ts', `import '../../build-task.ts';`);
+			await write(repoRoot, 'src/extensions/build/compile.mts', `import '../../../build-task.ts';`);
 			await write(repoRoot, 'build/shared/index.ts', `
 					import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 					const root = new URL('../../', import.meta.url);

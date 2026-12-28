@@ -129,7 +129,7 @@ export interface ILocalTranscriptionService {
 	 * app).
 	 *
 	 * `runtimeDownload` comes from `product.dictationRuntime`
-	 * (stamped by `build/dictation-runtime/produce.ts`). When set, the native
+	 * (stamped by `src/desktop/build/dictation-runtime/produce.ts`). When set, the native
 	 * runtime (Foundry Local addons + shared libraries) is downloaded from VS
 	 * Code's CDN for this host's target. When omitted (local dev builds), the
 	 * runtime falls back to the SDK's own `node_modules` payload and nothing is
