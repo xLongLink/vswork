@@ -6,7 +6,7 @@ import { EventEmitter } from "events";
 EventEmitter.defaultMaxListeners = 100;
 
 import "../src/cli/build/cargo.ts";
-import { checkPackages, runHygiene } from "./ci/hygiene.ts";
+import { checkPackages, runHygiene } from "./hygiene.ts";
 import "../src/server/build/package.ts";
 import "../src/desktop/build/desktop.ts";
 import "../src/desktop/build/linux.ts";

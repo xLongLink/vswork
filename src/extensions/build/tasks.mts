@@ -115,10 +115,7 @@ task.task(compileNativeExtensionsBuildTask);
 
 export const compileAllExtensionsBuildTask = task.define(
   "compile-extensions-build",
-  async () =>
-    (
-      await import("../../../build/ci/extensions.ts")
-    ).packageDesktopExtensions(),
+  async () => (await import("./package.mts")).packageDesktopExtensions(),
 );
 task.task(compileAllExtensionsBuildTask);
 

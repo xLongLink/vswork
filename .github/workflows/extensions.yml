@@ -1,0 +1,26 @@
+name: Extensions
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run transpile-client
+      - run: bun run build-fast-extensions
+      - run: bun run electron
+      - name: Run extension host suites
+        env:
+          TMPDIR: ${{ runner.temp }}
+          INTEGRATION_TEST_PARALLEL: '3'
+        run: xvfb-run -a ./build/scripts/test-integration.sh --only-extension-host-tests

@@ -38,9 +38,8 @@ jobs:
     needs: validate
     permissions:
       contents: read
-      actions: write
       pull-requests: read
-    uses: ./.github/workflows/tests.yml
+    uses: ./.github/workflows/build.yml
 
   build:
     needs: validate

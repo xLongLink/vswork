@@ -2,7 +2,7 @@
 
 import path from "node:path";
 import { checkApiProposalNames } from "../lib/apiProposalNames.ts";
-import { runBundle } from "../bundle/run.ts";
+import { runBundle } from "./run.ts";
 import { transpileClient } from "../shared/index.ts";
 import { buildExtensionMedia } from "../lib/extensionMedia.ts";
 import { getVersion } from "../lib/getVersion.ts";
@@ -24,7 +24,7 @@ const steps = {
   bundle: runBundle,
 };
 
-export async function runCoreCI(pr: boolean, build = steps) {
+export async function buildProduct(pr: boolean, build = steps) {
   checkApiProposalNames(process.cwd());
   await build.prepare();
   await Promise.all([build.typecheck(), build.transpile()]);
@@ -40,5 +40,5 @@ export async function runCoreCI(pr: boolean, build = steps) {
 }
 
 if (import.meta.main) {
-  await runCoreCI(process.argv.includes("--pr"));
+  await buildProduct(process.argv.includes("--pr"));
 }

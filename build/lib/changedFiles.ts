@@ -32,7 +32,6 @@ export type CheckScope =
  */
 const hygieneFullCheckPaths = [
   "build/hygiene.ts",
-  "build/ci/hygiene.ts",
   "build/tasks.ts",
   "build/filters.ts",
   "build/lib/formatter.ts",

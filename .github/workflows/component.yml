@@ -1,0 +1,73 @@
+name: Component
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      COMPONENT: ${{ inputs.component }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Test workspace
+        run: bun run --cwd "src/$COMPONENT" test --workers 4
+      - name: Prepare Electron tests
+        if: inputs.component != 'web'
+        run: |
+          bun run transpile-client
+          git ls-files "src/$COMPONENT/tests" > "$RUNNER_TEMP/tests.txt"
+          test -s "$RUNNER_TEMP/tests.txt"
+      - name: Cache ArtCraft archive
+        if: inputs.component == 'workbench'
+        uses: actions/cache@v4
+        with:
+          path: .build/artcraft.tar.gz
+          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
+      - name: Verify ArtCraft engines
+        if: inputs.component == 'workbench'
+        run: |
+          mkdir -p .build out/vs
+          ARTCRAFT_ARCHIVE=.build/artcraft.tar.gz bash src/artcraft/build/install.sh .
+          bun - <<'JS'
+          import { appIds } from './src/workbench/src/contrib/artcraft/browser/registry.ts';
+          import { readFileSync } from 'node:fs';
+          for (const id of appIds) {
+            const base = `./out/vs/artcraft/${id}/${id}`;
+            const bindings = await import(`${base}.js`);
+            if (typeof bindings.default !== 'function' || !WebAssembly.validate(readFileSync(`${base}_bg.wasm`))) {
+              throw new Error(`Invalid ArtCraft engine: ${id}`);
+            }
+          }
+          JS
+      - name: Test in Electron
+        if: inputs.component != 'web'
+        env:
+          TMPDIR: ${{ runner.temp }}
+          VSWORK_ELECTRON_REPORT: ${{ runner.temp }}/reports
+        run: |
+          mkdir -p "$VSWORK_ELECTRON_REPORT"
+          xvfb-run -a ./build/scripts/test.sh --workers 4 --runList "$RUNNER_TEMP/tests.txt"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: electron-${{ inputs.component }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reports/*.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Run integration tests
+        if: hashFiles(format('src/{0}/tests/**/*.integrationTest.ts', inputs.component)) != ''
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: xvfb-run -a ./build/scripts/test-integration.sh --only-node-tests --runList "$RUNNER_TEMP/tests.txt"

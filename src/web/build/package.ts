@@ -18,7 +18,7 @@ import {
   MAX_CONCURRENT_FILE_OPERATIONS,
   UTF8_BOM,
 } from "@vswork/build/transpile";
-import { packageWebExtensions } from "../../../build/ci/extensions.ts";
+import { packageWebExtensions } from "../../extensions/build/package.mts";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 const runtime = path.join(root, "build/runtimes/web");
