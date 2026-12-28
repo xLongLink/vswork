@@ -3,97 +3,176 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import * as fs from 'fs/promises';
-import * as os from 'os';
-import * as path from 'path';
-import { createRequire } from 'module';
-import { pathToFileURL } from 'url';
-import { suite, test } from 'node:test';
-import { buildExtension } from '../../../src/extensions/build/compile.mts';
+import assert from "assert";
+import * as fs from "fs/promises";
+import * as os from "os";
+import * as path from "path";
+import { createRequire } from "module";
+import { pathToFileURL } from "url";
+import { suite, test } from "node:test";
+import { buildExtension } from "../../../src/extensions/build/compile.mts";
 
-suite('extension transpilation module formats', () => {
-	test('checked ES modules retain nested imports and link back to the TypeScript source', async t => {
-		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'extension esm-'));
-		t.after(() => fs.rm(root, { recursive: true, force: true }));
-		const project = path.join(root, 'tsconfig.json');
-		const source = 'export { value } from "../value.js";';
-		await Bun.write(project, JSON.stringify({
-			compilerOptions: { module: 'esnext', target: 'es2024', rootDir: 'src', outDir: 'out', types: [] },
-			include: ['src/**/*'],
-		}));
-		await Bun.write(path.join(root, 'src/value.ts'), 'export const value: number = 42;');
-		await Bun.write(path.join(root, 'src/node/main.ts'), source);
-		await buildExtension(project, 'compile');
-		const dir = path.join(root, 'out/node');
-		const js = await Bun.file(path.join(dir, 'main.js')).text();
-		assert.match(js, /\.\.\/value\.js/);
-		assert.match(js, /sourceMappingURL=main\.js\.map/);
-		const map = await Bun.file(path.join(dir, 'main.js.map')).json();
-		assert.strictEqual(path.resolve(dir, map.sources[0]), path.join(root, 'src/node/main.ts'));
-		assert.strictEqual(map.sourcesContent[0], source);
-	});
+suite("extension transpilation module formats", () => {
+  test("checked ES modules retain nested imports and link back to the TypeScript source", async (t) => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "extension esm-"));
+    t.after(() => fs.rm(root, { recursive: true, force: true }));
+    const project = path.join(root, "tsconfig.json");
+    const source = 'export { value } from "../value.js";';
+    await Bun.write(
+      project,
+      JSON.stringify({
+        compilerOptions: {
+          module: "esnext",
+          target: "es2024",
+          rootDir: "src",
+          outDir: "out",
+          types: [],
+        },
+        include: ["src/**/*"],
+      }),
+    );
+    await Bun.write(
+      path.join(root, "src/value.ts"),
+      "export const value: number = 42;",
+    );
+    await Bun.write(path.join(root, "src/node/main.ts"), source);
+    await buildExtension(project, "compile");
+    const dir = path.join(root, "out/node");
+    const js = await Bun.file(path.join(dir, "main.js")).text();
+    assert.match(js, /\.\.\/value\.js/);
+    assert.match(js, /sourceMappingURL=main\.js\.map/);
+    const map = await Bun.file(path.join(dir, "main.js.map")).json();
+    assert.strictEqual(
+      path.resolve(dir, map.sources[0]),
+      path.join(root, "src/node/main.ts"),
+    );
+    assert.strictEqual(map.sourcesContent[0], source);
+  });
 
-	for (const { module, type, suffix, commonJS } of [
-		{ module: 'commonjs', type: 'commonjs', suffix: '.ts', commonJS: true },
-		{ module: 'esnext', type: 'module', suffix: '.ts', commonJS: false },
-		{ module: 'nodenext', type: 'module', suffix: '.ts', commonJS: false },
-		{ module: 'nodenext', type: 'commonjs', suffix: '.ts', commonJS: true },
-		{ module: 'nodenext', type: 'module', suffix: '.cts', commonJS: true },
-		{ module: 'nodenext', type: 'commonjs', suffix: '.mts', commonJS: false },
-	]) {
-		test(`${module} ${type} ${suffix} produces loadable ${commonJS ? 'CommonJS' : 'ESM'}`, async () => {
-			const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-transpile-'));
-			try {
-				const extension = path.join(root, 'extensions', 'sample');
-				const sourceDir = path.join(extension, 'src');
-				await fs.mkdir(sourceDir, { recursive: true });
-				await fs.writeFile(path.join(extension, 'package.json'), JSON.stringify({ type }));
-				const configPath = path.join(extension, 'tsconfig.json');
-				await fs.writeFile(configPath, JSON.stringify({
-					compilerOptions: { module, target: 'es2024', rootDir: './src', outDir: './out' },
-					include: ['src/**/*'],
-				}));
-				const source = path.join(sourceDir, `extension${suffix}`);
-				await fs.writeFile(source, 'export const value: number = 42;\nexport const load = () => import("./dependency.js");\n' +
-					(commonJS ? 'export const location = [__dirname, __filename];\n' : ''));
-				await buildExtension(configPath, 'transpile');
-				const output = path.join(extension, 'out', `extension${suffix.replace(/ts$/, 'js')}`);
-				await fs.writeFile(path.join(extension, 'out', 'dependency.js'), type === 'module' ? 'export const dependency = true;' : 'exports.dependency = true;');
-				const loaded = commonJS
-					? createRequire(path.join(extension, 'package.json'))(output)
-					: await import(pathToFileURL(output).href);
-				if (commonJS) {
-					assert.deepStrictEqual(loaded.location, [path.dirname(output), output]);
-				}
-				assert.deepStrictEqual({
-					value: loaded.value,
-					dependency: (await loaded.load()).dependency,
-					preservesDynamicImport: (await fs.readFile(output, 'utf8')).includes('import("./dependency.js")'),
-				}, { value: 42, dependency: true, preservesDynamicImport: !commonJS || module === 'nodenext' });
-			} finally {
-				await fs.rm(root, { recursive: true, force: true });
-			}
-		});
-	}
+  for (const { module, type, suffix, commonJS } of [
+    { module: "commonjs", type: "commonjs", suffix: ".ts", commonJS: true },
+    { module: "esnext", type: "module", suffix: ".ts", commonJS: false },
+    { module: "nodenext", type: "module", suffix: ".ts", commonJS: false },
+    { module: "nodenext", type: "commonjs", suffix: ".ts", commonJS: true },
+    { module: "nodenext", type: "module", suffix: ".cts", commonJS: true },
+    { module: "nodenext", type: "commonjs", suffix: ".mts", commonJS: false },
+  ]) {
+    test(`${module} ${type} ${suffix} produces loadable ${commonJS ? "CommonJS" : "ESM"}`, async () => {
+      const root = await fs.mkdtemp(
+        path.join(os.tmpdir(), "vscode-extension-transpile-"),
+      );
+      try {
+        const extension = path.join(root, "extensions", "sample");
+        const sourceDir = path.join(extension, "src");
+        await fs.mkdir(sourceDir, { recursive: true });
+        await fs.writeFile(
+          path.join(extension, "package.json"),
+          JSON.stringify({ type }),
+        );
+        const configPath = path.join(extension, "tsconfig.json");
+        await fs.writeFile(
+          configPath,
+          JSON.stringify({
+            compilerOptions: {
+              module,
+              target: "es2024",
+              rootDir: "./src",
+              outDir: "./out",
+            },
+            include: ["src/**/*"],
+          }),
+        );
+        const source = path.join(sourceDir, `extension${suffix}`);
+        await fs.writeFile(
+          source,
+          'export const value: number = 42;\nexport const load = () => import("./dependency.js");\n' +
+            (commonJS
+              ? "export const location = [__dirname, __filename];\n"
+              : ""),
+        );
+        await buildExtension(configPath, "transpile");
+        const output = path.join(
+          extension,
+          "out",
+          `extension${suffix.replace(/ts$/, "js")}`,
+        );
+        await fs.writeFile(
+          path.join(extension, "out", "dependency.js"),
+          type === "module"
+            ? "export const dependency = true;"
+            : "exports.dependency = true;",
+        );
+        const loaded = commonJS
+          ? createRequire(path.join(extension, "package.json"))(output)
+          : await import(pathToFileURL(output).href);
+        if (commonJS) {
+          assert.deepStrictEqual(loaded.location, [
+            path.dirname(output),
+            output,
+          ]);
+        }
+        assert.deepStrictEqual(
+          {
+            value: loaded.value,
+            dependency: (await loaded.load()).dependency,
+            preservesDynamicImport: (
+              await fs.readFile(output, "utf8")
+            ).includes('import("./dependency.js")'),
+          },
+          {
+            value: 42,
+            dependency: true,
+            preservesDynamicImport: !commonJS || module === "nodenext",
+          },
+        );
+      } finally {
+        await fs.rm(root, { recursive: true, force: true });
+      }
+    });
+  }
 
-	test('resolves inherited output directories and skips declaration-only inputs', async () => {
-		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-transpile-'));
-		try {
-			const project = path.join(root, 'extensions', 'sample', 'web');
-			const sourceDir = path.join(project, 'src');
-			await fs.mkdir(sourceDir, { recursive: true });
-			await fs.writeFile(path.join(root, 'extensions', 'tsconfig.json'), JSON.stringify({
-				compilerOptions: { module: 'commonjs', target: 'es2024', outDir: './out' },
-			}));
-			const configPath = path.join(project, 'tsconfig.json');
-			await fs.writeFile(configPath, JSON.stringify({ extends: '../../tsconfig.json', compilerOptions: { rootDir: './src' }, include: ['src/**/*'] }));
-			await fs.writeFile(path.join(sourceDir, 'main.ts'), 'export const value = 1;');
-			await fs.writeFile(path.join(sourceDir, 'types.d.ts'), 'export interface Value { value: number; }');
-			await buildExtension(configPath, 'transpile');
-			assert.deepStrictEqual(await fs.readdir(path.join(root, 'extensions', 'out')), ['main.js']);
-		} finally {
-			await fs.rm(root, { recursive: true, force: true });
-		}
-	});
+  test("resolves inherited output directories and skips declaration-only inputs", async () => {
+    const root = await fs.mkdtemp(
+      path.join(os.tmpdir(), "vscode-extension-transpile-"),
+    );
+    try {
+      const project = path.join(root, "extensions", "sample", "web");
+      const sourceDir = path.join(project, "src");
+      await fs.mkdir(sourceDir, { recursive: true });
+      await fs.writeFile(
+        path.join(root, "extensions", "tsconfig.json"),
+        JSON.stringify({
+          compilerOptions: {
+            module: "commonjs",
+            target: "es2024",
+            outDir: "./out",
+          },
+        }),
+      );
+      const configPath = path.join(project, "tsconfig.json");
+      await fs.writeFile(
+        configPath,
+        JSON.stringify({
+          extends: "../../tsconfig.json",
+          compilerOptions: { rootDir: "./src" },
+          include: ["src/**/*"],
+        }),
+      );
+      await fs.writeFile(
+        path.join(sourceDir, "main.ts"),
+        "export const value = 1;",
+      );
+      await fs.writeFile(
+        path.join(sourceDir, "types.d.ts"),
+        "export interface Value { value: number; }",
+      );
+      await buildExtension(configPath, "transpile");
+      assert.deepStrictEqual(
+        await fs.readdir(path.join(root, "extensions", "out")),
+        ["main.js"],
+      );
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
+  });
 });

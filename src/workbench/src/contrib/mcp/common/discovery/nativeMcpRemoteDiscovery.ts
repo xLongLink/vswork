@@ -3,49 +3,66 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { IFileService } from '@vswork/platform/files/common/files.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { ILabelService } from '@vswork/platform/label/common/label.js';
-import { ILogService } from '@vswork/platform/log/common/log.js';
-import { INativeMcpDiscoveryHelperService, NativeMcpDiscoveryHelperChannelName } from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
-import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
-import { IMcpRegistry } from '../mcpRegistryTypes.js';
-import { NativeFilesystemMcpDiscovery } from './nativeMcpDiscoveryAbstract.js';
+import { ProxyChannel } from "@vswork/core/parts/ipc/common/ipc.js";
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { IFileService } from "@vswork/platform/files/common/files.js";
+import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+import { ILabelService } from "@vswork/platform/label/common/label.js";
+import { ILogService } from "@vswork/platform/log/common/log.js";
+import {
+  INativeMcpDiscoveryHelperService,
+  NativeMcpDiscoveryHelperChannelName,
+} from "@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js";
+import { IRemoteAgentService } from "../../../../services/remote/common/remoteAgentService.js";
+import { IMcpRegistry } from "../mcpRegistryTypes.js";
+import { NativeFilesystemMcpDiscovery } from "./nativeMcpDiscoveryAbstract.js";
 
 /**
  * Discovers MCP servers on the remote filesystem, if any.
  */
 export class RemoteNativeMpcDiscovery extends NativeFilesystemMcpDiscovery {
-	constructor(
-		@IRemoteAgentService private readonly remoteAgent: IRemoteAgentService,
-		@ILogService private readonly logService: ILogService,
-		@ILabelService labelService: ILabelService,
-		@IFileService fileService: IFileService,
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IMcpRegistry mcpRegistry: IMcpRegistry,
-		@IConfigurationService configurationService: IConfigurationService
-	) {
-		super(remoteAgent.getConnection()?.remoteAuthority || null, labelService, fileService, instantiationService, mcpRegistry, configurationService);
-	}
+  constructor(
+    @IRemoteAgentService private readonly remoteAgent: IRemoteAgentService,
+    @ILogService private readonly logService: ILogService,
+    @ILabelService labelService: ILabelService,
+    @IFileService fileService: IFileService,
+    @IInstantiationService instantiationService: IInstantiationService,
+    @IMcpRegistry mcpRegistry: IMcpRegistry,
+    @IConfigurationService configurationService: IConfigurationService,
+  ) {
+    super(
+      remoteAgent.getConnection()?.remoteAuthority || null,
+      labelService,
+      fileService,
+      instantiationService,
+      mcpRegistry,
+      configurationService,
+    );
+  }
 
-	public override async start() {
-		const connection = this.remoteAgent.getConnection();
-		if (!connection) {
-			return this.setDetails(undefined);
-		}
+  public override async start() {
+    const connection = this.remoteAgent.getConnection();
+    if (!connection) {
+      return this.setDetails(undefined);
+    }
 
-		await connection.withChannel(NativeMcpDiscoveryHelperChannelName, async channel => {
-			const service = ProxyChannel.toService<INativeMcpDiscoveryHelperService>(channel);
+    await connection.withChannel(
+      NativeMcpDiscoveryHelperChannelName,
+      async (channel) => {
+        const service =
+          ProxyChannel.toService<INativeMcpDiscoveryHelperService>(channel);
 
-			service.load().then(
-				data => this.setDetails(data),
-				err => {
-					this.logService.warn('Error getting remote process MCP environment', err);
-					this.setDetails(undefined);
-				}
-			);
-		});
-	}
+        service.load().then(
+          (data) => this.setDetails(data),
+          (err) => {
+            this.logService.warn(
+              "Error getting remote process MCP environment",
+              err,
+            );
+            this.setDetails(undefined);
+          },
+        );
+      },
+    );
+  }
 }

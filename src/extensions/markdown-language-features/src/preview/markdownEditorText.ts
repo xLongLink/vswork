@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { TextDocumentSync } from '@vscode/web-editors';
+import type { TextDocumentSync } from "@vscode/web-editors";
 
 /**
  * What the Markdown editor's features need of the {@link TextDocumentSync}
@@ -11,4 +11,7 @@ import type { TextDocumentSync } from '@vscode/web-editors';
  * document text once {@link TextDocumentSync.drain drained}, and offsets the
  * editor sent, tracked into it.
  */
-export type MarkdownEditorText = Pick<TextDocumentSync, 'text' | 'revision' | 'version' | 'drain' | 'trackFromEditor'>;
+export type MarkdownEditorText = Pick<
+  TextDocumentSync,
+  "text" | "revision" | "version" | "drain" | "trackFromEditor"
+>;

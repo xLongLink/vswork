@@ -3,22 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '@vswork/core/common/event.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { IMeteredConnectionService } from '../../../src/meteredConnection/common/meteredConnection.js';
+import { Emitter } from "@vswork/core/common/event.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { IMeteredConnectionService } from "../../../src/meteredConnection/common/meteredConnection.js";
 
-export class TestMeteredConnectionService extends Disposable implements IMeteredConnectionService {
-	declare readonly _serviceBrand: undefined;
+export class TestMeteredConnectionService
+  extends Disposable
+  implements IMeteredConnectionService
+{
+  declare readonly _serviceBrand: undefined;
 
-	private readonly _onDidChangeIsConnectionMetered = this._register(new Emitter<boolean>());
-	readonly onDidChangeIsConnectionMetered = this._onDidChangeIsConnectionMetered.event;
+  private readonly _onDidChangeIsConnectionMetered = this._register(
+    new Emitter<boolean>(),
+  );
+  readonly onDidChangeIsConnectionMetered =
+    this._onDidChangeIsConnectionMetered.event;
 
-	constructor(public isConnectionMetered: boolean) {
-		super();
-	}
+  constructor(public isConnectionMetered: boolean) {
+    super();
+  }
 
-	setIsConnectionMetered(isConnectionMetered: boolean): void {
-		this.isConnectionMetered = isConnectionMetered;
-		this._onDidChangeIsConnectionMetered.fire(isConnectionMetered);
-	}
+  setIsConnectionMetered(isConnectionMetered: boolean): void {
+    this.isConnectionMetered = isConnectionMetered;
+    this._onDidChangeIsConnectionMetered.fire(isConnectionMetered);
+  }
 }

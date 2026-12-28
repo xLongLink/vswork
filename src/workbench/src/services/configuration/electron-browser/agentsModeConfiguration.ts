@@ -3,8 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
-import { Registry } from '@vswork/platform/registry/common/platform.js';
-import { agentsModeEnabledConfiguration } from '../../agentsMode/common/agentsModeEnablement.js';
+import {
+  Extensions,
+  IConfigurationRegistry,
+} from "@vswork/platform/configuration/common/configurationRegistry.js";
+import { Registry } from "@vswork/platform/registry/common/platform.js";
+import { agentsModeEnabledConfiguration } from "../../agentsMode/common/agentsModeEnablement.js";
 
-Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration(agentsModeEnabledConfiguration);
+Registry.as<IConfigurationRegistry>(
+  Extensions.Configuration,
+).registerConfiguration(agentsModeEnabledConfiguration);

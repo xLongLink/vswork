@@ -3,27 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '@vswork/core/common/uri.js';
-import { IWorkspaceIdentifier } from '../../workspace/common/workspace.js';
+import { URI } from "@vswork/core/common/uri.js";
+import { IWorkspaceIdentifier } from "../../workspace/common/workspace.js";
 
-export const WORKING_COPY_BACKUP_TEMP_FILE_SUFFIX = '.vsctmp';
+export const WORKING_COPY_BACKUP_TEMP_FILE_SUFFIX = ".vsctmp";
 
 export interface IBaseBackupInfo {
-	remoteAuthority?: string;
+  remoteAuthority?: string;
 }
 
 export interface IWorkspaceBackupInfo extends IBaseBackupInfo {
-	readonly workspace: IWorkspaceIdentifier;
+  readonly workspace: IWorkspaceIdentifier;
 }
 
 export interface IFolderBackupInfo extends IBaseBackupInfo {
-	readonly folderUri: URI;
+  readonly folderUri: URI;
 }
 
-export function isFolderBackupInfo(curr: IWorkspaceBackupInfo | IFolderBackupInfo): curr is IFolderBackupInfo {
-	return curr?.hasOwnProperty('folderUri');
+export function isFolderBackupInfo(
+  curr: IWorkspaceBackupInfo | IFolderBackupInfo,
+): curr is IFolderBackupInfo {
+  return curr?.hasOwnProperty("folderUri");
 }
 
-export function isWorkspaceBackupInfo(curr: IWorkspaceBackupInfo | IFolderBackupInfo): curr is IWorkspaceBackupInfo {
-	return curr?.hasOwnProperty('workspace');
+export function isWorkspaceBackupInfo(
+  curr: IWorkspaceBackupInfo | IFolderBackupInfo,
+): curr is IWorkspaceBackupInfo {
+  return curr?.hasOwnProperty("workspace");
 }

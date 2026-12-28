@@ -3,22 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { Emitter, Event } from '@vswork/core/common/event.js';
-import { ThemeIcon } from '@vswork/core/common/themables.js';
-import { isEqual } from '@vswork/core/common/resources.js';
-import { localize } from '@vswork/core/nls.js';
-import { ILanguageService } from '@vswork/editor/common/languages/language.js';
-import { IModelService } from '@vswork/editor/common/services/model.js';
-import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
-import { ILabelService } from '@vswork/platform/label/common/label.js';
-import { IChatExternalEdit } from '../../../common/chatService/chatService.js';
-import { IChatRendererContent } from '../../../common/model/chatViewModel.js';
-import { ChatTreeItem } from '../../chat.js';
-import { ChatEditPillElement } from './chatEditPillElement.js';
-import { IChatEditPresentationService } from './chatEditPresentation.js';
-import { onUnexpectedError } from '@vswork/core/common/errors.js';
-import { IChatContentPart, IChatContentPartDiffData, IChatContentPartRenderContext } from './chatContentParts.js';
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { Emitter, Event } from "@vswork/core/common/event.js";
+import { ThemeIcon } from "@vswork/core/common/themables.js";
+import { isEqual } from "@vswork/core/common/resources.js";
+import { localize } from "@vswork/core/nls.js";
+import { ILanguageService } from "@vswork/editor/common/languages/language.js";
+import { IModelService } from "@vswork/editor/common/services/model.js";
+import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
+import { ILabelService } from "@vswork/platform/label/common/label.js";
+import { IChatExternalEdit } from "../../../common/chatService/chatService.js";
+import { IChatRendererContent } from "../../../common/model/chatViewModel.js";
+import { ChatTreeItem } from "../../chat.js";
+import { ChatEditPillElement } from "./chatEditPillElement.js";
+import { IChatEditPresentationService } from "./chatEditPresentation.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  IChatContentPart,
+  IChatContentPartDiffData,
+  IChatContentPartRenderContext,
+} from "./chatContentParts.js";
 
 /**
  * Renders an {@link IChatExternalEdit} progress part as a static "edit pill".
@@ -36,116 +40,165 @@ import { IChatContentPart, IChatContentPartDiffData, IChatContentPartRenderConte
  * non-existent) original is treated as the fallback case, since there is
  * nothing meaningful to diff against.
  */
-export class ChatExternalEditContentPart extends ChatEditPillElement implements IChatContentPart {
-	private readonly _onDidChangeDiff = this._register(new Emitter<IChatContentPartDiffData>());
-	/**
-	 * Fires once with the static diff data from the part data. Wired up by
-	 * the list renderer so {@link ChatThinkingContentPart} can aggregate
-	 * per-file changes into the thinking title.
-	 *
-	 * The fire is deferred to the next microtask so that consumers
-	 * subscribing immediately after construction (e.g. via
-	 * `ChatThinkingContentPart.appendItem`) still receive the initial value.
-	 */
-	readonly onDidChangeDiff: Event<IChatContentPartDiffData> = this._onDidChangeDiff.event;
-	private _diffData: IChatContentPartDiffData | undefined;
-	/** The static diff data, readable before the deferred change event fires. */
-	get diffData(): IChatContentPartDiffData | undefined {
-		return this._diffData;
-	}
+export class ChatExternalEditContentPart
+  extends ChatEditPillElement
+  implements IChatContentPart
+{
+  private readonly _onDidChangeDiff = this._register(
+    new Emitter<IChatContentPartDiffData>(),
+  );
+  /**
+   * Fires once with the static diff data from the part data. Wired up by
+   * the list renderer so {@link ChatThinkingContentPart} can aggregate
+   * per-file changes into the thinking title.
+   *
+   * The fire is deferred to the next microtask so that consumers
+   * subscribing immediately after construction (e.g. via
+   * `ChatThinkingContentPart.appendItem`) still receive the initial value.
+   */
+  readonly onDidChangeDiff: Event<IChatContentPartDiffData> =
+    this._onDidChangeDiff.event;
+  private _diffData: IChatContentPartDiffData | undefined;
+  /** The static diff data, readable before the deferred change event fires. */
+  get diffData(): IChatContentPartDiffData | undefined {
+    return this._diffData;
+  }
 
-	get domNode(): HTMLElement {
-		return this.element;
-	}
+  get domNode(): HTMLElement {
+    return this.element;
+  }
 
-	constructor(
-		private readonly edit: IChatExternalEdit,
-		_context: IChatContentPartRenderContext,
-		@ILabelService labelService: ILabelService,
-		@IModelService modelService: IModelService,
-		@ILanguageService languageService: ILanguageService,
-		@IHoverService hoverService: IHoverService,
-		@IChatEditPresentationService editPresentationService: IChatEditPresentationService
-	) {
-		super(labelService, modelService, languageService, hoverService);
+  constructor(
+    private readonly edit: IChatExternalEdit,
+    _context: IChatContentPartRenderContext,
+    @ILabelService labelService: ILabelService,
+    @IModelService modelService: IModelService,
+    @ILanguageService languageService: ILanguageService,
+    @IHoverService hoverService: IHoverService,
+    @IChatEditPresentationService
+    editPresentationService: IChatEditPresentationService,
+  ) {
+    super(labelService, modelService, languageService, hoverService);
 
-		this.render(edit);
-		this._register(
-			this.onDidClick(opts => {
-				void editPresentationService.openExternalEdit(this.edit, opts).catch(onUnexpectedError);
-			})
-		);
-	}
+    this.render(edit);
+    this._register(
+      this.onDidClick((opts) => {
+        void editPresentationService
+          .openExternalEdit(this.edit, opts)
+          .catch(onUnexpectedError);
+      }),
+    );
+  }
 
-	private render(edit: IChatExternalEdit): void {
-		this.setUri(edit.uri);
+  private render(edit: IChatExternalEdit): void {
+    this.setUri(edit.uri);
 
-		const { icon, label } = describeEdit(edit);
-		this.setStatus(icon, label);
-		this.setProgressFill(undefined);
-		this.setLabelDetail('');
+    const { icon, label } = describeEdit(edit);
+    this.setStatus(icon, label);
+    this.setProgressFill(undefined);
+    this.setLabelDetail("");
 
-		if (edit.diff && (edit.diff.added > 0 || edit.diff.removed > 0)) {
-			this.setDiff(edit.diff);
-			const fileName = this.labelService.getUriBasenameLabel(edit.uri);
-			const insertionsFragment =
-				edit.diff.added === 1
-					? localize('chat.codeblock.insertions.one', '1 insertion')
-					: localize('chat.codeblock.insertions', '{0} insertions', edit.diff.added);
-			const deletionsFragment =
-				edit.diff.removed === 1
-					? localize('chat.codeblock.deletions.one', '1 deletion')
-					: localize('chat.codeblock.deletions', '{0} deletions', edit.diff.removed);
-			this.setAriaLabel(localize('summary', 'Edited {0}, {1}, {2}', fileName, insertionsFragment, deletionsFragment));
-			// The stats are readable via `diffData` right away; the event is still fired on the next
-			// microtask so listeners attached immediately after construction observe the value too.
-			const diff = edit.diff;
-			this._diffData = {
-				added: diff.added,
-				removed: diff.removed,
-				resources: [
-					{
-						resource: edit.uri,
-						originalURI: edit.beforeContentUri,
-						modifiedURI: edit.editKind === 'delete' ? undefined : (edit.afterContentUri ?? edit.uri)
-					}
-				]
-			};
-			queueMicrotask(() => {
-				if (this._store.isDisposed || !this._diffData) {
-					return;
-				}
-				this._onDidChangeDiff.fire(this._diffData);
-			});
-		} else {
-			this.setDiff(undefined);
-			this.setAriaLabel(`${label} ${this.labelService.getUriBasenameLabel(edit.uri)}`);
-		}
-	}
+    if (edit.diff && (edit.diff.added > 0 || edit.diff.removed > 0)) {
+      this.setDiff(edit.diff);
+      const fileName = this.labelService.getUriBasenameLabel(edit.uri);
+      const insertionsFragment =
+        edit.diff.added === 1
+          ? localize("chat.codeblock.insertions.one", "1 insertion")
+          : localize(
+              "chat.codeblock.insertions",
+              "{0} insertions",
+              edit.diff.added,
+            );
+      const deletionsFragment =
+        edit.diff.removed === 1
+          ? localize("chat.codeblock.deletions.one", "1 deletion")
+          : localize(
+              "chat.codeblock.deletions",
+              "{0} deletions",
+              edit.diff.removed,
+            );
+      this.setAriaLabel(
+        localize(
+          "summary",
+          "Edited {0}, {1}, {2}",
+          fileName,
+          insertionsFragment,
+          deletionsFragment,
+        ),
+      );
+      // The stats are readable via `diffData` right away; the event is still fired on the next
+      // microtask so listeners attached immediately after construction observe the value too.
+      const diff = edit.diff;
+      this._diffData = {
+        added: diff.added,
+        removed: diff.removed,
+        resources: [
+          {
+            resource: edit.uri,
+            originalURI: edit.beforeContentUri,
+            modifiedURI:
+              edit.editKind === "delete"
+                ? undefined
+                : (edit.afterContentUri ?? edit.uri),
+          },
+        ],
+      };
+      queueMicrotask(() => {
+        if (this._store.isDisposed || !this._diffData) {
+          return;
+        }
+        this._onDidChangeDiff.fire(this._diffData);
+      });
+    } else {
+      this.setDiff(undefined);
+      this.setAriaLabel(
+        `${label} ${this.labelService.getUriBasenameLabel(edit.uri)}`,
+      );
+    }
+  }
 
-	hasSameContent(other: IChatRendererContent, _followingContent: IChatRendererContent[], _element: ChatTreeItem): boolean {
-		if (other.kind !== 'externalEdit') {
-			return false;
-		}
-		return (
-			other.subAgentInvocationId === this.edit.subAgentInvocationId &&
-			isEqual(other.uri, this.edit.uri) &&
-			other.editKind === this.edit.editKind &&
-			(other.diff?.added ?? 0) === (this.edit.diff?.added ?? 0) &&
-			(other.diff?.removed ?? 0) === (this.edit.diff?.removed ?? 0)
-		);
-	}
+  hasSameContent(
+    other: IChatRendererContent,
+    _followingContent: IChatRendererContent[],
+    _element: ChatTreeItem,
+  ): boolean {
+    if (other.kind !== "externalEdit") {
+      return false;
+    }
+    return (
+      other.subAgentInvocationId === this.edit.subAgentInvocationId &&
+      isEqual(other.uri, this.edit.uri) &&
+      other.editKind === this.edit.editKind &&
+      (other.diff?.added ?? 0) === (this.edit.diff?.added ?? 0) &&
+      (other.diff?.removed ?? 0) === (this.edit.diff?.removed ?? 0)
+    );
+  }
 }
 
-function describeEdit(edit: IChatExternalEdit): { icon: ThemeIcon; label: string } {
-	switch (edit.editKind) {
-		case 'create':
-			return { icon: Codicon.check, label: localize('chat.externalEdit.created', 'Created') };
-		case 'delete':
-			return { icon: Codicon.check, label: localize('chat.externalEdit.deleted', 'Deleted') };
-		case 'rename':
-			return { icon: Codicon.check, label: localize('chat.externalEdit.renamed', 'Renamed') };
-		case 'edit':
-			return { icon: Codicon.check, label: localize('chat.codeblock.edited', 'Edited') };
-	}
+function describeEdit(edit: IChatExternalEdit): {
+  icon: ThemeIcon;
+  label: string;
+} {
+  switch (edit.editKind) {
+    case "create":
+      return {
+        icon: Codicon.check,
+        label: localize("chat.externalEdit.created", "Created"),
+      };
+    case "delete":
+      return {
+        icon: Codicon.check,
+        label: localize("chat.externalEdit.deleted", "Deleted"),
+      };
+    case "rename":
+      return {
+        icon: Codicon.check,
+        label: localize("chat.externalEdit.renamed", "Renamed"),
+      };
+    case "edit":
+      return {
+        icon: Codicon.check,
+        label: localize("chat.codeblock.edited", "Edited"),
+      };
+  }
 }

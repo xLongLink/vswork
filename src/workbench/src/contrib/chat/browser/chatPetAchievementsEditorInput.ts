@@ -3,57 +3,78 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { ThemeIcon } from '@vswork/core/common/themables.js';
-import { localize } from '@vswork/core/nls.js';
-import { IEditorOptions, IModalEditorOptions, IModalEditorOptionsProvider } from '@vswork/platform/editor/common/editor.js';
-import { EditorInputCapabilities, IUntypedEditorInput } from '../../../common/editor.js';
-import { EditorInput } from '../../../common/editor/editorInput.js';
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { ThemeIcon } from "@vswork/core/common/themables.js";
+import { localize } from "@vswork/core/nls.js";
+import {
+  IEditorOptions,
+  IModalEditorOptions,
+  IModalEditorOptionsProvider,
+} from "@vswork/platform/editor/common/editor.js";
+import {
+  EditorInputCapabilities,
+  IUntypedEditorInput,
+} from "../../../common/editor.js";
+import { EditorInput } from "../../../common/editor/editorInput.js";
 
-export type ChatPetCustomizationTab = 'achievements' | 'color';
+export type ChatPetCustomizationTab = "achievements" | "color";
 
 export interface IChatPetCustomizationEditorOptions extends IEditorOptions {
-	readonly tab?: ChatPetCustomizationTab;
+  readonly tab?: ChatPetCustomizationTab;
 }
 
-export class ChatPetAchievementsEditorInput extends EditorInput implements IModalEditorOptionsProvider {
-	static readonly ID = 'workbench.editors.chatPetAchievements';
-	private static instance: ChatPetAchievementsEditorInput | undefined;
+export class ChatPetAchievementsEditorInput
+  extends EditorInput
+  implements IModalEditorOptionsProvider
+{
+  static readonly ID = "workbench.editors.chatPetAchievements";
+  private static instance: ChatPetAchievementsEditorInput | undefined;
 
-	readonly resource = undefined;
+  readonly resource = undefined;
 
-	static getOrCreate(): ChatPetAchievementsEditorInput {
-		if (!ChatPetAchievementsEditorInput.instance || ChatPetAchievementsEditorInput.instance.isDisposed()) {
-			ChatPetAchievementsEditorInput.instance = new ChatPetAchievementsEditorInput();
-		}
-		return ChatPetAchievementsEditorInput.instance;
-	}
+  static getOrCreate(): ChatPetAchievementsEditorInput {
+    if (
+      !ChatPetAchievementsEditorInput.instance ||
+      ChatPetAchievementsEditorInput.instance.isDisposed()
+    ) {
+      ChatPetAchievementsEditorInput.instance =
+        new ChatPetAchievementsEditorInput();
+    }
+    return ChatPetAchievementsEditorInput.instance;
+  }
 
-	override get capabilities(): EditorInputCapabilities {
-		return super.capabilities | EditorInputCapabilities.Singleton | EditorInputCapabilities.RequiresModal;
-	}
+  override get capabilities(): EditorInputCapabilities {
+    return (
+      super.capabilities |
+      EditorInputCapabilities.Singleton |
+      EditorInputCapabilities.RequiresModal
+    );
+  }
 
-	override get typeId(): string {
-		return ChatPetAchievementsEditorInput.ID;
-	}
+  override get typeId(): string {
+    return ChatPetAchievementsEditorInput.ID;
+  }
 
-	override getName(): string {
-		return localize('chatPet.achievements.editorName', 'Customize Blobby');
-	}
+  override getName(): string {
+    return localize("chatPet.achievements.editorName", "Customize Blobby");
+  }
 
-	override getIcon(): ThemeIcon {
-		return Codicon.starFull;
-	}
+  override getIcon(): ThemeIcon {
+    return Codicon.starFull;
+  }
 
-	override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
-		return super.matches(otherInput) || otherInput instanceof ChatPetAchievementsEditorInput;
-	}
+  override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
+    return (
+      super.matches(otherInput) ||
+      otherInput instanceof ChatPetAchievementsEditorInput
+    );
+  }
 
-	getModalEditorOptions(): IModalEditorOptions {
-		return { compactHeader: true };
-	}
+  getModalEditorOptions(): IModalEditorOptions {
+    return { compactHeader: true };
+  }
 
-	override async resolve(): Promise<null> {
-		return null;
-	}
+  override async resolve(): Promise<null> {
+    return null;
+  }
 }

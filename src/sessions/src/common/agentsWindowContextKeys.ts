@@ -3,10 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '@vswork/core/nls.js';
-import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
-import { SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING, SESSION_ACTIVITY_BAR_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
-import { DesktopLayoutContext, IsPhoneLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { localize } from "@vswork/core/nls.js";
+import {
+  ContextKeyExpr,
+  RawContextKey,
+} from "@vswork/platform/contextkey/common/contextkey.js";
+import {
+  SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING,
+  SESSION_ACTIVITY_BAR_SETTING,
+} from "@vswork/workbench/contrib/sessions/common/sessionConfig.js";
+import {
+  DesktopLayoutContext,
+  IsPhoneLayoutContext,
+} from "@vswork/workbench/contrib/sessions/common/contextkeys.js";
 
 /*
  * Context keys of the Agents window shell (title bar, custom views, docked
@@ -17,16 +26,22 @@ import { DesktopLayoutContext, IsPhoneLayoutContext } from '@vswork/workbench/co
 
 //#region < --- Active Session --- >
 
-export const NewSessionOnboardingHandoffContext = new RawContextKey<boolean>('newSessionOnboardingHandoff', false);
+export const NewSessionOnboardingHandoffContext = new RawContextKey<boolean>(
+  "newSessionOnboardingHandoff",
+  false,
+);
 
 //#endregion
 
 //#region < --- Sessions Part --- >
 
 export const ActiveSessionCanvasReferenceContext = new RawContextKey<string>(
-	'activeSessionCanvasReference',
-	'',
-	localize('activeSessionCanvasReference', 'The reference key of the active session Canvas editor')
+  "activeSessionCanvasReference",
+  "",
+  localize(
+    "activeSessionCanvasReference",
+    "The reference key of the active session Canvas editor",
+  ),
 );
 
 //#endregion
@@ -34,54 +49,76 @@ export const ActiveSessionCanvasReferenceContext = new RawContextKey<string>(
 //#region < --- Custom View Grid --- >
 
 export const CustomViewVisibleContext = new RawContextKey<boolean>(
-	'customViewVisible',
-	false,
-	localize('customViewVisible', 'Whether a custom view is shown in place of the sessions grid.')
+  "customViewVisible",
+  false,
+  localize(
+    "customViewVisible",
+    "Whether a custom view is shown in place of the sessions grid.",
+  ),
 );
 export const CustomViewAllowsPanelContext = new RawContextKey<boolean>(
-	'customViewAllowsPanel',
-	false,
-	localize('customViewAllowsPanel', 'Whether the active custom view keeps the desktop bottom panel available.')
+  "customViewAllowsPanel",
+  false,
+  localize(
+    "customViewAllowsPanel",
+    "Whether the active custom view keeps the desktop bottom panel available.",
+  ),
 );
 export const AutomationsCustomViewFocusContext = new RawContextKey<boolean>(
-	'automationsCustomViewFocus',
-	false,
-	localize('automationsCustomViewFocus', 'Whether the Automations custom view has keyboard focus')
+  "automationsCustomViewFocus",
+  false,
+  localize(
+    "automationsCustomViewFocus",
+    "Whether the Automations custom view has keyboard focus",
+  ),
 );
 export const AutomationsHasItemsContext = new RawContextKey<boolean>(
-	'automationsHasItems',
-	false,
-	localize('automationsHasItems', 'Whether there is at least one automation')
+  "automationsHasItems",
+  false,
+  localize("automationsHasItems", "Whether there is at least one automation"),
 );
 export const AutomationsHasOthersContext = new RawContextKey<boolean>(
-	'automationsHasOthers',
-	false,
-	localize('automationsHasOthers', 'Whether there is a shared automation not known to be created by the current user')
+  "automationsHasOthers",
+  false,
+  localize(
+    "automationsHasOthers",
+    "Whether there is a shared automation not known to be created by the current user",
+  ),
 );
 export const ShowSharedAutomationsByOthersContext = new RawContextKey<boolean>(
-	'automationsShowSharedByOthers',
-	false,
-	localize('automationsShowSharedByOthers', 'Whether shared automations created by others are shown')
+  "automationsShowSharedByOthers",
+  false,
+  localize(
+    "automationsShowSharedByOthers",
+    "Whether shared automations created by others are shown",
+  ),
 );
 
 //#endregion
 
 //#region < --- Experiments --- >
 
-export const SessionsTitleBarNewSessionEnabledContext = new RawContextKey<boolean>(
-	'sessionsTitleBarNewSessionEnabled',
-	false,
-	localize('sessionsTitleBarNewSessionEnabled', 'Whether the new-session button is shown in the titlebar when the sessions list is hidden (A/B experiment)')
-);
+export const SessionsTitleBarNewSessionEnabledContext =
+  new RawContextKey<boolean>(
+    "sessionsTitleBarNewSessionEnabled",
+    false,
+    localize(
+      "sessionsTitleBarNewSessionEnabled",
+      "Whether the new-session button is shown in the titlebar when the sessions list is hidden (A/B experiment)",
+    ),
+  );
 
 //#endregion
 
 //#region < --- New Session Pickers --- >
 
 export const AgentHostSessionTypesAvailableContext = new RawContextKey<boolean>(
-	'agentHostSessionTypesAvailable',
-	false,
-	localize('agentHostSessionTypesAvailable', 'Whether at least one connected agent-host provider has advertised session types')
+  "agentHostSessionTypesAvailable",
+  false,
+  localize(
+    "agentHostSessionTypesAvailable",
+    "Whether at least one connected agent-host provider has advertised session types",
+  ),
 );
 
 //#endregion
@@ -89,45 +126,70 @@ export const AgentHostSessionTypesAvailableContext = new RawContextKey<boolean>(
 //#region < --- Aquarium --- >
 
 export const SessionsAquariumActiveContext = new RawContextKey<boolean>(
-	'sessionsAquariumActive',
-	false,
-	localize('sessionsAquariumActive', 'Whether the sessions aquarium overlay is active')
+  "sessionsAquariumActive",
+  false,
+  localize(
+    "sessionsAquariumActive",
+    "Whether the sessions aquarium overlay is active",
+  ),
 );
 
 //#endregion
 
 //#region < --- Editor --- >
 
-export const EditorMaximizedContext = new RawContextKey<boolean>('editorMaximized', false, localize('editorMaximized', 'Whether the editor area is maximized'));
+export const EditorMaximizedContext = new RawContextKey<boolean>(
+  "editorMaximized",
+  false,
+  localize("editorMaximized", "Whether the editor area is maximized"),
+);
 export const HasDockedDetailsContext = new RawContextKey<boolean>(
-	'agentSessionsHasDockedDetails',
-	false,
-	localize('agentSessionsHasDockedDetails', 'Whether the desktop active editor has a docked detail panel (a managed Changes/Files tab or a text file editor)')
+  "agentSessionsHasDockedDetails",
+  false,
+  localize(
+    "agentSessionsHasDockedDetails",
+    "Whether the desktop active editor has a docked detail panel (a managed Changes/Files tab or a text file editor)",
+  ),
 );
 export const DesktopChangesTabMissingContext = new RawContextKey<boolean>(
-	'agentSessionsDesktopChangesTabMissing',
-	false,
-	localize('agentSessionsDesktopChangesTabMissing', 'Whether the desktop session supports a Changes editor but its tab is not currently open')
+  "agentSessionsDesktopChangesTabMissing",
+  false,
+  localize(
+    "agentSessionsDesktopChangesTabMissing",
+    "Whether the desktop session supports a Changes editor but its tab is not currently open",
+  ),
 );
 export const DesktopFilesTabMissingContext = new RawContextKey<boolean>(
-	'agentSessionsDesktopFilesTabMissing',
-	false,
-	localize('agentSessionsDesktopFilesTabMissing', 'Whether the desktop session supports a Files tab but its tab is not currently open')
+  "agentSessionsDesktopFilesTabMissing",
+  false,
+  localize(
+    "agentSessionsDesktopFilesTabMissing",
+    "Whether the desktop session supports a Files tab but its tab is not currently open",
+  ),
 );
 export const DesktopChangesTabAvailableContext = new RawContextKey<boolean>(
-	'agentSessionsDesktopChangesTabAvailable',
-	false,
-	localize('agentSessionsDesktopChangesTabAvailable', 'Whether the desktop session supports a Changes editor')
+  "agentSessionsDesktopChangesTabAvailable",
+  false,
+  localize(
+    "agentSessionsDesktopChangesTabAvailable",
+    "Whether the desktop session supports a Changes editor",
+  ),
 );
 export const ActiveSideChatTabContext = new RawContextKey<string>(
-	'sessionsActiveSideChatTab',
-	'',
-	localize('sessionsActiveSideChatTab', 'The resource of the side chat whose tab is the active editor of the side panel')
+  "sessionsActiveSideChatTab",
+  "",
+  localize(
+    "sessionsActiveSideChatTab",
+    "The resource of the side chat whose tab is the active editor of the side panel",
+  ),
 );
 export const DesktopFilesTabAvailableContext = new RawContextKey<boolean>(
-	'agentSessionsDesktopFilesTabAvailable',
-	false,
-	localize('agentSessionsDesktopFilesTabAvailable', 'Whether the desktop session supports a Files editor')
+  "agentSessionsDesktopFilesTabAvailable",
+  false,
+  localize(
+    "agentSessionsDesktopFilesTabAvailable",
+    "Whether the desktop session supports a Files editor",
+  ),
 );
 
 //#endregion
@@ -135,9 +197,12 @@ export const DesktopFilesTabAvailableContext = new RawContextKey<boolean>(
 //#region < --- Mobile Layout --- >
 
 export const KeyboardVisibleContext = new RawContextKey<boolean>(
-	'sessionsKeyboardVisible',
-	false,
-	localize('sessionsKeyboardVisible', 'Whether the virtual keyboard is visible')
+  "sessionsKeyboardVisible",
+  false,
+  localize(
+    "sessionsKeyboardVisible",
+    "Whether the virtual keyboard is visible",
+  ),
 );
 
 /**
@@ -147,11 +212,14 @@ export const KeyboardVisibleContext = new RawContextKey<boolean>(
  * the title bar keeps the toggles then.
  */
 export const SessionActivityBarLayoutActionsContext = ContextKeyExpr.and(
-	DesktopLayoutContext,
-	IsPhoneLayoutContext.negate(),
-	EditorMaximizedContext.negate(),
-	ContextKeyExpr.equals(`config.${SESSION_ACTIVITY_BAR_SETTING}`, true),
-	ContextKeyExpr.equals(`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`, true)
+  DesktopLayoutContext,
+  IsPhoneLayoutContext.negate(),
+  EditorMaximizedContext.negate(),
+  ContextKeyExpr.equals(`config.${SESSION_ACTIVITY_BAR_SETTING}`, true),
+  ContextKeyExpr.equals(
+    `config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`,
+    true,
+  ),
 )!;
 
 //#endregion

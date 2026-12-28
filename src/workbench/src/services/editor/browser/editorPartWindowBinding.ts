@@ -3,11 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
-import { Event } from '@vswork/core/common/event.js';
-import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IAuxiliaryWindow } from '../../auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { IEditorGroupsService, IContentPart } from '../common/editorGroupsService.js';
+import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
+import { Event } from "@vswork/core/common/event.js";
+import { EditorInput } from "../../../common/editor/editorInput.js";
+import { IAuxiliaryWindow } from "../../auxiliaryWindow/browser/auxiliaryWindowService.js";
+import {
+  IEditorGroupsService,
+  IContentPart,
+} from "../common/editorGroupsService.js";
 
 /**
  * Ties the lifetime of editor parts created with `IEditorGroupsService.createEditorPart`
@@ -21,42 +24,42 @@ import { IEditorGroupsService, IContentPart } from '../common/editorGroupsServic
  * The returned disposable removes the binding without closing the parts.
  */
 export function bindEditorPartsToWindow(
-	window: IAuxiliaryWindow,
-	parts: readonly IContentPart[],
-	editorGroupsService: IEditorGroupsService,
-	closesWithWindow?: (editor: EditorInput) => boolean
+  window: IAuxiliaryWindow,
+  parts: readonly IContentPart[],
+  editorGroupsService: IEditorGroupsService,
+  closesWithWindow?: (editor: EditorInput) => boolean,
 ): IDisposable {
-	const store = new DisposableStore();
+  const store = new DisposableStore();
 
-	store.add(
-		window.onBeforeUnload(event => {
-			const targetGroupId = editorGroupsService.mainPart.activeGroup.id;
-			for (const part of parts) {
-				for (const group of part.groups) {
-					for (const editor of group.editors) {
-						if (closesWithWindow?.(editor)) {
-							continue;
-						}
-						const canMoveVeto = editor.canMove(group.id, targetGroupId);
-						if (typeof canMoveVeto === 'string') {
-							group.openEditor(editor);
-							event.veto(canMoveVeto);
-							return;
-						}
-					}
-				}
-			}
-		})
-	);
+  store.add(
+    window.onBeforeUnload((event) => {
+      const targetGroupId = editorGroupsService.mainPart.activeGroup.id;
+      for (const part of parts) {
+        for (const group of part.groups) {
+          for (const editor of group.editors) {
+            if (closesWithWindow?.(editor)) {
+              continue;
+            }
+            const canMoveVeto = editor.canMove(group.id, targetGroupId);
+            if (typeof canMoveVeto === "string") {
+              group.openEditor(editor);
+              event.veto(canMoveVeto);
+              return;
+            }
+          }
+        }
+      }
+    }),
+  );
 
-	store.add(
-		Event.once(window.onUnload)(() => {
-			for (const part of parts) {
-				part.forceClose(); // the window is gone: what cannot move back closes with it
-			}
-			store.dispose();
-		})
-	);
+  store.add(
+    Event.once(window.onUnload)(() => {
+      for (const part of parts) {
+        part.forceClose(); // the window is gone: what cannot move back closes with it
+      }
+      store.dispose();
+    }),
+  );
 
-	return store;
+  return store;
 }

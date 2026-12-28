@@ -3,11 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
-import { IAccountPolicyGateService, whenAccountPolicySettled } from '../common/accountPolicyService.js';
-import { AccountPolicyGateContribution } from './accountPolicyGateContribution.js';
+import {
+  registerWorkbenchContribution2,
+  WorkbenchPhase,
+} from "../../../common/contributions.js";
+import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
+import {
+  IAccountPolicyGateService,
+  whenAccountPolicySettled,
+} from "../common/accountPolicyService.js";
+import { AccountPolicyGateContribution } from "./accountPolicyGateContribution.js";
 
-registerWorkbenchContribution2(AccountPolicyGateContribution.ID, AccountPolicyGateContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+  AccountPolicyGateContribution.ID,
+  AccountPolicyGateContribution,
+  WorkbenchPhase.AfterRestored,
+);
 
-CommandsRegistry.registerCommand('_workbench.whenAccountPolicySettled', accessor => whenAccountPolicySettled(accessor.get(IAccountPolicyGateService)));
+CommandsRegistry.registerCommand(
+  "_workbench.whenAccountPolicySettled",
+  (accessor) =>
+    whenAccountPolicySettled(accessor.get(IAccountPolicyGateService)),
+);

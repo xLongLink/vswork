@@ -3,62 +3,79 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '@vswork/core/browser/dom.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { createChatImageHoverContent } from '../../../../src/browser/chatImagePreview.js';
-import { readImageHoverFixture } from '../fixtureResourceLoader.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
+import * as dom from "@vswork/core/browser/dom.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { createChatImageHoverContent } from "../../../../src/browser/chatImagePreview.js";
+import { readImageHoverFixture } from "../fixtureResourceLoader.js";
+import {
+  ComponentFixtureContext,
+  defineComponentFixture,
+  defineThemedFixtureGroup,
+} from "../fixtureUtils.js";
 
-async function renderImageHover(context: ComponentFixtureContext, layout: 'portrait' | 'wide', name: string): Promise<void> {
-	const { container, disposableStore } = context;
-	container.style.padding = '24px';
-	container.style.backgroundColor = 'var(--vscode-sideBar-background)';
-	const imageData = await readImageHoverFixture(layout);
-	let markLoaded!: () => void;
-	let markFailed!: (error: Error) => void;
-	const loaded = new Promise<void>((resolve, reject) => {
-		const timeoutHandle = setTimeout(() => reject(new Error(`Timed out rendering image hover fixture ${name}`)), 10_000);
-		markLoaded = () => {
-			clearTimeout(timeoutHandle);
-			resolve();
-		};
-		markFailed = error => {
-			clearTimeout(timeoutHandle);
-			reject(error);
-		};
-	});
-	const hover = createChatImageHoverContent(
-		URI.file(`/repo/design/${name}.png`),
-		`/repo/design/${name}.png`,
-		imageData,
-		`fixture:${name}`,
-		() => markLoaded(),
-		undefined,
-		undefined,
-		`Preview of ${name}`,
-		true,
-		() => markFailed(new Error(`Failed to render image hover fixture ${name}`))
-	);
-	disposableStore.add(hover.disposable);
-	hover.element.classList.add('action-list-submenu-hover-header', 'content-owns-padding');
-	const panel = dom.append(container, dom.$('.action-list-submenu-panel'));
-	panel.style.position = 'static';
-	panel.style.display = 'inline-block';
-	panel.style.width = '320px';
-	panel.appendChild(hover.element);
-	await loaded;
+async function renderImageHover(
+  context: ComponentFixtureContext,
+  layout: "portrait" | "wide",
+  name: string,
+): Promise<void> {
+  const { container, disposableStore } = context;
+  container.style.padding = "24px";
+  container.style.backgroundColor = "var(--vscode-sideBar-background)";
+  const imageData = await readImageHoverFixture(layout);
+  let markLoaded!: () => void;
+  let markFailed!: (error: Error) => void;
+  const loaded = new Promise<void>((resolve, reject) => {
+    const timeoutHandle = setTimeout(
+      () =>
+        reject(new Error(`Timed out rendering image hover fixture ${name}`)),
+      10_000,
+    );
+    markLoaded = () => {
+      clearTimeout(timeoutHandle);
+      resolve();
+    };
+    markFailed = (error) => {
+      clearTimeout(timeoutHandle);
+      reject(error);
+    };
+  });
+  const hover = createChatImageHoverContent(
+    URI.file(`/repo/design/${name}.png`),
+    `/repo/design/${name}.png`,
+    imageData,
+    `fixture:${name}`,
+    () => markLoaded(),
+    undefined,
+    undefined,
+    `Preview of ${name}`,
+    true,
+    () => markFailed(new Error(`Failed to render image hover fixture ${name}`)),
+  );
+  disposableStore.add(hover.disposable);
+  hover.element.classList.add(
+    "action-list-submenu-hover-header",
+    "content-owns-padding",
+  );
+  const panel = dom.append(container, dom.$(".action-list-submenu-panel"));
+  panel.style.position = "static";
+  panel.style.display = "inline-block";
+  panel.style.width = "320px";
+  panel.appendChild(hover.element);
+  await loaded;
 }
 
 export default defineThemedFixtureGroup(
-	{ path: 'chat/' },
-	{
-		ImageHover_Landscape: defineComponentFixture({
-			labels: { kind: 'screenshot' },
-			render: context => renderImageHover(context, 'wide', 'refined-swipe-right-320')
-		}),
-		ImageHover_Portrait: defineComponentFixture({
-			labels: { kind: 'screenshot' },
-			render: context => renderImageHover(context, 'portrait', 'refined-chat-320')
-		})
-	}
+  { path: "chat/" },
+  {
+    ImageHover_Landscape: defineComponentFixture({
+      labels: { kind: "screenshot" },
+      render: (context) =>
+        renderImageHover(context, "wide", "refined-swipe-right-320"),
+    }),
+    ImageHover_Portrait: defineComponentFixture({
+      labels: { kind: "screenshot" },
+      render: (context) =>
+        renderImageHover(context, "portrait", "refined-chat-320"),
+    }),
+  },
 );

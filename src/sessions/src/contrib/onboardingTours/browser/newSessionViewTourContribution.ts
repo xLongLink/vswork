@@ -3,24 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from '@vswork/core/common/async.js';
-import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
-import { autorun, observableValue } from '@vswork/core/common/observable.js';
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import { IStorageService } from '@vswork/platform/storage/common/storage.js';
-import { AgentsWindowUsage } from '@vswork/workbench/contrib/chat/common/agentsWindowUsage.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
-import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { isOnboardingDeveloperModeEnabled, IOnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { disposableTimeout } from "@vswork/core/common/async.js";
 import {
-	SessionHarnessPickerVisibleContext,
-	SessionIsolationPickerVisibleContext,
-	SessionWorkspacePickerVisibleContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
-import { createNewSessionViewTour, NEW_SESSION_VIEW_TOUR_ID } from './tours/newSessionViewTour.js';
-import { isSessionCreated } from '@vswork/workbench/services/sessions/common/session.js';
+  Disposable,
+  DisposableStore,
+  MutableDisposable,
+} from "@vswork/core/common/lifecycle.js";
+import { autorun, observableValue } from "@vswork/core/common/observable.js";
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
+import { IStorageService } from "@vswork/platform/storage/common/storage.js";
+import { AgentsWindowUsage } from "@vswork/workbench/contrib/chat/common/agentsWindowUsage.js";
+import {
+  IWorkbenchContribution,
+  registerWorkbenchContribution2,
+  WorkbenchPhase,
+} from "@vswork/workbench/common/contributions.js";
+import { onboardingScenarioRegistry } from "@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js";
+import {
+  isOnboardingDeveloperModeEnabled,
+  IOnboardingScenarioService,
+} from "@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js";
+import { IFocusedSessionHostService } from "@vswork/workbench/services/sessions/browser/sessionHost.js";
+import {
+  SessionHarnessPickerVisibleContext,
+  SessionIsolationPickerVisibleContext,
+  SessionWorkspacePickerVisibleContext,
+} from "@vswork/workbench/contrib/sessions/common/contextkeys.js";
+import {
+  createNewSessionViewTour,
+  NEW_SESSION_VIEW_TOUR_ID,
+} from "./tours/newSessionViewTour.js";
+import { isSessionCreated } from "@vswork/workbench/services/sessions/common/session.js";
 
 /**
  * Context keys the new-session composer keeps in sync with the real visibility
@@ -28,9 +42,9 @@ import { isSessionCreated } from '@vswork/workbench/services/sessions/common/ses
  * all three report visible.
  */
 const NEW_SESSION_PICKER_VISIBLE_KEYS = [
-	SessionWorkspacePickerVisibleContext.key,
-	SessionHarnessPickerVisibleContext.key,
-	SessionIsolationPickerVisibleContext.key
+  SessionWorkspacePickerVisibleContext.key,
+  SessionHarnessPickerVisibleContext.key,
+  SessionIsolationPickerVisibleContext.key,
 ];
 
 /**
@@ -50,128 +64,160 @@ const NEW_SESSION_PICKER_VISIBLE_KEYS = [
  * The `onboarding.developerMode` setting bypasses the request-count gate so the
  * tour can be triggered on demand for testing.
  */
-class NewSessionViewTourContribution extends Disposable implements IWorkbenchContribution {
-	static readonly ID = 'sessions.contrib.onboardingTours.newSessionViewTour';
+class NewSessionViewTourContribution
+  extends Disposable
+  implements IWorkbenchContribution
+{
+  static readonly ID = "sessions.contrib.onboardingTours.newSessionViewTour";
 
-	/** Only nudge users who have sent at most this many requests. */
-	private static readonly MAX_REQUESTS_FOR_TOUR = 3;
-	/**
-	 * Delay before the first readiness check after the new-session view opens.
-	 * Gives startup restore time to settle, so a session that is about to be
-	 * restored as the active view is not mistaken for the new-session view, and
-	 * lets the composer render its pickers before the first check.
-	 */
-	private static readonly SETTLE_DELAY_MS = 1_000;
+  /** Only nudge users who have sent at most this many requests. */
+  private static readonly MAX_REQUESTS_FOR_TOUR = 3;
+  /**
+   * Delay before the first readiness check after the new-session view opens.
+   * Gives startup restore time to settle, so a session that is about to be
+   * restored as the active view is not mistaken for the new-session view, and
+   * lets the composer render its pickers before the first check.
+   */
+  private static readonly SETTLE_DELAY_MS = 1_000;
 
-	/** Drives the tour's `observable` trigger. Flipped to `true` exactly once. */
-	private readonly _trigger = observableValue<boolean>(this, false);
+  /** Drives the tour's `observable` trigger. Flipped to `true` exactly once. */
+  private readonly _trigger = observableValue<boolean>(this, false);
 
-	private readonly _pendingCheck = this._register(new MutableDisposable());
-	private readonly _usage: AgentsWindowUsage;
+  private readonly _pendingCheck = this._register(new MutableDisposable());
+  private readonly _usage: AgentsWindowUsage;
 
-	constructor(
-		@IOnboardingScenarioService private readonly onboardingScenarioService: IOnboardingScenarioService,
-		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
-		@IStorageService storageService: IStorageService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService
-	) {
-		super();
-		this._usage = new AgentsWindowUsage(storageService);
+  constructor(
+    @IOnboardingScenarioService
+    private readonly onboardingScenarioService: IOnboardingScenarioService,
+    @IFocusedSessionHostService
+    private readonly _focusedSessionHostService: IFocusedSessionHostService,
+    @IStorageService storageService: IStorageService,
+    @IConfigurationService
+    private readonly configurationService: IConfigurationService,
+    @IContextKeyService private readonly contextKeyService: IContextKeyService,
+  ) {
+    super();
+    this._usage = new AgentsWindowUsage(storageService);
 
-		this._register(onboardingScenarioRegistry.register(createNewSessionViewTour(this._trigger)));
+    this._register(
+      onboardingScenarioRegistry.register(
+        createNewSessionViewTour(this._trigger),
+      ),
+    );
 
-		// Only nudge brand-new users. The developer setting bypasses the gate so
-		// the tour can be triggered on demand for testing.
-		if (!this._isEligibleUser()) {
-			return;
-		}
+    // Only nudge brand-new users. The developer setting bypasses the gate so
+    // the tour can be triggered on demand for testing.
+    if (!this._isEligibleUser()) {
+      return;
+    }
 
-		// The new-session view is showing whenever there is no created session
-		// active (the empty placeholder or an untitled draft). While it is open we
-		// watch the picker-visibility context keys and flip the trigger once all
-		// three pickers are visible. A change back to a created session cancels the
-		// pending watch.
-		this._register(
-			autorun(reader => {
-				if (this._isTriggeredOrShown()) {
-					this._pendingCheck.clear();
-					return;
-				}
-				const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
-				const newSessionViewOpen = !activeSession || !isSessionCreated(activeSession, reader);
-				if (!newSessionViewOpen) {
-					this._pendingCheck.clear();
-					return;
-				}
-				if (!this._pendingCheck.value) {
-					this._armReadyCheck();
-				}
-			})
-		);
-	}
+    // The new-session view is showing whenever there is no created session
+    // active (the empty placeholder or an untitled draft). While it is open we
+    // watch the picker-visibility context keys and flip the trigger once all
+    // three pickers are visible. A change back to a created session cancels the
+    // pending watch.
+    this._register(
+      autorun((reader) => {
+        if (this._isTriggeredOrShown()) {
+          this._pendingCheck.clear();
+          return;
+        }
+        const activeSession = this._focusedSessionHostService.focusedHost
+          .read(reader)
+          .session.read(reader);
+        const newSessionViewOpen =
+          !activeSession || !isSessionCreated(activeSession, reader);
+        if (!newSessionViewOpen) {
+          this._pendingCheck.clear();
+          return;
+        }
+        if (!this._pendingCheck.value) {
+          this._armReadyCheck();
+        }
+      }),
+    );
+  }
 
-	private _isEligibleUser(): boolean {
-		// The developer setting bypasses the usage-based "first few requests" gate
-		// so the tour can be triggered on demand for testing.
-		if (isOnboardingDeveloperModeEnabled(this.configurationService, NEW_SESSION_VIEW_TOUR_ID)) {
-			return true;
-		}
-		const requestsSent = this._usage.createdSessionCount;
-		return requestsSent <= NewSessionViewTourContribution.MAX_REQUESTS_FOR_TOUR;
-	}
+  private _isEligibleUser(): boolean {
+    // The developer setting bypasses the usage-based "first few requests" gate
+    // so the tour can be triggered on demand for testing.
+    if (
+      isOnboardingDeveloperModeEnabled(
+        this.configurationService,
+        NEW_SESSION_VIEW_TOUR_ID,
+      )
+    ) {
+      return true;
+    }
+    const requestsSent = this._usage.createdSessionCount;
+    return requestsSent <= NewSessionViewTourContribution.MAX_REQUESTS_FOR_TOUR;
+  }
 
-	private _isTriggeredOrShown(): boolean {
-		return this._trigger.get() || this.onboardingScenarioService.hasBeenShown(NEW_SESSION_VIEW_TOUR_ID);
-	}
+  private _isTriggeredOrShown(): boolean {
+    return (
+      this._trigger.get() ||
+      this.onboardingScenarioService.hasBeenShown(NEW_SESSION_VIEW_TOUR_ID)
+    );
+  }
 
-	/**
-	 * Arms a watch that flips the trigger once all three pickers report visible.
-	 * Checks once after a settle delay and again whenever a picker-visibility
-	 * context key changes, so late-rendering pickers (e.g. the isolation picker
-	 * resolving its git repository) are picked up without polling forever.
-	 */
-	private _armReadyCheck(): void {
-		const store = new DisposableStore();
-		const check = () => {
-			if (this._isTriggeredOrShown()) {
-				this._pendingCheck.clear();
-				return;
-			}
-			const activeSession = this._focusedSessionHostService.focusedHost.get().session.get();
-			const newSessionViewOpen = !activeSession || !isSessionCreated(activeSession);
-			if (!newSessionViewOpen) {
-				// The view closed while we waited. The autorun re-arms if it reopens.
-				this._pendingCheck.clear();
-				return;
-			}
-			// Only trigger once every picker the tour teaches is actually visible:
-			// the engine marks a scenario shown the moment it starts, so flipping
-			// the trigger early would waste the one-shot on a run with nothing (or
-			// only some steps) to point at.
-			if (this._allPickersVisible()) {
-				this._trigger.set(true, undefined);
-				this._pendingCheck.clear();
-			}
-		};
+  /**
+   * Arms a watch that flips the trigger once all three pickers report visible.
+   * Checks once after a settle delay and again whenever a picker-visibility
+   * context key changes, so late-rendering pickers (e.g. the isolation picker
+   * resolving its git repository) are picked up without polling forever.
+   */
+  private _armReadyCheck(): void {
+    const store = new DisposableStore();
+    const check = () => {
+      if (this._isTriggeredOrShown()) {
+        this._pendingCheck.clear();
+        return;
+      }
+      const activeSession = this._focusedSessionHostService.focusedHost
+        .get()
+        .session.get();
+      const newSessionViewOpen =
+        !activeSession || !isSessionCreated(activeSession);
+      if (!newSessionViewOpen) {
+        // The view closed while we waited. The autorun re-arms if it reopens.
+        this._pendingCheck.clear();
+        return;
+      }
+      // Only trigger once every picker the tour teaches is actually visible:
+      // the engine marks a scenario shown the moment it starts, so flipping
+      // the trigger early would waste the one-shot on a run with nothing (or
+      // only some steps) to point at.
+      if (this._allPickersVisible()) {
+        this._trigger.set(true, undefined);
+        this._pendingCheck.clear();
+      }
+    };
 
-		const watchedKeys = new Set(NEW_SESSION_PICKER_VISIBLE_KEYS);
-		store.add(
-			this.contextKeyService.onDidChangeContext(e => {
-				if (e.affectsSome(watchedKeys)) {
-					check();
-				}
-			})
-		);
-		// Settle first so restore can finish and the composer can render, then let
-		// the context-key listener above catch any later visibility changes.
-		store.add(disposableTimeout(check, NewSessionViewTourContribution.SETTLE_DELAY_MS));
-		this._pendingCheck.value = store;
-	}
+    const watchedKeys = new Set(NEW_SESSION_PICKER_VISIBLE_KEYS);
+    store.add(
+      this.contextKeyService.onDidChangeContext((e) => {
+        if (e.affectsSome(watchedKeys)) {
+          check();
+        }
+      }),
+    );
+    // Settle first so restore can finish and the composer can render, then let
+    // the context-key listener above catch any later visibility changes.
+    store.add(
+      disposableTimeout(check, NewSessionViewTourContribution.SETTLE_DELAY_MS),
+    );
+    this._pendingCheck.value = store;
+  }
 
-	private _allPickersVisible(): boolean {
-		return NEW_SESSION_PICKER_VISIBLE_KEYS.every(key => this.contextKeyService.getContextKeyValue<boolean>(key) === true);
-	}
+  private _allPickersVisible(): boolean {
+    return NEW_SESSION_PICKER_VISIBLE_KEYS.every(
+      (key) => this.contextKeyService.getContextKeyValue<boolean>(key) === true,
+    );
+  }
 }
 
-registerWorkbenchContribution2(NewSessionViewTourContribution.ID, NewSessionViewTourContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+  NewSessionViewTourContribution.ID,
+  NewSessionViewTourContribution,
+  WorkbenchPhase.AfterRestored,
+);

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /** Runtime/model-facing override name. */
-export const RUNTIME_TOOL_SEARCH_TOOL_NAME = 'tool_search_tool';
+export const RUNTIME_TOOL_SEARCH_TOOL_NAME = "tool_search_tool";
 
 /** Client/workbench-facing tool reference name. */
-export const CLIENT_TOOL_SEARCH_REFERENCE_NAME = 'toolSearch';
+export const CLIENT_TOOL_SEARCH_REFERENCE_NAME = "toolSearch";

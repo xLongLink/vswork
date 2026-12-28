@@ -3,47 +3,81 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerSingleton, InstantiationType } from '@vswork/platform/instantiation/common/extensions.js';
-import { ITextMateTokenizationService } from './textMateTokenizationFeature.js';
-import { TextMateTokenizationFeature } from './textMateTokenizationFeatureImpl.js';
-import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
-import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
-import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
-import { ITextFileService } from '../../textfile/common/textfiles.js';
-import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import {
+  registerSingleton,
+  InstantiationType,
+} from "@vswork/platform/instantiation/common/extensions.js";
+import { ITextMateTokenizationService } from "./textMateTokenizationFeature.js";
+import { TextMateTokenizationFeature } from "./textMateTokenizationFeatureImpl.js";
+import {
+  IWorkbenchContribution,
+  WorkbenchPhase,
+  registerWorkbenchContribution2,
+} from "../../../common/contributions.js";
+import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
+import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { TokenizationRegistry } from "@vswork/editor/common/languages.js";
+import { ITextFileService } from "../../textfile/common/textfiles.js";
+import { StopWatch } from "@vswork/core/common/stopwatch.js";
 
 /**
  * Makes sure the ITextMateTokenizationService is instantiated
  */
 class TextMateTokenizationInstantiator implements IWorkbenchContribution {
-	static readonly ID = 'workbench.contrib.textMateTokenizationInstantiator';
+  static readonly ID = "workbench.contrib.textMateTokenizationInstantiator";
 
-	constructor(@ITextMateTokenizationService _textMateTokenizationService: ITextMateTokenizationService) {}
+  constructor(
+    @ITextMateTokenizationService
+    _textMateTokenizationService: ITextMateTokenizationService,
+  ) {}
 }
 
-registerSingleton(ITextMateTokenizationService, TextMateTokenizationFeature, InstantiationType.Eager);
+registerSingleton(
+  ITextMateTokenizationService,
+  TextMateTokenizationFeature,
+  InstantiationType.Eager,
+);
 
-registerWorkbenchContribution2(TextMateTokenizationInstantiator.ID, TextMateTokenizationInstantiator, WorkbenchPhase.BlockRestore);
+registerWorkbenchContribution2(
+  TextMateTokenizationInstantiator.ID,
+  TextMateTokenizationInstantiator,
+  WorkbenchPhase.BlockRestore,
+);
 
-CommandsRegistry.registerCommand('_workbench.colorizeTextMateTokens', async (accessor: ServicesAccessor, resource?: URI): Promise<{ tokenizeTime: number }> => {
-	const textModelService = accessor.get(ITextFileService);
-	const textModel = resource ? (await textModelService.files.resolve(resource)).textEditorModel : undefined;
-	if (!textModel) {
-		throw new Error(`Cannot resolve text model for resource ${resource}`);
-	}
+CommandsRegistry.registerCommand(
+  "_workbench.colorizeTextMateTokens",
+  async (
+    accessor: ServicesAccessor,
+    resource?: URI,
+  ): Promise<{ tokenizeTime: number }> => {
+    const textModelService = accessor.get(ITextFileService);
+    const textModel = resource
+      ? (await textModelService.files.resolve(resource)).textEditorModel
+      : undefined;
+    if (!textModel) {
+      throw new Error(`Cannot resolve text model for resource ${resource}`);
+    }
 
-	const tokenizer = await TokenizationRegistry.getOrCreate(textModel.getLanguageId());
-	if (!tokenizer) {
-		throw new Error(`Cannot resolve tokenizer for language ${textModel.getLanguageId()}`);
-	}
+    const tokenizer = await TokenizationRegistry.getOrCreate(
+      textModel.getLanguageId(),
+    );
+    if (!tokenizer) {
+      throw new Error(
+        `Cannot resolve tokenizer for language ${textModel.getLanguageId()}`,
+      );
+    }
 
-	const stopwatch = new StopWatch();
-	let state = tokenizer.getInitialState();
-	for (let i = 1; i <= textModel.getLineCount(); i++) {
-		state = tokenizer.tokenizeEncoded(textModel.getLineContent(i), true, state).endState;
-	}
-	stopwatch.stop();
-	return { tokenizeTime: stopwatch.elapsed() };
-});
+    const stopwatch = new StopWatch();
+    let state = tokenizer.getInitialState();
+    for (let i = 1; i <= textModel.getLineCount(); i++) {
+      state = tokenizer.tokenizeEncoded(
+        textModel.getLineContent(i),
+        true,
+        state,
+      ).endState;
+    }
+    stopwatch.stop();
+    return { tokenizeTime: stopwatch.elapsed() };
+  },
+);

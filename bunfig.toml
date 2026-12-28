@@ -1,20 +1,73 @@
 [run]
 bun = true
 
+[lint]
+typeAware = true
+ignorePatterns = [
+	"fixtures/", "colorize-fixtures/", "pathCompletionFixtures/", "dist/", "out/",
+	"src/extensions/typescript-language-features/test-workspace/",
+	"src/extensions/vscode-api-tests/testWorkspace*/",
+	"src/extensions/terminal-suggest/src/completions/upstream/",
+	"src/extensions/terminal-suggest/src/shell/*BuiltinsCache.ts",
+	"src/core/src/browser/dompurify/", "src/core/src/common/lit-html/",
+	"src/core/src/common/signals-core/", "src/core/src/common/marked/",
+	"src/core/src/common/semver/", "src/core/src/common/jsonc-parser.js",
+	"src/core/src/common/yaml-parser.js", "src/core/tests/common/filters.perf.data.js",
+	"test/unit/assert.js",
+]
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+pedantic = "error"
+perf = "error"
+style = "error"
+restriction = "error"
+nursery = "off"
+
+[lint.rules]
+"bun/axios-no-unbounded-requests" = "error"
+"bun/consistent-directive-prefix" = "error"
+"bun/fast-check-no-unseeded-random" = "error"
+"bun/format" = "error"
+"bun/jsx-no-forbidden-nesting" = "error"
+"bun/no-array-just-to-count" = "error"
+"bun/no-cast-to-brand" = "error"
+"bun/no-console-window-flash" = "error"
+"bun/no-cwd-dependent-path" = "error"
+"bun/no-eager-dynamic-import" = "error"
+"bun/no-eager-native-addon" = "error"
+"bun/no-env-at-module-scope" = "error"
+"bun/no-literal-temp-dir" = "error"
+"bun/no-negative-repeat-count" = "error"
+"bun/no-redundant-catch-type" = "error"
+"bun/no-restricted-text" = "error"
+"bun/no-side-effects-on-import" = "error"
+"bun/no-unhandled-emitter-errors" = "error"
+"bun/no-unportable-commands" = "error"
+"bun/no-useless-spread-fallback" = "error"
+"bun/prefer-builtin-sleep" = "error"
+"bun/prefer-local-module" = "error"
+"bun/prefer-timeout-signal" = "error"
+"bun/prefer-url-for-sibling-files" = "error"
+"bun/react-no-latest-value-ref" = "error"
+"bun/react-no-local-render-helpers" = "error"
+"bun/react-no-namespace-hooks" = "error"
+"bun/react-prefer-updater-function" = "error"
+"bun/zod-prefer-lazy-schema" = "error"
+
 [fmt]
-useTabs = true
-tabWidth = 4
-printWidth = 160
-singleQuote = true
-quoteProps = "preserve"
-arrowParens = "avoid"
-trailingComma = "none"
-embeddedLanguageFormatting = "off"
-endOfLine = "auto"
 ignorePatterns = [
 	"**/fixtures/**",
 	"**/typings/**",
-	"**/lib/**",
+	"**/pathCompletionFixtures/**",
+	"src/core/src/browser/dompurify/**",
+	"src/core/src/common/marked/marked.js",
+	"src/core/src/common/semver/semver.js",
+	"src/core/src/common/jsonc-parser.js",
+	"src/core/src/common/yaml-parser.js",
+	"src/core/tests/common/filters.perf.data.js",
+	"test/unit/assert.js",
 	"**/codicon/**",
 	"src/*/src/*/**/*.d.ts",
 	"src/editor/src/monaco.d.ts",
@@ -26,7 +79,6 @@ ignorePatterns = [
 	"src/core/src/common/lit-html/**",
 	"src/core/src/common/signals-core/**",
 	"src/extensions/**/*.d.ts",
-	"src/extensions/**/*.test.ts",
 	"src/extensions/**/colorize-fixtures/**",
 	"src/extensions/**/dist/**",
 	"src/*/dist/**",

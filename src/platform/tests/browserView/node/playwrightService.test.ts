@@ -3,39 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { upcastPartial } from '@vswork/core/tests/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { NullLogService } from '../../../src/log/common/log.js';
-import { IAgentNetworkFilterService } from '../../../src/networkFilter/common/networkFilterService.js';
-import { NullTelemetryService } from '../../../src/telemetry/common/telemetryUtils.js';
-import { IBrowserViewCreationContext } from '../../../src/browserView/common/browserView.js';
-import { IBrowserViewGroupRemoteService } from '../../../src/browserView/node/browserViewGroupRemoteService.js';
-import { PlaywrightService } from '../../../src/browserView/node/playwrightService.js';
+import assert from "assert";
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import { NullLogService } from "../../../src/log/common/log.js";
+import { IAgentNetworkFilterService } from "../../../src/networkFilter/common/networkFilterService.js";
+import { NullTelemetryService } from "../../../src/telemetry/common/telemetryUtils.js";
+import { IBrowserViewCreationContext } from "../../../src/browserView/common/browserView.js";
+import { IBrowserViewGroupRemoteService } from "../../../src/browserView/node/browserViewGroupRemoteService.js";
+import { PlaywrightService } from "../../../src/browserView/node/playwrightService.js";
 
-suite('PlaywrightService', () => {
-	const store = ensureNoDisposablesAreLeakedInTestSuite();
+suite("PlaywrightService", () => {
+  const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('creates pages for an agent session on the session network', async () => {
-		const targetContexts: IBrowserViewCreationContext['session'][] = [];
-		const groups = upcastPartial<IBrowserViewGroupRemoteService>({
-			createGroup: async (_filter, targetContext) => {
-				targetContexts.push(targetContext.session);
-				throw new Error('stop after group creation');
-			}
-		});
-		const service = store.add(
-			new PlaywrightService(1, true, groups, new NullLogService(), upcastPartial<IAgentNetworkFilterService>({}), NullTelemetryService)
-		);
+  test("creates pages for an agent session on the session network", async () => {
+    const targetContexts: IBrowserViewCreationContext["session"][] = [];
+    const groups = upcastPartial<IBrowserViewGroupRemoteService>({
+      createGroup: async (_filter, targetContext) => {
+        targetContexts.push(targetContext.session);
+        throw new Error("stop after group creation");
+      },
+    });
+    const service = store.add(
+      new PlaywrightService(
+        1,
+        true,
+        groups,
+        new NullLogService(),
+        upcastPartial<IAgentNetworkFilterService>({}),
+        NullTelemetryService,
+      ),
+    );
 
-		await service.setSessionNetwork('chat', { authority: 'host' });
-		await assert.rejects(service.getSummary('chat', 'page'));
-		await service.setSessionNetwork('chat', undefined);
-		await assert.rejects(service.getSummary('chat', 'page'));
+    await service.setSessionNetwork("chat", { authority: "host" });
+    await assert.rejects(service.getSummary("chat", "page"));
+    await service.setSessionNetwork("chat", undefined);
+    await assert.rejects(service.getSummary("chat", "page"));
 
-		assert.deepStrictEqual(targetContexts, [
-			{ scope: 'agent', affinity: 'chat', network: { authority: 'host' } },
-			{ scope: 'agent', affinity: 'chat', network: undefined }
-		]);
-	});
+    assert.deepStrictEqual(targetContexts, [
+      { scope: "agent", affinity: "chat", network: { authority: "host" } },
+      { scope: "agent", affinity: "chat", network: undefined },
+    ]);
+  });
 });

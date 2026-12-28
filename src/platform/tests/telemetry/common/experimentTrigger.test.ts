@@ -3,56 +3,86 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { toDisposable } from '@vswork/core/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../src/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../src/registry/common/platform.js';
-import { logExperimentTrigger, logSettingExperimentTrigger } from '../../../src/telemetry/common/experimentTrigger.js';
-import { TestExperimentTriggerTelemetryService } from './experimentTriggerTestUtils.js';
+import assert from "assert";
+import { toDisposable } from "@vswork/core/common/lifecycle.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import {
+  Extensions,
+  IConfigurationNode,
+  IConfigurationRegistry,
+} from "../../../src/configuration/common/configurationRegistry.js";
+import { Registry } from "../../../src/registry/common/platform.js";
+import {
+  logExperimentTrigger,
+  logSettingExperimentTrigger,
+} from "../../../src/telemetry/common/experimentTrigger.js";
+import { TestExperimentTriggerTelemetryService } from "./experimentTriggerTestUtils.js";
 
-suite('ExperimentTrigger', () => {
-	const store = ensureNoDisposablesAreLeakedInTestSuite();
+suite("ExperimentTrigger", () => {
+  const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('logs each treatment once per telemetry service', () => {
-		const window = new TestExperimentTriggerTelemetryService();
-		const otherWindow = new TestExperimentTriggerTelemetryService();
+  test("logs each treatment once per telemetry service", () => {
+    const window = new TestExperimentTriggerTelemetryService();
+    const otherWindow = new TestExperimentTriggerTelemetryService();
 
-		logExperimentTrigger(window, 'first');
-		logExperimentTrigger(window, 'second');
-		logExperimentTrigger(window, 'first');
-		logExperimentTrigger(otherWindow, 'first');
+    logExperimentTrigger(window, "first");
+    logExperimentTrigger(window, "second");
+    logExperimentTrigger(window, "first");
+    logExperimentTrigger(otherWindow, "first");
 
-		assert.deepStrictEqual(
-			{ window: window.triggers, otherWindow: otherWindow.triggers },
-			{
-				window: ['first', 'second'],
-				otherWindow: ['first']
-			}
-		);
-	});
+    assert.deepStrictEqual(
+      { window: window.triggers, otherWindow: otherWindow.triggers },
+      {
+        window: ["first", "second"],
+        otherWindow: ["first"],
+      },
+    );
+  });
 
-	test('names setting triggers after the treatment that assigns the setting', () => {
-		const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
-		const configuration: IConfigurationNode = {
-			id: 'experimentTriggerTest',
-			properties: {
-				'experimentTriggerTest.default': { type: 'boolean', default: false, experiment: { mode: 'auto' } },
-				'experimentTriggerTest.named': { type: 'boolean', default: false, experiment: { mode: 'auto', name: 'customTreatment' } }
-			}
-		};
-		configurationRegistry.registerConfiguration(configuration);
-		store.add(toDisposable(() => configurationRegistry.deregisterConfigurations([configuration])));
-		const telemetryService = new TestExperimentTriggerTelemetryService();
+  test("names setting triggers after the treatment that assigns the setting", () => {
+    const configurationRegistry = Registry.as<IConfigurationRegistry>(
+      Extensions.Configuration,
+    );
+    const configuration: IConfigurationNode = {
+      id: "experimentTriggerTest",
+      properties: {
+        "experimentTriggerTest.default": {
+          type: "boolean",
+          default: false,
+          experiment: { mode: "auto" },
+        },
+        "experimentTriggerTest.named": {
+          type: "boolean",
+          default: false,
+          experiment: { mode: "auto", name: "customTreatment" },
+        },
+      },
+    };
+    configurationRegistry.registerConfiguration(configuration);
+    store.add(
+      toDisposable(() =>
+        configurationRegistry.deregisterConfigurations([configuration]),
+      ),
+    );
+    const telemetryService = new TestExperimentTriggerTelemetryService();
 
-		logSettingExperimentTrigger(telemetryService, 'experimentTriggerTest.default');
-		logSettingExperimentTrigger(telemetryService, 'experimentTriggerTest.named');
-		logSettingExperimentTrigger(telemetryService, 'experimentTriggerTest.unregistered');
+    logSettingExperimentTrigger(
+      telemetryService,
+      "experimentTriggerTest.default",
+    );
+    logSettingExperimentTrigger(
+      telemetryService,
+      "experimentTriggerTest.named",
+    );
+    logSettingExperimentTrigger(
+      telemetryService,
+      "experimentTriggerTest.unregistered",
+    );
 
-		assert.deepStrictEqual(telemetryService.triggers, [
-			'config.experimentTriggerTest.default',
-			'customTreatment',
-			'config.experimentTriggerTest.unregistered'
-		]);
-	});
+    assert.deepStrictEqual(telemetryService.triggers, [
+      "config.experimentTriggerTest.default",
+      "customTreatment",
+      "config.experimentTriggerTest.unregistered",
+    ]);
+  });
 });

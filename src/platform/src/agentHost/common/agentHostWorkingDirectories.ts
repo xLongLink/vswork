@@ -3,14 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StringSHA1 } from '@vswork/core/common/hash.js';
-import { Schemas } from '@vswork/core/common/network.js';
-import { extUriBiasedIgnorePathCase, IExtUri } from '@vswork/core/common/resources.js';
-import { URI } from '@vswork/core/common/uri.js';
+import { StringSHA1 } from "@vswork/core/common/hash.js";
+import { Schemas } from "@vswork/core/common/network.js";
+import {
+  extUriBiasedIgnorePathCase,
+  IExtUri,
+} from "@vswork/core/common/resources.js";
+import { URI } from "@vswork/core/common/uri.js";
 
 /** Whether `folder` names a local folder by its path alone: an absolute `file` URI without a query or fragment. */
 export function isLocalFolderUri(folder: URI): boolean {
-	return folder.scheme === Schemas.file && folder.path.startsWith('/') && !folder.query && !folder.fragment;
+  return (
+    folder.scheme === Schemas.file &&
+    folder.path.startsWith("/") &&
+    !folder.query &&
+    !folder.fragment
+  );
 }
 
 /**
@@ -23,35 +31,52 @@ export function isLocalFolderUri(folder: URI): boolean {
  * is the primary). Multi-root change-reporting behavior is gated on this
  * predicate, so single-root and empty sessions keep their existing behavior.
  */
-export function isMultiRootSession(workingDirectories: readonly string[] | undefined): boolean {
-	return (workingDirectories?.length ?? 0) > 1;
+export function isMultiRootSession(
+  workingDirectories: readonly string[] | undefined,
+): boolean {
+  return (workingDirectories?.length ?? 0) > 1;
 }
 
 /** Returns a stable identity for a single working directory, used to key per-folder state, using OS-biased path casing unless a comparison strategy is supplied. */
-export function getWorkingDirectoryKey(workingDirectory: string, uriComparer: IExtUri = extUriBiasedIgnorePathCase): string {
-	return uriComparer.getComparisonKey(URI.parse(workingDirectory));
+export function getWorkingDirectoryKey(
+  workingDirectory: string,
+  uriComparer: IExtUri = extUriBiasedIgnorePathCase,
+): string {
+  return uriComparer.getComparisonKey(URI.parse(workingDirectory));
 }
 
 /** Returns a stable identity for an effective folder/worktree set, using OS-biased path casing unless a comparison strategy is supplied. */
-export function getWorkingDirectoryScopeId(workingDirectories: readonly string[], uriComparer: IExtUri = extUriBiasedIgnorePathCase): string {
-	const keys = [...new Set(workingDirectories.map(directory => uriComparer.getComparisonKey(URI.parse(directory))))].sort();
-	const sha1 = new StringSHA1();
-	sha1.update(JSON.stringify(keys));
-	return sha1.digest();
+export function getWorkingDirectoryScopeId(
+  workingDirectories: readonly string[],
+  uriComparer: IExtUri = extUriBiasedIgnorePathCase,
+): string {
+  const keys = [
+    ...new Set(
+      workingDirectories.map((directory) =>
+        uriComparer.getComparisonKey(URI.parse(directory)),
+      ),
+    ),
+  ].sort();
+  const sha1 = new StringSHA1();
+  sha1.update(JSON.stringify(keys));
+  return sha1.digest();
 }
 
 /**
  * Finds the deepest working directory that contains `resource`.
  */
-export function findDeepestContainingWorkingDirectory(resource: URI, workingDirectories: readonly URI[]): URI | undefined {
-	let deepestMatch: URI | undefined;
-	for (const workingDirectory of workingDirectories) {
-		if (
-			extUriBiasedIgnorePathCase.isEqualOrParent(resource, workingDirectory) &&
-			(!deepestMatch || workingDirectory.path.length > deepestMatch.path.length)
-		) {
-			deepestMatch = workingDirectory;
-		}
-	}
-	return deepestMatch;
+export function findDeepestContainingWorkingDirectory(
+  resource: URI,
+  workingDirectories: readonly URI[],
+): URI | undefined {
+  let deepestMatch: URI | undefined;
+  for (const workingDirectory of workingDirectories) {
+    if (
+      extUriBiasedIgnorePathCase.isEqualOrParent(resource, workingDirectory) &&
+      (!deepestMatch || workingDirectory.path.length > deepestMatch.path.length)
+    ) {
+      deepestMatch = workingDirectory;
+    }
+  }
+  return deepestMatch;
 }

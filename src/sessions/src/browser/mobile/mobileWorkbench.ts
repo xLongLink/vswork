@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
-import { ILogService } from '@vswork/platform/log/common/log.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { SessionsLayoutPolicy } from '../layoutPolicy.js';
-import { IWorkbenchOptions, Workbench } from '../workbench.js';
-import { MobileWorkbench as BaseMobileWorkbench } from '../mobileWorkbench.js';
-import { MobileTitlebarPart } from './mobileTitlebarPart.js';
+import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
+import { ILogService } from "@vswork/platform/log/common/log.js";
+import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+import { SessionsLayoutPolicy } from "../layoutPolicy.js";
+import { IWorkbenchOptions, Workbench } from "../workbench.js";
+import { MobileWorkbench as BaseMobileWorkbench } from "../mobileWorkbench.js";
+import { MobileTitlebarPart } from "./mobileTitlebarPart.js";
 
 /**
  * CSS class that marks the main container of the mobile workbench. Mobile-only
@@ -18,7 +18,7 @@ import { MobileTitlebarPart } from './mobileTitlebarPart.js';
  * overriding desktop rules under `.phone-layout`, so the phone presentation is
  * additive rather than subtractive.
  */
-export const MOBILE_WORKBENCH_CLASS = 'mobile-workbench';
+export const MOBILE_WORKBENCH_CLASS = "mobile-workbench";
 
 /**
  * The phone presentation of the Agents Window.
@@ -36,19 +36,24 @@ export const MOBILE_WORKBENCH_CLASS = 'mobile-workbench';
  * desktop workbench; only composition and presentation differ.
  */
 export class MobileWorkbench extends BaseMobileWorkbench {
-	readonly initialViewportClass = 'phone';
+  readonly initialViewportClass = "phone";
 
-	protected override createLayoutPolicy(): SessionsLayoutPolicy {
-		return new SessionsLayoutPolicy('phone');
-	}
+  protected override createLayoutPolicy(): SessionsLayoutPolicy {
+    return new SessionsLayoutPolicy("phone");
+  }
 
-	protected override createMobileTitlebarPart(instantiationService: IInstantiationService): MobileTitlebarPart {
-		return instantiationService.createInstance(MobileTitlebarPart, this.mainContainer);
-	}
+  protected override createMobileTitlebarPart(
+    instantiationService: IInstantiationService,
+  ): MobileTitlebarPart {
+    return instantiationService.createInstance(
+      MobileTitlebarPart,
+      this.mainContainer,
+    );
+  }
 
-	override getLayoutClasses(): string[] {
-		return [...super.getLayoutClasses(), MOBILE_WORKBENCH_CLASS];
-	}
+  override getLayoutClasses(): string[] {
+    return [...super.getLayoutClasses(), MOBILE_WORKBENCH_CLASS];
+  }
 }
 
 /**
@@ -56,10 +61,10 @@ export class MobileWorkbench extends BaseMobileWorkbench {
  * entry point in place of the desktop `createSessionsWorkbench` factory.
  */
 export function createMobileSessionsWorkbench(
-	parent: HTMLElement,
-	options: IWorkbenchOptions | undefined,
-	serviceCollection: ServiceCollection,
-	logService: ILogService
+  parent: HTMLElement,
+  options: IWorkbenchOptions | undefined,
+  serviceCollection: ServiceCollection,
+  logService: ILogService,
 ): Workbench {
-	return new MobileWorkbench(parent, options, serviceCollection, logService);
+  return new MobileWorkbench(parent, options, serviceCollection, logService);
 }

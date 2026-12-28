@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '@vswork/core/common/uri.js';
+import { URI } from "@vswork/core/common/uri.js";
 
 export function getTerminalOutputDirectory(cacheHome: URI): URI {
-	return URI.joinPath(cacheHome, 'copilot-terminal-output');
+  return URI.joinPath(cacheHome, "copilot-terminal-output");
 }

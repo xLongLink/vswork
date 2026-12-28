@@ -3,57 +3,76 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { autorun } from '@vswork/core/common/observable.js';
-import { localize2 } from '@vswork/core/nls.js';
-import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
-import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
-import { ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
-import { resolveSessionCommandTarget } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { ISessionChangesStatsCache, readSessionChangesStats } from '@vswork/workbench/services/sessions/common/sessionChangesStatsCache.js';
-import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
-import { ChangesMultiDiffSourceResolver } from '@vswork/workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js';
-import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { VIEW_SESSION_CHANGES_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/changes.js';
-import { readPaneSessions } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { autorun } from "@vswork/core/common/observable.js";
+import { localize2 } from "@vswork/core/nls.js";
+import {
+  Action2,
+  registerAction2,
+} from "@vswork/platform/actions/common/actions.js";
+import {
+  IInstantiationService,
+  ServicesAccessor,
+} from "@vswork/platform/instantiation/common/instantiation.js";
+import {
+  IWorkbenchContribution,
+  registerWorkbenchContribution2,
+  WorkbenchPhase,
+} from "@vswork/workbench/common/contributions.js";
+import { ISessionsHostLayoutService } from "@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js";
+import { ISessionsService } from "@vswork/workbench/contrib/sessions/browser/sessionsService.js";
+import { resolveSessionCommandTarget } from "@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js";
+import {
+  ISessionChangesStatsCache,
+  readSessionChangesStats,
+} from "@vswork/workbench/services/sessions/common/sessionChangesStatsCache.js";
+import { IChangesViewService } from "@vswork/workbench/contrib/sessions/common/changesViewService.js";
+import { ChangesMultiDiffSourceResolver } from "@vswork/workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js";
+import { ISessionChangesService } from "@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js";
+import { VIEW_SESSION_CHANGES_COMMAND_ID } from "@vswork/workbench/contrib/sessions/common/changes.js";
+import { readPaneSessions } from "@vswork/workbench/services/sessions/browser/sessionGridPane.js";
 
 // --- View All Changes action
 
 class ViewAllChangesAction extends Action2 {
-	static readonly ID = VIEW_SESSION_CHANGES_COMMAND_ID;
+  static readonly ID = VIEW_SESSION_CHANGES_COMMAND_ID;
 
-	constructor() {
-		super({
-			id: ViewAllChangesAction.ID,
-			title: localize2('agentSessions.changes', 'Changes'),
-			icon: Codicon.diffMultiple,
-			f1: false
-		});
-	}
+  constructor() {
+    super({
+      id: ViewAllChangesAction.ID,
+      title: localize2("agentSessions.changes", "Changes"),
+      icon: Codicon.diffMultiple,
+      f1: false,
+    });
+  }
 
-	override async run(accessor: ServicesAccessor, sessionArg?: unknown): Promise<void> {
-		const sessionChangesService = accessor.get(ISessionChangesService);
-		const layoutService = accessor.get(ISessionsHostLayoutService);
+  override async run(
+    accessor: ServicesAccessor,
+    sessionArg?: unknown,
+  ): Promise<void> {
+    const sessionChangesService = accessor.get(ISessionChangesService);
+    const layoutService = accessor.get(ISessionsHostLayoutService);
 
-		// The clicked session is forwarded as the argument by the session header,
-		// which has already promoted it to be the active session. Fall back to the
-		// active session when invoked without an explicit argument.
-		const sessionResource = resolveSessionCommandTarget(accessor, [sessionArg])?.session?.resource;
-		if (!sessionResource) {
-			return;
-		}
+    // The clicked session is forwarded as the argument by the session header,
+    // which has already promoted it to be the active session. Fall back to the
+    // active session when invoked without an explicit argument.
+    const sessionResource = resolveSessionCommandTarget(accessor, [sessionArg])
+      ?.session?.resource;
+    if (!sessionResource) {
+      return;
+    }
 
-		// Opening the Changes editor from the pill is a deliberate user action, so
-		// reveal the (possibly hidden) editor area explicitly — the automatic
-		// desktop hide rules must not undo it.
-		layoutService.revealEditorPartExplicitly();
+    // Opening the Changes editor from the pill is a deliberate user action, so
+    // reveal the (possibly hidden) editor area explicitly — the automatic
+    // desktop hide rules must not undo it.
+    layoutService.revealEditorPartExplicitly();
 
-		// The header pill reflects the default changeset.
-		await sessionChangesService.openChangesEditor(sessionResource, { changesetSelection: { kind: 'id', id: undefined } });
-	}
+    // The header pill reflects the default changeset.
+    await sessionChangesService.openChangesEditor(sessionResource, {
+      changesetSelection: { kind: "id", id: undefined },
+    });
+  }
 }
 registerAction2(ViewAllChangesAction);
 
@@ -64,28 +83,37 @@ registerAction2(ViewAllChangesAction);
  * pill itself) also keeps the cache honest: a session that ends up without changes
  * drops its entry instead of keeping a stale pill.
  */
-class SessionChangesStatsCacheContribution extends Disposable implements IWorkbenchContribution {
-	static readonly ID = 'workbench.contrib.sessions.changesStatsCache';
+class SessionChangesStatsCacheContribution
+  extends Disposable
+  implements IWorkbenchContribution
+{
+  static readonly ID = "workbench.contrib.sessions.changesStatsCache";
 
-	constructor(@ISessionsService sessionsService: ISessionsService, @ISessionChangesStatsCache changesStatsCache: ISessionChangesStatsCache) {
-		super();
+  constructor(
+    @ISessionsService sessionsService: ISessionsService,
+    @ISessionChangesStatsCache changesStatsCache: ISessionChangesStatsCache,
+  ) {
+    super();
 
-		this._register(
-			autorun(reader => {
-				for (const session of readPaneSessions(sessionsService.slotPanes, reader)) {
-					// While the worktree is pending the reported changes belong to the
-					// checkout the session was started from, not to the session.
-					if (session.worktreePending?.read(reader)) {
-						continue;
-					}
-					const stats = readSessionChangesStats(session, reader);
-					if (stats) {
-						changesStatsCache.set(session.sessionId, stats);
-					}
-				}
-			})
-		);
-	}
+    this._register(
+      autorun((reader) => {
+        for (const session of readPaneSessions(
+          sessionsService.slotPanes,
+          reader,
+        )) {
+          // While the worktree is pending the reported changes belong to the
+          // checkout the session was started from, not to the session.
+          if (session.worktreePending?.read(reader)) {
+            continue;
+          }
+          const stats = readSessionChangesStats(session, reader);
+          if (stats) {
+            changesStatsCache.set(session.sessionId, stats);
+          }
+        }
+      }),
+    );
+  }
 }
 
 // --- Multi-diff source resolver
@@ -104,14 +132,30 @@ class SessionChangesStatsCacheContribution extends Disposable implements IWorkbe
  * {@link WorkbenchPhase.BlockRestore} so a previously open changes diff editor
  * can resolve its contents during workbench restore.
  */
-class ChangesMultiDiffSourceResolverContribution extends Disposable implements IWorkbenchContribution {
-	static readonly ID = 'workbench.contrib.sessions.changesMultiDiffSourceResolver';
+class ChangesMultiDiffSourceResolverContribution
+  extends Disposable
+  implements IWorkbenchContribution
+{
+  static readonly ID =
+    "workbench.contrib.sessions.changesMultiDiffSourceResolver";
 
-	constructor(@IInstantiationService instantiationService: IInstantiationService) {
-		super();
-		this._register(instantiationService.createInstance(ChangesMultiDiffSourceResolver));
-	}
+  constructor(
+    @IInstantiationService instantiationService: IInstantiationService,
+  ) {
+    super();
+    this._register(
+      instantiationService.createInstance(ChangesMultiDiffSourceResolver),
+    );
+  }
 }
 
-registerWorkbenchContribution2(ChangesMultiDiffSourceResolverContribution.ID, ChangesMultiDiffSourceResolverContribution, WorkbenchPhase.BlockRestore);
-registerWorkbenchContribution2(SessionChangesStatsCacheContribution.ID, SessionChangesStatsCacheContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+  ChangesMultiDiffSourceResolverContribution.ID,
+  ChangesMultiDiffSourceResolverContribution,
+  WorkbenchPhase.BlockRestore,
+);
+registerWorkbenchContribution2(
+  SessionChangesStatsCacheContribution.ID,
+  SessionChangesStatsCacheContribution,
+  WorkbenchPhase.AfterRestored,
+);

@@ -3,87 +3,112 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import './searchEditorEmptyState.contribution.js';
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { dirname } from '@vswork/core/common/resources.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
-import { localize, localize2 } from '@vswork/core/nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
-import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
-import { KeybindingWeight, KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
-import { IFileService } from '@vswork/platform/files/common/files.js';
-import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
-import { ExplorerFolderContext, SESSIONS_FILES_VIEW_ID } from '@vswork/workbench/contrib/files/common/files.js';
-import { IExplorerService } from '@vswork/workbench/contrib/files/browser/files.js';
-import { OpenEditorCommandId } from '@vswork/workbench/contrib/searchEditor/browser/constants.js';
-import { resolveResourcesForSearchIncludes } from '@vswork/workbench/services/search/common/queryBuilder.js';
+import "./searchEditorEmptyState.contribution.js";
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { dirname } from "@vswork/core/common/resources.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
+import { localize, localize2 } from "@vswork/core/nls.js";
+import {
+  Action2,
+  MenuId,
+  MenuRegistry,
+  registerAction2,
+} from "@vswork/platform/actions/common/actions.js";
+import { ICommandService } from "@vswork/platform/commands/common/commands.js";
+import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
+import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
+import {
+  KeybindingWeight,
+  KeybindingsRegistry,
+} from "@vswork/platform/keybinding/common/keybindingsRegistry.js";
+import { IFileService } from "@vswork/platform/files/common/files.js";
+import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
+import {
+  ExplorerFolderContext,
+  SESSIONS_FILES_VIEW_ID,
+} from "@vswork/workbench/contrib/files/common/files.js";
+import { IExplorerService } from "@vswork/workbench/contrib/files/browser/files.js";
+import { OpenEditorCommandId } from "@vswork/workbench/contrib/searchEditor/browser/constants.js";
+import { resolveResourcesForSearchIncludes } from "@vswork/workbench/services/search/common/queryBuilder.js";
 
 KeybindingsRegistry.registerKeybindingRule({
-	id: OpenEditorCommandId,
-	primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF,
-	weight: KeybindingWeight.WorkbenchContrib
+  id: OpenEditorCommandId,
+  primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF,
+  weight: KeybindingWeight.WorkbenchContrib,
 });
 
 MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
-	command: {
-		id: OpenEditorCommandId,
-		title: localize2('openSearch', 'Search'),
-		icon: Codicon.search
-	},
-	group: '1_files',
-	order: 0,
-	when: ContextKeyExpr.equals('view', SESSIONS_FILES_VIEW_ID)
+  command: {
+    id: OpenEditorCommandId,
+    title: localize2("openSearch", "Search"),
+    icon: Codicon.search,
+  },
+  group: "1_files",
+  order: 0,
+  when: ContextKeyExpr.equals("view", SESSIONS_FILES_VIEW_ID),
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
-	command: {
-		id: OpenEditorCommandId,
-		title: localize({ key: 'miSearch', comment: ['&& denotes a mnemonic'] }, '&&Search')
-	},
-	group: '4_auxbar',
-	order: 1
+  command: {
+    id: OpenEditorCommandId,
+    title: localize(
+      { key: "miSearch", comment: ["&& denotes a mnemonic"] },
+      "&&Search",
+    ),
+  },
+  group: "4_auxbar",
+  order: 1,
 });
 
 registerAction2(
-	class extends Action2 {
-		constructor() {
-			super({
-				id: 'sessions.files.action.findInFolder',
-				title: localize2('findInFolder', 'Find in Folder...'),
-				menu: {
-					id: MenuId.ExplorerContext,
-					group: '4_search',
-					order: 10,
-					when: ExplorerFolderContext
-				}
-			});
-		}
+  class extends Action2 {
+    constructor() {
+      super({
+        id: "sessions.files.action.findInFolder",
+        title: localize2("findInFolder", "Find in Folder..."),
+        menu: {
+          id: MenuId.ExplorerContext,
+          group: "4_search",
+          order: 10,
+          when: ExplorerFolderContext,
+        },
+      });
+    }
 
-		async run(accessor: ServicesAccessor, resource?: URI) {
-			const explorerService = accessor.get(IExplorerService);
-			const fileService = accessor.get(IFileService);
-			const contextService = accessor.get(IWorkspaceContextService);
-			const commandService = accessor.get(ICommandService);
+    async run(accessor: ServicesAccessor, resource?: URI) {
+      const explorerService = accessor.get(IExplorerService);
+      const fileService = accessor.get(IFileService);
+      const contextService = accessor.get(IWorkspaceContextService);
+      const commandService = accessor.get(ICommandService);
 
-			const resources = resource ? [resource] : explorerService.getContext(true).map(item => item.resource);
-			const results = await fileService.resolveAll(resources.map(resource => ({ resource })));
-			const folders: URI[] = [];
+      const resources = resource
+        ? [resource]
+        : explorerService.getContext(true).map((item) => item.resource);
+      const results = await fileService.resolveAll(
+        resources.map((resource) => ({ resource })),
+      );
+      const folders: URI[] = [];
 
-			for (const result of results) {
-				if (result.success && result.stat) {
-					folders.push(result.stat.isDirectory ? result.stat.resource : dirname(result.stat.resource));
-				}
-			}
+      for (const result of results) {
+        if (result.success && result.stat) {
+          folders.push(
+            result.stat.isDirectory
+              ? result.stat.resource
+              : dirname(result.stat.resource),
+          );
+        }
+      }
 
-			const filesToInclude = resolveResourcesForSearchIncludes(folders, contextService);
-			await commandService.executeCommand(OpenEditorCommandId, {
-				filesToInclude: filesToInclude.join(', '),
-				showIncludesExcludes: true,
-				location: 'reuse'
-			});
-		}
-	}
+      const filesToInclude = resolveResourcesForSearchIncludes(
+        folders,
+        contextService,
+      );
+      await commandService.executeCommand(OpenEditorCommandId, {
+        filesToInclude: filesToInclude.join(", "),
+        showIncludesExcludes: true,
+        location: "reuse",
+      });
+    }
+  },
 );

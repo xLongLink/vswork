@@ -3,118 +3,133 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '@vswork/core/common/lifecycle.js';
-import { IObservable } from '@vswork/core/common/observable.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { IQuickInputButton, IQuickTreeItem } from '@vswork/platform/quickinput/common/quickInput.js';
-import { ConfirmedReason } from '../chatService/chatService.js';
-import { IToolData, ToolDataSource } from './languageModelToolsService.js';
+import { IDisposable } from "@vswork/core/common/lifecycle.js";
+import { IObservable } from "@vswork/core/common/observable.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import {
+  IQuickInputButton,
+  IQuickTreeItem,
+} from "@vswork/platform/quickinput/common/quickInput.js";
+import { ConfirmedReason } from "../chatService/chatService.js";
+import { IToolData, ToolDataSource } from "./languageModelToolsService.js";
 
 /**
  * Computes a stable, bounded key for a tool+parameters combination
  * using SHA-256 via SubtleCrypto. The resulting hex digest ensures
  * raw parameter values are never leaked into storage.
  */
-export async function computeCombinationKey(toolId: string, parameters: unknown): Promise<string> {
-	const input = toolId + ':' + JSON.stringify(parameters);
-	const encoded = new TextEncoder().encode(input);
-	const buffer = await crypto.subtle.digest('SHA-256', encoded);
-	const hashHex = Array.from(new Uint8Array(buffer))
-		.map(b => b.toString(16).padStart(2, '0'))
-		.join('');
-	return toolId + ':combination:' + hashHex;
+export async function computeCombinationKey(
+  toolId: string,
+  parameters: unknown,
+): Promise<string> {
+  const input = toolId + ":" + JSON.stringify(parameters);
+  const encoded = new TextEncoder().encode(input);
+  const buffer = await crypto.subtle.digest("SHA-256", encoded);
+  const hashHex = Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return toolId + ":combination:" + hashHex;
 }
 
 export interface ILanguageModelToolConfirmationActions {
-	/** Label for the action */
-	label: string;
-	/** Action detail (e.g. tooltip) */
-	detail?: string;
-	/** Show a separator before this action */
-	divider?: boolean;
-	/** The scope of this action, if applicable */
-	scope?: 'session' | 'workspace' | 'profile';
-	/** Selects this action. Resolves true if the action should be confirmed after selection */
-	select(): Promise<boolean>;
+  /** Label for the action */
+  label: string;
+  /** Action detail (e.g. tooltip) */
+  detail?: string;
+  /** Show a separator before this action */
+  divider?: boolean;
+  /** The scope of this action, if applicable */
+  scope?: "session" | "workspace" | "profile";
+  /** Selects this action. Resolves true if the action should be confirmed after selection */
+  select(): Promise<boolean>;
 }
 
 export interface ILanguageModelToolConfirmationRef {
-	toolId: string;
-	source: ToolDataSource;
-	parameters: unknown;
-	chatSessionResource?: URI;
-	/**
-	 * The working directory URI for the session, if set.
-	 * Used by confirmation contributions to check if a path is within
-	 * the session's working directory (agents window).
-	 */
-	workingDirectory?: URI;
-	/** When set, the confirmation service will offer combination-level approval actions */
-	combination?: {
-		/** Human-readable label for the approval option */
-		label: string;
-		/** Precomputed SHA-256 key for the combination */
-		key: string;
-		/** String representation of the arguments for this combination */
-		arguments?: string;
-	};
+  toolId: string;
+  source: ToolDataSource;
+  parameters: unknown;
+  chatSessionResource?: URI;
+  /**
+   * The working directory URI for the session, if set.
+   * Used by confirmation contributions to check if a path is within
+   * the session's working directory (agents window).
+   */
+  workingDirectory?: URI;
+  /** When set, the confirmation service will offer combination-level approval actions */
+  combination?: {
+    /** Human-readable label for the approval option */
+    label: string;
+    /** Precomputed SHA-256 key for the combination */
+    key: string;
+    /** String representation of the arguments for this combination */
+    arguments?: string;
+  };
 }
 
 export interface ILanguageModelToolConfirmationActionProducer {
-	getPreConfirmAction(ref: ILanguageModelToolConfirmationRef): ConfirmedReason | undefined;
-	getPostConfirmAction(ref: ILanguageModelToolConfirmationRef): ConfirmedReason | undefined;
+  getPreConfirmAction(
+    ref: ILanguageModelToolConfirmationRef,
+  ): ConfirmedReason | undefined;
+  getPostConfirmAction(
+    ref: ILanguageModelToolConfirmationRef,
+  ): ConfirmedReason | undefined;
 
-	/** Gets the selectable actions to take to memorize confirmation changes */
-	getPreConfirmActions(ref: ILanguageModelToolConfirmationRef): ILanguageModelToolConfirmationActions[];
-	getPostConfirmActions(ref: ILanguageModelToolConfirmationRef): ILanguageModelToolConfirmationActions[];
+  /** Gets the selectable actions to take to memorize confirmation changes */
+  getPreConfirmActions(
+    ref: ILanguageModelToolConfirmationRef,
+  ): ILanguageModelToolConfirmationActions[];
+  getPostConfirmActions(
+    ref: ILanguageModelToolConfirmationRef,
+  ): ILanguageModelToolConfirmationActions[];
 }
 
 export interface ILanguageModelToolConfirmationContributionQuickTreeItem extends IQuickTreeItem {
-	onDidTriggerItemButton?(button: IQuickInputButton): void | Promise<void>;
-	onDidChangeChecked?(checked: boolean): void | Promise<void>;
-	onDidOpen?(): void | Promise<void>;
-	/** Leaves the picker closed after {@link onDidOpen} instead of reopening it, e.g. when opening another editor. */
-	closesPicker?: boolean;
+  onDidTriggerItemButton?(button: IQuickInputButton): void | Promise<void>;
+  onDidChangeChecked?(checked: boolean): void | Promise<void>;
+  onDidOpen?(): void | Promise<void>;
+  /** Leaves the picker closed after {@link onDidOpen} instead of reopening it, e.g. when opening another editor. */
+  closesPicker?: boolean;
 }
 
 /**
  * Type that can be registered to provide more specific confirmation
  * actions for a specific tool.
  */
-export type ILanguageModelToolConfirmationContribution = Partial<ILanguageModelToolConfirmationActionProducer> & {
-	/**
-	 * Gets items to be shown in the `manageConfirmationPreferences` quick tree.
-	 * These are added under the tool's category; unchecked items remain visible until the picker closes so they can be rechecked.
-	 */
-	getManageActions?(): ILanguageModelToolConfirmationContributionQuickTreeItem[];
+export type ILanguageModelToolConfirmationContribution =
+  Partial<ILanguageModelToolConfirmationActionProducer> & {
+    /**
+     * Gets items to be shown in the `manageConfirmationPreferences` quick tree.
+     * These are added under the tool's category; unchecked items remain visible until the picker closes so they can be rechecked.
+     */
+    getManageActions?(): ILanguageModelToolConfirmationContributionQuickTreeItem[];
 
-	/**
-	 * Defaults to true. If false, the "Always Allow" options will not be shown
-	 * and _only_ your custom manage actions will be shown.
-	 */
-	canUseDefaultApprovals?: boolean;
+    /**
+     * Defaults to true. If false, the "Always Allow" options will not be shown
+     * and _only_ your custom manage actions will be shown.
+     */
+    canUseDefaultApprovals?: boolean;
 
-	/**
-	 * Reset all confirmation settings for this tool.
-	 */
-	reset?(): void;
-};
+    /**
+     * Reset all confirmation settings for this tool.
+     */
+    reset?(): void;
+  };
 
 /** Backs MCP pre-execution approvals with an external store, such as an agent host's permission rules, instead of the stored approvals. */
 export interface IToolPreApprovalStore {
-	/** Placeholder shown in the manage quick tree. */
-	readonly placeholder: string;
-	/** MCP servers to show even when their tools are unavailable. */
-	readonly servers?: readonly { readonly id: string; readonly label: string }[];
-	/** MCP tools discovered after the manage quick tree opens. */
-	readonly discoveredTools?: IObservable<readonly IToolData[]>;
-	/** Whether tool discovery is running, shown as a busy state in the manage quick tree. */
-	readonly isDiscovering?: IObservable<boolean>;
-	isServerApproved(serverId: string): boolean;
-	setServerApproved(serverId: string, approved: boolean): void;
-	isToolApproved(tool: IToolData): boolean;
-	setToolApproved(tool: IToolData, approved: boolean): void;
+  /** Placeholder shown in the manage quick tree. */
+  readonly placeholder: string;
+  /** MCP servers to show even when their tools are unavailable. */
+  readonly servers?: readonly { readonly id: string; readonly label: string }[];
+  /** MCP tools discovered after the manage quick tree opens. */
+  readonly discoveredTools?: IObservable<readonly IToolData[]>;
+  /** Whether tool discovery is running, shown as a busy state in the manage quick tree. */
+  readonly isDiscovering?: IObservable<boolean>;
+  isServerApproved(serverId: string): boolean;
+  setServerApproved(serverId: string, approved: boolean): void;
+  isToolApproved(tool: IToolData): boolean;
+  setToolApproved(tool: IToolData, approved: boolean): void;
 }
 
 /**
@@ -131,31 +146,41 @@ export interface IToolPreApprovalStore {
  * call getPreConfirmAction/getPostConfirmAction.
  */
 export interface ILanguageModelToolsConfirmationService extends ILanguageModelToolConfirmationActionProducer {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 
-	/** Opens an IQuickTree to let the user manage their preferences.  */
-	manageConfirmationPreferences(
-		tools: readonly IToolData[],
-		options?: { defaultScope?: 'workspace' | 'profile' | 'session'; focusToolId?: string; preApprovalStore?: IToolPreApprovalStore }
-	): void;
+  /** Opens an IQuickTree to let the user manage their preferences.  */
+  manageConfirmationPreferences(
+    tools: readonly IToolData[],
+    options?: {
+      defaultScope?: "workspace" | "profile" | "session";
+      focusToolId?: string;
+      preApprovalStore?: IToolPreApprovalStore;
+    },
+  ): void;
 
-	/**
-	 * Registers a contribution that provides more specific confirmation logic
-	 * for a tool, in addition to the default confirmation handling.
-	 */
-	registerConfirmationContribution(toolName: string, contribution: ILanguageModelToolConfirmationContribution): IDisposable;
+  /**
+   * Registers a contribution that provides more specific confirmation logic
+   * for a tool, in addition to the default confirmation handling.
+   */
+  registerConfirmationContribution(
+    toolName: string,
+    contribution: ILanguageModelToolConfirmationContribution,
+  ): IDisposable;
 
-	/**
-	 * Returns true if the tool has confirmation that can be managed, either
-	 * because it has {@link IToolData.canRequestPreApproval} or
-	 * {@link IToolData.canRequestPostApproval} set, because a
-	 * {@link ILanguageModelToolConfirmationContribution} is registered for it,
-	 * or because it has stored auto-confirmation settings.
-	 */
-	toolCanManageConfirmation(tool: IToolData): boolean;
+  /**
+   * Returns true if the tool has confirmation that can be managed, either
+   * because it has {@link IToolData.canRequestPreApproval} or
+   * {@link IToolData.canRequestPostApproval} set, because a
+   * {@link ILanguageModelToolConfirmationContribution} is registered for it,
+   * or because it has stored auto-confirmation settings.
+   */
+  toolCanManageConfirmation(tool: IToolData): boolean;
 
-	/** Resets all tool and server confirmation preferences */
-	resetToolAutoConfirmation(): void;
+  /** Resets all tool and server confirmation preferences */
+  resetToolAutoConfirmation(): void;
 }
 
-export const ILanguageModelToolsConfirmationService = createDecorator<ILanguageModelToolsConfirmationService>('ILanguageModelToolsConfirmationService');
+export const ILanguageModelToolsConfirmationService =
+  createDecorator<ILanguageModelToolsConfirmationService>(
+    "ILanguageModelToolsConfirmationService",
+  );

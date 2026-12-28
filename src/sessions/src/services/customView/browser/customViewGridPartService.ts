@@ -3,10 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { ICustomViewDescriptor } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { ICustomViewDescriptor } from "@vswork/workbench/contrib/sessions/browser/customView.js";
 
-export const ICustomViewGridPartService = createDecorator<ICustomViewGridPartService>('customViewGridPartService');
+export const ICustomViewGridPartService =
+  createDecorator<ICustomViewGridPartService>("customViewGridPartService");
 
 /**
  * Renders the custom view grid part. The part is a passive renderer: the
@@ -14,11 +15,11 @@ export const ICustomViewGridPartService = createDecorator<ICustomViewGridPartSer
  * view is rendered, made visible and focused in one ordered step.
  */
 export interface ICustomViewGridPartService {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 
-	/** Renders the given custom view, replacing (and disposing) the previous one. */
-	setView(descriptor: ICustomViewDescriptor | undefined): void;
+  /** Renders the given custom view, replacing (and disposing) the previous one. */
+  setView(descriptor: ICustomViewDescriptor | undefined): void;
 
-	/** Moves keyboard focus into the rendered custom view. */
-	focusActiveView(): void;
+  /** Moves keyboard focus into the rendered custom view. */
+  focusActiveView(): void;
 }
