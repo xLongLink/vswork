@@ -7,6 +7,8 @@ import * as http from "http";
 import * as https from "https";
 import { workspace } from "vscode";
 import { Log } from "../common/logger";
+import { isRecord } from "../common/utils";
+import { toError } from "../common/errors";
 import { Readable } from "stream";
 
 export interface FetchOptions {
@@ -29,7 +31,7 @@ export interface FetchResponse {
   statusText: string;
   headers: FetchHeaders;
   text(): Promise<string>;
-  json(): Promise<any>;
+  json(): Promise<unknown>;
 }
 
 export type Fetch = (
@@ -42,12 +44,23 @@ interface Fetcher {
   fetch: Fetch;
 }
 
+function hasNetFetch(value: unknown): value is { net: { fetch: Fetch } } {
+  return (
+    isRecord(value) &&
+    isRecord(value.net) &&
+    typeof value.net.fetch === "function"
+  );
+}
+
 const _fetchers: Fetcher[] = [];
 try {
-  _fetchers.push({
-    name: "Electron fetch",
-    fetch: require("electron").net.fetch,
-  });
+  const electron: unknown = require("electron");
+  if (hasNetFetch(electron)) {
+    _fetchers.push({
+      name: "Electron fetch",
+      fetch: (url, options) => electron.net.fetch(url, options),
+    });
+  }
 } catch {
   // ignore
 }
@@ -105,7 +118,7 @@ async function fetchWithFallbacks(
   if (options.retryFallbacks && availableFetchers.length > 1) {
     let firstResult:
       | { ok: boolean; response: FetchResponse }
-      | { ok: false; err: any }
+      | { ok: false; err: Error }
       | undefined;
     for (const fetcher of availableFetchers) {
       const result = await tryFetch(fetcher, url, options, logService);
@@ -151,7 +164,9 @@ async function tryFetch(
   url: string,
   options: FetchOptions,
   logService: Log,
-): Promise<{ ok: boolean; response: FetchResponse } | { ok: false; err: any }> {
+): Promise<
+  { ok: boolean; response: FetchResponse } | { ok: false; err: Error }
+> {
   try {
     logService.debug(
       `FetcherService: trying fetcher ${fetcher.name} for ${url}`,
@@ -169,7 +184,7 @@ async function tryFetch(
     }
     const text = await response.text();
     try {
-      const json = JSON.parse(text); // Verify JSON
+      const json: unknown = JSON.parse(text); // Verify JSON
       logService.debug(`FetcherService: ${fetcher.name} succeeded (JSON)`);
       return {
         ok: true,
@@ -177,12 +192,13 @@ async function tryFetch(
           response.status,
           response.statusText,
           response.headers,
-          async () => text,
-          async () => json,
-          async () => Readable.from([text]),
+          () => Promise.resolve(text),
+          () => Promise.resolve(json),
+          () => Promise.resolve(Readable.from([text])),
         ),
       };
-    } catch (err) {
+    } catch (cause: unknown) {
+      const err = toError(cause);
       logService.info(
         `FetcherService: ${fetcher.name} failed to parse JSON: ${err.message}`,
       );
@@ -193,15 +209,14 @@ async function tryFetch(
           response.status,
           response.statusText,
           response.headers,
-          async () => text,
-          async () => {
-            throw err;
-          },
-          async () => Readable.from([text]),
+          () => Promise.resolve(text),
+          () => Promise.reject(err),
+          () => Promise.resolve(Readable.from([text])),
         ),
       };
     }
-  } catch (err) {
+  } catch (cause: unknown) {
+    const err = toError(cause);
     logService.info(
       `FetcherService: ${fetcher.name} failed with error: ${err.message}`,
     );
@@ -218,7 +233,7 @@ class FetchResponseImpl implements FetchResponse {
     public readonly statusText: string,
     public readonly headers: FetchHeaders,
     public readonly text: () => Promise<string>,
-    public readonly json: () => Promise<any>,
+    public readonly json: () => Promise<unknown>,
     public readonly body: () => Promise<NodeJS.ReadableStream | null>,
   ) {
     this.ok = this.status >= 200 && this.status < 300;
@@ -275,7 +290,7 @@ class NodeFetcherResponse {
         const result = res.headers[name];
         return Array.isArray(result) ? result[0] : (result ?? null);
       }
-      [Symbol.iterator](): Iterator<[string, string], any, undefined> {
+      [Symbol.iterator](): Iterator<[string, string], undefined, undefined> {
         const keys = Object.keys(res.headers);
         let index = 0;
         return {
@@ -294,7 +309,7 @@ class NodeFetcherResponse {
   public text(): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       const chunks: Buffer[] = [];
-      this.res.on("data", (chunk) => chunks.push(chunk));
+      this.res.on("data", (chunk: Buffer) => chunks.push(chunk));
       this.res.on("end", () => resolve(Buffer.concat(chunks).toString()));
       this.res.on("error", reject);
       this.signal?.addEventListener("abort", () => {
@@ -305,22 +320,24 @@ class NodeFetcherResponse {
     });
   }
 
-  public async json(): Promise<any> {
+  public async json(): Promise<unknown> {
     const text = await this.text();
     return JSON.parse(text);
   }
 
-  public async body(): Promise<NodeJS.ReadableStream | null> {
+  public body(): Promise<NodeJS.ReadableStream | null> {
     this.signal?.addEventListener("abort", () => {
       this.res.emit("error", makeAbortError(this.signal!));
       this.res.destroy();
       this.req.destroy();
     });
-    return this.res;
+    return Promise.resolve(this.res);
   }
 }
 
 function makeAbortError(signal: AbortSignal): Error {
   // see https://github.com/nodejs/node/issues/38361#issuecomment-1683839467
-  return signal.reason;
+  return signal.reason instanceof Error
+    ? signal.reason
+    : new DOMException("Aborted", "AbortError");
 }

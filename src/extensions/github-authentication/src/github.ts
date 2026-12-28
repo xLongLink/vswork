@@ -12,7 +12,12 @@ import {
   EntraTokenExchangeFailure,
   IEntraRenewedToken,
 } from "./entraTokenExchange";
-import { PromiseAdapter, arrayEquals, promiseFromEvent } from "./common/utils";
+import {
+  PromiseAdapter,
+  arrayEquals,
+  isRecord,
+  promiseFromEvent,
+} from "./common/utils";
 import { ExperimentationTelemetry } from "./common/experimentationService";
 import { Log } from "./common/logger";
 import {
@@ -27,7 +32,12 @@ import {
   MicrosoftAuthentication,
 } from "./common/microsoftAuthentication";
 import { crypto } from "./node/crypto";
-import { TIMED_OUT_ERROR, USER_CANCELLATION_ERROR } from "./common/errors";
+import {
+  CANCELLATION_ERROR,
+  errorMessage,
+  TIMED_OUT_ERROR,
+  USER_CANCELLATION_ERROR,
+} from "./common/errors";
 import { GitHubSignInProvider, isSignInProvider } from "./flows";
 import { getEnterpriseUriKey } from "./common/enterpriseStorage";
 
@@ -47,6 +57,50 @@ interface SessionData {
   scopes: string[];
   accessToken: string;
   authorizationServer?: UriComponents;
+}
+
+function isUri(value: unknown): value is UriComponents {
+  return (
+    isRecord(value) &&
+    typeof value.scheme === "string" &&
+    ["authority", "path", "query", "fragment"].every(
+      (key) => value[key] === undefined || typeof value[key] === "string",
+    )
+  );
+}
+
+function isSession(value: unknown): value is SessionData {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    typeof value.accessToken !== "string" ||
+    !Array.isArray(value.scopes) ||
+    !value.scopes.every((scope) => typeof scope === "string") ||
+    (value.authorizationServer !== undefined &&
+      !isUri(value.authorizationServer))
+  ) {
+    return false;
+  }
+  const account = value.account;
+  return (
+    account === undefined ||
+    (isRecord(account) &&
+      (typeof account.id === "string" || typeof account.id === "number") &&
+      (account.label === undefined || typeof account.label === "string") &&
+      (account.displayName === undefined ||
+        typeof account.displayName === "string") &&
+      (account.icon === undefined || isUri(account.icon)))
+  );
+}
+
+export function parseSessions(text: string): (SessionData | undefined)[] {
+  const sessions: unknown = JSON.parse(text);
+  if (!Array.isArray(sessions)) {
+    throw new Error("Invalid stored GitHub sessions");
+  }
+  return sessions.map((session: unknown) =>
+    isSession(session) ? session : undefined,
+  );
 }
 
 /** A session held only for the life of this process, and how long its token lasts. */
@@ -104,7 +158,7 @@ function isGitHubAuthenticationProviderOptions(
   const { provider, extraAuthorizeParameters } =
     object as GitHubAuthenticationProviderOptions;
   if (provider !== undefined && !isSignInProvider(provider)) {
-    throw new Error(`Provider is invalid: ${provider}`);
+    throw new Error(`Provider is invalid: ${String(provider)}`);
   }
   if (extraAuthorizeParameters !== undefined) {
     if (
@@ -164,12 +218,12 @@ export class UriEventHandler
       return await Promise.race([
         codeExchangePromise.promise,
         new Promise<string>((_, reject) => {
-          setTimeout(() => reject(TIMED_OUT_ERROR), 300_000);
+          setTimeout(() => reject(new Error(TIMED_OUT_ERROR)), 300_000);
         }), // 5min timeout
-        promiseFromEvent<void, string>(
+        promiseFromEvent<unknown, never>(
           token.onCancellationRequested,
           (_, __, reject) => {
-            reject(USER_CANCELLATION_ERROR);
+            reject(new Error(USER_CANCELLATION_ERROR));
           },
         ).promise,
       ]);
@@ -217,7 +271,7 @@ export class UriEventHandler
 function generateSessionId(): string {
   return crypto
     .getRandomValues(new Uint32Array(2))
-    .reduce((prev, curr) => (prev += curr.toString(16)), "");
+    .reduce((prev, curr) => prev + curr.toString(16), "");
 }
 
 /** Holds authentication sessions and token flows for one GitHub instance. */
@@ -332,11 +386,7 @@ export class GitHubSessionEngine
       // fire telemetry after a second to allow the workbench to focus on loading
       setTimeout(() => {
         for (const session of sessions) {
-          this.afterSessionLoad(session).catch(() =>
-            this._logger.error(
-              "github-authentication: afterSessionLoad failed",
-            ),
-          );
+          this.afterSessionLoad(session);
         }
       }, 1000);
       return sessions;
@@ -504,7 +554,10 @@ export class GitHubSessionEngine
       ?.subjectTokens;
     if (
       !Array.isArray(subjectTokens) ||
-      !subjectTokens.every((token) => typeof token === "string" && token)
+      !subjectTokens.every(
+        (token): token is string =>
+          typeof token === "string" && token.length > 0,
+      )
     ) {
       throw new Error(
         "The Microsoft link probe requires a list of subject tokens.",
@@ -635,7 +688,7 @@ export class GitHubSessionEngine
       });
     } catch (e) {
       this._logger.error(
-        `Could not restore the session for ${link.gitHubAccountLabel}: ${e?.message ?? e}`,
+        `Could not restore the session for ${link.gitHubAccountLabel}: ${errorMessage(e)}`,
       );
       this._restoresTried.add(key);
       if (
@@ -687,9 +740,7 @@ export class GitHubSessionEngine
       ),
       renewed.expiresAfter,
     );
-    this.afterSessionLoad(session).catch(() =>
-      this._logger.error("github-authentication: afterSessionLoad failed"),
-    );
+    this.afterSessionLoad(session);
     return session;
   }
 
@@ -884,7 +935,7 @@ export class GitHubSessionEngine
       });
     } catch (e) {
       this._logger.error(
-        `Could not renew session ${session.id}: ${e?.message ?? e}`,
+        `Could not renew session ${session.id}: ${errorMessage(e)}`,
       );
       return undefined;
     }
@@ -997,9 +1048,7 @@ export class GitHubSessionEngine
     return false;
   }
 
-  private async afterSessionLoad(
-    session: vscode.AuthenticationSession,
-  ): Promise<void> {
+  private afterSessionLoad(session: vscode.AuthenticationSession): void {
     // We only want to fire a telemetry if we haven't seen this account yet in this session.
     if (!this._accountsSeen.has(session.account.id)) {
       this._accountsSeen.add(session.account.id);
@@ -1070,7 +1119,7 @@ export class GitHubSessionEngine
   }
 
   private async readSessions(): Promise<vscode.AuthenticationSession[]> {
-    let sessionData: SessionData[];
+    let sessionData: (SessionData | undefined)[];
     try {
       this._logger.info("Reading sessions from keychain...");
       const storedSessions = await this._keychain.getToken();
@@ -1080,9 +1129,11 @@ export class GitHubSessionEngine
       this._logger.info("Got stored sessions!");
 
       try {
-        sessionData = JSON.parse(storedSessions);
+        sessionData = parseSessions(storedSessions);
       } catch (e) {
-        await this._keychain.deleteToken();
+        if (e instanceof SyntaxError) {
+          await this._keychain.deleteToken();
+        }
         throw e;
       }
     } catch (e) {
@@ -1098,9 +1149,10 @@ export class GitHubSessionEngine
     // TODO: eventually remove this Set because we should only have one session per set of scopes.
     const scopesSeen = new Set<string>();
     const sessionPromises = sessionData.map(
-      async (
-        session: SessionData,
-      ): Promise<vscode.AuthenticationSession | undefined> => {
+      async (session): Promise<vscode.AuthenticationSession | undefined> => {
+        if (!session) {
+          return undefined;
+        }
         // For GitHub scope list, order doesn't matter so we immediately sort the scopes
         const scopesStr = [...session.scopes].sort().join(" ");
         let userInfo: IGitHubUserInfo | undefined;
@@ -1113,7 +1165,7 @@ export class GitHubSessionEngine
               `Verified session with the following scopes: ${scopesStr}`,
             );
           } catch (e) {
-            if (e.message === "Unauthorized") {
+            if (errorMessage(e) === "Unauthorized") {
               return undefined;
             }
           }
@@ -1260,9 +1312,7 @@ export class GitHubSessionEngine
         scopes,
         options?.authorizationServer,
       );
-      this.afterSessionLoad(session).catch(() =>
-        this._logger.error("github-authentication: afterSessionLoad failed"),
-      );
+      this.afterSessionLoad(session);
 
       const sessionIndex = sessions.findIndex(
         (s) =>
@@ -1289,7 +1339,7 @@ export class GitHubSessionEngine
       return session;
     } catch (e) {
       // If login was cancelled, do not notify user.
-      if (e === "Cancelled" || e.message === "Cancelled") {
+      if (errorMessage(e) === CANCELLATION_ERROR) {
         /* __GDPR__
 					"loginCancelled" : { "owner": "TylerLeonhardt", "comment": "Used to determine how often users cancel the login flow." }
 				*/
@@ -1318,7 +1368,7 @@ export class GitHubSessionEngine
         vscode.l10n.t("Sign in failed: {0}", `${e}`),
         { notificationId: "githubAuthentication.signIn.failed" },
       );
-      this._logger.error(e);
+      this._logger.error(errorMessage(e));
       throw e;
     }
   }
@@ -1349,9 +1399,7 @@ export class GitHubSessionEngine
       this.sessionFor(exchanged.account, exchanged, scopes),
       exchanged.expiresAfter,
     );
-    this.afterSessionLoad(session).catch(() =>
-      this._logger.error("github-authentication: afterSessionLoad failed"),
-    );
+    this.afterSessionLoad(session);
 
     this._sessionChangeEmitter.fire({
       added: [session],
@@ -1543,7 +1591,7 @@ export class GitHubSessionEngine
         vscode.l10n.t("Sign out failed: {0}", `${e}`),
         { notificationId: "githubAuthentication.signOut.failed" },
       );
-      this._logger.error(e);
+      this._logger.error(errorMessage(e));
       throw e;
     }
   }

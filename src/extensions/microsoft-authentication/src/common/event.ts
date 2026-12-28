@@ -25,7 +25,7 @@ import { Event } from "vscode";
  * ```
  */
 export class EventBufferer {
-  private data: { buffers: Function[] }[] = [];
+  private data: { buffers: Array<() => void> }[] = [];
 
   wrapEvent<T>(event: Event<T>): Event<T>;
   wrapEvent<T>(
@@ -51,7 +51,9 @@ export class EventBufferer {
           if (!reduce) {
             // Buffering case
             if (data) {
-              data.buffers.push(() => listener.call(thisArgs, i));
+              data.buffers.push(() => {
+                listener.call(thisArgs, i);
+              });
             } else {
               // Not buffering case
               listener.call(thisArgs, i);
@@ -104,7 +106,7 @@ export class EventBufferer {
   }
 
   bufferEvents<R = void>(fn: () => R): R {
-    const data = { buffers: new Array<Function>() };
+    const data = { buffers: new Array<() => void>() };
     this.data.push(data);
     const r = fn();
     this.data.pop();
@@ -113,7 +115,7 @@ export class EventBufferer {
   }
 
   async bufferEventsAsync<R = void>(fn: () => Promise<R>): Promise<R> {
-    const data = { buffers: new Array<Function>() };
+    const data = { buffers: new Array<() => void>() };
     this.data.push(data);
     try {
       const r = await fn();

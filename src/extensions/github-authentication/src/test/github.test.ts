@@ -108,6 +108,15 @@ function registerMicrosoftBrokeredSessionTests(
     evictUnreachable(): Promise<void>;
   }
 
+  function hasProviderMethods(
+    state: IProviderState,
+  ): state is IProviderState & IProviderMethods {
+    return (
+      "evictUnreachable" in state &&
+      typeof state.evictUnreachable === "function"
+    );
+  }
+
   interface IHarness {
     readonly provider: GitHubSessionEngine;
     readonly state: IProviderState & IProviderMethods;
@@ -204,10 +213,12 @@ function registerMicrosoftBrokeredSessionTests(
       _restoresTried: new Set(),
       _microsoftGeneration: 0,
       _microsoft: {
-        getAccounts: async () =>
-          overrides.microsoftAccounts?.(microsoftReads++) ?? [
-            MICROSOFT_ACCOUNT,
-          ],
+        getAccounts: () =>
+          Promise.resolve(
+            overrides.microsoftAccounts?.(microsoftReads++) ?? [
+              MICROSOFT_ACCOUNT,
+            ],
+          ),
       },
       _githubServer: {
         getFallbackBaseUri: () => overrides.serverBaseUri ?? baseUri,
@@ -267,13 +278,14 @@ function registerMicrosoftBrokeredSessionTests(
 
     // One object, reached two ways: the provider's own methods run against exactly the state a
     // test reads and writes, rather than against a copy of it.
-    const provider = Object.assign(
-      Object.create(GitHubSessionEngine.prototype),
-      state,
+    Object.setPrototypeOf(state, GitHubSessionEngine.prototype);
+    const provider: unknown = state;
+    assert.ok(
+      provider instanceof GitHubSessionEngine && hasProviderMethods(state),
     );
     return {
-      provider: provider as GitHubSessionEngine,
-      state: provider as IProviderState & IProviderMethods,
+      provider,
+      state,
       secrets,
       accountLinks,
       logins,
@@ -291,12 +303,13 @@ function registerMicrosoftBrokeredSessionTests(
 
   test("host labels preserve broker identity, restoration and native account-link names", async () => {
     const harness = createHarness({
-      renew: async (_call, renewal) => ({
-        token: "gho_restored",
-        expiresAfter: 7_200_000,
-        account: GITHUB_ACCOUNT,
-        scopes: renewal.scopes ?? SCOPES,
-      }),
+      renew: (_call, renewal) =>
+        Promise.resolve({
+          token: "gho_restored",
+          expiresAfter: 7_200_000,
+          account: GITHUB_ACCOUNT,
+          scopes: renewal.scopes ?? SCOPES,
+        }),
     });
     await harness.accountLinks.link(MICROSOFT_ACCOUNT.label, {
       id: GITHUB_ACCOUNT.id,
@@ -507,10 +520,12 @@ function registerMicrosoftBrokeredSessionTests(
     const harness = await withLink(
       createHarness({
         transient: [[sessionFor("mona_contoso", "expired", "gho_expired"), -1]],
-        renew: async () => {
-          throw new EntraTokenExchangeError(
-            EntraTokenExchangeFailure.Network,
-            "offline",
+        renew: () => {
+          return Promise.reject(
+            new EntraTokenExchangeError(
+              EntraTokenExchangeFailure.Network,
+              "offline",
+            ),
           );
         },
       }),
@@ -599,8 +614,8 @@ function registerMicrosoftBrokeredSessionTests(
     const ambiguous = async (failure: EntraTokenExchangeFailure) => {
       const harness = await withLink(
         createHarness({
-          renew: async () => {
-            throw new EntraTokenExchangeError(failure, "nope");
+          renew: () => {
+            return Promise.reject(new EntraTokenExchangeError(failure, "nope"));
           },
         }),
       );
@@ -634,10 +649,12 @@ function registerMicrosoftBrokeredSessionTests(
   test("forgets what the user agreed to only when GitHub answers for somebody else", async () => {
     const harness = await withLink(
       createHarness({
-        renew: async () => {
-          throw new EntraTokenExchangeError(
-            EntraTokenExchangeFailure.AccountMismatch,
-            "somebody else",
+        renew: () => {
+          return Promise.reject(
+            new EntraTokenExchangeError(
+              EntraTokenExchangeFailure.AccountMismatch,
+              "somebody else",
+            ),
           );
         },
       }),
@@ -671,12 +688,13 @@ function registerMicrosoftBrokeredSessionTests(
   function renamedSinceAgreed(): Promise<IHarness> {
     return withLink(
       createHarness({
-        renew: async (_call, renewal) => ({
-          token: "gho_renamed",
-          expiresAfter: 7_200_000,
-          account: RENAMED,
-          scopes: renewal.scopes ?? SCOPES,
-        }),
+        renew: (_call, renewal) =>
+          Promise.resolve({
+            token: "gho_renamed",
+            expiresAfter: 7_200_000,
+            account: RENAMED,
+            scopes: renewal.scopes ?? SCOPES,
+          }),
       }),
     );
   }
@@ -781,12 +799,13 @@ function registerMicrosoftBrokeredSessionTests(
     const harness = createHarness({
       microsoftAccounts: () => [MICROSOFT_ACCOUNT, HUBOT_MICROSOFT_ACCOUNT],
       // Longer than the renewal window, so that the second request is answered without one.
-      renew: async (_call, renewal) => ({
-        token: "gho_restored",
-        expiresAfter: 7_200_000,
-        account: GITHUB_ACCOUNT,
-        scopes: renewal.scopes ?? SCOPES,
-      }),
+      renew: (_call, renewal) =>
+        Promise.resolve({
+          token: "gho_restored",
+          expiresAfter: 7_200_000,
+          account: GITHUB_ACCOUNT,
+          scopes: renewal.scopes ?? SCOPES,
+        }),
     });
     // A link through another Microsoft account, which the request does not name.
     await harness.accountLinks.link(HUBOT_MICROSOFT_ACCOUNT.label, {
@@ -978,14 +997,14 @@ function registerMicrosoftBrokeredSessionTests(
         microsoftAccounts: (call) => (call === 0 ? [MICROSOFT_ACCOUNT] : []),
         // The sign out lands while the exchange is on the wire, which is exactly the window the
         // eviction it triggers cannot see, because the session does not exist yet.
-        renew: async (_call, renewal) => {
+        renew: (_call, renewal) => {
           harness.state._microsoftGeneration++;
-          return {
+          return Promise.resolve({
             token: "gho_late",
             expiresAfter: 3_600_000,
             account: GITHUB_ACCOUNT,
             scopes: renewal.scopes ?? SCOPES,
-          };
+          });
         },
       }),
     );
@@ -1134,20 +1153,22 @@ function registerMicrosoftBrokeredSessionTests(
   test("nothing but a confirmation stores an account link: not a restore, a renewal, a sign out or a proven mismatch", async () => {
     const harness: IHarness = createHarness({
       microsoftAccounts: () => [MICROSOFT_ACCOUNT, HUBOT_MICROSOFT_ACCOUNT],
-      renew: async (_call, renewal) => {
+      renew: (_call, renewal) => {
         if (renewal.microsoftAccount.label === HUBOT_MICROSOFT_ACCOUNT.label) {
-          throw new EntraTokenExchangeError(
-            EntraTokenExchangeFailure.AccountMismatch,
-            "somebody else",
+          return Promise.reject(
+            new EntraTokenExchangeError(
+              EntraTokenExchangeFailure.AccountMismatch,
+              "somebody else",
+            ),
           );
         }
         // Inside the renewal window, so that the next request renews it.
-        return {
+        return Promise.resolve({
           token: `gho_${harness.renewals.length}`,
           expiresAfter: 30 * 60 * 1000,
           account: GITHUB_ACCOUNT,
           scopes: renewal.scopes ?? SCOPES,
-        };
+        });
       },
     });
     await harness.accountLinks.link(HUBOT_MICROSOFT_ACCOUNT.label, {
@@ -1250,7 +1271,9 @@ function registerMicrosoftBrokeredSessionTests(
   test("a usable session whose link another window removes while the request reads another account's link at its end is not answered", async () => {
     const harness = await monaHeldWhileHubotRestores(async () => {});
     const hubotLinkKey = `${STORAGE_KEY}/${HUBOT.accountName}`;
-    const announce = harness.state._sessionChangeEmitter.fire;
+    const announce = harness.state._sessionChangeEmitter.fire.bind(
+      harness.state._sessionChangeEmitter,
+    );
     const announcing = sinon
       .stub(harness.state._sessionChangeEmitter, "fire")
       .callsFake((e) => {
@@ -1525,15 +1548,15 @@ function registerMicrosoftBrokeredSessionTests(
   test("a restored session whose account link is removed while the Microsoft account list is read is dropped before the request answers", async () => {
     const harness: IHarness = await withLink(
       createHarness({
-        renew: async (_call, renewal) => {
+        renew: (_call, renewal) => {
           // The list moved while the exchange was on the wire, so the check after it reads the list.
           harness.state._microsoftGeneration++;
-          return {
+          return Promise.resolve({
             token: "gho_late",
             expiresAfter: 3_600_000,
             account: GITHUB_ACCOUNT,
             scopes: renewal.scopes ?? SCOPES,
-          };
+          });
         },
       }),
     );
@@ -1673,10 +1696,12 @@ function registerMicrosoftBrokeredSessionTests(
             60 * 60 * 1000,
           ],
         ],
-        renew: async () => {
-          throw new EntraTokenExchangeError(
-            EntraTokenExchangeFailure.Network,
-            "offline",
+        renew: () => {
+          return Promise.reject(
+            new EntraTokenExchangeError(
+              EntraTokenExchangeFailure.Network,
+              "offline",
+            ),
           );
         },
       }),
@@ -1761,7 +1786,9 @@ function registerMicrosoftBrokeredSessionTests(
       disposables
         .splice(0)
         .reverse()
-        .forEach((disposable) => disposable.dispose());
+        .forEach((disposable) => {
+          disposable.dispose();
+        });
       sinon.restore();
     });
 
@@ -1780,18 +1807,20 @@ function registerMicrosoftBrokeredSessionTests(
       const server = {
         getUserInfo,
         getFallbackBaseUri: () => baseUri,
-        loginWithMicrosoft: async () => {
-          throw new Error("No interactive sign in is expected.");
+        loginWithMicrosoft: () => {
+          return Promise.reject(
+            new Error("No interactive sign in is expected."),
+          );
         },
-        renewWithMicrosoft: async (renewal: IEntraRenewal) => {
+        renewWithMicrosoft: (renewal: IEntraRenewal) => {
           window.renewals.push(renewal);
-          return {
+          return Promise.resolve({
             token: `gho_${window.renewals.length}`,
             expiresAfter: 3_600_000,
             account: GITHUB_ACCOUNT,
             scopes: renewal.scopes ?? SCOPES,
             authorizationServer: vscode.Uri.parse(authorizationServer),
-          };
+          });
         },
         sendAdditionalTelemetryInfo: async () => {},
       };
@@ -1806,7 +1835,9 @@ function registerMicrosoftBrokeredSessionTests(
         announced: [],
       };
       Object.assign(engine, {
-        _microsoft: { getAccounts: async () => window.microsoftAccounts },
+        _microsoft: {
+          getAccounts: () => Promise.resolve(window.microsoftAccounts),
+        },
         _githubServer: server,
       });
       disposables.push(
@@ -1909,20 +1940,18 @@ function registerMicrosoftBrokeredSessionTests(
       window: IWindow,
       other?: typeof GITHUB_ACCOUNT,
     ): void {
-      sinon
-        .stub(window.server, "renewWithMicrosoft")
-        .callsFake(async (renewal) => {
-          window.renewals.push(renewal);
-          const account =
-            renewal.gitHubAccountId === other?.id ? other : GITHUB_ACCOUNT;
-          return {
-            token: `gho_of_${account.id}`,
-            expiresAfter: 7_200_000,
-            account,
-            scopes: renewal.scopes ?? SCOPES,
-            authorizationServer: vscode.Uri.parse(authorizationServer),
-          };
+      sinon.stub(window.server, "renewWithMicrosoft").callsFake((renewal) => {
+        window.renewals.push(renewal);
+        const account =
+          renewal.gitHubAccountId === other?.id ? other : GITHUB_ACCOUNT;
+        return Promise.resolve({
+          token: `gho_of_${account.id}`,
+          expiresAfter: 7_200_000,
+          account,
+          scopes: renewal.scopes ?? SCOPES,
+          authorizationServer: vscode.Uri.parse(authorizationServer),
         });
+      });
     }
 
     /** What a window answers a request with after another window has confirmed an account, as `account token`. */
@@ -2007,24 +2036,24 @@ function registerMicrosoftBrokeredSessionTests(
       const remade = { ...GITHUB_ACCOUNT, id: "99" };
       // The account was removed and made again under the same login, so GitHub answers with it
       // whichever id is asked for.
-      sinon
-        .stub(agents.server, "renewWithMicrosoft")
-        .callsFake(async (renewal) => {
-          agents.renewals.push(renewal);
-          if (renewal.gitHubAccountId !== remade.id) {
-            throw new EntraTokenExchangeError(
+      sinon.stub(agents.server, "renewWithMicrosoft").callsFake((renewal) => {
+        agents.renewals.push(renewal);
+        if (renewal.gitHubAccountId !== remade.id) {
+          return Promise.reject(
+            new EntraTokenExchangeError(
               EntraTokenExchangeFailure.AccountMismatch,
               "somebody else",
-            );
-          }
-          return {
-            token: `gho_of_${remade.id}`,
-            expiresAfter: 7_200_000,
-            account: remade,
-            scopes: renewal.scopes ?? SCOPES,
-            authorizationServer: vscode.Uri.parse(authorizationServer),
-          };
+            ),
+          );
+        }
+        return Promise.resolve({
+          token: `gho_of_${remade.id}`,
+          expiresAfter: 7_200_000,
+          account: remade,
+          scopes: renewal.scopes ?? SCOPES,
+          authorizationServer: vscode.Uri.parse(authorizationServer),
         });
+      });
       const mismatched = await answerAfterConfirming(
         agents,
         editor,
@@ -2217,20 +2246,18 @@ function registerMicrosoftBrokeredSessionTests(
       editor.microsoftAccounts.push(HUBOT_MICROSOFT_ACCOUNT);
       agents.microsoftAccounts.push(HUBOT_MICROSOFT_ACCOUNT);
       // Sessions with more than the renewal window left, so that the request renews nothing.
-      sinon
-        .stub(agents.server, "renewWithMicrosoft")
-        .callsFake(async (renewal) => {
-          agents.renewals.push(renewal);
-          const account =
-            renewal.gitHubAccountId === HUBOT.id ? HUBOT : GITHUB_ACCOUNT;
-          return {
-            token: "gho_long",
-            expiresAfter: 7_200_000,
-            account,
-            scopes: renewal.scopes ?? SCOPES,
-            authorizationServer: vscode.Uri.parse(authorizationServer),
-          };
+      sinon.stub(agents.server, "renewWithMicrosoft").callsFake((renewal) => {
+        agents.renewals.push(renewal);
+        const account =
+          renewal.gitHubAccountId === HUBOT.id ? HUBOT : GITHUB_ACCOUNT;
+        return Promise.resolve({
+          token: "gho_long",
+          expiresAfter: 7_200_000,
+          account,
+          scopes: renewal.scopes ?? SCOPES,
+          authorizationServer: vscode.Uri.parse(authorizationServer),
         });
+      });
       await editor.accountLinks.link(MICROSOFT_ACCOUNT.label, {
         id: GITHUB_ACCOUNT.id,
         label: GITHUB_ACCOUNT.accountName,
@@ -2331,20 +2358,18 @@ function registerMicrosoftBrokeredSessionTests(
       const hubotLabel = `${HUBOT.accountName}${ACCOUNT_LABEL_SUFFIX}`;
       for (const window of [editor, agents]) {
         window.microsoftAccounts.push(HUBOT_MICROSOFT_ACCOUNT);
-        sinon
-          .stub(window.server, "renewWithMicrosoft")
-          .callsFake(async (renewal) => {
-            window.renewals.push(renewal);
-            const account =
-              renewal.gitHubAccountId === HUBOT.id ? HUBOT : GITHUB_ACCOUNT;
-            return {
-              token: `gho_${account.accountName}`,
-              expiresAfter: 7_200_000,
-              account,
-              scopes: renewal.scopes ?? SCOPES,
-              authorizationServer: vscode.Uri.parse(authorizationServer),
-            };
+        sinon.stub(window.server, "renewWithMicrosoft").callsFake((renewal) => {
+          window.renewals.push(renewal);
+          const account =
+            renewal.gitHubAccountId === HUBOT.id ? HUBOT : GITHUB_ACCOUNT;
+          return Promise.resolve({
+            token: `gho_${account.accountName}`,
+            expiresAfter: 7_200_000,
+            account,
+            scopes: renewal.scopes ?? SCOPES,
+            authorizationServer: vscode.Uri.parse(authorizationServer),
           });
+        });
       }
       await editor.accountLinks.link(MICROSOFT_ACCOUNT.label, {
         id: GITHUB_ACCOUNT.id,
@@ -2619,11 +2644,13 @@ suite("GitHub Microsoft link probe", () => {
   function createProvider(linkedToken: string | undefined) {
     const probed: string[] = [];
     const githubServer: Pick<IGitHubServer, "probeMicrosoftLink"> = {
-      probeMicrosoftLink: async (subjectToken) => {
+      probeMicrosoftLink: (subjectToken) => {
         probed.push(subjectToken);
-        return subjectToken === linkedToken
-          ? { id: "42", accountName: "mona_contoso", avatarUrl: undefined }
-          : undefined;
+        return Promise.resolve(
+          subjectToken === linkedToken
+            ? { id: "42", accountName: "mona_contoso", avatarUrl: undefined }
+            : undefined,
+        );
       },
     };
     const provider = Object.assign(

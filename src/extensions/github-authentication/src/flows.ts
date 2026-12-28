@@ -19,9 +19,10 @@ import { UriEventHandler } from "./github";
 import { fetching } from "./node/fetch";
 import { crypto } from "./node/crypto";
 import { LoopbackAuthServer } from "./node/authServer";
-import { promiseFromEvent } from "./common/utils";
+import { isRecord, promiseFromEvent } from "./common/utils";
 import { isHostedGitHubEnterprise } from "./common/env";
 import {
+  errorMessage,
   NETWORK_ERROR,
   TIMED_OUT_ERROR,
   USER_CANCELLATION_ERROR,
@@ -32,6 +33,30 @@ interface IGitHubDeviceCodeResponse {
   user_code: string;
   verification_uri: string;
   interval: number;
+}
+
+function isDeviceCodeResponse(
+  value: unknown,
+): value is IGitHubDeviceCodeResponse {
+  return (
+    isRecord(value) &&
+    typeof value.device_code === "string" &&
+    typeof value.user_code === "string" &&
+    typeof value.verification_uri === "string" &&
+    typeof value.interval === "number" &&
+    value.interval > 0
+  );
+}
+
+function accessToken(value: unknown): string {
+  if (
+    !isRecord(value) ||
+    typeof value.access_token !== "string" ||
+    !value.access_token
+  ) {
+    throw new Error("Missing GitHub access token");
+  }
+  return value.access_token;
 }
 
 interface IFlowOptions {
@@ -195,9 +220,9 @@ async function exchangeCodeForToken(
   });
 
   if (result.ok) {
-    const json = await result.json();
+    const token = accessToken(await result.json());
     logger.info("Token exchange success!");
-    return json.access_token;
+    return token;
   } else {
     const text = await result.text();
     const error = new Error(text);
@@ -410,13 +435,13 @@ class LocalServerFlow implements IFlow {
           );
           const { code } = await Promise.race([
             server.waitForOAuthResponse(),
-            new Promise<any>((_, reject) => {
-              setTimeout(() => reject(TIMED_OUT_ERROR), 300_000);
+            new Promise<never>((_, reject) => {
+              setTimeout(() => reject(new Error(TIMED_OUT_ERROR)), 300_000);
             }), // 5min timeout
-            promiseFromEvent<any, any>(
+            promiseFromEvent<unknown, never>(
               token.onCancellationRequested,
               (_, __, reject) => {
-                reject(USER_CANCELLATION_ERROR);
+                reject(new Error(USER_CANCELLATION_ERROR));
               },
             ).promise,
           ]);
@@ -481,7 +506,10 @@ class DeviceCodeFlow implements IFlow {
       throw new Error(`Failed to get one-time code: ${await result.text()}`);
     }
 
-    const json = (await result.json()) as IGitHubDeviceCodeResponse;
+    const json = await result.json();
+    if (!isDeviceCodeResponse(json)) {
+      throw new Error("Invalid GitHub device code response");
+    }
 
     const button = l10n.t("Copy & Continue to Browser");
     const modalResult = await window.showInformationMessage(
@@ -579,16 +607,25 @@ class DeviceCodeFlow implements IFlow {
           }
 
           const accessTokenJson = await accessTokenResult.json();
+          if (!isRecord(accessTokenJson)) {
+            throw new Error("Invalid GitHub token response");
+          }
 
           if (accessTokenJson.error === "authorization_pending") {
             continue;
           }
 
           if (accessTokenJson.error) {
-            throw new Error(accessTokenJson.error_description);
+            const message =
+              accessTokenJson.error_description ?? accessTokenJson.error;
+            throw new Error(
+              typeof message === "string"
+                ? message
+                : "Invalid GitHub token response",
+            );
           }
 
-          return accessTokenJson.access_token;
+          return accessToken(accessTokenJson);
         }
 
         throw new Error(TIMED_OUT_ERROR);
@@ -705,8 +742,8 @@ class PatFlow implements IFlow {
         throw new Error(result.statusText);
       }
     } catch (ex) {
-      logger.error(ex.message);
-      throw new Error(NETWORK_ERROR);
+      logger.error(errorMessage(ex));
+      throw new Error(NETWORK_ERROR, { cause: ex });
     }
   }
 }

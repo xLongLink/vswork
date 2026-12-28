@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "./common/utils";
 import * as vscode from "vscode";
 import { ExperimentationTelemetry } from "./common/experimentationService";
 import { AuthProviderType, UriEventHandler } from "./github";
@@ -21,7 +22,12 @@ import {
   GitHubTarget,
   getFlows,
 } from "./flows";
-import { CANCELLATION_ERROR, USER_CANCELLATION_ERROR } from "./common/errors";
+import {
+  CANCELLATION_ERROR,
+  USER_CANCELLATION_ERROR,
+  errorMessage,
+  toError,
+} from "./common/errors";
 import { Config } from "./config";
 import { base64Encode } from "./node/buffer";
 import {
@@ -105,8 +111,7 @@ export class GitHubServer implements IGitHubServer {
     this._type = _ghesUri
       ? AuthProviderType.githubEnterprise
       : AuthProviderType.github;
-    this.friendlyName =
-      this._type === AuthProviderType.github ? "GitHub" : _ghesUri?.authority!;
+    this.friendlyName = _ghesUri?.authority ?? "GitHub";
     this._http = new FetchHttpClient(_logger);
     // The Entra to GitHub identity mapping is a service GitHub runs, so a self-hosted GitHub
     // Enterprise Server has no endpoint to exchange against. Where there is one it is the same
@@ -273,7 +278,7 @@ export class GitHubServer implements IGitHubServer {
 
     const nonce: string = crypto
       .getRandomValues(new Uint32Array(2))
-      .reduce((prev, curr) => (prev += curr.toString(16)), "");
+      .reduce((prev, curr) => prev + curr.toString(16), "");
     const callbackUri = await vscode.env.asExternalUri(
       vscode.Uri.parse(
         `${vscode.env.uriScheme}://vscode.github-authentication/did-authenticate?nonce=${encodeURIComponent(nonce)}`,
@@ -324,7 +329,7 @@ export class GitHubServer implements IGitHubServer {
           authorizationServer: vscode.Uri.joinPath(baseUri, "/login/oauth"),
         };
       } catch (e) {
-        userCancelled = this.processLoginError(e);
+        userCancelled = this.processLoginError(toError(e));
       }
     }
 
@@ -397,7 +402,7 @@ export class GitHubServer implements IGitHubServer {
       }
     } catch (e) {
       this._logger.warn(
-        "Failed to delete token from server." + (e.message ?? e),
+        "Failed to delete token from server." + errorMessage(e),
       );
     }
   }
@@ -475,8 +480,10 @@ export class GitHubServer implements IGitHubServer {
         });
 
         if (result.ok) {
-          const json: { student: boolean; faculty: boolean } =
-            await result.json();
+          const json = await result.json();
+          if (!isRecord(json)) {
+            throw new Error("Invalid education response");
+          }
           edu = json.student ? "student" : json.faculty ? "faculty" : "none";
         } else {
           this._logger.info(
@@ -527,10 +534,10 @@ export class GitHubServer implements IGitHubServer {
           return;
         }
 
-        const json: {
-          verifiable_password_authentication: boolean;
-          installed_version: string;
-        } = await result.json();
+        const json = await result.json();
+        if (!isRecord(json) || typeof json.installed_version !== "string") {
+          return;
+        }
         version = json.installed_version;
       } else {
         version = "hosted";

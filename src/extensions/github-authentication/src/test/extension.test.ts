@@ -19,8 +19,13 @@ import { createTestExtensionContext } from "./testExtensionContext";
 suite("GitHub authentication activation", () => {
   const disposables: vscode.Disposable[] = [];
   const providers = new Map<string, vscode.AuthenticationProvider>();
-  let registration: sinon.SinonStub;
-  let errors: sinon.SinonStub;
+  let registration: sinon.SinonStub<
+    Parameters<typeof vscode.authentication.registerAuthenticationProvider>,
+    vscode.Disposable
+  >;
+  let errors: sinon.SinonStub<
+    Parameters<typeof vscode.window.showErrorMessage>
+  >;
   let configurationChanged: vscode.EventEmitter<vscode.ConfigurationChangeEvent>;
   let trustGranted: vscode.EventEmitter<void>;
 
@@ -80,7 +85,9 @@ suite("GitHub authentication activation", () => {
     disposables
       .splice(0)
       .reverse()
-      .forEach((disposable) => disposable.dispose());
+      .forEach((disposable) => {
+        disposable.dispose();
+      });
     providers.clear();
     sinon.restore();
   });
@@ -276,7 +283,7 @@ suite("GitHub authentication activation", () => {
       {
         samePublicProvider: providers.get("github") === publicProvider,
         issuers:
-          registration.lastCall.args[3].supportedAuthorizationServers.map(
+          registration.lastCall.args[3]?.supportedAuthorizationServers?.map(
             (uri: vscode.Uri) => uri.toString(),
           ),
         errorCount: errors.callCount,
@@ -398,7 +405,7 @@ suite("GitHub authentication activation", () => {
       {
         samePublicProvider: providers.get("github") === publicProvider,
         issuers:
-          registration.lastCall.args[3].supportedAuthorizationServers.map(
+          registration.lastCall.args[3]?.supportedAuthorizationServers?.map(
             (uri: vscode.Uri) => uri.toString(),
           ),
         errorCount: errors.callCount,
@@ -513,7 +520,7 @@ suite("GitHub authentication activation", () => {
     );
     await activate(context(secrets, new TestMemento()));
     const before =
-      registration.lastCall.args[3].supportedAuthorizationServers.map(
+      registration.lastCall.args[3]?.supportedAuthorizationServers?.map(
         (uri: vscode.Uri) => uri.toString(),
       );
 
@@ -524,7 +531,7 @@ suite("GitHub authentication activation", () => {
     assert.deepStrictEqual(
       {
         before,
-        after: registration.lastCall.args[3].supportedAuthorizationServers,
+        after: registration.lastCall.args[3]?.supportedAuthorizationServers,
         errorCount: errors.callCount,
       },
       {

@@ -12,3 +12,18 @@ export const NETWORK_ERROR = "network error";
 // This is the error message that we throw if the login was cancelled for any reason. Extensions
 // calling `getSession` can handle this error to know that the user cancelled the login.
 export const CANCELLATION_ERROR = "Cancelled";
+
+export function errorMessage(error: unknown): string {
+  return error &&
+    typeof error === "object" &&
+    "message" in error &&
+    typeof error.message === "string"
+    ? error.message
+    : String(error);
+}
+
+export function toError(cause: unknown): Error {
+  return cause instanceof Error
+    ? cause
+    : new Error(errorMessage(cause), { cause });
+}

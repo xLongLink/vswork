@@ -68,15 +68,20 @@ class TestSessionEngine {
         ];
     this.initialized = secrets.get(storageKey).then((value) => {
       if (value) {
-        const stored: vscode.AuthenticationSession[] = JSON.parse(value);
-        this.sessions = stored.map((session) => ({
-          ...session,
-          account: {
-            ...session.account,
-            label: `${session.account.label}${accountLabelSuffix}`,
-          },
-          authorizationServer: vscode.Uri.from(session.authorizationServer!),
-        }));
+        const stored = github.parseSessions(value);
+        this.sessions = stored.map((session) => {
+          assert.ok(session?.account?.label && session.authorizationServer);
+          return {
+            ...session,
+            account: {
+              id: String(session.account.id),
+              icon:
+                session.account.icon && vscode.Uri.from(session.account.icon),
+              label: `${session.account.label}${accountLabelSuffix}`,
+            },
+            authorizationServer: vscode.Uri.from(session.authorizationServer),
+          };
+        });
       }
     });
   }
@@ -103,21 +108,22 @@ class TestSessionEngine {
     );
   }
 
-  async createSession(
+  createSession(
     scopes: readonly string[],
     options?: vscode.AuthenticationProviderSessionOptions,
   ): Promise<vscode.AuthenticationSession> {
     this.creations.push({ scopes, options });
     const session = { ...this.sessions[0], scopes };
     this.changes.fire({ added: [session], removed: [], changed: [] });
-    return session;
+    return Promise.resolve(session);
   }
 
-  async removeSession(id: string): Promise<void> {
+  removeSession(id: string): Promise<void> {
     this.removals.push(id);
     const removed = this.sessions.filter((session) => session.id === id);
     this.sessions = this.sessions.filter((session) => session.id !== id);
     this.changes.fire({ added: [], removed, changed: [] });
+    return Promise.resolve();
   }
 
   dispose(): void {
@@ -129,8 +135,14 @@ class TestSessionEngine {
 suite("GitHub Enterprise multi-host provider", () => {
   const a = vscode.Uri.parse("https://a.example");
   const b = vscode.Uri.parse("https://b.example/Deployment");
-  let registration: sinon.SinonStub;
-  let picker: sinon.SinonStub;
+  let registration: sinon.SinonStub<
+    Parameters<typeof vscode.authentication.registerAuthenticationProvider>,
+    vscode.Disposable
+  >;
+  let picker: sinon.SinonStub<
+    Parameters<typeof vscode.window.showQuickPick>,
+    ReturnType<typeof vscode.window.showQuickPick>
+  >;
   const disposables: vscode.Disposable[] = [];
 
   setup(() => {
@@ -167,7 +179,9 @@ suite("GitHub Enterprise multi-host provider", () => {
     disposables
       .splice(0)
       .reverse()
-      .forEach((disposable) => disposable.dispose());
+      .forEach((disposable) => {
+        disposable.dispose();
+      });
     sinon.restore();
   });
 
@@ -211,7 +225,7 @@ suite("GitHub Enterprise multi-host provider", () => {
         providers: registration.getCalls().map((call) => ({
           id: call.args[0],
           label: call.args[1],
-          servers: call.args[3].supportedAuthorizationServers.map(
+          servers: call.args[3]?.supportedAuthorizationServers?.map(
             (uri: vscode.Uri) => uri.toString(),
           ),
         })),
@@ -336,10 +350,10 @@ suite("GitHub Enterprise multi-host provider", () => {
       {
         issuer: session.authorizationServer?.toString(),
         creations: engines.map((engine) => engine.creations.length),
-        labels: picker.firstCall.args[0].map(
+        labels: (await picker.firstCall.args[0]).map(
           (item: vscode.QuickPickItem) => item.label,
         ),
-        title: picker.firstCall.args[1].title,
+        title: picker.firstCall.args[1]?.title,
       },
       {
         issuer: "https://b.example/Deployment/login/oauth",

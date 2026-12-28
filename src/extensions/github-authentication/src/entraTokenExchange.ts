@@ -6,7 +6,7 @@
 import * as vscode from "vscode";
 import { Config } from "./config";
 import { AccountLinks } from "./common/accountLinks";
-import { CANCELLATION_ERROR } from "./common/errors";
+import { CANCELLATION_ERROR, errorMessage } from "./common/errors";
 import { fetchUserInfo, IGitHubUserInfo } from "./common/gitHubAccount";
 import { IHttpClient, IHttpResponse } from "./common/http";
 import { Log } from "./common/logger";
@@ -320,7 +320,7 @@ export class EntraTokenExchange {
       return await this.discoverAccount(discoveryToken);
     } catch (e) {
       const reason =
-        e instanceof EntraTokenExchangeError ? e.failure : (e?.message ?? e);
+        e instanceof EntraTokenExchangeError ? e.failure : errorMessage(e);
       this._logger.info(
         `No GitHub account is linked to the probed Microsoft identity: ${reason}`,
       );
@@ -365,7 +365,7 @@ export class EntraTokenExchange {
       }
     } catch (e) {
       this._logger.warn(
-        `Could not revoke the token minted to check for a Microsoft link: ${e?.message ?? e}. It expires on its own.`,
+        `Could not revoke the token minted to check for a Microsoft link: ${errorMessage(e)}. It expires on its own.`,
       );
     }
   }
@@ -433,10 +433,10 @@ export class EntraTokenExchange {
       acquired = await this._microsoft.getToken({ forceNewSession, account });
     } catch (e) {
       if (isCancellation(e)) {
-        throw new Error(CANCELLATION_ERROR);
+        throw new Error(CANCELLATION_ERROR, { cause: e });
       }
       this._logger.error(
-        `Could not acquire a Microsoft access token: ${e?.message ?? e}`,
+        `Could not acquire a Microsoft access token: ${errorMessage(e)}`,
       );
       throw new EntraTokenExchangeError(
         EntraTokenExchangeFailure.MicrosoftSignIn,
@@ -478,7 +478,7 @@ export class EntraTokenExchange {
       );
     } catch (e) {
       this._logger.error(
-        `Could not resolve the GitHub account for the Microsoft sign in: ${e?.message ?? e}`,
+        `Could not resolve the GitHub account for the Microsoft sign in: ${errorMessage(e)}`,
       );
       throw new EntraTokenExchangeError(
         EntraTokenExchangeFailure.Identity,
@@ -564,7 +564,7 @@ export class EntraTokenExchange {
       });
     } catch (e) {
       this._logger.error(
-        `Could not reach GitHub to exchange the Microsoft token: ${e?.message ?? e}`,
+        `Could not reach GitHub to exchange the Microsoft token: ${errorMessage(e)}`,
       );
       throw new EntraTokenExchangeError(
         EntraTokenExchangeFailure.Network,
@@ -715,7 +715,7 @@ export class EntraTokenExchange {
   private traceFailure(status: number, record: Record<string, unknown>): void {
     const explanation = ["error_description", "error_uri"]
       .filter((field) => typeof record[field] === "string")
-      .map((field) => `${field}=${record[field]}`);
+      .map((field) => `${field}=${String(record[field])}`);
     this._logger.trace(
       `The GitHub token exchange answered HTTP ${status} ${explanation.length ? explanation.join(" ") : "with no further explanation"}.`,
     );
@@ -771,7 +771,7 @@ function isCancellation(e: unknown): boolean {
   if (e === CANCELLATION_ERROR) {
     return true;
   }
-  const message = (e as Error | undefined)?.message;
+  const message = errorMessage(e);
   // The Microsoft provider reports a dismissed consent prompt with its own message.
   return (
     message === CANCELLATION_ERROR ||

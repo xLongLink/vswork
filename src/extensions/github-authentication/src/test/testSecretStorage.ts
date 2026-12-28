@@ -17,32 +17,34 @@ export class TestSecretStorage
   /** Set to make every store and every delete fail, the way a locked or unavailable keychain does. */
   writeError: Error | undefined;
 
-  async keys(): Promise<string[]> {
-    return [...this.values.keys()];
+  keys(): Promise<string[]> {
+    return Promise.resolve([...this.values.keys()]);
   }
-  async get(key: string): Promise<string | undefined> {
-    return this.values.get(key);
+  get(key: string): Promise<string | undefined> {
+    return Promise.resolve(this.values.get(key));
   }
 
-  async store(key: string, value: string): Promise<void> {
+  store(key: string, value: string): Promise<void> {
     if (this.writeError) {
-      throw this.writeError;
+      return Promise.reject(this.writeError);
     }
     // Like the product's storage, writing the value already held changes nothing and says nothing.
     if (this.values.get(key) === value) {
-      return;
+      return Promise.resolve();
     }
     this.values.set(key, value);
     this.changes.fire({ key });
+    return Promise.resolve();
   }
 
-  async delete(key: string): Promise<void> {
+  delete(key: string): Promise<void> {
     if (this.writeError) {
-      throw this.writeError;
+      return Promise.reject(this.writeError);
     }
     if (this.values.delete(key)) {
       this.changes.fire({ key });
     }
+    return Promise.resolve();
   }
 
   dispose(): void {

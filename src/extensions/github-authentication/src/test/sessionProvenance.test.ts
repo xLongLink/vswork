@@ -14,6 +14,7 @@ import { ExtensionHost, getFlows, GitHubTarget } from "../flows";
 import {
   AuthProviderType,
   GitHubSessionEngine,
+  parseSessions,
   UriEventHandler,
 } from "../github";
 import { GitHubServer, IGitHubServer, IGitHubToken } from "../githubServer";
@@ -51,7 +52,7 @@ suite("GitHub session provenance", () => {
   function createHarness(
     type: AuthProviderType,
     baseUri: vscode.Uri,
-    initial: vscode.AuthenticationSession[],
+    initial: vscode.AuthenticationSession[] | string,
     authorizationServer = vscode.Uri.joinPath(baseUri, "/login/oauth"),
   ) {
     const logger = new Log(type);
@@ -60,7 +61,8 @@ suite("GitHub session provenance", () => {
     disposables.push(emitter);
     const linkSecrets = new TestSecretStorage();
     disposables.push(linkSecrets);
-    let stored = JSON.stringify(initial);
+    let stored =
+      typeof initial === "string" ? initial : JSON.stringify(initial);
     const writes: string[] = [];
     const changes: vscode.AuthenticationProviderAuthenticationSessionsChangeEvent[] =
       [];
@@ -77,14 +79,16 @@ suite("GitHub session provenance", () => {
             ? ` - ${baseUri.authority}${baseUri.path.replace(/\/+$/, "")}`
             : undefined,
         _keychain: {
-          getToken: async () => stored,
-          setToken: async (value: string) => {
+          getToken: () => Promise.resolve(stored),
+          setToken: (value: string) => {
             stored = value;
             writes.push(value);
+            return Promise.resolve();
           },
-          deleteToken: async () => {
+          deleteToken: () => {
             stored = "";
             writes.push("");
+            return Promise.resolve();
           },
         },
         _githubServer: {
@@ -92,20 +96,24 @@ suite("GitHub session provenance", () => {
             fallbackCalls++;
             return baseUri;
           },
-          login: async (...args: Parameters<IGitHubServer["login"]>) => {
+          login: (...args: Parameters<IGitHubServer["login"]>) => {
             loginHints.push(args[3]);
-            return { token: "test-new-token", authorizationServer };
+            return Promise.resolve({
+              token: "test-new-token",
+              authorizationServer,
+            });
           },
-          getUserInfo: async () => {
+          getUserInfo: () => {
             userInfoCalls++;
-            return {
+            return Promise.resolve({
               id: "42",
               accountName: "octocat",
               avatarUrl: "https://avatars.example/42",
-            };
+            });
           },
-          logout: async (removed: vscode.AuthenticationSession) => {
+          logout: (removed: vscode.AuthenticationSession) => {
             revocations.push(removed.id);
+            return Promise.resolve();
           },
           sendAdditionalTelemetryInfo: async () => {},
         },
@@ -132,7 +140,7 @@ suite("GitHub session provenance", () => {
         >(),
         _restoresTried: new Set<string>(),
         _microsoftGeneration: 0,
-        _microsoft: { getAccounts: async () => [] },
+        _microsoft: { getAccounts: () => Promise.resolve([]) },
         _sessionChangeEmitter: emitter,
       },
     ) as TestSessionProvider;
@@ -163,6 +171,27 @@ suite("GitHub session provenance", () => {
     };
   }
 
+  test("a malformed stored entry does not prevent migration of a legacy numeric account ID", async () => {
+    const original = session("legacy");
+    const harness = createHarness(
+      AuthProviderType.github,
+      vscode.Uri.parse("https://github.com"),
+      JSON.stringify([
+        null,
+        { ...original, account: { id: 42, displayName: "octocat" } },
+      ]),
+    );
+    const sessions = await harness.provider.getCachedSessions();
+    assert.deepStrictEqual(
+      sessions.map((s) => [s.id, s.account.id, s.account.label]),
+      [["legacy", "42", "octocat"]],
+    );
+    assert.deepStrictEqual(
+      JSON.parse(harness.stored),
+      JSON.parse(JSON.stringify(sessions)),
+    );
+  });
+
   test("creates host labels at the engine boundary while preserving native IDs and saved usernames", async () => {
     const base = vscode.Uri.parse("https://tenant.ghe.com");
     const original = session("native-session-id");
@@ -185,7 +214,7 @@ suite("GitHub session provenance", () => {
         accountId: created.account.id,
         labels: [loaded.account.label, created.account.label],
         loginHints: harness.loginHints,
-        storedLabel: JSON.parse(harness.stored)[0].account.label,
+        storedLabel: parseSessions(harness.stored)[0]?.account?.label,
         sameSession:
           cached === created && harness.changes[0].added?.[0] === created,
       },
@@ -355,7 +384,7 @@ suite("GitHub session provenance", () => {
             sameSession:
               created === held && harness.changes[0].added?.[0] === created,
             changes: harness.changes,
-            writes: harness.writes.map((value) => JSON.parse(value)),
+            writes: harness.writes.map((value): unknown => JSON.parse(value)),
             reloaded: reloaded.map((session) =>
               session.authorizationServer?.toString(),
             ),
@@ -504,8 +533,8 @@ suite("GitHub server token provenance", () => {
           _redirectEndpoint: "https://vscode.dev/redirect",
           _logger: { info: () => {} },
           _entraTokenExchange: {
-            login: async () => exchanged,
-            renew: async () => renewed,
+            login: () => Promise.resolve(exchanged),
+            renew: () => Promise.resolve(renewed),
           },
         }) as GitHubServer;
         const describe = (result: IGitHubToken) => ({

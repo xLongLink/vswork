@@ -132,27 +132,27 @@ class RecordingCachedPca implements ICachedPublicClientApplication {
   readonly clientId = "test-client";
   readonly isBrokerAvailable = false;
 
-  async acquireTokenSilent(
+  acquireTokenSilent(
     _request: SilentFlowRequest,
   ): Promise<AuthenticationResult> {
-    return makeAuthenticationResult();
+    return Promise.resolve(makeAuthenticationResult());
   }
-  async acquireTokenInteractive(
+  acquireTokenInteractive(
     request: InteractiveRequest,
   ): Promise<AuthenticationResult> {
     this.interactiveRequests.push(request);
-    return makeAuthenticationResult();
+    return Promise.resolve(makeAuthenticationResult());
   }
-  async acquireTokenByDeviceCode(
+  acquireTokenByDeviceCode(
     request: Omit<DeviceCodeRequest, "deviceCodeCallback">,
   ): Promise<AuthenticationResult | null> {
     this.deviceCodeRequests.push(request);
-    return makeAuthenticationResult();
+    return Promise.resolve(makeAuthenticationResult());
   }
-  async acquireTokenByRefreshToken(
+  acquireTokenByRefreshToken(
     _request: RefreshTokenRequest,
   ): Promise<AuthenticationResult | null> {
-    return null;
+    return Promise.resolve(null);
   }
   async removeAccount(_account: AccountInfo): Promise<void> {}
 

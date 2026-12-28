@@ -11,6 +11,7 @@ import {
   SecretStorage,
 } from "vscode";
 import { AccountInfo } from "@azure/msal-node";
+import { parseStringArray } from "./storage";
 
 export interface IAccountAccess {
   onDidAccountAccessChange: Event<void>;
@@ -169,7 +170,7 @@ class AccountAccessSecretStorage
         const oldKey = `accounts-${this._cloudName}-${clientId}-${authority}`;
         const value = await this._secretStorage.get(oldKey);
         if (value) {
-          const parsed = JSON.parse(value) as string[];
+          const parsed = parseStringArray(value);
           parsed.forEach((v) => allValues.add(v));
         }
       }
@@ -189,7 +190,7 @@ class AccountAccessSecretStorage
     if (!value) {
       return undefined;
     }
-    return JSON.parse(value);
+    return parseStringArray(value);
   }
 
   store(value: string[]): Thenable<void> {

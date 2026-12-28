@@ -76,7 +76,7 @@ export async function acquireTokensSilently(
     results: settled.flatMap((outcome) =>
       outcome.status === "fulfilled" ? [outcome.value] : [],
     ),
-    failures: settled.flatMap((outcome) =>
+    failures: settled.flatMap((outcome): unknown[] =>
       outcome.status === "rejected" ? [outcome.reason] : [],
     ),
   };

@@ -4,27 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { EventEmitter, Event, Disposable } from "vscode";
+import { CANCELLATION_ERROR, toError } from "./errors";
 
 export interface PromiseAdapter<T, U> {
   (
     value: T,
     resolve: (value: U | PromiseLike<U>) => void,
-    reject: (reason: any) => void,
-  ): any;
+    reject: (reason: Error) => void,
+  ): void | Promise<void>;
 }
-
-const passthrough = (value: any, resolve: (value?: any) => void) =>
-  resolve(value);
 
 /**
  * Return a promise that resolves with the next emitted event, or with some future
  * event as decided by an adapter.
  *
- * If specified, the adapter is a function that will be called with
+ * The adapter is a function that will be called with
  * `(event, resolve, reject)`. It will be called once per event until it resolves or
  * rejects.
- *
- * The default adapter is the passthrough function `(value, resolve) => resolve(value)`.
  *
  * @param event the event
  * @param adapter controls resolution of the returned promise
@@ -32,18 +28,18 @@ const passthrough = (value: any, resolve: (value?: any) => void) =>
  */
 export function promiseFromEvent<T, U>(
   event: Event<T>,
-  adapter: PromiseAdapter<T, U> = passthrough,
+  adapter: PromiseAdapter<T, U>,
 ): { promise: Promise<U>; cancel: EventEmitter<void> } {
   let subscription: Disposable;
   const cancel = new EventEmitter<void>();
   return {
     promise: new Promise<U>((resolve, reject) => {
-      cancel.event((_) => reject("Cancelled"));
+      cancel.event(() => reject(new Error(CANCELLATION_ERROR)));
       subscription = event((value: T) => {
         try {
           Promise.resolve(adapter(value, resolve, reject)).catch(reject);
         } catch (error) {
-          reject(error);
+          reject(toError(error));
         }
       });
     }).then(
@@ -115,4 +111,8 @@ export class Sequencer {
       () => promiseTask(),
     ));
   }
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
