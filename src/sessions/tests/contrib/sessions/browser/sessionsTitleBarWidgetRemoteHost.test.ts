@@ -108,12 +108,18 @@ suite("SessionsTitleBarWidget - Remote Host", () => {
       _serviceBrand: undefined,
     });
     hoverService.setupDelayedHover.returns(Disposable.None);
-    hoverService.setupManagedHover.returns({
-      ...Disposable.None,
-      show: () => {},
-      hide: () => {},
-      update: () => {},
-    });
+    let lastHover: Parameters<IHoverService["setupManagedHover"]> | undefined;
+    hoverService.setupManagedHover.callsFake(
+      (...args: Parameters<IHoverService["setupManagedHover"]>) => {
+        lastHover = args;
+        return {
+          ...Disposable.None,
+          show: () => {},
+          hide: () => {},
+          update: () => {},
+        };
+      },
+    );
     const feedback = store.add(new SessionActionFeedback());
     const action = new SubmenuItemAction(
       {
@@ -177,8 +183,7 @@ suite("SessionsTitleBarWidget - Remote Host", () => {
       onDidChangeProviders,
       onDidChangeSessionTypes,
       presentation: (truncated = true) => {
-        const hover = hoverService.setupManagedHover.lastCall;
-        const target = hover?.args[1];
+        const target = lastHover?.[1];
         if (target && container.contains(target)) {
           Object.defineProperties(target, {
             clientWidth: { configurable: true, value: 100 },
@@ -186,7 +191,7 @@ suite("SessionsTitleBarWidget - Remote Host", () => {
           });
         }
         const hoverContent =
-          target && container.contains(target) ? hover.args[2] : undefined;
+          target && container.contains(target) ? lastHover?.[2] : undefined;
         return {
           text: container.textContent,
           ariaLabel: container.getAttribute("aria-label"),

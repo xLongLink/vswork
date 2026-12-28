@@ -550,6 +550,9 @@ function createSession(
 }
 
 suite("Sessions - SessionsList", () => {
+  const getStatusIcon = SessionsListModelService.prototype.getStatusIcon.bind(
+    SessionsListModelService.prototype,
+  );
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
   const noHeaderStatusTrigger = {
     pending: constObservable(false),
@@ -624,7 +627,7 @@ suite("Sessions - SessionsList", () => {
       harness.instantiationService.stub(
         ISessionsListModelService,
         "getStatusIcon",
-        SessionsListModelService.prototype.getStatusIcon,
+        getStatusIcon,
       );
       harness.instantiationService
         .get(IStorageService)
@@ -1282,7 +1285,7 @@ suite("Sessions - SessionsList", () => {
       harness.instantiationService.stub(
         ISessionsListModelService,
         "getStatusIcon",
-        SessionsListModelService.prototype.getStatusIcon,
+        getStatusIcon,
       );
       const container = harness.createContainer(400, 700);
       const list = harness.store.add(
@@ -8833,7 +8836,7 @@ suite("Sessions - SessionsList", () => {
       harness.instantiationService.stub(
         ISessionsListModelService,
         "getStatusIcon",
-        SessionsListModelService.prototype.getStatusIcon,
+        getStatusIcon,
       );
       harness.instantiationService.stub(
         IAccessibilityService,
@@ -10681,12 +10684,10 @@ suite("Sessions - SessionsList", () => {
       );
       first.list.dispose();
 
-      const persisted = JSON.parse(
-        storageService.get(
-          "sessionsListControl.sectionCollapseState",
-          StorageScope.PROFILE,
-        )!,
-      ) as Record<string, boolean>;
+      const persisted = storageService.getObject<Record<string, boolean>>(
+        "sessionsListControl.sectionCollapseState",
+        StorageScope.PROFILE,
+      )!;
       const resourceStateId = `workspace:${workspaceResource.toString()}`;
       assert.strictEqual(persisted[resourceStateId], true);
       assert.strictEqual(persisted[`workspace:${originalLabel}`], undefined);
@@ -10742,12 +10743,10 @@ suite("Sessions - SessionsList", () => {
           expanded: list
             .getItemRow({ section: `workspace:${label}` })
             ?.getAttribute("aria-expanded"),
-          persisted: JSON.parse(
-            storageService.get(
-              "sessionsListControl.sectionCollapseState",
-              StorageScope.PROFILE,
-            )!,
-          ),
+          persisted: storageService.getObject<Record<string, boolean>>(
+            "sessionsListControl.sectionCollapseState",
+            StorageScope.PROFILE,
+          )!,
         },
         {
           expanded: "false",
@@ -10884,7 +10883,7 @@ suite("Sessions - SessionsList", () => {
           StorageScope.PROFILE,
           StorageTarget.USER,
         );
-      const read = (key: string) =>
+      const read = (key: string): unknown =>
         JSON.parse(storageService.get(key, StorageScope.PROFILE) ?? "null");
       store("sessionsListControl.localGroups", {
         groups: [
@@ -11772,7 +11771,7 @@ suite("Sessions - SessionsList", () => {
         },
       );
       const storageService = harness.instantiationService.get(IStorageService);
-      const storedState = () => {
+      const storedState = (): unknown => {
         const raw = storageService.get(
           "sessionsListControl.sessionGroupExpansionState",
           StorageScope.PROFILE,
@@ -12834,7 +12833,7 @@ suite("Sessions - SessionsList", () => {
         }),
       );
       list.layout(1400, 400);
-      const stored = (key: string) => {
+      const stored = (key: string): unknown => {
         const raw = harness.instantiationService
           .get(IStorageService)
           .get(`sessionsListControl.${key}`, StorageScope.PROFILE);
@@ -22617,11 +22616,10 @@ suite("Sessions - SessionsList", () => {
         isGroupExpanded: (list: TestSessionsList) =>
           list.getItemRow({ group: group.id })?.getAttribute("aria-expanded"),
         persisted: () =>
-          JSON.parse(
-            storageService.get(
-              "sessionsListControl.sectionCollapseState",
-              StorageScope.PROFILE,
-            ) ?? "{}",
+          storageService.getObject<Record<string, boolean>>(
+            "sessionsListControl.sectionCollapseState",
+            StorageScope.PROFILE,
+            {},
           ),
       };
     }
@@ -22717,11 +22715,10 @@ suite("Sessions - SessionsList", () => {
             pinnedExpanded: list
               .getItemRow({ section: "pinned" })
               ?.getAttribute("aria-expanded"),
-            persisted: JSON.parse(
-              storageService.get(
-                "sessionsListControl.sectionCollapseState",
-                StorageScope.PROFILE,
-              ) ?? "{}",
+            persisted: storageService.getObject<Record<string, boolean>>(
+              "sessionsListControl.sectionCollapseState",
+              StorageScope.PROFILE,
+              {},
             ),
           },
           {
@@ -22819,11 +22816,10 @@ suite("Sessions - SessionsList", () => {
       );
       list.layout(options.height ?? 300, 400);
       const persistedCollapseState = () =>
-        JSON.parse(
-          storageService.get(
-            "sessionsListControl.sectionCollapseState",
-            StorageScope.PROFILE,
-          ) ?? "{}",
+        storageService.getObject<Record<string, boolean>>(
+          "sessionsListControl.sectionCollapseState",
+          StorageScope.PROFILE,
+          {},
         );
       const search = (pattern: string) => {
         list.openFind();
@@ -29642,7 +29638,7 @@ suite("Sessions - SessionsList", () => {
         harness.instantiationService.stub(
           ISessionsListModelService,
           "getStatusIcon",
-          SessionsListModelService.prototype.getStatusIcon,
+          getStatusIcon,
         );
         harness.instantiationService.stub(
           IAccessibilityService,
@@ -33753,7 +33749,7 @@ suite("Sessions - SessionsList", () => {
               ".session-chat-folder-row .session-description",
             );
             return [
-              item.querySelector(".session-chat-title")?.textContent,
+              item.querySelector(".session-chat-title")!.textContent,
               {
                 message: statusElement?.textContent,
                 hover: statusElement
@@ -33764,7 +33760,7 @@ suite("Sessions - SessionsList", () => {
                   .closest(".monaco-list-row")
                   ?.getAttribute("aria-label"),
               },
-            ];
+            ] as const;
           }),
         );
 
@@ -34318,7 +34314,7 @@ suite("Sessions - SessionsList", () => {
           instantiationService.stub(
             ISessionsListModelService,
             "getStatusIcon",
-            SessionsListModelService.prototype.getStatusIcon,
+            getStatusIcon,
           );
         },
       );
@@ -35898,7 +35894,7 @@ suite("Sessions - SessionsList", () => {
               ? mainWindow.getComputedStyle(twistie)
               : undefined;
             return [
-              item.querySelector(".session-title")?.textContent,
+              item.querySelector(".session-title")!.textContent,
               {
                 expanded: row?.getAttribute("aria-expanded"),
                 hasSessionChatTwistie: twistie?.classList.contains(
@@ -35919,7 +35915,7 @@ suite("Sessions - SessionsList", () => {
                   ? mainWindow.getComputedStyle(icon).visibility
                   : undefined,
               },
-            ];
+            ] as const;
           },
         ),
       );
@@ -37887,7 +37883,7 @@ suite("Sessions - SessionsList", () => {
       harness.instantiationService.stub(
         ISessionsListModelService,
         "getStatusIcon",
-        SessionsListModelService.prototype.getStatusIcon,
+        getStatusIcon,
       );
       const container = harness.createContainer();
       const list = harness.store.add(

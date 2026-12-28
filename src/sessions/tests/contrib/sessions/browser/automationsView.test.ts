@@ -4721,8 +4721,8 @@ suite("AutomationsCardsWidget", () => {
       ...NullHoverService,
       setupManagedHover: (delegate, element, content, options) => {
         if (element.classList.contains("automations-card-folder")) {
-          assert.strictEqual(typeof content, "string");
-          tooltips.push(String(content));
+          assert.ok(typeof content === "string");
+          tooltips.push(content);
         }
         return NullHoverService.setupManagedHover(
           delegate,
@@ -5313,9 +5313,8 @@ suite("AutomationsCardsWidget", () => {
         if (target.classList.contains("automations-ownership-info")) {
           const content = (typeof options === "function" ? options() : options)
             .content;
-          tooltips.push(
-            typeof content === "string" ? content : String(content),
-          );
+          assert.ok(typeof content === "string");
+          tooltips.push(content);
         }
         return toDisposable(() => {});
       },
@@ -7701,11 +7700,10 @@ suite("AutomationsCardsWidget", () => {
       unreadVisible: section
         .querySelector(".automations-template-section-unread")
         ?.classList.contains("visible"),
-      stored: JSON.parse(
-        storageService.get(
-          SEEN_PLUGIN_AUTOMATION_TEMPLATES_STORAGE_KEY,
-          StorageScope.PROFILE,
-        ) ?? "[]",
+      stored: storageService.getObject<string[]>(
+        SEEN_PLUGIN_AUTOMATION_TEMPLATES_STORAGE_KEY,
+        StorageScope.PROFILE,
+        [],
       ),
     };
     summary.click();
@@ -7748,11 +7746,10 @@ suite("AutomationsCardsWidget", () => {
         initial,
         afterExpand,
         afterNewTemplate,
-        storedAfterSecondExpand: JSON.parse(
-          storageService.get(
-            SEEN_PLUGIN_AUTOMATION_TEMPLATES_STORAGE_KEY,
-            StorageScope.PROFILE,
-          ) ?? "[]",
+        storedAfterSecondExpand: storageService.getObject<string[]>(
+          SEEN_PLUGIN_AUTOMATION_TEMPLATES_STORAGE_KEY,
+          StorageScope.PROFILE,
+          [],
         ),
         recreated: {
           open: recreatedSection.open,

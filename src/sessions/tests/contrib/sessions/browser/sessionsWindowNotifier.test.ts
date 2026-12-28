@@ -912,8 +912,8 @@ suite("SessionsWindowNotifier", () => {
     assert.deepStrictEqual(
       sessions.opened.map((resource) => resource.toString()),
       [
-        ...Array(3).fill(ordinary.resource.toString()),
-        ...Array(3).fill(added.resource.toString()),
+        ...Array<string>(3).fill(ordinary.resource.toString()),
+        ...Array<string>(3).fill(added.resource.toString()),
         parent.resource.toString(),
       ],
     );

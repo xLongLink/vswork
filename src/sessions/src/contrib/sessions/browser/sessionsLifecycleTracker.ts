@@ -564,7 +564,7 @@ export class SessionsLifecycleTracker extends Disposable {
       return {};
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       return parsed && typeof parsed === "object"
         ? (parsed as Record<string, number>)
         : {};
@@ -774,7 +774,7 @@ export class SessionsLifecycleTracker extends Disposable {
       return map;
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
         for (const [id, value] of Object.entries(
           parsed as Record<string, unknown>,

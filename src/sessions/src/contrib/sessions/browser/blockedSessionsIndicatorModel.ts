@@ -753,16 +753,17 @@ export class BlockedSessionsIndicatorModel extends Disposable {
         ) {
           throw new Error("Invalid acknowledged blocked occurrence");
         }
-        const occurrence: Partial<
-          Record<keyof IAcknowledgedOccurrence, unknown>
-        > | null = entry[1];
+        const occurrence: unknown = entry[1];
         if (
           !occurrence ||
           typeof occurrence !== "object" ||
+          !("occurrenceId" in occurrence) ||
           typeof occurrence.occurrenceId !== "string" ||
+          !("reason" in occurrence) ||
           (occurrence.reason !== BlockedSessionReason.NeedsInput &&
             occurrence.reason !== BlockedSessionReason.FailingCI) ||
-          (occurrence.kind !== undefined &&
+          ("kind" in occurrence &&
+            occurrence.kind !== undefined &&
             occurrence.kind !== AcknowledgementKind.Ignored &&
             occurrence.kind !== AcknowledgementKind.Viewed)
         ) {
@@ -773,6 +774,7 @@ export class BlockedSessionsIndicatorModel extends Disposable {
           occurrenceId: occurrence.occurrenceId,
           reason: occurrence.reason,
           kind:
+            "kind" in occurrence &&
             occurrence.kind === AcknowledgementKind.Viewed
               ? AcknowledgementKind.Viewed
               : AcknowledgementKind.Ignored,

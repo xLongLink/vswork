@@ -568,11 +568,11 @@ export class FixtureContextMenuService
         view,
         actions,
         {
-          actionViewItemProvider: delegate.getActionViewItem,
+          actionViewItemProvider: delegate.getActionViewItem?.bind(delegate),
           context: delegate.getActionsContext?.() ?? null,
           actionRunner,
           getKeyBinding:
-            delegate.getKeyBinding ??
+            delegate.getKeyBinding?.bind(delegate) ??
             ((action) => this.keybindingService.lookupKeybinding(action.id)),
           getGroupTitle: getMenuActionGroupTitle,
         },

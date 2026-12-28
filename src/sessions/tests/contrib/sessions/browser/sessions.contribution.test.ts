@@ -12,6 +12,7 @@ import {
   ConfigurationScope,
   Extensions as ConfigurationExtensions,
   IConfigurationRegistry,
+  IRegisteredConfigurationPropertySchema,
 } from "@vswork/platform/configuration/common/configurationRegistry.js";
 import {
   KeybindingsRegistry,
@@ -43,49 +44,35 @@ const configurationRegistry = Registry.as<IConfigurationRegistry>(
   ConfigurationExtensions.Configuration,
 );
 // Capture the registered schema before configuration tests reset the shared registry.
+const properties: Record<
+  string,
+  Omit<IRegisteredConfigurationPropertySchema, "default"> & {
+    default?: unknown;
+  }
+> = configurationRegistry.getConfigurationProperties();
 const collapsedSectionStatusProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_LIST_SHOW_UNREAD_IN_COLLAPSED_SECTIONS_SETTING
-  ];
-const nestedStatusProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_LIST_NESTED_STATUS_SETTING
-  ];
-const showChatTabsProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_CHAT_TABS_SETTING
-  ];
+  properties[SESSIONS_LIST_SHOW_UNREAD_IN_COLLAPSED_SECTIONS_SETTING];
+const nestedStatusProperty = properties[SESSIONS_LIST_NESTED_STATUS_SETTING];
+const showChatTabsProperty = properties[SESSIONS_CHAT_TABS_SETTING];
 const markAsDoneConfettiProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_MARK_AS_DONE_CONFETTI_SETTING
-  ];
+  properties[SESSIONS_MARK_AS_DONE_CONFETTI_SETTING];
 const groupExternalSessionsProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING
-  ];
+  properties[SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING];
 const externalApplicationBadgeProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING
-  ];
+  properties[SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING];
 const externalApplicationBadgeShowFromProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING
-  ];
+  properties[SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING];
 const showArchivedByDefaultProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_LIST_SHOW_ARCHIVED_BY_DEFAULT_SETTING
-  ];
+  properties[SESSIONS_LIST_SHOW_ARCHIVED_BY_DEFAULT_SETTING];
 const canvasesSectionProperty =
-  configurationRegistry.getConfigurationProperties()[
-    SESSIONS_LIST_CANVASES_SECTION_SETTING
-  ];
-const sessionsSettingKeys = Object.keys(
-  configurationRegistry.getConfigurationProperties(),
-).filter((key) => key.startsWith("sessions."));
+  properties[SESSIONS_LIST_CANVASES_SECTION_SETTING];
+const sessionsSettingKeys = Object.keys(properties).filter((key) =>
+  key.startsWith("sessions."),
+);
 const pendingSessionProperties = [
   SESSIONS_DRAFTS_ENABLED_SETTING,
   SESSIONS_SEND_LATER_ENABLED_SETTING,
-].map((key) => configurationRegistry.getConfigurationProperties()[key]);
+].map((key) => properties[key]);
 
 suite("Sessions Contribution", () => {
   ensureNoDisposablesAreLeakedInTestSuite();

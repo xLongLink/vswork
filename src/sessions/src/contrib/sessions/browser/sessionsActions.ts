@@ -383,7 +383,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor) {
+    override run(accessor: ServicesAccessor) {
       const sessionsService = accessor.get(ISessionsService);
       const quickInputService = accessor.get(IQuickInputService);
       const sessionsListModelService = accessor.get(ISessionsListModelService);
@@ -854,7 +854,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
+    override run(accessor: ServicesAccessor): void {
       // In a chat window, the input of the chat its host shows, in that window; never another window's.
       const host = resolveSessionCommandTarget(accessor, [])?.host;
       if (host && getWindowHost(host).kind === SessionHostKind.ChatWindow) {
@@ -1103,7 +1103,7 @@ for (let index = 0; index < 9; index++) {
         });
       }
 
-      override async run(accessor: ServicesAccessor): Promise<void> {
+      override run(accessor: ServicesAccessor): void {
         if (isChatWindowFocused(accessor)) {
           return;
         }
@@ -1147,7 +1147,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
+    override run(accessor: ServicesAccessor): void {
       accessor.get(ISessionsService).closeAllSessions();
     }
   },
@@ -1222,10 +1222,12 @@ async function renameChatWithQuickInput(
   const newTitle = await quickInputService.input({
     value: initialTitle,
     prompt: localize("renameChat.prompt", "New chat title"),
-    validateInput: async (value) =>
-      value.trim()
-        ? undefined
-        : localize("renameChat.empty", "Title cannot be empty"),
+    validateInput: (value) =>
+      Promise.resolve(
+        value.trim()
+          ? undefined
+          : localize("renameChat.empty", "Title cannot be empty"),
+      ),
   });
   const trimmedTitle = newTitle?.trim();
   if (!trimmedTitle || trimmedTitle === initialTitle) {
@@ -3368,7 +3370,7 @@ export class SessionConversationActionsContribution
     reader: IReader,
   ): IDisposable {
     const store = new DisposableStore();
-    const that = this;
+    const sessionsService = this._sessionsService;
     const extUri = this._uriIdentityService.extUri;
 
     // Scope every entry to this session's toolbar: the menu is rendered once
@@ -3447,16 +3449,12 @@ export class SessionConversationActionsContribution
                   return;
                 }
               }
-              await that._sessionsService.openChat(
-                target,
-                targetChat.resource,
-                {
-                  from: resolveCommandOriginHost(accessor, [
-                    forwardedSession,
-                    ...rest,
-                  ]),
-                },
-              );
+              await sessionsService.openChat(target, targetChat.resource, {
+                from: resolveCommandOriginHost(accessor, [
+                  forwardedSession,
+                  ...rest,
+                ]),
+              });
             }
           },
         ),
@@ -3608,10 +3606,7 @@ registerAction2(
       });
     }
 
-    override async run(
-      accessor: ServicesAccessor,
-      ...args: unknown[]
-    ): Promise<void> {
+    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
       // Only a pane of the grid pins: a chat editor's host has no pane of the grid, which it would pin.
       const session = resolvePaneCommandTarget(
         accessor,
@@ -4101,10 +4096,7 @@ registerAction2(
       });
     }
 
-    override async run(
-      accessor: ServicesAccessor,
-      ...args: unknown[]
-    ): Promise<void> {
+    override run(accessor: ServicesAccessor, ...args: unknown[]): void {
       if (isChatWindowFocused(accessor)) {
         return;
       }
@@ -4198,7 +4190,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
+    override run(accessor: ServicesAccessor): void {
       const layoutService = accessor.get(IWorkbenchLayoutService);
       layoutService.setPartHidden(true, Parts.EDITOR_PART);
     }

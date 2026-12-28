@@ -1732,7 +1732,7 @@ suite("Sessions list context menus", () => {
 
   for (const isSessionsWindow of [true, false]) {
     for (const grouped of [true, false]) {
-      test(`the Appearance row for a ${grouped ? "group" : "section"} in the ${isSessionsWindow ? "Agents" : "editor"} window applies patches and resets one property at a time`, async () => {
+      test(`the Appearance row for a ${grouped ? "group" : "section"} in the ${isSessionsWindow ? "Agents" : "editor"} window applies patches and resets one property at a time`, () => {
         const session = createTestSession("Session", {
           workspaceLabel: "Workspace",
         }).session;
@@ -2499,7 +2499,7 @@ suite("Sessions list context menus", () => {
       new Menu(
         menuContainer,
         actions,
-        { getKeyBinding: delegate.getKeyBinding },
+        { getKeyBinding: delegate.getKeyBinding?.bind(delegate) },
         unthemedMenuStyles,
       ),
     );

@@ -1199,84 +1199,86 @@ suite("Move Chats Drag and Drop - sessions list feedback", () => {
         override canMoveSessionUnder(session: ISession): boolean {
           return session.chats.get().length <= 1;
         }
-        override async moveChat(
+        override moveChat(
           session: ISession,
           chat: IChat,
           destination: ISessionChatMoveTarget,
         ): Promise<void> {
-          moves.push(
-            `${chat.title.get()} -> ${destination.kind === "session" ? `${destination.session.title.get()} after ${destination.after?.title.get() ?? "(first)"}` : "new session"}`,
-          );
-          if (
-            options?.simulateMoves &&
-            destination.kind === "session" &&
-            destination.session === session
-          ) {
-            // The provider reorders its chats, which is the only order the list shows.
-            setChats(
-              session,
-              insertAfter(
-                session.chats.get().filter((candidate) => candidate !== chat),
-                chat,
-                destination.after,
-              ),
+          return asPromise(() => {
+            moves.push(
+              `${chat.title.get()} -> ${destination.kind === "session" ? `${destination.session.title.get()} after ${destination.after?.title.get() ?? "(first)"}` : "new session"}`,
             );
-            sessionsChanged.fire({
-              added: [],
-              removed: [],
-              changed: [session],
-            });
-            return;
-          }
-          if (options?.simulateMoves && destination.kind === "session") {
-            const arrived = listChat(
+            if (
+              options?.simulateMoves &&
+              destination.kind === "session" &&
+              destination.session === session
+            ) {
+              // The provider reorders its chats, which is the only order the list shows.
+              setChats(
+                session,
+                insertAfter(
+                  session.chats.get().filter((candidate) => candidate !== chat),
+                  chat,
+                  destination.after,
+                ),
+              );
+              sessionsChanged.fire({
+                added: [],
+                removed: [],
+                changed: [session],
+              });
+              return;
+            }
+            if (options?.simulateMoves && destination.kind === "session") {
+              const arrived = listChat(
+                chat.title.get(),
+                chat.updatedAt.get()?.getTime(),
+              );
+              setChats(
+                session,
+                session.chats.get().filter((candidate) => candidate !== chat),
+              );
+              setChats(
+                destination.session,
+                insertAfter(
+                  destination.session.chats.get(),
+                  arrived,
+                  destination.after,
+                ),
+              );
+              sessionsChanged.fire({
+                added: [],
+                removed: [],
+                changed: [session, destination.session],
+              });
+              chatMoved.fire({
+                from: { session, chat: chat.resource },
+                to: { session: destination.session, chat: arrived.resource },
+              });
+              return;
+            }
+            if (!options?.simulateMoves || destination.kind !== "newSession") {
+              return;
+            }
+            const promoted = listChat(
               chat.title.get(),
               chat.updatedAt.get()?.getTime(),
             );
+            const created = listSession(chat.title.get(), [], promoted);
             setChats(
               session,
               session.chats.get().filter((candidate) => candidate !== chat),
             );
-            setChats(
-              destination.session,
-              insertAfter(
-                destination.session.chats.get(),
-                arrived,
-                destination.after,
-              ),
-            );
+            sessions.push(created);
             sessionsChanged.fire({
-              added: [],
+              added: [created],
               removed: [],
-              changed: [session, destination.session],
+              changed: [session],
             });
             chatMoved.fire({
               from: { session, chat: chat.resource },
-              to: { session: destination.session, chat: arrived.resource },
+              to: { session: created, chat: promoted.resource },
             });
-            return;
-          }
-          if (!options?.simulateMoves || destination.kind !== "newSession") {
-            return;
-          }
-          const promoted = listChat(
-            chat.title.get(),
-            chat.updatedAt.get()?.getTime(),
-          );
-          const created = listSession(chat.title.get(), [], promoted);
-          setChats(
-            session,
-            session.chats.get().filter((candidate) => candidate !== chat),
-          );
-          sessions.push(created);
-          sessionsChanged.fire({
-            added: [created],
-            removed: [],
-            changed: [session],
-          });
-          chatMoved.fire({
-            from: { session, chat: chat.resource },
-            to: { session: created, chat: promoted.resource },
           });
         }
         override async moveSessionUnder(

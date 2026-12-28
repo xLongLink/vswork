@@ -115,20 +115,21 @@ interface ISessionCountsTelemetry {
   readonly allWorkspacesNotDone: number;
 }
 
+function isTelemetryData(data: unknown): data is Record<string, unknown> {
+  return typeof data === "object" && data !== null;
+}
+
 function isRequestSentTelemetry(
-  data: unknown,
-): data is IRequestSentTelemetry & ISessionCountsTelemetry {
+  data: Record<string, unknown>,
+): data is Record<string, unknown> & IRequestSentTelemetry {
   return (
-    typeof data === "object" &&
-    data !== null &&
-    typeof Reflect.get(data, "isNewSession") === "boolean" &&
-    typeof Reflect.get(data, "isNewChat") === "boolean" &&
-    typeof Reflect.get(data, "visibleSessionsCount") === "number" &&
-    typeof Reflect.get(data, "nonArchivedSessionListCount") === "number" &&
-    (Reflect.get(data, "isolationKind") === "worktree" ||
-      Reflect.get(data, "isolationKind") === "folder") &&
-    typeof Reflect.get(data, "totalAttachementCount") === "number" &&
-    typeof Reflect.get(data, "attachmentKinds") === "string"
+    typeof data.isNewSession === "boolean" &&
+    typeof data.isNewChat === "boolean" &&
+    typeof data.visibleSessionsCount === "number" &&
+    typeof data.nonArchivedSessionListCount === "number" &&
+    (data.isolationKind === "worktree" || data.isolationKind === "folder") &&
+    typeof data.totalAttachementCount === "number" &&
+    typeof data.attachmentKinds === "string"
   );
 }
 
@@ -158,9 +159,9 @@ class TestTelemetryService extends NullTelemetryServiceShape {
     repositoryCount: unknown;
   }[] = [];
   readonly requestSentEvents: IRequestSentTelemetry[] = [];
-  readonly requestSentPayloads: unknown[] = [];
-  readonly sessionCounts: ISessionCountsTelemetry[] = [];
-  readonly sessionSummaries: unknown[] = [];
+  readonly requestSentPayloads: Record<string, unknown>[] = [];
+  readonly sessionCounts: Record<keyof ISessionCountsTelemetry, unknown>[] = [];
+  readonly sessionSummaries: Record<string, unknown>[] = [];
   readonly workspaceFileCounts: number[] = [];
 
   constructor(telemetryLevel: TelemetryLevel) {
@@ -169,16 +170,20 @@ class TestTelemetryService extends NullTelemetryServiceShape {
   }
 
   override publicLog2(eventName?: string, data?: unknown): void {
-    if (eventName && typeof data === "object" && data !== null) {
+    if (!isTelemetryData(data)) {
+      assert.notStrictEqual(eventName, "agents/sessionSummary");
+      return;
+    }
+    if (eventName) {
       this.events.push({
         name: eventName,
-        copilotSku: Reflect.get(data, "copilotSku"),
+        copilotSku: data.copilotSku,
       });
       if (Object.hasOwn(data, "scope")) {
         this.changesActions.push({
           name: eventName,
-          scope: Reflect.get(data, "scope"),
-          repositoryCount: Reflect.get(data, "repositoryCount"),
+          scope: data.scope,
+          repositoryCount: data.repositoryCount,
         });
       }
     }
@@ -187,7 +192,7 @@ class TestTelemetryService extends NullTelemetryServiceShape {
     }
     if (eventName === "agents/requestSent" && isRequestSentTelemetry(data)) {
       this.requestSentPayloads.push(data);
-      const workspaceFileCount = Reflect.get(data, "workspaceFileCount");
+      const { workspaceFileCount } = data;
       if (typeof workspaceFileCount === "number") {
         this.workspaceFileCounts.push(workspaceFileCount);
       }
@@ -284,10 +289,7 @@ const LIFECYCLE_EVENTS = new Set([
 
 /** The emitted session action events, and the git and pull request counters of the first session summary. */
 function gitActionTelemetry(telemetryService: TestTelemetryService) {
-  const summary = telemetryService.sessionSummaries[0] as Record<
-    string,
-    unknown
-  >;
+  const summary = telemetryService.sessionSummaries[0];
   return {
     events: telemetryService.events
       .map((e) => e.name)
@@ -541,8 +543,8 @@ suite("SessionsTelemetryContribution", () => {
         }
 
         assert.deepStrictEqual(
-          telemetryService.sessionSummaries.map((summary) =>
-            Reflect.get(summary as object, "doneReason"),
+          telemetryService.sessionSummaries.map(
+            (summary) => summary.doneReason,
           ),
           [doneReason, doneReason, doneReason],
         );
@@ -574,8 +576,8 @@ suite("SessionsTelemetryContribution", () => {
       assert.deepStrictEqual(
         {
           registrations: registeredDisposableCount(contribution),
-          reasons: telemetryService.sessionSummaries.map((summary) =>
-            Reflect.get(summary as object, "doneReason"),
+          reasons: telemetryService.sessionSummaries.map(
+            (summary) => summary.doneReason,
           ),
         },
         { registrations: initial, reasons: ["deleted"] },
@@ -852,8 +854,8 @@ suite("SessionsTelemetryContribution", () => {
         options: { query: "hi" },
       });
       await timeout(0);
-      kinds[name] = telemetryService.requestSentPayloads.map((payload) =>
-        Reflect.get(payload as object, "workspaceKind"),
+      kinds[name] = telemetryService.requestSentPayloads.map(
+        (payload) => payload.workspaceKind,
       );
     }
 
@@ -1445,11 +1447,7 @@ suite("SessionsTelemetryContribution", () => {
 
     assert.deepStrictEqual(
       telemetryService.sessionSummaries.map((s) => {
-        const { typedCharacters, typedFileCount, folderCount } = s as {
-          typedCharacters: number;
-          typedFileCount: number;
-          folderCount: number;
-        };
+        const { typedCharacters, typedFileCount, folderCount } = s;
         return { typedCharacters, typedFileCount, folderCount };
       }),
       [{ typedCharacters: 8, typedFileCount: 2, folderCount: 1 }],
@@ -1530,9 +1528,7 @@ suite("SessionsTelemetryContribution", () => {
     onDidArchiveSession.fire(second);
 
     assert.deepStrictEqual(
-      telemetryService.sessionSummaries.map(
-        (s) => (s as { typedCharacters: number }).typedCharacters,
-      ),
+      telemetryService.sessionSummaries.map((s) => s.typedCharacters),
       [5, 3],
     );
   });
@@ -1591,9 +1587,7 @@ suite("SessionsTelemetryContribution", () => {
     onDidArchiveSession.fire(tracked);
 
     assert.deepStrictEqual(
-      telemetryService.sessionSummaries.map(
-        (s) => (s as { typedCharacters: number }).typedCharacters,
-      ),
+      telemetryService.sessionSummaries.map((s) => s.typedCharacters),
       [5],
     );
   });

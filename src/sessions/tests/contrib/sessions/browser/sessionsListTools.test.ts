@@ -4,8 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
+import { readInboxFlag } from "./sessionsViewTestUtils.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
+import { isArrayOf } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -93,15 +95,30 @@ function outline(nodes: readonly ITreeNodeOutput[]): unknown[] {
   );
 }
 
-function parse(result: IToolResult): {
-  readonly view: Record<string, unknown>;
-  readonly tree: readonly ITreeNodeOutput[];
-  readonly results: unknown[];
-  readonly skippedOperations?: number;
-} {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isTreeNode(value: unknown): value is ITreeNodeOutput {
+  return (
+    isRecord(value) &&
+    typeof value.type === "string" &&
+    typeof value.id === "string" &&
+    (value.label === undefined || typeof value.label === "string") &&
+    (value.title === undefined || typeof value.title === "string") &&
+    (value.collapsed === undefined || typeof value.collapsed === "boolean") &&
+    (value.current === undefined || typeof value.current === "boolean") &&
+    (value.hidden === undefined || typeof value.hidden === "boolean") &&
+    (value.children === undefined || isArrayOf(value.children, isTreeNode))
+  );
+}
+
+function parse(result: IToolResult) {
   const part = result.content[0];
   assert.ok(part?.kind === "text");
-  return JSON.parse(part.value);
+  const output: unknown = JSON.parse(part.value);
+  assert.ok(isRecord(output));
+  return output;
 }
 
 suite("Sessions - Sessions list tools", () => {
@@ -212,10 +229,10 @@ suite("Sessions - Sessions list tools", () => {
         return state.grouping;
       },
       get inboxAvailable(): boolean {
-        return Reflect.get(SessionsView.prototype, "inboxAvailable", this);
+        return readInboxFlag(this, "inboxAvailable");
       },
       get canEnterInbox(): boolean {
-        return Reflect.get(SessionsView.prototype, "canEnterInbox", this);
+        return readInboxFlag(this, "canEnterInbox");
       },
       offeredGroupings: DEFAULT_SESSIONS_GROUPINGS,
       configurationService,
@@ -227,7 +244,9 @@ suite("Sessions - Sessions list tools", () => {
       chatEntitlementService: { sentiment: { hidden: false } },
       sessionsControl: list,
       updateHeaderLayout: () => {},
-      setGrouping: SessionsView.prototype.setGrouping,
+      setGrouping(grouping: SessionsGrouping) {
+        return SessionsView.prototype.setGrouping.call(this, grouping);
+      },
     };
     const view = upcastPartial<SessionsView>({
       sessionsControl: list,
@@ -297,9 +316,19 @@ suite("Sessions - Sessions list tools", () => {
       read: async (
         parameters: Record<string, unknown> = {},
         sessionResource?: URI,
-      ) => parse(await invoke(read, parameters, sessionResource)),
-      organize: async (...operations: Record<string, unknown>[]) =>
-        parse(await invoke(organize, { operations })),
+      ) => {
+        const { view, tree } = parse(
+          await invoke(read, parameters, sessionResource),
+        );
+        assert.ok(isRecord(view) && isArrayOf(tree, isTreeNode));
+        return { view, tree };
+      },
+      organize: async (...operations: Record<string, unknown>[]) => {
+        const output = parse(await invoke(organize, { operations }));
+        const results = output.results;
+        assert.ok(isArrayOf(results, isRecord));
+        return { ...output, results };
+      },
     };
   }
 
@@ -395,8 +424,11 @@ suite("Sessions - Sessions list tools", () => {
     assert.deepStrictEqual(
       {
         results: results.map((result) => ({
-          ...(result as object),
-          id: (result as { id?: string }).id?.replace(/[0-9a-f-]{36}/, "<id>"),
+          ...result,
+          id:
+            typeof result.id === "string"
+              ? result.id.replace(/[0-9a-f-]{36}/, "<id>")
+              : result.id,
         })),
         tree: outline(tree),
         pinChanges: harness.pinChanges,
@@ -491,7 +523,9 @@ suite("Sessions - Sessions list tools", () => {
       ],
       memberships: Object.fromEntries([
         [source.sessionId, "source-group"],
-        ...attempts.map((attempt) => [attempt.sessionId, "comparison"]),
+        ...attempts.map(
+          (attempt) => [attempt.sessionId, "comparison"] as const,
+        ),
       ]),
       comparisons: [
         {

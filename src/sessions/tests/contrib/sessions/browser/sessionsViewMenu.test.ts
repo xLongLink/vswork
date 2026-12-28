@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
+import { readInboxFlag, readGrouping } from "./sessionsViewTestUtils.js";
 import { SubmenuAction } from "@vswork/core/common/actions.js";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { $, getActiveElement } from "@vswork/core/browser/dom.js";
@@ -409,7 +410,9 @@ suite("Sessions - View Menu", () => {
         SessionsView.prototype,
         "registerResetFiltersAction",
       ) as () => void,
-      resetFilters: SessionsView.prototype.resetFilters,
+      resetFilters() {
+        return SessionsView.prototype.resetFilters.call(this);
+      },
       syncFilterContextKeys: Reflect.get(
         SessionsView.prototype,
         "syncFilterContextKeys",
@@ -1843,21 +1846,17 @@ suite("Sessions - View Menu", () => {
           return this.currentGrouping;
         },
         get nonInboxGrouping(): SessionsGrouping {
-          return Reflect.get(SessionsView.prototype, "nonInboxGrouping", this);
+          return readGrouping(this, "nonInboxGrouping");
         },
         get storedNonInboxGrouping(): SessionsGrouping {
-          return Reflect.get(
-            SessionsView.prototype,
-            "storedNonInboxGrouping",
-            this,
-          );
+          return readGrouping(this, "storedNonInboxGrouping");
         },
         mountedNonInboxGrouping: undefined,
         get inboxAvailable(): boolean {
-          return Reflect.get(SessionsView.prototype, "inboxAvailable", this);
+          return readInboxFlag(this, "inboxAvailable");
         },
         get canEnterInbox(): boolean {
-          return Reflect.get(SessionsView.prototype, "canEnterInbox", this);
+          return readInboxFlag(this, "canEnterInbox");
         },
         offeredGroupings: DEFAULT_SESSIONS_GROUPINGS,
         configurationService,
@@ -1871,9 +1870,15 @@ suite("Sessions - View Menu", () => {
         scopedContextKeyService: contextKeyService,
         isHeaderInTitle: false,
         isInboxToggleFocused: () => false,
-        offersGrouping: SessionsView.prototype.offersGrouping,
-        setGrouping: SessionsView.prototype.setGrouping,
-        toggleInbox: SessionsView.prototype.toggleInbox,
+        offersGrouping(grouping: SessionsGrouping) {
+          return SessionsView.prototype.offersGrouping.call(this, grouping);
+        },
+        setGrouping(grouping: SessionsGrouping) {
+          return SessionsView.prototype.setGrouping.call(this, grouping);
+        },
+        toggleInbox() {
+          return SessionsView.prototype.toggleInbox.call(this);
+        },
         updateInboxAvailability: Reflect.get(
           SessionsView.prototype,
           "updateInboxAvailability",
@@ -3421,10 +3426,12 @@ suite("Sessions - View Menu", () => {
         sessionAttention: constObservable(attention),
       }),
     );
-    const run = async (target: ISession | ISession[] = session) =>
-      CommandsRegistry.getCommand(
-        "sessionsViewPane.inboxMergePullRequest",
-      )!.handler(harness.instantiationService, target);
+    const run = (target: ISession | ISession[] = session) =>
+      asPromise(() =>
+        CommandsRegistry.getCommand(
+          "sessionsViewPane.inboxMergePullRequest",
+        )!.handler(harness.instantiationService, target),
+      );
     const first = run();
     await started.p;
     const blocked = assert.rejects(run(), /no longer available/);
@@ -4040,7 +4047,9 @@ suite("Sessions - View Menu", () => {
           handler.showContextMenu(delegate);
         },
       },
-      showApplicationFilters: SessionsView.prototype.showApplicationFilters,
+      showApplicationFilters() {
+        return SessionsView.prototype.showApplicationFilters.call(this);
+      },
     };
     view.showApplicationFilters();
     const focusedAction = getActiveElement()?.textContent;

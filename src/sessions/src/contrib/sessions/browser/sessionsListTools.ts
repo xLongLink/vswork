@@ -222,11 +222,11 @@ export class ReadSessionsListTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "sessionsList.tool.read.invocationMessage",
         "Reading the Sessions list",
@@ -235,7 +235,7 @@ export class ReadSessionsListTool implements IToolImpl {
         "sessionsList.tool.read.pastTenseMessage",
         "Read the Sessions list",
       ),
-    };
+    });
   }
 
   async invoke(
@@ -370,12 +370,12 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
     const count = getOperations(context.parameters)?.length ?? 0;
-    return {
+    return Promise.resolve({
       invocationMessage:
         count === 1
           ? localize(
@@ -391,7 +391,7 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
         "sessionsList.tool.organize.pastTenseMessage",
         "Organized the Sessions list",
       ),
-    };
+    });
   }
 
   async invoke(
@@ -702,19 +702,21 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
           'Each filter needs "kind" (harness, environment, or application), a string "id", and a boolean "included".',
         );
       }
-      if (kind === "application" && typeof environment !== "string") {
-        throw new SessionsListToolInputError(
-          'An application filter needs the "environment" it belongs to.',
-        );
+      let filter: SessionFilter;
+      if (kind === "application") {
+        if (typeof environment !== "string") {
+          throw new SessionsListToolInputError(
+            'An application filter needs the "environment" it belongs to.',
+          );
+        }
+        filter = { kind, environment, id };
+      } else {
+        filter = { kind, id };
       }
-      const filter: SessionFilter =
-        kind === "application"
-          ? { kind, environment: environment as string, id }
-          : { kind, id };
       const option = options.get(sessionFilterKey(filter));
       if (!option) {
         throw new SessionsListToolInputError(
-          `There is no ${kind} filter "${id}"${kind === "application" ? ` in environment "${environment}"` : ""}. Use the filters that readSessionsList reports.`,
+          `There is no ${kind} filter "${id}"${filter.kind === "application" ? ` in environment "${filter.environment}"` : ""}. Use the filters that readSessionsList reports.`,
         );
       }
       return { filter: option, included };
@@ -985,7 +987,7 @@ function requiredString(
   const value = optionalString(operation, property);
   if (value === undefined) {
     throw new SessionsListToolInputError(
-      `"${operation.action}" needs "${property}".`,
+      `"${String(operation.action)}" needs "${property}".`,
     );
   }
   return value;

@@ -212,8 +212,9 @@ function createMockItemsModel(
   counts?: ICustomizationCounts,
 ): IAICustomizationItemsModel {
   const fakeItems = (n: number): readonly IAICustomizationListItem[] =>
-    Array.from({ length: n }, (): IAICustomizationListItem =>
-      Object.create(null),
+    Array.from(
+      { length: n },
+      (): IAICustomizationListItem => new (mock<IAICustomizationListItem>())(),
     );
 
   const sectionItems = new Map<
