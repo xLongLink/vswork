@@ -5,11 +5,10 @@
 
 import { Cancellation } from "@vscode/sync-api-common/lib/common/messageCancellation";
 import * as vscode from "vscode";
-import { RequestArgs } from "../commands/tsserverRequests";
 import { TypeScriptServiceConfiguration } from "../configuration/configuration";
 import { TelemetryReporter } from "../logging/telemetry";
 import Tracer from "../logging/tracer";
-import { CallbackMap, type CallbackItem } from "../tsServer/callbackMap";
+import { CallbackMap } from "../tsServer/callbackMap";
 import {
   RequestItem,
   RequestQueue,
@@ -62,14 +61,8 @@ export interface ITypeScriptServer {
   executeImpl(
     command: keyof TypeScriptRequests,
     args: unknown,
-    executeInfo: {
-      isAsync: boolean;
-      token?: vscode.CancellationToken;
-      expectsResult: boolean;
-      lowPriority?: boolean;
-      executionTarget?: ExecutionTarget;
-    },
-  ): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined>;
+    executeInfo: ExecuteInfo,
+  ): RequestExecution[];
 
   dispose(): void;
 }
@@ -100,7 +93,7 @@ export interface TsServerProcessFactory {
 export interface TsServerProcess {
   write(serverRequest: Proto.Request): void;
 
-  onData(handler: (data: Proto.Response) => void): void;
+  onData(handler: (data: Proto.Message) => void): void;
   onExit(
     handler: (
       code: number | null,
@@ -285,14 +278,8 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
   public executeImpl(
     command: keyof TypeScriptRequests,
     args: unknown,
-    executeInfo: {
-      isAsync: boolean;
-      token?: vscode.CancellationToken;
-      expectsResult: boolean;
-      lowPriority?: boolean;
-      executionTarget?: ExecutionTarget;
-    },
-  ): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+    executeInfo: ExecuteInfo,
+  ): RequestExecution[] {
     const request = this._requestQueue.createRequest(command, args);
     const requestInfo: RequestItem = {
       request,
@@ -303,32 +290,23 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
         executeInfo.lowPriority,
       ),
     };
-    let result: Promise<ServerResponse.Response<Proto.Response>> | undefined;
+    const traceId = getTraceId(args);
+    let result: RequestExecution;
     if (executeInfo.expectsResult) {
-      result = new Promise<ServerResponse.Response<Proto.Response>>(
+      result = new Promise<ServerResponse.Response<Proto.Response> | undefined>(
         (resolve, reject) => {
-          const item: CallbackItem<
-            ServerResponse.Response<Proto.Response> | undefined
-          > =
-            typeof request.arguments?.$traceId === "string"
-              ? {
-                  onSuccess: resolve as () =>
-                    ServerResponse.Response<Proto.Response> | undefined,
-                  onError: reject,
-                  queuingStartTime: Date.now(),
-                  isAsync: executeInfo.isAsync,
-                  command: request.command,
-                  traceId: request.arguments.$traceId,
-                }
-              : {
-                  onSuccess: resolve as () =>
-                    ServerResponse.Response<Proto.Response> | undefined,
-                  onError: reject,
-                  queuingStartTime: Date.now(),
-                  isAsync: executeInfo.isAsync,
-                  command: request.command,
-                };
-          this._callbacks.add(request.seq, item, executeInfo.isAsync);
+          this._callbacks.add(
+            request.seq,
+            {
+              traceId,
+              onSuccess: resolve,
+              onError: reject,
+              queuingStartTime: Date.now(),
+              isAsync: executeInfo.isAsync,
+              command: request.command,
+            },
+            executeInfo.isAsync,
+          );
           if (executeInfo.token) {
             const cancelViaSAB = isWebAndHasSharedArrayBuffers()
               ? Cancellation.addData(request)
@@ -364,8 +342,7 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
     }
 
     this._requestQueue.enqueue(requestInfo);
-    const traceId = (args as RequestArgs | undefined)?.$traceId;
-    if (args && typeof traceId === "string") {
+    if (traceId !== undefined) {
       const queueLength = this._requestQueue.length - 1;
       const pendingResponses = this._pendingResponses.size;
       const data: {
@@ -436,16 +413,17 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 
     try {
       this.write(serverRequest);
-      if (typeof serverRequest.arguments?.$traceId === "string") {
+      const traceId = getTraceId(serverRequest.arguments);
+      if (traceId !== undefined) {
         this._telemetryReporter.logTraceEvent(
           "TSServer.sendRequest",
-          serverRequest.arguments.$traceId,
+          traceId,
           JSON.stringify({ command: serverRequest.command }),
         );
       }
     } catch (err) {
       const callback = this.fetchCallback(serverRequest.seq);
-      callback?.onError(err);
+      callback?.onError(err instanceof Error ? err : new Error(String(err)));
     }
   }
 
@@ -483,7 +461,19 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
   }
 }
 
-interface ExecuteInfo {
+function getTraceId(args: unknown) {
+  return args &&
+    typeof args === "object" &&
+    "$traceId" in args &&
+    typeof args.$traceId === "string"
+    ? args.$traceId
+    : undefined;
+}
+
+export type RequestExecution =
+  Promise<ServerResponse.Response<Proto.Response> | undefined> | undefined;
+
+export interface ExecuteInfo {
   readonly isAsync: boolean;
   readonly token?: vscode.CancellationToken;
   readonly expectsResult: boolean;
@@ -504,6 +494,7 @@ class RequestRouter {
     private readonly servers: ReadonlyArray<{
       readonly server: ITypeScriptServer;
       canRun?(
+        this: void,
         command: keyof TypeScriptRequests,
         executeInfo: ExecuteInfo,
       ): boolean;
@@ -515,23 +506,21 @@ class RequestRouter {
     command: keyof TypeScriptRequests,
     args: unknown,
     executeInfo: ExecuteInfo,
-  ): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+  ): RequestExecution[] {
     if (
       RequestRouter.sharedCommands.has(command) &&
       typeof executeInfo.executionTarget === "undefined"
     ) {
       // Dispatch shared commands to all servers but use first one as the primary response
 
-      const requestStates: RequestState.State[] = this.servers.map(
-        () => RequestState.Unresolved,
-      );
+      const requestStates: RequestState[] = this.servers.map(() => Unresolved);
 
       // Also make sure we never cancel requests to just one server
       let token: vscode.CancellationToken | undefined = undefined;
       if (executeInfo.token) {
         const source = new vscode.CancellationTokenSource();
         executeInfo.token.onCancellationRequested(() => {
-          if (requestStates.some((state) => state === RequestState.Resolved)) {
+          if (requestStates.some((state) => state === Resolved)) {
             // Don't cancel.
             // One of the servers completed this request so we don't want to leave the other
             // in a different state.
@@ -542,9 +531,7 @@ class RequestRouter {
         token = source.token;
       }
 
-      const allRequests: Array<
-        Promise<ServerResponse.Response<Proto.Response>> | undefined
-      > = [];
+      const allRequests: RequestExecution[] = [];
 
       for (
         let serverIndex = 0;
@@ -561,9 +548,9 @@ class RequestRouter {
         if (request) {
           request.then(
             (result) => {
-              requestStates[serverIndex] = RequestState.Resolved;
+              requestStates[serverIndex] = Resolved;
               const erroredRequest = requestStates.find(
-                (state) => state.type === RequestState.Type.Errored,
+                (state) => state.type === RequestStateType.Errored,
               );
               if (erroredRequest) {
                 // We've gone out of sync
@@ -571,11 +558,11 @@ class RequestRouter {
               }
               return result;
             },
-            (err) => {
-              requestStates[serverIndex] = new RequestState.Errored(err);
-              if (
-                requestStates.some((state) => state === RequestState.Resolved)
-              ) {
+            (reason: unknown) => {
+              const err =
+                reason instanceof Error ? reason : new Error(String(reason));
+              requestStates[serverIndex] = new Errored(err);
+              if (requestStates.some((state) => state === Resolved)) {
                 // We've gone out of sync
                 this.delegate.onFatalError(command, err);
               }
@@ -691,14 +678,8 @@ export class GetErrRoutingTsServer
   public executeImpl(
     command: keyof TypeScriptRequests,
     args: unknown,
-    executeInfo: {
-      isAsync: boolean;
-      token?: vscode.CancellationToken;
-      expectsResult: boolean;
-      lowPriority?: boolean;
-      executionTarget?: ExecutionTarget;
-    },
-  ): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+    executeInfo: ExecuteInfo,
+  ): RequestExecution[] {
     return this.router.execute(command, args, executeInfo);
   }
 }
@@ -871,34 +852,26 @@ export class SyntaxRoutingTsServer
   public executeImpl(
     command: keyof TypeScriptRequests,
     args: unknown,
-    executeInfo: {
-      isAsync: boolean;
-      token?: vscode.CancellationToken;
-      expectsResult: boolean;
-      lowPriority?: boolean;
-      executionTarget?: ExecutionTarget;
-    },
-  ): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+    executeInfo: ExecuteInfo,
+  ): RequestExecution[] {
     return this.router.execute(command, args, executeInfo);
   }
 }
 
-namespace RequestState {
-  export const enum Type {
-    Unresolved,
-    Resolved,
-    Errored,
-  }
-
-  export const Unresolved = { type: Type.Unresolved } as const;
-
-  export const Resolved = { type: Type.Resolved } as const;
-
-  export class Errored {
-    readonly type = Type.Errored;
-
-    constructor(public readonly err: Error) {}
-  }
-
-  export type State = typeof Unresolved | typeof Resolved | Errored;
+const enum RequestStateType {
+  Unresolved,
+  Resolved,
+  Errored,
 }
+
+const Unresolved = { type: RequestStateType.Unresolved } as const;
+
+const Resolved = { type: RequestStateType.Resolved } as const;
+
+class Errored {
+  readonly type = RequestStateType.Errored;
+
+  constructor(public readonly err: Error) {}
+}
+
+type RequestState = typeof Unresolved | typeof Resolved | Errored;

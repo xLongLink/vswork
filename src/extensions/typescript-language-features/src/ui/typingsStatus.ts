@@ -65,7 +65,7 @@ export default class TypingsStatus extends Disposable {
 }
 
 export class AtaProgressReporter extends Disposable {
-  private readonly _promises = new Map<number, Function>();
+  private readonly _promises = new Map<number, () => void>();
 
   constructor(client: ITypeScriptServiceClient) {
     super();

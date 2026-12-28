@@ -53,7 +53,7 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
       case "rename": {
         const renameInfo = response.body.info;
         if (!renameInfo.canRename) {
-          return Promise.reject<vscode.Range>(renameInfo.localizedErrorMessage);
+          throw new Error(renameInfo.localizedErrorMessage);
         }
         return typeConverters.Range.fromTextSpan(renameInfo.triggerSpan);
       }
@@ -85,9 +85,7 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
       case "rename": {
         const renameInfo = response.body.info;
         if (!renameInfo.canRename) {
-          return Promise.reject<vscode.WorkspaceEdit>(
-            renameInfo.localizedErrorMessage,
-          );
+          throw new Error(renameInfo.localizedErrorMessage);
         }
 
         if (renameInfo.fileToRename) {
@@ -100,7 +98,7 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
           if (edits) {
             return edits;
           } else {
-            return Promise.reject<vscode.WorkspaceEdit>(
+            throw new Error(
               vscode.l10n.t("An error occurred while renaming file"),
             );
           }

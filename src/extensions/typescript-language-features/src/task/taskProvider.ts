@@ -45,8 +45,7 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 
     this._register(
       vscode.workspace.onDidChangeConfiguration(
-        this.onConfigurationChanged,
-        this,
+        this.onConfigurationChanged.bind(this),
       ),
     );
     this.onConfigurationChanged();
@@ -368,8 +367,13 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
     try {
       const bytes = await vscode.workspace.fs.readFile(project.uri);
       const text = Buffer.from(bytes).toString("utf-8");
-      const tsconfig = jsonc.parse(text);
-      if (tsconfig?.references) {
+      const tsconfig: unknown = jsonc.parse(text);
+      if (
+        tsconfig &&
+        typeof tsconfig === "object" &&
+        "references" in tsconfig &&
+        tsconfig.references
+      ) {
         return ["-b", project.fsPath];
       }
     } catch {

@@ -24,41 +24,41 @@ import {
 import { Disposable } from "../utils/dispose";
 import { ActiveJsTsEditorTracker } from "./activeJsTsEditorTracker";
 
-namespace IntellisenseState {
-  export const enum Type {
-    None,
-    Pending,
-    Resolved,
-    SyntaxOnly,
-  }
-
-  export const None = Object.freeze({ type: Type.None } as const);
-
-  export const SyntaxOnly = Object.freeze({ type: Type.SyntaxOnly } as const);
-
-  export class Pending {
-    public readonly type = Type.Pending;
-
-    public readonly cancellation = new vscode.CancellationTokenSource();
-
-    constructor(
-      public readonly resource: vscode.Uri,
-      public readonly projectType: ProjectType,
-    ) {}
-  }
-
-  export class Resolved {
-    public readonly type = Type.Resolved;
-
-    constructor(
-      public readonly resource: vscode.Uri,
-      public readonly projectType: ProjectType,
-      public readonly configFile: string,
-    ) {}
-  }
-
-  export type State = typeof None | Pending | Resolved | typeof SyntaxOnly;
+const enum IntellisenseStateType {
+  None,
+  Pending,
+  Resolved,
+  SyntaxOnly,
 }
+
+const None = Object.freeze({ type: IntellisenseStateType.None } as const);
+
+const SyntaxOnly = Object.freeze({
+  type: IntellisenseStateType.SyntaxOnly,
+} as const);
+
+class Pending {
+  public readonly type = IntellisenseStateType.Pending;
+
+  public readonly cancellation = new vscode.CancellationTokenSource();
+
+  constructor(
+    public readonly resource: vscode.Uri,
+    public readonly projectType: ProjectType,
+  ) {}
+}
+
+class Resolved {
+  public readonly type = IntellisenseStateType.Resolved;
+
+  constructor(
+    public readonly resource: vscode.Uri,
+    public readonly projectType: ProjectType,
+    public readonly configFile: string,
+  ) {}
+}
+
+type IntellisenseState = typeof None | Pending | Resolved | typeof SyntaxOnly;
 
 type CreateOrOpenConfigCommandArgs = [
   root: vscode.Uri,
@@ -73,7 +73,7 @@ export class IntellisenseStatus extends Disposable {
   private _statusItem?: vscode.LanguageStatusItem;
 
   private _ready = false;
-  private _state: IntellisenseState.State = IntellisenseState.None;
+  private _state: IntellisenseState = None;
 
   constructor(
     private readonly _client: ITypeScriptServiceClient,
@@ -87,14 +87,14 @@ export class IntellisenseStatus extends Disposable {
       execute: async (
         ...[root, projectType]: CreateOrOpenConfigCommandArgs
       ) => {
-        if (this._state.type === IntellisenseState.Type.Resolved) {
+        if (this._state.type === IntellisenseStateType.Resolved) {
           await openProjectConfigOrPromptToCreate(
             projectType,
             this._client,
             root,
             this._state.configFile,
           );
-        } else if (this._state.type === IntellisenseState.Type.Pending) {
+        } else if (this._state.type === IntellisenseStateType.Pending) {
           await openProjectConfigForFile(
             projectType,
             this._client,
@@ -118,8 +118,8 @@ export class IntellisenseStatus extends Disposable {
     });
 
     _activeTextEditorManager.onDidChangeActiveJsTsEditor(
-      this.updateStatus,
-      this,
+      this.updateStatus.bind(this),
+      undefined,
       this._disposables,
     );
 
@@ -139,14 +139,14 @@ export class IntellisenseStatus extends Disposable {
   private async updateStatus() {
     const doc = this._activeTextEditorManager.activeJsTsEditor?.document;
     if (!doc || !isSupportedLanguageMode(doc)) {
-      this.updateState(IntellisenseState.None);
+      this.updateState(None);
       return;
     }
 
     if (
       !this._client.hasCapabilityForResource(doc.uri, ClientCapability.Semantic)
     ) {
-      this.updateState(IntellisenseState.SyntaxOnly);
+      this.updateState(SyntaxOnly);
       return;
     }
 
@@ -154,7 +154,7 @@ export class IntellisenseStatus extends Disposable {
       suppressAlertOnFailure: true,
     });
     if (!file) {
-      this.updateState(IntellisenseState.None);
+      this.updateState(None);
       return;
     }
 
@@ -166,7 +166,7 @@ export class IntellisenseStatus extends Disposable {
       ? ProjectType.TypeScript
       : ProjectType.JavaScript;
 
-    const pendingState = new IntellisenseState.Pending(doc.uri, projectType);
+    const pendingState = new Pending(doc.uri, projectType);
     this.updateState(pendingState);
 
     const response = await this._client.execute(
@@ -177,22 +177,18 @@ export class IntellisenseStatus extends Disposable {
     if (response.type === "response" && response.body) {
       if (this._state === pendingState) {
         this.updateState(
-          new IntellisenseState.Resolved(
-            doc.uri,
-            projectType,
-            response.body.configFileName,
-          ),
+          new Resolved(doc.uri, projectType, response.body.configFileName),
         );
       }
     }
   }
 
-  private updateState(newState: IntellisenseState.State): void {
+  private updateState(newState: IntellisenseState): void {
     if (this._state === newState) {
       return;
     }
 
-    if (this._state.type === IntellisenseState.Type.Pending) {
+    if (this._state.type === IntellisenseStateType.Pending) {
       this._state.cancellation.cancel();
       this._state.cancellation.dispose();
     }
@@ -200,12 +196,12 @@ export class IntellisenseStatus extends Disposable {
     this._state = newState;
 
     switch (this._state.type) {
-      case IntellisenseState.Type.None: {
+      case IntellisenseStateType.None: {
         this._statusItem?.dispose();
         this._statusItem = undefined;
         break;
       }
-      case IntellisenseState.Type.Pending: {
+      case IntellisenseStateType.Pending: {
         const statusItem = this.ensureStatusItem();
         statusItem.severity = vscode.LanguageStatusSeverity.Information;
         statusItem.text = vscode.l10n.t("Loading IntelliSense status");
@@ -214,7 +210,7 @@ export class IntellisenseStatus extends Disposable {
         statusItem.busy = true;
         break;
       }
-      case IntellisenseState.Type.Resolved: {
+      case IntellisenseStateType.Resolved: {
         const noConfigFileText =
           this._state.projectType === ProjectType.TypeScript
             ? vscode.l10n.t("No tsconfig")
@@ -269,7 +265,7 @@ export class IntellisenseStatus extends Disposable {
         }
         break;
       }
-      case IntellisenseState.Type.SyntaxOnly: {
+      case IntellisenseStateType.SyntaxOnly: {
         const statusItem = this.ensureStatusItem();
         statusItem.severity = vscode.LanguageStatusSeverity.Warning;
         statusItem.text = vscode.l10n.t("Partial mode");

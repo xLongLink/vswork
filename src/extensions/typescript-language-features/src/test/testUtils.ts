@@ -122,7 +122,7 @@ export function assertEditorContents(
   }
 }
 
-export type VsCodeConfiguration = { [key: string]: any };
+export type VsCodeConfiguration = { [key: string]: unknown };
 
 export async function updateConfig(
   documentUri: vscode.Uri,

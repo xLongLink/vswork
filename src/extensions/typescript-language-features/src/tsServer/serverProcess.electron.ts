@@ -45,12 +45,7 @@ class ProtocolBuffer {
   private buffer: Buffer = Buffer.allocUnsafe(defaultSize);
 
   public append(data: string | Buffer): void {
-    let toAppend: Buffer | null = null;
-    if (Buffer.isBuffer(data)) {
-      toAppend = data;
-    } else {
-      toAppend = Buffer.from(data, "utf8");
-    }
+    const toAppend = Buffer.isBuffer(data) ? data : Buffer.from(data, "utf8");
     if (this.buffer.length - this.index >= toAppend.length) {
       toAppend.copy(this.buffer, this.index, 0, toAppend.length);
     } else {
@@ -124,19 +119,34 @@ class ProtocolBuffer {
   }
 }
 
-class Reader<T> extends Disposable {
+function isMessage(value: unknown): value is Proto.Message {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    "seq" in value &&
+    typeof value.seq === "number" &&
+    "type" in value &&
+    (value.type === "response" ||
+      value.type === "event" ||
+      value.type === "request")
+  );
+}
+
+class Reader extends Disposable {
   private readonly buffer: ProtocolBuffer = new ProtocolBuffer();
   private nextMessageLength: number = -1;
 
   public constructor(readable: Readable) {
     super();
-    readable.on("data", (data) => this.onLengthData(data));
+    readable.on("data", (data: Buffer | string) => this.onLengthData(data));
   }
 
   private readonly _onError = this._register(new vscode.EventEmitter<Error>());
   public readonly onError = this._onError.event;
 
-  private readonly _onData = this._register(new vscode.EventEmitter<T>());
+  private readonly _onData = this._register(
+    new vscode.EventEmitter<Proto.Message>(),
+  );
   public readonly onData = this._onData.event;
 
   private onLengthData(data: Buffer | string): void {
@@ -158,11 +168,14 @@ class Reader<T> extends Disposable {
           return;
         }
         this.nextMessageLength = -1;
-        const json = JSON.parse(msg);
+        const json: unknown = JSON.parse(msg);
+        if (!isMessage(json)) {
+          throw new Error("Invalid TypeScript server message");
+        }
         this._onData.fire(json);
       }
     } catch (e) {
-      this._onError.fire(e);
+      this._onError.fire(e instanceof Error ? e : new Error(String(e)));
     }
   }
 }
@@ -193,10 +206,10 @@ export class StderrTail {
 }
 
 function generatePatchedEnv(
-  env: any,
+  env: NodeJS.ProcessEnv,
   modulePath: string,
   hasExecPath: boolean,
-): any {
+): NodeJS.ProcessEnv {
   const newEnv = Object.assign({}, env);
 
   if (!hasExecPath) {
@@ -290,7 +303,7 @@ class IpcChildServerProcess extends Disposable implements TsServerProcess {
     this._process.send(serverRequest);
   }
 
-  onData(handler: (data: Proto.Response) => void): void {
+  onData(handler: (data: Proto.Message) => void): void {
     this._process.on("message", handler);
   }
 
@@ -344,7 +357,7 @@ class IpcChildServerProcess extends Disposable implements TsServerProcess {
 }
 
 class StdioChildServerProcess extends Disposable implements TsServerProcess {
-  private readonly _reader: Reader<Proto.Response>;
+  private readonly _reader: Reader;
   private readonly _stderr: StderrTail;
   private _killTimeout: NodeJS.Timeout | undefined;
   private _isShuttingDown = false;
@@ -354,9 +367,7 @@ class StdioChildServerProcess extends Disposable implements TsServerProcess {
     private readonly _useGracefulShutdown: boolean,
   ) {
     super();
-    this._reader = this._register(
-      new Reader<Proto.Response>(this._process.stdout!),
-    );
+    this._reader = this._register(new Reader(this._process.stdout!));
     this._stderr = new StderrTail(this._process.stderr);
     this._process.once("exit", () => this.clearKillTimeout());
   }
@@ -365,7 +376,7 @@ class StdioChildServerProcess extends Disposable implements TsServerProcess {
     this._process.stdin!.write(JSON.stringify(serverRequest) + "\r\n", "utf8");
   }
 
-  onData(handler: (data: Proto.Response) => void): void {
+  onData(handler: (data: Proto.Message) => void): void {
     this._reader.onData(handler);
   }
 

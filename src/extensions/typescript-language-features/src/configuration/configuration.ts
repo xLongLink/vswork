@@ -16,37 +16,35 @@ export enum TsServerLogLevel {
   RequestTime,
 }
 
-export namespace TsServerLogLevel {
-  export function fromString(value: string): TsServerLogLevel {
-    switch (value?.toLowerCase()) {
-      case "normal":
-        return TsServerLogLevel.Normal;
-      case "terse":
-        return TsServerLogLevel.Terse;
-      case "verbose":
-        return TsServerLogLevel.Verbose;
-      case "requestTime":
-        return TsServerLogLevel.RequestTime;
-      case "off":
-      default:
-        return TsServerLogLevel.Off;
-    }
+export function parseTsServerLogLevel(value: string): TsServerLogLevel {
+  switch (value?.toLowerCase()) {
+    case "normal":
+      return TsServerLogLevel.Normal;
+    case "terse":
+      return TsServerLogLevel.Terse;
+    case "verbose":
+      return TsServerLogLevel.Verbose;
+    case "requestTime":
+      return TsServerLogLevel.RequestTime;
+    case "off":
+    default:
+      return TsServerLogLevel.Off;
   }
+}
 
-  export function toString(value: TsServerLogLevel): string {
-    switch (value) {
-      case TsServerLogLevel.Normal:
-        return "normal";
-      case TsServerLogLevel.Terse:
-        return "terse";
-      case TsServerLogLevel.Verbose:
-        return "verbose";
-      case TsServerLogLevel.RequestTime:
-        return "requestTime";
-      case TsServerLogLevel.Off:
-      default:
-        return "off";
-    }
+export function formatTsServerLogLevel(value: TsServerLogLevel): string {
+  switch (value) {
+    case TsServerLogLevel.Normal:
+      return "normal";
+    case TsServerLogLevel.Terse:
+      return "terse";
+    case TsServerLogLevel.Verbose:
+      return "verbose";
+    case TsServerLogLevel.RequestTime:
+      return "requestTime";
+    case TsServerLogLevel.Off:
+    default:
+      return "off";
   }
 }
 
@@ -269,7 +267,7 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
     const setting = readUnifiedConfig<string>("tsserver.log", "off", {
       fallbackSection: "typescript",
     });
-    return TsServerLogLevel.fromString(setting);
+    return parseTsServerLogLevel(setting);
   }
 
   protected readTsServerPluginPaths(): string[] {

@@ -100,7 +100,16 @@ class TypeScriptWorkspaceSymbolProvider
   private async toOpenedFiledPath(document: vscode.TextDocument) {
     if (document.uri.scheme === fileSchemes.git) {
       try {
-        const path = vscode.Uri.file(JSON.parse(document.uri.query)?.path);
+        const query: unknown = JSON.parse(document.uri.query);
+        if (
+          !query ||
+          typeof query !== "object" ||
+          !("path" in query) ||
+          typeof query.path !== "string"
+        ) {
+          return this.client.toOpenTsFilePath(document);
+        }
+        const path = vscode.Uri.file(query.path);
         if (
           doesResourceLookLikeATypeScriptFile(path) ||
           doesResourceLookLikeAJavaScriptFile(path)

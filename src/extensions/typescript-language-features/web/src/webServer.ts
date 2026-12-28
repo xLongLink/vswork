@@ -21,7 +21,7 @@ import { StartSessionOptions, startWorkerSession } from "./workerSession";
 type TsModule = typeof ts;
 
 interface TsInternals extends TsModule {
-  setSys(sys: ts.System): void;
+  setSys(this: void, sys: ts.System): void;
 }
 
 const setSys: (s: ts.System) => void = (ts as TsInternals).setSys;

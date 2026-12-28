@@ -7,6 +7,7 @@ import * as jsonc from "jsonc-parser";
 import { isAbsolute, posix } from "path";
 import * as vscode from "vscode";
 import { Utils } from "vscode-uri";
+import { commandUriComponents } from "../commands/commandManager";
 import { coalesce } from "../utils/arrays";
 import { exists, looksLikeAbsoluteWindowsPath } from "../utils/fs";
 import { getSafeNotificationMessage } from "../utils/notification";
@@ -26,7 +27,7 @@ enum TsConfigLinkType {
 }
 
 type OpenExtendsLinkCommandArgs = {
-  readonly resourceUri: vscode.Uri;
+  readonly resourceUri: Parameters<typeof vscode.Uri.from>[0];
   readonly extendsValue: string;
   readonly linkType: TsConfigLinkType;
 };
@@ -86,7 +87,7 @@ class TsconfigLinkProvider implements vscode.DocumentLinkProvider {
     }
 
     const args: OpenExtendsLinkCommandArgs = {
-      resourceUri: { ...document.uri.toJSON(), $mid: undefined },
+      resourceUri: commandUriComponents(document.uri),
       extendsValue: node.value,
       linkType,
     };
@@ -119,17 +120,20 @@ class TsconfigLinkProvider implements vscode.DocumentLinkProvider {
       : undefined;
   }
 
-  private isPathValue(node: jsonc.Node | undefined): node is jsonc.Node {
+  private isPathValue(
+    node: jsonc.Node | undefined,
+  ): node is Omit<jsonc.Node, "value"> & { value: string } {
     return (
       node?.type === "string" &&
-      node.value &&
-      !(node.value as string).includes("*")
+      typeof node.value === "string" &&
+      node.value.length > 0 &&
+      !node.value.includes("*")
     ); // don't treat globs as links.
   }
 
   private getFileTarget(
     document: vscode.TextDocument,
-    node: jsonc.Node,
+    node: { value: string },
   ): vscode.Uri {
     if (isAbsolute(node.value)) {
       return vscode.Uri.file(node.value);

@@ -8,7 +8,7 @@ import * as vscode from "vscode";
 import { createTestEditor, wait } from "../../test/testUtils";
 import { disposeAll } from "../../utils/dispose";
 
-export type VsCodeConfiguration = { [key: string]: any };
+export type VsCodeConfiguration = { [key: string]: unknown };
 
 export async function updateConfig(
   newConfig: VsCodeConfiguration,
@@ -30,17 +30,15 @@ export async function updateConfig(
   return oldConfig;
 }
 
-namespace Config {
-  export const referencesCodeLens = "typescript.referencesCodeLens.enabled";
-}
+const referencesCodeLens = "typescript.referencesCodeLens.enabled";
 
 suite("TypeScript References", () => {
   const configDefaults = Object.freeze<VsCodeConfiguration>({
-    [Config.referencesCodeLens]: true,
+    [referencesCodeLens]: true,
   });
 
   const _disposables: vscode.Disposable[] = [];
-  let oldConfig: { [key: string]: any } = {};
+  let oldConfig: { [key: string]: unknown } = {};
 
   setup(async () => {
     // the tests assume that typescript features are registered

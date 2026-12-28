@@ -15,28 +15,26 @@ export interface RemoteHubApi {
   loadWorkspaceContents?(workspaceUri: Uri): Promise<boolean>;
 }
 
-namespace RemoteRepositories {
-  let remoteHub: Extension<RemoteHubApi> | undefined;
+let remoteHub: Extension<RemoteHubApi> | undefined;
 
-  function getRemoteExtension(): Extension<RemoteHubApi> {
-    if (remoteHub !== undefined) {
-      return remoteHub;
-    }
-
-    remoteHub =
-      extensions.getExtension<RemoteHubApi>("ms-vscode.remote-repositories") ??
-      extensions.getExtension<RemoteHubApi>("GitHub.remoteHub") ??
-      extensions.getExtension<RemoteHubApi>("GitHub.remoteHub-insiders");
-
-    if (remoteHub === undefined) {
-      throw new Error(`No Remote repository extension found.`);
-    }
+function getRemoteExtension(): Extension<RemoteHubApi> {
+  if (remoteHub !== undefined) {
     return remoteHub;
   }
 
-  export function getApi(): Thenable<RemoteHubApi> {
-    return getRemoteExtension().activate();
+  remoteHub =
+    extensions.getExtension<RemoteHubApi>("ms-vscode.remote-repositories") ??
+    extensions.getExtension<RemoteHubApi>("GitHub.remoteHub") ??
+    extensions.getExtension<RemoteHubApi>("GitHub.remoteHub-insiders");
+
+  if (remoteHub === undefined) {
+    throw new Error(`No Remote repository extension found.`);
   }
+  return remoteHub;
 }
 
-export default RemoteRepositories;
+function getApi(): Thenable<RemoteHubApi> {
+  return getRemoteExtension().activate();
+}
+
+export default { getApi };

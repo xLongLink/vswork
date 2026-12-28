@@ -33,7 +33,7 @@ export async function applyCodeAction(
 
 export async function applyCodeActionCommands(
   client: ITypeScriptServiceClient,
-  commands: ReadonlyArray<{}> | undefined,
+  commands: Proto.CombinedCodeActions["commands"],
   token: vscode.CancellationToken,
 ): Promise<boolean> {
   if (commands?.length) {

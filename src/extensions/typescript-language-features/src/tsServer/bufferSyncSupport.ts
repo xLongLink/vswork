@@ -571,7 +571,7 @@ export default class BufferSyncSupport extends Disposable {
   private readonly syncedBuffers: SyncedBufferMap;
   private readonly visibleDocuments: ResourceMap<vscode.TextDocument>;
   private readonly pendingDiagnostics: PendingDiagnostics;
-  private readonly diagnosticDelayer: Delayer<any>;
+  private readonly diagnosticDelayer: Delayer<void>;
   private pendingGetErr: GetErrRequest | undefined;
   private listening: boolean = false;
   private readonly synchronizer: BufferSynchronizer;
@@ -595,7 +595,7 @@ export default class BufferSyncSupport extends Disposable {
       }),
     );
 
-    this.diagnosticDelayer = new Delayer<any>(300);
+    this.diagnosticDelayer = new Delayer<void>(300);
 
     const pathNormalizer = (path: vscode.Uri) => this.client.toTsFilePath(path);
     this.syncedBuffers = new SyncedBufferMap(pathNormalizer, {
@@ -661,18 +661,18 @@ export default class BufferSyncSupport extends Disposable {
     }
     this.listening = true;
     vscode.workspace.onDidOpenTextDocument(
-      this.openTextDocument,
-      this,
+      this.openTextDocument.bind(this),
+      undefined,
       this._disposables,
     );
     vscode.workspace.onDidCloseTextDocument(
-      this.onDidCloseTextDocument,
-      this,
+      this.onDidCloseTextDocument.bind(this),
+      undefined,
       this._disposables,
     );
     vscode.workspace.onDidChangeTextDocument(
-      this.onDidChangeTextDocument,
-      this,
+      this.onDidChangeTextDocument.bind(this),
+      undefined,
       this._disposables,
     );
     vscode.window.onDidChangeVisibleTextEditors(
@@ -711,7 +711,9 @@ export default class BufferSyncSupport extends Disposable {
         this.openTextDocument(editor.document),
       );
     } else {
-      vscode.workspace.textDocuments.forEach(this.openTextDocument, this);
+      vscode.workspace.textDocuments.forEach((doc) =>
+        this.openTextDocument(doc),
+      );
     }
   }
 
@@ -904,7 +906,7 @@ export default class BufferSyncSupport extends Disposable {
     this.triggerDiagnostics();
   }
 
-  public getErr(resources: readonly vscode.Uri[]): any {
+  public getErr(resources: readonly vscode.Uri[]): void {
     const handledResources = resources.filter((resource) =>
       this.handles(resource),
     );

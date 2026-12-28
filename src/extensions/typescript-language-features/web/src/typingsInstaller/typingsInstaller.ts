@@ -86,10 +86,10 @@ export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
 
   // NB(kmarchan): this is a code action that expects an actual NPM-specific
   // installation. We shouldn't mess with this ourselves.
-  async installPackage(
+  installPackage(
     _options: ts.server.InstallPackageOptionsWithProject,
   ): Promise<ts.ApplyCodeActionCommandResult> {
-    throw new Error("not implemented");
+    return Promise.reject(new Error("not implemented"));
   }
 
   // NB(kmarchan): As far as I can tell, this is only ever used for
@@ -196,8 +196,19 @@ class WebTypingsInstallerServer
       "node_modules/types-registry/index.json",
     );
     const index = WebTypingsInstallerServer.readJson(fs, indexPath);
+    if (
+      !index ||
+      typeof index !== "object" ||
+      !("entries" in index) ||
+      !index.entries ||
+      typeof index.entries !== "object"
+    ) {
+      throw new Error("Invalid types registry");
+    }
     for (const [packageName, entry] of Object.entries(index.entries)) {
-      registry.set(packageName, entry as ts.MapLike<string>);
+      if (isRegistryEntry(entry)) {
+        registry.set(packageName, entry);
+      }
     }
     console.log("ATA registry loaded");
     return new WebTypingsInstallerServer(
@@ -249,11 +260,19 @@ class WebTypingsInstallerServer
    * if the file doesn't exist (as opposed to returning `undefined`, like
    * fs.readFile does).
    */
-  private static readJson(fs: ts.server.ServerHost, path: string): any {
+  private static readJson(fs: ts.server.ServerHost, path: string): unknown {
     const data = fs.readFile(path);
     if (!data) {
       throw new Error("Failed to read file: " + path);
     }
     return JSON.parse(data.trim());
   }
+}
+
+function isRegistryEntry(entry: unknown): entry is ts.MapLike<string> {
+  return (
+    !!entry &&
+    typeof entry === "object" &&
+    Object.values(entry).every((value) => typeof value === "string")
+  );
 }

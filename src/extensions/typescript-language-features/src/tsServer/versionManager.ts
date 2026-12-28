@@ -6,6 +6,7 @@
 import * as vscode from "vscode";
 import { TypeScriptServiceConfiguration } from "../configuration/configuration";
 import { getTsNativeExtension } from "../commands/useTsgo";
+import { getPackageVersion } from "../utils/packageInfo";
 import {
   readUnifiedConfig,
   unifiedConfigSection,
@@ -174,7 +175,7 @@ export class TypeScriptVersionManager extends Disposable {
 
     return {
       label: (isUsingTsgo ? "• " : "") + vscode.l10n.t("Use TypeScript 7"),
-      description: nativePreviewExtension.packageJSON.version,
+      description: getPackageVersion(nativePreviewExtension.packageJSON),
       run: async () => {
         await vscode.commands.executeCommand(
           "typescript.native-preview.enable",

@@ -31,7 +31,7 @@ suite("TypeScript Implementations CodeLens", () => {
   });
 
   const _disposables: vscode.Disposable[] = [];
-  let oldConfig: { [key: string]: any } = {};
+  let oldConfig: { [key: string]: unknown } = {};
 
   setup(async () => {
     // the tests assume that typescript features are registered

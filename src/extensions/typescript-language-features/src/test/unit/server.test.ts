@@ -32,7 +32,7 @@ const NoopTelemetryReporter = new (class implements TelemetryReporter {
 class FakeServerProcess implements TsServerProcess {
   private readonly _out: stream.PassThrough;
 
-  private readonly writeListeners = new Set<(data: Buffer) => void>();
+  private readonly writeListeners = new Set<(data: Proto.Request) => void>();
   public stdout: stream.PassThrough;
 
   constructor() {
@@ -46,7 +46,7 @@ class FakeServerProcess implements TsServerProcess {
 
     setImmediate(() => {
       for (const listener of listeners) {
-        listener(Buffer.from(JSON.stringify(data), "utf8"));
+        listener(data);
       }
       const body = Buffer.from(
         JSON.stringify({
@@ -59,18 +59,21 @@ class FakeServerProcess implements TsServerProcess {
         "utf8",
       );
       this._out.write(
-        Buffer.from(`Content-Length: ${body.length}\r\n\r\n${body}`, "utf8"),
+        Buffer.from(
+          `Content-Length: ${body.length}\r\n\r\n${body.toString()}`,
+          "utf8",
+        ),
       );
     });
   }
 
-  onData(_handler: any) {
+  onData(_handler: unknown) {
     /* noop */
   }
-  onError(_handler: any) {
+  onError(_handler: unknown) {
     /* noop */
   }
-  onExit(_handler: any) {
+  onExit(_handler: unknown) {
     /* noop */
   }
 
@@ -78,12 +81,8 @@ class FakeServerProcess implements TsServerProcess {
     /* noop */
   }
 
-  public onWrite(): Promise<any> {
-    return new Promise<string>((resolve) => {
-      this.writeListeners.add((data) => {
-        resolve(JSON.parse(data.toString()));
-      });
-    });
+  public onWrite(): Promise<Proto.Request> {
+    return new Promise((resolve) => this.writeListeners.add(resolve));
   }
 }
 

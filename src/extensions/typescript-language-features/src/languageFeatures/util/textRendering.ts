@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from "vscode";
+import { commandUriComponents } from "../../commands/commandManager";
 import {
   OpenJsDocLinkCommand,
   OpenJsDocLinkCommand_Args,
@@ -187,7 +188,7 @@ function convertLinkTags(
           if (currentLink.target) {
             const file = filePathConverter.toResource(currentLink.target.file);
             const args: OpenJsDocLinkCommand_Args = {
-              file: { ...file.toJSON(), $mid: undefined }, // Prevent VS Code from trying to transform the uri,
+              file: commandUriComponents(file),
               position: typeConverters.Position.fromLocation(
                 currentLink.target.start,
               ),

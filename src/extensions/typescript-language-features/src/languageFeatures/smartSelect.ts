@@ -34,6 +34,7 @@ class SmartSelection implements vscode.SelectionRangeProvider {
   }
 
   private static convertSelectionRange(
+    this: void,
     selectionRange: Proto.SelectionRange,
   ): vscode.SelectionRange {
     return new vscode.SelectionRange(

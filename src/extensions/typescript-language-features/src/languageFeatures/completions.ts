@@ -65,7 +65,7 @@ class MyCompletionItem extends vscode.CompletionItem {
     public readonly document: vscode.TextDocument,
     public readonly tsEntry: Proto.CompletionEntry,
     private readonly completionContext: CompletionContext,
-    public readonly metadata: unknown | undefined,
+    public readonly metadata: unknown,
     client: ITypeScriptServiceClient,
     defaultCommitCharacters: readonly string[] | undefined,
   ) {
@@ -727,10 +727,8 @@ class ApplyCompletionCommand implements Command {
     }
 
     for (const command of commands) {
-      await vscode.commands.executeCommand(
-        command.command,
-        ...(command.arguments ?? []),
-      );
+      const args: unknown[] = command.arguments ?? [];
+      await vscode.commands.executeCommand(command.command, ...args);
     }
   }
 }
@@ -779,48 +777,44 @@ interface CompletionConfiguration {
   readonly importStatementSuggestions: boolean;
 }
 
-namespace CompletionConfiguration {
-  export const completeFunctionCalls = "suggest.completeFunctionCalls";
-  export const nameSuggestions = "suggest.names";
-  export const pathSuggestions = "suggest.paths";
-  export const autoImportSuggestions = "suggest.autoImports";
-  export const importStatementSuggestions = "suggest.importStatements";
+const completeFunctionCalls = "suggest.completeFunctionCalls";
+const nameSuggestions = "suggest.names";
+const pathSuggestions = "suggest.paths";
+const autoImportSuggestions = "suggest.autoImports";
+const importStatementSuggestions = "suggest.importStatements";
 
-  export function getConfigurationForResource(
-    modeId: string,
-    scope: UnifiedConfigurationScope,
-  ): CompletionConfiguration {
-    return {
-      completeFunctionCalls: readUnifiedConfig<boolean>(
-        CompletionConfiguration.completeFunctionCalls,
-        false,
-        { scope: scope, fallbackSection: modeId },
-      ),
-      pathSuggestions: readUnifiedConfig<boolean>(
-        CompletionConfiguration.pathSuggestions,
-        true,
-        { scope: scope, fallbackSection: modeId },
-      ),
-      autoImportSuggestions: readUnifiedConfig<boolean>(
-        CompletionConfiguration.autoImportSuggestions,
-        true,
-        { scope: scope, fallbackSection: modeId },
-      ),
-      nameSuggestions: readUnifiedConfig<boolean>(
-        CompletionConfiguration.nameSuggestions,
-        true,
-        { scope: scope, fallbackSection: modeId },
-      ),
-      importStatementSuggestions: readUnifiedConfig<boolean>(
-        CompletionConfiguration.importStatementSuggestions,
-        true,
-        {
-          scope: scope,
-          fallbackSection: modeId,
-        },
-      ),
-    };
-  }
+function getConfigurationForResource(
+  modeId: string,
+  scope: UnifiedConfigurationScope,
+): CompletionConfiguration {
+  return {
+    completeFunctionCalls: readUnifiedConfig<boolean>(
+      completeFunctionCalls,
+      false,
+      { scope: scope, fallbackSection: modeId },
+    ),
+    pathSuggestions: readUnifiedConfig<boolean>(pathSuggestions, true, {
+      scope: scope,
+      fallbackSection: modeId,
+    }),
+    autoImportSuggestions: readUnifiedConfig<boolean>(
+      autoImportSuggestions,
+      true,
+      { scope: scope, fallbackSection: modeId },
+    ),
+    nameSuggestions: readUnifiedConfig<boolean>(nameSuggestions, true, {
+      scope: scope,
+      fallbackSection: modeId,
+    }),
+    importStatementSuggestions: readUnifiedConfig<boolean>(
+      importStatementSuggestions,
+      true,
+      {
+        scope: scope,
+        fallbackSection: modeId,
+      },
+    ),
+  };
 }
 
 class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<MyCompletionItem> {
@@ -871,7 +865,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
     }
 
     if (this.typingsStatus.isAcquiringTypings) {
-      return Promise.reject<vscode.CompletionList<MyCompletionItem>>({
+      const status = {
         label: vscode.l10n.t({
           message: "Acquiring typings...",
           comment: [
@@ -884,7 +878,8 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
             "Typings refers to the *.d.ts typings files that power our IntelliSense. It should not be localized",
           ],
         }),
-      });
+      };
+      throw Object.assign(new Error(status.label), status);
     }
 
     const file = this.client.toOpenTsFilePath(document);
@@ -893,11 +888,10 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
     }
 
     const line = document.lineAt(position.line);
-    const completionConfiguration =
-      CompletionConfiguration.getConfigurationForResource(
-        this.language.id,
-        document,
-      );
+    const completionConfiguration = getConfigurationForResource(
+      this.language.id,
+      document,
+    );
 
     if (!this.shouldTrigger(context, line, position, completionConfiguration)) {
       return undefined;

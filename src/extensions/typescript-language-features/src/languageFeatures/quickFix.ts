@@ -34,6 +34,12 @@ import {
   requireSomeCapability,
 } from "./util/dependentRegistration";
 
+function diagnosticCodeKey(code: vscode.Diagnostic["code"]) {
+  return typeof code === "object"
+    ? Object.prototype.toString.call(code)
+    : String(code);
+}
+
 type ApplyCodeActionCommand_args = {
   readonly document: vscode.TextDocument;
   readonly diagnostic: vscode.Diagnostic;
@@ -132,7 +138,7 @@ class DiagnosticsSet {
 
   private static key(diagnostic: vscode.Diagnostic) {
     const { start, end } = diagnostic.range;
-    return `${diagnostic.code}-${start.line},${start.character}-${end.line},${end.character}`;
+    return `${diagnosticCodeKey(diagnostic.code)}-${start.line},${start.character}-${end.line},${end.character}`;
   }
 
   private constructor(
@@ -171,9 +177,11 @@ class VsCodeFixAllCodeAction extends VsCodeCodeAction {
   public combinedResponse?: Proto.GetCombinedCodeFixResponse;
 }
 
+type FixId = NonNullable<Proto.CodeFixAction["fixId"]>;
+
 class CodeActionSet {
   private readonly _actions = new Set<VsCodeCodeAction>();
-  private readonly _fixAllActions = new Map<{}, VsCodeCodeAction>();
+  private readonly _fixAllActions = new Map<FixId, VsCodeCodeAction>();
   private readonly _aiActions = new Set<VsCodeCodeAction>();
 
   public *values(): Iterable<VsCodeCodeAction> {
@@ -208,7 +216,7 @@ class CodeActionSet {
     }
   }
 
-  public addFixAllAction(fixId: {}, action: VsCodeCodeAction) {
+  public addFixAllAction(fixId: FixId, action: VsCodeCodeAction) {
     const existing = this._fixAllActions.get(fixId);
     if (existing) {
       // reinsert action at back of actions list
@@ -218,7 +226,7 @@ class CodeActionSet {
     this._fixAllActions.set(fixId, action);
   }
 
-  public hasFixAllAction(fixId: {}) {
+  public hasFixAllAction(fixId: FixId) {
     return this._fixAllActions.has(fixId);
   }
 }
@@ -234,7 +242,7 @@ class SupportedCodeActionProvider {
       diagnostics.filter(
         (diagnostic) =>
           typeof diagnostic.code !== "undefined" &&
-          fixableCodes.has(diagnostic.code + ""),
+          fixableCodes.has(diagnosticCodeKey(diagnostic.code)),
       ),
     );
   }

@@ -45,11 +45,9 @@ function toWorkspaceEdit(
   return workspaceEdit;
 }
 
-namespace DidApplyRefactoringCommand {
-  export interface Args {
-    readonly action: string;
-    readonly trigger: vscode.CodeActionTriggerKind;
-  }
+interface DidApplyRefactoringCommandArgs {
+  readonly action: string;
+  readonly trigger: vscode.CodeActionTriggerKind;
 }
 
 class DidApplyRefactoringCommand implements Command {
@@ -58,7 +56,7 @@ class DidApplyRefactoringCommand implements Command {
 
   constructor(private readonly telemetryReporter: TelemetryReporter) {}
 
-  public async execute(args: DidApplyRefactoringCommand.Args): Promise<void> {
+  public execute(args: DidApplyRefactoringCommandArgs): Promise<void> {
     /* __GDPR__
 			"refactor.execute" : {
 				"owner": "mjbvz",
@@ -73,15 +71,15 @@ class DidApplyRefactoringCommand implements Command {
       action: args.action,
       trigger: args.trigger,
     });
+    return Promise.resolve();
   }
 }
-namespace SelectRefactorCommand {
-  export interface Args {
-    readonly document: vscode.TextDocument;
-    readonly refactor: Proto.ApplicableRefactorInfo;
-    readonly rangeOrSelection: vscode.Range | vscode.Selection;
-    readonly trigger: vscode.CodeActionTriggerKind;
-  }
+
+interface SelectRefactorCommandArgs {
+  readonly document: vscode.TextDocument;
+  readonly refactor: Proto.ApplicableRefactorInfo;
+  readonly rangeOrSelection: vscode.Range | vscode.Selection;
+  readonly trigger: vscode.CodeActionTriggerKind;
 }
 
 class SelectRefactorCommand implements Command {
@@ -90,7 +88,7 @@ class SelectRefactorCommand implements Command {
 
   constructor(private readonly client: ITypeScriptServiceClient) {}
 
-  public async execute(args: SelectRefactorCommand.Args): Promise<void> {
+  public async execute(args: SelectRefactorCommandArgs): Promise<void> {
     const file = this.client.toOpenTsFilePath(args.document);
     if (!file) {
       return;
@@ -135,21 +133,17 @@ class SelectRefactorCommand implements Command {
     }
 
     if (tsAction.command) {
-      await vscode.commands.executeCommand(
-        tsAction.command.command,
-        ...(tsAction.command.arguments ?? []),
-      );
+      const args: unknown[] = tsAction.command.arguments ?? [];
+      await vscode.commands.executeCommand(tsAction.command.command, ...args);
     }
   }
 }
 
-namespace MoveToFileRefactorCommand {
-  export interface Args {
-    readonly document: vscode.TextDocument;
-    readonly action: Proto.RefactorActionInfo;
-    readonly range: vscode.Range;
-    readonly trigger: vscode.CodeActionTriggerKind;
-  }
+interface MoveToFileRefactorCommandArgs {
+  readonly document: vscode.TextDocument;
+  readonly action: Proto.RefactorActionInfo;
+  readonly range: vscode.Range;
+  readonly trigger: vscode.CodeActionTriggerKind;
 }
 
 class MoveToFileRefactorCommand implements Command {
@@ -161,7 +155,7 @@ class MoveToFileRefactorCommand implements Command {
     private readonly didApplyCommand: DidApplyRefactoringCommand,
   ) {}
 
-  public async execute(args: MoveToFileRefactorCommand.Args): Promise<void> {
+  public async execute(args: MoveToFileRefactorCommandArgs): Promise<void> {
     const file = this.client.toOpenTsFilePath(args.document);
     if (!file) {
       return;
@@ -448,7 +442,7 @@ class InlinedCodeAction extends vscode.CodeAction {
         {
           action: action.name,
           trigger,
-        } satisfies DidApplyRefactoringCommand.Args,
+        } satisfies DidApplyRefactoringCommandArgs,
       ],
     };
   }
@@ -542,7 +536,7 @@ class MoveToFileCodeAction extends vscode.CodeAction {
           document,
           range,
           trigger,
-        } satisfies MoveToFileRefactorCommand.Args,
+        } satisfies MoveToFileRefactorCommandArgs,
       ],
     };
   }
@@ -565,7 +559,7 @@ class SelectCodeAction extends vscode.CodeAction {
           refactor: info,
           rangeOrSelection,
           trigger,
-        } satisfies SelectRefactorCommand.Args,
+        } satisfies SelectRefactorCommandArgs,
       ],
     };
   }
