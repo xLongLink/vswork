@@ -10,6 +10,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 import { StandaloneCodeEditorService } from "../../../src/standalone/browser/standaloneCodeEditorService.js";
 import {
   StandaloneCommandService,
+  StandaloneEnvironmentService,
   StandaloneConfigurationService,
   StandaloneKeybindingService,
   StandaloneNotificationService,
@@ -139,7 +140,7 @@ suite("StandaloneKeybindingService", () => {
     const commandService = new StandaloneCommandService(instantiationService);
     const notificationService = new StandaloneNotificationService();
     const standaloneThemeService = disposables.add(
-      new StandaloneThemeService(),
+      new StandaloneThemeService(new StandaloneEnvironmentService()),
     );
     const codeEditorService = disposables.add(
       new StandaloneCodeEditorService(

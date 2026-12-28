@@ -202,7 +202,7 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
     );
     this._compute(this._editor.getPosition());
     this._register(
-      this._editor.onDidChangeCursorPosition((e) =>
+      this._editor.onDidChangeCursorPosition(() =>
         this._compute(this._editor.getPosition()),
       ),
     );

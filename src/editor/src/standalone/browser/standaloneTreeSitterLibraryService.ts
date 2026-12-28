@@ -11,7 +11,9 @@ export class StandaloneTreeSitterLibraryService implements ITreeSitterLibrarySer
   readonly _serviceBrand: undefined;
 
   getParserClass(): Promise<typeof Parser> {
-    throw new Error("not implemented in StandaloneTreeSitterLibraryService");
+    return Promise.reject(
+      new Error("not implemented in StandaloneTreeSitterLibraryService"),
+    );
   }
 
   supportsLanguage(_languageId: string, _reader: IReader | undefined): boolean {
@@ -44,7 +46,7 @@ export class StandaloneTreeSitterLibraryService implements ITreeSitterLibrarySer
     return null;
   }
 
-  async createQuery(_language: Language, _querySource: string): Promise<Query> {
+  createQuery(_language: Language, _querySource: string): Promise<Query> {
     throw new Error("not implemented in StandaloneTreeSitterLibraryService");
   }
 }

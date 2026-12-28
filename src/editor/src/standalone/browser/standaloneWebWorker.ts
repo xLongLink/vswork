@@ -39,6 +39,8 @@ export interface MonacoWebWorker<T> {
   withSyncedResources(resources: URI[]): Promise<T>;
 }
 
+type HostMethod = (...args: never[]) => unknown;
+
 export interface IInternalWebWorkerOptions {
   /**
    * The worker.
@@ -47,7 +49,7 @@ export interface IInternalWebWorkerOptions {
   /**
    * An object that can be used by the web worker to make calls back to the main thread.
    */
-  host?: Record<string, Function>;
+  host?: Record<string, HostMethod>;
   /**
    * Keep idle models.
    * Defaults to false, which means that idle models will stop syncing after a while.
@@ -59,7 +61,7 @@ class MonacoWebWorkerImpl<T extends object>
   extends EditorWorkerClient
   implements MonacoWebWorker<T>
 {
-  private readonly _foreignModuleHost: { [method: string]: Function } | null;
+  private readonly _foreignModuleHost: IInternalWebWorkerOptions["host"];
   private _foreignProxy: Promise<T>;
 
   constructor(
@@ -73,7 +75,7 @@ class MonacoWebWorkerImpl<T extends object>
       modelService,
       webWorkerService,
     );
-    this._foreignModuleHost = opts.host || null;
+    this._foreignModuleHost = opts.host;
     this._foreignProxy = this._getProxy().then((proxy) => {
       return new Proxy(
         {},
@@ -96,25 +98,19 @@ class MonacoWebWorkerImpl<T extends object>
   }
 
   // foreign host request
-  public override fhr(method: string, args: unknown[]): Promise<unknown> {
+  public override async fhr(method: string, args: unknown[]): Promise<unknown> {
     if (
       !this._foreignModuleHost ||
       typeof this._foreignModuleHost[method] !== "function"
     ) {
-      return Promise.reject(
-        new Error(
-          "Missing method " + method + " or missing main thread foreign host.",
-        ),
+      throw new Error(
+        "Missing method " + method + " or missing main thread foreign host.",
       );
     }
 
-    try {
-      return Promise.resolve(
-        this._foreignModuleHost[method].apply(this._foreignModuleHost, args),
-      );
-    } catch (e) {
-      return Promise.reject(e);
-    }
+    const host = this._foreignModuleHost;
+    const result: unknown = Reflect.apply(host[method], host, args);
+    return await result;
   }
 
   public getProxy(): Promise<T> {

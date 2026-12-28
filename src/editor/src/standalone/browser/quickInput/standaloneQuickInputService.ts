@@ -40,7 +40,6 @@ import {
   IQuickInputControllerHost,
 } from "@vswork/platform/quickinput/browser/quickInputController.js";
 import { QuickInputService } from "@vswork/platform/quickinput/browser/quickInputService.js";
-import { createSingleCallFunction } from "@vswork/core/common/functional.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
 
@@ -155,7 +154,7 @@ export class StandaloneQuickInputService implements IQuickInputService {
         ));
       this.mapEditorToService.set(editor, quickInputService);
 
-      createSingleCallFunction(editor.onDidDispose)(() => {
+      editor.onDidDispose(() => {
         newQuickInputService.dispose();
         this.mapEditorToService.delete(editor);
       });

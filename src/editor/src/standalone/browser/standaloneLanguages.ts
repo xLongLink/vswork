@@ -458,8 +458,13 @@ function isEncodedTokensProvider(
   return "tokenizeEncoded" in provider;
 }
 
-function isThenable<T>(obj: any): obj is Thenable<T> {
-  return obj && typeof obj.then === "function";
+function isThenable<T>(obj: T | Thenable<T>): obj is Thenable<T> {
+  return (
+    !!obj &&
+    (typeof obj === "object" || typeof obj === "function") &&
+    "then" in obj &&
+    typeof obj.then === "function"
+  );
 }
 
 /**
@@ -847,7 +852,7 @@ export function registerCodeActionProvider(
         token,
       );
     },
-    resolveCodeAction: provider.resolveCodeAction,
+    resolveCodeAction: provider.resolveCodeAction?.bind(provider),
   });
 }
 
@@ -1135,57 +1140,47 @@ export interface CodeActionProviderMetadata {
 /**
  * @internal
  */
-export function createMonacoLanguagesAPI(): typeof monaco.languages {
+export function createMonacoLanguagesAPI() {
   return {
-    register: register,
-    getLanguages: getLanguages,
-    onLanguage: onLanguage,
-    onLanguageEncountered: onLanguageEncountered,
-    getEncodedLanguageId: getEncodedLanguageId,
-    score: score,
+    register,
+    getLanguages,
+    onLanguage,
+    onLanguageEncountered,
+    getEncodedLanguageId,
+    score,
 
     // provider methods
-    setLanguageConfiguration: setLanguageConfiguration,
-    setColorMap: setColorMap,
-    registerTokensProviderFactory: registerTokensProviderFactory,
-    setTokensProvider: setTokensProvider,
-    setMonarchTokensProvider: setMonarchTokensProvider,
-    registerReferenceProvider: <any>registerReferenceProvider,
-    registerRenameProvider: <any>registerRenameProvider,
-    registerNewSymbolNameProvider: <any>registerNewSymbolNameProvider,
-    registerCompletionItemProvider: <any>registerCompletionItemProvider,
-    registerSignatureHelpProvider: <any>registerSignatureHelpProvider,
-    registerHoverProvider: <any>registerHoverProvider,
-    registerDocumentSymbolProvider: <any>registerDocumentSymbolProvider,
-    registerDocumentHighlightProvider: <any>registerDocumentHighlightProvider,
-    registerLinkedEditingRangeProvider: <any>registerLinkedEditingRangeProvider,
-    registerDefinitionProvider: <any>registerDefinitionProvider,
-    registerImplementationProvider: <any>registerImplementationProvider,
-    registerTypeDefinitionProvider: <any>registerTypeDefinitionProvider,
-    registerCodeLensProvider: <any>registerCodeLensProvider,
-    registerCodeActionProvider: <any>registerCodeActionProvider,
-    registerDocumentFormattingEditProvider: <any>(
-      registerDocumentFormattingEditProvider
-    ),
-    registerDocumentRangeFormattingEditProvider: <any>(
-      registerDocumentRangeFormattingEditProvider
-    ),
-    registerOnTypeFormattingEditProvider: <any>(
-      registerOnTypeFormattingEditProvider
-    ),
-    registerLinkProvider: <any>registerLinkProvider,
-    registerColorProvider: <any>registerColorProvider,
-    registerFoldingRangeProvider: <any>registerFoldingRangeProvider,
-    registerDeclarationProvider: <any>registerDeclarationProvider,
-    registerSelectionRangeProvider: <any>registerSelectionRangeProvider,
-    registerDocumentSemanticTokensProvider: <any>(
-      registerDocumentSemanticTokensProvider
-    ),
-    registerDocumentRangeSemanticTokensProvider: <any>(
-      registerDocumentRangeSemanticTokensProvider
-    ),
-    registerInlineCompletionsProvider: <any>registerInlineCompletionsProvider,
-    registerInlayHintsProvider: <any>registerInlayHintsProvider,
+    setLanguageConfiguration,
+    setColorMap,
+    registerTokensProviderFactory,
+    setTokensProvider,
+    setMonarchTokensProvider,
+    registerReferenceProvider,
+    registerRenameProvider,
+    registerNewSymbolNameProvider,
+    registerCompletionItemProvider,
+    registerSignatureHelpProvider,
+    registerHoverProvider,
+    registerDocumentSymbolProvider,
+    registerDocumentHighlightProvider,
+    registerLinkedEditingRangeProvider,
+    registerDefinitionProvider,
+    registerImplementationProvider,
+    registerTypeDefinitionProvider,
+    registerCodeLensProvider,
+    registerCodeActionProvider,
+    registerDocumentFormattingEditProvider,
+    registerDocumentRangeFormattingEditProvider,
+    registerOnTypeFormattingEditProvider,
+    registerLinkProvider,
+    registerColorProvider,
+    registerFoldingRangeProvider,
+    registerDeclarationProvider,
+    registerSelectionRangeProvider,
+    registerDocumentSemanticTokensProvider,
+    registerDocumentRangeSemanticTokensProvider,
+    registerInlineCompletionsProvider,
+    registerInlayHintsProvider,
 
     // enums
     DocumentHighlightKind: standaloneEnums.DocumentHighlightKind,
@@ -1210,7 +1205,7 @@ export function createMonacoLanguagesAPI(): typeof monaco.languages {
 
     // classes
     FoldingRangeKind: languages.FoldingRangeKind,
-    SelectedSuggestionInfo: <any>languages.SelectedSuggestionInfo,
-    EditDeltaInfo: EditDeltaInfo,
+    SelectedSuggestionInfo: languages.SelectedSuggestionInfo,
+    EditDeltaInfo,
   };
 }

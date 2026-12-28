@@ -70,7 +70,7 @@ class StandaloneTheme implements IStandaloneTheme {
 
   private readonly themeData: IStandaloneThemeData;
   private colors: Map<string, Color> | null;
-  private readonly defaultColors: { [colorId: string]: Color | undefined };
+  private readonly defaultColors = new Map<string, Color | undefined>();
   private _tokenTheme: TokenTheme | null;
 
   constructor(name: string, standaloneThemeData: IStandaloneThemeData) {
@@ -88,7 +88,6 @@ class StandaloneTheme implements IStandaloneTheme {
       this.themeName = base;
     }
     this.colors = null;
-    this.defaultColors = Object.create(null);
     this._tokenTheme = null;
   }
 
@@ -141,12 +140,12 @@ class StandaloneTheme implements IStandaloneTheme {
   }
 
   private getDefault(colorId: ColorIdentifier): Color | undefined {
-    let color = this.defaultColors[colorId];
+    let color = this.defaultColors.get(colorId);
     if (color) {
       return color;
     }
     color = colorRegistry.resolveDefaultColor(colorId, this);
-    this.defaultColors[colorId] = color;
+    this.defaultColors.set(colorId, color);
     return color;
   }
 
@@ -282,7 +281,6 @@ export class StandaloneThemeService
   public readonly onDidProductIconThemeChange =
     this._onProductIconThemeChange.event;
 
-  private readonly _environment: IEnvironmentService = Object.create(null);
   private readonly _knownThemes: Map<string, StandaloneTheme>;
   private _autoDetectHighContrast: boolean;
   private _codiconCSS: string;
@@ -295,7 +293,9 @@ export class StandaloneThemeService
 
   private _builtInProductIconTheme = new UnthemedProductIconTheme();
 
-  constructor() {
+  constructor(
+    @IEnvironmentService private readonly _environment: IEnvironmentService,
+  ) {
     super();
 
     this._autoDetectHighContrast = true;

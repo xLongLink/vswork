@@ -298,7 +298,7 @@ export function addEditorAction(descriptor: IActionDescriptor): IDisposable {
 export interface IKeybindingRule {
   keybinding: number;
   command?: string | null;
-  commandArgs?: any;
+  commandArgs?: unknown;
   when?: string | null;
 }
 
@@ -617,7 +617,7 @@ export function remeasureFonts(): void {
  */
 export function registerCommand(
   id: string,
-  handler: (accessor: any, ...args: any[]) => void,
+  handler: (accessor: ServicesAccessor, ...args: unknown[]) => void,
 ): IDisposable {
   return CommandsRegistry.registerCommand({ id, handler });
 }
@@ -709,45 +709,45 @@ export function registerEditorOpener(opener: ICodeEditorOpener): IDisposable {
 /**
  * @internal
  */
-export function createMonacoEditorAPI(): typeof monaco.editor {
+export function createMonacoEditorAPI() {
   return {
     // methods
-    create: <any>create,
-    getEditors: <any>getEditors,
-    getDiffEditors: <any>getDiffEditors,
-    onDidCreateEditor: <any>onDidCreateEditor,
-    onDidCreateDiffEditor: <any>onDidCreateDiffEditor,
-    createDiffEditor: <any>createDiffEditor,
+    create,
+    getEditors,
+    getDiffEditors,
+    onDidCreateEditor,
+    onDidCreateDiffEditor,
+    createDiffEditor,
 
-    addCommand: addCommand,
-    addEditorAction: <any>addEditorAction,
-    addKeybindingRule: addKeybindingRule,
-    addKeybindingRules: addKeybindingRules,
+    addCommand,
+    addEditorAction,
+    addKeybindingRule,
+    addKeybindingRules,
 
-    createModel: <any>createModel,
-    setModelLanguage: <any>setModelLanguage,
-    setModelMarkers: <any>setModelMarkers,
-    getModelMarkers: <any>getModelMarkers,
-    removeAllMarkers: removeAllMarkers,
-    onDidChangeMarkers: onDidChangeMarkers,
-    getModels: <any>getModels,
-    getModel: <any>getModel,
-    onDidCreateModel: <any>onDidCreateModel,
-    onWillDisposeModel: <any>onWillDisposeModel,
-    onDidChangeModelLanguage: <any>onDidChangeModelLanguage,
+    createModel,
+    setModelLanguage,
+    setModelMarkers,
+    getModelMarkers,
+    removeAllMarkers,
+    onDidChangeMarkers,
+    getModels,
+    getModel,
+    onDidCreateModel,
+    onWillDisposeModel,
+    onDidChangeModelLanguage,
 
-    createWebWorker: createWebWorker,
-    colorizeElement: colorizeElement,
-    colorize: colorize,
-    colorizeModelLine: <any>colorizeModelLine,
-    tokenize: tokenize,
-    defineTheme: defineTheme,
-    setTheme: setTheme,
-    remeasureFonts: remeasureFonts,
-    registerCommand: registerCommand,
+    createWebWorker,
+    colorizeElement,
+    colorize,
+    colorizeModelLine,
+    tokenize,
+    defineTheme,
+    setTheme,
+    remeasureFonts,
+    registerCommand,
 
-    registerLinkOpener: registerLinkOpener,
-    registerEditorOpener: <any>registerEditorOpener,
+    registerLinkOpener,
+    registerEditorOpener,
 
     // enums
     AccessibilitySupport: standaloneEnums.AccessibilitySupport,
@@ -781,18 +781,18 @@ export function createMonacoEditorAPI(): typeof monaco.editor {
     TextDirection: standaloneEnums.TextDirection,
 
     // classes
-    ConfigurationChangedEvent: <any>ConfigurationChangedEvent,
-    BareFontInfo: <any>BareFontInfo,
-    FontInfo: <any>FontInfo,
-    TextModelResolvedOptions: <any>TextModelResolvedOptions,
-    FindMatch: <any>FindMatch,
-    ApplyUpdateResult: ApplyUpdateResult,
-    EditorZoom: EditorZoom,
+    ConfigurationChangedEvent,
+    BareFontInfo,
+    FontInfo,
+    TextModelResolvedOptions,
+    FindMatch,
+    ApplyUpdateResult,
+    EditorZoom,
 
-    createMultiFileDiffEditor: <any>createMultiFileDiffEditor,
+    createMultiFileDiffEditor,
 
     // vars
-    EditorType: EditorType,
-    EditorOptions: <any>EditorOptions,
+    EditorType,
+    EditorOptions,
   };
 }

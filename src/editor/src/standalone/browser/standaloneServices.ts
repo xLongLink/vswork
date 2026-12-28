@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "@vswork/platform/hover/browser/hoverService.js";
 import "@vswork/platform/undoRedo/common/undoRedoService.js";
 import "../../browser/services/inlineCompletionsService.js";
@@ -312,7 +313,7 @@ class StandaloneProgressService implements IProgressService {
   }
 }
 
-class StandaloneEnvironmentService implements IEnvironmentService {
+export class StandaloneEnvironmentService implements IEnvironmentService {
   declare readonly _serviceBrand: undefined;
 
   readonly stateResource: URI = URI.from({
@@ -396,13 +397,18 @@ class StandaloneDialogService implements IDialogService {
   readonly onWillShowDialog = Event.None;
   readonly onDidShowDialog = Event.None;
 
-  async confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
-    const confirmed = this.doConfirm(confirmation.message, confirmation.detail);
+  confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
+    return asPromise(() => {
+      const confirmed = this.doConfirm(
+        confirmation.message,
+        confirmation.detail,
+      );
 
-    return {
-      confirmed,
-      checkboxChecked: false, // unsupported
-    };
+      return {
+        confirmed,
+        checkboxChecked: false, // unsupported
+      };
+    });
   }
 
   private doConfirm(
@@ -557,7 +563,7 @@ export class StandaloneCommandService implements ICommandService {
       return Promise.reject(new Error(`command '${id}' not found`));
     }
 
-    try {
+    return asPromise<T>(() => {
       this._onWillExecuteCommand.fire({ commandId: id, args });
       const result = this._instantiationService.invokeFunction.apply(
         this._instantiationService,
@@ -565,10 +571,8 @@ export class StandaloneCommandService implements ICommandService {
       ) as T;
 
       this._onDidExecuteCommand.fire({ commandId: id, args });
-      return Promise.resolve(result);
-    } catch (err) {
-      return Promise.reject(err);
-    }
+      return result;
+    });
   }
 }
 
@@ -1211,7 +1215,7 @@ class StandaloneWorkspaceContextService implements IWorkspaceContextService {
 
 export function updateConfigurationService(
   configurationService: IConfigurationService,
-  source: any,
+  source: object | undefined,
   isDiffEditor: boolean,
 ): void {
   if (!source) {
@@ -1223,10 +1227,10 @@ export function updateConfigurationService(
   const toUpdate: [string, unknown][] = [];
   Object.keys(source).forEach((key) => {
     if (isEditorConfigurationKey(key)) {
-      toUpdate.push([`editor.${key}`, source[key]]);
+      toUpdate.push([`editor.${key}`, Reflect.get(source, key)]);
     }
     if (isDiffEditor && isDiffEditorConfigurationKey(key)) {
-      toUpdate.push([`diffEditor.${key}`, source[key]]);
+      toUpdate.push([`diffEditor.${key}`, Reflect.get(source, key)]);
     }
   });
   if (toUpdate.length > 0) {
@@ -1249,60 +1253,62 @@ class StandaloneBulkEditService implements IBulkEditService {
     return Disposable.None;
   }
 
-  async apply(
+  apply(
     editsIn: ResourceEdit[] | WorkspaceEdit,
     _options?: IBulkEditOptions,
   ): Promise<IBulkEditResult> {
-    const edits = Array.isArray(editsIn)
-      ? editsIn
-      : ResourceEdit.convert(editsIn);
-    const textEdits = new Map<ITextModel, ISingleEditOperation[]>();
+    return asPromise(() => {
+      const edits = Array.isArray(editsIn)
+        ? editsIn
+        : ResourceEdit.convert(editsIn);
+      const textEdits = new Map<ITextModel, ISingleEditOperation[]>();
 
-    for (const edit of edits) {
-      if (!(edit instanceof ResourceTextEdit)) {
-        throw new Error("bad edit - only text edits are supported");
+      for (const edit of edits) {
+        if (!(edit instanceof ResourceTextEdit)) {
+          throw new Error("bad edit - only text edits are supported");
+        }
+        const model = this._modelService.getModel(edit.resource);
+        if (!model) {
+          throw new Error("bad edit - model not found");
+        }
+        if (
+          typeof edit.versionId === "number" &&
+          model.getVersionId() !== edit.versionId
+        ) {
+          throw new Error("bad state - model changed in the meantime");
+        }
+        let array = textEdits.get(model);
+        if (!array) {
+          array = [];
+          textEdits.set(model, array);
+        }
+        array.push(
+          EditOperation.replaceMove(
+            Range.lift(edit.textEdit.range),
+            edit.textEdit.text,
+          ),
+        );
       }
-      const model = this._modelService.getModel(edit.resource);
-      if (!model) {
-        throw new Error("bad edit - model not found");
+
+      let totalEdits = 0;
+      let totalFiles = 0;
+      for (const [model, edits] of textEdits) {
+        model.pushStackElement();
+        model.pushEditOperations([], edits, () => []);
+        model.pushStackElement();
+        totalFiles += 1;
+        totalEdits += edits.length;
       }
-      if (
-        typeof edit.versionId === "number" &&
-        model.getVersionId() !== edit.versionId
-      ) {
-        throw new Error("bad state - model changed in the meantime");
-      }
-      let array = textEdits.get(model);
-      if (!array) {
-        array = [];
-        textEdits.set(model, array);
-      }
-      array.push(
-        EditOperation.replaceMove(
-          Range.lift(edit.textEdit.range),
-          edit.textEdit.text,
+
+      return {
+        ariaSummary: strings.format(
+          StandaloneServicesNLS.bulkEditServiceSummary,
+          totalEdits,
+          totalFiles,
         ),
-      );
-    }
-
-    let totalEdits = 0;
-    let totalFiles = 0;
-    for (const [model, edits] of textEdits) {
-      model.pushStackElement();
-      model.pushEditOperations([], edits, () => []);
-      model.pushStackElement();
-      totalFiles += 1;
-      totalEdits += edits.length;
-    }
-
-    return {
-      ariaSummary: strings.format(
-        StandaloneServicesNLS.bulkEditServiceSummary,
-        totalEdits,
-        totalFiles,
-      ),
-      isApplied: totalEdits > 0,
-    };
+        isApplied: totalEdits > 0,
+      };
+    });
   }
 }
 
@@ -1501,7 +1507,7 @@ class StandaloneContextMenuService extends ContextMenuService {
 
 class StandaloneAccessbilitySignalService implements IAccessibilitySignalService {
   _serviceBrand: undefined;
-  async playSignal(_cue: AccessibilitySignal, _options: {}): Promise<void> {}
+  async playSignal(_cue: AccessibilitySignal): Promise<void> {}
 
   async playSignals(_cues: AccessibilitySignal[]): Promise<void> {}
 
@@ -1766,7 +1772,7 @@ registerSingleton(
  * We don't want to eagerly instantiate services because embedders get a one time chance
  * to override services when they create the first editor.
  */
-export namespace StandaloneServices {
+export const StandaloneServices = (() => {
   const serviceCollection = new ServiceCollection();
   for (const [id, descriptor] of getSingletonServiceDescriptors()) {
     serviceCollection.set(id, descriptor);
@@ -1778,13 +1784,13 @@ export namespace StandaloneServices {
   );
   serviceCollection.set(IInstantiationService, instantiationService);
 
-  export function get<T>(serviceId: ServiceIdentifier<T>): T {
+  function get<T>(serviceId: ServiceIdentifier<T>): T {
     if (!initialized) {
       initialize({});
     }
     const r = serviceCollection.get(serviceId);
     if (!r) {
-      throw new Error("Missing service " + serviceId);
+      throw new Error(`Missing service ${String(serviceId)}`);
     }
     if (r instanceof SyncDescriptor) {
       return instantiationService.invokeFunction((accessor) =>
@@ -1797,7 +1803,7 @@ export namespace StandaloneServices {
 
   let initialized = false;
   const onDidInitialize = new Emitter<void>();
-  export function initialize(
+  function initialize(
     overrides: IEditorOverrideServices,
   ): IInstantiationService {
     if (initialized) {
@@ -1815,7 +1821,7 @@ export namespace StandaloneServices {
     // Initialize the service collection with the overrides, but only if the
     // service was not instantiated in the meantime.
     for (const serviceId in overrides) {
-      if (overrides.hasOwnProperty(serviceId)) {
+      if (Object.hasOwn(overrides, serviceId)) {
         const serviceIdentifier = createDecorator(serviceId);
         const r = serviceCollection.get(serviceIdentifier);
         if (r instanceof SyncDescriptor) {
@@ -1842,7 +1848,7 @@ export namespace StandaloneServices {
   /**
    * Executes callback once services are initialized.
    */
-  export function withServices(callback: () => IDisposable): IDisposable {
+  function withServices(callback: () => IDisposable): IDisposable {
     if (initialized) {
       return callback();
     }
@@ -1858,4 +1864,5 @@ export namespace StandaloneServices {
 
     return disposable;
   }
-}
+  return { get, initialize, withServices };
+})();

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { windowOpenNoOpener } from "@vswork/core/browser/dom.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -38,12 +39,14 @@ export class StandaloneCodeEditorService extends AbstractCodeEditorService {
     this._activeCodeEditor = null;
 
     this._register(
-      this.registerCodeEditorOpenHandler(async (input, source, _sideBySide) => {
-        if (!source) {
-          return null;
-        }
-        return this.doOpenEditor(source, input);
-      }),
+      this.registerCodeEditorOpenHandler((input, source, _sideBySide) =>
+        asPromise(() => {
+          if (!source) {
+            return null;
+          }
+          return this.doOpenEditor(source, input);
+        }),
+      ),
     );
   }
 

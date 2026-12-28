@@ -26,9 +26,23 @@ FormattingConflicts.setFormatterSelector((formatter, _document, _mode) =>
   Promise.resolve(formatter[0]),
 );
 
+// The public declarations omit internal model members used by providers.
+type MonacoImplementation<T> = {
+  [K in keyof T]: T[K] extends (...args: never[]) => unknown
+    ? (...args: never[]) => unknown
+    : T[K] extends object
+      ? Record<keyof T[K], unknown>
+      : T[K];
+};
+
 const api = createMonacoBaseAPI();
-api.editor = createMonacoEditorAPI();
-api.languages = createMonacoLanguagesAPI();
+Object.assign(api, {
+  editor: createMonacoEditorAPI(),
+  languages: createMonacoLanguagesAPI(),
+} satisfies {
+  editor: MonacoImplementation<typeof monaco.editor>;
+  languages: MonacoImplementation<typeof monaco.languages>;
+});
 export const CancellationTokenSource = api.CancellationTokenSource;
 export const Emitter = api.Emitter;
 export const KeyCode = api.KeyCode;
@@ -44,7 +58,8 @@ export const Token = api.Token;
 export const editor = api.editor;
 export const languages = api.languages;
 
-interface IFunctionWithAMD extends Function {
+interface IFunctionWithAMD {
+  (...args: never[]): unknown;
   amd?: boolean;
 }
 

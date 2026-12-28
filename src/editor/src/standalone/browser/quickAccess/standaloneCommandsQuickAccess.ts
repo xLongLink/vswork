@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
   IQuickAccessRegistry,
@@ -53,8 +54,8 @@ export class StandaloneCommandsQuickAccessProvider extends AbstractEditorCommand
     );
   }
 
-  protected async getCommandPicks(): Promise<Array<ICommandQuickPick>> {
-    return this.getCodeEditorCommandPicks();
+  protected getCommandPicks(): Promise<Array<ICommandQuickPick>> {
+    return asPromise(() => this.getCodeEditorCommandPicks());
   }
 
   protected hasAdditionalCommandPicks(): boolean {
