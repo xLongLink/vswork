@@ -5,17 +5,18 @@
 
 import { isTypedArray, isObject, isUndefinedOrNull } from "./types.js";
 
-export function deepClone<T>(obj: T): T {
+export function deepClone<T>(obj: T): T;
+export function deepClone(obj: unknown): unknown {
   if (!obj || typeof obj !== "object") {
     return obj;
   }
   if (obj instanceof RegExp) {
     return obj;
   }
-  const result: any = Array.isArray(obj) ? [] : {};
-  Object.entries(obj).forEach(([key, value]) => {
-    result[key] = value && typeof value === "object" ? deepClone(value) : value;
-  });
+  const result = Array.isArray(obj) ? [] : {};
+  for (const [key, value] of Object.entries(obj)) {
+    Reflect.set(result, key, deepClone(value));
+  }
   return result;
 }
 
@@ -23,16 +24,17 @@ export function deepFreeze<T>(obj: T): T {
   if (!obj || typeof obj !== "object") {
     return obj;
   }
-  const stack: any[] = [obj];
+  const stack: (object | undefined)[] = [obj];
   for (let index = 0; index < stack.length; index++) {
-    const obj = stack[index];
+    const obj = stack[index]!;
     stack[index] = undefined;
     Object.freeze(obj);
     for (const key in obj) {
-      if (_hasOwnProperty.call(obj, key)) {
-        const prop = obj[key];
+      if (Object.hasOwn(obj, key)) {
+        const prop: unknown = Reflect.get(obj, key);
         if (
           typeof prop === "object" &&
+          prop !== null &&
           !Object.isFrozen(prop) &&
           !isTypedArray(prop)
         ) {
@@ -44,17 +46,15 @@ export function deepFreeze<T>(obj: T): T {
   return obj;
 }
 
-const _hasOwnProperty = Object.prototype.hasOwnProperty;
-
 export function cloneAndChange(obj: any, changer: (orig: any) => any): any {
   return _cloneAndChange(obj, changer, new Set());
 }
 
 function _cloneAndChange(
-  obj: any,
-  changer: (orig: any) => any,
-  seen: Set<any>,
-): any {
+  obj: unknown,
+  changer: (orig: unknown) => unknown,
+  seen: Set<object>,
+): unknown {
   if (isUndefinedOrNull(obj)) {
     return obj;
   }
@@ -65,7 +65,7 @@ function _cloneAndChange(
   }
 
   if (Array.isArray(obj)) {
-    const r1: any[] = [];
+    const r1: unknown[] = [];
     for (const e of obj) {
       r1.push(_cloneAndChange(e, changer, seen));
     }
@@ -79,8 +79,8 @@ function _cloneAndChange(
     seen.add(obj);
     const r2: Record<string, unknown> = {};
     for (const i2 in obj) {
-      if (_hasOwnProperty.call(obj, i2)) {
-        r2[i2] = _cloneAndChange(obj[i2], changer, seen);
+      if (Object.hasOwn(obj, i2)) {
+        r2[i2] = _cloneAndChange(Reflect.get(obj, i2), changer, seen);
       }
     }
     seen.delete(obj);
@@ -94,34 +94,42 @@ function _cloneAndChange(
  * Copies all properties of source into destination. The optional parameter "overwrite" allows to control
  * if existing properties on the destination should be overwritten or not. Defaults to true (overwrite).
  */
+export function mixin<T, S>(
+  destination: T,
+  source: S,
+  overwrite?: boolean,
+): T extends readonly unknown[] | Date | RegExp
+  ? S
+  : T extends object
+    ? S extends object
+      ? T & S
+      : T
+    : S;
 export function mixin(
-  destination: any,
-  source: any,
+  destination: unknown,
+  source: unknown,
   overwrite: boolean = true,
-): any {
-  if (!isObject(destination)) {
+): unknown {
+  if (!isDictionary(destination)) {
     return source;
   }
 
-  if (isObject(source)) {
-    Object.keys(source).forEach((key) => {
+  if (isDictionary(source)) {
+    for (const key of Object.keys(source)) {
       if (Reflect.has(destination, key)) {
-        if (overwrite) {
-          if (isObject(destination[key]) && isObject(source[key])) {
-            mixin(destination[key], source[key], overwrite);
-          } else {
-            destination[key] = source[key];
-          }
+        if (!overwrite) continue;
+        if (isObject(destination[key]) && isObject(source[key])) {
+          mixin(destination[key], source[key], overwrite);
+          continue;
         }
-      } else {
-        destination[key] = source[key];
       }
-    });
+      destination[key] = source[key];
+    }
   }
   return destination;
 }
 
-export function equals(one: any, other: any): boolean {
+export function equals(one: unknown, other: unknown): boolean {
   if (one === other) {
     return true;
   }
@@ -133,13 +141,7 @@ export function equals(one: any, other: any): boolean {
   ) {
     return false;
   }
-  if (typeof one !== typeof other) {
-    return false;
-  }
-  if (typeof one !== "object") {
-    return false;
-  }
-  if (Array.isArray(one) !== Array.isArray(other)) {
+  if (typeof one !== "object" || typeof other !== "object") {
     return false;
   }
 
@@ -147,7 +149,7 @@ export function equals(one: any, other: any): boolean {
   let key: string;
 
   if (Array.isArray(one)) {
-    if (one.length !== other.length) {
+    if (!Array.isArray(other) || one.length !== other.length) {
       return false;
     }
     for (i = 0; i < one.length; i++) {
@@ -156,6 +158,9 @@ export function equals(one: any, other: any): boolean {
       }
     }
   } else {
+    if (Array.isArray(other)) {
+      return false;
+    }
     const oneKeys: string[] = [];
 
     for (key in one) {
@@ -171,7 +176,9 @@ export function equals(one: any, other: any): boolean {
       return false;
     }
     for (i = 0; i < oneKeys.length; i++) {
-      if (!equals(one[oneKeys[i]], other[oneKeys[i]])) {
+      if (
+        !equals(Reflect.get(one, oneKeys[i]), Reflect.get(other, oneKeys[i]))
+      ) {
         return false;
       }
     }
@@ -184,7 +191,7 @@ export function equals(one: any, other: any): boolean {
  * This prevents `JSON`.stringify` from throwing the exception
  *  "Uncaught TypeError: Converting circular structure to JSON"
  */
-export function safeStringify(obj: any): string {
+export function safeStringify(obj: unknown): string {
   // Track only current ancestors so shared sibling references are serialized in full.
   const ancestors: unknown[] = [];
   return JSON.stringify(
@@ -264,7 +271,10 @@ function _stableStringify(value: unknown, seen: Set<object>): string {
   return result;
 }
 
-type obj = { [key: string]: any };
+type Dictionary = Record<string, unknown>;
+function isDictionary(value: unknown): value is Dictionary {
+  return isObject(value);
+}
 /**
  * Returns an object that has keys for each value that is different in the base object. Keys
  * that do not exist in the target but in the base object are not considered.
@@ -275,8 +285,9 @@ type obj = { [key: string]: any };
  * @param base the object to diff against
  * @param obj the object to use for diffing
  */
-export function distinct(base: obj, target: obj): obj {
-  const result = Object.create(null);
+export function distinct(base: object, target: object): Dictionary {
+  const result: Dictionary = {};
+  Object.setPrototypeOf(result, null);
 
   if (!base || !target) {
     return result;
@@ -284,8 +295,8 @@ export function distinct(base: obj, target: obj): obj {
 
   const targetKeys = Object.keys(target);
   targetKeys.forEach((k) => {
-    const baseValue = base[k];
-    const targetValue = target[k];
+    const baseValue: unknown = Reflect.get(base, k);
+    const targetValue: unknown = Reflect.get(target, k);
 
     if (!equals(baseValue, targetValue)) {
       result[k] = targetValue;
@@ -295,7 +306,7 @@ export function distinct(base: obj, target: obj): obj {
   return result;
 }
 
-export function getCaseInsensitive(target: obj, key: string): unknown {
+export function getCaseInsensitive(target: Dictionary, key: string): unknown {
   const lowercaseKey = key.toLowerCase();
   const equivalentKey = Object.keys(target).find(
     (k) => k.toLowerCase() === lowercaseKey,
@@ -303,12 +314,14 @@ export function getCaseInsensitive(target: obj, key: string): unknown {
   return equivalentKey ? target[equivalentKey] : target[key];
 }
 
-export function filter(
-  obj: obj,
-  predicate: (key: string, value: any) => boolean,
-): obj {
-  const result = Object.create(null);
-  for (const [key, value] of Object.entries(obj)) {
+export function filter<T extends object>(
+  obj: T,
+  predicate: (key: string, value: T[keyof T]) => boolean,
+): Record<string, T[keyof T]> {
+  const result: Record<string, T[keyof T]> = {};
+  Object.setPrototypeOf(result, null);
+  for (const key of Object.keys(obj)) {
+    const value = obj[key as keyof T];
     if (predicate(key, value)) {
       result[key] = value;
     }
@@ -316,7 +329,7 @@ export function filter(
   return result;
 }
 
-export function mapValues<T extends {}, R>(
+export function mapValues<T extends NonNullable<unknown>, R>(
   obj: T,
   fn: (value: T[keyof T], key: string) => R,
 ): { [K in keyof T]: R } {

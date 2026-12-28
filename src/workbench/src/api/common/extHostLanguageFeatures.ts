@@ -1187,9 +1187,9 @@ class NavigateTypeAdapter {
     const item = this._cache.get(...symbol.cacheId);
     if (item) {
       const value = await this._provider.resolveWorkspaceSymbol(item, token);
-      return (
-        value && mixin(symbol, typeConvert.WorkspaceSymbol.from(value), true)
-      );
+      return value
+        ? mixin(symbol, typeConvert.WorkspaceSymbol.from(value), true)
+        : undefined;
     }
     return undefined;
   }

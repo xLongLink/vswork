@@ -1237,10 +1237,12 @@ interface IBreakpointSessionData extends DebugProtocol.Breakpoint {
   sessionId: string;
 }
 
+type BreakpointData = Omit<IBreakpointSessionData, "sessionId">;
+
 function toBreakpointSessionData(
   data: DebugProtocol.Breakpoint,
   capabilities: DebugProtocol.Capabilities,
-): IBreakpointSessionData {
+): BreakpointData {
   return mixin(
     {
       supportsConditionalBreakpoints:
@@ -1287,15 +1289,11 @@ export abstract class BaseBreakpoint
     this.modeLabel = opts.modeLabel;
   }
 
-  setSessionData(
-    sessionId: string,
-    data: IBreakpointSessionData | undefined,
-  ): void {
+  setSessionData(sessionId: string, data: BreakpointData | undefined): void {
     if (!data) {
       this.sessionData.delete(sessionId);
     } else {
-      data.sessionId = sessionId;
-      this.sessionData.set(sessionId, data);
+      this.sessionData.set(sessionId, Object.assign(data, { sessionId }));
     }
 
     const allData = Array.from(this.sessionData.values());
@@ -1516,7 +1514,7 @@ export class Breakpoint extends BaseBreakpoint implements IBreakpoint {
 
   override setSessionData(
     sessionId: string,
-    data: IBreakpointSessionData | undefined,
+    data: BreakpointData | undefined,
   ): void {
     super.setSessionData(sessionId, data);
     if (!this._adapterData) {

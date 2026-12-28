@@ -309,7 +309,7 @@ suite("Objects", () => {
     assert.strictEqual(Object.keys(diff).length, 4);
     assert.strictEqual(diff.one, "two");
     assert.strictEqual(diff.two, 3);
-    assert.strictEqual(diff.three?.["3"], false);
+    assert.deepStrictEqual(diff.three, { 3: false });
     assert.strictEqual(diff.four, true);
   });
 
