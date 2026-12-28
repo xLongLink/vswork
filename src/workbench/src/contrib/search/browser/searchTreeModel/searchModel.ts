@@ -353,20 +353,21 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
       event = Event.once(progressEmitter.event)(resolve);
     });
 
-    Promise.race([asyncResults, progressEmitterPromise])
-      .finally(() => {
-        /* __GDPR__
+    const reportFirstRender = () => {
+      /* __GDPR__
 				"searchResultsFirstRender" : {
 					"owner": "roblourens",
 					"duration" : { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "isMeasurement": true }
 				}
 			*/
-        event?.dispose();
-        this._store.delete(progressEmitter);
-        this.telemetryService.publicLog("searchResultsFirstRender", {
-          duration: Date.now() - start,
-        });
-      })
+      event?.dispose();
+      this._store.delete(progressEmitter);
+      this.telemetryService.publicLog("searchResultsFirstRender", {
+        duration: Date.now() - start,
+      });
+    };
+    Promise.race([asyncResults, progressEmitterPromise])
+      .then(reportFirstRender, reportFirstRender)
       .catch(errors.onUnexpectedError);
 
     try {

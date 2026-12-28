@@ -345,10 +345,9 @@ export class ChatInputSuggestionService
     w.inputEditor.updateOptions({
       inlineSuggest: { enabled: true, keepOnBlur: true },
     });
-    InlineCompletionsController.get(w.inputEditor)
-      ?.model.get()
-      ?.trigger()
-      ?.catch(onUnexpectedError);
+    Promise.resolve(
+      InlineCompletionsController.get(w.inputEditor)?.model.get()?.trigger(),
+    ).catch(onUnexpectedError);
   }
 
   private syncWidget(w: IChatWidget): void {
