@@ -156,7 +156,7 @@ class SetSelectionAnchor extends EditorAction {
     });
   }
 
-  async run(_accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(_accessor: ServicesAccessor, editor: ICodeEditor): void {
     SelectionAnchorController.get(editor)?.setSelectionAnchor();
   }
 }
@@ -170,7 +170,7 @@ class GoToSelectionAnchor extends EditorAction {
     });
   }
 
-  async run(_accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(_accessor: ServicesAccessor, editor: ICodeEditor): void {
     SelectionAnchorController.get(editor)?.goToSelectionAnchor();
   }
 }
@@ -195,7 +195,7 @@ class SelectFromAnchorToCursor extends EditorAction {
     });
   }
 
-  async run(_accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(_accessor: ServicesAccessor, editor: ICodeEditor): void {
     SelectionAnchorController.get(editor)?.selectFromAnchorToCursor();
   }
 }
@@ -214,7 +214,7 @@ class CancelSelectionAnchor extends EditorAction {
     });
   }
 
-  async run(_accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+  run(_accessor: ServicesAccessor, editor: ICodeEditor): void {
     SelectionAnchorController.get(editor)?.cancelSelectionAnchor();
   }
 }

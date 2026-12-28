@@ -375,7 +375,7 @@ export class MarkdownHoverParticipant implements IEditorHoverParticipant<Markdow
       this._hoverService,
       this._configurationService,
       this._markdownRendererService,
-      context.onContentsChanged,
+      () => context.onContentsChanged(),
     );
     return this._renderedHoverParts;
   }
@@ -785,7 +785,7 @@ export function renderMarkdownHovers(
       editor,
       markdownHover,
       markdownRendererService,
-      context.onContentsChanged,
+      () => context.onContentsChanged(),
     );
     context.fragment.appendChild(renderedHoverPart.hoverElement);
     renderedHoverParts.push(renderedHoverPart);

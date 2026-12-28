@@ -359,7 +359,10 @@ suite("OutlineModel", function () {
         super(null!);
       }
       readyForTesting() {
-        this._groups = this.children as any;
+        for (const [id, group] of this.children) {
+          assert.ok(group instanceof OutlineGroup);
+          this._groups.set(id, group);
+        }
       }
     })();
     model.children.set("g1", new OutlineGroup("g1", model, null!, 1));
@@ -453,7 +456,7 @@ suite("OutlineModel", function () {
     let reads = 0;
     group.updateMarker(
       new Proxy(data, {
-        get(target, property, receiver) {
+        get(target, property, receiver): unknown {
           if (typeof property === "string" && /^\d+$/.test(property)) {
             reads++;
           }

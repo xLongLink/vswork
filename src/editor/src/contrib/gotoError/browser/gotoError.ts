@@ -394,7 +394,7 @@ const CONTEXT_MARKERS_NAVIGATION_VISIBLE = new RawContextKey<boolean>(
 );
 
 const MarkerCommand = EditorCommand.bindToContribution<MarkerController>(
-  MarkerController.get,
+  (editor) => MarkerController.get(editor),
 );
 
 registerEditorCommand(

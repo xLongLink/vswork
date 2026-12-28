@@ -90,6 +90,7 @@ CommandsRegistry.registerCommand(
       !(uri instanceof URI) ||
       !Array.isArray(color) ||
       color.length !== 4 ||
+      !color.every((channel: unknown) => typeof channel === "number") ||
       !Range.isIRange(range)
     ) {
       throw illegalArgument();

@@ -80,9 +80,11 @@ export class ColorPickerHeader extends Disposable {
         },
       ),
     );
-    this._register(model.onDidChangeColor(this.onDidChangeColor, this));
     this._register(
-      model.onDidChangePresentation(this.onDidChangePresentation, this),
+      model.onDidChangeColor((value) => this.onDidChangeColor(value)),
+    );
+    this._register(
+      model.onDidChangePresentation(() => this.onDidChangePresentation()),
     );
     this._pickedColorNode.style.backgroundColor =
       Color.Format.CSS.format(model.color) || "";

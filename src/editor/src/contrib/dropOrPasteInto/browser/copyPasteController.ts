@@ -31,7 +31,7 @@ import { HierarchicalKind } from "@vswork/core/common/hierarchicalKind.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Mimes } from "@vswork/core/common/mime.js";
 import { isLinux, isNative } from "@vswork/core/common/platform.js";
-import { upcast } from "@vswork/core/common/types.js";
+import { isStringArray, upcast } from "@vswork/core/common/types.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { localize } from "@vswork/core/nls.js";
 import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
@@ -96,6 +96,32 @@ interface CopyMetadata {
   readonly providerCopyMimeTypes?: readonly string[];
 
   readonly defaultPastePayload: Omit<PastePayload, "text">;
+}
+
+function isCopyMetadata(value: unknown): value is CopyMetadata {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    ("id" in value && typeof value.id !== "string") ||
+    ("providerCopyMimeTypes" in value &&
+      !isStringArray(value.providerCopyMimeTypes)) ||
+    !("defaultPastePayload" in value)
+  ) {
+    return false;
+  }
+  const payload = value.defaultPastePayload;
+  return (
+    !!payload &&
+    typeof payload === "object" &&
+    "pasteOnNewLine" in payload &&
+    typeof payload.pasteOnNewLine === "boolean" &&
+    "multicursorText" in payload &&
+    (payload.multicursorText === null ||
+      isStringArray(payload.multicursorText)) &&
+    "mode" in payload &&
+    (payload.mode === null || typeof payload.mode === "string") &&
+    (!("isBlock" in payload) || typeof payload.isBlock === "boolean")
+  );
 }
 
 type PasteEditWithProvider = DocumentPasteEdit & {
@@ -302,7 +328,7 @@ export class CopyPasteController
     CopyPasteController._currentCopyOperation = { handle, operations };
   }
 
-  private async handlePaste(e: IClipboardPasteEvent) {
+  private handlePaste(e: IClipboardPasteEvent) {
     this._logService.trace(
       "CopyPasteController#handlePaste for id : ",
       e.metadata?.id,
@@ -806,7 +832,8 @@ export class CopyPasteController
     const rawMetadata = e.clipboardData.getData(vscodeClipboardMime);
     if (rawMetadata) {
       try {
-        return JSON.parse(rawMetadata);
+        const metadata: unknown = JSON.parse(rawMetadata);
+        if (isCopyMetadata(metadata)) return metadata;
       } catch {
         return undefined;
       }

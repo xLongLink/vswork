@@ -82,6 +82,7 @@ class ManagedCodeActionSet extends Disposable implements CodeActionSet {
   }
 
   private static codeActionsComparator(
+    this: void,
     { action: a }: CodeActionItem,
     { action: b }: CodeActionItem,
   ): number {
@@ -460,7 +461,7 @@ export async function applyCodeAction(
   );
 }
 
-function asMessage(err: any): string | undefined {
+function asMessage(err: unknown): string | undefined {
   if (typeof err === "string") {
     return err;
   } else if (err instanceof Error && typeof err.message === "string") {
@@ -514,7 +515,7 @@ CommandsRegistry.registerCommand(
       CancellationToken.None,
     );
 
-    const resolving: Promise<any>[] = [];
+    const resolving: Promise<unknown>[] = [];
     const resolveCount = Math.min(
       codeActionSet.validActions.length,
       typeof itemResolveCount === "number" ? itemResolveCount : 0,

@@ -294,7 +294,7 @@ export class CodeLensWidget {
     helper: CodeLensHelper,
     viewZoneChangeAccessor?: IViewZoneChangeAccessor,
   ): void {
-    this._decorationIds.forEach(helper.removeDecoration, helper);
+    this._decorationIds.forEach((id) => helper.removeDecoration(id));
     this._decorationIds = [];
     viewZoneChangeAccessor?.removeZone(this._viewZoneId);
     if (this._contentWidget) {
@@ -320,7 +320,7 @@ export class CodeLensWidget {
     data: readonly CodeLensItem[],
     helper: CodeLensHelper,
   ): void {
-    this._decorationIds.forEach(helper.removeDecoration, helper);
+    this._decorationIds.forEach((id) => helper.removeDecoration(id));
     this._decorationIds = [];
     this._data = data;
     this._data.forEach((codeLensData, i) => {

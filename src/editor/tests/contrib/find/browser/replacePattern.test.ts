@@ -401,8 +401,7 @@ suite("Replace Pattern test", () => {
       replaceString: string,
       expected: string,
     ): void {
-      let actual: string = "";
-      actual = buildReplaceStringWithCasePreserved(target, replaceString);
+      const actual = buildReplaceStringWithCasePreserved(target, replaceString);
       assert.strictEqual(actual, expected);
     }
 

@@ -117,7 +117,7 @@ function createMockKeyBindingService(
 function createCodeActionKeybinding(
   keycode: KeyCode,
   command: string,
-  commandArgs: any,
+  commandArgs: unknown,
 ) {
   return new ResolvedKeybindingItem(
     new USLayoutResolvedKeybinding(

@@ -100,7 +100,11 @@ class SelectToBracketAction extends EditorAction {
     });
   }
 
-  public run(accessor: ServicesAccessor, editor: ICodeEditor, args: any): void {
+  public run(
+    accessor: ServicesAccessor,
+    editor: ICodeEditor,
+    args?: { selectBrackets?: boolean },
+  ): void {
     let selectBrackets = true;
     if (args && args.selectBrackets === false) {
       selectBrackets = false;
@@ -533,7 +537,7 @@ registerThemingParticipant((theme, collector) => {
     // Use higher specificity to override bracket pair colorization
     // Apply color to inline class to avoid layout jumps
     collector.addRule(
-      `.monaco-editor .bracket-match-inline { color: ${bracketMatchForeground} !important; }`,
+      `.monaco-editor .bracket-match-inline { color: ${bracketMatchForeground.toString()} !important; }`,
     );
   }
 });

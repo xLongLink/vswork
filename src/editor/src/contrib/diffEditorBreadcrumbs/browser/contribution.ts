@@ -56,8 +56,8 @@ class DiffEditorBreadcrumbsSource
 
     const textModelChanged = observableSignalFromEvent(
       "_textModel.onDidChangeContent",
-      Event.debounce<any>(
-        (e) => this._textModel.onDidChangeContent(e),
+      Event.debounce<void>(
+        (listener) => this._textModel.onDidChangeContent(() => listener()),
         () => undefined,
         100,
       ),

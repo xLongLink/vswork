@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isArrayOf, isNumber } from "@vswork/core/common/types.js";
 import { Event } from "@vswork/core/common/event.js";
 import { LRUCache } from "@vswork/core/common/map.js";
 import { Range } from "../../../common/core/range.js";
@@ -119,7 +120,7 @@ export class CodeLensCache implements ICodeLensCache {
   // --- persistence
 
   private _serialize(): string {
-    const data: Record<string, ISerializedCacheData> = Object.create(null);
+    const data: Record<string, ISerializedCacheData> = {};
     for (const [key, value] of this._cache) {
       const lines = new Set<number>();
       for (const d of value.data.lenses) {
@@ -135,9 +136,22 @@ export class CodeLensCache implements ICodeLensCache {
 
   private _deserialize(raw: string): void {
     try {
-      const data: Record<string, ISerializedCacheData> = JSON.parse(raw);
-      for (const key in data) {
-        const element = data[key];
+      const data: unknown = JSON.parse(raw);
+      if (!data || typeof data !== "object") {
+        return;
+      }
+      for (const [key, value] of Object.entries(data)) {
+        const element: unknown = value;
+        if (
+          !element ||
+          typeof element !== "object" ||
+          !("lineCount" in element) ||
+          typeof element.lineCount !== "number" ||
+          !("lines" in element) ||
+          !isArrayOf(element.lines, isNumber)
+        ) {
+          continue;
+        }
         const lenses: CodeLens[] = [];
         for (const line of element.lines) {
           lenses.push({ range: new Range(line, 1, line, 11) });

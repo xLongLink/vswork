@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Gesture } from "@vswork/core/browser/touch.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -92,27 +93,25 @@ export interface LightBulbInfo {
   readonly isGutter: boolean;
 }
 
-namespace LightBulbState {
-  export const enum Type {
-    Hidden,
-    Showing,
-  }
-
-  export const Hidden = { type: Type.Hidden } as const;
-
-  export class Showing {
-    readonly type = Type.Showing;
-
-    constructor(
-      public readonly actions: CodeActionSet,
-      public readonly trigger: CodeActionTrigger,
-      public readonly editorPosition: IPosition,
-      public readonly widgetPosition: IContentWidgetPosition,
-    ) {}
-  }
-
-  export type State = typeof Hidden | Showing;
+const enum LightBulbStateType {
+  Hidden,
+  Showing,
 }
+
+const hiddenLightBulb = { type: LightBulbStateType.Hidden } as const;
+
+class ShowingLightBulb {
+  readonly type = LightBulbStateType.Showing;
+
+  constructor(
+    public readonly actions: CodeActionSet,
+    public readonly trigger: CodeActionTrigger,
+    public readonly editorPosition: IPosition,
+    public readonly widgetPosition: IContentWidgetPosition,
+  ) {}
+}
+
+type LightBulbState = typeof hiddenLightBulb | ShowingLightBulb;
 
 export function computeLightBulbInfo(
   actions: CodeActionSet,
@@ -202,18 +201,18 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
   );
   public readonly onClick = this._onClick.event;
 
-  private readonly _state = observableValue<LightBulbState.State>(
+  private readonly _state = observableValue<LightBulbState>(
     this,
-    LightBulbState.Hidden,
+    hiddenLightBulb,
   );
-  private readonly _gutterState = observableValue<LightBulbState.State>(
+  private readonly _gutterState = observableValue<LightBulbState>(
     this,
-    LightBulbState.Hidden,
+    hiddenLightBulb,
   );
 
   private readonly _combinedInfo = derived(this, (reader) => {
     const gutterState = this._gutterState.read(reader);
-    if (gutterState.type === LightBulbState.Type.Showing) {
+    if (gutterState.type === LightBulbStateType.Showing) {
       return LightBulbWidget._computeLightBulbInfo(
         gutterState,
         true,
@@ -222,7 +221,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
       );
     }
     const state = this._state.read(reader);
-    if (state.type === LightBulbState.Type.Showing) {
+    if (state.type === LightBulbStateType.Showing) {
       return LightBulbWidget._computeLightBulbInfo(
         state,
         false,
@@ -259,12 +258,12 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
     LightBulbWidget.GUTTER_DECORATION;
 
   private static _computeLightBulbInfo(
-    state: LightBulbState.State,
+    state: LightBulbState,
     forGutter: boolean,
     preferredKbLabel: string | undefined,
     quickFixKbLabel: string | undefined,
   ): LightBulbInfo | undefined {
-    if (state.type !== LightBulbState.Type.Showing) {
+    if (state.type !== LightBulbStateType.Showing) {
       return undefined;
     }
     return computeLightBulbInfo(
@@ -294,7 +293,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
         const editorModel = this._editor.getModel();
         const state = this._state.get();
         if (
-          state.type !== LightBulbState.Type.Showing ||
+          state.type !== LightBulbStateType.Showing ||
           !editorModel ||
           state.editorPosition.lineNumber >= editorModel.getLineCount()
         ) {
@@ -303,7 +302,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
 
         const gutterState = this._gutterState.get();
         if (
-          gutterState.type !== LightBulbState.Type.Showing ||
+          gutterState.type !== LightBulbStateType.Showing ||
           !editorModel ||
           gutterState.editorPosition.lineNumber >= editorModel.getLineCount()
         ) {
@@ -313,37 +312,40 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
     );
 
     this._register(
-      dom.addStandardDisposableGenericMouseDownListener(this._domNode, (e) => {
-        const state = this._state.get();
-        if (state.type !== LightBulbState.Type.Showing) {
-          return;
-        }
+      dom.addStandardDisposableGenericMouseDownListener(
+        this._domNode,
+        (e: IMouseEvent) => {
+          const state = this._state.get();
+          if (state.type !== LightBulbStateType.Showing) {
+            return;
+          }
 
-        // Make sure that focus / cursor location is not lost when clicking widget icon
-        this._editor.focus();
-        e.preventDefault();
+          // Make sure that focus / cursor location is not lost when clicking widget icon
+          this._editor.focus();
+          e.preventDefault();
 
-        // a bit of extra work to make sure the menu
-        // doesn't cover the line-text
-        const { top, height } = dom.getDomNodePagePosition(this._domNode);
-        const lineHeight = this._editor.getOption(EditorOption.lineHeight);
+          // a bit of extra work to make sure the menu
+          // doesn't cover the line-text
+          const { top, height } = dom.getDomNodePagePosition(this._domNode);
+          const lineHeight = this._editor.getOption(EditorOption.lineHeight);
 
-        let pad = Math.floor(lineHeight / 3);
-        if (
-          state.widgetPosition.position !== null &&
-          state.widgetPosition.position.lineNumber <
-            state.editorPosition.lineNumber
-        ) {
-          pad += lineHeight;
-        }
+          let pad = Math.floor(lineHeight / 3);
+          if (
+            state.widgetPosition.position !== null &&
+            state.widgetPosition.position.lineNumber <
+              state.editorPosition.lineNumber
+          ) {
+            pad += lineHeight;
+          }
 
-        this._onClick.fire({
-          x: e.posx,
-          y: top + height + pad,
-          actions: state.actions,
-          trigger: state.trigger,
-        });
-      }),
+          this._onClick.fire({
+            x: e.posx,
+            y: top + height + pad,
+            actions: state.actions,
+            trigger: state.trigger,
+          });
+        },
+      ),
     );
 
     this._register(
@@ -391,7 +393,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
     );
 
     this._register(
-      this._editor.onMouseDown(async (e: IEditorMouseEvent) => {
+      this._editor.onMouseDown((e: IEditorMouseEvent) => {
         if (
           !e.target.element ||
           !this.lightbulbClasses.some(
@@ -403,7 +405,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
         }
 
         const gutterState = this._gutterState.get();
-        if (gutterState.type !== LightBulbState.Type.Showing) {
+        if (gutterState.type !== LightBulbStateType.Showing) {
           return;
         }
 
@@ -452,7 +454,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
 
   getPosition(): IContentWidgetPosition | null {
     const state = this._state.get();
-    return state.type === LightBulbState.Type.Showing
+    return state.type === LightBulbStateType.Showing
       ? state.widgetPosition
       : null;
   }
@@ -558,7 +560,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
           !hasDecoration
         ) {
           this._gutterState.set(
-            new LightBulbState.Showing(actions, trigger, atPosition, {
+            new ShowingLightBulb(actions, trigger, atPosition, {
               position: {
                 lineNumber: effectiveLineNumber,
                 column: effectiveColumnNumber,
@@ -589,7 +591,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
       ) {
         // special checks for first line blocked vs. not blocked.
         this._gutterState.set(
-          new LightBulbState.Showing(actions, trigger, atPosition, {
+          new ShowingLightBulb(actions, trigger, atPosition, {
             position: {
               lineNumber: effectiveLineNumber,
               column: effectiveColumnNumber,
@@ -623,7 +625,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
     }
 
     this._state.set(
-      new LightBulbState.Showing(actions, trigger, atPosition, {
+      new ShowingLightBulb(actions, trigger, atPosition, {
         position: {
           lineNumber: effectiveLineNumber,
           column: effectiveColumnNumber,
@@ -649,16 +651,16 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
   }
 
   public hide(): void {
-    if (this._state.get() === LightBulbState.Hidden) {
+    if (this._state.get() === hiddenLightBulb) {
       return;
     }
 
-    this._state.set(LightBulbState.Hidden, undefined);
+    this._state.set(hiddenLightBulb, undefined);
     this._editor.layoutContentWidget(this);
   }
 
   public gutterHide(): void {
-    if (this._gutterState.get() === LightBulbState.Hidden) {
+    if (this._gutterState.get() === hiddenLightBulb) {
       return;
     }
 
@@ -666,7 +668,7 @@ export class LightBulbWidget extends Disposable implements IContentWidget {
       this._removeGutterDecoration(this._gutterDecorationID);
     }
 
-    this._gutterState.set(LightBulbState.Hidden, undefined);
+    this._gutterState.set(hiddenLightBulb, undefined);
   }
 
   private _updateLightBulbTitleAndIcon(info: LightBulbInfo | undefined): void {

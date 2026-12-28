@@ -1329,7 +1329,7 @@ export class FindWidget
               new RegExp(value, "gu");
               return null;
             } catch (e) {
-              return { content: e.message };
+              return { content: e instanceof Error ? e.message : String(e) };
             }
           },
           flexibleHeight,
@@ -1981,7 +1981,7 @@ registerThemingParticipant((theme, collector) => {
   );
   if (findMatchHighlightBorder) {
     collector.addRule(
-      `.monaco-editor .findMatch { border: 1px ${isHighContrast(theme.type) ? "dotted" : "solid"} ${findMatchHighlightBorder}; box-sizing: border-box; }`,
+      `.monaco-editor .findMatch { border: 1px ${isHighContrast(theme.type) ? "dotted" : "solid"} ${findMatchHighlightBorder.toString()}; box-sizing: border-box; }`,
     );
   }
 
@@ -1990,14 +1990,14 @@ registerThemingParticipant((theme, collector) => {
   );
   if (findRangeHighlightBorder) {
     collector.addRule(
-      `.monaco-editor .findScope { border: 1px ${isHighContrast(theme.type) ? "dashed" : "solid"} ${findRangeHighlightBorder}; }`,
+      `.monaco-editor .findScope { border: 1px ${isHighContrast(theme.type) ? "dashed" : "solid"} ${findRangeHighlightBorder.toString()}; }`,
     );
   }
 
   const hcBorder = theme.getColor(contrastBorder);
   if (hcBorder) {
     collector.addRule(
-      `.monaco-editor .find-widget { border: 1px solid ${hcBorder}; }`,
+      `.monaco-editor .find-widget { border: 1px solid ${hcBorder.toString()}; }`,
     );
   }
   const findMatchHighlightForeground = theme.getColor(
@@ -2005,13 +2005,13 @@ registerThemingParticipant((theme, collector) => {
   );
   if (findMatchHighlightForeground) {
     collector.addRule(
-      `.monaco-editor .findMatchInline { color: ${findMatchHighlightForeground}; }`,
+      `.monaco-editor .findMatchInline { color: ${findMatchHighlightForeground.toString()}; }`,
     );
   }
   const findMatchForeground = theme.getColor(editorFindMatchForeground);
   if (findMatchForeground) {
     collector.addRule(
-      `.monaco-editor .currentFindMatchInline { color: ${findMatchForeground}; }`,
+      `.monaco-editor .currentFindMatchInline { color: ${findMatchForeground.toString()}; }`,
     );
   }
 });

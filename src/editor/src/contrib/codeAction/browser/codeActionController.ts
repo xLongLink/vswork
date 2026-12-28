@@ -66,7 +66,11 @@ import {
 } from "./codeAction.js";
 import { CodeActionKeybindingResolver } from "./codeActionKeybindingResolver.js";
 import { toMenuItems } from "./codeActionMenu.js";
-import { CodeActionModel, CodeActionsState } from "./codeActionModel.js";
+import {
+  CodeActionModel,
+  CodeActionsState,
+  CodeActionsStateType,
+} from "./codeActionModel.js";
 import {
   computeLightBulbInfo,
   LightBulbInfo,
@@ -333,8 +337,8 @@ export class CodeActionController
     this._lightBulbWidget.rawValue?.gutterHide();
   }
 
-  private async update(newState: CodeActionsState.State): Promise<void> {
-    if (newState.type !== CodeActionsState.Type.Triggered) {
+  private async update(newState: CodeActionsState): Promise<void> {
+    if (newState.type !== CodeActionsStateType.Triggered) {
       this.hideLightBulbWidget();
       this._lightBulbInfoObs.set(undefined, undefined);
       return;
@@ -497,7 +501,7 @@ export class CodeActionController
     inlineClassName: "quickfix-edit-highlight-inline",
   });
 
-  public async showCodeActionList(
+  public showCodeActionList(
     actions: CodeActionSet,
     at: IAnchor | IPosition,
     options: IActionShowOptions,
@@ -506,7 +510,7 @@ export class CodeActionController
 
     const editorDom = this._editor.getDomNode();
     if (!editorDom) {
-      return;
+      return Promise.resolve();
     }
 
     const actionsToShow =
@@ -515,13 +519,13 @@ export class CodeActionController
         ? actions.allActions
         : actions.validActions;
     if (!actionsToShow.length) {
-      return;
+      return Promise.resolve();
     }
 
     const anchor = Position.isIPosition(at) ? this.toCoords(at) : at;
 
     const delegate: IActionListDelegate<CodeActionItem> = {
-      onSelect: async (action: CodeActionItem, preview?: boolean) => {
+      onSelect: (action: CodeActionItem, preview?: boolean) => {
         this.applyCodeAction(
           action,
           /* retrigger */ true,
@@ -537,9 +541,9 @@ export class CodeActionController
         this._editor?.focus();
         currentDecorations.clear();
       },
-      onHover: async (action: CodeActionItem, token: CancellationToken) => {
+      onHover: (action: CodeActionItem, token: CancellationToken) => {
         if (token.isCancellationRequested) {
-          return;
+          return Promise.resolve();
         }
 
         let canPreview = false;
@@ -560,7 +564,9 @@ export class CodeActionController
           );
         }
 
-        return { canPreview: canPreview || !!action.action.edit?.edits.length };
+        return Promise.resolve({
+          canPreview: canPreview || !!action.action.edit?.edits.length,
+        });
       },
       onFocus: (action: CodeActionItem | undefined) => {
         if (action && action.action) {
@@ -624,6 +630,7 @@ export class CodeActionController
       editorDom,
       this._getActionBarActions(actions, at, options),
     );
+    return Promise.resolve();
   }
 
   private toCoords(position: IPosition): IAnchor {
@@ -716,7 +723,7 @@ registerThemingParticipant((theme, collector) => {
   ): void => {
     if (color) {
       collector.addRule(
-        `.monaco-editor ${selector} { background-color: ${color}; }`,
+        `.monaco-editor ${selector} { background-color: ${color.toString()}; }`,
       );
     }
   };
@@ -730,7 +737,7 @@ registerThemingParticipant((theme, collector) => {
   );
   if (findMatchHighlightForeground) {
     collector.addRule(
-      `.monaco-editor .quickfix-edit-highlight-inline { color: ${findMatchHighlightForeground}; }`,
+      `.monaco-editor .quickfix-edit-highlight-inline { color: ${findMatchHighlightForeground.toString()}; }`,
     );
   }
   const findMatchHighlightBorder = theme.getColor(
@@ -739,7 +746,7 @@ registerThemingParticipant((theme, collector) => {
 
   if (findMatchHighlightBorder) {
     collector.addRule(
-      `.monaco-editor .quickfix-edit-highlight { border: 1px ${isHighContrast(theme.type) ? "dotted" : "solid"} ${findMatchHighlightBorder}; box-sizing: border-box; }`,
+      `.monaco-editor .quickfix-edit-highlight { border: 1px ${isHighContrast(theme.type) ? "dotted" : "solid"} ${findMatchHighlightBorder.toString()}; box-sizing: border-box; }`,
     );
   }
 });

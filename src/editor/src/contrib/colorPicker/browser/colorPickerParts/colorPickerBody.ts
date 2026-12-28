@@ -39,21 +39,25 @@ export class ColorPickerBody extends Disposable {
     );
     this._register(this._saturationBox);
     this._register(
-      this._saturationBox.onDidChange(this.onDidSaturationValueChange, this),
+      this._saturationBox.onDidChange((value) =>
+        this.onDidSaturationValueChange(value),
+      ),
     );
-    this._register(this._saturationBox.onColorFlushed(this.flushColor, this));
+    this._register(this._saturationBox.onColorFlushed(() => this.flushColor()));
 
     this._opacityStrip = new OpacityStrip(this._domNode, this.model, type);
     this._register(this._opacityStrip);
     this._register(
-      this._opacityStrip.onDidChange(this.onDidOpacityChange, this),
+      this._opacityStrip.onDidChange((value) => this.onDidOpacityChange(value)),
     );
-    this._register(this._opacityStrip.onColorFlushed(this.flushColor, this));
+    this._register(this._opacityStrip.onColorFlushed(() => this.flushColor()));
 
     this._hueStrip = new HueStrip(this._domNode, this.model, type);
     this._register(this._hueStrip);
-    this._register(this._hueStrip.onDidChange(this.onDidHueChange, this));
-    this._register(this._hueStrip.onColorFlushed(this.flushColor, this));
+    this._register(
+      this._hueStrip.onDidChange((value) => this.onDidHueChange(value)),
+    );
+    this._register(this._hueStrip.onColorFlushed(() => this.flushColor()));
 
     if (type === ColorPickerWidgetType.Standalone) {
       this._insertButton = this._register(new InsertButton(this._domNode));

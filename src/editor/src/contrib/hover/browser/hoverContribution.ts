@@ -82,13 +82,13 @@ registerThemingParticipant((theme, collector) => {
   const hoverBorder = theme.getColor(editorHoverBorder);
   if (hoverBorder) {
     collector.addRule(
-      `.monaco-editor .monaco-hover .hover-row:not(:first-child):not(:empty) { border-top: 1px solid ${hoverBorder.transparent(0.5)}; }`,
+      `.monaco-editor .monaco-hover .hover-row:not(:first-child):not(:empty) { border-top: 1px solid ${hoverBorder.transparent(0.5).toString()}; }`,
     );
     collector.addRule(
-      `.monaco-editor .monaco-hover hr { border-top: 1px solid ${hoverBorder.transparent(0.5)}; }`,
+      `.monaco-editor .monaco-hover hr { border-top: 1px solid ${hoverBorder.transparent(0.5).toString()}; }`,
     );
     collector.addRule(
-      `.monaco-editor .monaco-hover hr { border-bottom: 0px solid ${hoverBorder.transparent(0.5)}; }`,
+      `.monaco-editor .monaco-hover hr { border-bottom: 0px solid ${hoverBorder.transparent(0.5).toString()}; }`,
     );
   }
 });

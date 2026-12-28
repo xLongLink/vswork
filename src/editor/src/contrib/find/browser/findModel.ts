@@ -730,11 +730,12 @@ export class FindModelBoundToEditorModel {
     const preserveCase = this._state.preserveCase;
 
     if (replacePattern.hasReplacementPatterns || preserveCase) {
-      resultText = modelText.replace(searchRegex, function () {
-        return replacePattern.buildReplaceString(
-          <string[]>(<any>arguments),
-          preserveCase,
-        );
+      resultText = modelText.replace(searchRegex, (...args: unknown[]) => {
+        const end = typeof args.at(-1) === "object" ? -3 : -2;
+        const matches = args
+          .slice(0, end)
+          .map((value) => (typeof value === "string" ? value : ""));
+        return replacePattern.buildReplaceString(matches, preserveCase);
       });
     } else {
       resultText = modelText.replace(

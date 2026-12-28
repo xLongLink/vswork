@@ -155,7 +155,7 @@ export interface CodeActionTrigger {
 
 export class CodeActionCommandArgs {
   public static fromUser(
-    arg: any,
+    arg: unknown,
     defaults: { kind: HierarchicalKind; apply: CodeActionAutoApply },
   ): CodeActionCommandArgs {
     if (!arg || typeof arg !== "object") {
@@ -169,10 +169,14 @@ export class CodeActionCommandArgs {
   }
 
   private static getApplyFromUser(
-    arg: any,
+    arg: object,
     defaultAutoApply: CodeActionAutoApply,
   ) {
-    switch (typeof arg.apply === "string" ? arg.apply.toLowerCase() : "") {
+    switch (
+      "apply" in arg && typeof arg.apply === "string"
+        ? arg.apply.toLowerCase()
+        : ""
+    ) {
       case "first":
         return CodeActionAutoApply.First;
       case "never":
@@ -184,14 +188,16 @@ export class CodeActionCommandArgs {
     }
   }
 
-  private static getKindFromUser(arg: any, defaultKind: HierarchicalKind) {
-    return typeof arg.kind === "string"
+  private static getKindFromUser(arg: object, defaultKind: HierarchicalKind) {
+    return "kind" in arg && typeof arg.kind === "string"
       ? new HierarchicalKind(arg.kind)
       : defaultKind;
   }
 
-  private static getPreferredUser(arg: any): boolean {
-    return typeof arg.preferred === "boolean" ? arg.preferred : false;
+  private static getPreferredUser(arg: object): boolean {
+    return "preferred" in arg && typeof arg.preferred === "boolean"
+      ? arg.preferred
+      : false;
   }
 
   private constructor(

@@ -372,7 +372,11 @@ export class ReferencesModel implements IDisposable {
     return this.references[0];
   }
 
-  private static _compareReferences(a: Location, b: Location): number {
+  private static _compareReferences(
+    this: void,
+    a: Location,
+    b: Location,
+  ): number {
     return (
       extUri.compare(a.uri, b.uri) ||
       Range.compareRangesUsingStarts(a.range, b.range)

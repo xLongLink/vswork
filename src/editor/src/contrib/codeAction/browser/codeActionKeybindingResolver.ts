@@ -56,7 +56,7 @@ export class CodeActionKeybindingResolver {
         .filter((item) => item.resolvedKeybinding)
         .map((item): ResolveCodeActionKeybinding => {
           // Special case these commands since they come built-in with VS Code and don't use 'commandArgs'
-          let commandArgs = item.commandArgs;
+          let commandArgs: unknown = item.commandArgs;
           if (item.command === organizeImportsCommandId) {
             commandArgs = { kind: CodeActionKind.SourceOrganizeImports.value };
           } else if (item.command === fixAllCommandId) {

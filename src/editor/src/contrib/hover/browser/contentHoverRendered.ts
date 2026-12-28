@@ -125,7 +125,7 @@ export class RenderedContentHover extends Disposable {
     index: number,
     focus?: boolean,
   ): Promise<void> {
-    this._renderedHoverParts
+    await this._renderedHoverParts
       .updateHoverVerbosityLevel(action, index, focus)
       ?.catch(onUnexpectedError);
   }

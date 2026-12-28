@@ -439,7 +439,7 @@ export class CommonFindController
     this._state.change({ searchString: searchString }, false);
   }
 
-  public highlightFindOptions(ignoreWhenVisible: boolean = false): void {
+  public highlightFindOptions(_ignoreWhenVisible: boolean = false): void {
     // overwritten in subclass
   }
 
@@ -745,11 +745,13 @@ export class FindController
     this._widget?.focusLastElement();
   }
 
-  saveViewState(): any {
+  saveViewState() {
     return this._widget?.getViewState();
   }
 
-  restoreViewState(state: any): void {
+  restoreViewState(
+    state: ReturnType<FindWidget["getViewState"]> | undefined,
+  ): void {
     this._widget?.setViewState(state);
   }
 }
@@ -784,7 +786,7 @@ StartFindAction.addImplementation(
   (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    _args: any,
+    _args: unknown,
   ): boolean | Promise<void> => {
     const controller = CommonFindController.get(editor);
     if (!controller) {
@@ -1083,7 +1085,7 @@ NextMatchFindAction.addImplementation(
   async (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    _args: any,
+    _args: unknown,
   ): Promise<void> => {
     return matchFindAction(editor, true);
   },
@@ -1121,7 +1123,7 @@ PreviousMatchFindAction.addImplementation(
   async (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    _args: any,
+    _args: unknown,
   ): Promise<void> => {
     return matchFindAction(editor, false);
   },
@@ -1384,7 +1386,7 @@ StartFindReplaceAction.addImplementation(
   (
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    _args: any,
+    _args: unknown,
   ): boolean | Promise<void> => {
     if (!editor.hasModel() || editor.getOption(EditorOption.readOnly)) {
       return false;
@@ -1448,7 +1450,7 @@ registerEditorAction(NextSelectionMatchFindAction);
 registerEditorAction(PreviousSelectionMatchFindAction);
 
 const FindCommand = EditorCommand.bindToContribution<CommonFindController>(
-  CommonFindController.get,
+  (editor) => CommonFindController.get(editor),
 );
 
 registerEditorCommand(

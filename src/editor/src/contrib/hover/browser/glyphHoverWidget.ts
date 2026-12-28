@@ -90,7 +90,7 @@ export class GlyphHoverWidget
       }),
     );
     this._register(
-      dom.addStandardDisposableListener(
+      dom.addDisposableListener(
         this._hover.containerDomNode,
         "mouseleave",
         (e) => {

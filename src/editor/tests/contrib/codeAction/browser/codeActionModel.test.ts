@@ -20,6 +20,8 @@ import { createTextModel } from "../../../common/testTextModel.js";
 import {
   CodeActionModel,
   CodeActionsState,
+  CodeActionsStateType,
+  TriggeredCodeActions,
 } from "../../../../src/contrib/codeAction/browser/codeActionModel.js";
 import { CodeActionTriggerSource } from "../../../../src/contrib/codeAction/common/types.js";
 
@@ -87,8 +89,8 @@ suite("CodeActionModel", () => {
         ),
       );
       store.add(
-        model.onDidChangeState((e: CodeActionsState.State) => {
-          assertType(e.type === CodeActionsState.Type.Triggered);
+        model.onDidChangeState((e: CodeActionsState) => {
+          assertType(e.type === CodeActionsStateType.Triggered);
 
           assert.strictEqual(
             e.trigger.type,
@@ -153,8 +155,8 @@ suite("CodeActionModel", () => {
           ),
         );
         store.add(
-          model.onDidChangeState((e: CodeActionsState.State) => {
-            assertType(e.type === CodeActionsState.Type.Triggered);
+          model.onDidChangeState((e: CodeActionsState) => {
+            assertType(e.type === CodeActionsStateType.Triggered);
 
             assert.strictEqual(
               e.trigger.type,
@@ -193,8 +195,8 @@ suite("CodeActionModel", () => {
         ),
       );
       store.add(
-        model.onDidChangeState((e: CodeActionsState.State) => {
-          assertType(e.type === CodeActionsState.Type.Triggered);
+        model.onDidChangeState((e: CodeActionsState) => {
+          assertType(e.type === CodeActionsStateType.Triggered);
 
           assert.strictEqual(
             e.trigger.type,
@@ -272,12 +274,11 @@ suite("CodeActionModel", () => {
         undefined,
       ),
     );
-    const { promise, resolve } =
-      Promise.withResolvers<CodeActionsState.Triggered>();
+    const { promise, resolve } = Promise.withResolvers<TriggeredCodeActions>();
     store.add(
       codeActionModel.onDidChangeState((state) => {
         if (
-          state.type !== CodeActionsState.Type.Triggered ||
+          state.type !== CodeActionsStateType.Triggered ||
           state.trigger.type !== languages.CodeActionTriggerType.Invoke
         ) {
           return;
@@ -351,12 +352,11 @@ suite("CodeActionModel", () => {
         configurationService,
       ),
     );
-    const { promise, resolve } =
-      Promise.withResolvers<CodeActionsState.Triggered>();
+    const { promise, resolve } = Promise.withResolvers<TriggeredCodeActions>();
     store.add(
       codeActionModel.onDidChangeState((state) => {
         if (
-          state.type === CodeActionsState.Type.Triggered &&
+          state.type === CodeActionsStateType.Triggered &&
           state.trigger.type === languages.CodeActionTriggerType.Invoke
         ) {
           resolve(state);

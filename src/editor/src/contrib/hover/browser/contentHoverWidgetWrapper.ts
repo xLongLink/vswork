@@ -143,13 +143,9 @@ export class ContentHoverWidgetWrapper
       ),
     );
     this._register(
-      dom.addStandardDisposableListener(
-        contentHoverWidgetNode,
-        "mouseleave",
-        (e) => {
-          this._onMouseLeave(e);
-        },
-      ),
+      dom.addDisposableListener(contentHoverWidgetNode, "mouseleave", (e) => {
+        this._onMouseLeave(e);
+      }),
     );
     this._register(
       TokenizationRegistry.onDidChange(() => {
@@ -490,7 +486,7 @@ export class ContentHoverWidgetWrapper
     index: number,
     focus?: boolean,
   ): Promise<void> {
-    this._renderedContentHover.value
+    await this._renderedContentHover.value
       ?.updateHoverVerbosityLevel(action, index, focus)
       ?.catch(onUnexpectedError);
   }

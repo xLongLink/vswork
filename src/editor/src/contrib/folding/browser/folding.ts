@@ -1644,10 +1644,10 @@ class ToggleImportFoldAction extends FoldingAction<void> {
     });
   }
 
-  async invoke(
+  invoke(
     foldingController: FoldingController,
     foldingModel: FoldingModel,
-  ): Promise<void> {
+  ): void {
     const regionsToToggle: FoldingRegion[] = [];
     const regions = foldingModel.regions;
     for (let i = regions.length - 1; i >= 0; i--) {

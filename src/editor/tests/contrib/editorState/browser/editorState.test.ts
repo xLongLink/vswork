@@ -5,6 +5,7 @@
 
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ICodeEditor } from "../../../../src/browser/editorBrowser.js";
 import { Position } from "../../../../src/common/core/position.js";
@@ -99,18 +100,18 @@ suite("Editor Core - Editor State", () => {
     scroll,
   }: IStubEditorState = {}): ICodeEditor {
     const mappedModel = model
-      ? {
-          uri: model.uri ? model.uri : URI.parse("http://dummy.org"),
-          getVersionId: () => model.version,
-        }
+      ? new (class extends mock<ITextModel>() {
+          override readonly uri = model?.uri ?? URI.parse("http://dummy.org");
+          override getVersionId = () => model?.version ?? 1;
+        })()
       : null;
 
-    return {
-      getModel: (): ITextModel => <any>mappedModel,
-      getPosition: (): Position | undefined => position,
-      getSelection: (): Selection | undefined => selection,
-      getScrollLeft: (): number | undefined => scroll && scroll.left,
-      getScrollTop: (): number | undefined => scroll && scroll.top,
-    } as ICodeEditor;
+    return new (class extends mock<ICodeEditor>() {
+      override getModel = () => mappedModel;
+      override getPosition = () => position ?? null;
+      override getSelection = () => selection ?? null;
+      override getScrollLeft = () => scroll?.left ?? 0;
+      override getScrollTop = () => scroll?.top ?? 0;
+    })();
   }
 });
