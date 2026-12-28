@@ -114,9 +114,9 @@ export function assertEditorContents(
     assert.deepStrictEqual(
       {
         line: editor.selection.active.line,
-        character: editor.selection.active.line,
+        character: editor.selection.active.character,
       },
-      { line: expectedCursorPos.line, character: expectedCursorPos.line },
+      { line: expectedCursorPos.line, character: expectedCursorPos.character },
       "Cursor position",
     );
   }
@@ -193,22 +193,23 @@ export async function retryUntilDocumentChanges(
   disposables: vscode.Disposable[],
   exec: () => Thenable<unknown>,
 ) {
-  const didChangeDocument = onChangedDocument(documentUri, disposables);
-
-  let done = false;
-
-  const result = await Promise.race([
-    didChangeDocument,
-    (async () => {
-      for (let i = 0; i < options.retries; ++i) {
-        await wait(options.timeout);
-        if (done) {
-          return;
-        }
-        await exec();
+  let changed: vscode.TextDocument | undefined;
+  const listener = vscode.workspace.onDidChangeTextDocument(
+    (event) => {
+      if (event.document.uri.toString() === documentUri.toString()) {
+        changed = event.document;
       }
-    })(),
-  ]);
-  done = true;
-  return result;
+    },
+    undefined,
+    disposables,
+  );
+  try {
+    for (let i = 0; i < options.retries && !changed; ++i) {
+      await wait(options.timeout);
+      if (!changed) await exec();
+    }
+    return changed;
+  } finally {
+    listener.dispose();
+  }
 }
