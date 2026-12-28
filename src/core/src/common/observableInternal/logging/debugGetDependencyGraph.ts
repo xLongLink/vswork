@@ -16,7 +16,7 @@ interface IOptions {
 }
 
 export function debugGetObservableGraph(
-  obs: IObservable<any> | IObserver,
+  obs: IObservable<unknown> | IObserver,
   options: IOptions,
 ): string {
   const debugNamePostProcessor =
@@ -26,7 +26,7 @@ export function debugGetObservableGraph(
     return "";
   }
 
-  const alreadyListed = new Set<IObservable<any> | IObserver>();
+  const alreadyListed = new Set<IObservable<unknown> | IObserver>();
 
   if (options.type === "observers") {
     return formatObservableInfoWithObservers(
@@ -48,7 +48,7 @@ export function debugGetObservableGraph(
 function formatObservableInfoWithDependencies(
   info: Info,
   indentLevel: number,
-  alreadyListed: Set<IObservable<any> | IObserver>,
+  alreadyListed: Set<IObservable<unknown> | IObserver>,
   options: IOptions,
 ): string {
   const indent = "\t\t".repeat(indentLevel);
@@ -89,7 +89,7 @@ function formatObservableInfoWithDependencies(
 function formatObservableInfoWithObservers(
   info: Info,
   indentLevel: number,
-  alreadyListed: Set<IObservable<any> | IObserver>,
+  alreadyListed: Set<IObservable<unknown> | IObserver>,
   options: IOptions,
 ): string {
   const indent = "\t\t".repeat(indentLevel);
@@ -131,7 +131,7 @@ function formatObservableInfoWithObservers(
 
 class Info {
   public static from(
-    obs: IObservable<any> | IObserver,
+    obs: IObservable<unknown> | IObserver,
     debugNamePostProcessor: (name: string) => string,
   ): Info | undefined {
     if (obs instanceof AutorunObserver) {
@@ -182,17 +182,17 @@ class Info {
     return undefined;
   }
 
-  public static unknown(obs: IObservable<any> | IObserver): Info {
+  public static unknown(obs: IObservable<unknown> | IObserver): Info {
     return new Info(obs, "(unknown)", "unknown", undefined, "unknown", [], []);
   }
 
   constructor(
-    public readonly sourceObj: IObservable<any> | IObserver,
+    public readonly sourceObj: IObservable<unknown> | IObserver,
     public readonly name: string,
     public readonly type: string,
-    public readonly value: any,
+    public readonly value: unknown,
     public readonly state: string,
-    public readonly dependencies: (IObservable<any> | IObserver)[],
-    public readonly observers: (IObservable<any> | IObserver)[],
+    public readonly dependencies: (IObservable<unknown> | IObserver)[],
+    public readonly observers: (IObservable<unknown> | IObserver)[],
   ) {}
 }

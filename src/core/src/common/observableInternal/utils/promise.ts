@@ -74,7 +74,7 @@ export class ObservablePromise<T> {
         });
         return value;
       },
-      (error) => {
+      (error: unknown) => {
         transaction((tx) => {
           /** @description onPromiseRejected */
           this._value.set(new PromiseResult<T>(undefined, error), tx);
@@ -105,15 +105,17 @@ export class PromiseResult<T> {
      * The error in case of a rejected promise.
      * Undefined if the promise resolved.
      */
-    public readonly error: unknown | undefined,
+    public readonly error: unknown,
   ) {}
 
   /**
    * Returns the value if the promise resolved, otherwise throws the error.
    */
   public getDataOrThrow(): T {
-    if (this.error) {
-      throw this.error;
+    const error = this.error;
+    const rejected = Boolean(error);
+    if (rejected) {
+      throw error;
     }
     return this.data!;
   }

@@ -26,16 +26,16 @@ export function observableFromEvent<T, TArgs = unknown>(
   event: Event<TArgs>,
   getValue: (args: TArgs | undefined) => T,
 ): IObservable<T>;
-export function observableFromEvent(
+export function observableFromEvent<T, TArgs>(
   ...args:
     | [
         owner: DebugOwner,
-        event: Event<any>,
-        getValue: (args: any | undefined) => any,
+        event: Event<TArgs>,
+        getValue: (args: TArgs | undefined) => T,
         debugLocation?: DebugLocation,
       ]
-    | [event: Event<any>, getValue: (args: any | undefined) => any]
-): IObservable<any> {
+    | [event: Event<TArgs>, getValue: (args: TArgs | undefined) => T]
+): IObservable<T> {
   let owner;
   let event;
   let getValue;
@@ -179,8 +179,8 @@ export class FromEventObservable<TArgs, T> extends BaseObservable<T> {
     }
   }
 
-  public debugSetValue(value: unknown): void {
-    this._value = value as any;
+  public debugSetValue(value: T): void {
+    this._value = value;
   }
 
   public debugGetState() {
@@ -188,21 +188,22 @@ export class FromEventObservable<TArgs, T> extends BaseObservable<T> {
   }
 }
 
-export namespace observableFromEvent {
-  export const Observer = FromEventObservable;
+observableFromEvent.Observer = FromEventObservable;
 
-  export function batchEventsGlobally(tx: ITransaction, fn: () => void): void {
-    let didSet = false;
-    if (FromEventObservable.globalTransaction === undefined) {
-      FromEventObservable.globalTransaction = tx;
-      didSet = true;
-    }
-    try {
-      fn();
-    } finally {
-      if (didSet) {
-        FromEventObservable.globalTransaction = undefined;
-      }
+observableFromEvent.batchEventsGlobally = function (
+  tx: ITransaction,
+  fn: () => void,
+): void {
+  let didSet = false;
+  if (FromEventObservable.globalTransaction === undefined) {
+    FromEventObservable.globalTransaction = tx;
+    didSet = true;
+  }
+  try {
+    fn();
+  } finally {
+    if (didSet) {
+      FromEventObservable.globalTransaction = undefined;
     }
   }
-}
+};

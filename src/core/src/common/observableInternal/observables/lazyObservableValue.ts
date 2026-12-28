@@ -163,7 +163,7 @@ export class LazyObservableValue<T, TChange = void>
   }
 
   override toString(): string {
-    return `${this.debugName}: ${this._value}`;
+    return `${this.debugName}: ${String(this._value)}`;
   }
 
   protected _setValue(newValue: T): void {

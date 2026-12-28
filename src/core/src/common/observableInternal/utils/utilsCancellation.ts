@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IReader, IObservable } from "../base.js";
-import { DebugOwner, DebugNameData } from "../debugName.js";
+import { DebugNameData } from "../debugName.js";
 import {
   CancellationError,
   CancellationToken,
@@ -24,25 +24,26 @@ export function waitForState<T>(
 export function waitForState<T, TState extends T>(
   observable: IObservable<T>,
   predicate: (state: T) => state is TState,
-  isError?: (state: T) => boolean | unknown | undefined,
+  isError?: (state: T) => unknown,
   cancellationToken?: CancellationToken,
 ): Promise<TState>;
 export function waitForState<T>(
   observable: IObservable<T>,
   predicate: (state: T) => boolean,
-  isError?: (state: T) => boolean | unknown | undefined,
+  isError?: (state: T) => unknown,
   cancellationToken?: CancellationToken,
 ): Promise<T>;
 export function waitForState<T>(
   observable: IObservable<T>,
   predicate?: (state: T) => boolean,
-  isError?: (state: T) => boolean | unknown | undefined,
+  isError?: (state: T) => unknown,
   cancellationToken?: CancellationToken,
 ): Promise<T> {
   if (!predicate) {
     predicate = (state) => state !== null && state !== undefined;
   }
-  return new Promise((resolve, reject) => {
+  const pending = Promise.withResolvers<T>();
+  try {
     let isImmediateRun = true;
     let shouldDispose = false;
     let cancellationListener: IDisposable | undefined;
@@ -50,7 +51,7 @@ export function waitForState<T>(
       /** @description waitForState.state */
       return {
         isFinished: predicate(state),
-        error: isError ? isError(state) : false,
+        error: isError?.(state),
         state,
       };
     });
@@ -67,30 +68,31 @@ export function waitForState<T>(
           cancellationListener?.dispose();
         }
         if (error) {
-          reject(error === true ? state : error);
+          pending.reject(error === true ? state : error);
         } else {
-          resolve(state);
+          pending.resolve(state);
         }
       }
     });
     isImmediateRun = false;
     if (shouldDispose) {
       d.dispose();
-      return;
-    }
-    if (cancellationToken) {
+    } else if (cancellationToken) {
       if (cancellationToken.isCancellationRequested) {
         d.dispose();
-        reject(new CancellationError());
-        return;
+        pending.reject(new CancellationError());
+      } else {
+        cancellationListener = cancellationToken.onCancellationRequested(() => {
+          d.dispose();
+          cancellationListener?.dispose();
+          pending.reject(new CancellationError());
+        });
       }
-      cancellationListener = cancellationToken.onCancellationRequested(() => {
-        d.dispose();
-        cancellationListener?.dispose();
-        reject(new CancellationError());
-      });
     }
-  });
+  } catch (error) {
+    pending.reject(error);
+  }
+  return pending.promise;
 }
 
 export function derivedWithCancellationToken<T>(
@@ -101,22 +103,15 @@ export function derivedWithCancellationToken<T>(
   computeFn: (reader: IReader, cancellationToken: CancellationToken) => T,
 ): IObservable<T>;
 export function derivedWithCancellationToken<T>(
-  computeFnOrOwner:
-    ((reader: IReader, cancellationToken: CancellationToken) => T) | object,
-  computeFnOrUndefined?: (
-    reader: IReader,
-    cancellationToken: CancellationToken,
-  ) => T,
+  ...args:
+    | [computeFn: (reader: IReader, cancellationToken: CancellationToken) => T]
+    | [
+        owner: object,
+        computeFn: (reader: IReader, cancellationToken: CancellationToken) => T,
+      ]
 ): IObservable<T> {
-  let computeFn: (reader: IReader, store: CancellationToken) => T;
-  let owner: DebugOwner;
-  if (computeFnOrUndefined === undefined) {
-    computeFn = computeFnOrOwner as any;
-    owner = undefined;
-  } else {
-    owner = computeFnOrOwner;
-    computeFn = computeFnOrUndefined;
-  }
+  const owner = args.length === 1 ? undefined : args[0];
+  const computeFn = args.length === 1 ? args[0] : args[1];
 
   let cancellationTokenSource: CancellationTokenSource | undefined = undefined;
   return new Derived(

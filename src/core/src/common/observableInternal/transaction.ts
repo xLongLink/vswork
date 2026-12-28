@@ -77,10 +77,10 @@ export function subtransaction(
 }
 export class TransactionImpl implements ITransaction {
   private _updatingObservers:
-    { observer: IObserver; observable: IObservable<any> }[] | null = [];
+    { observer: IObserver; observable: IObservable<unknown> }[] | null = [];
 
   constructor(
-    public readonly _fn: Function,
+    public readonly _fn: (...args: never[]) => unknown,
     private readonly _getDebugName?: () => string,
   ) {
     getLogger()?.handleBeginTransaction(this);
@@ -95,7 +95,7 @@ export class TransactionImpl implements ITransaction {
 
   public updateObserver(
     observer: IObserver,
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
   ): void {
     if (!this._updatingObservers) {
       // This happens when a transaction is used in a callback or async function.

@@ -15,7 +15,7 @@ export interface IChangeTracker<TChangeSummary> {
 }
 
 export interface IChangeContext {
-  readonly changedObservable: IObservableWithChange<any, any>;
+  readonly changedObservable: IObservableWithChange<unknown, unknown>;
   readonly change: unknown;
 
   /**
@@ -26,92 +26,67 @@ export interface IChangeContext {
   ): this is { change: TChange };
 }
 
-/**
- * Subscribes to and records changes and the last value of the given observables.
- * Don't use the key "changes", as it is reserved for the changes array!
- */
-export function recordChanges<
-  TObs extends Record<any, IObservableWithChange<any, any>>,
->(
-  obs: TObs,
-): IChangeTracker<
-  { [TKey in keyof TObs]: ReturnType<TObs[TKey]["get"]> } & {
-    changes: readonly {
-      [TKey in keyof TObs]: { key: TKey; change: TObs[TKey]["TChange"] };
-    }[keyof TObs][];
-  }
-> {
+export function createChangeContext<T, C>(
+  changedObservable: IObservableWithChange<T, C>,
+  change: C,
+): IChangeContext {
   return {
-    createChangeSummary: (_previousChangeSummary) => {
-      return {
-        changes: [],
-      } as any;
-    },
-    handleChange(ctx, changeSummary) {
-      for (const key in obs) {
-        if (ctx.didChange(obs[key])) {
-          (changeSummary.changes as any).push({ key, change: ctx.change });
-        }
-      }
-      return true;
-    },
-    beforeUpdate(reader, changeSummary) {
-      for (const key in obs) {
-        if (key === "changes") {
-          throw new BugIndicatingError(
-            'property name "changes" is reserved for change tracking',
-          );
-        }
-        changeSummary[key] = obs[key].read(reader);
-      }
+    changedObservable,
+    change,
+    didChange<U, D>(
+      observable: IObservableWithChange<U, D>,
+    ): this is { change: D } {
+      return Object.is(changedObservable, observable);
     },
   };
 }
 
-/**
- * Subscribes to and records changes and the last value of the given observables.
- * Don't use the key "changes", as it is reserved for the changes array!
- */
-export function recordChangesLazy<
-  TObs extends Record<any, IObservableWithChange<any, any>>,
->(
+type Observables = Record<string, IObservableWithChange<unknown, unknown>>;
+type ChangeSummary<TObs extends Observables> = {
+  [K in keyof TObs]: ReturnType<TObs[K]["get"]>;
+} & {
+  changes: readonly {
+    [K in keyof TObs]: { key: K; change: TObs[K]["TChange"] };
+  }[keyof TObs][];
+};
+
+/** Records changes and current values. The key "changes" is reserved. */
+export function recordChanges<TObs extends Observables>(
+  obs: TObs,
+): IChangeTracker<ChangeSummary<TObs>> {
+  return recordChangesLazy(() => obs);
+}
+
+/** Resolves the observables on first use. The key "changes" is reserved. */
+export function recordChangesLazy<TObs extends Observables>(
   getObs: () => TObs,
+): IChangeTracker<ChangeSummary<TObs>>;
+export function recordChangesLazy(
+  getObs: () => Observables,
 ): IChangeTracker<
-  { [TKey in keyof TObs]: ReturnType<TObs[TKey]["get"]> } & {
-    changes: readonly {
-      [TKey in keyof TObs]: { key: TKey; change: TObs[TKey]["TChange"] };
-    }[keyof TObs][];
-  }
+  Record<string, unknown> & { changes: { key: string; change: unknown }[] }
 > {
-  let obs: TObs | undefined = undefined;
+  let obs: Observables | undefined;
   return {
-    createChangeSummary: (_previousChangeSummary) => {
-      return {
-        changes: [],
-      } as any;
-    },
-    handleChange(ctx, changeSummary) {
-      if (!obs) {
-        obs = getObs();
-      }
+    createChangeSummary: () => ({ changes: [] }),
+    handleChange(ctx, summary) {
+      obs ??= getObs();
       for (const key in obs) {
         if (ctx.didChange(obs[key])) {
-          (changeSummary.changes as any).push({ key, change: ctx.change });
+          summary.changes.push({ key, change: ctx.change });
         }
       }
       return true;
     },
-    beforeUpdate(reader, changeSummary) {
-      if (!obs) {
-        obs = getObs();
-      }
+    beforeUpdate(reader, summary) {
+      obs ??= getObs();
       for (const key in obs) {
         if (key === "changes") {
           throw new BugIndicatingError(
             'property name "changes" is reserved for change tracking',
           );
         }
-        changeSummary[key] = obs[key].read(reader);
+        summary[key] = obs[key].read(reader);
       }
     },
   };

@@ -21,7 +21,7 @@ import {
   onBugIndicatingError,
 } from "../commonFacade/deps.js";
 import { getLogger } from "../logging/logging.js";
-import { IChangeTracker } from "../changeTracker.js";
+import { createChangeContext, IChangeTracker } from "../changeTracker.js";
 import { DebugLocation } from "../debugLocation.js";
 
 export interface IDerivedReader<TChange = void> extends IReaderWithStore {
@@ -68,15 +68,15 @@ function derivedStateToString(state: DerivedState): string {
   }
 }
 
-export class Derived<T, TChangeSummary = any, TChange = void>
+export class Derived<T, TChangeSummary = unknown, TChange = void>
   extends BaseObservable<T, TChange>
   implements IDerivedReader<TChange>, IObserver
 {
   private _state = DerivedState.initial;
   private _value: T | undefined = undefined;
   private _updateCount = 0;
-  private _dependencies = new Set<IObservable<any>>();
-  private _dependenciesToBeRemoved = new Set<IObservable<any>>();
+  private _dependencies = new Set<IObservable<unknown>>();
+  private _dependenciesToBeRemoved = new Set<IObservable<unknown>>();
   private _changeSummary: TChangeSummary | undefined = undefined;
   private _isUpdating = false;
   private _isComputing = false;
@@ -341,11 +341,7 @@ export class Derived<T, TChangeSummary = any, TChange = void>
       try {
         shouldReact = this._changeTracker
           ? this._changeTracker.handleChange(
-              {
-                changedObservable: observable,
-                change,
-                didChange: (o): this is any => o === (observable as any),
-              },
+              createChangeContext(observable, change),
               this._changeSummary!,
             )
           : true;
@@ -467,8 +463,8 @@ export class Derived<T, TChangeSummary = any, TChange = void>
     };
   }
 
-  public debugSetValue(newValue: unknown) {
-    this._value = newValue as any;
+  public debugSetValue(newValue: T) {
+    this._value = newValue;
   }
 
   public debugRecompute(): void {
@@ -494,7 +490,11 @@ export class Derived<T, TChangeSummary = any, TChange = void>
   }
 }
 
-export class DerivedWithSetter<T, TChangeSummary = any, TOutChanges = any>
+export class DerivedWithSetter<
+  T,
+  TChangeSummary = unknown,
+  TOutChanges = unknown,
+>
   extends Derived<T, TChangeSummary, TOutChanges>
   implements ISettableObservable<T, TOutChanges>
 {

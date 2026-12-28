@@ -5,7 +5,11 @@
 
 import { AutorunObserver, AutorunState } from "../../reactions/autorunImpl.js";
 import { TransactionImpl } from "../../transaction.js";
-import { IChangeInformation, IObservableLogger } from "../logging.js";
+import {
+  IChangeInformation,
+  IObservableLogger,
+  LoggedAutorun,
+} from "../logging.js";
 import { formatValue } from "../consoleObservableLogger.js";
 import {
   ObsDebuggerApi,
@@ -35,12 +39,12 @@ interface IObservableInfo extends IInstanceInfo {
   listenerCount: number;
   lastValue: string | undefined;
   updateCount: number;
-  changedObservables: Set<IObservable<any>>;
+  changedObservables: Set<IObservable<unknown>>;
 }
 
 interface IAutorunInfo extends IInstanceInfo {
   updateCount: number;
-  changedObservables: Set<IObservable<any>>;
+  changedObservables: Set<IObservable<unknown>>;
 }
 
 export class DevToolsLogger implements IObservableLogger {
@@ -65,7 +69,7 @@ export class DevToolsLogger implements IObservableLogger {
   >();
   private readonly _aliveInstances = new Map<
     ObsInstanceId,
-    IObservable<any> | AutorunObserver
+    IObservable<unknown> | LoggedAutorun
   >();
   private readonly _activeTransactions = new Set<TransactionImpl>();
 
@@ -98,9 +102,10 @@ export class DevToolsLogger implements IObservableLogger {
             return null!;
           },
           getObservableValueInfo: (instanceId) => {
-            const obs = this._aliveInstances.get(
-              instanceId,
-            ) as BaseObservable<any>;
+            const obs = this._aliveInstances.get(instanceId);
+            if (!(obs instanceof BaseObservable)) {
+              throw new BugIndicatingError("Expected an observable");
+            }
             return {
               observers: [...obs.debugGetObservers()]
                 .map((d) => this._formatObserver(d))
@@ -108,7 +113,10 @@ export class DevToolsLogger implements IObservableLogger {
             };
           },
           getDerivedInfo: (instanceId) => {
-            const d = this._aliveInstances.get(instanceId) as Derived<any>;
+            const d = this._aliveInstances.get(instanceId);
+            if (!(d instanceof Derived)) {
+              throw new BugIndicatingError("Expected a derived observable");
+            }
             return {
               dependencies: [...d.debugGetState().dependencies]
                 .map((d) => this._formatObservable(d))
@@ -119,7 +127,10 @@ export class DevToolsLogger implements IObservableLogger {
             };
           },
           getAutorunInfo: (instanceId) => {
-            const obs = this._aliveInstances.get(instanceId) as AutorunObserver;
+            const obs = this._aliveInstances.get(instanceId);
+            if (!(obs instanceof AutorunObserver)) {
+              throw new BugIndicatingError("Expected an autorun");
+            }
             return {
               dependencies: [...obs.debugGetState().dependencies]
                 .map((d) => this._formatObservable(d))
@@ -130,9 +141,7 @@ export class DevToolsLogger implements IObservableLogger {
             return this.getTransactionState();
           },
           setValue: (instanceId, jsonValue) => {
-            const obs = this._aliveInstances.get(
-              instanceId,
-            ) as BaseObservable<any>;
+            const obs = this._aliveInstances.get(instanceId);
 
             if (obs instanceof Derived) {
               obs.debugSetValue(jsonValue);
@@ -156,9 +165,7 @@ export class DevToolsLogger implements IObservableLogger {
             }
           },
           getValue: (instanceId) => {
-            const obs = this._aliveInstances.get(
-              instanceId,
-            ) as BaseObservable<any>;
+            const obs = this._aliveInstances.get(instanceId);
             if (obs instanceof Derived) {
               return formatValue(obs.debugGetState().value, 200);
             } else if (obs instanceof ObservableValue) {
@@ -222,17 +229,17 @@ export class DevToolsLogger implements IObservableLogger {
   }
 
   private _getObservableInfo(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
   ): IObservableInfo | undefined {
     const info = this._instanceInfos.get(observable);
-    if (!info) {
+    if (!info || !("listenerCount" in info)) {
       onUnexpectedError(new BugIndicatingError("No info found"));
       return undefined;
     }
-    return info as IObservableInfo;
+    return info;
   }
 
-  private _getAutorunInfo(autorun: AutorunObserver): IAutorunInfo | undefined {
+  private _getAutorunInfo(autorun: LoggedAutorun): IAutorunInfo | undefined {
     const info = this._instanceInfos.get(autorun);
     if (!info) {
       onUnexpectedError(new BugIndicatingError("No info found"));
@@ -334,7 +341,7 @@ export class DevToolsLogger implements IObservableLogger {
   }
 
   private _formatObservable(
-    obs: IObservable<any>,
+    obs: IObservable<unknown>,
   ): { name: string; instanceId: ObsInstanceId } | undefined {
     const info = this._getObservableInfo(obs);
     if (!info) {
@@ -347,12 +354,13 @@ export class DevToolsLogger implements IObservableLogger {
     obs: IObserver,
   ): { name: string; instanceId: ObsInstanceId } | undefined {
     if (obs instanceof Derived) {
-      return {
-        name: obs.toString(),
-        instanceId: this._getObservableInfo(obs)?.instanceId!,
-      };
+      const info = this._getObservableInfo(obs);
+      return info && { name: obs.toString(), instanceId: info.instanceId };
     }
-    const autorunInfo = this._getAutorunInfo(obs as AutorunObserver);
+    if (!(obs instanceof AutorunObserver)) {
+      return undefined;
+    }
+    const autorunInfo = this._getAutorunInfo(obs);
     if (autorunInfo) {
       return { name: obs.toString(), instanceId: autorunInfo.instanceId };
     }
@@ -413,7 +421,7 @@ export class DevToolsLogger implements IObservableLogger {
   }
 
   handleObservableCreated(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     location: DebugLocation,
   ): void {
     const declarationId = this._getDeclarationId("observable/value", location);
@@ -430,7 +438,7 @@ export class DevToolsLogger implements IObservableLogger {
   }
 
   handleOnListenerCountChanged(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     newCount: number,
   ): void {
     const info = this._getObservableInfo(observable);
@@ -465,7 +473,7 @@ export class DevToolsLogger implements IObservableLogger {
   }
 
   handleObservableUpdated(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     changeInfo: IChangeInformation,
   ): void {
     if (observable instanceof Derived) {
@@ -488,10 +496,7 @@ export class DevToolsLogger implements IObservableLogger {
     }
   }
 
-  handleAutorunCreated(
-    autorun: AutorunObserver,
-    location: DebugLocation,
-  ): void {
+  handleAutorunCreated(autorun: LoggedAutorun, location: DebugLocation): void {
     const declarationId = this._getDeclarationId("autorun", location);
     const info: IAutorunInfo = {
       declarationId,
@@ -515,7 +520,7 @@ export class DevToolsLogger implements IObservableLogger {
       });
     }
   }
-  handleAutorunDisposed(autorun: AutorunObserver): void {
+  handleAutorunDisposed(autorun: LoggedAutorun): void {
     const info = this._getAutorunInfo(autorun);
     if (!info) {
       return;
@@ -528,8 +533,8 @@ export class DevToolsLogger implements IObservableLogger {
     this._aliveInstances.delete(info.instanceId);
   }
   handleAutorunDependencyChanged(
-    autorun: AutorunObserver,
-    observable: IObservable<any>,
+    autorun: LoggedAutorun,
+    observable: IObservable<unknown>,
     _change: unknown,
   ): void {
     const info = this._getAutorunInfo(autorun);
@@ -539,8 +544,8 @@ export class DevToolsLogger implements IObservableLogger {
 
     info.changedObservables.add(observable);
   }
-  handleAutorunStarted(_autorun: AutorunObserver): void {}
-  handleAutorunFinished(autorun: AutorunObserver): void {
+  handleAutorunStarted(_autorun: LoggedAutorun): void {}
+  handleAutorunFinished(autorun: LoggedAutorun): void {
     const info = this._getAutorunInfo(autorun);
     if (!info) {
       return;
@@ -554,8 +559,8 @@ export class DevToolsLogger implements IObservableLogger {
   }
 
   handleDerivedDependencyChanged(
-    derived: Derived<any>,
-    observable: IObservable<any>,
+    derived: IObservable<unknown>,
+    observable: IObservable<unknown>,
     _change: unknown,
   ): void {
     const info = this._getObservableInfo(derived);
@@ -564,7 +569,7 @@ export class DevToolsLogger implements IObservableLogger {
     }
   }
   _handleDerivedRecomputed(
-    observable: Derived<any>,
+    observable: Derived<unknown, unknown, unknown>,
     changeInfo: IChangeInformation,
   ): void {
     const info = this._getObservableInfo(observable);
@@ -588,7 +593,7 @@ export class DevToolsLogger implements IObservableLogger {
       });
     }
   }
-  handleDerivedCleared(observable: Derived<any>): void {
+  handleDerivedCleared(observable: IObservable<unknown>): void {
     const info = this._getObservableInfo(observable);
     if (!info) {
       return;

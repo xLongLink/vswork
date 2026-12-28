@@ -2298,7 +2298,7 @@ export class LoggingObservableValue<T, TChange = void>
       return;
     }
 
-    this.logger.log(`${this.debugName}.set (value ${value})`);
+    this.logger.log(`${this.debugName}.set (value ${String(value)})`);
 
     this.value = value;
 
@@ -2309,7 +2309,7 @@ export class LoggingObservableValue<T, TChange = void>
   }
 
   override toString(): string {
-    return `${this.debugName}: ${this.value}`;
+    return `${this.debugName}: ${String(this.value)}`;
   }
 }
 

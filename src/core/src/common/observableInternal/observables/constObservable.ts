@@ -37,6 +37,6 @@ class ConstObservable<T> extends ConvenientObservable<T, void> {
   }
 
   override toString(): string {
-    return `Const: ${this.value}`;
+    return `Const: ${String(this.value)}`;
   }
 }

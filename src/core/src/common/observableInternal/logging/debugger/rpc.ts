@@ -26,8 +26,8 @@ export type API = {
 };
 
 export type Side = {
-  notifications: Record<string, (...args: any[]) => void>;
-  requests: Record<string, (...args: any[]) => Promise<unknown> | unknown>;
+  notifications: Record<string, (...args: never[]) => void>;
+  requests: Record<string, (...args: never[]) => unknown>;
 };
 
 type MakeAsyncIfNot<TFn> = TFn extends (...args: infer TArgs) => infer TResult
@@ -46,36 +46,50 @@ export class SimpleTypedRpcConnection<T extends Side> {
     channelFactory: ChannelFactory,
     getHandler: () => T["host"],
   ): SimpleTypedRpcConnection<MakeSideAsync<T["client"]>> {
-    return new SimpleTypedRpcConnection(channelFactory, getHandler);
+    return SimpleTypedRpcConnection.connect<T["client"]>(
+      channelFactory,
+      getHandler,
+    );
   }
 
   public static createClient<T extends API>(
     channelFactory: ChannelFactory,
     getHandler: () => T["client"],
   ): SimpleTypedRpcConnection<MakeSideAsync<T["host"]>> {
-    return new SimpleTypedRpcConnection(channelFactory, getHandler);
+    return SimpleTypedRpcConnection.connect<T["host"]>(
+      channelFactory,
+      getHandler,
+    );
   }
 
-  public readonly api: T;
-  private readonly _channel: IChannel;
+  private constructor(public readonly api: T) {}
 
-  private constructor(
-    private readonly _channelFactory: ChannelFactory,
-    private readonly _getHandler: () => Side,
-  ) {
-    this._channel = this._channelFactory({
+  private static connect<TRemote extends Side>(
+    channelFactory: ChannelFactory,
+    getHandler: () => Side,
+  ): SimpleTypedRpcConnection<MakeSideAsync<TRemote>>;
+  private static connect(
+    channelFactory: ChannelFactory,
+    getHandler: () => Side,
+  ): SimpleTypedRpcConnection<Side> {
+    const channel = channelFactory({
       handleNotification: (notificationData) => {
-        const m = notificationData as OutgoingMessage;
-        const fn = this._getHandler().notifications[m[0]];
+        const [method, args] = parseMessage(notificationData);
+        const fn = getHandler().notifications[method];
         if (!fn) {
-          throw new Error(`Unknown notification "${m[0]}"!`);
+          throw new Error(`Unknown notification "${method}"!`);
         }
-        fn(...m[1]);
+        Reflect.apply(fn, undefined, args);
       },
       handleRequest: (requestData) => {
-        const m = requestData as OutgoingMessage;
         try {
-          const result = this._getHandler().requests[m[0]](...m[1]);
+          const [method, args] = parseMessage(requestData);
+          const handlers = getHandler().requests;
+          const result: unknown = Reflect.apply(
+            handlers[method],
+            handlers,
+            args,
+          );
           return { type: "result", value: result };
         } catch (e) {
           return { type: "error", value: e };
@@ -92,7 +106,7 @@ export class SimpleTypedRpcConnection<T extends Side> {
             return undefined;
           }
           return async (...args: unknown[]) => {
-            const result = await this._channel.sendRequest([
+            const result = await channel.sendRequest([
               key,
               args,
             ] satisfies OutgoingMessage);
@@ -115,17 +129,25 @@ export class SimpleTypedRpcConnection<T extends Side> {
             return undefined;
           }
           return (...args: unknown[]) => {
-            this._channel.sendNotification([
-              key,
-              args,
-            ] satisfies OutgoingMessage);
+            channel.sendNotification([key, args] satisfies OutgoingMessage);
           };
         },
       },
     );
 
-    this.api = { notifications: notifications, requests: requests } as any;
+    return new SimpleTypedRpcConnection({ notifications, requests });
   }
 }
 
 type OutgoingMessage = [method: string, args: unknown[]];
+
+function parseMessage(data: unknown): OutgoingMessage {
+  if (
+    !Array.isArray(data) ||
+    typeof data[0] !== "string" ||
+    !Array.isArray(data[1])
+  ) {
+    throw new Error("Invalid RPC message");
+  }
+  return [data[0], data[1]];
+}

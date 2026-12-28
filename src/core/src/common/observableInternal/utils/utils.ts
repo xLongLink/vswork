@@ -229,7 +229,7 @@ export function debouncedObservable2<T>(
 }
 
 export function wasEventTriggeredRecently(
-  event: Event<any>,
+  event: Event<unknown>,
   timeoutMs: number,
   disposableStore: DisposableStore,
 ): IObservable<boolean> {
@@ -273,7 +273,10 @@ export function recomputeInitiallyAndOnChange<T>(
   observable: IObservable<T>,
   handleValue?: (value: T) => void,
 ): IDisposable {
-  const o = new KeepAliveObserver(true, handleValue);
+  const o = new KeepAliveObserver(
+    true,
+    handleValue && (() => handleValue(observable.get())),
+  );
   observable.addObserver(o);
   try {
     o.beginUpdate(observable);
@@ -293,7 +296,7 @@ export class KeepAliveObserver implements IObserver {
 
   constructor(
     private readonly _forceRecompute: boolean,
-    private readonly _handleValue: ((value: any) => void) | undefined,
+    private readonly _onUpdate: (() => void) | undefined,
   ) {}
 
   beginUpdate<T>(_observable: IObservable<T>): void {
@@ -302,8 +305,8 @@ export class KeepAliveObserver implements IObserver {
 
   endUpdate<T>(observable: IObservable<T>): void {
     if (this._counter === 1 && this._forceRecompute) {
-      if (this._handleValue) {
-        this._handleValue(observable.get());
+      if (this._onUpdate) {
+        this._onUpdate();
       } else {
         observable.reportChanges();
       }

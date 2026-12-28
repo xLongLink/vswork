@@ -5,15 +5,19 @@
 
 import { IObservable } from "../base.js";
 import { TransactionImpl } from "../transaction.js";
-import { IObservableLogger, IChangeInformation, addLogger } from "./logging.js";
+import {
+  IObservableLogger,
+  IChangeInformation,
+  LoggedAutorun,
+  addLogger,
+} from "./logging.js";
 import { FromEventObservable } from "../observables/observableFromEvent.js";
 import { getClassName } from "../debugName.js";
 import { Derived } from "../observables/derivedImpl.js";
-import { AutorunObserver } from "../reactions/autorunImpl.js";
 
 let consoleObservableLogger: ConsoleObservableLogger | undefined;
 
-export function logObservableToConsole(obs: IObservable<any>): void {
+export function logObservableToConsole(obs: IObservable<unknown>): void {
   if (!consoleObservableLogger) {
     consoleObservableLogger = new ConsoleObservableLogger();
     addLogger(consoleObservableLogger);
@@ -69,41 +73,14 @@ export class ConsoleObservableLogger implements IObservableLogger {
       : [normalText(` (unchanged)`)];
   }
 
-  handleObservableCreated(observable: IObservable<any>): void {
+  handleObservableCreated(observable: IObservable<unknown>): void {
     if (observable instanceof Derived) {
-      const derived = observable;
-      this.changedObservablesSets.set(derived, new Set());
-
-      const debugTrackUpdating = false;
-      if (debugTrackUpdating) {
-        const updating: IObservable<any>[] = [];
-        (derived as any).__debugUpdating = updating;
-
-        const existingBeginUpdate = derived.beginUpdate;
-        derived.beginUpdate = (obs) => {
-          updating.push(obs);
-          return existingBeginUpdate.apply(derived, [obs]);
-        };
-
-        const existingEndUpdate = derived.endUpdate;
-        derived.endUpdate = (obs) => {
-          const idx = updating.indexOf(obs);
-          if (idx === -1) {
-            console.error(
-              "endUpdate called without beginUpdate",
-              derived.debugName,
-              obs.debugName,
-            );
-          }
-          updating.splice(idx, 1);
-          return existingEndUpdate.apply(derived, [obs]);
-        };
-      }
+      this.changedObservablesSets.set(observable, new Set());
     }
   }
 
   handleOnListenerCountChanged(
-    _observable: IObservable<any>,
+    _observable: IObservable<unknown>,
     _newCount: number,
   ): void {}
 
@@ -130,10 +107,10 @@ export class ConsoleObservableLogger implements IObservableLogger {
 
   private readonly changedObservablesSets = new WeakMap<
     object,
-    Set<IObservable<any>>
+    Set<IObservable<unknown>>
   >();
 
-  formatChanges(changes: Set<IObservable<any>>): ConsoleText | undefined {
+  formatChanges(changes: Set<IObservable<unknown>>): ConsoleText | undefined {
     if (changes.size === 0) {
       return undefined;
     }
@@ -146,8 +123,8 @@ export class ConsoleObservableLogger implements IObservableLogger {
   }
 
   handleDerivedDependencyChanged(
-    derived: Derived<any>,
-    observable: IObservable<any>,
+    derived: IObservable<unknown>,
+    observable: IObservable<unknown>,
     _change: unknown,
   ): void {
     if (!this._isIncluded(derived)) {
@@ -158,7 +135,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
   }
 
   _handleDerivedRecomputed(
-    derived: Derived<unknown>,
+    derived: Derived<unknown, unknown, unknown>,
     info: IChangeInformation,
   ): void {
     if (!this._isIncluded(derived)) {
@@ -185,7 +162,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
     changedObservables.clear();
   }
 
-  handleDerivedCleared(derived: Derived<unknown>): void {
+  handleDerivedCleared(derived: IObservable<unknown>): void {
     if (!this._isIncluded(derived)) {
       return;
     }
@@ -199,7 +176,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
   }
 
   handleFromEventObservableTriggered(
-    observable: FromEventObservable<any, any>,
+    observable: FromEventObservable<unknown, unknown>,
     info: IChangeInformation,
   ): void {
     if (!this._isIncluded(observable)) {
@@ -216,7 +193,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
     );
   }
 
-  handleAutorunCreated(autorun: AutorunObserver): void {
+  handleAutorunCreated(autorun: LoggedAutorun): void {
     if (!this._isIncluded(autorun)) {
       return;
     }
@@ -224,11 +201,11 @@ export class ConsoleObservableLogger implements IObservableLogger {
     this.changedObservablesSets.set(autorun, new Set());
   }
 
-  handleAutorunDisposed(_autorun: AutorunObserver): void {}
+  handleAutorunDisposed(_autorun: LoggedAutorun): void {}
 
   handleAutorunDependencyChanged(
-    autorun: AutorunObserver,
-    observable: IObservable<any>,
+    autorun: LoggedAutorun,
+    observable: IObservable<unknown>,
     _change: unknown,
   ): void {
     if (!this._isIncluded(autorun)) {
@@ -238,7 +215,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
     this.changedObservablesSets.get(autorun)!.add(observable);
   }
 
-  handleAutorunStarted(autorun: AutorunObserver): void {
+  handleAutorunStarted(autorun: LoggedAutorun): void {
     const changedObservables = this.changedObservablesSets.get(autorun);
     if (!changedObservables) {
       return;
@@ -262,7 +239,7 @@ export class ConsoleObservableLogger implements IObservableLogger {
     this.indentation++;
   }
 
-  handleAutorunFinished(_autorun: AutorunObserver): void {
+  handleAutorunFinished(_autorun: LoggedAutorun): void {
     this.indentation--;
   }
 
@@ -292,7 +269,7 @@ type ConsoleText =
   | { text: string; style: string; data?: unknown[] }
   | { data: unknown[] };
 function consoleTextToArgs(text: ConsoleText): unknown[] {
-  const styles = new Array<any>();
+  const styles = new Array<unknown>();
   const data: unknown[] = [];
   let firstArg = "";
 
@@ -360,7 +337,7 @@ function styled(
 export function formatValue(value: unknown, availableLen: number): string {
   switch (typeof value) {
     case "number":
-      return "" + value;
+      return String(value);
     case "string":
       if (value.length + 2 <= availableLen) {
         return `"${value}"`;
@@ -389,7 +366,7 @@ export function formatValue(value: unknown, availableLen: number): string {
     case "function":
       return `[[Function${value.name ? " " + value.name : ""}]]`;
     default:
-      return "" + value;
+      return String(value);
   }
 }
 
@@ -416,7 +393,7 @@ function formatObject(value: object, availableLen: number): string {
     typeof value.toString === "function" &&
     value.toString !== Object.prototype.toString
   ) {
-    const val = value.toString();
+    const val = value.toString.call(value);
     if (val.length <= availableLen) {
       return val;
     }

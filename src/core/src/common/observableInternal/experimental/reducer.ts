@@ -39,11 +39,11 @@ export interface IReducerOptions<T, TChangeSummary = void, TOutChange = void> {
    * Applies the changes to the value.
    * Use `reader.reportChange` to report change details or to report a change if the same value is returned.
    */
-  update(
+  update: (
     reader: IDerivedReader<TOutChange>,
     previousValue: T,
     changes: TChangeSummary,
-  ): T;
+  ) => T;
 }
 
 /**
@@ -53,11 +53,12 @@ export interface IReducerOptions<T, TChangeSummary = void, TOutChange = void> {
 export function observableReducer<T, TInChanges, TOutChange = void>(
   owner: DebugOwner,
   options: IReducerOptions<T, TInChanges, TOutChange>,
-): SimplifyObservableWithChange<T, TOutChange> {
-  return observableReducerSettable<T, TInChanges, TOutChange>(
-    owner,
-    options,
-  ) as any;
+): SimplifyObservableWithChange<T, TOutChange>;
+export function observableReducer<T, TInChanges, TOutChange>(
+  owner: DebugOwner,
+  options: IReducerOptions<T, TInChanges, TOutChange>,
+): IObservable<T> {
+  return observableReducerSettable<T, TInChanges, TOutChange>(owner, options);
 }
 
 /**

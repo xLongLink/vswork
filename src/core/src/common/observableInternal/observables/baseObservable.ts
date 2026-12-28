@@ -126,7 +126,7 @@ export abstract class ConvenientObservable<
    * Converts an observable of an observable value into a direct observable of the value.
    */
   public flatten<TNew>(
-    this: IObservable<IObservableWithChange<TNew, any>>,
+    this: IObservable<IObservableWithChange<TNew, unknown>>,
   ): IObservable<TNew> {
     return _derived(
       {
@@ -167,7 +167,9 @@ export abstract class ConvenientObservable<
 }
 
 class DebugHelper {
-  constructor(public readonly observable: IObservableWithChange<any, any>) {}
+  constructor(
+    public readonly observable: IObservableWithChange<unknown, unknown>,
+  ) {}
 
   getDependencyGraph(): string {
     return _debugGetObservableGraph(this.observable, { type: "dependencies" });

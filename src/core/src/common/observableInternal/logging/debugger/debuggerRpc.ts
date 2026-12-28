@@ -15,7 +15,7 @@ export function registerDebugChannel<T extends { channelId: string } & API>(
   channelId: T["channelId"],
   createClient: () => T["client"],
 ): SimpleTypedRpcConnection<MakeSideAsync<T["host"]>> {
-  const g = globalThis as any as GlobalObj;
+  const g: typeof globalThis & GlobalObj = globalThis;
 
   let queuedNotifications: unknown[] = [];
   let curHost: IHost | undefined = undefined;
@@ -52,7 +52,7 @@ export function registerDebugChannel<T extends { channelId: string } & API>(
 }
 
 interface GlobalObj {
-  $$debugValueEditor_debugChannels: Record<
+  $$debugValueEditor_debugChannels?: Record<
     string,
     (host: IHost) => { handleRequest: (data: unknown) => unknown }
   >;
@@ -81,8 +81,11 @@ function createChannelFactoryFromDebugChannel(host: IHost): {
   return {
     channel: channel,
     handler: {
-      handleRequest: (data: any) => {
-        if (data.type === "notification") {
+      handleRequest: (data) => {
+        if (!data || typeof data !== "object" || !("data" in data)) {
+          throw new Error("Invalid debug message");
+        }
+        if ("type" in data && data.type === "notification") {
           return h?.handleNotification(data.data);
         } else {
           return h?.handleRequest(data.data);

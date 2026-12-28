@@ -166,7 +166,7 @@ export function autorunIterableDelta<T>(
 ) {
   const lastValues = new Map<unknown, T>();
   return autorunOpts({ debugReferenceFn: getValue }, (reader) => {
-    const newValues = new Map();
+    const newValues = new Map<unknown, T>();
     const removedValues = new Map(lastValues);
     for (const value of getValue(reader)) {
       const id = getUniqueIdentifier(value);

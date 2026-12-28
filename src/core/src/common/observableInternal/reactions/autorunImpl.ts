@@ -20,7 +20,7 @@ import {
   trackDisposable,
 } from "../commonFacade/deps.js";
 import { getLogger } from "../logging/logging.js";
-import { IChangeTracker } from "../changeTracker.js";
+import { createChangeContext, IChangeTracker } from "../changeTracker.js";
 import { DebugLocation } from "../debugLocation.js";
 
 export const enum AutorunState {
@@ -50,14 +50,14 @@ function autorunStateToString(state: AutorunState): string {
   }
 }
 
-export class AutorunObserver<TChangeSummary = any>
+export class AutorunObserver<TChangeSummary = unknown>
   implements IObserver, IReaderWithStore, IDisposable
 {
   private _state = AutorunState.stale;
   private _updateCount = 0;
   private _disposed = false;
-  private _dependencies = new Set<IObservable<any>>();
-  private _dependenciesToBeRemoved = new Set<IObservable<any>>();
+  private _dependencies = new Set<IObservable<unknown>>();
+  private _dependenciesToBeRemoved = new Set<IObservable<unknown>>();
   private _changeSummary: TChangeSummary | undefined;
   private _isRunning = false;
   private _iteration = 0;
@@ -158,7 +158,7 @@ export class AutorunObserver<TChangeSummary = any>
   }
 
   // IObserver implementation
-  public beginUpdate(_observable: IObservable<any>): void {
+  public beginUpdate(_observable: IObservable<unknown>): void {
     if (this._state === AutorunState.upToDate) {
       this._checkIterations();
       this._state = AutorunState.dependenciesMightHaveChanged;
@@ -166,7 +166,7 @@ export class AutorunObserver<TChangeSummary = any>
     this._updateCount++;
   }
 
-  public endUpdate(_observable: IObservable<any>): void {
+  public endUpdate(_observable: IObservable<unknown>): void {
     try {
       if (this._updateCount === 1) {
         this._iteration = 1;
@@ -198,7 +198,7 @@ export class AutorunObserver<TChangeSummary = any>
     assertFn(() => this._updateCount >= 0);
   }
 
-  public handlePossibleChange(observable: IObservable<any>): void {
+  public handlePossibleChange(observable: IObservable<unknown>): void {
     if (
       this._state === AutorunState.upToDate &&
       this._isDependency(observable)
@@ -218,11 +218,7 @@ export class AutorunObserver<TChangeSummary = any>
         // Warning: external call!
         const shouldReact = this._changeTracker
           ? this._changeTracker.handleChange(
-              {
-                changedObservable: observable,
-                change,
-                didChange: (o): this is any => o === (observable as any),
-              },
+              createChangeContext(observable, change),
               this._changeSummary!,
             )
           : true;
@@ -236,7 +232,9 @@ export class AutorunObserver<TChangeSummary = any>
     }
   }
 
-  private _isDependency(observable: IObservableWithChange<any, any>): boolean {
+  private _isDependency(
+    observable: IObservableWithChange<unknown, unknown>,
+  ): boolean {
     return (
       this._dependencies.has(observable) &&
       !this._dependenciesToBeRemoved.has(observable)

@@ -5,14 +5,13 @@
 
 export type DebugLocation = DebugLocationImpl | undefined;
 
-export namespace DebugLocation {
-  let enabled = false;
-
-  export function enable(): void {
+let enabled = false;
+export const DebugLocation = {
+  enable(): void {
     enabled = true;
-  }
+  },
 
-  export function ofCaller(): DebugLocation {
+  ofCaller(): DebugLocation {
     if (!enabled) {
       return undefined;
     }
@@ -24,8 +23,8 @@ export namespace DebugLocation {
     Err.stackTraceLimit = l;
 
     return DebugLocationImpl.fromStack(stack, 2);
-  }
-}
+  },
+};
 
 class DebugLocationImpl implements ILocation {
   public static fromStack(

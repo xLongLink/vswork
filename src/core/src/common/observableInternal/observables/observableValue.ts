@@ -115,7 +115,7 @@ export class ObservableValue<T, TChange = void>
   }
 
   override toString(): string {
-    return `${this.debugName}: ${this._value}`;
+    return `${this.debugName}: ${String(this._value)}`;
   }
 
   protected _setValue(newValue: T): void {
@@ -128,8 +128,8 @@ export class ObservableValue<T, TChange = void>
     };
   }
 
-  public debugSetValue(value: unknown) {
-    this._value = value as T;
+  public debugSetValue(value: T) {
+    this._value = value;
   }
 }
 /**

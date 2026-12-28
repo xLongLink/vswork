@@ -26,8 +26,14 @@ export function observableFromValueWithChangeEvent<T>(
   owner: DebugOwner,
   value: IValueWithChangeEvent<T>,
 ): IObservable<T> {
-  if (value instanceof ValueWithChangeEventFromObservable) {
+  if (isObservableWrapper(value)) {
     return value.observable;
   }
   return observableFromEvent(owner, value.onDidChange, () => value.value);
+}
+
+function isObservableWrapper<T>(
+  value: IValueWithChangeEvent<T>,
+): value is ValueWithChangeEventFromObservable<T> {
+  return value instanceof ValueWithChangeEventFromObservable;
 }

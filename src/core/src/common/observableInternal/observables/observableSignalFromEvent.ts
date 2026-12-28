@@ -12,7 +12,7 @@ import { DebugLocation } from "../debugLocation.js";
 
 export function observableSignalFromEvent(
   owner: DebugOwner | string,
-  event: Event<any>,
+  event: Event<unknown>,
   debugLocation = DebugLocation.ofCaller(),
 ): IObservable<void> {
   return new FromEventObservableSignal(
@@ -30,7 +30,7 @@ class FromEventObservableSignal extends BaseObservable<void> {
   public readonly debugName: string;
   constructor(
     debugNameDataOrName: DebugNameData | string,
-    private readonly event: Event<any>,
+    private readonly event: Event<unknown>,
     debugLocation: DebugLocation,
   ) {
     super(debugLocation);

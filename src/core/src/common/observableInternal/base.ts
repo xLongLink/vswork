@@ -10,9 +10,7 @@ import { DisposableStore, onUnexpectedError } from "./commonFacade/deps.js";
  *
  * @template T The type of the values the observable can hold.
  */
-// This interface exists so that, for example for string observables,
-// typescript renders the type as `IObservable<string>` instead of `IObservable<string, unknown>`.
-export interface IObservable<T> extends IObservableWithChange<T, unknown> {}
+export type IObservable<T> = IObservableWithChange<T, unknown>;
 
 /**
  * Represents an observable value.
@@ -165,7 +163,7 @@ export interface IReader {
   /**
    * Reads the value of an observable and subscribes to it.
    */
-  readObservable<T>(observable: IObservableWithChange<T, any>): T;
+  readObservable<T>(observable: IObservable<T>): T;
 }
 
 export interface ISettable<T, TChange = void> {
@@ -184,10 +182,7 @@ export interface ITransaction {
    * Calls {@link IObserver.beginUpdate} immediately
    * and {@link IObserver.endUpdate} when the transaction ends.
    */
-  updateObserver(
-    observer: IObserver,
-    observable: IObservableWithChange<any, any>,
-  ): void;
+  updateObserver(observer: IObserver, observable: IObservable<unknown>): void;
 }
 
 /**

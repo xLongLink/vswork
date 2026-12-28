@@ -6,9 +6,13 @@
 import { AutorunObserver } from "../reactions/autorunImpl.js";
 import { IObservable } from "../base.js";
 import { TransactionImpl } from "../transaction.js";
-import type { Derived } from "../observables/derivedImpl.js";
+
 import { DebugLocation } from "../debugLocation.js";
 
+export type LoggedAutorun = Pick<
+  AutorunObserver<never>,
+  "debugName" | "_debugNameData" | "_runFn"
+>;
 let globalObservableLogger: IObservableLogger | undefined;
 
 export function addLogger(logger: IObservableLogger): void {
@@ -28,13 +32,15 @@ export function getLogger(): IObservableLogger | undefined {
   return globalObservableLogger;
 }
 
-let globalObservableLoggerFn: ((obs: IObservable<any>) => void) | undefined =
-  undefined;
-export function setLogObservableFn(fn: (obs: IObservable<any>) => void): void {
+let globalObservableLoggerFn:
+  ((obs: IObservable<unknown>) => void) | undefined = undefined;
+export function setLogObservableFn(
+  fn: (obs: IObservable<unknown>) => void,
+): void {
   globalObservableLoggerFn = fn;
 }
 
-export function logObservable(obs: IObservable<any>): void {
+export function logObservable(obs: IObservable<unknown>): void {
   if (globalObservableLoggerFn) {
     globalObservableLoggerFn(obs);
   }
@@ -50,35 +56,35 @@ export interface IChangeInformation {
 
 export interface IObservableLogger {
   handleObservableCreated(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     location: DebugLocation,
   ): void;
   handleOnListenerCountChanged(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     newCount: number,
   ): void;
 
   handleObservableUpdated(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     info: IChangeInformation,
   ): void;
 
-  handleAutorunCreated(autorun: AutorunObserver, location: DebugLocation): void;
-  handleAutorunDisposed(autorun: AutorunObserver): void;
+  handleAutorunCreated(autorun: LoggedAutorun, location: DebugLocation): void;
+  handleAutorunDisposed(autorun: LoggedAutorun): void;
   handleAutorunDependencyChanged(
-    autorun: AutorunObserver,
-    observable: IObservable<any>,
+    autorun: LoggedAutorun,
+    observable: IObservable<unknown>,
     change: unknown,
   ): void;
-  handleAutorunStarted(autorun: AutorunObserver): void;
-  handleAutorunFinished(autorun: AutorunObserver): void;
+  handleAutorunStarted(autorun: LoggedAutorun): void;
+  handleAutorunFinished(autorun: LoggedAutorun): void;
 
   handleDerivedDependencyChanged(
-    derived: Derived<any, any, any>,
-    observable: IObservable<any>,
+    derived: IObservable<unknown>,
+    observable: IObservable<unknown>,
     change: unknown,
   ): void;
-  handleDerivedCleared(observable: Derived<any, any, any>): void;
+  handleDerivedCleared(observable: IObservable<unknown>): void;
 
   handleBeginTransaction(transaction: TransactionImpl): void;
   handleEndTransaction(transaction: TransactionImpl): void;
@@ -88,7 +94,7 @@ class ComposedLogger implements IObservableLogger {
   constructor(public readonly loggers: IObservableLogger[]) {}
 
   handleObservableCreated(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     location: DebugLocation,
   ): void {
     for (const logger of this.loggers) {
@@ -96,7 +102,7 @@ class ComposedLogger implements IObservableLogger {
     }
   }
   handleOnListenerCountChanged(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     newCount: number,
   ): void {
     for (const logger of this.loggers) {
@@ -104,55 +110,52 @@ class ComposedLogger implements IObservableLogger {
     }
   }
   handleObservableUpdated(
-    observable: IObservable<any>,
+    observable: IObservable<unknown>,
     info: IChangeInformation,
   ): void {
     for (const logger of this.loggers) {
       logger.handleObservableUpdated(observable, info);
     }
   }
-  handleAutorunCreated(
-    autorun: AutorunObserver,
-    location: DebugLocation,
-  ): void {
+  handleAutorunCreated(autorun: LoggedAutorun, location: DebugLocation): void {
     for (const logger of this.loggers) {
       logger.handleAutorunCreated(autorun, location);
     }
   }
-  handleAutorunDisposed(autorun: AutorunObserver): void {
+  handleAutorunDisposed(autorun: LoggedAutorun): void {
     for (const logger of this.loggers) {
       logger.handleAutorunDisposed(autorun);
     }
   }
   handleAutorunDependencyChanged(
-    autorun: AutorunObserver,
-    observable: IObservable<any>,
+    autorun: LoggedAutorun,
+    observable: IObservable<unknown>,
     change: unknown,
   ): void {
     for (const logger of this.loggers) {
       logger.handleAutorunDependencyChanged(autorun, observable, change);
     }
   }
-  handleAutorunStarted(autorun: AutorunObserver): void {
+  handleAutorunStarted(autorun: LoggedAutorun): void {
     for (const logger of this.loggers) {
       logger.handleAutorunStarted(autorun);
     }
   }
-  handleAutorunFinished(autorun: AutorunObserver): void {
+  handleAutorunFinished(autorun: LoggedAutorun): void {
     for (const logger of this.loggers) {
       logger.handleAutorunFinished(autorun);
     }
   }
   handleDerivedDependencyChanged(
-    derived: Derived<any>,
-    observable: IObservable<any>,
+    derived: IObservable<unknown>,
+    observable: IObservable<unknown>,
     change: unknown,
   ): void {
     for (const logger of this.loggers) {
       logger.handleDerivedDependencyChanged(derived, observable, change);
     }
   }
-  handleDerivedCleared(observable: Derived<any>): void {
+  handleDerivedCleared(observable: IObservable<unknown>): void {
     for (const logger of this.loggers) {
       logger.handleDerivedCleared(observable);
     }
