@@ -225,9 +225,8 @@ export const copyrightFilter = Object.freeze<string[]>([
 ]);
 
 export const tsFormattingFilter = Object.freeze<string[]>([
-  "src/**/*.ts",
+  "{build,src,test,tools}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}",
   "!src/*/dist/**",
-  "test/**/*.ts",
   "!src/*/src/*/**/*.d.ts",
   "!src/typings/**/*.d.ts",
   "!src/extensions/**/*.d.ts",
@@ -237,7 +236,6 @@ export const tsFormattingFilter = Object.freeze<string[]>([
   "!src/extensions/**/colorize-fixtures/**",
   "!src/extensions/vscode-api-tests/testWorkspace/**",
   "!src/extensions/vscode-api-tests/testWorkspace2/**",
-  "!src/extensions/**/*.test.ts",
   "!src/extensions/html-language-features/server/lib/jquery.d.ts",
   "!src/extensions/terminal-suggest/src/shell/zshBuiltinsCache.ts",
   "!src/extensions/terminal-suggest/src/shell/fishBuiltinsCache.ts",

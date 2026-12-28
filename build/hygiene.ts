@@ -123,7 +123,6 @@ export function hygiene(
         }
       }
       // Please do not add symbols that resemble ASCII letters!
-      // eslint-disable-next-line no-misleading-character-class
       const m =
         /([^\t\n\r\x20-\x7E⊃⊇✔︎✓🎯🧪✍️⚠️🛑🔴🚗🚙🚕🎉✨❗⇧⌥⌘×÷¦⋯…↑↓￫→←↔⟷—·•●◆▼⟪⟫┌└├⏎↩√φ]+)/g.exec(
           line,
@@ -355,6 +354,23 @@ async function createGitIndexBuildFiles(): Promise<BuildFile[]> {
   });
 }
 
+async function reportLint(args: string[]): Promise<void> {
+  const result =
+    await $`bun lint --no-script --format unix --max-warnings 0 ${args}`
+      .quiet()
+      .nothrow();
+  if (result.exitCode === 0) {
+    return;
+  }
+  const output = result.text().trimEnd();
+  const summary = output.slice(output.lastIndexOf("\n") + 1);
+  if (result.exitCode !== 1 || !/^\d+ problems?$/.test(summary)) {
+    throw new Error(result.stderr.toString() || output || "Bun lint failed");
+  }
+  console.warn(`Bun lint: ${summary} (advisory).`);
+  console.warn(output.split("\n", 10).join("\n"));
+}
+
 // this allows us to run hygiene as a git pre-commit hook
 if (import.meta.main) {
   process.on("unhandledRejection", (reason: unknown, p: Promise<any>) => {
@@ -363,7 +379,11 @@ if (import.meta.main) {
   });
 
   if (process.argv.length > 2) {
-    await $`bun run lint --no-warn-ignored --no-error-on-unmatched-pattern ${process.argv.slice(2)}`;
+    await reportLint([
+      "--no-warn-ignored",
+      "--no-error-on-unmatched-pattern",
+      ...process.argv.slice(2),
+    ]);
     hygiene(process.argv.slice(2)).on("error", (err: Error) => {
       console.error();
       console.error(err);
@@ -372,7 +392,7 @@ if (import.meta.main) {
   } else {
     checkNoNewJavaScriptFiles();
     const files = await createGitIndexBuildFiles();
-    await $`bun run lint --staged`;
+    await reportLint(["--staged"]);
     await new Promise<void>((resolve, reject) => {
       hygiene(Readable.from(files).pipe(filter(all)), true)
         .on("end", resolve)

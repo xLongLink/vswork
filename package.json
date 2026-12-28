@@ -99,7 +99,7 @@
     "playwright-install": "playwright install",
     "compile-extensions-build": "bun build/ci/extensions.ts",
     "hygiene": "bun build/ci/hygiene.ts",
-    "format": "bun fmt \".vscode-test.js\" \"{.vscode,build,src,test}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}\"",
+    "format": "bun fmt \".vscode-test.js\" \"{.vscode,build,src,test,tools}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}\"",
     "format:check": "bun run format --check",
     "core-ci": "bun build/ci/core.ts",
     "perf": "bun build/scripts/code-perf.mts",
