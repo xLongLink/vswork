@@ -83,7 +83,7 @@ export class UriIdentityService implements IUriIdentityService {
         const newIgnorePathCasingValue = ignorePathCasing(
           URI.from({ scheme: e.scheme }),
         );
-        if (newIgnorePathCasingValue === newIgnorePathCasingValue) {
+        if (newIgnorePathCasingValue === oldIgnorePathCasingValue) {
           return;
         }
         for (const [key, entry] of this._canonicalUris.entries()) {

@@ -848,12 +848,11 @@ suite("MenuService", function () {
 
     // hidden through another build before this build's actions are first read
     await getHideActions().hide.run();
-    const toggle = hideActions.toggle;
+    const { toggle, hide } = hideActions;
     const built = {
       isHidden: hideActions.isHidden,
       checked: toggle.checked,
-      sameActions:
-        toggle === hideActions.toggle && hideActions.hide === hideActions.hide,
+      sameActions: toggle === hideActions.toggle && hide === hideActions.hide,
     };
 
     await toggle.run();

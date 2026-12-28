@@ -8,15 +8,18 @@ import { UriIdentityService } from "../../../src/uriIdentity/common/uriIdentityS
 import { mock } from "@vswork/core/tests/common/mock.js";
 import {
   IFileService,
+  IFileSystemProvider,
+  IFileSystemProviderCapabilitiesChangeEvent,
   FileSystemProviderCapabilities,
 } from "../../../src/files/common/files.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { Event } from "@vswork/core/common/event.js";
+import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 
 suite("URI Identity", function () {
   class FakeFileService extends mock<IFileService>() {
-    override onDidChangeFileSystemProviderCapabilities = Event.None;
+    override onDidChangeFileSystemProviderCapabilities: Event<IFileSystemProviderCapabilitiesChangeEvent> =
+      Event.None;
     override onDidChangeFileSystemProviderRegistrations = Event.None;
 
     constructor(readonly data: Map<string, FileSystemProviderCapabilities>) {
@@ -51,7 +54,7 @@ suite("URI Identity", function () {
     _service.dispose();
   });
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+  const store = ensureNoDisposablesAreLeakedInTestSuite();
 
   function assertCanonical(
     input: URI,
@@ -87,6 +90,28 @@ suite("URI Identity", function () {
 
     assertCanonical(b, b);
     assertCanonical(b1, b1); // case sensitive
+  });
+
+  test("canonical paths respect changes in provider case sensitivity", () => {
+    const changes = store.add(
+      new Emitter<IFileSystemProviderCapabilitiesChangeEvent>(),
+    );
+    const files = new FakeFileService(
+      new Map([["foo", FileSystemProviderCapabilities.None]]),
+    );
+    files.onDidChangeFileSystemProviderCapabilities = changes.event;
+    const service = store.add(new UriIdentityService(files));
+    const upper = URI.parse("foo://bar/BANG");
+    const lower = URI.parse("foo://bar/bang");
+    assertCanonical(upper, upper, service);
+    assertCanonical(lower, upper, service);
+
+    files.data.set("foo", FileSystemProviderCapabilities.PathCaseSensitive);
+    changes.fire({
+      scheme: "foo",
+      provider: new (mock<IFileSystemProvider>())(),
+    });
+    assertCanonical(lower, lower, service);
   });
 
   test("asCanonicalUri (normalization)", function () {
