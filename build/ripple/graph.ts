@@ -407,7 +407,51 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 
 type Graph = ReturnType<typeof link>;
 type Step = [number, number | null];
+interface Revision {
+	decls: [string, string][];
+	order: [string, number][];
+}
+
+function compareRevisions(base: Revision, head: Revision, explain: boolean) {
+	const before = new Map(base.decls);
+	const after = new Map(head.decls);
+	const baseSeeds: number[] = [];
+	const headSeeds: number[] = [];
+	const names: string[] = [];
+	head.decls.forEach(([key, hash], i) => {
+		if (before.get(key) !== hash) {
+			headSeeds.push(i);
+			if (explain) {
+				names.push(key);
+			}
+		}
+	});
+	base.decls.forEach(([key, hash], i) => {
+		if (after.get(key) !== hash) {
+			baseSeeds.push(i);
+			if (explain && !after.has(key)) {
+				names.push(`${key} (removed)`);
+			}
+		}
+	});
+	// Ignore insertions and deletions when comparing relative evaluation order.
+	function common(a: Revision, b: Revision) {
+		const ids = new Set(b.order.map(([id]) => id));
+		return a.order.filter(([id]) => ids.has(id));
+	}
+	const left = common(base, head);
+	const right = common(head, base);
+	for (let i = 0; i < Math.min(left.length, right.length); i++) {
+		if (left[i][0] !== right[i][0]) {
+			baseSeeds.push(left[i][1]);
+			headSeeds.push(right[i][1]);
+		}
+	}
+	return { baseSeeds, headSeeds, names };
+}
+
 type Query =
+	| { kind: 'changes'; explain: boolean; file: number; base: Revision; head: Revision; effects: [boolean, string][] }
 	| { kind: 'effects'; file: number }
 	| { kind: 'imports'; seeds: number[]; runtime: boolean }
 	| { kind: 'dependents' | 'tests'; seeds: number[] }
@@ -534,6 +578,17 @@ function queryGraph(graph: Graph) {
 	}
 	return (query: Query) => {
 		switch (query.kind) {
+			case 'changes': {
+				const changes = compareRevisions(query.base, query.head, query.explain);
+				const effects = effectSequence(graph, query.file);
+				const loadsChanged =
+					effects.length !== query.effects.length || effects.some(([pkg, name], i) => pkg !== query.effects[i][0] || name !== query.effects[i][1]);
+				if (loadsChanged) {
+					changes.baseSeeds.push(0);
+					changes.headSeeds.push(0);
+				}
+				return { ...changes, loadsChanged };
+			}
 			case 'effects':
 				return effectSequence(graph, query.file);
 			case 'imports':

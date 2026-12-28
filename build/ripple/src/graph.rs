@@ -159,6 +159,15 @@ pub struct Graph {
 	worker: RefCell<Worker>,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModuleChanges {
+	pub base_seeds: Vec<u32>,
+	pub head_seeds: Vec<u32>,
+	pub names: Vec<String>,
+	pub loads_changed: bool,
+}
+
 impl Graph {
 	pub fn build(snap: &Snapshot, config: &Config) -> Result<Self> {
 		#[derive(Serialize)]
@@ -269,10 +278,41 @@ impl Graph {
 			.request(json!({"kind":"path","roots":roots,"seeds":seeds}))
 	}
 
-	pub fn effect_sequence(&self, file: usize) -> Result<Vec<(bool, String)>> {
-		self.worker
+	pub fn changes(
+		&self,
+		file: usize,
+		head: &FileFacts,
+		previous: &Graph,
+		index: usize,
+		base: &FileFacts,
+		explain: bool,
+	) -> Result<ModuleChanges> {
+		#[derive(Serialize)]
+		struct Revision<'a> {
+			decls: Vec<(&'a str, String)>,
+			order: Vec<(String, u32)>,
+		}
+		fn revision(facts: &FileFacts) -> Revision<'_> {
+			Revision {
+				decls: facts
+					.decls
+					.iter()
+					.map(|d| (d.key.as_str(), d.hash.to_string()))
+					.collect(),
+				order: facts
+					.order
+					.iter()
+					.map(|(id, d)| (id.to_string(), *d))
+					.collect(),
+			}
+		}
+		let effects: Vec<(bool, String)> = previous
+			.worker
 			.borrow_mut()
-			.request(json!({"kind":"effects","file":file}))
+			.request(json!({"kind":"effects","file":index}))?;
+		self.worker.borrow_mut().request(json!({
+			"kind":"changes","explain":explain,"file":file,"base":revision(base),"head":revision(head),"effects":effects
+		}))
 	}
 
 	pub fn importing_files(&self, seeds: &[u32], runtime: bool) -> Result<Vec<bool>> {
