@@ -37,7 +37,8 @@ impl Role {
 }
 
 /// The tests that a change to a file outside the module graph runs.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Scope {
 	/// Every unit and integration test (`runEverything`).
 	All,

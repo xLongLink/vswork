@@ -6,13 +6,23 @@
 //! Maps `package.json` and `package-lock.json` changes to the npm packages they affect, so a
 //! dependency bump only selects the tests that load the bumped package.
 
-use std::collections::HashMap;
 use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 
 use crate::config::{Config, Scope};
+use crate::graph::BUILTINS;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RunnerScript {
+	pub path: String,
+	pub group: String,
+	pub scope: Scope,
+	pub loaded_by: Option<String>,
+	pub imports: Vec<String>,
+}
 
 #[derive(Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -37,7 +47,12 @@ pub struct DepImpact {
 }
 
 impl DepImpact {
-	pub fn analyze(config: &Config, files: PackageFiles) -> Result<Self> {
+	pub fn analyze(
+		config: &Config,
+		files: PackageFiles,
+		scripts: &[RunnerScript],
+		changed: &[&str],
+	) -> Result<Self> {
 		// Embed the same classifier as CI so historical revisions supply data only.
 		let mut child = Command::new("bun")
 			.arg("--no-env-file")
@@ -52,8 +67,16 @@ impl DepImpact {
 			.spawn()
 			.context("cannot start Bun for dependency analysis")?;
 		let input = serde_json::json!({
-			"config": {"testScripts": config.test_scripts, "ignoredFields": config.ignored_fields},
+			"config": {
+				"testScripts": config.test_scripts,
+				"ignoredFields": config.ignored_fields,
+				"toolchain": config.toolchain,
+				"aliases": config.alias_prefixes().collect::<Vec<_>>(),
+				"builtins": BUILTINS,
+			},
 			"files": files,
+			"scripts": scripts,
+			"changed": changed,
 		});
 		let write = serde_json::to_writer(child.stdin.take().context("missing Bun stdin")?, &input);
 		let output = child.wait_with_output()?;
@@ -64,29 +87,6 @@ impl DepImpact {
 		);
 		write?;
 		Ok(serde_json::from_slice(&output.stdout)?)
-	}
-
-	/// Apply the toolchain and runner scopes to the affected packages.
-	pub fn finish(&mut self, config: &Config, runners: &HashMap<String, (Scope, String)>) {
-		if self.run_all.is_none() {
-			self.run_all = self.packages.iter().find_map(|p| {
-				if config.toolchain.contains(p.as_str()) {
-					Some(format!("toolchain package '{p}'"))
-				} else {
-					match runners.get(p.as_str()) {
-						Some((Scope::All, reason)) => Some(reason.clone()),
-						_ => None,
-					}
-				}
-			});
-		}
-		self.run_all_integration =
-			self.packages
-				.iter()
-				.find_map(|p| match runners.get(p.as_str()) {
-					Some((Scope::Integration, reason)) => Some(reason.clone()),
-					_ => None,
-				});
 	}
 }
 
@@ -113,27 +113,25 @@ mod tests {
 	}
 
 	fn analyze(files: PackageFiles) -> DepImpact {
-		DepImpact::analyze(for_tests(), files).unwrap()
+		DepImpact::analyze(for_tests(), files, &[], &[]).unwrap()
 	}
 
 	#[test]
 	fn scripts_changes_are_benign_and_dependency_bumps_are_precise() {
-		let mut i = analyze(manifest(
+		let i = analyze(manifest(
 			r#"{"scripts":{"a":"1"},"dependencies":{"x":"1","y":"1"}}"#,
 			r#"{"scripts":{"a":"2"},"dependencies":{"x":"2","y":"1"}}"#,
 		));
-		i.finish(for_tests(), &HashMap::new());
 		assert_eq!((i.run_all, i.packages), (None, vec!["x".to_owned()]));
 	}
 
 	#[test]
 	fn test_scripts_run_everything() {
 		for script in ["test", "pretest", "postinstall", "install"] {
-			let mut i = analyze(manifest(
+			let i = analyze(manifest(
 				r#"{"scripts":{}}"#,
 				&format!(r#"{{"scripts":{{"{script}":"x"}}}}"#),
 			));
-			i.finish(for_tests(), &HashMap::new());
 			assert_eq!(i.run_all, Some(format!("package.json script '{script}'")));
 		}
 	}
@@ -159,9 +157,7 @@ mod tests {
 				files.before = Some(r#"{"dependencies":{"addon":"^1"}}"#.into());
 				files.after = Some(r#"{"dependencies":{"addon":"^2"}}"#.into());
 			}
-			let mut i = analyze(files);
-			i.finish(for_tests(), &HashMap::new());
-			i.packages
+			analyze(files).packages
 		};
 		let expected = vec!["addon".to_owned(), "pty".to_owned()];
 		assert_eq!(
@@ -178,8 +174,7 @@ mod tests {
 			r#"{"allowScripts":{"bufferutil@4.1.0":false}}"#,
 		);
 		files.lock_after = Some(lockfile.into());
-		let mut i = analyze(files);
-		i.finish(for_tests(), &HashMap::new());
+		let i = analyze(files);
 		assert_eq!(i.packages, vec!["bufferutil".to_owned(), "ws".to_owned()]);
 	}
 
@@ -192,8 +187,7 @@ mod tests {
 			r#"{"devDependencies":{"js-yaml":"^4"}}"#,
 		);
 		files.lock_after = Some(lockfile.into());
-		let mut i = analyze(files);
-		i.finish(for_tests(), &HashMap::new());
+		let i = analyze(files);
 		assert_eq!((i.run_all, i.packages), (None, vec!["js-yaml".to_owned()]));
 	}
 
@@ -201,15 +195,14 @@ mod tests {
 	fn packages_of_files_every_test_depends_on_run_everything() {
 		let before = r#"{"packages":{"":{},"node_modules/server":{"version":"1","dependencies":{"mime":"^1"}},"node_modules/mime":{"version":"1"}}}"#;
 		let after = r#"{"packages":{"":{},"node_modules/server":{"version":"1","dependencies":{"mime":"^1"}},"node_modules/mime":{"version":"2"}}}"#;
-		let runners = HashMap::from([(
-			"server".to_owned(),
-			(
-				Scope::All,
-				"test runner package 'server' (test/runner.js)".to_owned(),
-			),
-		)]);
-		let mut i = analyze(lockfile(before, after));
-		i.finish(for_tests(), &runners);
+		let runners = [RunnerScript {
+			path: "test/runner.js".into(),
+			group: "test runner".into(),
+			scope: Scope::All,
+			loaded_by: None,
+			imports: vec!["server".into()],
+		}];
+		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[]).unwrap();
 		assert_eq!(
 			(i.run_all.as_deref(), i.run_all_integration),
 			(Some("test runner package 'server' (test/runner.js)"), None)
@@ -220,15 +213,14 @@ mod tests {
 	fn packages_of_files_every_integration_test_depends_on_run_every_integration_test() {
 		let before = r#"{"packages":{"":{},"node_modules/launcher":{"version":"1"}}}"#;
 		let after = r#"{"packages":{"":{},"node_modules/launcher":{"version":"2"}}}"#;
-		let runners = HashMap::from([(
-			"launcher".to_owned(),
-			(
-				Scope::Integration,
-				"integration test runner package 'launcher' (scripts/integration.ts)".to_owned(),
-			),
-		)]);
-		let mut i = analyze(lockfile(before, after));
-		i.finish(for_tests(), &runners);
+		let runners = [RunnerScript {
+			path: "scripts/integration.ts".into(),
+			group: "integration test runner".into(),
+			scope: Scope::Integration,
+			loaded_by: None,
+			imports: vec!["launcher".into()],
+		}];
+		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[]).unwrap();
 		assert_eq!(
 			(i.run_all, i.run_all_integration.as_deref()),
 			(
@@ -240,11 +232,10 @@ mod tests {
 
 	#[test]
 	fn toolchain_bumps_run_everything() {
-		let mut i = analyze(manifest(
+		let i = analyze(manifest(
 			r#"{"devDependencies":{"mocha":"1"}}"#,
 			r#"{"devDependencies":{"mocha":"2"}}"#,
 		));
-		i.finish(for_tests(), &HashMap::new());
 		assert!(i.run_all.is_some());
 	}
 }

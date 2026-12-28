@@ -83,7 +83,7 @@ enum Res {
 	Pkg(u32),
 }
 
-const BUILTINS: &[&str] = &[
+pub const BUILTINS: &[&str] = &[
 	"assert",
 	"async_hooks",
 	"buffer",

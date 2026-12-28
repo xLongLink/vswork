@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isBuiltin } from 'node:module';
+
 const metadata = new Set(['description', 'repository', 'bugs', 'homepage', 'author', 'license', 'private', 'funding', 'keywords']);
 const dependencies = new Set(['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'overrides']);
 
@@ -131,7 +133,70 @@ export function dependencyImpact(config: PackageConfig, files: PackageFiles) {
 	return { packages: [...packages].sort(), packageJson, runAll };
 }
 
+export interface RunnerScript {
+	path: string;
+	group: string;
+	scope: 'all' | 'integration';
+	loadedBy?: string;
+	imports: string[];
+}
+
+interface RunnerConfig extends PackageConfig {
+	aliases?: string[];
+	builtins?: string[];
+}
+
+function runnerPackage(specifier: string, config: RunnerConfig) {
+	if (/^(?:[./]|node:)|:\/\//.test(specifier) || config.aliases?.some(prefix => specifier.startsWith(prefix))) {
+		return;
+	}
+	const [first, second] = specifier.split('/', 2);
+	const name = first.startsWith('@') ? second && `${first}/${second}` : first;
+	return name && !(config.builtins?.includes(name) ?? isBuiltin(name)) ? name : undefined;
+}
+
+export function runnerImpact(config: RunnerConfig, impact: ReturnType<typeof dependencyImpact>, scripts: Iterable<RunnerScript>, changed: Set<string>) {
+	const packages = new Map<string, { scope: RunnerScript['scope']; reason: string }>();
+	let runAll: string | undefined;
+	let runAllIntegration: string | undefined;
+	// Both scanners visit all-test roots and their dependencies before integration-only roots.
+	for (const script of scripts) {
+		if (script.loadedBy && changed.has(script.path)) {
+			const reason = `${script.group} (${script.loadedBy} loads ${script.path})`;
+			if (script.scope === 'all') {
+				runAll ??= reason;
+			} else {
+				runAllIntegration ??= reason;
+			}
+		}
+		for (const specifier of script.imports) {
+			const name = runnerPackage(specifier, config);
+			if (name && !packages.has(name)) {
+				packages.set(name, { scope: script.scope, reason: `${script.group} package '${name}' (${script.path})` });
+			}
+		}
+	}
+	if (process.env.RIPPLE_DEBUG !== undefined && impact.packages.length) {
+		for (const reason of [...packages.values()].map(entry => entry.reason).sort()) {
+			console.error(reason);
+		}
+	}
+	runAll ??= impact.runAll;
+	for (const name of impact.packages) {
+		if (config.toolchain?.includes(name)) {
+			runAll ??= `toolchain package '${name}'`;
+		}
+		const runner = packages.get(name);
+		if (runner?.scope === 'all') {
+			runAll ??= runner.reason;
+		} else if (runner) {
+			runAllIntegration ??= runner.reason;
+		}
+	}
+	return { ...impact, runAll, runAllIntegration };
+}
+
 if (import.meta.main) {
-	const { config, files } = await Bun.stdin.json();
-	console.log(JSON.stringify(dependencyImpact(config, files)));
+	const { config, files, scripts, changed } = await Bun.stdin.json();
+	console.log(JSON.stringify(runnerImpact(config, dependencyImpact(config, files), scripts, new Set(changed))));
 }

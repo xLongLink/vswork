@@ -4,9 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { appendFileSync, readFileSync } from 'node:fs';
-import { isBuiltin } from 'node:module';
 import { posix } from 'node:path';
-import { dependencyImpact, type PackageConfig } from './packageImpact.ts';
+import { dependencyImpact, runnerImpact, type PackageConfig, type RunnerScript } from './packageImpact.ts';
 
 interface Config {
 	modules: string[];
@@ -42,7 +41,9 @@ export function fullSuiteReason(
 	read: (file: string) => string,
 	base: Record<string, string> = {}
 ): string | undefined {
-	const groups = Object.entries(config.runEverything).map(([reason, globs]) => ({ reason, ...patterns(globs) }));
+	const groups = Object.keys(config.runEverything)
+		.sort()
+		.map(reason => ({ reason, ...patterns(config.runEverything[reason]) }));
 	for (const file of changed) {
 		const group = groups.find(g => g.matches(file));
 		if (group) {
@@ -50,52 +51,47 @@ export function fullSuiteReason(
 		}
 	}
 
-	const affected = new Set<string>();
-	if (changed.has('package.json') || changed.has('package-lock.json')) {
-		const impact = dependencyImpact(config.packages ?? {}, {
-			before: base['package.json'],
-			after: changed.has('package.json') && files.has('package.json') ? read('package.json') : undefined,
-			lockChanged: changed.has('package-lock.json'),
-			lockBefore: base['package-lock.json'],
-			lockAfter: files.has('package-lock.json') ? read('package-lock.json') : undefined
-		});
-		if (impact.runAll) {
-			return impact.runAll;
-		}
-		for (const name of impact.packages) {
-			if (config.packages?.toolchain?.includes(name)) {
-				return `toolchain package '${name}'`;
-			}
-			affected.add(name);
-		}
+	const packages = { ...config.packages, aliases: Object.keys(config.pathAliases ?? {}) };
+	const impact = dependencyImpact(packages, {
+		before: base['package.json'],
+		after: changed.has('package.json') && files.has('package.json') ? read('package.json') : undefined,
+		lockChanged: changed.has('package-lock.json'),
+		lockBefore: base['package-lock.json'],
+		lockAfter: (changed.has('package.json') || changed.has('package-lock.json')) && files.has('package-lock.json') ? read('package-lock.json') : undefined
+	});
+	if (impact.runAll) {
+		return impact.runAll;
 	}
 
 	const modules = patterns(config.modules);
 	const isModule = (file: string) => !/\.d\.[cm]?ts$/.test(file) && modules.matches(file);
 	const isScript = (file: string) => /\.[cm]?[jt]s$/.test(file) && !file.endsWith('.d.ts');
-	const scanner = new Bun.Transpiler({ loader: 'ts', trimUnusedImports: false, deadCodeElimination: false });
-	if (affected.size || [...changed].some(file => isScript(file) && !isModule(file))) {
-		const aliases = Object.keys(config.pathAliases ?? {});
+	const scanner = new Bun.Transpiler({ loader: 'ts', trimUnusedImports: true, deadCodeElimination: false });
+	if (impact.packages.length || [...changed].some(file => isScript(file) && !isModule(file))) {
 		const exclusions = [...groups, ...Object.values(config.runEveryIntegrationTest).map(patterns)];
-		const scripts = new Set([...files].filter(file => isScript(file) && groups.some(g => g.matches(file))));
-		for (const file of scripts) {
-			for (const { path } of scanner.scanImports(read(file))) {
-				if (!path.startsWith('.')) {
-					const name = path.split('/', path.startsWith('@') ? 2 : 1).join('/');
-					if (affected.has(name) && !isBuiltin(name) && !path.includes('://') && !aliases.some(prefix => path.startsWith(prefix))) {
-						return `test dependency package '${name}' (${file})`;
-					}
-					continue;
-				}
-				const target = resolveScript(posix.join(posix.dirname(file), path), files);
-				if (!target || !isScript(target) || isModule(target) || exclusions.some(g => g.excludes(target))) {
-					continue;
-				}
-				if (changed.has(target)) {
-					return `test dependency (${file} loads ${target})`;
-				}
-				scripts.add(target);
+		const scripts = new Map<string, RunnerScript>();
+		for (const file of files) {
+			const group = isScript(file) && groups.find(g => g.matches(file));
+			if (group) {
+				scripts.set(file, { path: file, group: group.reason, scope: 'all', imports: [] });
 			}
+		}
+		for (const script of scripts.values()) {
+			for (const { path } of scanner.scanImports(read(script.path))) {
+				if (!path.startsWith('.')) {
+					script.imports.push(path);
+					continue;
+				}
+				const target = resolveScript(posix.join(posix.dirname(script.path), path), files);
+				if (!target || scripts.has(target) || !isScript(target) || isModule(target) || exclusions.some(g => g.excludes(target))) {
+					continue;
+				}
+				scripts.set(target, { path: target, group: script.group, scope: 'all', loadedBy: script.path, imports: [] });
+			}
+		}
+		const { runAll } = runnerImpact(packages, impact, scripts.values(), changed);
+		if (runAll) {
+			return runAll;
 		}
 	}
 
