@@ -5,7 +5,7 @@
 
 import { closeSync, openSync, writeFileSync } from 'node:fs';
 
-interface ReplayStep {
+export interface ReplayStep {
 	changed: number;
 	changedDecls: number;
 	modules: boolean;
@@ -91,7 +91,7 @@ export function replayReporter(since: string, out: string | null, hubs: boolean)
 		}
 	}
 
-	function finish() {
+	function finish(): [string, string | null] {
 		if (fd !== undefined) {
 			closeSync(fd);
 		}

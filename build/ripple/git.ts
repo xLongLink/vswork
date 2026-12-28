@@ -133,60 +133,108 @@ export async function* blobs(repo: string, ids: string[]) {
 	}
 }
 
-export async function serve(path: string, replay: typeof import('./replay.ts').replayReporter) {
+type Replay = typeof import('./replay.ts').replayReporter;
+type HistoryOptions = { after: string; until: string; test: string } | { since: string; until: string; out: string | null; hubs: boolean; test?: never };
+type Diff = Awaited<ReturnType<typeof changes>>;
+interface HistoryClient {
+	snapshot(parent: string): Promise<number>;
+	blame(diff: Diff, test: string): Promise<BlameSelection>;
+	replay(diff: Diff, hubs: boolean): Promise<import('./replay.ts').ReplayStep>;
+	print(line: string): Promise<void>;
+}
+
+export async function runHistory(repo: string, options: HistoryOptions, replay: Replay, client: HistoryClient) {
+	const commits = await firstParentCommits(repo, options);
+	if (!commits.length) {
+		throw new Error(options.test !== undefined ? 'no commits in range' : 'no commits');
+	}
+	const mode =
+		options.test !== undefined
+			? { blame: blameReporter(commits.length, options.test), test: options.test }
+			: { replay: replay(options.since, options.out, options.hubs), hubs: options.hubs };
+	const start = performance.now();
+	const analyzed = await client.snapshot(commits[0][1]);
+	if (mode.replay) {
+		console.error(`initial snapshot: ${analyzed} files analyzed in ${Math.floor(performance.now() - start)} ms`);
+	}
+	for (const [sha, base, subject] of commits) {
+		const before = performance.now();
+		const diff = await changes(repo, base, sha);
+		if (mode.blame) {
+			const selection = await client.blame(diff, mode.test);
+			const line = mode.blame.record(sha, subject, selection);
+			if (line !== null) {
+				await client.print(line);
+			}
+		} else {
+			const diffMs = performance.now() - before;
+			const step = await client.replay(diff, mode.hubs);
+			step.ms = Math.floor(step.ms + diffMs);
+			mode.replay.record(sha, subject, step);
+		}
+	}
+	if (mode.blame) {
+		console.error(mode.blame.finish(Math.floor(performance.now() - start)));
+	} else {
+		const [summary, error] = mode.replay.finish();
+		await client.print(summary);
+		if (error !== null) {
+			console.error('Error: ' + error);
+			return 101;
+		}
+	}
+	return 0;
+}
+
+export async function serve(path: string, replay: Replay) {
 	const out = Bun.stdout.writer();
+	async function reply(value: unknown) {
+		out.write(JSON.stringify(value) + '\n');
+		await out.flush();
+	}
 	try {
 		const repo = await repoRoot(path);
-		out.write(JSON.stringify(repo) + '\n');
-		await out.flush();
-		let report: ReturnType<typeof blameReporter | typeof replay>;
-		let commits: Awaited<ReturnType<typeof firstParentCommits>> = [];
-		let index = 0;
-		for await (const line of console) {
-			if (!line) {
-				break;
-			}
-			const request = JSON.parse(line);
-			if (request.blobs) {
-				for await (const group of blobs(repo, request.blobs)) {
-					for (const data of group) {
-						out.write(`${data.length}\n`);
-						out.write(data);
-					}
-					await out.flush();
+		await reply(repo);
+		const input = console[Symbol.asyncIterator]();
+		// Analysis can request the initial tree and historical blobs before returning a selection.
+		async function receive() {
+			while (true) {
+				const { value, done } = await input.next();
+				if (done || !value) {
+					return;
 				}
-			} else {
-				let result;
-				if (request.history) {
-					commits = await firstParentCommits(repo, request.history);
-					if (!commits.length) {
-						throw new Error(request.test !== undefined ? 'no commits in range' : 'no commits');
+				const request = JSON.parse(value);
+				if (request.history || request.result !== undefined) {
+					return request;
+				}
+				if (request.blobs) {
+					for await (const group of blobs(repo, request.blobs)) {
+						for (const data of group) {
+							out.write(`${data.length}\n`);
+							out.write(data);
+						}
+						await out.flush();
 					}
-					if (request.test !== undefined) {
-						report = blameReporter(commits.length, request.test);
-					} else {
-						report = replay(request.history.since, request.out, request.hubs);
-					}
-					result = [commits[0][1], commits.length];
-				} else if (request.next) {
-					const [sha, parent] = commits[index];
-					result = await changes(repo, parent, sha);
-				} else if (request.initial) {
-					result = `initial snapshot: ${request.initial.analyzed} files analyzed in ${request.initial.ms} ms`;
-				} else if (request.step) {
-					const [sha, , subject] = commits[index++];
-					result = report!.record(sha, subject, request.step) ?? null;
-				} else if (request.finish !== undefined) {
-					result = report!.finish(request.finish);
 				} else {
-					result = request.tree !== undefined ? await tree(repo, request.tree) : await changes(repo, request.base, request.head);
+					await reply(request.tree !== undefined ? await tree(repo, request.tree) : await changes(repo, request.base, request.head));
 				}
-				out.write(JSON.stringify(result) + '\n');
-				await out.flush();
 			}
 		}
+		const request = await receive();
+		if (request?.history) {
+			async function call(action: unknown) {
+				await reply(action);
+				return (await receive()).result;
+			}
+			const status = await runHistory(repo, request.history, replay, {
+				snapshot: call,
+				blame: (diff, test) => call({ Blame: [diff, test] }),
+				replay: (diff, hubs) => call({ Replay: [diff, hubs] }),
+				print: line => call({ Print: line })
+			});
+			await reply({ Exit: status });
+		}
 	} catch (error) {
-		out.write(JSON.stringify({ error: error instanceof Error ? error.message : String(error), errno: error.errno }) + '\n');
-		await out.flush();
+		await reply({ error: error instanceof Error ? error.message : String(error), errno: error.errno });
 	}
 }

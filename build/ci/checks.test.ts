@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { parseConfig } from '../ripple/classify.ts';
 import { dispatch } from '../ripple/cli.ts';
-import { blobs, changes, firstParentCommits, repoRoot, tree } from '../ripple/git.ts';
+import { blobs, changes, firstParentCommits, repoRoot, runHistory, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { affectedReport, preparePlan, type PlanInput } from '../ripple/planOutput.ts';
@@ -33,8 +33,8 @@ test('Ripple replay streams weighted shares and distinguishes hub reach from sel
 	replay.record('b', 'docs', { ...step, modules: false, work: { ...work, hub: null, decl: 0, declTestFiles: 0, fileRuntime: 0, fileAll: 0 } });
 	const [summary, error] = replay.finish();
 	assert.equal(error, null);
-	assert.match(summary!, /declaration-level\s+3\.1%\s+6\.2%\s+6\.2%\s+6\.2%\s+50\.0%/);
-	assert.match(summary!, /3\.12 pts\s+1 commits\s+reaches\s+50\.0%\s+lib.ts#add/);
+	assert.match(summary, /declaration-level\s+3\.1%\s+6\.2%\s+6\.2%\s+6\.2%\s+50\.0%/);
+	assert.match(summary, /3\.12 pts\s+1 commits\s+reaches\s+50\.0%\s+lib.ts#add/);
 	assert.match(readFileSync(path, 'utf8').split('\n')[1], /"decl":0\.0,/);
 });
 
@@ -53,7 +53,9 @@ test('Ripple follows the first parent across a merge from a nested repository pa
 	assert.equal(realpathSync(repo), realpathSync(cwd));
 	const empty = git('write-tree');
 	const base = git('commit-tree', empty, '-m', 'base');
-	const left = git('commit-tree', empty, '-p', base, '-m', 'left');
+	writeFileSync(join(cwd, 'runner.ts'), 'run()');
+	git('add', 'runner.ts');
+	const left = git('commit-tree', git('write-tree'), '-p', base, '-m', 'left');
 	const right = git('commit-tree', empty, '-p', base, '-m', 'right');
 	env.GIT_COMMITTER_DATE = '2003-01-01T00:00:00Z';
 	const merge = git('commit-tree', empty, '-p', left, '-p', right, '-m', 'merge\tΔ');
@@ -63,6 +65,29 @@ test('Ripple follows the first parent across a merge from a nested repository pa
 	]);
 	assert.deepEqual(await firstParentCommits(repo, { since: '2002-01-01T00:00:00Z', until: merge }), [[merge, left, 'merge\tΔ']]);
 	await assert.rejects(firstParentCommits(repo, { after: 'missing-revision', until: merge }), /git log/);
+
+	const lines: string[] = [];
+	const history = runHistory(repo, { after: base, until: merge, test: 'a.int.ts' }, replayReporter, {
+		async snapshot(parent) {
+			assert.equal(parent, base);
+			return 0;
+		},
+		async blame(diff) {
+			assert.equal(diff[0].path, 'runner.ts');
+			if (diff[0].new === null) {
+				throw new Error('missing blob');
+			}
+			return { selected: false, integration: true, runAll: null, runAllIntegration: 'runner' };
+		},
+		async replay() {
+			assert.fail('unexpected replay');
+		},
+		async print(line) {
+			lines.push(line);
+		}
+	});
+	await assert.rejects(history, /missing blob/);
+	assert.deepEqual(lines, [`${left.slice(0, 12)} left  [run every integration test: runner]`]);
 });
 
 test('Ripple reads historical binary blobs in order and reports a rename as deletion and addition', async t => {
