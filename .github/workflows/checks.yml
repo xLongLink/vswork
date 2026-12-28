@@ -273,7 +273,7 @@ jobs:
           status=0
           for job in "${jobs[@]}"; do wait "$job" || status=$?; done
           exit "$status"
-      - name: Report lint findings
+      - name: Check migrated lint rules and report remaining findings
         if: matrix.suite == 'quality'
         run: |
           report="$RUNNER_TEMP/lint.txt"
@@ -281,6 +281,10 @@ jobs:
           bun lint --no-script --format unix --max-warnings 0 ${BASE_SHA:+--changed="$BASE_SHA"} > "$report" || status=$?
           summary=$(tail -n 1 "$report")
           if [[ "$status" == 1 && "$summary" =~ ^[0-9]+\ problems?$ ]]; then
+            if grep -m 10 -E '\[Error/(no-duplicate-imports|no-useless-rename|no-object-constructor|no-sequences)\]$' "$report"; then
+              echo "::error::Resolve the lint regressions listed above."
+              exit 1
+            fi
             echo "::warning::Bun lint: $summary. Advisory during migration; showing the first 10."
             head -n 10 "$report"
           else

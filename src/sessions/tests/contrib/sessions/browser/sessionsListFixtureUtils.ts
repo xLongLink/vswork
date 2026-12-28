@@ -248,7 +248,6 @@ import {
 import "../../../../src/contrib/sessions/browser/views/sessionsViewActions.js";
 import { TestSessionsList } from "@vswork/workbench/tests/contrib/sessions/browser/views/testSessionsList.js";
 
-import "../../../../src/contrib/sessions/browser/views/sessionsViewActions.js";
 import "@vswork/workbench/contrib/sessions/browser/media/sessionsList.css";
 import "@vswork/workbench/contrib/sessions/browser/media/sessionsViewPane.css";
 import "../../../../src/contrib/sessions/browser/media/newSessionActionViewItem.css";

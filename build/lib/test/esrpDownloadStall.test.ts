@@ -263,7 +263,10 @@ suite("ESRP macOS download stall guard", () => {
       const stalls: number[] = [];
       const exitCode = await runWithEsrpDownloadResubmission(
         process.execPath,
-        () => (sessions++, ["-e", "process.exit(3)"]),
+        () => {
+          sessions++;
+          return ["-e", "process.exit(3)"];
+        },
         folder,
         "VSCode-darwin-arm64.zip",
         options,

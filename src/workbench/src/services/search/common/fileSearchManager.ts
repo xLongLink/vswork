@@ -426,7 +426,7 @@ class SessionLifecycle {
   public readonly tokenSource: CancellationTokenSource;
 
   constructor() {
-    this._obj = new Object();
+    this._obj = {};
     this.tokenSource = new CancellationTokenSource();
   }
 
