@@ -96,8 +96,7 @@ suite("GetTerminalOutputTool", () => {
   }
 
   test("tool schema requires a UUID id", () => {
-    const idProperty = GetTerminalOutputToolData.inputSchema?.properties?.id as
-      { description?: string; pattern?: string } | undefined;
+    const idProperty = GetTerminalOutputToolData.inputSchema?.properties?.id;
     assert.ok(idProperty?.pattern?.includes("[0-9a-fA-F]{8}"));
   });
 

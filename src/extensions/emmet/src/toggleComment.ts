@@ -46,7 +46,7 @@ export function toggleComment(): Thenable<boolean> | undefined {
               selection,
               <Stylesheet>rootNode,
             )
-          : toggleCommentHTML(editor.document, selection, rootNode!);
+          : toggleCommentHTML(editor.document, selection, rootNode);
         if (edits.length > 0) {
           allEdits.push(edits);
         }

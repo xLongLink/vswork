@@ -215,9 +215,10 @@ export class CreateRemoteAgentJobAction {
       }
 
       // Background sessions set workingDirectoryPath — resolve git remote from it
-      const workingDir = (metadata.workingDirectoryPath ??
+      const workingDir =
+        metadata.workingDirectoryPath ??
         metadata.repositoryPath ??
-        metadata.worktreePath) as string | undefined;
+        metadata.worktreePath;
       if (workingDir) {
         const nwo = await resolveGitRemoteNwo(workingDir, fileService);
         if (nwo) {
@@ -331,7 +332,7 @@ export class CreateRemoteAgentJobAction {
           const model = activeEditor.getModel();
           let activeEditorUri: URI | undefined = undefined;
           if (model && isITextModel(model)) {
-            activeEditorUri = model.uri as URI;
+            activeEditorUri = model.uri;
           }
           const selection = activeEditor.getSelection();
           if (activeEditorUri && selection) {

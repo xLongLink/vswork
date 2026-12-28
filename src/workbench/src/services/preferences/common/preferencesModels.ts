@@ -357,7 +357,7 @@ function parse(
 
   function onValue(value: any, offset: number, length: number) {
     if (Array.isArray(currentParent)) {
-      (<any[]>currentParent).push(value);
+      currentParent.push(value);
     } else if (currentProperty) {
       setObjectProperty(currentParent, currentProperty, value);
     }
@@ -893,8 +893,7 @@ export class DefaultSettings extends Disposable {
 
     let defaultValueSource: ConfigurationDefaultValueSource | undefined;
     if (!isLanguageTagSetting) {
-      const registeredConfigurationProp =
-        prop as IRegisteredConfigurationPropertySchema;
+      const registeredConfigurationProp = prop;
       if (
         registeredConfigurationProp &&
         registeredConfigurationProp.defaultValueSource

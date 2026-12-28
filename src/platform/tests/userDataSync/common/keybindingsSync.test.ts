@@ -378,10 +378,7 @@ suite("KeybindingsSync", () => {
       assert.fail("should fail with invalid content error");
     } catch (e) {
       assert.ok(e instanceof UserDataSyncError);
-      assert.deepStrictEqual(
-        (<UserDataSyncError>e).code,
-        UserDataSyncErrorCode.LocalInvalidContent,
-      );
+      assert.deepStrictEqual(e.code, UserDataSyncErrorCode.LocalInvalidContent);
     }
   });
 

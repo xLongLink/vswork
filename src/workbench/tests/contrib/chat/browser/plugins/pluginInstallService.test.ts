@@ -66,7 +66,7 @@ suite("PluginInstallService", () => {
   function makeMarketplaceRef(marketplace: string): IMarketplaceReference {
     const ref = parseMarketplaceReference(marketplace);
     assert.ok(ref);
-    return ref!;
+    return ref;
   }
 
   function createPlugin(
@@ -2133,7 +2133,7 @@ suite("PluginInstallService", () => {
 
       await assert.rejects(
         () => service.installPlugin(plugin),
-        (err: unknown) => isCancellationError(err as Error),
+        (err: unknown) => isCancellationError(err),
       );
 
       assert.strictEqual(state.trustedMarketplaces.length, 0);
@@ -2157,7 +2157,7 @@ suite("PluginInstallService", () => {
       for (const sourceDescriptor of kinds) {
         await assert.rejects(
           () => service.installPlugin(createPlugin({ sourceDescriptor })),
-          (err: unknown) => isCancellationError(err as Error),
+          (err: unknown) => isCancellationError(err),
         );
       }
 
@@ -2655,10 +2655,10 @@ suite("PluginInstallService", () => {
       assert.ok(isEqual(result.installedUri, URI.file("/some/plugin")));
       assert.strictEqual(state.addedPlugins.length, 0);
       assert.ok(state.updatedPluginLocations);
-      assert.deepStrictEqual(Object.values(state.updatedPluginLocations!), [
+      assert.deepStrictEqual(Object.values(state.updatedPluginLocations), [
         true,
       ]);
-      assert.strictEqual(Object.keys(state.updatedPluginLocations!).length, 1);
+      assert.strictEqual(Object.keys(state.updatedPluginLocations).length, 1);
     });
 
     test("shows error when local folder does not exist", async () => {

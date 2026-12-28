@@ -104,7 +104,7 @@ export class JSONValidationExtensionPoint {
   constructor() {
     configurationExtPoint.setHandler((extensions) => {
       for (const extension of extensions) {
-        const extensionValue = <IJSONValidationExtensionPoint[]>extension.value;
+        const extensionValue = extension.value;
         const collector = extension.collector;
         const extensionLocation = extension.description.extensionLocation;
 

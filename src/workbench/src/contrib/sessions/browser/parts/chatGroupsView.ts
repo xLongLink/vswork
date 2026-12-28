@@ -1238,7 +1238,7 @@ export class ChatGroupsView extends Themable {
     }
 
     // The session is the shown one, which the check after opening the chat ensures.
-    const newGroup = this._createGroupEntry(this._content!);
+    const newGroup = this._createGroupEntry(this._content);
     this._mutateGrid(() => {
       this._grid!.addView(
         newGroup.view,

@@ -18,7 +18,6 @@ import { Range } from "@vswork/editor/common/core/range.js";
 import * as editorCommon from "@vswork/editor/common/editorCommon.js";
 import { IWorkspaceTextEdit } from "@vswork/editor/common/languages.js";
 import {
-  FindMatch,
   IModelDecorationOptions,
   IModelDeltaDecoration,
   TrackedRangeStickiness,
@@ -617,7 +616,7 @@ export class NotebookViewModel
           state.selections.map((sel) => this.getCellIndexByHandle(sel)),
         )
           .map((range) => this.validateRange(range))
-          .filter((range) => range !== null) as ICellRange[];
+          .filter((range) => range !== null);
         this._selectionCollection.setState(
           primarySelection,
           reduceCellRanges(selections),
@@ -628,7 +627,7 @@ export class NotebookViewModel
         const primarySelection = this.validateRange(state.focus);
         const selections = state.selections
           .map((range) => this.validateRange(range))
-          .filter((range) => range !== null) as ICellRange[];
+          .filter((range) => range !== null);
         this._selectionCollection.setState(
           primarySelection,
           reduceCellRanges(selections),
@@ -1354,7 +1353,7 @@ export class NotebookViewModel
         textEdits.push({
           versionId: undefined,
           textEdit: {
-            range: (singleMatch as FindMatch).range,
+            range: singleMatch.range,
             text: texts[index],
           },
           resource: match.cell.uri,

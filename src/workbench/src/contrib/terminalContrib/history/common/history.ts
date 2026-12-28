@@ -77,14 +77,12 @@ export function getDirectoryHistory(
   accessor: ServicesAccessor,
 ): ITerminalPersistedHistory<{ remoteAuthority?: string }> {
   if (!directoryHistory) {
-    directoryHistory = accessor
-      .get(IInstantiationService)
-      .createInstance(
-        TerminalPersistedHistory,
-        "dirs",
-      ) as TerminalPersistedHistory<{
-      remoteAuthority?: string;
-    }>;
+    directoryHistory = accessor.get(IInstantiationService).createInstance(
+      TerminalPersistedHistory<{
+        remoteAuthority?: string;
+      }>,
+      "dirs",
+    );
   }
   return directoryHistory;
 }
@@ -96,14 +94,12 @@ export function getCommandHistory(
   accessor: ServicesAccessor,
 ): ITerminalPersistedHistory<{ shellType: TerminalShellType | undefined }> {
   if (!commandHistory) {
-    commandHistory = accessor
-      .get(IInstantiationService)
-      .createInstance(
-        TerminalPersistedHistory,
-        "commands",
-      ) as TerminalPersistedHistory<{
-      shellType: TerminalShellType;
-    }>;
+    commandHistory = accessor.get(IInstantiationService).createInstance(
+      TerminalPersistedHistory<{
+        shellType: TerminalShellType;
+      }>,
+      "commands",
+    );
   }
   return commandHistory;
 }

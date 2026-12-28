@@ -76,7 +76,7 @@ export class NotebookAccessibilityProvider
           for (const update of updates) {
             const cellModel = viewModel.getCellByHandle(update.cellHandle);
             if (cellModel) {
-              this._onDidAriaLabelChange.fire(cellModel as CellViewModel);
+              this._onDidAriaLabelChange.fire(cellModel);
             }
           }
 

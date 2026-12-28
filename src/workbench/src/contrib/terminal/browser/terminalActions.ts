@@ -651,20 +651,12 @@ export function registerTerminalAction(
       args?: unknown,
     ) => void | Promise<unknown>;
   } = options;
-  delete (
-    strictOptions as IAction2Options & {
-      run?: (
-        c: ITerminalServicesCollection,
-        accessor: ServicesAccessor,
-        args?: unknown,
-      ) => void | Promise<unknown>;
-    }
-  ).run;
+  delete strictOptions.run;
   // Register
   return registerAction2(
     class extends Action2 {
       constructor() {
-        super(strictOptions as IAction2Options);
+        super(strictOptions);
       }
       run(accessor: ServicesAccessor, args?: unknown, args2?: unknown) {
         return runFunc(getTerminalServices(accessor), accessor, args, args2);
@@ -676,7 +668,7 @@ export function registerTerminalAction(
 function parseActionArgs(args?: unknown): InstanceContext[] | undefined {
   if (Array.isArray(args)) {
     if (args.every((e) => e instanceof InstanceContext)) {
-      return args as InstanceContext[];
+      return args;
     }
   } else if (args instanceof InstanceContext) {
     return [args];

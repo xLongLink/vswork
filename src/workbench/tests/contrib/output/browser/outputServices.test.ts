@@ -120,7 +120,7 @@ suite("OutputService channel disposal", () => {
     const ref = disposeChannel();
     // A WeakRef keeps its target alive until the end of the current job.
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     assert.strictEqual(
       ref.deref() === undefined,
       true,
@@ -156,7 +156,7 @@ suite("OutputService channel disposal", () => {
       return ref;
     })();
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     assert.strictEqual(
       ref.deref() === undefined,
       true,

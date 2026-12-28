@@ -57,8 +57,10 @@ export class SessionStorageCleanupNotice extends Disposable {
 
     const dismissButton = DOM.append(
       content,
-      DOM.$("button.agent-sessions-storage-cleanup-notice-dismiss"),
-    ) as HTMLButtonElement;
+      DOM.$<HTMLButtonElement>(
+        "button.agent-sessions-storage-cleanup-notice-dismiss",
+      ),
+    );
     dismissButton.type = "button";
     dismissButton.appendChild(renderIcon(Codicon.close));
     const dismissLabel = localize(

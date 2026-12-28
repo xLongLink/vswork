@@ -518,7 +518,7 @@ suite("UserDataSyncStoreService", () => {
     } catch (e) {
       assert.ok(e instanceof UserDataSyncStoreError);
       assert.deepStrictEqual(
-        (<UserDataSyncStoreError>e).code,
+        e.code,
         UserDataSyncErrorCode.TooManyRequestsAndRetryAfter,
       );
       await promise;
@@ -663,7 +663,7 @@ suite("UserDataSyncRequestsSession", () => {
     } catch (error) {
       assert.ok(error instanceof UserDataSyncStoreError);
       assert.strictEqual(
-        (<UserDataSyncStoreError>error).code,
+        error.code,
         UserDataSyncErrorCode.LocalTooManyRequests,
       );
       return;
@@ -721,7 +721,7 @@ suite("UserDataSyncRequestsSession", () => {
       } catch (error) {
         assert.ok(error instanceof UserDataSyncStoreError);
         assert.strictEqual(
-          (<UserDataSyncStoreError>error).code,
+          error.code,
           UserDataSyncErrorCode.LocalTooManyRequests,
         );
         return;

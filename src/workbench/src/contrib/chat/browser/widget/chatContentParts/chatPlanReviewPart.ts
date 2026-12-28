@@ -13,7 +13,7 @@ import {
   IButton,
 } from "@vswork/core/browser/ui/button/button.js";
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
-import { Action, Separator } from "@vswork/core/common/actions.js";
+import { Action } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
@@ -1014,7 +1014,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
           );
           button.tooltip = action.description || "";
           return this._buttonStore.add(button);
-        }) as (Action | Separator)[],
+        }),
       });
     } else {
       approveButton = new Button(container, {

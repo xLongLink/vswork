@@ -321,7 +321,7 @@ export class TerminalChatWidget extends Disposable {
   }
 
   private _doLayout() {
-    const xtermElement = this._xterm.raw!.element;
+    const xtermElement = this._xterm.raw.element;
     if (!xtermElement) {
       return;
     }
@@ -699,14 +699,14 @@ export class TerminalChatWidget extends Disposable {
 
     Promise.resolve(
       this._chatService.addCompleteRequest(
-        widget!.viewModel!.sessionResource,
+        widget.viewModel!.sessionResource,
         `@${this._terminalAgentName} ${currentRequest.message.text}`,
         currentRequest.variableData,
         currentRequest.attempt,
         {
           message,
-          result: currentRequest.response!.result,
-          followups: currentRequest.response!.followups,
+          result: currentRequest.response.result,
+          followups: currentRequest.response.followups,
         },
       ),
     ).catch(onUnexpectedError);

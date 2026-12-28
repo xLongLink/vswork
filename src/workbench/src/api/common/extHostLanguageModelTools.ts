@@ -19,7 +19,6 @@ import {
   IStreamedToolInvocation,
   isToolInvocationContext,
   IToolInvocation,
-  IToolInvocationContext,
   IToolInvocationPreparationContext,
   IToolInvocationStreamContext,
   IToolResult,
@@ -186,8 +185,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
           callId,
           parameters: options.input,
           tokenBudget: options.tokenizationOptions?.tokenBudget,
-          context: options.toolInvocationToken as
-            IToolInvocationContext | undefined,
+          context: options.toolInvocationToken,
           chatRequestId: isProposedApiEnabled(
             extension,
             "chatParticipantPrivate",
@@ -540,7 +538,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
       toolReferenceName: definition.toolReferenceName,
       userDescription: definition.userDescription,
       modelDescription: definition.description,
-      inputSchema: definition.inputSchema as object,
+      inputSchema: definition.inputSchema,
       source: {
         type: "extension",
         label: extension.displayName ?? extension.name,

@@ -506,9 +506,7 @@ suite("BrowserViewInspector", () => {
     );
     frame.messages.length = 0;
 
-    inspector.setTheme({ focusBorder: "#fff" } as Parameters<
-      typeof inspector.setTheme
-    >[0]);
+    inspector.setTheme({ focusBorder: "#fff" });
 
     assert.deepStrictEqual(frame.messages, ["vscode:browserView:setTheme"]);
   });

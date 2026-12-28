@@ -130,7 +130,7 @@ export class IconExtensionPoint {
   constructor() {
     iconConfigurationExtPoint.setHandler((extensions, delta) => {
       for (const extension of delta.added) {
-        const extensionValue = <IIconExtensionPoint>extension.value;
+        const extensionValue = extension.value;
         const collector = extension.collector;
 
         if (!extensionValue || typeof extensionValue !== "object") {
@@ -237,7 +237,7 @@ export class IconExtensionPoint {
         }
       }
       for (const extension of delta.removed) {
-        const extensionValue = <IIconExtensionPoint>extension.value;
+        const extensionValue = extension.value;
         for (const id in extensionValue) {
           iconRegistry.deregisterIcon(id);
         }

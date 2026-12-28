@@ -83,7 +83,7 @@ class TestObjectTree<T> extends ObjectTree<T, any> {
     const sorted = [...elements].sort((a, b) => pos(a) - pos(b));
     const chain: SerializedTree[] = [{ e: "", children: [] }];
     for (const element of sorted) {
-      const [depthStr, label] = element.textContent!.split(":");
+      const [depthStr, label] = element.textContent.split(":");
       const depth = Number(depthStr);
       const parent = chain[depth - 1];
       const child: SerializedTree = { e: label };

@@ -387,7 +387,7 @@ suite("TextModelWithTokens - bracket matching", () => {
     for (let i = 1, len = model.getLineCount(); i <= len; i++) {
       const line = model.getLineContent(i);
       for (let j = 1, lenJ = line.length + 1; j <= lenJ; j++) {
-        if (!isABracket[i].hasOwnProperty(<any>j)) {
+        if (!isABracket[i].hasOwnProperty(j)) {
           assertIsNotBracket(model, i, j);
         }
       }

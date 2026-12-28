@@ -214,7 +214,7 @@ export function getCommentCommandInfo(
   contextKeyService: IContextKeyService,
   editor: ICodeEditor,
 ): string | undefined {
-  const editorContext = contextKeyService.getContext(editor.getDomNode()!);
+  const editorContext = contextKeyService.getContext(editor.getDomNode());
   if (
     editorContext.getValue<boolean>(
       CommentContextKeys.activeEditorHasCommentingRange.key,
@@ -250,7 +250,7 @@ export function getChatEditInfo(
   contextKeyService: IContextKeyService,
   editor: ICodeEditor,
 ): string | undefined {
-  const editorContext = contextKeyService.getContext(editor.getDomNode()!);
+  const editorContext = contextKeyService.getContext(editor.getDomNode());
   if (editorContext.getValue<boolean>(ctxHasEditorModification.key)) {
     return (
       AccessibilityHelpNLS.chatEditorModification +

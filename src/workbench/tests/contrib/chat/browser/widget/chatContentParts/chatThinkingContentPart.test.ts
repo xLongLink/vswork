@@ -5666,7 +5666,7 @@ suite("ChatThinkingContentPart", () => {
         "Should have 3 tool wrappers",
       );
 
-      const domOrder = Array.from(toolWrappers!).map((el) => {
+      const domOrder = Array.from(toolWrappers).map((el) => {
         const testItem = el.querySelector(".test-item");
         return testItem?.getAttribute("data-order");
       });
@@ -5763,7 +5763,7 @@ suite("ChatThinkingContentPart", () => {
 
       // The children should be in order: initial-thinking, tool1-wrapper, thinking2, tool2-wrapper
       // Get all direct children to check order
-      const children = Array.from(wrapper!.children);
+      const children = Array.from(wrapper.children);
 
       // Find indices of our items
       const tool1Index = children.findIndex(
@@ -5861,7 +5861,7 @@ suite("ChatThinkingContentPart", () => {
       const wrapper = part.domNode.querySelector(".chat-used-context-list");
       assert.ok(wrapper, "Should have wrapper after expanding");
 
-      const children = Array.from(wrapper!.children);
+      const children = Array.from(wrapper.children);
 
       // Find indices
       const tool1Index = children.findIndex((el) =>
@@ -5963,7 +5963,7 @@ suite("ChatThinkingContentPart", () => {
       assert.ok(wrapper, "Should have wrapper after expanding");
 
       // Get ALL thinking items - the bug creates duplicate containers
-      const thinkingItems = wrapper!.querySelectorAll(
+      const thinkingItems = wrapper.querySelectorAll(
         ".chat-thinking-item.markdown-content",
       );
 
@@ -6023,7 +6023,7 @@ suite("ChatThinkingContentPart", () => {
       const wrapper = part.domNode.querySelector(".chat-used-context-list");
       assert.ok(wrapper, "Should have wrapper after expanding");
 
-      const thinkingItems = wrapper!.querySelectorAll(
+      const thinkingItems = wrapper.querySelectorAll(
         ".chat-thinking-item.markdown-content",
       );
       assert.strictEqual(
@@ -6576,7 +6576,7 @@ suite("ChatThinkingContentPart", () => {
         }),
         toolSpecificDataKind: observableValue("test", undefined),
         toJSON: () => ({}) as IChatToolInvocationSerialized,
-      } as IChatToolInvocation;
+      };
     }
 
     function createMockExecutingToolInvocation(
@@ -6608,7 +6608,7 @@ suite("ChatThinkingContentPart", () => {
         }),
         toolSpecificDataKind: observableValue("test", undefined),
         toJSON: () => ({}) as IChatToolInvocationSerialized,
-      } as IChatToolInvocation;
+      };
     }
 
     function createMockSerializedImageToolInvocation(

@@ -151,7 +151,7 @@ suite("AgentFeedbackAttachmentContribution", () => {
     );
     assert.ok(listener, "expected feedback listener to be registered");
 
-    listener!({ sessionResource, feedbackItems: [feedback] });
+    listener({ sessionResource, feedbackItems: [feedback] });
 
     assert.strictEqual(getWidgetCallCount, 0);
   });

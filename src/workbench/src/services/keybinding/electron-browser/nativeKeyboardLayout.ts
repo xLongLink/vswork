@@ -11,7 +11,6 @@ import {
   IKeyboardMapping,
   ILinuxKeyboardLayoutInfo,
   IMacKeyboardLayoutInfo,
-  IMacLinuxKeyboardMapping,
   IWindowsKeyboardLayoutInfo,
   IWindowsKeyboardMapping,
 } from "@vswork/platform/keyboardLayout/common/keyboardLayout.js";
@@ -165,7 +164,7 @@ function createKeyboardMapper(
 
   return new MacLinuxKeyboardMapper(
     _isUSStandard,
-    <IMacLinuxKeyboardMapping>rawMapping,
+    rawMapping,
     mapAltGrToCtrlAlt,
     OS,
   );

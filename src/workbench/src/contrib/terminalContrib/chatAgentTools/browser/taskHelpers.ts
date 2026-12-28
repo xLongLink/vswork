@@ -99,9 +99,11 @@ export async function getTaskForTool(
   const workspaceFolderToTaskMap = await taskService.getWorkspaceTasks();
   let configTasks: IConfiguredTask[] = [];
   for (const folder of workspaceFolderToTaskMap.keys()) {
-    const tasksConfig = configurationService.getValue("tasks", {
+    const tasksConfig = configurationService.getValue<
+      { tasks: IConfiguredTask[] } | undefined
+    >("tasks", {
       resource: URI.parse(folder),
-    }) as { tasks: IConfiguredTask[] } | undefined;
+    });
     if (tasksConfig?.tasks) {
       configTasks = configTasks.concat(tasksConfig.tasks);
     }

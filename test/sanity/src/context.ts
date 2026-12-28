@@ -1068,7 +1068,7 @@ export class TestContext {
     return spawnSync(command, args, {
       encoding: "utf-8",
       timeout,
-    }) as SpawnSyncReturns<string>;
+    });
   }
 
   /**

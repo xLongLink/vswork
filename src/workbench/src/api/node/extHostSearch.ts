@@ -204,13 +204,11 @@ export class NativeExtHostSearch extends ExtHostSearch implements IDisposable {
       throw new Error("No internal file search handler");
     }
     const numThreads = await this.getNumThreadsCached();
-    return <Promise<ISearchCompleteStats>>(
-      this._internalFileSearchProvider.doFileSearch(
-        rawQuery,
-        numThreads,
-        onResult,
-        token,
-      )
+    return this._internalFileSearchProvider.doFileSearch(
+      rawQuery,
+      numThreads,
+      onResult,
+      token,
     );
   }
 

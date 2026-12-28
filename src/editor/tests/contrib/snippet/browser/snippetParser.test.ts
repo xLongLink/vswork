@@ -440,7 +440,7 @@ suite("SnippetParser", () => {
     assert.strictEqual(placeholders.length, 1);
     assert.ok(placeholders[0].choice instanceof Choice);
     assert.ok(placeholders[0].children[0] instanceof Choice);
-    assert.strictEqual((<Choice>placeholders[0].children[0]).options.length, 3);
+    assert.strictEqual(placeholders[0].children[0].options.length, 3);
 
     assertText("${1|one,two,three|}", "one");
     assertText("\\${1|one,two,three|}", "${1|one,two,three|}");
@@ -476,7 +476,7 @@ suite("SnippetParser", () => {
     assert.ok(marker[1] instanceof Placeholder);
     assert.strictEqual(marker[2].toString(), ")");
 
-    const placeholder = <Placeholder>marker[1];
+    const placeholder = marker[1];
     assert.strictEqual(placeholder.index, 1);
     assert.strictEqual(placeholder.children.length, 3);
     assert.ok(placeholder.children[0] instanceof Text);
@@ -486,7 +486,7 @@ suite("SnippetParser", () => {
     assert.strictEqual(placeholder.children[1].toString(), "");
     assert.strictEqual(placeholder.children[2].toString(), " ");
 
-    const nestedVariable = <Variable>placeholder.children[1];
+    const nestedVariable = placeholder.children[1];
     assert.strictEqual(nestedVariable.name, "TM_SELECTED_TEXT");
     assert.strictEqual(nestedVariable.children.length, 0);
 
@@ -504,7 +504,7 @@ suite("SnippetParser", () => {
     assert.ok(children[0] instanceof Placeholder);
     assert.strictEqual(children[0].children.length, 1);
     assert.strictEqual(children[0].children[0].toString(), "name");
-    assert.strictEqual((<Placeholder>children[0]).transform, undefined);
+    assert.strictEqual(children[0].transform, undefined);
 
     // :
     assert.ok(children[1] instanceof Text);
@@ -518,15 +518,15 @@ suite("SnippetParser", () => {
     //${3/\\s:=(.*)/${1:+ :=}${1}/}
     assert.ok(children[3] instanceof Placeholder);
     assert.strictEqual(children[3].children.length, 0);
-    assert.notStrictEqual((<Placeholder>children[3]).transform, undefined);
-    const transform = (<Placeholder>children[3]).transform!;
+    assert.notStrictEqual(children[3].transform, undefined);
+    const transform = children[3].transform!;
     assert.deepStrictEqual(transform.regexp, /\s:=(.*)/);
     assert.strictEqual(transform.children.length, 2);
     assert.ok(transform.children[0] instanceof FormatString);
-    assert.strictEqual((<FormatString>transform.children[0]).index, 1);
-    assert.strictEqual((<FormatString>transform.children[0]).ifValue, " :=");
+    assert.strictEqual(transform.children[0].index, 1);
+    assert.strictEqual(transform.children[0].ifValue, " :=");
     assert.ok(transform.children[1] instanceof FormatString);
-    assert.strictEqual((<FormatString>transform.children[1]).index, 1);
+    assert.strictEqual(transform.children[1].index, 1);
     assert.ok(children[4] instanceof Text);
     assert.strictEqual(children[4].toString(), ";\n");
   });
@@ -1084,13 +1084,10 @@ suite("SnippetParser", () => {
     assert.strictEqual(variable.transform.children.length, 1);
     assert.ok(variable.transform.children[0] instanceof FormatString);
     assert.strictEqual(
-      (<FormatString>variable.transform.children[0]).ifValue,
+      variable.transform.children[0].ifValue,
       "import { hello } from world",
     );
-    assert.strictEqual(
-      (<FormatString>variable.transform.children[0]).elseValue,
-      undefined,
-    );
+    assert.strictEqual(variable.transform.children[0].elseValue, undefined);
   });
 
   test("Snippet escape backslashes inside conditional insertion variable replacement #80394", function () {
@@ -1103,14 +1100,8 @@ suite("SnippetParser", () => {
     assert.ok(variable.transform);
     assert.strictEqual(variable.transform.children.length, 1);
     assert.ok(variable.transform.children[0] instanceof FormatString);
-    assert.strictEqual(
-      (<FormatString>variable.transform.children[0]).ifValue,
-      "\\",
-    );
-    assert.strictEqual(
-      (<FormatString>variable.transform.children[0]).elseValue,
-      undefined,
-    );
+    assert.strictEqual(variable.transform.children[0].ifValue, "\\");
+    assert.strictEqual(variable.transform.children[0].elseValue, undefined);
   });
 
   test("Snippet placeholder empty right after expansion #152553", function () {

@@ -272,7 +272,7 @@ suite("extHostTypeConverters", function () {
 
     test("to handles Dto with UriComponents", function () {
       const input: Dto<IChatRequestModeInstructions> = {
-        uri: { scheme: "file", path: "/custom-agent" } as UriComponents,
+        uri: { scheme: "file", path: "/custom-agent" },
         name: "test-mode",
         content: "test content",
         toolReferences: [],

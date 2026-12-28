@@ -553,7 +553,7 @@ function readContextAttribution(
     typeof (compactionsRaw as Record<string, unknown>).count === "number"
       ? { count: (compactionsRaw as Record<string, unknown>).count as number }
       : { count: 0 };
-  return { totalTokens: raw.totalTokens as number, entries, compactions };
+  return { totalTokens: raw.totalTokens, entries, compactions };
 }
 
 /**

@@ -53,9 +53,7 @@ function stubSelection(
   const direction = options?.direction ?? "forward";
   const targetWindow = dom.getWindow(startNode);
   const original = targetWindow.getSelection.bind(targetWindow);
-  const mutableWindow = targetWindow as typeof targetWindow & {
-    getSelection: () => Selection | null;
-  };
+  const mutableWindow = targetWindow;
   mutableWindow.getSelection = () =>
     upcastPartial<Selection>({
       toString: () => text,

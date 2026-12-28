@@ -289,9 +289,7 @@ suite("ResponseSelectionSideChatController", () => {
 
     const targetWindow = dom.getWindow(widgetDomNode);
     const originalGetSelection = targetWindow.getSelection.bind(targetWindow);
-    const mutableWindow = targetWindow as typeof targetWindow & {
-      getSelection: () => Selection | null;
-    };
+    const mutableWindow = targetWindow;
     let selectionText = "";
     const range = doc.createRange();
     range.setStart(textNode, 0);

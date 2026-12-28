@@ -490,7 +490,7 @@ export class OutlinePane extends ViewPane implements IOutlinePane {
           viewState = tree.getViewState();
           tree.expandAll();
         } else if (!pattern && viewState) {
-          tree.setInput(tree.getInput()!, viewState);
+          tree.setInput(tree.getInput(), viewState);
           viewState = undefined;
         }
       }),

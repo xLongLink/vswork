@@ -615,13 +615,13 @@ suite("ExtHostTreeView", function () {
     const first = await testObject.$getChildren("testRaceProvider");
     const firstChildren = unBatchChildren(first);
     assert.strictEqual(firstChildren?.length, 1);
-    assert.strictEqual(firstChildren![0].handle, "1/same-id");
+    assert.strictEqual(firstChildren[0].handle, "1/same-id");
 
     // Second fetch — different element instance, same id. Should not throw.
     const second = await testObject.$getChildren("testRaceProvider");
     const secondChildren = unBatchChildren(second);
     assert.strictEqual(secondChildren?.length, 1);
-    assert.strictEqual(secondChildren![0].handle, "1/same-id");
+    assert.strictEqual(secondChildren[0].handle, "1/same-id");
   });
 
   test("refresh root", function (done) {

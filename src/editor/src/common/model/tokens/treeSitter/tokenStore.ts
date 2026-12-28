@@ -170,7 +170,7 @@ function prepend(list: Node, nodeToAppend: Node): Node {
     }
     parents.push(curNode);
     // assert 2 <= curNode.childrenFast.length <= 3
-    curNode = curNode.children[0] as ListNode;
+    curNode = curNode.children[0];
   }
   let nodeToPrependOfCorrectHeight: Node | undefined = nodeToAppend;
   // assert nodeToAppendOfCorrectHeight!.listHeight === curNode.listHeight

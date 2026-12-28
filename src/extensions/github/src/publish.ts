@@ -238,11 +238,11 @@ export async function publishRepository(
         createdGithubRepository =
           await vscode.commands.executeCommand<GitHubRepository>(
             "github.codespaces.publish",
-            { name: repo!, isPrivate },
+            { name: repo, isPrivate },
           );
       } else {
         createdGithubRepository = await client.repositories.create({
-          name: repo!,
+          name: repo,
           private: isPrivate,
         });
       }

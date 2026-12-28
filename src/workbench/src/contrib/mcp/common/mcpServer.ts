@@ -324,9 +324,9 @@ export class McpPrefixGenerator {
     return {
       object: prefix,
       dispose: () => {
-        bucket!.usedIndexes.delete(index);
-        bucket!.size--;
-        if (bucket!.size === 0) {
+        bucket.usedIndexes.delete(index);
+        bucket.size--;
+        if (bucket.size === 0) {
           this._buckets.delete(safeName);
         }
       },

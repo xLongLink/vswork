@@ -170,7 +170,7 @@ export class MarkdownItEngine implements IMdParser {
       })();
     }
 
-    const md = await this.#md!;
+    const md = await this.#md;
     md.set(config);
     return md;
   }

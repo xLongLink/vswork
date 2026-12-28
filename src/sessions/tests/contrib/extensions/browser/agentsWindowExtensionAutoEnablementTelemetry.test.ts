@@ -15,7 +15,6 @@ import {
   ExtensionIdentifier,
   EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
   EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
-  IExtensionContributions,
   IExtensionManifest,
 } from "@vswork/platform/extensions/common/extensions.js";
 import { NullTelemetryServiceShape } from "@vswork/platform/telemetry/common/telemetryUtils.js";
@@ -66,7 +65,7 @@ function anExtension(options: ITestExtension): IExtension {
     publisher: "pub",
     version: "1.0.0",
     engines: { vscode: "*" },
-    contributes: options.contributes as IExtensionContributions,
+    contributes: options.contributes,
   };
   return new (class extends mock<IExtension>() {
     override readonly identifier = { id: `pub.${options.name}` };

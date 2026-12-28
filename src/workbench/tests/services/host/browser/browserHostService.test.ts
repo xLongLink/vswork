@@ -93,11 +93,13 @@ suite("BrowserHostService", () => {
 
     assert.deepStrictEqual(
       {
-        opened: opened.map((editor) => ({
-          resource: (editor as IResourceEditorInput).resource.toString(),
-          selection: (editor.options as ITextEditorOptions | undefined)
-            ?.selection,
-        })),
+        opened: opened.map((editor) => {
+          const options: ITextEditorOptions | undefined = editor.options;
+          return {
+            resource: (editor as IResourceEditorInput).resource.toString(),
+            selection: options?.selection,
+          };
+        }),
         deleted: fileService.deleted.map((resource) => resource.toString()),
       },
       {

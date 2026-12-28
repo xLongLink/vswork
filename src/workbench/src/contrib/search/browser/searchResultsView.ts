@@ -866,7 +866,7 @@ export class SearchAccessibilityProvider implements IListAccessibilityProvider<R
     }
 
     if (isSearchTreeMatch(element)) {
-      const match = <ISearchTreeMatch>element;
+      const match = element;
       const searchModel: ISearchModel = this.searchView.model;
       const replace =
         searchModel.isReplaceActive() && !!searchModel.replaceString;

@@ -366,10 +366,10 @@ suite("Sessions - Layout Actions", () => {
             : undefined,
     };
     Object.setPrototypeOf(host, DesktopWorkbench.prototype);
-    const hasFocus = Reflect.get(DesktopWorkbench.prototype, "hasFocus") as (
-      this: typeof host,
-      part: Parts,
-    ) => boolean;
+    const hasFocus: (this: typeof host, part: Parts) => boolean = Reflect.get(
+      DesktopWorkbench.prototype,
+      "hasFocus",
+    );
     const resized: Parts[] = [];
     const layout = upcastPartial<IWorkbenchLayoutService>({
       mainContainer: root,

@@ -16,7 +16,6 @@ import {
 import { isMacintosh } from "@vswork/core/common/platform.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IEditorOptions } from "@vswork/editor/common/config/editorOptions.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { IConfigurationChangeEvent } from "@vswork/platform/configuration/common/configuration.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
@@ -115,7 +114,7 @@ suite("XtermTerminal", () => {
       editor: {
         fastScrollSensitivity: 2,
         mouseWheelScrollSensitivity: 1,
-      } as Partial<IEditorOptions>,
+      },
       files: {},
       terminal: {
         integrated: defaultTerminalConfig,
@@ -1025,7 +1024,7 @@ suite("XtermTerminal", () => {
 
     test("should return contents from start marker to end", async () => {
       await write("line 1\r\n");
-      const startMarker = xterm.raw.registerMarker(0)!;
+      const startMarker = xterm.raw.registerMarker(0);
       await write("line 2\r\nline 3\r\nline 4\r\nline 5");
 
       const result = xterm.getContentsAsText(startMarker);
@@ -1038,9 +1037,9 @@ suite("XtermTerminal", () => {
 
     test("should return contents from start to end marker", async () => {
       await write("line 1\r\n");
-      const startMarker = xterm.raw.registerMarker(0)!;
+      const startMarker = xterm.raw.registerMarker(0);
       await write("line 2\r\nline 3\r\n");
-      const endMarker = xterm.raw.registerMarker(0)!;
+      const endMarker = xterm.raw.registerMarker(0);
       await write("line 4\r\nline 5");
 
       const result = xterm.getContentsAsText(startMarker, endMarker);
@@ -1049,7 +1048,7 @@ suite("XtermTerminal", () => {
 
     test("should return single line when start and end markers are the same", async () => {
       await write("line 1\r\nline 2\r\n");
-      const marker = xterm.raw.registerMarker(0)!;
+      const marker = xterm.raw.registerMarker(0);
       await write("line 3\r\nline 4\r\nline 5");
 
       const result = xterm.getContentsAsText(marker, marker);
@@ -1058,9 +1057,9 @@ suite("XtermTerminal", () => {
 
     test("should return empty string when start marker is beyond end marker", async () => {
       await write("line 1\r\n");
-      const endMarker = xterm.raw.registerMarker(0)!;
+      const endMarker = xterm.raw.registerMarker(0);
       await write("line 2\r\nline 3\r\n");
-      const startMarker = xterm.raw.registerMarker(0)!;
+      const startMarker = xterm.raw.registerMarker(0);
       await write("line 4\r\nline 5");
 
       const result = xterm.getContentsAsText(startMarker, endMarker);
@@ -1099,7 +1098,7 @@ suite("XtermTerminal", () => {
 
     test("should fall back to line 0 when startMarker is disposed (line === -1)", async () => {
       await write("line 1\r\n");
-      const disposedMarker = xterm.raw.registerMarker(0)!;
+      const disposedMarker = xterm.raw.registerMarker(0);
       await write("line 2\r\nline 3\r\nline 4\r\nline 5");
 
       disposedMarker.dispose();
@@ -1114,9 +1113,9 @@ suite("XtermTerminal", () => {
 
     test("should throw error when endMarker is disposed (line === -1)", async () => {
       await write("line 1\r\n");
-      const startMarker = xterm.raw.registerMarker(0)!;
+      const startMarker = xterm.raw.registerMarker(0);
       await write("line 2\r\n");
-      const disposedEndMarker = xterm.raw.registerMarker(0)!;
+      const disposedEndMarker = xterm.raw.registerMarker(0);
       await write("line 3\r\nline 4\r\nline 5");
 
       disposedEndMarker.dispose();
@@ -1133,9 +1132,9 @@ suite("XtermTerminal", () => {
     });
 
     test("should handle markers at buffer boundaries", async () => {
-      const startMarker = xterm.raw.registerMarker(0)!;
+      const startMarker = xterm.raw.registerMarker(0);
       await write("line 1\r\nline 2\r\nline 3\r\nline 4\r\n");
-      const endMarker = xterm.raw.registerMarker(0)!;
+      const endMarker = xterm.raw.registerMarker(0);
       await write("line 5");
 
       const result = xterm.getContentsAsText(startMarker, endMarker);

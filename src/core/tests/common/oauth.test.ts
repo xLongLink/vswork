@@ -663,7 +663,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: true,
         json: async () => mockResponse,
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -712,7 +712,7 @@ suite("OAuth", () => {
         ok: false,
         statusText: "Bad Request",
         text: async () => "Bad Request",
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -731,7 +731,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: true,
         json: async () => ({ invalid: "response" }), // Missing required fields
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -756,7 +756,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: true,
         json: async () => mockResponse,
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -793,7 +793,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: true,
         json: async () => mockResponse,
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -840,7 +840,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: false,
         text: async () => JSON.stringify(errorResponse),
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -863,7 +863,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: false,
         text: async () => JSON.stringify(errorResponse),
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -882,7 +882,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: false,
         text: async () => "Invalid JSON {",
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -906,7 +906,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: true,
         json: async () => mockResponse,
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -934,7 +934,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: true,
         json: async () => mockResponse,
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -959,7 +959,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: true,
         json: async () => mockResponse,
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -997,7 +997,7 @@ suite("OAuth", () => {
         json: async () => {
           throw new Error("JSON parsing failed");
         },
-      } as unknown as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -1018,7 +1018,7 @@ suite("OAuth", () => {
         text: async () => {
           throw new Error("Text parsing failed");
         },
-      } as unknown as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -1067,7 +1067,7 @@ suite("OAuth", () => {
       fetchStub.resolves({
         ok: false,
         text: async () => "DCR not supported",
-      } as Response);
+      });
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",

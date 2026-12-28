@@ -518,7 +518,7 @@ async function renderCriticalPoses(
     label.style.margin = "0 0 8px";
     label.style.fontSize = "var(--vscode-fontSize-heading3)";
 
-    const canvas = DOM.append(card, DOM.$("canvas")) as HTMLCanvasElement;
+    const canvas = DOM.append(card, DOM.$<HTMLCanvasElement>("canvas"));
     canvas.width = preview.frameWidth;
     canvas.height = preview.frameHeight;
     canvas.style.display = "block";
@@ -702,8 +702,8 @@ async function renderAllRuntimeStates(
         stage.style.height = `${displayHeight}px`;
         const bodyCanvas = DOM.append(
           stage,
-          DOM.$("canvas"),
-        ) as HTMLCanvasElement;
+          DOM.$<HTMLCanvasElement>("canvas"),
+        );
         bodyCanvas.width = source.frameWidth;
         bodyCanvas.height = source.frameHeight;
         bodyCanvas.style.display = "block";
@@ -735,10 +735,7 @@ async function renderAllRuntimeStates(
           accessory.eyeAccessoryMirrorsWithFacing !== false,
           accessory.coversAntennae === true,
         );
-        const eyeCanvas = DOM.append(
-          stage,
-          DOM.$("canvas"),
-        ) as HTMLCanvasElement;
+        const eyeCanvas = DOM.append(stage, DOM.$<HTMLCanvasElement>("canvas"));
         eyeCanvas.width = source.frameWidth;
         eyeCanvas.height = source.frameHeight;
         eyeCanvas.style.position = "absolute";
@@ -861,10 +858,7 @@ async function renderAllAccessoriesFacing(
       stage.style.position = "relative";
       stage.style.width = "72px";
       stage.style.height = "72px";
-      const bodyCanvas = DOM.append(
-        stage,
-        DOM.$("canvas"),
-      ) as HTMLCanvasElement;
+      const bodyCanvas = DOM.append(stage, DOM.$<HTMLCanvasElement>("canvas"));
       bodyCanvas.width = 96;
       bodyCanvas.height = 96;
       bodyCanvas.style.display = "block";
@@ -893,7 +887,7 @@ async function renderAllAccessoriesFacing(
         true,
         accessory.coversAntennae === true,
       );
-      const eyeCanvas = DOM.append(stage, DOM.$("canvas")) as HTMLCanvasElement;
+      const eyeCanvas = DOM.append(stage, DOM.$<HTMLCanvasElement>("canvas"));
       eyeCanvas.width = 96;
       eyeCanvas.height = 96;
       eyeCanvas.style.position = "absolute";
@@ -1249,8 +1243,8 @@ async function renderLiveEyeLayering(
     const sprite = DOM.append(visual, DOM.$(".chat-pet-sprite"));
     const bodyCanvas = DOM.append(
       sprite,
-      DOM.$("canvas.chat-pet-canvas"),
-    ) as HTMLCanvasElement;
+      DOM.$<HTMLCanvasElement>("canvas.chat-pet-canvas"),
+    );
     bodyCanvas.width = 96;
     bodyCanvas.height = 96;
     const bodyContext = bodyCanvas.getContext("2d");
@@ -1288,8 +1282,8 @@ async function renderLiveEyeLayering(
     );
     const eyeCanvas = DOM.append(
       eyeAccessory,
-      DOM.$("canvas.chat-pet-eye-accessory-canvas"),
-    ) as HTMLCanvasElement;
+      DOM.$<HTMLCanvasElement>("canvas.chat-pet-eye-accessory-canvas"),
+    );
     eyeCanvas.width = 96;
     eyeCanvas.height = 96;
     const eyeContext = eyeCanvas.getContext("2d");
@@ -1339,7 +1333,7 @@ async function renderAchievementUnlockStar(
       ).toString(true),
     );
     const card = DOM.append(row, DOM.$(".chat-pet-achievement-star-card"));
-    const canvas = DOM.append(card, DOM.$("canvas")) as HTMLCanvasElement;
+    const canvas = DOM.append(card, DOM.$<HTMLCanvasElement>("canvas"));
     canvas.width = 96;
     canvas.height = 96;
     canvas.style.display = "block";
@@ -1433,7 +1427,7 @@ function appendChatPetFacingPreview(
   stage.style.height = `${frame.frameHeight * displayScale}px`;
   stage.style.transform = rotation === 0 ? "" : `rotate(${rotation}deg)`;
 
-  const bodyCanvas = DOM.append(stage, DOM.$("canvas")) as HTMLCanvasElement;
+  const bodyCanvas = DOM.append(stage, DOM.$<HTMLCanvasElement>("canvas"));
   bodyCanvas.width = frame.frameWidth;
   bodyCanvas.height = frame.frameHeight;
   bodyCanvas.style.display = "block";
@@ -1463,7 +1457,7 @@ function appendChatPetFacingPreview(
     accessory.coversAntennae === true,
   );
 
-  const eyeCanvas = DOM.append(stage, DOM.$("canvas")) as HTMLCanvasElement;
+  const eyeCanvas = DOM.append(stage, DOM.$<HTMLCanvasElement>("canvas"));
   eyeCanvas.width = frame.frameWidth;
   eyeCanvas.height = frame.frameHeight;
   eyeCanvas.style.position = "absolute";

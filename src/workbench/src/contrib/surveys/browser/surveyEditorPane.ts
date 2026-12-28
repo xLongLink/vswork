@@ -205,8 +205,8 @@ export class SurveyEditorPane extends EditorPane {
       const option = question.options[i];
       const radio = append(
         group,
-        $("input.survey-segment-input"),
-      ) as HTMLInputElement;
+        $<HTMLInputElement>("input.survey-segment-input"),
+      );
       radio.type = "radio";
       radio.name = namePrefix;
       radio.value = option.id;
@@ -218,8 +218,8 @@ export class SurveyEditorPane extends EditorPane {
 
       const optionLabel = append(
         group,
-        $("label.survey-segment-label"),
-      ) as HTMLLabelElement;
+        $<HTMLLabelElement>("label.survey-segment-label"),
+      );
       optionLabel.htmlFor = radio.id;
       optionLabel.textContent = option.label;
 
@@ -257,13 +257,13 @@ export class SurveyEditorPane extends EditorPane {
       const option = options[i];
       const optionLabel = append(
         group,
-        $("label.survey-list-option"),
-      ) as HTMLLabelElement;
+        $<HTMLLabelElement>("label.survey-list-option"),
+      );
 
       const radio = append(
         optionLabel,
-        $("input.survey-list-input"),
-      ) as HTMLInputElement;
+        $<HTMLInputElement>("input.survey-list-input"),
+      );
       radio.type = "radio";
       radio.name = namePrefix;
       radio.value = option.id;

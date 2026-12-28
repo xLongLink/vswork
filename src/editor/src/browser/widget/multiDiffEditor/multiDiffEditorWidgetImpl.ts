@@ -1165,7 +1165,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
     const editor = currentItem.template.get()?.editor;
     if (editor?.getDiffComputationResult()?.changes2?.length) {
       const pos = editor.getModifiedEditor().getPosition()?.lineNumber || 1;
-      const changes = editor.getDiffComputationResult()!.changes2!;
+      const changes = editor.getDiffComputationResult()!.changes2;
       const hasNext =
         direction === "next"
           ? changes.some((c) => c.modified.startLineNumber > pos)
@@ -1216,7 +1216,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
       if (position === "first") {
         editor.revealFirstDiff();
       } else {
-        const lastChange = editor.getDiffComputationResult()!.changes2!.at(-1)!;
+        const lastChange = editor.getDiffComputationResult()!.changes2.at(-1)!;
         const modifiedEditor = editor.getModifiedEditor();
         modifiedEditor.setPosition({
           lineNumber: lastChange.modified.startLineNumber,

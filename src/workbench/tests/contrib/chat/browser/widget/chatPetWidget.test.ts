@@ -2431,7 +2431,7 @@ suite("ChatPetWidget", () => {
       assert.ok(insiders.parentElement?.classList.contains("hidden") === false);
       service.setColor("#12abcd");
       const immediateCanvas =
-        insiders.parentElement!.querySelector<HTMLCanvasElement>("canvas")!;
+        insiders.parentElement.querySelector<HTMLCanvasElement>("canvas")!;
       expectedContext.clearRect(0, 0, 96, 96);
       expectedContext.drawImage(
         getChatPetColoredSprite(insiders, "#12abcd"),

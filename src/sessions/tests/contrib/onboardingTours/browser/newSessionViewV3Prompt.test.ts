@@ -30,7 +30,6 @@ import {
   ONBOARDING_DEVELOPER_MODE_CONFIG,
   ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG,
 } from "@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js";
-import { IWorkbenchAssignmentService } from "@vswork/workbench/services/assignment/common/assignmentService.js";
 import { NullWorkbenchAssignmentService } from "@vswork/workbench/tests/services/assignment/common/nullAssignmentService.js";
 import {
   GITHUB_REMOTE_FILE_SCHEME,
@@ -1690,7 +1689,7 @@ async function runPrompt(
     ? new GitConfigFileService(workspaceUri, options.gitRemoteUrl)
     : new MissingFileService();
   const runner = new NewSessionViewV3PromptRunner(
-    new TestAssignmentService(treatments) as IWorkbenchAssignmentService,
+    new TestAssignmentService(treatments),
     new TestConfigurationService(configuration),
     sessionsService.activeSession,
     composerService,

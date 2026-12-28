@@ -36,7 +36,7 @@ suite("openPanelChatAndGetWidget", () => {
       IViewsService,
       upcastPartial<IViewsService>({
         onDidChangeViewVisibility: Event.None,
-        getViewWithId: (() => null) as IViewsService["getViewWithId"],
+        getViewWithId: () => null,
         openView: (async (id: string, focus?: boolean) => {
           calls.push(`openView ${id} focus=${focus}`);
           return upcastPartial<ChatViewPane>({ widget: chatViewWidget });

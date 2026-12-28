@@ -194,8 +194,7 @@ function getMassagedTopLevelDeclarationText(
     declaration.kind === ts.SyntaxKind.InterfaceDeclaration ||
     declaration.kind === ts.SyntaxKind.ClassDeclaration
   ) {
-    const interfaceDeclaration = declaration as
-      ts.InterfaceDeclaration | ts.ClassDeclaration;
+    const interfaceDeclaration = declaration;
 
     const staticTypeName = isDefaultExport(ts, interfaceDeclaration)
       ? `${importName}.default`
@@ -688,7 +687,7 @@ export class DeclarationResolver {
       // Since we cannot trust file watching to invalidate the cache, check also the mtime
       const fileName = this._getFileName(moduleId);
       const mtime = this._fsProvider.statSync(fileName).mtime.getTime();
-      if (this._sourceFileCache[moduleId]!.mtime !== mtime) {
+      if (this._sourceFileCache[moduleId].mtime !== mtime) {
         this._sourceFileCache[moduleId] = null;
       }
     }
@@ -697,7 +696,7 @@ export class DeclarationResolver {
         this._getDeclarationSourceFile(moduleId);
     }
     return this._sourceFileCache[moduleId]
-      ? this._sourceFileCache[moduleId]!.sourceFile
+      ? this._sourceFileCache[moduleId].sourceFile
       : null;
   }
 

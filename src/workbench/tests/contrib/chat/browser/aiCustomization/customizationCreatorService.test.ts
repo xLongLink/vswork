@@ -49,7 +49,7 @@ suite("customizationCreatorService", () => {
               ]
             : [],
         ),
-    } as Pick<IPromptsService, "getSourceFolders">;
+    };
   }
 
   suite("resolveUserTargetDirectory", () => {

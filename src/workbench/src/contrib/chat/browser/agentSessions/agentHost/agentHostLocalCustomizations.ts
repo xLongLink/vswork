@@ -16,7 +16,6 @@ import {
   CustomizationEnablementKind,
   type AgentCustomization,
   CustomizationType,
-  type URI as ProtocolURI,
 } from "@vswork/platform/agentHost/common/state/protocol/state.js";
 import {
   customizationId,
@@ -215,7 +214,7 @@ async function toPluginRef(
   const ref: ClientPluginCustomization = {
     type: CustomizationType.Plugin,
     id: customizationId(key),
-    uri: key as ProtocolURI,
+    uri: key,
     name: plugin.label,
     enablement: withCustomizationEnablement(
       undefined,

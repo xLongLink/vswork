@@ -292,7 +292,7 @@ suite("FindController", () => {
 
         // The first ABC is highlighted.
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [1, 1, 1, 4],
         );
 
@@ -302,7 +302,7 @@ suite("FindController", () => {
 
         // The cursor is now at end of the first line, with ABC on that line highlighted.
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [1, 1, 1, 4],
         );
 
@@ -321,11 +321,11 @@ suite("FindController", () => {
         //   ABC
         //   XYZ
         //   ABC
-        assert.strictEqual(editor.getModel()!.getLineContent(1), "XYZ");
+        assert.strictEqual(editor.getModel().getLineContent(1), "XYZ");
 
         // The cursor is at end of the first line.
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [1, 4, 1, 4],
         );
 
@@ -359,13 +359,13 @@ suite("FindController", () => {
 
         await editor.runAction(nextMatchFindAction);
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [1, 26, 1, 29],
         );
 
         await editor.runAction(nextMatchFindAction);
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [1, 8, 1, 11],
         );
 
@@ -393,13 +393,13 @@ suite("FindController", () => {
 
         await editor.runAction(nextMatchFindAction);
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [2, 9, 2, 13],
         );
 
         await editor.runAction(nextMatchFindAction);
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [1, 9, 1, 13],
         );
 
@@ -580,7 +580,7 @@ suite("FindController", () => {
           );
         findController.moveToNextMatch();
 
-        assert.deepStrictEqual(editor.getSelections()!.map(fromSelection), [
+        assert.deepStrictEqual(editor.getSelections().map(fromSelection), [
           [1, 39, 1, 42],
         ]);
 
@@ -617,7 +617,7 @@ suite("FindController", () => {
           );
         findController.moveToNextMatch();
 
-        assert.deepStrictEqual(editor.getSelections()!.map(fromSelection), [
+        assert.deepStrictEqual(editor.getSelections().map(fromSelection), [
           [2, 1, 2, 1],
         ]);
 
@@ -651,7 +651,7 @@ suite("FindController", () => {
         // cmd+f3
         await editor.runAction(nextSelectionMatchFindAction);
 
-        assert.deepStrictEqual(editor.getSelections()!.map(fromSelection), [
+        assert.deepStrictEqual(editor.getSelections().map(fromSelection), [
           [3, 1, 3, 9],
         ]);
 
@@ -684,7 +684,7 @@ suite("FindController", () => {
         // cmd+f3
         await editor.runAction(nextSelectionMatchFindAction);
 
-        assert.deepStrictEqual(editor.getSelections()!.map(fromSelection), [
+        assert.deepStrictEqual(editor.getSelections().map(fromSelection), [
           [3, 1, 3, 9],
         ]);
 
@@ -803,7 +803,7 @@ suite("FindController query options persistence", () => {
         findState.change({ searchString: "ABC" }, true);
         // The second ABC is highlighted as matchCase is true.
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [2, 1, 2, 4],
         );
 
@@ -844,7 +844,7 @@ suite("FindController query options persistence", () => {
         findState.change({ searchString: "AB" }, true);
         // The second AB is highlighted as wholeWord is true.
         assert.deepStrictEqual(
-          fromSelection(editor.getSelection()!),
+          fromSelection(editor.getSelection()),
           [2, 1, 2, 3],
         );
 

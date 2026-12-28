@@ -206,7 +206,7 @@ function serverFiles(
   const src = readFiles(sourceFolderName + "/**", { base: "." })
     .pipe(
       rename(function (path) {
-        path.dirname = path.dirname!.replace(
+        path.dirname = path.dirname.replace(
           new RegExp("^" + sourceFolderName),
           "out",
         );

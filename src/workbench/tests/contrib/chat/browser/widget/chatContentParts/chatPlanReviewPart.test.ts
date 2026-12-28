@@ -124,9 +124,9 @@ function getInlineButtons(widget: ChatPlanReviewPart): HTMLElement[] {
 }
 
 function getReviewButton(widget: ChatPlanReviewPart): HTMLElement | null {
-  return widget.domNode.querySelector(
+  return widget.domNode.querySelector<HTMLElement>(
     ".chat-plan-review-review-button",
-  ) as HTMLElement | null;
+  );
 }
 
 function getFeedbackSection(widget: ChatPlanReviewPart): HTMLElement {
@@ -468,7 +468,7 @@ suite("ChatPlanReviewPart", () => {
         b.textContent?.includes("Go"),
       );
       assert.ok(approveButton);
-      approveButton!.click();
+      approveButton.click();
 
       assert.deepStrictEqual(lastSubmitResult, {
         action: "Go",
@@ -483,7 +483,7 @@ suite("ChatPlanReviewPart", () => {
         b.textContent?.includes("Reject"),
       );
       assert.ok(rejectButton);
-      rejectButton!.click();
+      rejectButton.click();
 
       assert.deepStrictEqual(lastSubmitResult, { rejected: true });
     });
@@ -706,7 +706,7 @@ suite("ChatPlanReviewPart", () => {
         approveButton,
         "Approve button should be available even with canProvideFeedback",
       );
-      approveButton!.click();
+      approveButton.click();
 
       assert.deepStrictEqual(lastSubmitResult, {
         action: "Autopilot",
@@ -729,7 +729,7 @@ suite("ChatPlanReviewPart", () => {
         b.textContent?.includes("Reject"),
       );
       assert.ok(rejectButton);
-      rejectButton!.click();
+      rejectButton.click();
 
       assert.deepStrictEqual(lastSubmitResult, {
         rejected: true,
@@ -749,7 +749,7 @@ suite("ChatPlanReviewPart", () => {
       );
       assert.ok(submitButton);
       assert.ok(
-        submitButton!.classList.contains("disabled"),
+        submitButton.classList.contains("disabled"),
         "Submit Feedback should be disabled when nothing to submit",
       );
     });
@@ -1012,7 +1012,7 @@ suite("ChatPlanReviewPart", () => {
       );
       assert.ok(submitButton);
       assert.ok(
-        (submitButton!.textContent ?? "").includes("(2)"),
+        (submitButton.textContent ?? "").includes("(2)"),
         "Submit label should reflect inline count",
       );
     });
@@ -1110,12 +1110,12 @@ suite("ChatPlanReviewPart", () => {
 
       const editorInput = openEditorSpy.lastCall
         .args[0] as IResourceEditorInput;
+      const options: ITextEditorOptions | undefined = editorInput.options;
       assert.deepStrictEqual(
         {
           resource: editorInput.resource?.toString(),
-          override: editorInput.options?.override,
-          selection: (editorInput.options as ITextEditorOptions | undefined)
-            ?.selection,
+          override: options?.override,
+          selection: options?.selection,
           planResource: planUri.toString(),
         },
         {
@@ -1143,7 +1143,7 @@ suite("ChatPlanReviewPart", () => {
       );
       assert.ok(submitButton);
       assert.ok(
-        !submitButton!.classList.contains("disabled"),
+        !submitButton.classList.contains("disabled"),
         "Submit Feedback should be enabled with one inline comment",
       );
     });
@@ -1310,9 +1310,9 @@ suite("ChatPlanReviewPart", () => {
       service.addFeedback(planUri, 12, 1, "Reword");
       service.addFeedback(planUri, 20, 1, "Add detail");
 
-      const removeButtons = widget.domNode.querySelectorAll(
+      const removeButtons = widget.domNode.querySelectorAll<HTMLElement>(
         ".chat-plan-review-comment-remove",
-      ) as NodeListOf<HTMLElement>;
+      );
       assert.strictEqual(
         removeButtons.length,
         3,
@@ -1776,7 +1776,7 @@ suite("ChatPlanReviewPart", () => {
         b.textContent?.includes("Approve"),
       );
       assert.ok(approveButton);
-      approveButton!.click();
+      approveButton.click();
 
       assert.deepStrictEqual(lastSubmitResult, {
         action: "Approve",
@@ -1809,7 +1809,7 @@ suite("ChatPlanReviewPart", () => {
           !b.textContent?.includes("Bypass"),
       );
       assert.ok(approveButton);
-      approveButton!.click();
+      approveButton.click();
       assert.deepStrictEqual(lastSubmitResult, {
         action: "Approve",
         actionId: "approve",
@@ -1835,7 +1835,7 @@ suite("ChatPlanReviewPart", () => {
         b.textContent?.includes("Bypass"),
       );
       assert.ok(bypassButton);
-      bypassButton!.click();
+      bypassButton.click();
 
       assert.deepStrictEqual(lastSubmitResult, {
         action: "Approve & Bypass Permissions",
@@ -1960,7 +1960,7 @@ suite("ChatPlanReviewPart", () => {
         b.textContent?.includes("Autopilot"),
       );
       assert.ok(approveButton, "Approve button should be available");
-      approveButton!.click();
+      approveButton.click();
 
       assert.strictEqual(
         textarea.disabled,

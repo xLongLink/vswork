@@ -328,7 +328,7 @@ suite("ProblemPatternRegistry - msCompile", () => {
     const line = "    /workspace/app.cs(5,10): error CS1001: Sample message";
     const result = matcher.handle([line]);
     assert.ok(result.match);
-    const marker = result.match!.marker;
+    const marker = result.match.marker;
     assert.strictEqual(marker.code, "CS1001");
     assert.strictEqual(marker.message, "Sample message");
   });
@@ -343,7 +343,7 @@ suite("ProblemPatternRegistry - msCompile", () => {
     const line = "/workspace/app.cs(3,7): warning : Message without code";
     const result = matcher.handle([line]);
     assert.ok(result.match);
-    const marker = result.match!.marker;
+    const marker = result.match.marker;
     assert.strictEqual(marker.code, undefined);
     assert.strictEqual(marker.message, "Message without code");
   });
@@ -358,7 +358,7 @@ suite("ProblemPatternRegistry - msCompile", () => {
     const line = `Main.cs: warning CS0168: The variable 'x' is declared but never used`;
     const result = matcher.handle([line]);
     assert.ok(result.match);
-    const marker = result.match!.marker;
+    const marker = result.match.marker;
     assert.strictEqual(marker.code, "CS0168");
     assert.strictEqual(
       marker.message,
@@ -378,7 +378,7 @@ suite("ProblemPatternRegistry - msCompile", () => {
       "  1>c:/workspace/app.cs(12): fatal error C1002: Fatal diagnostics";
     const result = matcher.handle([line]);
     assert.ok(result.match);
-    const marker = result.match!.marker;
+    const marker = result.match.marker;
     assert.strictEqual(marker.code, "C1002");
     assert.strictEqual(marker.message, "Fatal diagnostics");
     assert.strictEqual(marker.severity, MarkerSeverity.Error);
@@ -395,7 +395,7 @@ suite("ProblemPatternRegistry - msCompile", () => {
       "2>/workspace/app.cs(20,5): info INF1001: Informational diagnostics";
     const result = matcher.handle([line]);
     assert.ok(result.match);
-    const marker = result.match!.marker;
+    const marker = result.match.marker;
     assert.strictEqual(marker.code, "INF1001");
     assert.strictEqual(marker.message, "Informational diagnostics");
     assert.strictEqual(marker.severity, MarkerSeverity.Info);
@@ -411,7 +411,7 @@ suite("ProblemPatternRegistry - msCompile", () => {
     const line = `Main.cs(17,20): subcategory warning CS0168: The variable 'x' is declared but never used`;
     const result = matcher.handle([line]);
     assert.ok(result.match);
-    const marker = result.match!.marker;
+    const marker = result.match.marker;
     assert.strictEqual(marker.code, "CS0168");
     assert.strictEqual(
       marker.message,
@@ -431,7 +431,7 @@ suite("ProblemPatternRegistry - msCompile", () => {
       "  12>c:/workspace/Main.cs(42,7,43,2): subcategory fatal error CS9999: Complex diagnostics";
     const result = matcher.handle([line]);
     assert.ok(result.match);
-    const marker = result.match!.marker;
+    const marker = result.match.marker;
     assert.strictEqual(marker.code, "CS9999");
     assert.strictEqual(marker.message, "Complex diagnostics");
     assert.strictEqual(marker.severity, MarkerSeverity.Error);

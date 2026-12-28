@@ -367,7 +367,7 @@ export class Code {
               ? Promise.resolve(els[0].textContent)
               : Promise.reject(new Error("Element not found for textContent")),
           ),
-      (s) => accept!(typeof s === "string" ? s : ""),
+      (s) => accept(typeof s === "string" ? s : ""),
       `get text content '${selector}'`,
       retryCount,
     );

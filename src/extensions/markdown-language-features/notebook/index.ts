@@ -341,11 +341,9 @@ export const activate: ActivationFunction<void> = (ctx) => {
         const unsanitizedRenderedMarkdown = markdownIt.render(markdownText, {
           outputItem: outputInfo,
         });
-        previewNode.innerHTML = (
-          ctx.workspace.isTrusted
-            ? unsanitizedRenderedMarkdown
-            : DOMPurify.sanitize(unsanitizedRenderedMarkdown, sanitizerOptions)
-        ) as string;
+        previewNode.innerHTML = ctx.workspace.isTrusted
+          ? unsanitizedRenderedMarkdown
+          : DOMPurify.sanitize(unsanitizedRenderedMarkdown, sanitizerOptions);
       }
     },
     extendMarkdownIt: (f: (md: typeof markdownIt) => void) => {

@@ -841,9 +841,9 @@ export class ChatStatusDashboard extends DomWidget {
       const toggle = () => {
         const isCollapsed = collapsibleContent.classList.toggle("collapsed");
         collapsibleInner.inert = isCollapsed;
-        disclosureHeader!.setAttribute("aria-expanded", String(!isCollapsed));
-        chevron!.className = "collapsible-chevron";
-        chevron!.classList.add(
+        disclosureHeader.setAttribute("aria-expanded", String(!isCollapsed));
+        chevron.className = "collapsible-chevron";
+        chevron.classList.add(
           ...ThemeIcon.asClassNameArray(
             isCollapsed
               ? Codicon.chevronRightCompact
@@ -874,7 +874,7 @@ export class ChatStatusDashboard extends DomWidget {
               this.defaultChat.completionsEnablementSetting,
             )
           ) {
-            statusEl!.textContent = getStatusText();
+            statusEl.textContent = getStatusText();
           }
         }),
       );

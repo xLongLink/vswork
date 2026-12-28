@@ -1462,11 +1462,11 @@ export class ShowServerJsonConfigurationAction extends McpServerAction {
     await this.editorService.openEditor({
       resource: URI.isUri(configurationTarget)
         ? configurationTarget
-        : configurationTarget!.uri,
+        : configurationTarget.uri,
       options: {
         selection: URI.isUri(configurationTarget)
           ? undefined
-          : configurationTarget!.range,
+          : configurationTarget.range,
       },
     });
   }

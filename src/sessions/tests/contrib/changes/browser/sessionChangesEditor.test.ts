@@ -1261,9 +1261,7 @@ suite("SessionChangesEditor header", () => {
         },
       );
       const context = headerContextKeyService!.getContext(
-        root.getElementsByClassName(
-          "session-changes-editor-header-actions",
-        )[0] as HTMLElement,
+        root.getElementsByClassName("session-changes-editor-header-actions")[0],
       );
       return {
         automaticSideBySide: context.getValue(

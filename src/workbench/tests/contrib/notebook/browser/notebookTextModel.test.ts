@@ -3222,8 +3222,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 1);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 1);
 
         // Test case 2: Find 'b' starting from the second cell
         findMatch = notebookModel.findNextMatch(
@@ -3234,8 +3234,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 5);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 5);
 
         // Test case 3: Find 'c' starting from the third cell
         findMatch = notebookModel.findNextMatch(
@@ -3246,8 +3246,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 5);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 5);
 
         // Test case 4: Find 'd' starting from the fourth cell
         findMatch = notebookModel.findNextMatch(
@@ -3258,8 +3258,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 5);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 5);
 
         // Test case 5: No match found
         findMatch = notebookModel.findNextMatch(
@@ -3294,8 +3294,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 1);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 1);
 
         // Test case 2: Find 'b' starting from the second cell
         findMatch = notebookModel.findNextMatch(
@@ -3306,8 +3306,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 5);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 5);
 
         // Test case 3: Find 'c' starting from the third cell
         findMatch = notebookModel.findNextMatch(
@@ -3318,8 +3318,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 5);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 5);
 
         // Test case 4: Find 'd' starting from the fourth cell
         findMatch = notebookModel.findNextMatch(
@@ -3330,8 +3330,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 5);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 5);
 
         // Test case 5: No match found
         findMatch = notebookModel.findNextMatch(
@@ -3352,8 +3352,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 1);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 1);
 
         findMatch = notebookModel.findNextMatch(
           "var",
@@ -3363,8 +3363,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 12);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 12);
 
         // Test case 7: Search from the middle of a cell with keyword before and after
         findMatch = notebookModel.findNextMatch(
@@ -3375,8 +3375,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 13);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 13);
 
         // Test case 8: Search from a cell and next match is in another cell below
         findMatch = notebookModel.findNextMatch(
@@ -3387,8 +3387,8 @@ suite("NotebookTextModel", () => {
           null,
         );
         assert.ok(findMatch);
-        assert.strictEqual(findMatch!.match.range.startLineNumber, 1);
-        assert.strictEqual(findMatch!.match.range.startColumn, 1);
+        assert.strictEqual(findMatch.match.range.startLineNumber, 1);
+        assert.strictEqual(findMatch.match.range.startColumn, 1);
         // assert.strictEqual(match!.cellIndex, 1);
       },
     );

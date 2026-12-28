@@ -251,7 +251,7 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
           cap |= TestControllerCapability.CodeRelatedToTest;
         }
       }
-      return cap as TestControllerCapability;
+      return cap;
     };
 
     const controller: vscode.TestController = {
@@ -341,7 +341,7 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
           const itemsArr = items instanceof Array ? items : [items];
           this.runTracker.markTestRetired(
             itemsArr.map((i) =>
-              TestId.fromExtHostTestItem(i!, controllerId).toString(),
+              TestId.fromExtHostTestItem(i, controllerId).toString(),
             ),
           );
         }
@@ -1232,7 +1232,7 @@ class TestRunTracker extends Disposable {
     const chain: ITestItem.Serialized[] = [];
     const root = this.dto.colllection.root;
     while (true) {
-      const converted = Convert.TestItem.from(test as TestItemImpl);
+      const converted = Convert.TestItem.from(test);
       chain.unshift(converted);
 
       if (this.sharedTestIds.has(converted.extId)) {
@@ -1613,7 +1613,7 @@ class MirroredTestCollection extends AbstractIncrementalTestCollection<MirroredC
     return {
       ...item,
       // todo@connor4312: make this work well again with children
-      revived: Convert.TestItem.toPlain(item.item) as vscode.TestItem,
+      revived: Convert.TestItem.toPlain(item.item),
       depth: parent ? parent.depth + 1 : 0,
       children: new Set(),
     };

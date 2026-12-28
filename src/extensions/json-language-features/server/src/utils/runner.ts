@@ -12,7 +12,7 @@ import { RuntimeEnvironment } from "../jsonServer.js";
 
 export function formatError(message: string, err: any): string {
   if (err instanceof Error) {
-    const error = <Error>err;
+    const error = err;
     return `${message}: ${error.message}\n${error.stack}`;
   } else if (typeof err === "string") {
     return `${message}: ${err}`;

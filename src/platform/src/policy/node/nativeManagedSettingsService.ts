@@ -155,9 +155,7 @@ export class NativeManagedSettingsService
               this.productName,
               managedSettingDefinitions,
               (update) => {
-                this._onDidManagedSettingsChange(
-                  update as Record<string, PolicyValue | undefined>,
-                );
+                this._onDidManagedSettingsChange(update);
                 c();
               },
               this.watcherOptions,

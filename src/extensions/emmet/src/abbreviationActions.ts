@@ -289,7 +289,7 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
       !!inputAbbreviation.trim() &&
       helper.isAbbreviationValid(syntax, inputAbbreviation);
     const extractedResults = isAbbreviationValid
-      ? helper.extractAbbreviationFromText(inputAbbreviation!, syntax)
+      ? helper.extractAbbreviationFromText(inputAbbreviation, syntax)
       : undefined;
     if (!extractedResults) {
       if (inPreviewMode) {

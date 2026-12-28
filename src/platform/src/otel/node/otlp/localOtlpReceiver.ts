@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { AddressInfo } from "net";
 import type * as http from "http";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ILogService } from "../../../log/common/log.js";
@@ -104,7 +103,7 @@ export async function startLocalOtlpHttpReceiver(
       `local OTLP receiver failed to bind: unexpected address ${String(address)}`,
     );
   }
-  const port = (address as AddressInfo).port;
+  const port = address.port;
   const baseUrl = `http://127.0.0.1:${port}`;
   logService.info(`[agentHost-otel] receiver listening on ${baseUrl}`);
 

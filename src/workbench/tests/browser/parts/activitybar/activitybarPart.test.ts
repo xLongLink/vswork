@@ -162,10 +162,11 @@ interface ILayoutTestHarness {
 // `super.layout()` resolves through the prototype chain, so calling the extracted method
 // against a harness still runs the real `PaneCompositeBar.layout` and hands the resulting
 // dimension to `compositeBar`.
-const activityBarCompositeBarLayout = Reflect.get(
-  ActivityBarCompositeBar.prototype,
-  "layout",
-) as (this: ILayoutTestHarness, width: number, height: number) => void;
+const activityBarCompositeBarLayout: (
+  this: ILayoutTestHarness,
+  width: number,
+  height: number,
+) => void = Reflect.get(ActivityBarCompositeBar.prototype, "layout");
 
 class StubPaneCompositePart implements IPaneCompositePart {
   declare readonly _serviceBrand: undefined;
@@ -1525,7 +1526,7 @@ suite("ActivitybarPart", () => {
         key,
         keyCode,
         bubbles: true,
-      } as KeyboardEventInit),
+      }),
     );
   }
 

@@ -61,7 +61,7 @@ export class ModelUndoRedoParticipant
       try {
         const reference =
           await this._textModelService.createModelReference(uri);
-        return <IDisposable>reference;
+        return reference;
       } catch (err) {
         // This model could not be loaded, maybe it was deleted in the meantime?
         return Disposable.None;

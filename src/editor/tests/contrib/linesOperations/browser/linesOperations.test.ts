@@ -59,7 +59,7 @@ suite("Editor Contrib - Line Operations", () => {
   suite("SortLinesAscendingAction", () => {
     test("should sort selected lines in ascending order", function () {
       withTestCodeEditor(["omicron", "beta", "alpha"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const sortLinesAscendingAction = new SortLinesAscendingAction();
 
         editor.setSelection(new Selection(1, 1, 3, 5));
@@ -75,7 +75,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should sort lines in ascending order", function () {
       withTestCodeEditor(["omicron", "beta", "alpha"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const sortLinesAscendingAction = new SortLinesAscendingAction();
 
         executeAction(sortLinesAscendingAction, editor);
@@ -92,7 +92,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["omicron", "beta", "alpha", "", "omicron", "beta", "alpha"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const sortLinesAscendingAction = new SortLinesAscendingAction();
 
           editor.setSelections([
@@ -113,7 +113,7 @@ suite("Editor Contrib - Line Operations", () => {
             new Selection(1, 1, 3, 7),
             new Selection(5, 1, 7, 7),
           ];
-          editor.getSelections()!.forEach((actualSelection, index) => {
+          editor.getSelections().forEach((actualSelection, index) => {
             assert.deepStrictEqual(
               actualSelection.toString(),
               expectedSelections[index].toString(),
@@ -125,7 +125,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("applies to whole document when selection is single line", function () {
       withTestCodeEditor(["omicron", "beta", "alpha"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const sortLinesAscendingAction = new SortLinesAscendingAction();
 
         editor.setSelection(new Selection(2, 1, 2, 4));
@@ -142,7 +142,7 @@ suite("Editor Contrib - Line Operations", () => {
   suite("SortLinesDescendingAction", () => {
     test("should sort selected lines in descending order", function () {
       withTestCodeEditor(["alpha", "beta", "omicron"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const sortLinesDescendingAction = new SortLinesDescendingAction();
 
         editor.setSelection(new Selection(1, 1, 3, 7));
@@ -161,7 +161,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["alpha", "beta", "omicron", "", "alpha", "beta", "omicron"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const sortLinesDescendingAction = new SortLinesDescendingAction();
 
           editor.setSelections([
@@ -182,7 +182,7 @@ suite("Editor Contrib - Line Operations", () => {
             new Selection(1, 1, 3, 5),
             new Selection(5, 1, 7, 5),
           ];
-          editor.getSelections()!.forEach((actualSelection, index) => {
+          editor.getSelections().forEach((actualSelection, index) => {
             assert.deepStrictEqual(
               actualSelection.toString(),
               expectedSelections[index].toString(),
@@ -199,7 +199,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["alpha", "beta", "beta", "beta", "alpha", "omicron"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const deleteDuplicateLinesAction = new DeleteDuplicateLinesAction();
 
           editor.setSelection(new Selection(1, 3, 6, 4));
@@ -219,7 +219,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["alpha", "beta", "beta", "beta", "alpha", "omicron"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const deleteDuplicateLinesAction = new DeleteDuplicateLinesAction();
 
           executeAction(deleteDuplicateLinesAction, editor);
@@ -238,7 +238,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["alpha", "beta", "beta", "omicron", "", "alpha", "alpha", "beta"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const deleteDuplicateLinesAction = new DeleteDuplicateLinesAction();
 
           editor.setSelections([
@@ -258,7 +258,7 @@ suite("Editor Contrib - Line Operations", () => {
             new Selection(1, 1, 3, 8),
             new Selection(5, 1, 6, 5),
           ];
-          editor.getSelections()!.forEach((actualSelection, index) => {
+          editor.getSelections().forEach((actualSelection, index) => {
             assert.deepStrictEqual(
               actualSelection.toString(),
               expectedSelections[index].toString(),
@@ -273,7 +273,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["alpha", "beta", "alpha", "omicron"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const deleteDuplicateLinesAction = new DeleteDuplicateLinesAction();
 
           editor.setSelection(new Selection(2, 1, 2, 2));
@@ -291,7 +291,7 @@ suite("Editor Contrib - Line Operations", () => {
   suite("DeleteAllLeftAction", () => {
     test("should delete to the left of the cursor", function () {
       withTestCodeEditor(["one", "two", "three"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const deleteAllLeftAction = new DeleteAllLeftAction();
 
         editor.setSelection(new Selection(1, 2, 1, 2));
@@ -310,7 +310,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should jump to the previous line when on first column", function () {
       withTestCodeEditor(["one", "two", "three"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const deleteAllLeftAction = new DeleteAllLeftAction();
 
         editor.setSelection(new Selection(2, 1, 2, 1));
@@ -343,7 +343,7 @@ suite("Editor Contrib - Line Operations", () => {
         ],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const deleteAllLeftAction = new DeleteAllLeftAction();
 
           const beforeSecondWasoSelection = new Selection(3, 5, 3, 5);
@@ -357,7 +357,7 @@ suite("Editor Contrib - Line Operations", () => {
           ]);
 
           executeAction(deleteAllLeftAction, editor);
-          let selections = editor.getSelections()!;
+          let selections = editor.getSelections();
 
           assert.strictEqual(model.getLineContent(2), "");
           assert.strictEqual(model.getLineContent(3), " waso waso");
@@ -439,7 +439,7 @@ suite("Editor Contrib - Line Operations", () => {
         ],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const deleteAllLeftAction = new DeleteAllLeftAction();
 
           editor.setSelections([
@@ -483,7 +483,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("issue #36234: should push undo stop", () => {
       withTestCodeEditor(["one", "two", "three"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const deleteAllLeftAction = new DeleteAllLeftAction();
 
         editor.setSelection(new Selection(1, 1, 1, 1));
@@ -538,7 +538,7 @@ suite("Editor Contrib - Line Operations", () => {
         ],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const joinLinesAction = new JoinLinesAction();
 
           editor.setSelection(new Selection(1, 2, 1, 2));
@@ -571,7 +571,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("#50471 Join lines at the end of document", function () {
       withTestCodeEditor(["hello", "world"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const joinLinesAction = new JoinLinesAction();
 
         editor.setSelection(new Selection(2, 1, 2, 1));
@@ -599,7 +599,7 @@ suite("Editor Contrib - Line Operations", () => {
         ],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const joinLinesAction = new JoinLinesAction();
 
           editor.setSelections([
@@ -631,7 +631,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should push undo stop", function () {
       withTestCodeEditor(["hello", "world"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const joinLinesAction = new JoinLinesAction();
 
         editor.setSelection(new Selection(1, 6, 1, 6));
@@ -663,7 +663,7 @@ suite("Editor Contrib - Line Operations", () => {
   suite("ReverseLinesAction", () => {
     test("reverses lines", function () {
       withTestCodeEditor(["alice", "bob", "charlie"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const reverseLinesAction = new ReverseLinesAction();
 
         executeAction(reverseLinesAction, editor);
@@ -677,7 +677,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("excludes empty last line", function () {
       withTestCodeEditor(["alice", "bob", "charlie", ""], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const reverseLinesAction = new ReverseLinesAction();
 
         executeAction(reverseLinesAction, editor);
@@ -714,7 +714,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("does not duplicate a line when another cursor is on the empty last line", function () {
       withTestCodeEditor(["alice", "bob", "charlie", ""], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const reverseLinesAction = new ReverseLinesAction();
         editor.setSelections([
           new Selection(1, 1, 2, 4),
@@ -733,7 +733,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("is a no-op on an empty document", function () {
       withTestCodeEditor([""], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const reverseLinesAction = new ReverseLinesAction();
 
         executeAction(reverseLinesAction, editor);
@@ -743,7 +743,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("preserves selected text when selections do not span lines", function () {
       withTestCodeEditor(["alice", "bob", "charlie", ""], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const reverseLinesAction = new ReverseLinesAction();
         editor.setSelections([
           new Selection(1, 1, 1, 3),
@@ -769,7 +769,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["line1", "line2", "line3", "line4", "line5"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const reverseLinesAction = new ReverseLinesAction();
 
           // Select lines 2-4
@@ -791,7 +791,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["line1", "line2", "line3", "line4", "line5"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const reverseLinesAction = new ReverseLinesAction();
 
           // Select partial lines 2-4 (from middle of line2 to middle of line4)
@@ -813,7 +813,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["line1", "line2", "line3", "line4", "line5", "line6"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const reverseLinesAction = new ReverseLinesAction();
 
           // Select lines 1-2 and lines 4-5
@@ -844,7 +844,7 @@ suite("Editor Contrib - Line Operations", () => {
 
         // After reversal, selection should be updated to maintain relative position
         // Originally line 1 col 2 -> line 3 col 3, so after reversal should be line 3 col 2 -> line 1 col 3
-        const selection = editor.getSelection()!;
+        const selection = editor.getSelection();
         // The selection should cover the same logical text after reversal
         // Range normalization ensures startLineNumber <= endLineNumber
         assert.strictEqual(selection.startLineNumber, 1);
@@ -856,7 +856,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("applies to whole document when selection is single line", function () {
       withTestCodeEditor(["line1", "line2", "line3"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const reverseLinesAction = new ReverseLinesAction();
 
         // Select only line 2
@@ -875,7 +875,7 @@ suite("Editor Contrib - Line Operations", () => {
         ["line1", "line2", "line3", "line4", "line5"],
         {},
         (editor) => {
-          const model = editor.getModel()!;
+          const model = editor.getModel();
           const reverseLinesAction = new ReverseLinesAction();
 
           // Select from line 2 to line 4 column 1 (should exclude line 4)
@@ -894,7 +894,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("applies to whole document when selection is single line", function () {
       withTestCodeEditor(["omicron", "beta", "alpha"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const reverseLinesAction = new ReverseLinesAction();
 
         editor.setSelection(new Selection(2, 1, 2, 4));
@@ -910,7 +910,7 @@ suite("Editor Contrib - Line Operations", () => {
 
   test("transpose", () => {
     withTestCodeEditor(["hello world", "", "", "   "], {}, (editor) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       const transposeAction = new TransposeAction();
 
       editor.setSelection(new Selection(1, 1, 1, 1));
@@ -944,7 +944,7 @@ suite("Editor Contrib - Line Operations", () => {
       ["", "", "hello", "world", "", "hello world", "", "hello world"],
       {},
       (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const transposeAction = new TransposeAction();
 
         editor.setSelection(new Selection(1, 1, 1, 1));
@@ -996,7 +996,7 @@ suite("Editor Contrib - Line Operations", () => {
       ],
       {},
       (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const uppercaseAction = new UpperCaseAction();
         const lowercaseAction = new LowerCaseAction();
         const titlecaseAction = new TitleCaseAction();
@@ -1143,7 +1143,7 @@ suite("Editor Contrib - Line Operations", () => {
       ],
       {},
       (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const titlecaseAction = new TitleCaseAction();
 
         editor.setSelection(new Selection(1, 1, 1, 12));
@@ -1192,7 +1192,7 @@ suite("Editor Contrib - Line Operations", () => {
       ],
       {},
       (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const camelcaseAction = new CamelCaseAction();
 
         editor.setSelection(new Selection(1, 1, 1, 18));
@@ -1237,7 +1237,7 @@ suite("Editor Contrib - Line Operations", () => {
     );
 
     withTestCodeEditor(["", "   "], {}, (editor) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       const uppercaseAction = new UpperCaseAction();
       const lowercaseAction = new LowerCaseAction();
 
@@ -1278,7 +1278,7 @@ suite("Editor Contrib - Line Operations", () => {
       ],
       {},
       (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const kebabCaseAction = new KebabCaseAction();
 
         editor.setSelection(new Selection(1, 1, 1, 12));
@@ -1365,7 +1365,7 @@ suite("Editor Contrib - Line Operations", () => {
       ],
       {},
       (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const pascalCaseAction = new PascalCaseAction();
 
         editor.setSelection(new Selection(1, 1, 1, 12));
@@ -1465,7 +1465,7 @@ suite("Editor Contrib - Line Operations", () => {
   suite("DeleteAllRightAction", () => {
     test("should be noop on empty", () => {
       withTestCodeEditor([""], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const action = new DeleteAllRightAction();
 
         executeAction(action, editor);
@@ -1496,7 +1496,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should delete selected range", () => {
       withTestCodeEditor(["hello", "world"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const action = new DeleteAllRightAction();
 
         editor.setSelection(new Selection(1, 2, 1, 5));
@@ -1524,7 +1524,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should delete to the right of the cursor", () => {
       withTestCodeEditor(["hello", "world"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const action = new DeleteAllRightAction();
 
         editor.setSelection(new Selection(1, 3, 1, 3));
@@ -1545,7 +1545,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should join two lines, if at the end of the line", () => {
       withTestCodeEditor(["hello", "world"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const action = new DeleteAllRightAction();
 
         editor.setSelection(new Selection(1, 6, 1, 6));
@@ -1573,7 +1573,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should work with multiple cursors", () => {
       withTestCodeEditor(["hello", "there", "world"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const action = new DeleteAllRightAction();
 
         editor.setSelections([
@@ -1618,7 +1618,7 @@ suite("Editor Contrib - Line Operations", () => {
 
     test("should work with undo/redo", () => {
       withTestCodeEditor(["hello", "there", "world"], {}, (editor) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         const action = new DeleteAllRightAction();
 
         editor.setSelections([
@@ -1660,7 +1660,7 @@ suite("Editor Contrib - Line Operations", () => {
         const insertLineBeforeAction = new InsertLineBeforeAction();
 
         executeAction(insertLineBeforeAction, editor);
-        callback(editor.getModel()!, viewModel);
+        callback(editor.getModel(), viewModel);
       });
     }
 
@@ -1710,7 +1710,7 @@ suite("Editor Contrib - Line Operations", () => {
         const insertLineAfterAction = new InsertLineAfterAction();
 
         executeAction(insertLineAfterAction, editor);
-        callback(editor.getModel()!, viewModel);
+        callback(editor.getModel(), viewModel);
       });
     }
 

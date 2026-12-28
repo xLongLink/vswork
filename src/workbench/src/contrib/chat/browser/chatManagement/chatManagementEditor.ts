@@ -84,7 +84,7 @@ export class ModelsManagementEditor extends EditorPane {
     if (this.bodyContainer) {
       this.modelsWidget?.layout(
         dimension.height - 15,
-        this.bodyContainer!.clientWidth - 24,
+        this.bodyContainer.clientWidth - 24,
       );
     }
   }

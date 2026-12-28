@@ -557,7 +557,7 @@ export abstract class BaseTerminalProfileResolverService
     ) {
       return false;
     }
-    if ("path" in profile && isString((profile as { path: unknown }).path)) {
+    if ("path" in profile && isString(profile.path)) {
       return true;
     }
     return false;

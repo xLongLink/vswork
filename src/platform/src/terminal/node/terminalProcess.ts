@@ -208,7 +208,7 @@ export class TerminalProcess
       name,
       cwd,
       // TODO: When node-pty is updated this cast can be removed
-      env: env as { [key: string]: string },
+      env: env,
       cols,
       rows,
       useConpty,
@@ -466,9 +466,7 @@ export class TerminalProcess
     }
     const sanitizedOptions = {
       ...options,
-      env: sanitizeEnvForLogging(
-        options.env as IProcessEnvironment | undefined,
-      ),
+      env: sanitizeEnvForLogging(options.env),
     };
     this._logService.trace(
       "node-pty.IPty#spawn",

@@ -463,7 +463,7 @@ export abstract class EditorAction extends EditorCommand {
     }
 
     opts.menuOpts = menuOpts;
-    return <ICommandOptions>opts;
+    return opts;
   }
 
   public readonly label: string;

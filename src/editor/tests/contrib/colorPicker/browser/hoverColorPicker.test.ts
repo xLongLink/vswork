@@ -192,7 +192,7 @@ suite("Hover color picker", () => {
 
         assert.deepStrictEqual(
           {
-            text: editor.getModel()!.getValue(),
+            text: editor.getModel().getValue(),
             whileShown,
             afterHide: participant.getColorPickerRange(),
           },

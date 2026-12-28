@@ -22,7 +22,6 @@ import {
   decodeAuthority,
   webviewResourceBaseHost,
 } from "../../../src/contrib/webview/common/webview.js";
-import { EditorGroupColumn } from "../../../src/services/editor/common/editorGroupColumn.js";
 import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
 import type * as vscode from "vscode";
 
@@ -125,7 +124,7 @@ suite("ExtHostWebview", () => {
         webviewOptions: {},
         active: true,
       },
-      0 as EditorGroupColumn,
+      0,
     );
     assert.strictEqual(lastInvokedDeserializer, serializerA);
 
@@ -161,7 +160,7 @@ suite("ExtHostWebview", () => {
         webviewOptions: {},
         active: true,
       },
-      0 as EditorGroupColumn,
+      0,
     );
     assert.strictEqual(lastInvokedDeserializer, serializerB);
   });
@@ -345,7 +344,7 @@ suite("ExtHostWebview", () => {
       assert.strictEqual(call.options.enableScripts, true);
       const roots = call.options.localResourceRoots;
       assert.ok(roots, "expected localResourceRoots to be set");
-      const rootStrings = roots!.map((r) => URI.from(r).toString());
+      const rootStrings = roots.map((r) => URI.from(r).toString());
       assert.deepStrictEqual(rootStrings, [
         folderA.toString(),
         folderB.toString(),

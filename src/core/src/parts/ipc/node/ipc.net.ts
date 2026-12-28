@@ -914,7 +914,7 @@ class ZlibDeflateStream extends Disposable {
       SocketDiagnosticsEventType.zlibDeflateWrite,
       buffer.buffer,
     );
-    this._zlibDeflate.write(<Buffer>buffer.buffer);
+    this._zlibDeflate.write(buffer.buffer);
   }
 
   public flush(callback: (data: VSBuffer) => void): void {

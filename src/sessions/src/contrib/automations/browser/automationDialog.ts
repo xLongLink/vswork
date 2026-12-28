@@ -1827,7 +1827,7 @@ export function renderForm(
     ),
   );
   const cloudSwitch = disposables.add(
-    new Switch({ ariaLabel: cloudLabel.textContent! }),
+    new Switch({ ariaLabel: cloudLabel.textContent }),
   );
   cloudSwitch.domNode.setAttribute("aria-labelledby", "automation-cloud-label");
   activateOnSpace(cloudSwitch);
@@ -1897,7 +1897,7 @@ export function renderForm(
   );
   const continueSessionSwitch = disposables.add(
     new Switch({
-      ariaLabel: continueSessionLabel.textContent!,
+      ariaLabel: continueSessionLabel.textContent,
       title: continueSessionDescription,
     }),
   );

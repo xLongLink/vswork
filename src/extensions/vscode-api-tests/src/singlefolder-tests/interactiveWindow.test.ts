@@ -15,14 +15,15 @@ export type INativeInteractiveWindow = {
 };
 
 async function createInteractiveWindow(kernel: Kernel) {
-  const { notebookEditor, inputUri } = (await vscode.commands.executeCommand(
-    "interactive.open",
-    // Keep focus on the owning file if there is one
-    { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false },
-    undefined,
-    `vscode.vscode-api-tests/${kernel.controller.id}`,
-    undefined,
-  )) as unknown as INativeInteractiveWindow;
+  const { notebookEditor, inputUri } =
+    (await vscode.commands.executeCommand<unknown>(
+      "interactive.open",
+      // Keep focus on the owning file if there is one
+      { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false },
+      undefined,
+      `vscode.vscode-api-tests/${kernel.controller.id}`,
+      undefined,
+    )) as INativeInteractiveWindow;
   assert.ok(notebookEditor, "Interactive Window was not created successfully");
 
   return { notebookEditor, inputUri };

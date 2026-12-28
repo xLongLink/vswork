@@ -75,7 +75,6 @@ import {
   IChatEditingExplanationModelManager,
   IExplanationDiffInfo,
 } from "./chatEditingExplanationModelManager.js";
-import { DiffEditorViewModel } from "@vswork/editor/browser/widget/diffEditor/diffEditorViewModel.js";
 import { IChatWidgetService } from "../chat.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -822,7 +821,7 @@ class ExplainMultiDiffAction extends Action2 {
       }
 
       // Get diff info from the view model
-      const diffEditorVM = item.diffEditorViewModel as DiffEditorViewModel;
+      const diffEditorVM = item.diffEditorViewModel;
       await diffEditorVM.waitForDiff();
 
       const diff = diffEditorVM.diff.get();

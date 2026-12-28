@@ -6,7 +6,6 @@
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   ChatInputNotificationActionKind,
-  ChatInputNotificationSeverity,
   IChatInputNotificationCommandAction,
   IChatInputNotificationService,
 } from "../../contrib/chat/browser/widget/input/chatInputNotificationService.js";
@@ -34,10 +33,10 @@ export class MainThreadChatInputNotification
   }
 
   $setNotification(notification: ChatInputNotificationDto): void {
+    const severity: number = notification.severity;
     this._chatInputNotificationService.setNotification({
       id: notification.id,
-      severity:
-        notification.severity as number as ChatInputNotificationSeverity,
+      severity,
       message: notification.message,
       description: notification.description,
       actions: notification.actions.map<IChatInputNotificationCommandAction>(

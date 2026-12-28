@@ -129,10 +129,7 @@ suite("ChatViewHostService", () => {
         }) as IViewsService["openView"],
         isViewVisible: () => !!options.chatVisible,
         onDidChangeViewVisibility: viewVisibility.event,
-        getViewWithId: (<T>() =>
-          (viewCreated
-            ? view
-            : undefined) as T | null) as IViewsService["getViewWithId"],
+        getViewWithId: <T>() => (viewCreated ? view : undefined) as T | null,
       }),
     );
     instantiationService.stub(

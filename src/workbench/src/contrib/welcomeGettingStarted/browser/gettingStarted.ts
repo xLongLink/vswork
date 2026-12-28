@@ -399,17 +399,12 @@ export class GettingStartedPage extends EditorPane {
           .querySelectorAll<HTMLDivElement>(
             `[x-category-title-for="${category.id}"]`,
           )
-          .forEach(
-            (step) => ((step as HTMLDivElement).innerText = ourCategory.title),
-          );
+          .forEach((step) => (step.innerText = ourCategory.title));
         this.container
           .querySelectorAll<HTMLDivElement>(
             `[x-category-description-for="${category.id}"]`,
           )
-          .forEach(
-            (step) =>
-              ((step as HTMLDivElement).innerText = ourCategory.description),
-          );
+          .forEach((step) => (step.innerText = ourCategory.description));
       }),
     );
 
@@ -2069,8 +2064,8 @@ export class GettingStartedPage extends EditorPane {
         const stats = this.getWalkthroughCompletionStats(category);
 
         const bar = assertReturnsDefined(
-          element.querySelector(".progress-bar-inner"),
-        ) as HTMLDivElement;
+          element.querySelector<HTMLDivElement>(".progress-bar-inner"),
+        );
         bar.setAttribute("aria-valuemin", "0");
         bar.setAttribute("aria-valuenow", "" + stats.stepsComplete);
         bar.setAttribute("aria-valuemax", "" + stats.stepsTotal);

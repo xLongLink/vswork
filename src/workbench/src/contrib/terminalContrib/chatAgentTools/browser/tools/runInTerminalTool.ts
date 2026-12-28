@@ -2989,9 +2989,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
     const timingStart = Date.now();
     const termId = generateUuid();
-    const terminalToolSessionId = (
-      toolSpecificData as IChatTerminalToolInvocationData
-    ).terminalToolSessionId;
+    const terminalToolSessionId = toolSpecificData.terminalToolSessionId;
 
     const store = new DisposableStore();
 
@@ -4217,9 +4215,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
       isBackground,
     );
     Event.once(toolTerminal.instance.onDisposed)(() => {
-      if (toolTerminal!.instance.processId) {
+      if (toolTerminal.instance.processId) {
         this._removeProcessIdAssociation(
-          toolTerminal!.instance.processId,
+          toolTerminal.instance.processId,
         )?.catch(onUnexpectedError);
       }
     });
@@ -5264,7 +5262,7 @@ export class TerminalProfileFetcher {
     ) {
       return false;
     }
-    if ("path" in profile && isString((profile as { path: unknown }).path)) {
+    if ("path" in profile && isString(profile.path)) {
       return true;
     }
     return false;

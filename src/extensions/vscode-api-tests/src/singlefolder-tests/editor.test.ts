@@ -292,7 +292,7 @@ suite("vscode API - editors", () => {
   });
 
   async function testEditorContents(relativePath: string) {
-    const root = workspace.workspaceFolders![0]!.uri;
+    const root = workspace.workspaceFolders![0].uri;
     const file = Uri.parse(root.toString() + relativePath);
     const document = await workspace.openTextDocument(file);
 

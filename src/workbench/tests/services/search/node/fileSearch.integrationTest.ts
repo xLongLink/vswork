@@ -85,7 +85,7 @@ async function getRelativePaths(
   return results
     .map((result) =>
       path
-        .relative(folder, (result as ISerializedFileMatch).path!)
+        .relative(folder, (result as ISerializedFileMatch).path)
         .replace(/\\/g, "/"),
     )
     .sort();

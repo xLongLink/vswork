@@ -1168,7 +1168,7 @@ export class EmbeddedAgentPluginDetail extends Disposable {
     disposables: DisposableStore = this.renderDisposables,
   ): HTMLElement {
     if (uri) {
-      const link = $("a.embedded-detail-fact-link") as HTMLAnchorElement;
+      const link = $<HTMLAnchorElement>("a.embedded-detail-fact-link");
       link.href = uri.toString();
       link.textContent = label;
       disposables.add(
@@ -1696,10 +1696,10 @@ export class EmbeddedAgentPluginDetail extends Disposable {
         if (interactive && entry.kind === "skills" && uri) {
           const button = DOM.append(
             row,
-            $(
+            $<HTMLButtonElement>(
               "button.plugin-detail-contribution-name.plugin-detail-contribution-link",
             ),
-          ) as HTMLButtonElement;
+          );
           button.type = "button";
           button.textContent = contribution.name;
           button.setAttribute(
@@ -1718,10 +1718,10 @@ export class EmbeddedAgentPluginDetail extends Disposable {
         } else if (interactive && entry.kind === "agents" && uri) {
           const button = DOM.append(
             row,
-            $(
+            $<HTMLButtonElement>(
               "button.plugin-detail-contribution-name.plugin-detail-contribution-link",
             ),
-          ) as HTMLButtonElement;
+          );
           button.type = "button";
           button.textContent = contribution.name;
           button.setAttribute(
@@ -1740,10 +1740,10 @@ export class EmbeddedAgentPluginDetail extends Disposable {
         } else if (interactive && entry.kind === "mcp") {
           const button = DOM.append(
             row,
-            $(
+            $<HTMLButtonElement>(
               "button.plugin-detail-contribution-name.plugin-detail-contribution-link",
             ),
-          ) as HTMLButtonElement;
+          );
           button.type = "button";
           button.textContent = contribution.name;
           button.setAttribute(

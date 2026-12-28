@@ -26,18 +26,12 @@ import {
 import { KeybindingResolver } from "@vswork/platform/keybinding/common/keybindingResolver.js";
 import { ResolvedKeybindingItem } from "@vswork/platform/keybinding/common/resolvedKeybindingItem.js";
 import { KeybindingParser } from "@vswork/core/common/keybindingParser.js";
-import {
-  IExtensionDescription,
-  IKeyBinding,
-} from "@vswork/platform/extensions/common/extensions.js";
+import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import { IExtensionService } from "../../../services/extensions/common/extensions.js";
 import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
 import { MenuRegistry } from "@vswork/platform/actions/common/actions.js";
 import { IKeyboardMapper } from "@vswork/platform/keyboardLayout/common/keyboardMapper.js";
-import {
-  IMacLinuxKeyboardMapping,
-  IWindowsKeyboardMapping,
-} from "@vswork/platform/keyboardLayout/common/keyboardLayout.js";
+import { IWindowsKeyboardMapping } from "@vswork/platform/keyboardLayout/common/keyboardLayout.js";
 import { MacLinuxKeyboardMapper } from "../../../services/keybinding/common/macLinuxKeyboardMapper.js";
 import { WindowsKeyboardMapper } from "../../../services/keybinding/common/windowsKeyboardMapper.js";
 import {
@@ -178,7 +172,7 @@ export class KeybindingsExportContribution
       }
       const bindings = Array.isArray(keybindings) ? keybindings : [keybindings];
       for (let i = 0; i < bindings.length; i++) {
-        const binding = bindings[i] as IKeyBinding;
+        const binding = bindings[i];
         const keyStr = KeybindingsExportContribution._bindToOS(
           binding.key,
           binding.mac,
@@ -261,14 +255,14 @@ export class KeybindingsExportContribution
       case OperatingSystem.Macintosh:
         return new MacLinuxKeyboardMapper(
           true,
-          <IMacLinuxKeyboardMapping>keymapInfo.mapping,
+          keymapInfo.mapping,
           false,
           OperatingSystem.Macintosh,
         );
       case OperatingSystem.Linux:
         return new MacLinuxKeyboardMapper(
           true,
-          <IMacLinuxKeyboardMapping>keymapInfo.mapping,
+          keymapInfo.mapping,
           false,
           OperatingSystem.Linux,
         );

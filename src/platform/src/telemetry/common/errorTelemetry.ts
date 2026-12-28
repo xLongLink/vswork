@@ -240,7 +240,7 @@ export default abstract class BaseErrorTelemetry {
       this._telemetryService.publicLogError2<
         UnhandledErrorEvent,
         UnhandledErrorClassification
-      >("UnhandledError", error as UnhandledErrorEvent);
+      >("UnhandledError", error);
     }
     this._buffer.length = 0;
   }

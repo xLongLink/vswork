@@ -514,7 +514,7 @@ export class ChatDebugEditor extends EditorPane {
   ): Promise<void> {
     await super.setInput(input, options, context, token);
     if (options) {
-      this._applyNavigationOptions(options as IChatDebugEditorOptions);
+      this._applyNavigationOptions(options);
     }
   }
 

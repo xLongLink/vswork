@@ -60,7 +60,7 @@ export class ServerTelemetryService
     E extends ClassifiedEvent<OmitMetadata<T>> = never,
     T extends IGDPRProperty = never,
   >(eventName: string, data?: StrictPropertyCheck<T, E>) {
-    return this.publicLog(eventName, data as ITelemetryData | undefined);
+    return this.publicLog(eventName, data);
   }
 
   override publicLogError(errorEventName: string, data?: ITelemetryData) {
@@ -74,7 +74,7 @@ export class ServerTelemetryService
     E extends ClassifiedEvent<OmitMetadata<T>> = never,
     T extends IGDPRProperty = never,
   >(eventName: string, data?: StrictPropertyCheck<T, E>) {
-    return this.publicLogError(eventName, data as ITelemetryData | undefined);
+    return this.publicLogError(eventName, data);
   }
 
   async updateInjectedTelemetryLevel(

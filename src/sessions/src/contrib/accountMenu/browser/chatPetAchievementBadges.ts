@@ -191,8 +191,10 @@ export class SessionsChatPetAchievementBadges extends Disposable {
       }
       const canvas = DOM.append(
         badgeElement,
-        DOM.$("canvas.sessions-chat-pet-achievement-badge-preview"),
-      ) as HTMLCanvasElement;
+        DOM.$<HTMLCanvasElement>(
+          "canvas.sessions-chat-pet-achievement-badge-preview",
+        ),
+      );
       canvas.width = CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE;
       canvas.height = CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE;
       canvas.setAttribute("aria-hidden", "true");

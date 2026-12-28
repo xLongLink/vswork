@@ -476,7 +476,7 @@ export class SimpleSuggestWidget<
           this._list.splice(
             0,
             this._completionModel.items.length,
-            this._completionModel!.items,
+            this._completionModel.items,
           );
         }
       }),

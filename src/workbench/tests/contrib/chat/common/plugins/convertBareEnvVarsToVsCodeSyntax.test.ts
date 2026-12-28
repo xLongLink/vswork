@@ -51,7 +51,7 @@ suite("convertBareEnvVarsToVsCodeSyntax", () => {
     result: ReturnType<typeof convertBareEnvVarsToVsCodeSyntax>,
   ): IMcpStdioServerConfiguration {
     assert.strictEqual(result.configuration.type, McpServerType.LOCAL);
-    return result.configuration as IMcpStdioServerConfiguration;
+    return result.configuration;
   }
 
   /** Helper to narrow the result configuration to a remote server. */
@@ -59,7 +59,7 @@ suite("convertBareEnvVarsToVsCodeSyntax", () => {
     result: ReturnType<typeof convertBareEnvVarsToVsCodeSyntax>,
   ): IMcpRemoteServerConfiguration {
     assert.strictEqual(result.configuration.type, McpServerType.REMOTE);
-    return result.configuration as IMcpRemoteServerConfiguration;
+    return result.configuration;
   }
 
   suite("stdio (LOCAL) servers", () => {

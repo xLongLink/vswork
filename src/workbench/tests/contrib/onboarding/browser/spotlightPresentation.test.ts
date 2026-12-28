@@ -2064,7 +2064,7 @@ suite("SpotlightPresentation", () => {
             onDidShow: () => {
               const title = container.getElementsByClassName(
                 "spotlight-callout-title",
-              )[0].textContent!;
+              )[0].textContent;
               shown.push(title);
               if (title === "Model") {
                 (

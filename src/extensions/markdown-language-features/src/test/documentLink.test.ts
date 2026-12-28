@@ -29,11 +29,11 @@ async function getLinksForFile(
   file: vscode.Uri,
 ): Promise<vscode.DocumentLink[]> {
   debugLog("getting links", file.toString(), Date.now());
-  const r = (await vscode.commands.executeCommand<vscode.DocumentLink[]>(
+  const r = await vscode.commands.executeCommand<vscode.DocumentLink[]>(
     "vscode.executeLinkProvider",
     file,
     /*linkResolveCount*/ 100,
-  ))!;
+  );
   debugLog("got links", file.toString(), Date.now());
   return r;
 }

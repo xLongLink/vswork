@@ -2938,9 +2938,10 @@ suite("PromptsService", () => {
         "Discovery should include both agents",
       );
 
-      const enabledFile = discoveryInfo.files.find((f) =>
-        f.promptPath.uri.path.endsWith("enabled-agent.agent.md"),
-      ) as IAgentDiscoveryResult | undefined;
+      const enabledFile: IAgentDiscoveryResult | undefined =
+        discoveryInfo.files.find((f) =>
+          f.promptPath.uri.path.endsWith("enabled-agent.agent.md"),
+        );
       assert.ok(enabledFile, "Should report enabled-agent in discovery info");
       assert.strictEqual(
         enabledFile.status,
@@ -2958,9 +2959,10 @@ suite("PromptsService", () => {
       );
       assert.strictEqual(enabledFile.agent.enabled, true);
 
-      const disabledFile = discoveryInfo.files.find((f) =>
-        f.promptPath.uri.path.endsWith("disabled-agent.agent.md"),
-      ) as IAgentDiscoveryResult | undefined;
+      const disabledFile: IAgentDiscoveryResult | undefined =
+        discoveryInfo.files.find((f) =>
+          f.promptPath.uri.path.endsWith("disabled-agent.agent.md"),
+        );
       assert.ok(disabledFile, "Should report disabled-agent in discovery info");
       assert.strictEqual(
         disabledFile.status,
@@ -5164,12 +5166,12 @@ suite("PromptsService", () => {
 
     assert.ok(providerInstruction, "Provider instruction should be found");
     assert.strictEqual(
-      providerInstruction!.uri.toString(),
+      providerInstruction.uri.toString(),
       instructionUri.toString(),
     );
-    assert.strictEqual(providerInstruction!.storage, PromptsStorage.extension);
+    assert.strictEqual(providerInstruction.storage, PromptsStorage.extension);
     assert.strictEqual(
-      providerInstruction!.source,
+      providerInstruction.source,
       PromptFileSource.ExtensionAPI,
     );
 
@@ -5362,9 +5364,9 @@ suite("PromptsService", () => {
     );
 
     assert.ok(providerPrompt, "Provider prompt should be found");
-    assert.strictEqual(providerPrompt!.uri.toString(), promptUri.toString());
-    assert.strictEqual(providerPrompt!.storage, PromptsStorage.extension);
-    assert.strictEqual(providerPrompt!.source, PromptFileSource.ExtensionAPI);
+    assert.strictEqual(providerPrompt.uri.toString(), promptUri.toString());
+    assert.strictEqual(providerPrompt.storage, PromptsStorage.extension);
+    assert.strictEqual(providerPrompt.source, PromptFileSource.ExtensionAPI);
 
     registered.dispose();
 
@@ -5430,9 +5432,9 @@ suite("PromptsService", () => {
     );
 
     assert.ok(providerSkill, "Provider skill should be found");
-    assert.strictEqual(providerSkill!.uri.toString(), skillUri.toString());
-    assert.strictEqual(providerSkill!.storage, PromptsStorage.extension);
-    assert.strictEqual(providerSkill!.source, PromptFileSource.ExtensionAPI);
+    assert.strictEqual(providerSkill.uri.toString(), skillUri.toString());
+    assert.strictEqual(providerSkill.storage, PromptsStorage.extension);
+    assert.strictEqual(providerSkill.source, PromptFileSource.ExtensionAPI);
 
     registered.dispose();
 
@@ -6490,7 +6492,7 @@ suite("PromptsService", () => {
                   uri: promptUri,
                   storage: PromptsStorage.local,
                   type: PromptsType.prompt,
-                } as IPromptPath,
+                },
               ]
             : [];
         });
@@ -8870,7 +8872,7 @@ suite("PromptsService", () => {
       assert.ok(capturedDiscoveryInfo, "Expected discovery info to be logged");
 
       // Plugin hook file should appear in discovery files
-      const pluginFile = capturedDiscoveryInfo!.files.find(
+      const pluginFile = capturedDiscoveryInfo.files.find(
         (f) => f.promptPath.storage === PromptsStorage.plugin,
       );
       assert.ok(
@@ -8959,7 +8961,7 @@ suite("PromptsService", () => {
         pluginInstruction,
         "Plugin instruction should appear in listPromptFiles",
       );
-      assert.strictEqual(pluginInstruction!.storage, PromptsStorage.plugin);
+      assert.strictEqual(pluginInstruction.storage, PromptsStorage.plugin);
     });
 
     test("updates listed instructions when plugin instructions change", async function () {
@@ -9047,7 +9049,7 @@ suite("PromptsService", () => {
         (p) => p.uri.toString() === ruleUri.toString(),
       );
       assert.ok(pluginInstruction, "Plugin instruction should be listed");
-      assert.strictEqual(pluginInstruction!.name, "deploy-tools:lint-check");
+      assert.strictEqual(pluginInstruction.name, "deploy-tools:lint-check");
     });
   });
 });

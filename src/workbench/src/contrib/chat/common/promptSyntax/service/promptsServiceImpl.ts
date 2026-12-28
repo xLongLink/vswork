@@ -2405,9 +2405,7 @@ export class PromptsService extends Disposable implements IPromptsService {
     }
 
     // Build the result
-    const result: ChatRequestHooks = Object.fromEntries(
-      collectedHooks,
-    ) as ChatRequestHooks;
+    const result: ChatRequestHooks = Object.fromEntries(collectedHooks);
 
     this.logger.trace(
       `[PromptsService] Collected hooks: ${JSON.stringify(Object.keys(result))}`,

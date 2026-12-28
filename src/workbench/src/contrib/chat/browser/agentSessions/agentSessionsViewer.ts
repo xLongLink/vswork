@@ -2228,7 +2228,7 @@ export function getRepositoryName(session: IAgentSession): string | undefined {
     // Remote agent host sessions: group by folder + remote name (e.g. "myproject [dev-box]")
     const remoteAgentHost = metadata.remoteAgentHost as string | undefined;
     if (remoteAgentHost) {
-      const workingDir = metadata.workingDirectoryPath as string | undefined;
+      const workingDir = metadata.workingDirectoryPath;
       if (workingDir) {
         const folderName = extractRepoNameFromPath(workingDir);
         if (folderName) {
@@ -2270,7 +2270,7 @@ export function getRepositoryName(session: IAgentSession): string | undefined {
     }
 
     // repositoryPath: extract repo name from the directory path basename
-    const repositoryPath = metadata.repositoryPath as string | undefined;
+    const repositoryPath = metadata.repositoryPath;
     if (repositoryPath) {
       const repoName = extractRepoNameFromPath(repositoryPath);
       if (repoName) {
@@ -2279,7 +2279,7 @@ export function getRepositoryName(session: IAgentSession): string | undefined {
     }
 
     // worktreePath: extract repo name from the worktree path
-    const worktreePath = metadata.worktreePath as string | undefined;
+    const worktreePath = metadata.worktreePath;
     if (worktreePath) {
       const repoName = extractRepoNameFromPath(worktreePath);
       if (repoName) {
@@ -2288,8 +2288,7 @@ export function getRepositoryName(session: IAgentSession): string | undefined {
     }
 
     // workingDirectoryPath: fallback to extract name from the working directory
-    const workingDirectoryPath = metadata.workingDirectoryPath as
-      string | undefined;
+    const workingDirectoryPath = metadata.workingDirectoryPath;
     if (workingDirectoryPath) {
       const repoName = extractRepoNameFromPath(workingDirectoryPath);
       if (repoName) {

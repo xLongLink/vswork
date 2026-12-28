@@ -1267,11 +1267,7 @@ suite("Sessions - New Nested Session composer", () => {
         "_renderSubSessionTip",
       ),
     };
-    (
-      Reflect.get(NewChatInSessionWidget.prototype, "render") as (
-        parent: HTMLElement,
-      ) => void
-    ).call(owner, parent);
+    Reflect.get(NewChatInSessionWidget.prototype, "render").call(owner, parent);
     const structure = () => {
       const describe = (element: Element): string =>
         `${element.className}${element instanceof HTMLElement && element.hidden ? "[hidden]" : ""}`;

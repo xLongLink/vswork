@@ -101,11 +101,11 @@ function createEntitlementService(opts: {
     setForceHidden: () => {},
     clientByokEnabled: false,
     hasByokModels: false,
-  } as IChatEntitlementService;
+  };
 }
 
 function getCalloutText(element: HTMLElement): string | null {
-  const callout = element.querySelector(".quota-callout") as HTMLElement | null;
+  const callout = element.querySelector<HTMLElement>(".quota-callout");
   if (!callout || callout.style.display === "none") {
     return null;
   }
@@ -246,7 +246,7 @@ class TestCompletionsConfigurationService extends TestConfigurationService {
 
     const deferred = new DeferredPromise<void>();
     this.pendingUpdate = {
-      value: { ...value } as Record<string, boolean>,
+      value: { ...value },
       target: target ?? ConfigurationTarget.USER_LOCAL,
       deferred,
     };

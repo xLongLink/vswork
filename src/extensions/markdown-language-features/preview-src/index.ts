@@ -1086,7 +1086,7 @@ function domEval(el: Element): void {
 
     const scriptTag = document.createElement("script");
     const trustedScript = node.innerText;
-    scriptTag.text = trustedScript as string;
+    scriptTag.text = trustedScript;
     for (const key of preservedScriptAttributes) {
       const val = node.getAttribute?.(key);
       if (val) {

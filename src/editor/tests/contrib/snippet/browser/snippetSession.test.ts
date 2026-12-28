@@ -61,7 +61,7 @@ suite("SnippetSession", function () {
     );
     editor = createTestCodeEditor(model, {
       serviceCollection,
-    }) as IActiveCodeEditor;
+    });
     editor.setSelections([
       new Selection(1, 1, 1, 1),
       new Selection(2, 5, 2, 5),
@@ -146,7 +146,7 @@ suite("SnippetSession", function () {
     );
     session.insert();
     assert.strictEqual(
-      editor.getModel()!.getValue(),
+      editor.getModel().getValue(),
       "foobarfoofunction foo() {\n    foobarfooconsole.log(a);\n}",
     );
 
@@ -239,7 +239,7 @@ suite("SnippetSession", function () {
     session.insert();
 
     assert.strictEqual(
-      editor.getModel()!.getValue(),
+      editor.getModel().getValue(),
       "foo\n    bar\nfunction foo() {\n    foo\n        bar\n    console.log(a);\n}",
     );
 
@@ -273,7 +273,7 @@ suite("SnippetSession", function () {
     );
     session.insert();
     assert.strictEqual(
-      editor.getModel()!.getValue(),
+      editor.getModel().getValue(),
       "function foo() {\n    abc\n    foo\n        bar\nconsole.log(a);\n}",
     );
   });
@@ -868,7 +868,7 @@ suite("SnippetSession", function () {
     for (let i = 0; i < 25; i++) {
       session.merge("\\sin\\left(${1:x}\\right) ");
       assert.strictEqual(
-        editor.getSelections()!.length,
+        editor.getSelections().length,
         1,
         `selection count after ${i + 1} merges`,
       );
@@ -891,7 +891,7 @@ suite("SnippetSession", function () {
     session.insert();
     session.merge("${1:y}-${1}");
     assert.strictEqual(editor.getModel().getValue(), "(y-y)");
-    assert.strictEqual(editor.getSelections()!.length, 2);
+    assert.strictEqual(editor.getSelections().length, 2);
   });
 
   test("snippets, merge does not throw when placeholder occurrences collapse to same position", function () {
@@ -913,7 +913,7 @@ suite("SnippetSession", function () {
   });
 
   test("snippets, transform", function () {
-    editor.getModel()!.setValue("");
+    editor.getModel().setValue("");
     editor.setSelection(new Selection(1, 1, 1, 1));
     const session = new SnippetSession(
       editor,
@@ -933,7 +933,7 @@ suite("SnippetSession", function () {
   });
 
   test("snippets, multi placeholder same index one transform", function () {
-    editor.getModel()!.setValue("");
+    editor.getModel().setValue("");
     editor.setSelection(new Selection(1, 1, 1, 1));
     const session = new SnippetSession(
       editor,
@@ -957,7 +957,7 @@ suite("SnippetSession", function () {
   });
 
   test("snippets, transform example", function () {
-    editor.getModel()!.setValue("");
+    editor.getModel().setValue("");
     editor.setSelection(new Selection(1, 1, 1, 1));
     const session = new SnippetSession(
       editor,
@@ -998,8 +998,8 @@ suite("SnippetSession", function () {
     ].join("\n");
     const base = ["{", "\t", "}"].join("\n");
 
-    editor.getModel()!.setValue(base);
-    editor.getModel()!.updateOptions({ insertSpaces: false });
+    editor.getModel().setValue(base);
+    editor.getModel().updateOptions({ insertSpaces: false });
     editor.setSelection(new Selection(2, 2, 2, 2));
 
     const session = new SnippetSession(
@@ -1033,7 +1033,7 @@ suite("SnippetSession", function () {
   });
 
   test("snippets, transform example hit if", function () {
-    editor.getModel()!.setValue("");
+    editor.getModel().setValue("");
     editor.setSelection(new Selection(1, 1, 1, 1));
     const session = new SnippetSession(
       editor,
@@ -1061,7 +1061,7 @@ suite("SnippetSession", function () {
   });
 
   test("Snippet tab stop selection issue #96545, snippets, transform adjacent to previous placeholder", function () {
-    editor.getModel()!.setValue("");
+    editor.getModel().setValue("");
     editor.setSelection(new Selection(1, 1, 1, 1));
     const session = new SnippetSession(
       editor,
@@ -1109,7 +1109,7 @@ suite("SnippetSession", function () {
   });
 
   test("Snippet placeholder index incorrect after using 2+ snippets in a row that each end with a placeholder, #30769", function () {
-    editor.getModel()!.setValue("");
+    editor.getModel().setValue("");
     editor.setSelection(new Selection(1, 1, 1, 1));
     const session = new SnippetSession(
       editor,
@@ -1121,20 +1121,20 @@ suite("SnippetSession", function () {
 
     editor.trigger("test", "type", { text: "1" });
     editor.trigger("test", "type", { text: "\n" });
-    assert.strictEqual(editor.getModel()!.getValue(), "test 1\n");
+    assert.strictEqual(editor.getModel().getValue(), "test 1\n");
 
     session.merge("test ${1:replaceme}");
     editor.trigger("test", "type", { text: "2" });
     editor.trigger("test", "type", { text: "\n" });
 
-    assert.strictEqual(editor.getModel()!.getValue(), "test 1\ntest 2\n");
+    assert.strictEqual(editor.getModel().getValue(), "test 1\ntest 2\n");
 
     session.merge("test ${1:replaceme}");
     editor.trigger("test", "type", { text: "3" });
     editor.trigger("test", "type", { text: "\n" });
 
     assert.strictEqual(
-      editor.getModel()!.getValue(),
+      editor.getModel().getValue(),
       "test 1\ntest 2\ntest 3\n",
     );
 
@@ -1143,17 +1143,17 @@ suite("SnippetSession", function () {
     editor.trigger("test", "type", { text: "\n" });
 
     assert.strictEqual(
-      editor.getModel()!.getValue(),
+      editor.getModel().getValue(),
       "test 1\ntest 2\ntest 3\ntest 4\n",
     );
   });
 
   test(`Snippet variable text isn't whitespace normalised, #31124`, function () {
     editor
-      .getModel()!
+      .getModel()
       .setValue(["start", "\t\t-one", "\t\t-two", "end"].join("\n"));
 
-    editor.getModel()!.updateOptions({ insertSpaces: false });
+    editor.getModel().updateOptions({ insertSpaces: false });
     editor.setSelection(new Selection(2, 2, 3, 7));
 
     new SnippetSession(
@@ -1172,13 +1172,13 @@ suite("SnippetSession", function () {
       "end",
     ].join("\n");
 
-    assert.strictEqual(editor.getModel()!.getValue(), expected);
+    assert.strictEqual(editor.getModel().getValue(), expected);
 
     editor
-      .getModel()!
+      .getModel()
       .setValue(["start", "\t\t-one", "\t-two", "end"].join("\n"));
 
-    editor.getModel()!.updateOptions({ insertSpaces: false });
+    editor.getModel().updateOptions({ insertSpaces: false });
     editor.setSelection(new Selection(2, 2, 3, 7));
 
     new SnippetSession(
@@ -1197,11 +1197,11 @@ suite("SnippetSession", function () {
       "end",
     ].join("\n");
 
-    assert.strictEqual(editor.getModel()!.getValue(), expected);
+    assert.strictEqual(editor.getModel().getValue(), expected);
   });
 
   test("Selecting text from left to right, and choosing item messes up code, #31199", function () {
-    const model = editor.getModel()!;
+    const model = editor.getModel();
     model.setValue("console.log");
 
     let actual = SnippetSession.adjustSelection(
@@ -1237,7 +1237,7 @@ suite("SnippetSession", function () {
   });
 
   test(`Tabs don't get replaced with spaces in snippet transformations #103818`, function () {
-    const model = editor.getModel()!;
+    const model = editor.getModel();
     model.setValue("\n{\n  \n}");
     model.updateOptions({ insertSpaces: true, indentSize: 2 });
     editor.setSelections([

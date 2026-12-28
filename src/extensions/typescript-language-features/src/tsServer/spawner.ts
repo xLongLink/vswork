@@ -244,7 +244,7 @@ export class TypeScriptServerSpawner {
     return new SingleTsServer(
       kind,
       this.kindToServerType(kind),
-      process!,
+      process,
       tsServerLog,
       canceller,
       version,

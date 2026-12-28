@@ -697,7 +697,7 @@ export class TestResultsViewContent extends Disposable {
       instaService.createInstance(FloatingClickMenu, {
         container: this.messageContainer,
         menuId: MenuId.TestMessageContent,
-        getActionArg: () => (subject as MessageSubject).context,
+        getActionArg: () => subject.context,
       }),
     );
   }

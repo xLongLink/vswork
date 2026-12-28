@@ -96,7 +96,7 @@ suite("TextEditorService", () => {
       }),
     );
     assert(input instanceof FileEditorInput);
-    let contentInput = <FileEditorInput>input;
+    let contentInput = input;
     assert.strictEqual(
       contentInput.resource.fsPath,
       toResource.call(this, "/index.html").fsPath,
@@ -140,7 +140,7 @@ suite("TextEditorService", () => {
       }),
     );
     assert(input instanceof FileEditorInput);
-    contentInput = <FileEditorInput>input;
+    contentInput = input;
     assert.strictEqual(contentInput.getPreferredEncoding(), "utf16le");
 
     // Untyped Input (file, language)
@@ -151,7 +151,7 @@ suite("TextEditorService", () => {
       }),
     );
     assert(input instanceof FileEditorInput);
-    contentInput = <FileEditorInput>input;
+    contentInput = input;
     assert.strictEqual(contentInput.getPreferredLanguageId(), languageId);
     let fileModel = disposables.add(
       (await contentInput.resolve()) as ITextFileEditorModel,
@@ -166,7 +166,7 @@ suite("TextEditorService", () => {
       }),
     );
     assert(input instanceof FileEditorInput);
-    contentInput = <FileEditorInput>input;
+    contentInput = input;
     fileModel = disposables.add(
       (await contentInput.resolve()) as ITextFileEditorModel,
     );
@@ -181,7 +181,7 @@ suite("TextEditorService", () => {
       }),
     );
     assert(input instanceof FileEditorInput);
-    contentInput = <FileEditorInput>input;
+    contentInput = input;
     assert.strictEqual(contentInput.getPreferredLanguageId(), "text");
 
     // Untyped Input (untitled)
@@ -227,7 +227,7 @@ suite("TextEditorService", () => {
       }),
     );
     assert(input instanceof UntitledTextEditorInput);
-    assert.ok((input as UntitledTextEditorInput).hasAssociatedFilePath);
+    assert.ok(input.hasAssociatedFilePath);
 
     // Untyped Input (untitled with untitled resource)
     untypedInput = {
@@ -238,7 +238,7 @@ suite("TextEditorService", () => {
     assert.ok(isUntitledResourceEditorInput(untypedInput));
     input = disposables.add(service.createTextEditor(untypedInput));
     assert(input instanceof UntitledTextEditorInput);
-    assert.ok(!(input as UntitledTextEditorInput).hasAssociatedFilePath);
+    assert.ok(!input.hasAssociatedFilePath);
 
     // Untyped input (untitled with custom resource, but forceUntitled)
     untypedInput = { resource: URI.file("/fake"), forceUntitled: true };
@@ -262,7 +262,7 @@ suite("TextEditorService", () => {
       }),
     );
     assert(input instanceof UntitledTextEditorInput);
-    assert.ok((input as UntitledTextEditorInput).hasAssociatedFilePath);
+    assert.ok(input.hasAssociatedFilePath);
 
     provider.dispose();
 

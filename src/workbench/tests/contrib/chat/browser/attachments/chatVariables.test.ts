@@ -468,12 +468,12 @@ suite("ChatDynamicVariableModel", () => {
         text: editor.getValue(),
         variables: model.variables.map((variable) => variable.range),
         highlights: editor
-          .getModel()!
+          .getModel()
           .getAllDecorations()
           .filter((decoration) => decoration.options.description === "test")
           .map((decoration) => ({
             range: decoration.range,
-            text: editor.getModel()!.getValueInRange(decoration.range),
+            text: editor.getModel().getValueInRange(decoration.range),
           })),
       },
       {

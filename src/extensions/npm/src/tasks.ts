@@ -428,7 +428,7 @@ async function provideNpmScriptsForFolder(
     const task = await createScriptRunnerTask(
       context,
       name,
-      folder!,
+      folder,
       packageJsonUri,
       value,
       showWarning,

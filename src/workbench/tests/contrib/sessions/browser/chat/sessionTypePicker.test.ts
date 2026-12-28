@@ -1419,7 +1419,7 @@ suite("SessionTypePicker", () => {
     assert.deepStrictEqual(reloaded.selectedPick, {
       providerId: "copilot",
       sessionTypeId: "copilot-cli",
-    } as IPreferredSessionType);
+    });
   });
 
   test("observing an active session does not overwrite the user pick", () => {

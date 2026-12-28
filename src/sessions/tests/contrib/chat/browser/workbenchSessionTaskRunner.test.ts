@@ -148,7 +148,7 @@ suite("WorkbenchSessionTaskRunner", () => {
       name: "folder",
       index: 0,
       toResource: () => folder,
-    } as IWorkspaceFolder);
+    });
   }
 
   test("canRun: false for sessions without a workspace", () => {
@@ -173,7 +173,7 @@ suite("WorkbenchSessionTaskRunner", () => {
       name: "folder",
       index: 0,
       toResource: () => worktreeUri,
-    } as IWorkspaceFolder);
+    });
     const session = makeSession({ worktree: worktreeUri, repository: repoUri });
     assert.strictEqual(runner.canRun(session), true);
   });
@@ -205,7 +205,7 @@ suite("WorkbenchSessionTaskRunner", () => {
       name: "folder",
       index: 0,
       toResource: () => worktreeUri,
-    } as IWorkspaceFolder);
+    });
     const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 
     await runner.runTask(makeTask("nope"), session);

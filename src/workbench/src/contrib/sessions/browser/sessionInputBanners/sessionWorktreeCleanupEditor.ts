@@ -2981,7 +2981,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
     this.automaticCleanupInput ??= checkbox;
     row.appendChild(checkbox.domNode);
     dom.append(row, dom.$("span", undefined, label));
-    const days = dom.append(row, dom.$("input")) as HTMLInputElement;
+    const days = dom.append(row, dom.$<HTMLInputElement>("input"));
     days.type = "number";
     days.min = "1";
     days.step = "1";

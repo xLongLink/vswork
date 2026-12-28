@@ -45,7 +45,7 @@ suite("MainThreadWorkspace", () => {
     instantiationService = workbenchInstantiationService(
       undefined,
       disposables,
-    ) as TestInstantiationService;
+    );
 
     configService = instantiationService.get(
       IConfigurationService,

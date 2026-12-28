@@ -11,7 +11,7 @@ import { incrementDecrement as incrementDecrementImpl } from "../incrementDecrem
 function incrementDecrement(delta: number): Thenable<boolean> {
   const result = incrementDecrementImpl(delta);
   assert.ok(result);
-  return result!;
+  return result;
 }
 
 suite("Tests for Increment/Decrement Emmet Commands", () => {

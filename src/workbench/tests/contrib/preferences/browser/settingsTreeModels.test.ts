@@ -2264,7 +2264,7 @@ suite("SettingsTree", () => {
       assert.deepStrictEqual(parseQuery(input), expected, input);
     }
 
-    testParseQuery("", <IParsedQuery>{
+    testParseQuery("", {
       tags: [],
       extensionFilters: [],
       query: "",
@@ -2273,7 +2273,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@modified", <IParsedQuery>{
+    testParseQuery("@modified", {
       tags: ["modified"],
       extensionFilters: [],
       query: "",
@@ -2282,7 +2282,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@tag:foo", <IParsedQuery>{
+    testParseQuery("@tag:foo", {
       tags: ["foo"],
       extensionFilters: [],
       query: "",
@@ -2291,7 +2291,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@modified foo", <IParsedQuery>{
+    testParseQuery("@modified foo", {
       tags: ["modified"],
       extensionFilters: [],
       query: "foo",
@@ -2300,7 +2300,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@tag:foo @modified", <IParsedQuery>{
+    testParseQuery("@tag:foo @modified", {
       tags: ["foo", "modified"],
       extensionFilters: [],
       query: "",
@@ -2309,7 +2309,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@tag:foo @modified my query", <IParsedQuery>{
+    testParseQuery("@tag:foo @modified my query", {
       tags: ["foo", "modified"],
       extensionFilters: [],
       query: "my query",
@@ -2318,7 +2318,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("test @modified query", <IParsedQuery>{
+    testParseQuery("test @modified query", {
       tags: ["modified"],
       extensionFilters: [],
       query: "test  query",
@@ -2327,7 +2327,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("test @modified", <IParsedQuery>{
+    testParseQuery("test @modified", {
       tags: ["modified"],
       extensionFilters: [],
       query: "test",
@@ -2336,7 +2336,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("query has @ for some reason", <IParsedQuery>{
+    testParseQuery("query has @ for some reason", {
       tags: [],
       extensionFilters: [],
       query: "query has @ for some reason",
@@ -2345,7 +2345,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@ext:github.vscode-pull-request-github", <IParsedQuery>{
+    testParseQuery("@ext:github.vscode-pull-request-github", {
       tags: [],
       extensionFilters: ["github.vscode-pull-request-github"],
       query: "",
@@ -2354,9 +2354,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@ext:github.vscode-pull-request-github,vscode.git", <
-      IParsedQuery
-    >{
+    testParseQuery("@ext:github.vscode-pull-request-github,vscode.git", {
       tags: [],
       extensionFilters: ["github.vscode-pull-request-github", "vscode.git"],
       query: "",
@@ -2364,7 +2362,7 @@ suite("SettingsTree", () => {
       idFilters: [],
       languageFilter: undefined,
     });
-    testParseQuery("@feature:scm", <IParsedQuery>{
+    testParseQuery("@feature:scm", {
       tags: [],
       extensionFilters: [],
       featureFilters: ["scm"],
@@ -2373,7 +2371,7 @@ suite("SettingsTree", () => {
       languageFilter: undefined,
     });
 
-    testParseQuery("@feature:scm,terminal", <IParsedQuery>{
+    testParseQuery("@feature:scm,terminal", {
       tags: [],
       extensionFilters: [],
       featureFilters: ["scm", "terminal"],
@@ -2381,7 +2379,7 @@ suite("SettingsTree", () => {
       idFilters: [],
       languageFilter: undefined,
     });
-    testParseQuery("@id:files.autoSave", <IParsedQuery>{
+    testParseQuery("@id:files.autoSave", {
       tags: [],
       extensionFilters: [],
       featureFilters: [],
@@ -2392,7 +2390,7 @@ suite("SettingsTree", () => {
 
     testParseQuery(
       "@id:files.autoSave,terminal.integrated.commandsToSkipShell",
-      <IParsedQuery>{
+      {
         tags: [],
         extensionFilters: [],
         featureFilters: [],
@@ -2405,7 +2403,7 @@ suite("SettingsTree", () => {
       },
     );
 
-    testParseQuery("@lang:cpp", <IParsedQuery>{
+    testParseQuery("@lang:cpp", {
       tags: [],
       extensionFilters: [],
       featureFilters: [],
@@ -2414,7 +2412,7 @@ suite("SettingsTree", () => {
       languageFilter: "cpp",
     });
 
-    testParseQuery("@lang:cpp,python", <IParsedQuery>{
+    testParseQuery("@lang:cpp,python", {
       tags: [],
       extensionFilters: [],
       featureFilters: [],

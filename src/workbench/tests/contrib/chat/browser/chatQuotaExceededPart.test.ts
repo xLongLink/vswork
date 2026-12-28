@@ -44,7 +44,7 @@ function createMockEntitlementService(
     clientByokEnabled: false,
     hasByokModels: false,
     onDidChangeSentiment: Event.None,
-    sentiment: {} as IChatSentiment,
+    sentiment: {},
     sentimentObs: observableValue({}, {} as IChatSentiment),
     onDidChangeAnonymous: Event.None,
     anonymous: false,
@@ -57,7 +57,7 @@ function createMockEntitlementService(
     update() {
       return Promise.resolve();
     },
-  } as IChatEntitlementService;
+  };
 }
 
 function createMockRenderer(): IMarkdownRenderer {

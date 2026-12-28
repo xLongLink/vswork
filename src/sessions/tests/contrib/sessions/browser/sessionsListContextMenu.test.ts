@@ -150,7 +150,6 @@ import {
   createListHarness,
   createSession,
   createTestSession,
-  TestCommandService,
   TestSessionsManagementService,
 } from "./sessionsListTestUtils.js";
 import {
@@ -1361,7 +1360,7 @@ suite("Sessions list context menus", () => {
 
     assert.deepStrictEqual(
       {
-        commands: (commandService as TestCommandService).calls,
+        commands: commandService.calls,
         contextMenu: contextMenuService.delegate,
         newSessionFocusCount: newSessionFocusCount(),
       },

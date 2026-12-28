@@ -89,9 +89,9 @@ class PixelRatioMonitorImpl extends Disposable implements IPixelRatioMonitor {
   }
 
   private _getPixelRatio(targetWindow: Window): number {
-    const ctx = document
+    const ctx: BackingStoreContext | null = document
       .createElement("canvas")
-      .getContext("2d") as BackingStoreContext | null;
+      .getContext("2d");
     const dpr = targetWindow.devicePixelRatio || 1;
     const bsr =
       ctx?.webkitBackingStorePixelRatio ||

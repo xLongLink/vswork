@@ -4434,7 +4434,7 @@ export class ExtHostLanguageFeatures
       isProposedApiEnabled(extension, "inlineCompletionsAdditions") &&
       typeof provider.onDidChange === "function";
     if (supportsOnDidChange) {
-      const subscription = provider.onDidChange!((e) =>
+      const subscription = provider.onDidChange((e) =>
         this._proxy.$emitInlineCompletionsChange(
           handle,
           e ? { data: e.data } : undefined,
@@ -4447,7 +4447,7 @@ export class ExtHostLanguageFeatures
       isProposedApiEnabled(extension, "inlineCompletionsAdditions") &&
       typeof provider.onDidChangeModelInfo === "function";
     if (supportsOnDidChangeModelInfo) {
-      const subscription = provider.onDidChangeModelInfo!((_) =>
+      const subscription = provider.onDidChangeModelInfo((_) =>
         this._proxy.$emitInlineCompletionModelInfoChange(
           handle,
           adapter.modelInfo,
@@ -4460,7 +4460,7 @@ export class ExtHostLanguageFeatures
       isProposedApiEnabled(extension, "inlineCompletionsAdditions") &&
       typeof provider.onDidChangeProviderOptions === "function";
     if (supportsOnDidChangeProviderOptions) {
-      const subscription = provider.onDidChangeProviderOptions!((_) =>
+      const subscription = provider.onDidChangeProviderOptions((_) =>
         this._proxy.$emitInlineCompletionProviderOptionsChange(
           handle,
           adapter.providerOptions,

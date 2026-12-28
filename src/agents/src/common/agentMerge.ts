@@ -1208,9 +1208,8 @@ export function hasAgentMergeElevation(
   values: Readonly<Record<string, unknown>> | undefined,
 ): boolean {
   return (
-    readAgentMergeInjectedConfiguration(
-      values as Record<string, unknown> | undefined,
-    ) !== undefined || readAgentMergeChatInjectedConfigurations(values).size > 0
+    readAgentMergeInjectedConfiguration(values) !== undefined ||
+    readAgentMergeChatInjectedConfigurations(values).size > 0
   );
 }
 
@@ -1253,7 +1252,7 @@ export function getNonMergeSessionConfigValues(
   }
   return withoutAgentMergeElevation(
     values,
-    readAgentMergeInjectedConfiguration(values as Record<string, unknown>),
+    readAgentMergeInjectedConfiguration(values),
   );
 }
 
@@ -1496,9 +1495,7 @@ function readOverrides(value: unknown): AgentMergeSessionOverrides | undefined {
   } else if (isAgentMergeMergePullRequest(mergePullRequest)) {
     result.mergePullRequest = mergePullRequest;
   }
-  return Object.keys(result).length > 0
-    ? (result as AgentMergeSessionOverrides)
-    : undefined;
+  return Object.keys(result).length > 0 ? result : undefined;
 }
 
 /**
@@ -1836,7 +1833,7 @@ function getAgentMergeFeedback(
       ),
   );
   const latestReviews = getLatestPullRequestReviews(
-    snapshot.submittedReviews.value!,
+    snapshot.submittedReviews.value,
   );
   const changesRequested = latestReviews.filter(
     (review) =>

@@ -112,7 +112,7 @@ suite("ApplyFileSnippetAction", () => {
           picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
         ): Promise<T | undefined> {
           const resolved = Array.isArray(picks) ? picks : await picks;
-          return resolved.find((p) => p.type !== "separator") as T | undefined;
+          return resolved.find((p) => p.type !== "separator");
         }
       })(),
     );

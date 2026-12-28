@@ -1159,15 +1159,12 @@ function normalizeHookCommand(
   }
 
   const hasCommand = typeof raw.command === "string" && raw.command.length > 0;
-  const hasBash =
-    typeof raw.bash === "string" && (raw.bash as string).length > 0;
+  const hasBash = typeof raw.bash === "string" && raw.bash.length > 0;
   const hasPowerShell =
-    typeof raw.powershell === "string" && (raw.powershell as string).length > 0;
-  const hasWindows =
-    typeof raw.windows === "string" && (raw.windows as string).length > 0;
-  const hasLinux =
-    typeof raw.linux === "string" && (raw.linux as string).length > 0;
-  const hasOsx = typeof raw.osx === "string" && (raw.osx as string).length > 0;
+    typeof raw.powershell === "string" && raw.powershell.length > 0;
+  const hasWindows = typeof raw.windows === "string" && raw.windows.length > 0;
+  const hasLinux = typeof raw.linux === "string" && raw.linux.length > 0;
+  const hasOsx = typeof raw.osx === "string" && raw.osx.length > 0;
 
   if (
     !hasCommand &&

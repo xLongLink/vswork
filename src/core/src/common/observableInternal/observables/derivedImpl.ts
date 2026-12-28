@@ -140,7 +140,7 @@ export class Derived<T, TChangeSummary = any, TChange = void>
       try {
         this._isComputing = true;
         this._isReaderValid = true;
-        let changeSummary = undefined;
+        let changeSummary: TChangeSummary | undefined;
         if (this._changeTracker) {
           changeSummary = this._changeTracker.createChangeSummary(undefined);
           this._changeTracker.beforeUpdate?.(this, changeSummary);

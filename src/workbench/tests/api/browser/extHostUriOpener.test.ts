@@ -169,9 +169,10 @@ suite("ExtHostUriOpeners", () => {
           const uri =
             typeof resource === "string" ? URI.parse(resource) : resource;
           if (uri.scheme === "demo-pr") {
+            const openOptions: OpenOptions | undefined = options;
             handledTargets.push({
               resource: uri.toString(),
-              openToSide: (options as OpenOptions | undefined)?.openToSide,
+              openToSide: openOptions?.openToSide,
             });
             return true;
           }

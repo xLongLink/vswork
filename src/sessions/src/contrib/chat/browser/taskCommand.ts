@@ -111,10 +111,7 @@ async function resolveOwnCommand(
   task: ITaskEntry,
   ctx: ITaskResolutionContext,
 ): Promise<string | undefined> {
-  const override = ctx.targetOS
-    ? (task[ctx.targetOS] as
-        { command?: string; args?: CommandString[] } | undefined)
-    : undefined;
+  const override = ctx.targetOS ? task[ctx.targetOS] : undefined;
   const command = override?.command ?? task.command;
   const args = override?.args ?? task.args;
 

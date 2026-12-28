@@ -664,10 +664,7 @@ export class TestingDecorations
     this._register(
       this.editor.onKeyUp((e) => {
         if (e.keyCode === KeyCode.Alt && this._currentUri) {
-          decorations.updateDecorationsAlternateAction(
-            this._currentUri!,
-            false,
-          );
+          decorations.updateDecorationsAlternateAction(this._currentUri, false);
         }
       }),
     );

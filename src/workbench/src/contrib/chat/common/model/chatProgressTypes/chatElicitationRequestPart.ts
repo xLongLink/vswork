@@ -44,7 +44,7 @@ export class ChatElicitationRequestPart implements IChatElicitationRequest {
   ) {
     if (reject) {
       this.reject = async () => {
-        const state = await reject!();
+        const state = await reject();
         this.state.set(state, undefined);
       };
     }

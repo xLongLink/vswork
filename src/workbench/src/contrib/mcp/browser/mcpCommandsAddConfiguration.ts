@@ -324,7 +324,7 @@ export class McpAddConfigurationCommand {
             }
           }
           return {
-            kind: Number(type) as AddConfigurationType,
+            kind: Number(type),
             label: pickLabel,
             description: pickDescription,
           };
@@ -991,7 +991,7 @@ export class McpAddConfigurationCommand {
           "mcp.harnessGlobal.added",
           "Added MCP server '{0}' to {1}.",
           name,
-          installTarget.provider.label!,
+          installTarget.provider.label,
         ),
       );
       return;

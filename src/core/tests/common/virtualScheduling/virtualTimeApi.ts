@@ -209,13 +209,13 @@ export function createVirtualTimeApi(
       return id;
     }) as TimeApi["requestAnimationFrame"];
 
-    api.cancelAnimationFrame = ((id: number) => {
+    api.cancelAnimationFrame = (id: number) => {
       const d = rafDisposables.get(id);
       if (d) {
         d.dispose();
         rafDisposables.delete(id);
       }
-    }) as TimeApi["cancelAnimationFrame"];
+    };
   }
 
   // Trace defaults: ensure handlers fired inside virtual time get the

@@ -505,8 +505,8 @@ export class ChatPetAchievementsWidget extends Disposable {
   ): void {
     const preview = DOM.append(
       previews,
-      DOM.$("canvas.chat-pet-achievement-preview"),
-    ) as HTMLCanvasElement;
+      DOM.$<HTMLCanvasElement>("canvas.chat-pet-achievement-preview"),
+    );
     preview.width = CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE;
     preview.height = CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE;
     preview.setAttribute("aria-hidden", "true");

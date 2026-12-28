@@ -610,12 +610,12 @@ suite("AutomationTools", () => {
       service,
       new FakeSessionsManagementService(undefined),
       config,
-    ).getToolData().modelDescription!;
+    ).getToolData().modelDescription;
     const run = new RunAutomationTool(
       service,
       new RecordingAutomationRunner(service),
       config,
-    ).getToolData().modelDescription!;
+    ).getToolData().modelDescription;
     assert.deepStrictEqual(
       {
         scope:
@@ -1186,7 +1186,7 @@ suite("AutomationTools", () => {
     const parameters = { automationId: automation.id };
     const invocationCancellation = new CancellationTokenSource();
 
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "call-1",
@@ -1311,7 +1311,7 @@ suite("AutomationTools", () => {
     );
     const parameters = { automationId: automation.id };
 
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "call-1",
@@ -1379,7 +1379,7 @@ suite("AutomationTools", () => {
     );
     const parameters = { automationId: automation.id };
 
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "call-1",
@@ -1572,7 +1572,7 @@ suite("AutomationTools", () => {
     const parameters = { automationId: "missing" };
 
     await assert.rejects(
-      tool.prepareToolInvocation!(
+      tool.prepareToolInvocation(
         {
           parameters,
           toolCallId: "call-1",
@@ -1716,7 +1716,7 @@ suite("AutomationTools", () => {
       prompt: "Review open pull requests",
       schedule: { interval: "daily" },
     };
-    const createPrepared = await tool.prepareToolInvocation!(
+    const createPrepared = await tool.prepareToolInvocation(
       {
         parameters: createParameters,
         toolCallId: "create-call",
@@ -1724,7 +1724,7 @@ suite("AutomationTools", () => {
       },
       CancellationToken.None,
     );
-    const updatePrepared = await tool.prepareToolInvocation!(
+    const updatePrepared = await tool.prepareToolInvocation(
       {
         parameters: { automationId: existing.id, name: "Updated review" },
         toolCallId: "update-call",
@@ -1789,7 +1789,7 @@ suite("AutomationTools", () => {
       new FakeSessionsManagementService(createSession({ workspace: FOLDER })),
       createConfigurationService(),
     );
-    const createPrepared = await tool.prepareToolInvocation!(
+    const createPrepared = await tool.prepareToolInvocation(
       {
         parameters: {
           name: "Morning review",
@@ -1807,7 +1807,7 @@ suite("AutomationTools", () => {
       },
       CancellationToken.None,
     );
-    const updatePrepared = await tool.prepareToolInvocation!(
+    const updatePrepared = await tool.prepareToolInvocation(
       {
         parameters: { automationId: existing.id, disableConditions: [] },
         toolCallId: "update-call",
@@ -1850,7 +1850,7 @@ suite("AutomationTools", () => {
       new FakeSessionsManagementService(undefined),
       createConfigurationService(),
     );
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters: { automationId: existing.id, enabled: true },
         toolCallId: "enable-expired",
@@ -2084,7 +2084,7 @@ suite("AutomationTools", () => {
       prompt: "Check the build result",
       schedule: { interval: "once", runAt: "2099-01-01T10:00:00Z" },
     };
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "call-1",
@@ -3606,7 +3606,7 @@ suite("AutomationTools", () => {
       mode: null,
       permissionLevel: null,
     };
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "update-call",
@@ -3850,7 +3850,7 @@ suite("AutomationTools", () => {
       automationId: existing.id,
       mode: "autopilot",
     };
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "update-call",
@@ -4059,7 +4059,7 @@ suite("AutomationTools", () => {
       createConfigurationService(),
     );
     const parameters = { automationId: existing.id, name: "Proposed name" };
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "update-call",
@@ -4109,7 +4109,7 @@ suite("AutomationTools", () => {
       createConfigurationService(),
     );
     const parameters = { automationId: existing.id, name: "Proposed name" };
-    const prepared = await tool.prepareToolInvocation!(
+    const prepared = await tool.prepareToolInvocation(
       {
         parameters,
         toolCallId: "update-call",

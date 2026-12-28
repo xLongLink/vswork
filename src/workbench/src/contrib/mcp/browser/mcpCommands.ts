@@ -250,7 +250,7 @@ export class ListMcpServerCommand extends Action2 {
         sessionResource &&
         services.agentHostCustomizations.getMcpServers(sessionResource).length >
           0;
-      mode = hasAgentHostMcp ? { agentHostSession: sessionResource! } : "local";
+      mode = hasAgentHostMcp ? { agentHostSession: sessionResource } : "local";
     }
 
     if (mode === "local") {
@@ -1399,7 +1399,7 @@ export class MCPServerActionRendering
         );
       }
 
-      let maxState = (serversPerState.length - 1) as DisplayedState;
+      let maxState = serversPerState.length - 1;
       if (
         maxState === DisplayedState.NewTools &&
         config.read(reader) !== McpAutoStartValue.Never

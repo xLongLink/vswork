@@ -304,7 +304,7 @@ function asListOptions<T, TFilterData, TRef>(
         getId(el) {
           return options.identityProvider!.getId(el.element);
         },
-        getGroupId: options.identityProvider!.getGroupId
+        getGroupId: options.identityProvider.getGroupId
           ? (el) => {
               return options.identityProvider!.getGroupId!(el.element);
             }

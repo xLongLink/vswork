@@ -525,11 +525,7 @@ export class ConfigurationModelParser {
       if (Array.isArray(currentParent)) {
         currentParent.push(value);
       } else if (currentProperty !== null) {
-        json.setObjectProperty(
-          currentParent as Record<string, unknown>,
-          currentProperty,
-          value,
-        );
+        json.setObjectProperty(currentParent, currentProperty, value);
       }
     }
 

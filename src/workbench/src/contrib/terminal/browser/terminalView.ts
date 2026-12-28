@@ -535,15 +535,12 @@ export class TerminalViewPane extends ViewPane {
     return super.createActionViewItem(action, options);
   }
 
-  private _getDefaultProfileName(): string {
-    let defaultProfileName;
+  private _getDefaultProfileName(): string | undefined {
     try {
-      defaultProfileName = this._terminalProfileService.getDefaultProfileName();
-    } catch (e) {
-      defaultProfileName =
-        this._terminalProfileResolverService.defaultProfileName;
+      return this._terminalProfileService.getDefaultProfileName();
+    } catch {
+      return this._terminalProfileResolverService.defaultProfileName;
     }
-    return defaultProfileName!;
   }
 
   private _getKeybindingLabel(action: IAction): string | undefined {

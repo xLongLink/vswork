@@ -93,7 +93,7 @@ suite("ContextMenuHandler", () => {
       hostAsPopover: boolean | undefined,
     ) {
       const container = appendFixed($("div"));
-      const previous = appendFixed($("input")) as HTMLInputElement;
+      const previous = appendFixed<HTMLInputElement>($("input"));
       previous.focus();
       const delegates: IContextViewDelegate[] = [];
       let close: () => void = () => {};

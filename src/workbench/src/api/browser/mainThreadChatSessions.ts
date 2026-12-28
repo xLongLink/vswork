@@ -417,7 +417,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
             request ? this.toRequestDto(request) : undefined,
             token,
           );
-          return revive(result) as IChatSessionItem;
+          return revive<IChatSessionItem>(result);
         };
       }
 

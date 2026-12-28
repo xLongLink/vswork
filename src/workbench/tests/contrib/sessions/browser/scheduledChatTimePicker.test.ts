@@ -238,7 +238,7 @@ suite("Scheduled chat time picker", () => {
       ): void {
         list = {
           items,
-          delegate: delegate as IActionListDelegate<unknown>,
+          delegate: delegate,
           anchor,
           options,
         };

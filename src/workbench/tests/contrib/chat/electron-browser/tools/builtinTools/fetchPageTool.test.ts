@@ -559,7 +559,7 @@ suite("FetchWebPageTool", () => {
     const messageText =
       typeof preparation.pastTenseMessage === "string"
         ? preparation.pastTenseMessage
-        : preparation.pastTenseMessage!.value;
+        : preparation.pastTenseMessage.value;
     assert.ok(
       messageText.includes("Fetched"),
       "Should mention fetched resources",

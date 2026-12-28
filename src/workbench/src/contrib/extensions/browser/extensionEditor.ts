@@ -808,9 +808,8 @@ export class ExtensionEditor extends EditorPane {
   }
 
   private updatePreReleaseVersionContext(): void {
-    let showPreReleaseVersion = (<IExtensionEditorOptions | undefined>(
-      this.options
-    ))?.showPreReleaseVersion;
+    const editorOptions: IExtensionEditorOptions | undefined = this.options;
+    let showPreReleaseVersion = editorOptions?.showPreReleaseVersion;
     if (isUndefined(showPreReleaseVersion)) {
       showPreReleaseVersion = !!(<ExtensionsInput>this.input).extension.gallery
         ?.properties.isPreReleaseVersion;
@@ -1039,8 +1038,9 @@ export class ExtensionEditor extends EditorPane {
       );
     }
 
-    if ((<IExtensionEditorOptions | undefined>this.options)?.tab) {
-      template.navbar.switch((<IExtensionEditorOptions>this.options).tab!);
+    const editorOptions: IExtensionEditorOptions | undefined = this.options;
+    if (editorOptions?.tab) {
+      template.navbar.switch(editorOptions.tab);
     }
     if (template.navbar.currentId) {
       this.onNavbarChange(
@@ -1614,7 +1614,7 @@ export class ExtensionEditor extends EditorPane {
       this.instantiationService.createInstance(
         ExtensionFeaturesTab,
         manifest,
-        (<IExtensionEditorOptions | undefined>this.options)?.feature,
+        (this.options as IExtensionEditorOptions)?.feature,
       ),
     );
     const featureLayout = () =>

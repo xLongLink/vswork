@@ -243,8 +243,10 @@ export class MobileTitlebarPart extends Disposable {
     // `sessions.mobile.openDiffView` command for that file's diff.
     const changesPill = append(
       this.element,
-      $("button.mobile-top-bar-button.mobile-changes-pill", { type: "button" }),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.mobile-top-bar-button.mobile-changes-pill", {
+        type: "button",
+      }),
+    );
     changesPill.setAttribute(
       "aria-label",
       localize("mobileTopBar.changes", "View changes"),
@@ -298,8 +300,11 @@ export class MobileTitlebarPart extends Disposable {
     );
     this.accountAvatarElement = append(
       this.accountButton,
-      $("img.mobile-account-avatar", { alt: "", draggable: "false" }),
-    ) as HTMLImageElement;
+      $<HTMLImageElement>("img.mobile-account-avatar", {
+        alt: "",
+        draggable: "false",
+      }),
+    );
     this.accountAvatarElement.decoding = "async";
     this.accountAvatarElement.referrerPolicy = "no-referrer";
     this.accountIconElement = append(this.accountButton, $("span"));
@@ -714,8 +719,11 @@ export class MobileTitlebarPart extends Disposable {
     if (this.loadedAvatarUrl) {
       const avatar = append(
         profile,
-        $("img.mobile-account-sheet-avatar", { alt: "", draggable: "false" }),
-      ) as HTMLImageElement;
+        $<HTMLImageElement>("img.mobile-account-sheet-avatar", {
+          alt: "",
+          draggable: "false",
+        }),
+      );
       avatar.src = this.loadedAvatarUrl;
       avatar.referrerPolicy = "no-referrer";
       avatar.decoding = "async";
@@ -789,8 +797,10 @@ export class MobileTitlebarPart extends Disposable {
       }
       const row = append(
         actionsSection,
-        $("button.mobile-account-sheet-action", { type: "button" }),
-      ) as HTMLButtonElement;
+        $<HTMLButtonElement>("button.mobile-account-sheet-action", {
+          type: "button",
+        }),
+      );
       row.disabled = !action.enabled;
       registerAction?.(row);
       row.setAttribute("aria-label", action.tooltip || action.label);
@@ -836,8 +846,10 @@ export class MobileTitlebarPart extends Disposable {
     headerTitle.textContent = localize("mobileAccount.title", "Account");
     const closeButton = append(
       header,
-      $("button.mobile-account-sheet-close", { type: "button" }),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.mobile-account-sheet-close", {
+        type: "button",
+      }),
+    );
     closeButton.setAttribute(
       "aria-label",
       localize("mobileAccount.close", "Close"),

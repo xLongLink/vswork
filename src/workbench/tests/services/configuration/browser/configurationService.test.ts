@@ -1969,9 +1969,7 @@ suite("WorkspaceContextService - Folder", () => {
         new NullPolicyService(),
       ),
     );
-    await (<WorkspaceService>testObject).initialize(
-      convertToWorkspacePayload(folder),
-    );
+    await testObject.initialize(convertToWorkspacePayload(folder));
   });
 
   test("getWorkspace()", () => {
@@ -2072,9 +2070,7 @@ suite("WorkspaceContextService - Folder", () => {
           new NullPolicyService(),
         ),
       );
-      await (<WorkspaceService>testObject).initialize(
-        convertToWorkspacePayload(folder),
-      );
+      await testObject.initialize(convertToWorkspacePayload(folder));
 
       const actual = testObject.getWorkspaceFolder(joinPath(folder, "a"));
 
@@ -8810,7 +8806,7 @@ suite("WorkspaceConfigurationService-Multiroot", () => {
 
   test("configuration of newly added folder is available on configuration change event", () =>
     runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-      const workspaceService = <WorkspaceService>testObject;
+      const workspaceService = testObject;
       const uri = workspaceService.getWorkspace().folders[1].uri;
       await workspaceService.removeFolders([uri]);
       await fileService.writeFile(

@@ -450,10 +450,7 @@ suite("UserDataAutoSyncService", () => {
 
       const e = await errorPromise;
       assert.ok(e instanceof UserDataAutoSyncError);
-      assert.deepStrictEqual(
-        (<UserDataAutoSyncError>e).code,
-        UserDataSyncErrorCode.TurnedOff,
-      );
+      assert.deepStrictEqual(e.code, UserDataSyncErrorCode.TurnedOff);
       assert.deepStrictEqual(target.requests, [
         // Manifest
         {
@@ -502,10 +499,7 @@ suite("UserDataAutoSyncService", () => {
 
       const e = await errorPromise;
       assert.ok(e instanceof UserDataAutoSyncError);
-      assert.deepStrictEqual(
-        (<UserDataAutoSyncError>e).code,
-        UserDataSyncErrorCode.TurnedOff,
-      );
+      assert.deepStrictEqual(e.code, UserDataSyncErrorCode.TurnedOff);
       assert.deepStrictEqual(target.requests, [
         // Manifest
         {
@@ -608,10 +602,7 @@ suite("UserDataAutoSyncService", () => {
 
       const e = await errorPromise;
       assert.ok(e instanceof UserDataAutoSyncError);
-      assert.deepStrictEqual(
-        (<UserDataAutoSyncError>e).code,
-        UserDataSyncErrorCode.SessionExpired,
-      );
+      assert.deepStrictEqual(e.code, UserDataSyncErrorCode.SessionExpired);
       assert.deepStrictEqual(target.requests, [
         // Manifest
         {
@@ -649,10 +640,7 @@ suite("UserDataAutoSyncService", () => {
 
       const e = await errorPromise;
       assert.ok(e instanceof UserDataSyncStoreError);
-      assert.deepStrictEqual(
-        (<UserDataSyncStoreError>e).code,
-        UserDataSyncErrorCode.TooManyRequests,
-      );
+      assert.deepStrictEqual(e.code, UserDataSyncErrorCode.TooManyRequests);
     });
   });
 

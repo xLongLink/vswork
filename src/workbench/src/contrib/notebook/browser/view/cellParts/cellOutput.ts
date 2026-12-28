@@ -540,7 +540,7 @@ class CellOutputElement extends Disposable {
 
     const updateMenuToolbar = () => {
       let { secondary } = getActionBarActions(
-        menu!.getActions({ shouldForwardArgs: true }),
+        menu.getActions({ shouldForwardArgs: true }),
         () => false,
       );
       if (!isCopyEnabled) {
@@ -896,7 +896,7 @@ export class CellOutputContainer extends CellContentPart {
         this.notebookEditor
           .createOutput(
             this.viewCell,
-            outputEntry.renderResult as IInsetRenderOutput,
+            outputEntry.renderResult,
             this.viewCell.getOutputOffset(index),
             false,
           )

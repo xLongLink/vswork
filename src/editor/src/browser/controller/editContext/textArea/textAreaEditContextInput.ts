@@ -851,9 +851,7 @@ export class TextAreaWrapper
     this.onBeforeInput = this._register(
       new DomEmitter(this._actual, "beforeinput"),
     ).event;
-    this.onInput = <Event<InputEvent>>(
-      this._register(new DomEmitter(this._actual, "input")).event
-    );
+    this.onInput = this._register(new DomEmitter(this._actual, "input")).event;
     this.onCut = this._register(new DomEmitter(this._actual, "cut")).event;
     this.onCopy = this._register(new DomEmitter(this._actual, "copy")).event;
     this.onPaste = this._register(new DomEmitter(this._actual, "paste")).event;

@@ -354,7 +354,7 @@ class TestChatService extends mock<IChatService>() {
       dispose: () => {
         this.disposedModelRefs++;
       },
-    } as IChatModelReference;
+    };
   }
 
   submitRequest(event: IChatRequestSubmittedEvent): void {
@@ -3173,7 +3173,7 @@ suite("SessionsManagementService", () => {
           input: chatView.input.value,
           panes: container.querySelectorAll(".session-view").length,
         };
-        view.closeSession(activeSessionOf(view)!);
+        view.closeSession(activeSessionOf(view));
         await dropChild(children[0]);
         await dropChild(children[1]);
         const withoutParent = {
@@ -5292,7 +5292,7 @@ suite("SessionsManagementService", () => {
       await first.view.openSessionsInGrid([a, m]);
       await first.view.openSessionsAt([b], "m", "down");
       await first.view.openSessionsAt([c], "b", "right");
-      first.view.activatePane(slotPaneOf(first.view, "a")!);
+      first.view.activatePane(slotPaneOf(first.view, "a"));
       await storage.flush();
       const sessions = [a];
       const second = harness(sessions, { storage });

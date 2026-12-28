@@ -63,9 +63,7 @@ export function captureGlobalTimeApi(): TimeApi {
     requestAnimationFrame: globalThis.requestAnimationFrame?.bind(
       globalThis,
     ) as unknown as TimeApi["requestAnimationFrame"],
-    cancelAnimationFrame: globalThis.cancelAnimationFrame?.bind(
-      globalThis,
-    ) as unknown as TimeApi["cancelAnimationFrame"],
+    cancelAnimationFrame: globalThis.cancelAnimationFrame?.bind(globalThis),
     Date: globalThis.Date,
     performanceNow:
       globalThis.performance?.now.bind(globalThis.performance) ??

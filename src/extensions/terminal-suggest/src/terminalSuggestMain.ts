@@ -342,7 +342,7 @@ export async function activate(context: vscode.ExtensionContext) {
             terminal.state,
             "shell",
           )
-            ? (terminal.state.shell as string)
+            ? terminal.state.shell
             : undefined;
           const terminalShellType = getTerminalShellType(shellType);
           if (!terminalShellType) {

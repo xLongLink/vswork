@@ -265,8 +265,8 @@ export class EmbeddedMcpServerDetail extends Disposable {
     this.nameEl = DOM.append(headerText, $(".editor-item-name"));
     this.pathEl = DOM.append(
       headerText,
-      $("a.editor-item-path"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.editor-item-path"),
+    );
     this.titleActionsEl = DOM.append(
       this.headerEl,
       $(".embedded-detail-title-actions"),
@@ -965,8 +965,8 @@ export class EmbeddedMcpServerDetail extends Disposable {
     );
     const link = DOM.append(
       this.migrationSection.details,
-      $("a.mcp-detail-migration-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.mcp-detail-migration-link"),
+    );
     link.href = "#";
     link.textContent = localize("mcpReviewMigrations", "Review Migrations...");
     this.migrationLinkListener.value = DOM.addDisposableListener(
@@ -1135,8 +1135,8 @@ export class EmbeddedMcpServerDetail extends Disposable {
     }
     const link = DOM.append(
       this.definitionEmptyEl,
-      $("a.mcp-detail-definition-settings-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.mcp-detail-definition-settings-link"),
+    );
     link.href = "#";
     link.textContent = localize("mcpOpenServerSettings", "Open Settings");
     link.setAttribute(

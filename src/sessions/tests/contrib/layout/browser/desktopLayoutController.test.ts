@@ -5363,7 +5363,7 @@ suite("DesktopLayoutController", () => {
     await settle();
 
     const closedFile = harness.closedEditors.some((e) =>
-      isEqual(e.resource!, fileResource),
+      isEqual(e.resource, fileResource),
     );
     const filesTabKept = hasFilesTab();
     const fileTabGone = !harness.activeGroupEditors.some(
@@ -5553,7 +5553,7 @@ suite("DesktopLayoutController", () => {
     await settle();
 
     const closedSearch = harness.closedEditors.some((e) =>
-      isEqual(e.resource!, searchResource),
+      isEqual(e.resource, searchResource),
     );
     const searchTabGone = !harness.activeGroupEditors.some(
       (e) => e.resource && isEqual(e.resource, searchResource),

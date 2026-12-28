@@ -759,9 +759,9 @@ suite("ChatResponseAccessibleView", () => {
       ];
       const result = getResultDetailsDescription(uris);
       assert.ok(result.files);
-      assert.strictEqual(result.files!.length, 2);
-      assert.ok(result.files![0].includes("file1.ts"));
-      assert.ok(result.files![1].includes("file2.ts"));
+      assert.strictEqual(result.files.length, 2);
+      assert.ok(result.files[0].includes("file1.ts"));
+      assert.ok(result.files[1].includes("file2.ts"));
     });
 
     test("returns files for Location array", () => {
@@ -771,7 +771,7 @@ suite("ChatResponseAccessibleView", () => {
       ];
       const result = getResultDetailsDescription(locations);
       assert.ok(result.files);
-      assert.strictEqual(result.files!.length, 2);
+      assert.strictEqual(result.files.length, 2);
     });
 
     test("returns input and isError for IToolResultInputOutputDetails", () => {

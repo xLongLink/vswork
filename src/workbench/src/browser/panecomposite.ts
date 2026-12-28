@@ -261,7 +261,7 @@ export class PaneCompositeRegistry extends CompositeRegistry<PaneComposite> {
    * Returns an array of registered viewlets known to the platform.
    */
   getPaneComposites(): PaneCompositeDescriptor[] {
-    return this.getComposites() as PaneCompositeDescriptor[];
+    return this.getComposites();
   }
 }
 

@@ -573,7 +573,7 @@ suite("ObservableChatSession", function () {
     };
     const progressCallback = sinon.stub();
 
-    await session.requestHandler!(
+    await session.requestHandler(
       request,
       progressCallback,
       [],
@@ -618,7 +618,7 @@ suite("ObservableChatSession", function () {
       requestPromise,
     );
 
-    const requestHandlerPromise = session.requestHandler!(
+    const requestHandlerPromise = session.requestHandler(
       request,
       progressCallback,
       [],
@@ -1081,12 +1081,8 @@ suite("MainThreadChatSessions", function () {
     const provideOptionsStub = asSinonMethodStub(
       proxy.$provideChatSessionProviderOptions,
     );
-    provideOptionsStub
-      .onFirstCall()
-      .resolves({ optionGroups: optionGroups1 } as IChatSessionProviderOptions);
-    provideOptionsStub
-      .onSecondCall()
-      .resolves({ optionGroups: optionGroups2 } as IChatSessionProviderOptions);
+    provideOptionsStub.onFirstCall().resolves({ optionGroups: optionGroups1 });
+    provideOptionsStub.onSecondCall().resolves({ optionGroups: optionGroups2 });
 
     mainThread.$registerChatSessionContentProvider(handle, sessionScheme);
 
@@ -1098,7 +1094,7 @@ suite("MainThreadChatSessions", function () {
     let storedGroups =
       chatSessionsService.getOptionGroupsForSessionType(sessionScheme);
     assert.ok(storedGroups);
-    assert.strictEqual(storedGroups![0].items[0].id, "modelA");
+    assert.strictEqual(storedGroups[0].items[0].id, "modelA");
 
     // Simulate extension signaling that provider options have changed
     mainThread.$onDidChangeChatSessionProviderOptions(handle);
@@ -1109,7 +1105,7 @@ suite("MainThreadChatSessions", function () {
     storedGroups =
       chatSessionsService.getOptionGroupsForSessionType(sessionScheme);
     assert.ok(storedGroups);
-    assert.strictEqual(storedGroups![0].items[0].id, "modelB");
+    assert.strictEqual(storedGroups[0].items[0].id, "modelB");
 
     mainThread.$unregisterChatSessionContentProvider(handle);
   });

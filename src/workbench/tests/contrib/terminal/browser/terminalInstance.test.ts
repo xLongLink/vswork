@@ -284,8 +284,7 @@ suite("Workbench - TerminalInstance", () => {
       } as Partial<ITerminalService>);
       instantiationService.stub(
         IWorkspaceTrustRequestService,
-        workspaceTrustRequestService ??
-          ({ requestWorkspaceTrust } as Partial<IWorkspaceTrustRequestService>),
+        workspaceTrustRequestService ?? { requestWorkspaceTrust },
       );
       return instantiationService;
     }

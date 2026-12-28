@@ -115,7 +115,7 @@ export function derivedWithCancellationToken<T>(
     owner = undefined;
   } else {
     owner = computeFnOrOwner;
-    computeFn = computeFnOrUndefined as any;
+    computeFn = computeFnOrUndefined;
   }
 
   let cancellationTokenSource: CancellationTokenSource | undefined = undefined;

@@ -807,7 +807,7 @@ suite("ChatFindModel", () => {
 
     assert.strictEqual(model.matches.length, 1);
     assert.strictEqual(model.activeIndex, 0);
-    assert.strictEqual(model.matches[0].itemId, anchoredMatch!.itemId);
+    assert.strictEqual(model.matches[0].itemId, anchoredMatch.itemId);
     assert.strictEqual(model.matches[0].partIndex, 1);
     model.dispose();
   });

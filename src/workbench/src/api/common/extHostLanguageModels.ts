@@ -26,7 +26,6 @@ import {
   IDisposable,
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
-import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -333,12 +332,12 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
           if (m.isDefault === true) {
             for (const key of Object.values(ChatAgentLocation)) {
               if (typeof key === "string") {
-                isDefaultForLocation[key as ChatAgentLocation] = true;
+                isDefaultForLocation[key] = true;
               }
             }
           } else if (typeof m.isDefault === "object") {
             for (const key of Object.keys(m.isDefault)) {
-              const enumKey = parseInt(key) as extHostTypes.ChatLocation;
+              const enumKey: extHostTypes.ChatLocation = parseInt(key);
               isDefaultForLocation[typeConvert.ChatLocation.from(enumKey)] =
                 m.isDefault[enumKey];
             }
@@ -376,8 +375,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
             isUserSelectable: m.isUserSelectable,
             statusIcon: m.statusIcon,
             targetChatSessionType: m.targetChatSessionType,
-            configurationSchema: m.configurationSchema as
-              IJSONSchema | undefined,
+            configurationSchema: m.configurationSchema,
             warningText: m.warningText,
             infoText: m.infoText,
             promo: m.promo,
@@ -860,10 +858,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
   ) {
     const internalMessages: IChatMessage[] = [];
     for (const message of messages) {
-      if (
-        (message.role as number) ===
-        extHostTypes.LanguageModelChatMessageRole.System
-      ) {
+      if (message.role === extHostTypes.LanguageModelChatMessageRole.System) {
         checkProposedApiEnabled(extension, "languageModelSystem");
       }
       internalMessages.push(

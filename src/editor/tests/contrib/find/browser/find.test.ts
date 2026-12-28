@@ -16,7 +16,7 @@ suite("Find", () => {
 
   test("large match sets keep the match foreground decoration", () => {
     withTestCodeEditor("match ".repeat(1001), {}, (editor) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       const decorations = new FindDecorations(editor);
       try {
         decorations.set(

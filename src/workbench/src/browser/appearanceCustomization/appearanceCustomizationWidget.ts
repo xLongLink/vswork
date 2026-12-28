@@ -1074,9 +1074,9 @@ class AppearanceIconSearch extends Disposable {
         dom.EventType.INPUT,
         (e) => {
           if (!composition) {
-            replaceOnInput = apply((e as InputEvent).data);
+            replaceOnInput = apply(e.data);
           } else if (!composition.converting) {
-            apply((e as InputEvent).data);
+            apply(e.data);
           }
         },
       ),

@@ -907,8 +907,8 @@ export class TerminalService extends Disposable implements ITerminalService {
           ?.catch(onUnexpectedError);
       }
     }
-    return Promise.all(groupPromises).then(
-      (result) => result.filter((e) => !!e) as ITerminalGroup[],
+    return Promise.all(groupPromises).then((result) =>
+      result.filter((e) => !!e),
     );
   }
 

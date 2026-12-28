@@ -1202,11 +1202,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
     }
     const captureTime = stopwatch.elapsed();
     return {
-      endOffsets: endOffsetsAndScopes as {
-        endOffset: number;
-        scopes: string[];
-        encodedLanguageId: LanguageId;
-      }[],
+      endOffsets: endOffsetsAndScopes,
       captureTime,
     };
   }

@@ -503,7 +503,7 @@ suite("MainThreadTerminalService", () => {
       mainWindow.requestIdleCallback(() => resolve());
     });
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     assert.strictEqual(
       request.deref(),
       undefined,

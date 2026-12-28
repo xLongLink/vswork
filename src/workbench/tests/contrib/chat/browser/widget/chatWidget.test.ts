@@ -887,14 +887,14 @@ suite("ChatWidget", () => {
     }
     const captured = captureReplacedRequestTools(true);
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     const beforeDisposal = {
       sourceAlive: captured.source.deref() !== undefined,
       tools: captured.scopedTools!.get(),
     };
     captured.widget.dispose();
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
 
     assert.deepStrictEqual(
       {
@@ -917,7 +917,7 @@ suite("ChatWidget", () => {
     }
     const captured = captureReplacedRequestTools(false);
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
 
     assert.deepStrictEqual(
       {
@@ -1029,7 +1029,7 @@ suite("ChatWidget", () => {
       }
       const captured = captureDisposedWidget();
       await timeout(0);
-      await globalThis.gc!({ type: "major", execution: "async" });
+      await globalThis.gc({ type: "major", execution: "async" });
 
       assert.deepStrictEqual(
         {

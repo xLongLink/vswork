@@ -184,10 +184,7 @@ suite("Task Helpers", () => {
       number,
       ReturnType<ITerminalInstance["registerMarker"]>
     >();
-    startMarkersByTerminalInstanceId.set(
-      terminal.instanceId,
-      preRunMarker as ReturnType<ITerminalInstance["registerMarker"]>,
-    );
+    startMarkersByTerminalInstanceId.set(terminal.instanceId, preRunMarker);
 
     const disposableStore = new DisposableStore();
     const results = await collectTerminalResults(

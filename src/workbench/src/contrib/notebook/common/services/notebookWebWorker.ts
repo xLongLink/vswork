@@ -529,11 +529,11 @@ export class NotebookWorker
   ): boolean {
     const originalCellIndexIds = original.cells.map((cell, index) => ({
       index,
-      id: (cell.internalMetadata?.internalId || "") as string,
+      id: cell.internalMetadata?.internalId || "",
     }));
     const modifiedCellIndexIds = modified.cells.map((cell, index) => ({
       index,
-      id: (cell.internalMetadata?.internalId || "") as string,
+      id: cell.internalMetadata?.internalId || "",
     }));
     // If we have a cell without an id, do not use metadata.id for diffing.
     if (
@@ -609,7 +609,7 @@ export class NotebookWorker
         // Do not use the indexes as ids.
         // If we do, then the hashes will be very similar except for last digit.
         cell.internalMetadata.internalId = generateUuid();
-        uuids.set(found.modified, cell.internalMetadata.internalId as string);
+        uuids.set(found.modified, cell.internalMetadata.internalId);
       }
     });
     modifiedCells.map((cell, index) => {

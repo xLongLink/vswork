@@ -17,7 +17,7 @@ export function deepClone<T>(obj: T): T {
     return obj.map((item) => deepClone(item)) as unknown as T;
   }
   const result = {};
-  for (const key of Object.keys(obj as object) as Array<keyof T>) {
+  for (const key of Object.keys(obj) as Array<keyof T>) {
     const value = obj[key];
     if (value && typeof value === "object") {
       (result as T)[key] = deepClone(value);

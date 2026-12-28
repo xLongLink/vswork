@@ -632,9 +632,7 @@ suite("writePluginToDisk", () => {
               sandbox: undefined,
             },
             cacheNonce: "1",
-          } as IResourceTreeItem["mcpServer"] extends undefined
-            ? never
-            : NonNullable<IResourceTreeItem["mcpServer"]>["definition"],
+          },
         },
       }),
     ]);
@@ -746,9 +744,7 @@ suite("writePluginToDisk", () => {
                 headers: [],
               },
               cacheNonce: "1",
-            } as IResourceTreeItem["mcpServer"] extends undefined
-              ? never
-              : NonNullable<IResourceTreeItem["mcpServer"]>["definition"],
+            },
           },
         }),
       ],
@@ -967,9 +963,7 @@ suite("writePluginToDisk", () => {
                   sandbox: undefined,
                 },
                 cacheNonce: "1",
-              } as IResourceTreeItem["mcpServer"] extends undefined
-                ? never
-                : NonNullable<IResourceTreeItem["mcpServer"]>["definition"],
+              },
             },
           }),
         ],

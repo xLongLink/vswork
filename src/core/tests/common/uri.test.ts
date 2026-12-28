@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from "assert";
 import { isWindows } from "../../src/common/platform.js";
-import { URI, UriComponents, isUriComponents } from "../../src/common/uri.js";
+import { URI, isUriComponents } from "../../src/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
 
 suite("URI", () => {
@@ -950,7 +950,7 @@ suite("URI", () => {
     // let c = 100000;
     // while (c-- > 0) {
     for (const value of values) {
-      const data = value.toJSON() as UriComponents;
+      const data = value.toJSON();
       const clone = URI.revive(data);
 
       assert.strictEqual(clone.scheme, value.scheme);

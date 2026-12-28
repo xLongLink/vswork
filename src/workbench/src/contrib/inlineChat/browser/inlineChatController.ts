@@ -623,7 +623,7 @@ export class InlineChatController implements IEditorContribution {
           );
           for (const part of response!.response.value) {
             if (part.kind === "toolInvocation") {
-              IChatToolInvocation.confirmWith(part as IChatToolInvocation, {
+              IChatToolInvocation.confirmWith(part, {
                 type: ToolConfirmKind.ConfirmationNotNeeded,
                 reason: "inlineChat",
               });

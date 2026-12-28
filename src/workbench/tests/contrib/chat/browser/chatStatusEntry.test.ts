@@ -287,9 +287,9 @@ suite("ChatStatusBarEntry", () => {
 
     return {
       _serviceBrand: undefined,
-      quotas: (opts.quotas ?? {}) as Quotas,
+      quotas: opts.quotas ?? {},
       entitlement: opts.entitlement ?? ChatEntitlement.Free,
-      sentiment: (opts.sentiment ?? { completed: true }) as IChatSentiment,
+      sentiment: opts.sentiment ?? { completed: true },
       onDidChangeQuotaExceeded: quotaExceeded.event,
       onDidChangeQuotaRemaining: quotaRemaining.event,
       onDidChangeSentiment: sentimentChanged.event,

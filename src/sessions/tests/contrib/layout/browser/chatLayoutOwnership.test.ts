@@ -1316,7 +1316,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       viewContainerLocation: ViewContainerLocation.Panel,
     });
     await settle();
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/peer-a.txt"))),
       store.add(new TestStubEditorInput(URI.file("/peer-b.txt"))),
@@ -1361,13 +1361,13 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
     const reconstructedStorageService = store.add(new TestStorageService());
     reconstructedStorageService.store(
       "sessions.singlePane.layoutState",
-      legacyRawBefore!,
+      legacyRawBefore,
       StorageScope.WORKSPACE,
       StorageTarget.MACHINE,
     );
     reconstructedStorageService.store(
       CHAT_LAYOUT_STATE_STORAGE_KEY,
-      chatLayoutStateRaw!,
+      chatLayoutStateRaw,
       StorageScope.WORKSPACE,
       StorageTarget.MACHINE,
     );
@@ -1503,7 +1503,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
     const reconstructedStorageService = store.add(new TestStorageService());
     reconstructedStorageService.store(
       CHAT_LAYOUT_STATE_STORAGE_KEY,
-      chatLayoutStateRaw!,
+      chatLayoutStateRaw,
       StorageScope.WORKSPACE,
       StorageTarget.MACHINE,
     );
@@ -1610,7 +1610,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
     const reconstructedStorageService = store.add(new TestStorageService());
     reconstructedStorageService.store(
       CHAT_LAYOUT_STATE_STORAGE_KEY,
-      chatLayoutStateRaw!,
+      chatLayoutStateRaw,
       StorageScope.WORKSPACE,
       StorageTarget.MACHINE,
     );
@@ -2691,7 +2691,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
 
     harness.activeSessionObs.set(sessionA, undefined);
     await settle();
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
 
     harness.activeSessionObs.set(sessionB, undefined);
     await settle();
@@ -2705,7 +2705,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       ["session-working-set:session:a"],
       `switching away from A must save A's working set`,
     );
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
 
     harness.visibleSessionsObs.set([sessionA, sessionB], undefined);
     await settle();
@@ -2729,7 +2729,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       ],
       `switching focus to A while both remain visible must apply A's own saved working set`,
     );
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.applyWorkingSetCalls = [];
     harness.saveWorkingSetCalls = [];
 
@@ -2941,7 +2941,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       composite: makePaneComposite("view.peer"),
       viewContainerLocation: ViewContainerLocation.Panel,
     });
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/peer-handle.txt"))),
     ];
@@ -3000,7 +3000,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
     const peer = addPeerChat(session, URI.parse("chat:peer"));
     harness.activeSessionObs.set(session, undefined);
     await settle();
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/main-handle.txt"))),
     ];
@@ -3082,7 +3082,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       composite: makePaneComposite("view.draftPeer"),
       viewContainerLocation: ViewContainerLocation.Panel,
     });
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/draft-peer-handle.txt"))),
     ];
@@ -3550,7 +3550,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       "the frozen legacy working set must be copied forward into the enabled-mode owner on first load",
     );
 
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/new-main-content.txt"))),
     ];
@@ -3627,7 +3627,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       "the working set must load from the versioned chat-layout key, which already has its own current entry on this reload",
     );
 
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/new-main-content.txt"))),
     ];
@@ -3723,7 +3723,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
     const shared = makeSession(URI.parse("chat:shared"));
     harness.activeSessionObs.set(shared, undefined);
     await settle();
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/legacy-handle.txt"))),
     ];
@@ -3749,7 +3749,7 @@ suite("Chat-owned layout (R1/R5/R8/R13)", () => {
       draftMainWorkingSet,
       "the outgoing main owner also has a working-set reference before promotion",
     );
-    harness.visibleEditorsList = [{} as never];
+    harness.visibleEditorsList = [{}];
     harness.activeGroupEditors = [
       store.add(new TestStubEditorInput(URI.file("/draft-peer-handle.txt"))),
     ];

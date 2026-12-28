@@ -76,12 +76,12 @@ export class TestCoverage {
     ) => {
       if (!node[kind]) {
         if (coverage[kind]) {
-          node[kind] = { ...coverage[kind]! };
+          node[kind] = { ...coverage[kind] };
         }
       } else {
-        node[kind]!.covered +=
+        node[kind].covered +=
           (coverage[kind]?.covered || 0) - (previous?.[kind]?.covered || 0);
-        node[kind]!.total +=
+        node[kind].total +=
           (coverage[kind]?.total || 0) - (previous?.[kind]?.total || 0);
       }
     };
@@ -137,9 +137,9 @@ export class TestCoverage {
         }
 
         if (coverage.testIds) {
-          node.value!.perTestData ??= new Set();
+          node.value.perTestData ??= new Set();
           for (const id of coverage.testIds) {
-            node.value!.perTestData.add(id);
+            node.value.perTestData.add(id);
           }
         }
       },

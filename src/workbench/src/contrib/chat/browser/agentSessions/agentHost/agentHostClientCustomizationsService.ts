@@ -50,7 +50,6 @@ import {
 import { IAgenticSkillsService } from "../../../common/promptSyntax/service/agenticSkillsService.js";
 import { IChatExtensionCustomizationsService } from "../../../common/promptSyntax/service/chatExtensionCustomizationsService.js";
 import {
-  IPromptPath,
   IPromptsService,
   matchesSessionType,
   PromptsStorage,
@@ -389,7 +388,7 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
           ? this._agenticSkills.getSkills(token)
           : Promise.resolve([]),
       ]);
-      for (const file of lists.flat() as IPromptPath[]) {
+      for (const file of lists.flat()) {
         if (
           !matchesSessionType(file.sessionTypes, harnessSessionType) ||
           seenUris.has(file.uri)

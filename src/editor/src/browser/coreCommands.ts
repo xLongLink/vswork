@@ -277,7 +277,7 @@ export namespace RevealLine_ {
       return false;
     }
 
-    const reveaLineArg: RawArguments = arg as RawArguments;
+    const reveaLineArg: RawArguments = arg;
 
     if (
       !types.isNumber(reveaLineArg.lineNumber) &&

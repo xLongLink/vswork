@@ -1666,7 +1666,7 @@ async function main(): Promise<void> {
       }
 
       const inner = comp.git || comp.npm || comp.other || {};
-      const name = (inner as { name?: string }).name || "";
+      const name = inner.name || "";
       if (!name) {
         continue;
       }
@@ -1684,7 +1684,7 @@ async function main(): Promise<void> {
         let licenseText: string;
         if (Array.isArray(detail[0])) {
           // Nested array format
-          licenseText = (detail[0] as string[]).join("\n");
+          licenseText = detail[0].join("\n");
         } else {
           licenseText = (detail as string[]).join("\n");
         }

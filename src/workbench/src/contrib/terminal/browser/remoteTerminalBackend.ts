@@ -321,18 +321,21 @@ class RemoteTerminalBackend
         TERMINAL_CONFIG_SECTION,
       );
     const configuration: ICompleteTerminalConfiguration = {
-      "terminal.integrated.env.windows": this._configurationService.getValue(
-        TerminalSettingId.EnvWindows,
-      ) as ITerminalEnvironment,
-      "terminal.integrated.env.osx": this._configurationService.getValue(
-        TerminalSettingId.EnvMacOs,
-      ) as ITerminalEnvironment,
-      "terminal.integrated.env.linux": this._configurationService.getValue(
-        TerminalSettingId.EnvLinux,
-      ) as ITerminalEnvironment,
-      "terminal.integrated.cwd": this._configurationService.getValue(
+      "terminal.integrated.env.windows":
+        this._configurationService.getValue<ITerminalEnvironment>(
+          TerminalSettingId.EnvWindows,
+        ),
+      "terminal.integrated.env.osx":
+        this._configurationService.getValue<ITerminalEnvironment>(
+          TerminalSettingId.EnvMacOs,
+        ),
+      "terminal.integrated.env.linux":
+        this._configurationService.getValue<ITerminalEnvironment>(
+          TerminalSettingId.EnvLinux,
+        ),
+      "terminal.integrated.cwd": this._configurationService.getValue<string>(
         TerminalSettingId.Cwd,
-      ) as string,
+      ),
       "terminal.integrated.detectLocale": terminalConfig.detectLocale,
     };
 

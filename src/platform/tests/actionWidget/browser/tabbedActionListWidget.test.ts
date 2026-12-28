@@ -95,7 +95,7 @@ class FakeContextViewService implements Partial<IContextViewService> {
       result &&
       typeof (result as { dispose?: () => void }).dispose === "function"
     ) {
-      this._activeRenderDisposables = result as { dispose(): void };
+      this._activeRenderDisposables = result;
     }
     return { close: () => this.hideContextView() };
   }

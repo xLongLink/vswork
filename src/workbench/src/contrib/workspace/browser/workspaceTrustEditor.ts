@@ -1701,7 +1701,7 @@ export class WorkspaceTrustEditor extends EditorPane {
           localize(
             "keyboardShortcut",
             "Keyboard Shortcut: {0}",
-            keybinding.getAriaLabel()!,
+            keybinding.getAriaLabel(),
           )
         : action.label;
 

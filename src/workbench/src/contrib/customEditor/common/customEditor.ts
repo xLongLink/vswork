@@ -56,8 +56,8 @@ export interface ICustomEditorCompatibleInput {
 export function isCustomEditorCompatibleInput(
   input: EditorInput | undefined,
 ): input is EditorInput & ICustomEditorCompatibleInput {
-  const candidate = input as
-    (EditorInput & Partial<ICustomEditorCompatibleInput>) | undefined;
+  const candidate:
+    (EditorInput & Partial<ICustomEditorCompatibleInput>) | undefined = input;
   return (
     typeof candidate?.customEditorViewType === "string" &&
     URI.isUri(candidate.resource)

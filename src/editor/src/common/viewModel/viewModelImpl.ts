@@ -1498,7 +1498,7 @@ export class ViewModel extends Disposable implements IViewModel {
       if (!opts) {
         continue;
       }
-      const lane = <number>opts.position;
+      const lane: number = opts.position;
       if (lane === 0) {
         continue;
       }

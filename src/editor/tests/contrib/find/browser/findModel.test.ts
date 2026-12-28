@@ -40,9 +40,7 @@ suite("FindModel", () => {
         "// blablablaciao",
         "",
       ];
-      withTestCodeEditor(textArr, {}, (editor) =>
-        callback(editor as IActiveCodeEditor),
-      );
+      withTestCodeEditor(textArr, {}, (editor) => callback(editor));
 
       const text = textArr.join("\n");
       const ptBuilder = new PieceTreeTextBufferBuilder();
@@ -50,9 +48,7 @@ suite("FindModel", () => {
       ptBuilder.acceptChunk(text.substr(94, 101));
       ptBuilder.acceptChunk(text.substr(195, 59));
       const factory = ptBuilder.finish();
-      withTestCodeEditor(factory, {}, (editor) =>
-        callback(editor as IActiveCodeEditor),
-      );
+      withTestCodeEditor(factory, {}, (editor) => callback(editor));
     });
   }
 
@@ -1265,7 +1261,7 @@ suite("FindModel", () => {
       [8, 14, 8, 19],
     ]);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hello world, Hello!" << endl;',
     );
 
@@ -1282,7 +1278,7 @@ suite("FindModel", () => {
       ],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hello world, Hello!" << endl;',
     );
 
@@ -1298,7 +1294,7 @@ suite("FindModel", () => {
       ],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hello world, hi!" << endl;',
     );
 
@@ -1313,21 +1309,21 @@ suite("FindModel", () => {
       ],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(7),
+      editor.getModel().getLineContent(7),
       '    cout << "hi world again" << endl;',
     );
 
     findModel.replace();
     assertFindState(editor, [6, 14, 6, 19], [6, 14, 6, 19], [[6, 14, 6, 19]]);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(8),
+      editor.getModel().getLineContent(8),
       '    cout << "hi world again" << endl;',
     );
 
     findModel.replace();
     assertFindState(editor, [6, 16, 6, 16], null, []);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hi world, hi!" << endl;',
     );
 
@@ -1360,7 +1356,7 @@ suite("FindModel", () => {
       ],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(11),
+      editor.getModel().getLineContent(11),
       "// blablablaciao",
     );
 
@@ -1375,7 +1371,7 @@ suite("FindModel", () => {
       ],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(11),
+      editor.getModel().getLineContent(11),
       "// ciaoblablaciao",
     );
 
@@ -1387,14 +1383,14 @@ suite("FindModel", () => {
       [[11, 12, 11, 15]],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(11),
+      editor.getModel().getLineContent(11),
       "// ciaociaoblaciao",
     );
 
     findModel.replace();
     assertFindState(editor, [11, 16, 11, 16], null, []);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(11),
+      editor.getModel().getLineContent(11),
       "// ciaociaociaociao",
     );
 
@@ -1429,22 +1425,22 @@ suite("FindModel", () => {
       [8, 14, 8, 19],
     ]);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hello world, Hello!" << endl;',
     );
 
     findModel.replaceAll();
     assertFindState(editor, [6, 17, 6, 17], null, []);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hi world, hi!" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(7),
+      editor.getModel().getLineContent(7),
       '    cout << "hi world again" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(8),
+      editor.getModel().getLineContent(8),
       '    cout << "hi world again" << endl;',
     );
 
@@ -1478,19 +1474,19 @@ suite("FindModel", () => {
       [9, 1, 9, 3],
     ]);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '  cout << "hello world, Hello!" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(7),
+      editor.getModel().getLineContent(7),
       '  cout << "hello world again" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(8),
+      editor.getModel().getLineContent(8),
       '  cout << "Hello world again" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(9),
+      editor.getModel().getLineContent(9),
       '  cout << "helloworld again" << endl;',
     );
 
@@ -1514,7 +1510,7 @@ suite("FindModel", () => {
     findModel.replaceAll();
     assertFindState(editor, [1, 1, 1, 1], null, []);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(11),
+      editor.getModel().getLineContent(11),
       "// ciaociaociaociao",
     );
 
@@ -1540,10 +1536,10 @@ suite("FindModel", () => {
 
     findModel.replaceAll();
     assertFindState(editor, [1, 1, 1, 1], null, []);
-    assert.strictEqual(editor.getModel()!.getLineContent(11), "// <");
-    assert.strictEqual(editor.getModel()!.getLineContent(12), "\t><");
-    assert.strictEqual(editor.getModel()!.getLineContent(13), "\t><");
-    assert.strictEqual(editor.getModel()!.getLineContent(14), "\t>ciao");
+    assert.strictEqual(editor.getModel().getLineContent(11), "// <");
+    assert.strictEqual(editor.getModel().getLineContent(12), "\t><");
+    assert.strictEqual(editor.getModel().getLineContent(13), "\t><");
+    assert.strictEqual(editor.getModel().getLineContent(14), "\t>ciao");
 
     findModel.dispose();
     findState.dispose();
@@ -1569,9 +1565,9 @@ suite("FindModel", () => {
       findModel.replaceAll();
       assertFindState(editor, [1, 1, 1, 1], null, []);
 
-      assert.strictEqual(editor.getModel()!.getLineContent(2), '#bar "cool.h"');
+      assert.strictEqual(editor.getModel().getLineContent(2), '#bar "cool.h"');
       assert.strictEqual(
-        editor.getModel()!.getLineContent(3),
+        editor.getModel().getLineContent(3),
         "#bar <iostream>",
       );
 
@@ -1597,7 +1593,7 @@ suite("FindModel", () => {
       [8, 14, 8, 19],
     ]);
 
-    editor.getModel()!.setValue("hello\nhi");
+    editor.getModel().setValue("hello\nhi");
     assertFindState(editor, [1, 1, 1, 1], null, []);
 
     findModel.dispose();
@@ -1624,7 +1620,7 @@ suite("FindModel", () => {
     findModel.selectAllMatches();
 
     assert.deepStrictEqual(
-      editor.getSelections()!.map((s) => s.toString()),
+      editor.getSelections().map((s) => s.toString()),
       [
         new Selection(6, 14, 6, 19),
         new Selection(6, 27, 6, 32),
@@ -1668,7 +1664,7 @@ suite("FindModel", () => {
       findModel.selectAllMatches();
 
       assert.deepStrictEqual(
-        editor.getSelections()!.map((s) => s.toString()),
+        editor.getSelections().map((s) => s.toString()),
         [
           new Selection(7, 14, 7, 19),
           new Selection(6, 14, 6, 19),
@@ -1678,7 +1674,7 @@ suite("FindModel", () => {
       );
 
       assert.deepStrictEqual(
-        editor.getSelection()!.toString(),
+        editor.getSelection().toString(),
         new Selection(7, 14, 7, 19).toString(),
       );
 
@@ -1742,7 +1738,7 @@ suite("FindModel", () => {
       ],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hello world, Hello!" << endl;',
     );
 
@@ -1757,21 +1753,21 @@ suite("FindModel", () => {
       ],
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hi world, Hello!" << endl;',
     );
 
     findModel.replace();
     assertFindState(editor, [8, 14, 8, 19], [8, 14, 8, 19], [[8, 14, 8, 19]]);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(7),
+      editor.getModel().getLineContent(7),
       '    cout << "hi world again" << endl;',
     );
 
     findModel.replace();
     assertFindState(editor, [8, 16, 8, 16], null, []);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(8),
+      editor.getModel().getLineContent(8),
       '    cout << "hi world again" << endl;',
     );
 
@@ -1819,7 +1815,7 @@ suite("FindModel", () => {
       );
 
       assert.strictEqual(
-        editor.getModel()!.getLineContent(8),
+        editor.getModel().getLineContent(8),
         '    cout << "Hello world again" << endl;',
       );
 
@@ -1834,21 +1830,21 @@ suite("FindModel", () => {
         ],
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(8),
+        editor.getModel().getLineContent(8),
         '    cout << "hi world again" << endl;',
       );
 
       findModel.replace();
       assertFindState(editor, [7, 14, 7, 19], [7, 14, 7, 19], [[7, 14, 7, 19]]);
       assert.strictEqual(
-        editor.getModel()!.getLineContent(6),
+        editor.getModel().getLineContent(6),
         '    cout << "hi world, Hello!" << endl;',
       );
 
       findModel.replace();
       assertFindState(editor, [7, 16, 7, 16], null, []);
       assert.strictEqual(
-        editor.getModel()!.getLineContent(7),
+        editor.getModel().getLineContent(7),
         '    cout << "hi world again" << endl;',
       );
 
@@ -1876,15 +1872,15 @@ suite("FindModel", () => {
     findModel.replaceAll();
 
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "hi world, Hello!" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(7),
+      editor.getModel().getLineContent(7),
       '    cout << "hi world again" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(8),
+      editor.getModel().getLineContent(8),
       '    cout << "hi world again" << endl;',
     );
 
@@ -1929,7 +1925,7 @@ suite("FindModel", () => {
         ],
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(6),
+        editor.getModel().getLineContent(6),
         '    cout << "hello world, Hello!" << endl;',
       );
 
@@ -1944,21 +1940,21 @@ suite("FindModel", () => {
         ],
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(6),
+        editor.getModel().getLineContent(6),
         '    cout << "hilo world, Hello!" << endl;',
       );
 
       findModel.replace();
       assertFindState(editor, [8, 14, 8, 19], [8, 14, 8, 19], [[8, 14, 8, 19]]);
       assert.strictEqual(
-        editor.getModel()!.getLineContent(7),
+        editor.getModel().getLineContent(7),
         '    cout << "hilo world again" << endl;',
       );
 
       findModel.replace();
       assertFindState(editor, [8, 18, 8, 18], null, []);
       assert.strictEqual(
-        editor.getModel()!.getLineContent(8),
+        editor.getModel().getLineContent(8),
         '    cout << "hilo world again" << endl;',
       );
 
@@ -1993,19 +1989,19 @@ suite("FindModel", () => {
       findModel.replaceAll();
 
       assert.strictEqual(
-        editor.getModel()!.getLineContent(6),
+        editor.getModel().getLineContent(6),
         '    cout << "hello girl, Hello!" << endl;',
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(7),
+        editor.getModel().getLineContent(7),
         '    cout << "hello girl again" << endl;',
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(8),
+        editor.getModel().getLineContent(8),
         '    cout << "Hello girl again" << endl;',
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(9),
+        editor.getModel().getLineContent(9),
         '    cout << "hellogirl again" << endl;',
       );
 
@@ -2041,11 +2037,11 @@ suite("FindModel", () => {
       findModel.replaceAll();
 
       assert.strictEqual(
-        editor.getModel()!.getLineContent(6),
+        editor.getModel().getLineContent(6),
         '    cout << "hello girl, Hello!" << endl;',
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(8),
+        editor.getModel().getLineContent(8),
         '    cout << "Hello girl again" << endl;',
       );
 
@@ -2083,19 +2079,19 @@ suite("FindModel", () => {
     findModel.replaceAll();
 
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << "goodbye world, Goodbye!" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(7),
+      editor.getModel().getLineContent(7),
       '    cout << "goodbye world again" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(8),
+      editor.getModel().getLineContent(8),
       '    cout << "Goodbye world again" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(9),
+      editor.getModel().getLineContent(9),
       '    cout << "goodbyeworld again" << endl;',
     );
 
@@ -2125,15 +2121,15 @@ suite("FindModel", () => {
     findModel.replaceAll();
     assertFindState(editor, [1, 1, 1, 1], null, []);
     assert.strictEqual(
-      editor.getModel()!.getLineContent(6),
+      editor.getModel().getLineContent(6),
       '    cout << " world, !" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(7),
+      editor.getModel().getLineContent(7),
       '    cout << " world again" << endl;',
     );
     assert.strictEqual(
-      editor.getModel()!.getLineContent(8),
+      editor.getModel().getLineContent(8),
       '    cout << " world again" << endl;',
     );
 
@@ -2148,7 +2144,7 @@ suite("FindModel", () => {
       for (let i = 0; i < 1100; i++) {
         initialText += "line" + i + "\n";
       }
-      editor.getModel()!.setValue(initialText);
+      editor.getModel().setValue(initialText);
       const findState = disposables.add(new FindReplaceState());
       findState.change(
         { searchString: "^", replaceString: "a ", isRegex: true },
@@ -2165,7 +2161,7 @@ suite("FindModel", () => {
         expectedText += "a line" + i + "\n";
       }
       expectedText += "a ";
-      assert.strictEqual(editor.getModel()!.getValue(), expectedText);
+      assert.strictEqual(editor.getModel().getValue(), expectedText);
 
       findModel.dispose();
       findState.dispose();
@@ -2198,15 +2194,15 @@ suite("FindModel", () => {
       findModel.replaceAll();
       assertFindState(editor, [1, 1, 1, 1], null, []);
       assert.strictEqual(
-        editor.getModel()!.getLineContent(6),
+        editor.getModel().getLineContent(6),
         '    cout << "hi world, Hello!" << endl;',
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(7),
+        editor.getModel().getLineContent(7),
         '    cout << "hi world again" << endl;',
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(9),
+        editor.getModel().getLineContent(9),
         '    cout << "hiworld again" << endl;',
       );
 

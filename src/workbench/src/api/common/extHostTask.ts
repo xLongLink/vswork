@@ -345,9 +345,7 @@ export namespace TaskDTO {
       value.execution &&
       value.execution instanceof types.CustomExecution
     ) {
-      execution = CustomExecutionDTO.from(
-        <types.CustomExecution>value.execution,
-      );
+      execution = CustomExecutionDTO.from(value.execution);
     }
 
     const definition: tasks.ITaskDefinitionDTO | undefined =
@@ -682,7 +680,7 @@ export abstract class ExtHostTaskBase
     if (!(execution instanceof TaskExecutionImpl)) {
       throw new Error("No valid task execution provided");
     }
-    return this._proxy.$terminateTask((execution as TaskExecutionImpl)._id);
+    return this._proxy.$terminateTask(execution._id);
   }
 
   public get onDidStartTask(): Event<vscode.TaskStartEvent> {

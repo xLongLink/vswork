@@ -661,7 +661,7 @@ suite("BlockedSessionsIndicatorModel", () => {
 
     // The user allows the pending approval — the session drops out immediately.
     model.dismissApproval({
-      session: s1 as unknown as ISession,
+      session: s1,
       approvalId: agentSessionApprovalId(first),
     });
     assert.deepStrictEqual(blockedIds(model), []);
@@ -678,7 +678,7 @@ suite("BlockedSessionsIndicatorModel", () => {
     const { model, blockedModel } = createModel();
     const s1 = new TestSession("s1");
     blockedModel.setBlocked([needsInput(s1)]);
-    model.ignoreSession(s1 as unknown as ISession);
+    model.ignoreSession(s1);
     assert.deepStrictEqual(blockedIds(model), []);
 
     blockedModel.setBlocked([]);
@@ -690,7 +690,7 @@ suite("BlockedSessionsIndicatorModel", () => {
     const { model, blockedModel } = createModel();
     const s1 = new TestSession("s1");
     blockedModel.setBlocked([failingCI(s1, "sha1")]);
-    model.ignoreSession(s1 as unknown as ISession);
+    model.ignoreSession(s1);
     assert.deepStrictEqual(blockedIds(model), []);
 
     blockedModel.setBlocked([failingCI(s1, "sha2")]);
@@ -704,7 +704,7 @@ suite("BlockedSessionsIndicatorModel", () => {
     const { model, blockedModel } = createModel();
     const s1 = new TestSession("s1");
     blockedModel.setBlocked([failingCI(s1, "sha1")]);
-    model.ignoreSession(s1 as unknown as ISession);
+    model.ignoreSession(s1);
 
     blockedModel.setBlocked([]);
     blockedModel.setBlocked([failingCI(s1, "sha1")]);
@@ -1489,7 +1489,7 @@ suite("BlockedSessionsIndicatorModel", () => {
 
 function needsInput(session: TestSession): IBlockedSession {
   return {
-    session: session as unknown as ISession,
+    session: session,
     reason: BlockedSessionReason.NeedsInput,
     occurrenceId: BlockedSessionReason.NeedsInput,
   };
@@ -1500,7 +1500,7 @@ function failingCI(
   headSha: string = "sha",
 ): IBlockedSession {
   return {
-    session: session as unknown as ISession,
+    session: session,
     reason: BlockedSessionReason.FailingCI,
     occurrenceId: `${BlockedSessionReason.FailingCI}:${headSha}`,
   };

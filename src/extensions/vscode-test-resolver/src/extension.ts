@@ -411,9 +411,7 @@ export function activate(context: vscode.ExtensionContext) {
 
             await new Promise((res, rej) => {
               remoteSocket
-                .on("data", (d) =>
-                  dataEmitter.fire(d as Uint8Array<ArrayBuffer>),
-                )
+                .on("data", (d) => dataEmitter.fire(d))
                 .on("error", (err) => {
                   rej();
                   closeEmitter.fire(err);

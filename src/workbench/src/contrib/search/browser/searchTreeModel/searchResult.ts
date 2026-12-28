@@ -101,7 +101,7 @@ export class SearchResultImpl extends Disposable implements ISearchResult {
     this._register(
       this.notebookEditorService.onDidAddNotebookEditor((widget) => {
         if (widget instanceof NotebookEditorWidget) {
-          this.onDidAddNotebookEditorWidget(<NotebookEditorWidget>widget);
+          this.onDidAddNotebookEditorWidget(widget);
         }
       }),
     );

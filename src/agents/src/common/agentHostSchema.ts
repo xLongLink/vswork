@@ -248,13 +248,11 @@ function buildAssert(schema: SessionConfigPropertySchema): AssertValidator {
     const propAsserts: Record<string, AssertValidator> = {};
     const properties = schema.properties ?? {};
     for (const key of Object.keys(properties)) {
-      propAsserts[key] = buildAssert(
-        properties[key] as SessionConfigPropertySchema,
-      );
+      propAsserts[key] = buildAssert(properties[key]);
     }
     const required = new Set(schema.required ?? []);
     const additionalAssert = schema.additionalProperties
-      ? buildAssert(schema.additionalProperties as SessionConfigPropertySchema)
+      ? buildAssert(schema.additionalProperties)
       : undefined;
     return (value, path) => {
       if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -284,7 +282,7 @@ function buildAssert(schema: SessionConfigPropertySchema): AssertValidator {
     };
   }
   if (schema.type === "array" && schema.items) {
-    const itemAssert = buildAssert(schema.items as SessionConfigPropertySchema);
+    const itemAssert = buildAssert(schema.items);
     return (value, path) => {
       if (!Array.isArray(value)) {
         throw invalidParams(path, "array", value);

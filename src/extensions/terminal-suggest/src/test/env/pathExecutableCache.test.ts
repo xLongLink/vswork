@@ -73,7 +73,7 @@ suite("PathExecutableCache", () => {
       strictEqual(labels.includes("symlink-executable.sh"), true);
       strictEqual(result?.completionResources?.size, 2);
 
-      const completionResources = result!.completionResources!;
+      const completionResources = result.completionResources;
       let realDocRaw: string | MarkdownString | undefined = undefined;
       let symlinkDocRaw: string | MarkdownString | undefined = undefined;
       for (const resource of completionResources) {

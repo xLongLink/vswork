@@ -512,7 +512,7 @@ suite("BaseLayoutController", () => {
     );
     assert.ok(panelCall);
     assert.strictEqual(
-      panelCall!.hidden,
+      panelCall.hidden,
       false,
       "panel should be visible for session 1",
     );
@@ -610,7 +610,7 @@ suite("BaseLayoutController", () => {
     );
     assert.ok(mainPanelCall);
     assert.strictEqual(
-      mainPanelCall!.hidden,
+      mainPanelCall.hidden,
       true,
       `resuming restores the currently-focused chat's own panel visibility`,
     );
@@ -622,7 +622,7 @@ suite("BaseLayoutController", () => {
     );
     assert.ok(peerPanelCall);
     assert.strictEqual(
-      peerPanelCall!.hidden,
+      peerPanelCall.hidden,
       false,
       `the peer chat's own panel visibility must be unaffected by a toggle made while suspended`,
     );
@@ -787,7 +787,7 @@ suite("BaseLayoutController", () => {
       StorageScope.WORKSPACE,
     );
     assert.ok(stored, "layout state should be written");
-    const entry = JSON.parse(stored!).find(
+    const entry = JSON.parse(stored).find(
       (e: any) => e.sessionResource === "session:1",
     );
     assert.strictEqual(entry.panelViewContainerId, "view.a");
@@ -1697,7 +1697,7 @@ suite("BaseLayoutController", () => {
       StorageScope.WORKSPACE,
     );
     assert.ok(stored, "layout state should be written");
-    const entry = JSON.parse(stored!).find(
+    const entry = JSON.parse(stored).find(
       (e: any) => e.sessionResource === "session:1",
     );
     assert.ok(entry, "session 1 entry should be persisted");
@@ -2373,7 +2373,7 @@ suite("BaseLayoutController", () => {
     );
     assert.ok(newStored, "new key should be written after migration");
 
-    const parsed = JSON.parse(newStored!);
+    const parsed = JSON.parse(newStored);
     const entry = parsed.find(
       (e: any) => e.sessionResource === "session:legacy",
     );

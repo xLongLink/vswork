@@ -2086,9 +2086,9 @@ suite("ChatTerminalToolOutputSection layout", () => {
   });
 
   function boxHeight(section: ChatTerminalToolOutputSection): string {
-    const scrollable = section.domNode.querySelector(
+    const scrollable = section.domNode.querySelector<HTMLElement>(
       ".monaco-scrollable-element",
-    ) as HTMLElement | null;
+    );
     return scrollable?.style.height ?? "";
   }
 

@@ -146,7 +146,7 @@ suite("Inline Edits", () => {
             .returns(theme);
           const state = model.state.get();
           assert.strictEqual(state?.kind, "inlineEdit");
-          const textModel = editor.getModel()!;
+          const textModel = editor.getModel();
           const preview = store.add(
             instantiationService.createInstance(
               LongDistancePreviewEditor,

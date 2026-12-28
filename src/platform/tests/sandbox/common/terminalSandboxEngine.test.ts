@@ -792,7 +792,7 @@ suite("TerminalSandboxEngine", () => {
     );
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath!)!);
+    const config = JSON.parse(createdFiles.get(configPath)!);
     ok(
       config.filesystem.allowWrite.includes("/workspace-b"),
       "Refreshed config should include the new write root",

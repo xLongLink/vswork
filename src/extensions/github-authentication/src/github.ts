@@ -1167,14 +1167,7 @@ export class GitHubSessionEngine
 
     const verifiedSessions = (await Promise.allSettled(sessionPromises))
       .filter((p) => p.status === "fulfilled")
-      .map(
-        (p) =>
-          (
-            p as PromiseFulfilledResult<
-              vscode.AuthenticationSession | undefined
-            >
-          ).value,
-      )
+      .map((p) => p.value)
       .filter(<T>(p?: T): p is T => Boolean(p));
 
     this._logger.info(`Got ${verifiedSessions.length} verified sessions.`);

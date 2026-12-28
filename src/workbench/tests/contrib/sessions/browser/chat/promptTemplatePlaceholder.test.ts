@@ -37,7 +37,7 @@ suite("PromptTemplatePlaceholderController", () => {
 
         const placeholderOffset = prompt.indexOf(placeholder);
         const decorationsBefore = editor
-          .getModel()!
+          .getModel()
           .getAllDecorations()
           .filter(
             (decoration) =>
@@ -50,7 +50,7 @@ suite("PromptTemplatePlaceholderController", () => {
           new Position(1, placeholderOffset + 2),
         );
         const decorationsAfter = editor
-          .getModel()!
+          .getModel()
           .getAllDecorations()
           .filter(
             (decoration) =>

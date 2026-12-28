@@ -10,7 +10,6 @@ import { FindMatch, ITextModel } from "@vswork/editor/common/model.js";
 import {
   ISearchRange,
   ITextQuery,
-  ITextSearchContext,
   ITextSearchResult,
   QueryType,
 } from "../../../../src/services/search/common/search.js";
@@ -208,12 +207,12 @@ suite("SearchHelpers", () => {
       assert.deepStrictEqual(
         getTextSearchMatchWithModelContext(matches, mockTextModel, getQuery(1)),
         [
-          <ITextSearchContext>{
+          {
             text: "1",
             lineNumber: 1,
           },
           ...matches,
-          <ITextSearchContext>{
+          {
             text: "4",
             lineNumber: 4,
           },
@@ -252,11 +251,11 @@ suite("SearchHelpers", () => {
         getTextSearchMatchWithModelContext(matches, mockTextModel, getQuery(1)),
         [
           matches[0],
-          <ITextSearchContext>{
+          {
             text: "2",
             lineNumber: 2,
           },
-          <ITextSearchContext>{
+          {
             text: "" + (MOCK_LINE_COUNT - 1),
             lineNumber: MOCK_LINE_COUNT - 1,
           },

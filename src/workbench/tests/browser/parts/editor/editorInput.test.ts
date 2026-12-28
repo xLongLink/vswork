@@ -150,7 +150,7 @@ suite("EditorInput", () => {
     assert.ok(!isEditorInput({}));
 
     assert.ok(!isResourceEditorInput(input));
-    assert.ok(!isUntitledResourceEditorInput(input as any));
+    assert.strictEqual(isUntitledResourceEditorInput(input), false);
     assert.ok(!isResourceDiffEditorInput(input));
     assert.ok(!isResourceMergeEditorInput(input));
     assert.ok(!isResourceSideBySideEditorInput(input));

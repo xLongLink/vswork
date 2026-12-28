@@ -4021,7 +4021,7 @@ export class Repository {
       .split("\n")
       .filter((line) => !!line)
       .map(fn)
-      .filter((ref) => !!ref) as Ref[];
+      .filter((ref) => !!ref);
   }
 
   async getStashes(): Promise<Stash[]> {

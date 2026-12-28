@@ -77,7 +77,6 @@ import {
   IPreparedToolInvocation,
   IToolData,
   IToolImpl,
-  IToolInvocation,
   IToolInvocationPreparationContext,
   IToolResult,
   ToolDataSource,
@@ -494,7 +493,7 @@ suite("RunInTerminalTool", () => {
         explanation: "Print hello to the console",
         goal: "Print hello",
         ...params,
-      } as IRunInTerminalInputParams,
+      },
     } as IToolInvocationPreparationContext;
 
     const result = await runInTerminalTool.prepareToolInvocation(
@@ -513,7 +512,7 @@ suite("RunInTerminalTool", () => {
       explanation: "Print hello to the console",
       goal: "Print hello",
       ...params,
-    } as IRunInTerminalInputParams;
+    };
     const preparedInvocation = await runInTerminalTool.prepareToolInvocation(
       { parameters } as IToolInvocationPreparationContext,
       CancellationToken.None,
@@ -537,7 +536,7 @@ suite("RunInTerminalTool", () => {
         },
         toolSpecificData: preparedInvocation.toolSpecificData,
         selectedCustomButton,
-      } as IToolInvocation,
+      },
       countTokens,
       noProgress,
       CancellationToken.None,
@@ -574,10 +573,7 @@ suite("RunInTerminalTool", () => {
       "Expected confirmation messages for non-approved command",
     );
     if (expectedTitle) {
-      strictEqual(
-        preparedInvocation.confirmationMessages!.title,
-        expectedTitle,
-      );
+      strictEqual(preparedInvocation.confirmationMessages.title, expectedTitle);
     }
   }
 
@@ -851,26 +847,20 @@ suite("RunInTerminalTool", () => {
       const toolData = await instantiationService.invokeFunction(
         createRunInTerminalToolData,
       );
-      const properties = toolData.inputSchema?.properties as
-        Record<string, object> | undefined;
+      const properties = toolData.inputSchema?.properties;
       const requestUnsandboxedExecutionProperty =
-        properties?.requestUnsandboxedExecution as
-          { description?: string } | undefined;
+        properties?.requestUnsandboxedExecution;
       const requestUnsandboxedExecutionReasonProperty =
-        properties?.requestUnsandboxedExecutionReason as
-          { description?: string } | undefined;
-      const requestAllowNetworkProperty = properties?.requestAllowNetwork as
-        { description?: string } | undefined;
+        properties?.requestUnsandboxedExecutionReason;
+      const requestAllowNetworkProperty = properties?.requestAllowNetwork;
       const requestAllowNetworkReasonProperty =
-        properties?.requestAllowNetworkReason as
-          { description?: string } | undefined;
+        properties?.requestAllowNetworkReason;
       const requestFileValidationCheckProperty =
         properties?.requestFileValidationCheck as
           | { description?: string; type?: string; items?: { type?: string } }
           | undefined;
       const requestFileValidationCheckReasonProperty =
-        properties?.requestFileValidationCheckReason as
-          { description?: string } | undefined;
+        properties?.requestFileValidationCheckReason;
 
       ok(
         properties?.requestUnsandboxedExecution,
@@ -958,8 +948,7 @@ suite("RunInTerminalTool", () => {
       const toolData = await instantiationService.invokeFunction(
         createRunInTerminalToolData,
       );
-      const properties = toolData.inputSchema?.properties as
-        Record<string, object> | undefined;
+      const properties = toolData.inputSchema?.properties;
 
       ok(
         !properties?.requestUnsandboxedExecution,
@@ -995,8 +984,7 @@ suite("RunInTerminalTool", () => {
       const toolData = await instantiationService.invokeFunction(
         createRunInTerminalToolData,
       );
-      const properties = toolData.inputSchema?.properties as
-        Record<string, object> | undefined;
+      const properties = toolData.inputSchema?.properties;
 
       ok(
         !properties?.requestAllowNetwork,
@@ -1018,8 +1006,7 @@ suite("RunInTerminalTool", () => {
       const toolData = await instantiationService.invokeFunction(
         createRunInTerminalToolData,
       );
-      const properties = toolData.inputSchema?.properties as
-        Record<string, object> | undefined;
+      const properties = toolData.inputSchema?.properties;
 
       ok(
         !properties?.allowToRunUnsandboxedCommands,
@@ -1057,8 +1044,7 @@ suite("RunInTerminalTool", () => {
       const toolDataBefore = await instantiationService.invokeFunction(
         createRunInTerminalToolData,
       );
-      const propertiesBefore = toolDataBefore.inputSchema?.properties as
-        Record<string, object> | undefined;
+      const propertiesBefore = toolDataBefore.inputSchema?.properties;
       ok(
         !propertiesBefore?.requestUnsandboxedExecution,
         "Expected no requestUnsandboxedExecution before enabling sandbox",
@@ -1074,8 +1060,7 @@ suite("RunInTerminalTool", () => {
       const toolDataAfter = await instantiationService.invokeFunction(
         createRunInTerminalToolData,
       );
-      const propertiesAfter = toolDataAfter.inputSchema?.properties as
-        Record<string, object> | undefined;
+      const propertiesAfter = toolDataAfter.inputSchema?.properties;
       ok(
         propertiesAfter?.requestUnsandboxedExecution,
         "Expected requestUnsandboxedExecution after enabling sandbox",
@@ -2776,8 +2761,8 @@ suite("RunInTerminalTool", () => {
 
       // Verify that auto-approve information is included
       ok(result?.toolSpecificData, "Expected toolSpecificData to be defined");
-      const terminalData = result!
-        .toolSpecificData as IChatTerminalToolInvocationData;
+      const terminalData =
+        result.toolSpecificData as IChatTerminalToolInvocationData;
       ok(
         terminalData.autoApproveInfo,
         "Expected autoApproveInfo to be defined for auto-approved background command",
@@ -4161,7 +4146,7 @@ suite("RunInTerminalTool", () => {
         runInTerminalTool.sessionTerminalAssociations.get(sessionResource);
       ok(cachedTerminal, "Cached terminal should exist in the map");
       strictEqual(
-        cachedTerminal!.instance.isDisposed,
+        cachedTerminal.instance.isDisposed,
         true,
         "Cached terminal should be disposed",
       );
@@ -4359,11 +4344,6 @@ suite("RunInTerminalTool", () => {
       onDidDetectSensitiveInputNeeded: Event.None,
       continueMonitoringAsync: () => {},
       dispose: () => {},
-    } as unknown as {
-      onDidDetectInputNeeded: Event<void>;
-      onDidDetectSensitiveInputNeeded: Event<void>;
-      continueMonitoringAsync: () => void;
-      dispose: () => void;
     };
 
     const toolSpecificData = {
@@ -4457,11 +4437,6 @@ suite("RunInTerminalTool", () => {
       onDidDetectSensitiveInputNeeded: Event.None,
       continueMonitoringAsync: () => {},
       dispose: () => {},
-    } as unknown as {
-      onDidDetectInputNeeded: Event<void>;
-      onDidDetectSensitiveInputNeeded: Event<void>;
-      continueMonitoringAsync: () => void;
-      dispose: () => void;
     };
 
     const toolSpecificData = {
@@ -4561,11 +4536,6 @@ suite("RunInTerminalTool", () => {
       onDidDetectSensitiveInputNeeded: Event.None,
       continueMonitoringAsync: () => {},
       dispose: () => {},
-    } as unknown as {
-      onDidDetectInputNeeded: Event<void>;
-      onDidDetectSensitiveInputNeeded: Event<void>;
-      continueMonitoringAsync: () => void;
-      dispose: () => void;
     };
 
     const toolSpecificData = {
@@ -4661,11 +4631,6 @@ suite("RunInTerminalTool", () => {
       onDidDetectSensitiveInputNeeded: Event.None,
       continueMonitoringAsync: () => {},
       dispose: () => {},
-    } as unknown as {
-      onDidDetectInputNeeded: Event<void>;
-      onDidDetectSensitiveInputNeeded: Event<void>;
-      continueMonitoringAsync: () => void;
-      dispose: () => void;
     };
 
     const toolSpecificData = {
@@ -5108,7 +5073,7 @@ suite("RunInTerminalTool", () => {
           const result =
             await runInTerminalTool.profileFetcher.getCopilotProfile();
           strictEqual(typeof result, "object");
-          strictEqual((result as ITerminalProfile).path, "bash");
+          strictEqual(result.path, "bash");
         },
       );
     });
@@ -5656,8 +5621,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
 
     const toolDataBefore = registeredToolData.get(TerminalToolId.RunInTerminal);
     ok(toolDataBefore, "Expected run_in_terminal tool to be registered");
-    const propertiesBefore = toolDataBefore.inputSchema?.properties as
-      Record<string, object> | undefined;
+    const propertiesBefore = toolDataBefore.inputSchema?.properties;
     ok(
       !propertiesBefore?.requestUnsandboxedExecution,
       "Expected no requestUnsandboxedExecution before enabling sandbox",
@@ -5681,8 +5645,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
 
     const toolDataAfter = registeredToolData.get(TerminalToolId.RunInTerminal);
     ok(toolDataAfter, "Expected run_in_terminal tool to still be registered");
-    const propertiesAfter = toolDataAfter.inputSchema?.properties as
-      Record<string, object> | undefined;
+    const propertiesAfter = toolDataAfter.inputSchema?.properties;
     ok(
       propertiesAfter?.requestUnsandboxedExecution,
       "Expected requestUnsandboxedExecution after enabling sandbox",
@@ -5695,8 +5658,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
 
     const toolDataBefore = registeredToolData.get(TerminalToolId.RunInTerminal);
     ok(toolDataBefore, "Expected run_in_terminal tool to be registered");
-    const propertiesBefore = toolDataBefore.inputSchema?.properties as
-      Record<string, object> | undefined;
+    const propertiesBefore = toolDataBefore.inputSchema?.properties;
     ok(
       propertiesBefore?.requestUnsandboxedExecution,
       "Expected requestUnsandboxedExecution before disabling unsandboxed commands",
@@ -5720,8 +5682,7 @@ suite("ChatAgentToolsContribution - tool registration refresh", () => {
 
     const toolDataAfter = registeredToolData.get(TerminalToolId.RunInTerminal);
     ok(toolDataAfter, "Expected run_in_terminal tool to still be registered");
-    const propertiesAfter = toolDataAfter.inputSchema?.properties as
-      Record<string, object> | undefined;
+    const propertiesAfter = toolDataAfter.inputSchema?.properties;
     ok(
       !propertiesAfter?.requestUnsandboxedExecution,
       "Expected requestUnsandboxedExecution to be removed after disabling unsandboxed commands",

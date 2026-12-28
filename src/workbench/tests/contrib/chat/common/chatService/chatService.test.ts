@@ -2416,7 +2416,7 @@ suite("ChatService", () => {
 
     const testService = createChatService();
     const restored = testDisposables.add(
-      testService.loadSessionFromData(serializedChatData)!,
+      testService.loadSessionFromData(serializedChatData),
     );
     const request = restored.object.getRequests()[0];
     const viewModel = testDisposables.add(
@@ -2475,7 +2475,7 @@ suite("ChatService", () => {
     );
 
     const restored = testDisposables.add(
-      createChatService().loadSessionFromData(serialized)!,
+      createChatService().loadSessionFromData(serialized),
     );
 
     assert.deepStrictEqual(restored.object.getRequests()[0].origin, {
@@ -12191,7 +12191,7 @@ suite("ChatService", () => {
       const restored = testDisposables.add(
         restoredService.loadSessionFromData(
           JSON.parse(JSON.stringify(model.object)),
-        )!,
+        ),
       );
       const restoredRequest = restored.object.getRequests()[0];
       const restoredViewModel = testDisposables.add(

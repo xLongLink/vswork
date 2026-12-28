@@ -354,7 +354,7 @@ export class CodeCoverageDecorations
       toDisposable(() => {
         this.hoveredSubject = undefined;
         model.changeDecorations((e) => {
-          e.changeDecorationOptions(decoration!.id, decoration!.deco.options);
+          e.changeDecorationOptions(decoration.id, decoration.deco.options);
         });
       }),
     );

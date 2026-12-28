@@ -59,7 +59,7 @@ suite("InputEditorCommandArgumentHint", () => {
       const store = new DisposableStore();
       try {
         const realSet = editor.setDecorationsByType.bind(editor);
-        editor.setDecorationsByType = ((
+        editor.setDecorationsByType = (
           desc: string,
           key: string,
           opts: IDecorationOptions[],
@@ -69,7 +69,7 @@ suite("InputEditorCommandArgumentHint", () => {
             onDecorations?.(opts);
           }
           return realSet(desc, key, opts);
-        }) as typeof editor.setDecorationsByType;
+        };
 
         const parsedInputEmitter = store.add(new Emitter<void>());
         const referencesEmitter = store.add(new Emitter<void>());

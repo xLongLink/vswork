@@ -794,9 +794,9 @@ suite("Sessions chat window provider", () => {
         shownChat: shown.shownChat.get()?.resource.path,
       };
     };
-    store.add(content.bind!(window, windowInstantiationService));
+    store.add(content.bind(window, windowInstantiationService));
     activeChat.set(URI.parse("test:/second"), undefined);
-    const host = content.services!.get(ISessionHost) as ISessionHost;
+    const host = content.services.get(ISessionHost) as ISessionHost;
     const contextKeyService = windowInstantiationService.invokeFunction(
       (accessor) => accessor.get(IContextKeyService),
     );
@@ -866,9 +866,7 @@ suite("Sessions chat window provider", () => {
     const content = (await provider.resolveContent(session.resource))!;
     await content.resolveChat(session.resource);
     const beforeBind = [...events];
-    const binding = store.add(
-      content.bind!(window, windowInstantiationService),
-    );
+    const binding = store.add(content.bind(window, windowInstantiationService));
     const afterBind = [...events];
     binding.dispose();
     const afterUnbind = [...events];
@@ -1213,7 +1211,7 @@ suite("Sessions chat window provider", () => {
     const content = store.add(
       (await provider.resolveContent(session.resource))!,
     );
-    store.add(content.bind!(window, windowInstantiationService));
+    store.add(content.bind(window, windowInstantiationService));
     // The views of their editors: the side chat's shows, the main chat's while its layout shows the chat, not EditorOnly.
     const mainVisible = observableValue("mainVisible", false);
     for (const [resource, visible] of [
@@ -1340,7 +1338,7 @@ suite("Sessions chat window provider", () => {
     const content = store.add(
       (await provider.resolveContent(session.resource))!,
     );
-    store.add(content.bind!(window, windowInstantiationService));
+    store.add(content.bind(window, windowInstantiationService));
     const subagent = (await content.resolveChat(URI.parse("test:/subagent")))!;
     let open = true;
     editorGroups.push(
@@ -1387,7 +1385,7 @@ suite("Sessions chat window provider", () => {
     const content = store.add(
       (await provider.resolveContent(session.resource))!,
     );
-    store.add(content.bind!(window, windowInstantiationService));
+    store.add(content.bind(window, windowInstantiationService));
     const subagent = (await content.resolveChat(URI.parse("test:/subagent")))!;
     editorGroups.push(
       upcastPartial<IEditorGroup>({
@@ -1537,7 +1535,7 @@ suite("Sessions chat window provider", () => {
     const chat = asWindowChat(
       (await content.resolveChat(URI.parse("test:/moved")))!,
     );
-    store.add(content.bind!(window, windowInstantiationService));
+    store.add(content.bind(window, windowInstantiationService));
     const before = chat.session.get() === from;
 
     transaction((tx) => {
@@ -1690,7 +1688,7 @@ suite("Sessions chat window provider", () => {
       }),
     );
 
-    store.add(content.bind!(window, windowInstantiationService));
+    store.add(content.bind(window, windowInstantiationService));
     const withTab = {
       name: chat.input.getName(),
       cannotClose: chat.input.hasCapability(
@@ -2564,7 +2562,7 @@ suite("Sessions chat window provider", () => {
       (await services.provider.resolveContent(sessions[0].resource))!,
     );
     await content.resolveChat(URI.parse("test:/main"));
-    store.add(content.bind!(window, services.windowInstantiationService));
+    store.add(content.bind(window, services.windowInstantiationService));
     const opened: IChatWindowChat[] = [];
     services.opening.onOpen = async (chat) => {
       const resolved = await content.resolveChat(chat);

@@ -360,8 +360,7 @@ function makeTerminalInstance(id: number, cwd: string): TestTerminalInstance {
   let initialCwdBarrier: Promise<void> | undefined;
   let processReady = Promise.resolve();
   let processStarting = false;
-  let shellLaunchConfig: ITerminalInstance["shellLaunchConfig"] =
-    {} as ITerminalInstance["shellLaunchConfig"];
+  let shellLaunchConfig: ITerminalInstance["shellLaunchConfig"] = {};
   const capabilities = {
     get(cap: TerminalCapability) {
       if (
@@ -1533,7 +1532,7 @@ suite("SessionsTerminalContribution", () => {
       hostLabel: "one",
       isRemotePty: true,
       isFeatureTerminal: false,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     const ready = viewTerminal._testSetProcessStarting();
     terminalInstances.set(viewTerminal.instanceId, viewTerminal);
     terminalGroupCount = 1;
@@ -1585,7 +1584,7 @@ suite("SessionsTerminalContribution", () => {
       hostLabel: "remote-test",
       isRemotePty: true,
       isFeatureTerminal: false,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     agentHostTerminalAddressById.set(viewTerminal.instanceId, "remote-test");
     // The terminal group fires onDidCreateInstance before it adds the instance to its group,
     // and a remote session's cwd needs no check on disk before the session's terminals are read.
@@ -1637,7 +1636,7 @@ suite("SessionsTerminalContribution", () => {
       hostLabel: "one",
       isRemotePty: true,
       isFeatureTerminal: false,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(otherHostTerminal.instanceId, otherHostTerminal);
     terminalGroupCount = 1;
     agentHostTerminalAddressById.set(
@@ -1694,7 +1693,7 @@ suite("SessionsTerminalContribution", () => {
       hostLabel: "one",
       isRemotePty: true,
       isFeatureTerminal: false,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(otherTerminal.instanceId, otherTerminal);
     terminalGroupCount = 1;
     onDidCreateInstance.fire(otherTerminal);
@@ -1741,7 +1740,7 @@ suite("SessionsTerminalContribution", () => {
       },
       name: "Contributed",
       isFeatureTerminal: false,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(viewTerminal.instanceId, viewTerminal);
     terminalGroupCount = 1;
     onDidCreateInstance.fire(viewTerminal);
@@ -1902,14 +1901,14 @@ suite("SessionsTerminalContribution", () => {
     );
     extensionTerminal._testSetShellLaunchConfig({
       isExtensionOwnedTerminal: true,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     const taskTerminal = makeTerminalInstance(
       nextInstanceId++,
       URI.file("/elsewhere").fsPath,
     );
     taskTerminal._testSetShellLaunchConfig({
       type: "Task",
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     for (const unrelated of [editorTerminal, extensionTerminal, taskTerminal]) {
       terminalInstances.set(unrelated.instanceId, unrelated);
       onDidCreateInstance.fire(unrelated);
@@ -2064,7 +2063,7 @@ suite("SessionsTerminalContribution", () => {
       },
       name: "Task: build",
       isFeatureTerminal: false,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     taskTerminal._testSetProcessStarting();
     terminalInstances.set(taskTerminal.instanceId, taskTerminal);
     terminalGroupCount++;
@@ -4740,7 +4739,7 @@ suite("SessionsTerminalContribution", () => {
     );
     restoredInstance._testSetShellLaunchConfig({
       attachPersistentProcess: {} as never,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     restoredInstance.getInitialCwd = () =>
       new Promise<string>((resolve) => {
         resolveInitialCwd = resolve;
@@ -4995,7 +4994,7 @@ suite("SessionsTerminalContribution", () => {
     );
     toolTerminal._testSetShellLaunchConfig({
       hideFromUser: true,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(toolTerminal.instanceId, toolTerminal);
 
     // Archiving flips the active session away, so the archived session's
@@ -5051,7 +5050,7 @@ suite("SessionsTerminalContribution", () => {
     );
     toolTerminal._testSetShellLaunchConfig({
       hideFromUser: true,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(toolTerminal.instanceId, toolTerminal);
 
     // Switch focus away so the regular terminal is no longer the protected active instance.
@@ -5103,7 +5102,7 @@ suite("SessionsTerminalContribution", () => {
     const toolTerminal = makeTerminalInstance(nextInstanceId++, cwd1.fsPath);
     toolTerminal._testSetShellLaunchConfig({
       hideFromUser: true,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(toolTerminal.instanceId, toolTerminal);
 
     // Switch to cwd2
@@ -5130,7 +5129,7 @@ suite("SessionsTerminalContribution", () => {
     const toolTerminal = makeTerminalInstance(nextInstanceId++, cwd.fsPath);
     toolTerminal._testSetShellLaunchConfig({
       hideFromUser: true,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(toolTerminal.instanceId, toolTerminal);
 
     // ensureTerminal should not find the tool terminal, so it creates a new one
@@ -5158,7 +5157,7 @@ suite("SessionsTerminalContribution", () => {
     toolTerminal._testSetShellLaunchConfig({
       hideFromUser: true,
       attachPersistentProcess: {} as never,
-    } as ITerminalInstance["shellLaunchConfig"]);
+    });
     terminalInstances.set(toolTerminal.instanceId, toolTerminal);
 
     onDidCreateInstance.fire(toolTerminal);

@@ -97,7 +97,7 @@ suite("IntervalTree 1", () => {
         }
         const nodeId = ++this._lastNodeId;
         this._treeNodes[nodeId] = new IntervalNode(null!, op.begin, op.end);
-        this._tree.insert(this._treeNodes[nodeId]!);
+        this._tree.insert(this._treeNodes[nodeId]);
         this._oracleNodes[nodeId] = this._oracle.insert(
           new Interval(op.begin, op.end),
         );

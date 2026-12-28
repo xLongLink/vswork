@@ -197,16 +197,16 @@ suite("SessionsLifecycleTracker", () => {
 
     assert.ok(summary);
     assert.strictEqual(
-      summary!.agentSessionId,
+      summary.agentSessionId,
       "640d87e741e6aa4c669a82a4cd304787960513ab",
     );
-    assert.strictEqual(summary!.providerId, "remote-agent-host");
-    assert.strictEqual(summary!.providerType, "test-type");
-    assert.strictEqual(summary!.doneReason, "archived");
-    assert.strictEqual(summary!.requestsSent, 1);
-    assert.strictEqual(summary!.feedbackAdded, 2);
-    assert.strictEqual(summary!.commit, 1);
-    assert.strictEqual(summary!.firstRequestSentInThisClient, true);
+    assert.strictEqual(summary.providerId, "remote-agent-host");
+    assert.strictEqual(summary.providerType, "test-type");
+    assert.strictEqual(summary.doneReason, "archived");
+    assert.strictEqual(summary.requestsSent, 1);
+    assert.strictEqual(summary.feedbackAdded, 2);
+    assert.strictEqual(summary.commit, 1);
+    assert.strictEqual(summary.firstRequestSentInThisClient, true);
     assert.strictEqual(tracker.isTracked(session.sessionId), false);
   });
 
@@ -229,9 +229,9 @@ suite("SessionsLifecycleTracker", () => {
       session,
     );
     assert.ok(summary);
-    assert.strictEqual(summary!.feedbackAdded, 1);
-    assert.strictEqual(summary!.requestsSent, 1);
-    assert.strictEqual(summary!.appLaunchesSinceFirstObserved, 1);
+    assert.strictEqual(summary.feedbackAdded, 1);
+    assert.strictEqual(summary.requestsSent, 1);
+    assert.strictEqual(summary.appLaunchesSinceFirstObserved, 1);
   });
 
   test("chatCount increments once per recordRequestSent call", () => {
@@ -245,8 +245,8 @@ suite("SessionsLifecycleTracker", () => {
     const summary = tracker.finalize(session.sessionId, "archived", session);
 
     assert.ok(summary);
-    assert.strictEqual(summary!.chatCount, 3);
-    assert.strictEqual(summary!.requestsSent, 3);
+    assert.strictEqual(summary.chatCount, 3);
+    assert.strictEqual(summary.requestsSent, 3);
   });
 
   test("getTrackedEntries returns sessionId plus providerId for each entry", () => {
@@ -274,7 +274,7 @@ suite("SessionsLifecycleTracker", () => {
       session,
     );
     assert.ok(localSummary);
-    assert.strictEqual(localSummary!.doneReason, "archived");
+    assert.strictEqual(localSummary.doneReason, "archived");
 
     const deferredSummary = tracker.finalize(
       session.sessionId,
@@ -292,9 +292,9 @@ suite("SessionsLifecycleTracker", () => {
     assert.strictEqual(tracker.isTracked(session.sessionId), true);
     const summary = tracker.finalize(session.sessionId, "archived", session);
     assert.ok(summary);
-    assert.strictEqual(summary!.commit, 1);
-    assert.strictEqual(summary!.requestsSent, 0);
-    assert.strictEqual(summary!.firstRequestSentInThisClient, false);
+    assert.strictEqual(summary.commit, 1);
+    assert.strictEqual(summary.requestsSent, 0);
+    assert.strictEqual(summary.firstRequestSentInThisClient, false);
   });
 
   test("addTypedCharacters accumulates for tracked sessions and never starts tracking", () => {
@@ -419,11 +419,11 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        chatRenamed: summary!.chatRenamed,
-        taskRun: summary!.taskRun,
-        mergePullRequest: summary!.mergePullRequest,
-        fixCIChecks: summary!.fixCIChecks,
-        commit: summary!.commit,
+        chatRenamed: summary.chatRenamed,
+        taskRun: summary.taskRun,
+        mergePullRequest: summary.mergePullRequest,
+        fixCIChecks: summary.fixCIChecks,
+        commit: summary.commit,
       },
       {
         chatRenamed: 2,
@@ -500,9 +500,9 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        filesChanged: summary!.filesChanged,
-        linesAdded: summary!.linesAdded,
-        linesDeleted: summary!.linesDeleted,
+        filesChanged: summary.filesChanged,
+        linesAdded: summary.linesAdded,
+        linesDeleted: summary.linesDeleted,
       },
       {
         filesChanged: 17,
@@ -526,9 +526,9 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        filesChanged: summary!.filesChanged,
-        linesAdded: summary!.linesAdded,
-        linesDeleted: summary!.linesDeleted,
+        filesChanged: summary.filesChanged,
+        linesAdded: summary.linesAdded,
+        linesDeleted: summary.linesDeleted,
       },
       {
         filesChanged: 2,
@@ -554,10 +554,10 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        isolationKind: summary!.isolationKind,
-        hasGitRepository: summary!.hasGitRepository,
-        isVirtualWorkspace: summary!.isVirtualWorkspace,
-        workspaceHash: summary!.workspaceHash,
+        isolationKind: summary.isolationKind,
+        hasGitRepository: summary.hasGitRepository,
+        isVirtualWorkspace: summary.isVirtualWorkspace,
+        workspaceHash: summary.workspaceHash,
       },
       {
         isolationKind: "worktree",
@@ -581,9 +581,9 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        isolationKind: summary!.isolationKind,
-        hasGitRepository: summary!.hasGitRepository,
-        isVirtualWorkspace: summary!.isVirtualWorkspace,
+        isolationKind: summary.isolationKind,
+        hasGitRepository: summary.hasGitRepository,
+        isVirtualWorkspace: summary.isVirtualWorkspace,
       },
       {
         isolationKind: "folder",
@@ -609,10 +609,10 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        isMultiRoot: summary!.isMultiRoot,
-        folderCount: summary!.folderCount,
-        gitFolderCount: summary!.gitFolderCount,
-        nonGitFolderCount: summary!.nonGitFolderCount,
+        isMultiRoot: summary.isMultiRoot,
+        folderCount: summary.folderCount,
+        gitFolderCount: summary.gitFolderCount,
+        nonGitFolderCount: summary.nonGitFolderCount,
       },
       {
         isMultiRoot: true,
@@ -649,10 +649,10 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        isMultiRoot: summary!.isMultiRoot,
-        folderCount: summary!.folderCount,
-        gitFolderCount: summary!.gitFolderCount,
-        nonGitFolderCount: summary!.nonGitFolderCount,
+        isMultiRoot: summary.isMultiRoot,
+        folderCount: summary.folderCount,
+        gitFolderCount: summary.gitFolderCount,
+        nonGitFolderCount: summary.nonGitFolderCount,
       },
       {
         isMultiRoot: true,
@@ -969,8 +969,8 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        hasWorktreeCreatedTask: summary!.hasWorktreeCreatedTask,
-        configuredTasksCount: summary!.configuredTasksCount,
+        hasWorktreeCreatedTask: summary.hasWorktreeCreatedTask,
+        configuredTasksCount: summary.configuredTasksCount,
       },
       {
         hasWorktreeCreatedTask: true,
@@ -997,8 +997,8 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        hasWorktreeCreatedTask: summary!.hasWorktreeCreatedTask,
-        configuredTasksCount: summary!.configuredTasksCount,
+        hasWorktreeCreatedTask: summary.hasWorktreeCreatedTask,
+        configuredTasksCount: summary.configuredTasksCount,
       },
       {
         hasWorktreeCreatedTask: false,
@@ -1015,8 +1015,8 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        hasWorktreeCreatedTask: summary!.hasWorktreeCreatedTask,
-        configuredTasksCount: summary!.configuredTasksCount,
+        hasWorktreeCreatedTask: summary.hasWorktreeCreatedTask,
+        configuredTasksCount: summary.configuredTasksCount,
       },
       {
         hasWorktreeCreatedTask: undefined,
@@ -1152,9 +1152,9 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        userSessionsTotal: summary!.userSessionsTotal,
-        userSessionsInWorkspace: summary!.userSessionsInWorkspace,
-        userSessionsForProvider: summary!.userSessionsForProvider,
+        userSessionsTotal: summary.userSessionsTotal,
+        userSessionsInWorkspace: summary.userSessionsInWorkspace,
+        userSessionsForProvider: summary.userSessionsForProvider,
       },
       {
         userSessionsTotal: 3,
@@ -1262,9 +1262,9 @@ suite("SessionsLifecycleTracker", () => {
     assert.ok(summary);
     assert.deepStrictEqual(
       {
-        userSessionsTotal: summary!.userSessionsTotal,
-        userSessionsInWorkspace: summary!.userSessionsInWorkspace,
-        userSessionsForProvider: summary!.userSessionsForProvider,
+        userSessionsTotal: summary.userSessionsTotal,
+        userSessionsInWorkspace: summary.userSessionsInWorkspace,
+        userSessionsForProvider: summary.userSessionsForProvider,
       },
       {
         userSessionsTotal: 0,

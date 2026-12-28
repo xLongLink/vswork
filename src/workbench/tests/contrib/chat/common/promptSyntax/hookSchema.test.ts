@@ -785,7 +785,7 @@ suite("HookSchema", () => {
 
       assert.strictEqual(result[HookType.PreToolUse]?.length, 1);
       assert.strictEqual(
-        result[HookType.PreToolUse]![0].command,
+        result[HookType.PreToolUse][0].command,
         "./scripts/validate.sh",
       );
     });
@@ -819,7 +819,7 @@ suite("HookSchema", () => {
 
       assert.strictEqual(result[HookType.PreToolUse]?.length, 1);
       assert.strictEqual(
-        result[HookType.PreToolUse]![0].command,
+        result[HookType.PreToolUse][0].command,
         "./scripts/validate-readonly.sh",
       );
     });
@@ -853,12 +853,12 @@ suite("HookSchema", () => {
 
       assert.strictEqual(result[HookType.PreToolUse]?.length, 1);
       assert.strictEqual(
-        result[HookType.PreToolUse]![0].command,
+        result[HookType.PreToolUse][0].command,
         "./scripts/pre.sh",
       );
       assert.strictEqual(result[HookType.PostToolUse]?.length, 1);
       assert.strictEqual(
-        result[HookType.PostToolUse]![0].command,
+        result[HookType.PostToolUse][0].command,
         "./scripts/lint.sh",
       );
     });
@@ -900,7 +900,7 @@ suite("HookSchema", () => {
 
       assert.strictEqual(result[HookType.PreToolUse]?.length, 1);
       assert.strictEqual(
-        result[HookType.PreToolUse]![0].command,
+        result[HookType.PreToolUse][0].command,
         "./scripts/validate.sh",
       );
     });
@@ -924,7 +924,7 @@ suite("HookSchema", () => {
 
       assert.strictEqual(result[HookType.SessionStart]?.length, 1);
       assert.deepStrictEqual(
-        result[HookType.SessionStart]![0].cwd,
+        result[HookType.SessionStart][0].cwd,
         URI.file("/workspace/src"),
       );
     });

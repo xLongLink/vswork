@@ -301,11 +301,11 @@ export namespace MarkdownContributions {
           typeof extension.packageJSON?.version === "string"
             ? extension.packageJSON.version
             : "",
-        runtimeKey: provider.runtimeKey as string | undefined,
+        runtimeKey: provider.runtimeKey,
         selector,
         source,
         contentType: provider.contentType ?? "text",
-        initialHeight: provider.initialHeight as number | undefined,
+        initialHeight: provider.initialHeight,
         presentation:
           provider.presentation === undefined
             ? undefined

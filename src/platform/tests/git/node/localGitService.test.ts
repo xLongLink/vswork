@@ -979,7 +979,7 @@ suite("LocalGitService", () => {
       { args: ["status", "--porcelain"], stdout: "" },
       {
         args: ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"],
-        error: new Error("no upstream configured") as cp.ExecFileException,
+        error: new Error("no upstream configured"),
       },
     ];
     const service = new LocalGitService(

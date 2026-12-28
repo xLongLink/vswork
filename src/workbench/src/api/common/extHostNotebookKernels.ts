@@ -545,7 +545,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
       // update data structure
       const notebook = this._extHostNotebook.getNotebookDocument(
         URI.revive(uri),
-      )!;
+      );
       if (value) {
         obj.associatedNotebooks.set(notebook.uri, true);
       } else {

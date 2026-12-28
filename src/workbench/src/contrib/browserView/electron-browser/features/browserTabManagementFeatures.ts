@@ -270,11 +270,7 @@ class BrowserTabQuickPick extends Disposable {
     // Pre-select the currently active browser editor
     const activeEditor = this._editorService.activeEditor;
     if (activeEditor instanceof BrowserEditorInput) {
-      const activePick = (
-        this._quickPick.items as readonly (
-          IBrowserQuickPickItem | IQuickPickSeparator
-        )[]
-      ).find(
+      const activePick = this._quickPick.items.find(
         (item): item is IBrowserQuickPickItem =>
           item.type !== "separator" && item.editor === activeEditor,
       );

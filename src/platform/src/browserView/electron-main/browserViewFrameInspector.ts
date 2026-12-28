@@ -23,7 +23,6 @@ import {
   collapseToShorthands,
   formatMatchedStyles,
   keyComputedProperties,
-  type IMatchedStyles,
 } from "../common/cssHelpers.js";
 import { ICDPConnection } from "../common/cdp/types.js";
 
@@ -593,7 +592,7 @@ export async function extractNodeData(
     referencedVars,
     authorPropertyNames,
     userAgentPropertyNames,
-  } = formatMatchedStyles(matched as IMatchedStyles);
+  } = formatMatchedStyles(matched);
   const { outerHTML } = (await connection.sendCommand("DOM.getOuterHTML", {
     nodeId,
   })) as { outerHTML: string };

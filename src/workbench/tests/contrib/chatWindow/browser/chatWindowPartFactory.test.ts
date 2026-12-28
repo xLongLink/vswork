@@ -64,7 +64,7 @@ suite("Chat window: part factory", () => {
     );
     disposables.add({ dispose: () => windowContainer.remove() });
     const window = new (class extends mock<IAuxiliaryWindow>() {
-      override readonly window = mainWindow as IAuxiliaryWindow["window"];
+      override readonly window = mainWindow;
       override readonly container = windowContainer;
       override readonly onUnload = onUnload.event;
       override readonly onBeforeUnload = onBeforeUnload.event;
@@ -148,7 +148,7 @@ suite("Chat window: part factory", () => {
     );
     disposables.add({ dispose: () => windowContainer.remove() });
     const window = new (class extends mock<IAuxiliaryWindow>() {
-      override readonly window = mainWindow as IAuxiliaryWindow["window"];
+      override readonly window = mainWindow;
       override readonly container = windowContainer;
       override readonly onUnload = disposables.add(new Emitter<void>()).event;
       override readonly onBeforeUnload = disposables.add(
@@ -215,7 +215,7 @@ suite("Chat window: part factory", () => {
     );
     disposables.add({ dispose: () => windowContainer.remove() });
     const window = new (class extends mock<IAuxiliaryWindow>() {
-      override readonly window = mainWindow as IAuxiliaryWindow["window"];
+      override readonly window = mainWindow;
       override readonly container = windowContainer;
       override readonly onUnload = onUnload.event;
       override readonly onBeforeUnload = onBeforeUnload.event;

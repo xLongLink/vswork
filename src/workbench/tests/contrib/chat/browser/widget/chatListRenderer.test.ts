@@ -13563,7 +13563,7 @@ suite("ChatListRenderer", () => {
         expanded: "true",
         registrationOrder: [
           selectedBlock.uri?.toString(),
-          followingPart.codeblocks![0].uri?.toString(),
+          followingPart.codeblocks[0].uri?.toString(),
         ],
         selectedRegistration: selectedBlock.ownerMarkdownPartId,
       },

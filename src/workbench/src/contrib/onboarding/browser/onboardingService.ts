@@ -841,7 +841,7 @@ export class OnboardingScenarioService
           // as inactive rather than running it with an ungated id.
           const hasValidId =
             hasId &&
-            assignmentContextId!.startsWith(
+            assignmentContextId.startsWith(
               ONBOARDING_ASSIGNMENT_CONTEXT_PREFIX,
             );
           if (hasId && !hasValidId) {
@@ -856,7 +856,7 @@ export class OnboardingScenarioService
             this._experimentStates.set(scenario.id, {
               active: true,
               behavior: behavior === true,
-              assignmentContextId: assignmentContextId!,
+              assignmentContextId: assignmentContextId,
             });
             this._experimentStatesChanged.trigger(undefined);
             this._evaluate();

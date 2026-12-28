@@ -373,17 +373,15 @@ suite("ExtHostBrowsers", () => {
 
     // Invalid messages are rejected
     await assert.rejects(
-      Promise.resolve().then(() => session.sendMessage(null as never)),
+      Promise.resolve().then(() => session.sendMessage(null)),
       /must be an object/,
     );
     await assert.rejects(
-      Promise.resolve().then(() =>
-        session.sendMessage({ method: "Foo" } as never),
-      ),
+      Promise.resolve().then(() => session.sendMessage({ method: "Foo" })),
       /numeric id/,
     );
     await assert.rejects(
-      Promise.resolve().then(() => session.sendMessage({ id: 1 } as never)),
+      Promise.resolve().then(() => session.sendMessage({ id: 1 })),
       /method string/,
     );
   });

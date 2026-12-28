@@ -638,9 +638,10 @@ export class OutputPeekTree extends Disposable {
 
       disposable.add(
         result.onEndTask((index) => {
-          (
-            cc.get(result.tasks[index]) as TaskElement | undefined
-          )?.changeEmitter.fire();
+          const element = cc.get(result.tasks[index]);
+          if (element instanceof TaskElement) {
+            element.changeEmitter.fire();
+          }
         }),
       );
 
@@ -675,9 +676,10 @@ export class OutputPeekTree extends Disposable {
 
       disposable.add(
         result.onComplete(() => {
-          (
-            cc.get(result) as TestResultElement | undefined
-          )?.changeEmitter.fire();
+          const element = cc.get(result);
+          if (element instanceof TestResultElement) {
+            element.changeEmitter.fire();
+          }
           disposable.dispose();
         }),
       );
@@ -693,9 +695,10 @@ export class OutputPeekTree extends Disposable {
         }
 
         if ("completed" in e) {
-          (
-            cc.get(e.completed) as TestResultElement | undefined
-          )?.changeEmitter.fire();
+          const element = cc.get(e.completed);
+          if (element instanceof TestResultElement) {
+            element.changeEmitter.fire();
+          }
         } else if ("started" in e) {
           attachToResults(e.started);
         } else {
@@ -906,9 +909,7 @@ export class OutputPeekTree extends Disposable {
     }
 
     try {
-      const compressed = this.tree.getCompressedTreeNode(
-        element as TreeElement,
-      );
+      const compressed = this.tree.getCompressedTreeNode(element);
       const chain = compressed.element?.elements;
       if (chain && chain.length >= 2 && chain[chain.length - 1] === element) {
         const parent = chain[chain.length - 2];

@@ -1430,7 +1430,7 @@ suite("Sessions - View Menu", () => {
         constObservable(false),
       ),
     );
-    filters.setInboxWorkspace(getInboxWorkspaceFilter(session)!);
+    filters.setInboxWorkspace(getInboxWorkspaceFilter(session));
     const trigger = scope.element.querySelector<HTMLElement>(
       ".workspace-picker .action-label",
     )!;

@@ -118,8 +118,7 @@ suite("SendToTerminalTool", () => {
   }
 
   test("tool schema requires a UUID id", () => {
-    const idProperty = SendToTerminalToolData.inputSchema?.properties?.id as
-      { description?: string; pattern?: string } | undefined;
+    const idProperty = SendToTerminalToolData.inputSchema?.properties?.id;
     assert.ok(idProperty?.pattern?.includes("[0-9a-fA-F]{8}"));
   });
 
@@ -238,7 +237,7 @@ suite("SendToTerminalTool", () => {
       parameters: { id, command },
       toolCallId: "test-call",
       chatSessionResource,
-    } as unknown as IToolInvocationPreparationContext;
+    };
   }
 
   test("prepareToolInvocation shows command in messages", async () => {

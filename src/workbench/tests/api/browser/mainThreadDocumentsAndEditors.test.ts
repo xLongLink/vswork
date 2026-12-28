@@ -407,9 +407,9 @@ suite("MainThreadDocumentsAndEditors", () => {
       editorId,
     );
     assert.strictEqual(addedEditorDelta.addedEditors?.length, 1);
-    assert.strictEqual(addedEditorDelta.addedEditors![0].id, editorId);
+    assert.strictEqual(addedEditorDelta.addedEditors[0].id, editorId);
     assert.strictEqual(
-      URI.revive(addedEditorDelta.addedEditors![0].documentUri).toString(),
+      URI.revive(addedEditorDelta.addedEditors[0].documentUri).toString(),
       model.uri.toString(),
     );
 

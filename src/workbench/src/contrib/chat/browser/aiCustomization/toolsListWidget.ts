@@ -379,8 +379,8 @@ class ToolsSetRowRenderer implements IListRenderer<
 
     const moreButton = DOM.append(
       container,
-      $("button.tools-list-more-action"),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.tools-list-more-action"),
+    );
     moreButton.type = "button";
     moreButton.tabIndex = -1;
     moreButton.classList.add(...ThemeIcon.asClassNameArray(Codicon.ellipsis));
@@ -392,8 +392,8 @@ class ToolsSetRowRenderer implements IListRenderer<
 
     const chevron = DOM.append(
       container,
-      $("a.tools-list-chevron.codicon"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.tools-list-chevron.codicon"),
+    );
     chevron.setAttribute("aria-hidden", "true");
 
     const template = {
@@ -1152,8 +1152,8 @@ export class ToolsListWidget extends Disposable {
 
     const learnMore = DOM.append(
       description,
-      $("a.section-title-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.section-title-link"),
+    );
     learnMore.textContent = localize(
       "learnMoreTools",
       "Learn more about tools",

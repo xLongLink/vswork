@@ -155,7 +155,7 @@ export class CellEditorStatusBar extends CellContentPart {
             const target = e.target;
             let itemHasCommand = false;
             if (target && DOM.isHTMLElement(target)) {
-              const targetElement = <HTMLElement>target;
+              const targetElement = target;
               if (
                 targetElement.classList.contains("cell-status-item-has-command")
               ) {

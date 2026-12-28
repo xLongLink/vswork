@@ -505,11 +505,8 @@ const apiTestSerializer: vscode.NotebookSerializer = {
       await vscode.commands.executeCommand("notebook.cell.execute");
       assert.strictEqual(cell.outputs.length, 1, "should execute");
       assert.ok(cell.executionSummary);
-      assert.strictEqual(cell.executionSummary!.success, true);
-      assert.strictEqual(
-        typeof cell.executionSummary!.executionOrder,
-        "number",
-      );
+      assert.strictEqual(cell.executionSummary.success, true);
+      assert.strictEqual(typeof cell.executionSummary.executionOrder, "number");
     });
 
     test("initialize executionSummary", async () => {
@@ -587,9 +584,9 @@ const apiTestSerializer: vscode.NotebookSerializer = {
 
       // Delete executing cell
       const edit = new vscode.WorkspaceEdit();
-      edit.set(cell!.notebook.uri, [
+      edit.set(cell.notebook.uri, [
         vscode.NotebookEdit.replaceCells(
-          new vscode.NotebookRange(cell!.index, cell!.index + 1),
+          new vscode.NotebookRange(cell.index, cell.index + 1),
           [],
         ),
       ]);

@@ -331,7 +331,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
 
           if (args) {
             a.replaceWith(
-              this.renderSlashCommandWidget(a.textContent!, args, store),
+              this.renderSlashCommandWidget(a.textContent, args, store),
             );
           }
         } else if (href.startsWith(decorationRefUrl)) {
@@ -347,7 +347,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
               ? renderInlineAttachment?.(args.inlineAttachment, store)
               : undefined;
           a.replaceWith(
-            pill ?? this.renderResourceWidget(a.textContent!, args, store),
+            pill ?? this.renderResourceWidget(a.textContent, args, store),
           );
         } else if (href.startsWith(contentRefUrl)) {
           this.renderFileWidget(content, href, a, store);

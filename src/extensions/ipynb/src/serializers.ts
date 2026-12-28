@@ -84,7 +84,7 @@ export function getCellMetadata(
       ...(cell.metadata ?? {}),
     };
 
-    return metadata as CellMetadata;
+    return metadata;
   }
 }
 
@@ -169,7 +169,7 @@ function splitCellSourceIntoMultilineString(source: string): string[] {
 
 function splitMultilineString(source: nbformat.MultilineString): string[] {
   if (Array.isArray(source)) {
-    return source as string[];
+    return source;
   }
   const str = source.toString();
   if (str.length > 0) {
@@ -208,7 +208,7 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
         data: output.items.reduce((prev: any, curr) => {
           prev[curr.mime] = convertOutputMimeToJupyterOutput(
             curr.mime,
-            curr.data as Uint8Array,
+            curr.data,
           );
           return prev;
         }, {}),
@@ -222,7 +222,7 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
         data: output.items.reduce((prev: any, curr) => {
           prev[curr.mime] = convertOutputMimeToJupyterOutput(
             curr.mime,
-            curr.data as Uint8Array,
+            curr.data,
           );
           return prev;
         }, {}),
@@ -240,7 +240,7 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
         data: output.items.reduce((prev: any, curr) => {
           prev[curr.mime] = convertOutputMimeToJupyterOutput(
             curr.mime,
-            curr.data as Uint8Array,
+            curr.data,
           );
           return prev;
         }, {}),
@@ -293,7 +293,7 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
         unknownOutput.data = output.items.reduce((prev: any, curr) => {
           prev[curr.mime] = convertOutputMimeToJupyterOutput(
             curr.mime,
-            curr.data as Uint8Array,
+            curr.data,
           );
           return prev;
         }, {});

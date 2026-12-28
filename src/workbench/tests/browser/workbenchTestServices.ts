@@ -867,7 +867,7 @@ export function workbenchInstantiationService(
     isSoundEnabled(signal: unknown) {
       return false;
     },
-  } as any);
+  });
   instantiationService.stub(
     IFileDialogService,
     instantiationService.createInstance(TestFileDialogService),

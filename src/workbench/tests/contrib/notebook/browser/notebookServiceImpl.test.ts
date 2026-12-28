@@ -5,7 +5,6 @@
 
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -26,10 +25,7 @@ import {
 import { workbenchInstantiationService } from "../../../browser/workbenchTestServices.js";
 
 suite("NotebookProviderInfoStore", function () {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite() as Pick<
-    DisposableStore,
-    "add"
-  >;
+  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   test(`Can't open untitled notebooks in test #119363`, function () {
     const instantiationService = workbenchInstantiationService(

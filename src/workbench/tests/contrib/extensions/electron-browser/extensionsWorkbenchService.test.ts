@@ -5160,7 +5160,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       ),
       uuid: generateUuid(),
     };
-    return <IGalleryExtension>galleryExtension;
+    return galleryExtension;
   }
 
   function aPage<T>(...objects: T[]): IPager<T> {

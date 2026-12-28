@@ -83,13 +83,11 @@ suite("HasByokModelsContribution", () => {
 
     setGroups(groups: readonly FakeProviderGroup[]): void {
       this._groups = groups;
-      this._onDidChangeLanguageModelGroups.fire(
-        this._groups as readonly ILanguageModelsProviderGroup[],
-      );
+      this._onDidChangeLanguageModelGroups.fire(this._groups);
     }
 
     getLanguageModelsProviderGroups(): readonly ILanguageModelsProviderGroup[] {
-      return this._groups as readonly ILanguageModelsProviderGroup[];
+      return this._groups;
     }
 
     addLanguageModelsProviderGroup(): never {

@@ -2552,7 +2552,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: createCompletedToolCall(),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -3327,7 +3327,7 @@ suite("stateToProgressAdapter", () => {
                 },
               ],
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -3434,7 +3434,7 @@ suite("stateToProgressAdapter", () => {
               success: false,
               error: { message: "request timed out" },
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -3520,7 +3520,7 @@ suite("stateToProgressAdapter", () => {
                 },
               },
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -3649,7 +3649,7 @@ suite("stateToProgressAdapter", () => {
                 },
               ],
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4315,7 +4315,7 @@ suite("stateToProgressAdapter", () => {
               ],
               success: true,
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4357,7 +4357,7 @@ suite("stateToProgressAdapter", () => {
                 },
               ],
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4406,7 +4406,7 @@ suite("stateToProgressAdapter", () => {
               ],
               success: true,
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4444,7 +4444,7 @@ suite("stateToProgressAdapter", () => {
               ],
               success: true,
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4471,7 +4471,7 @@ suite("stateToProgressAdapter", () => {
               content: [{ type: ToolResultContentType.Text, text: "hi" }],
               success: true,
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4508,7 +4508,7 @@ suite("stateToProgressAdapter", () => {
               ],
               success: true,
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4559,7 +4559,7 @@ suite("stateToProgressAdapter", () => {
               ],
               success: true,
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4601,10 +4601,7 @@ suite("stateToProgressAdapter", () => {
       }
       assert.strictEqual(response.parts.length, 1);
       assert.strictEqual(response.parts[0].kind, "markdownContent");
-      assert.strictEqual(
-        (response.parts[0] as IChatMarkdownContent).content.value,
-        "Hello world",
-      );
+      assert.strictEqual(response.parts[0].content.value, "Hello world");
     });
 
     test("markdown links in response content stay raw until rendering", () => {
@@ -4731,8 +4728,7 @@ suite("stateToProgressAdapter", () => {
       assert.ok(
         !response.parts.some(
           (p) =>
-            p.kind === "markdownContent" &&
-            (p as IChatMarkdownContent).content.value.includes("boom"),
+            p.kind === "markdownContent" && p.content.value.includes("boom"),
         ),
         "Error should not be duplicated as a markdown part",
       );
@@ -4822,7 +4818,7 @@ suite("stateToProgressAdapter", () => {
               ],
               success: false,
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -4855,7 +4851,7 @@ suite("stateToProgressAdapter", () => {
                 { type: ToolResultContentType.Text, text: "found results" },
               ],
             }),
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -8797,7 +8793,7 @@ suite("stateToProgressAdapter", () => {
           pastTenseMessage: {
             markdown: "Read [foo.ts](file:///path/to/foo.ts)",
           },
-        } as ICompletedToolCall,
+        },
         URI.file("/"),
         "ssh__macbook-air",
       );
@@ -9313,7 +9309,7 @@ suite("stateToProgressAdapter", () => {
             text: "Subagent result",
           },
         ],
-      } as ICompletedToolCall);
+      });
 
       assert.strictEqual(invocation.toolSpecificData?.kind, "subagent");
       if (invocation.toolSpecificData?.kind === "subagent") {
@@ -9464,10 +9460,7 @@ suite("stateToProgressAdapter", () => {
       );
       assert.strictEqual(result.length, 1);
       assert.strictEqual(result[0].kind, "markdownContent");
-      assert.strictEqual(
-        (result[0] as IChatMarkdownContent).content.value,
-        "Hello world",
-      );
+      assert.strictEqual(result[0].content.value, "Hello world");
     });
 
     test("restores an ended response round as a hidden thinking-section boundary", () => {
@@ -10209,7 +10202,7 @@ suite("stateToProgressAdapter", () => {
       );
       assert.strictEqual(result.length, 1);
       assert.strictEqual(result[0].kind, "thinking");
-      assert.strictEqual((result[0] as IChatThinkingPart).id, "r-1");
+      assert.strictEqual(result[0].id, "r-1");
     });
 
     test("preserves completed and unfinished reasoning timing on reconnect", () => {
@@ -10712,7 +10705,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -10759,7 +10752,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -10904,7 +10897,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -10953,7 +10946,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -10988,7 +10981,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -11028,7 +11021,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -11065,7 +11058,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -11108,7 +11101,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -11149,7 +11142,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 
@@ -11192,7 +11185,7 @@ suite("stateToProgressAdapter", () => {
           {
             kind: ResponsePartKind.ToolCall,
             toolCall: tc,
-          } as ToolCallResponsePart,
+          },
         ],
       });
 

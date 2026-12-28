@@ -5816,7 +5816,7 @@ suite("ChatSubagentContentPart", () => {
         element: {
           ...context.element,
           setVote: () => {},
-        } as IChatResponseViewModel,
+        },
       });
       const pill = part.domNode.querySelector<HTMLElement>(
         ".chat-subagent-pill-widget",
@@ -5883,7 +5883,7 @@ suite("ChatSubagentContentPart", () => {
           model: {
             ...baseElement.model,
             onDidChange: onDidChange.event,
-          } as IChatResponseViewModel["model"],
+          },
           get isComplete() {
             return isComplete;
           },
@@ -8129,7 +8129,7 @@ suite("ChatSubagentContentPart", () => {
       );
       assert.ok(hover, "Should set up hover with credits");
       assert.ok(
-        hover!.content.includes("GPT-4o"),
+        hover.content.includes("GPT-4o"),
         "Hover should still include model name",
       );
     });

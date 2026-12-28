@@ -1681,7 +1681,7 @@ suite("ChatSessionWorkingSet", () => {
       .bindTo(contextKeyService)
       .set(ChatModeKind.Agent);
     const context = contextKeyService.getContext(
-      workingSet.domNode.querySelector<HTMLElement>(".monaco-list")!,
+      workingSet.domNode.querySelector<HTMLElement>(".monaco-list"),
     );
     assert.deepStrictEqual(
       {

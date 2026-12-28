@@ -1151,7 +1151,7 @@ class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<
   ) {}
 
   renderTemplate(container: HTMLElement): HistoryItemChangeTemplate {
-    const rowElement = container.parentElement! as HTMLElement;
+    const rowElement = container.parentElement!;
     const element = append(container, $(".history-item-change"));
     const graphPlaceholder = append(element, $(".graph-placeholder"));
 
@@ -1358,7 +1358,7 @@ class HistoryItemStructuralChangeRenderer implements ICompressibleTreeRenderer<
   }
 
   renderTemplate(container: HTMLElement): HistoryItemStructuralChangeTemplate {
-    const rowElement = container.parentElement! as HTMLElement;
+    const rowElement = container.parentElement!;
     const element = append(container, $(".history-item-structural-change"));
     const graphPlaceholder = append(element, $(".graph-placeholder"));
     const structuralChange =

@@ -151,7 +151,7 @@ suite("Editor Contrib - Duplicate Selection", () => {
       duplicateSelectionAction.run(null!, editor, {});
       assert.deepStrictEqual(editor.getValue(), expectedLines.join("\n"));
       assert.deepStrictEqual(
-        editor.getSelections()!.map((s) => s.toString()),
+        editor.getSelections().map((s) => s.toString()),
         expectedSelections.map((s) => s.toString()),
       );
     });

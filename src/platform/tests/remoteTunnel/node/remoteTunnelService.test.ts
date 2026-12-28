@@ -10,7 +10,6 @@ import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { TestConfigurationService } from "../../configuration/common/testConfigurationService.js";
 import { INativeEnvironmentService } from "../../../src/environment/common/environment.js";
-import { ISharedProcessLifecycleService } from "../../../src/lifecycle/node/sharedProcessLifecycleService.js";
 import { LogLevel, NullLoggerService } from "../../../src/log/common/log.js";
 import { IProductService } from "../../../src/product/common/productService.js";
 import { InMemoryStorageService } from "../../../src/storage/common/storage.js";
@@ -147,7 +146,7 @@ suite("Remote tunnel", () => {
       {
         _serviceBrand: undefined,
         onWillShutdown: Event.None,
-      } as ISharedProcessLifecycleService,
+      },
       new TestConfigurationService(),
       storageService,
       coordinator,
@@ -304,7 +303,7 @@ suite("Remote tunnel", () => {
       {
         _serviceBrand: undefined,
         onWillShutdown: Event.None,
-      } as ISharedProcessLifecycleService,
+      },
       new TestConfigurationService(),
       storageService,
       coordinator,
@@ -359,7 +358,7 @@ suite("Remote tunnel", () => {
       {
         _serviceBrand: undefined,
         onWillShutdown: Event.None,
-      } as ISharedProcessLifecycleService,
+      },
       new TestConfigurationService(),
       storageService,
       coordinator,
@@ -405,7 +404,7 @@ suite("Remote tunnel", () => {
       {
         _serviceBrand: undefined,
         onWillShutdown: Event.None,
-      } as ISharedProcessLifecycleService,
+      },
       configurationService,
       storageService,
       coordinator,
@@ -447,7 +446,7 @@ suite("Remote tunnel", () => {
         {
           _serviceBrand: undefined,
           onWillShutdown: Event.None,
-        } as ISharedProcessLifecycleService,
+        },
         new TestConfigurationService(),
         storageService,
         coordinator,
@@ -555,7 +554,7 @@ suite("Remote tunnel", () => {
       {
         _serviceBrand: undefined,
         onWillShutdown: Event.None,
-      } as ISharedProcessLifecycleService,
+      },
       new TestConfigurationService(),
       storageService,
       coordinator,

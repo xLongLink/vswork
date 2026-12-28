@@ -356,9 +356,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
 
   test("WorkspaceSymbols, back and forth", function () {
     disposables.push(
-      extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, <
-        vscode.WorkspaceSymbolProvider
-      >{
+      extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, {
         provideWorkspaceSymbols(query): any {
           return [
             new types.SymbolInformation(
@@ -379,9 +377,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
     );
 
     disposables.push(
-      extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, <
-        vscode.WorkspaceSymbolProvider
-      >{
+      extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, {
         provideWorkspaceSymbols(query): any {
           return [
             new types.SymbolInformation(
@@ -579,7 +575,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DefinitionProvider>{
+        {
           provideDefinition(doc: any): any {
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
           },
@@ -590,7 +586,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DefinitionProvider>{
+        {
           provideDefinition(doc: any): any {
             // duplicate result will get removed
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
@@ -602,7 +598,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DefinitionProvider>{
+        {
           provideDefinition(doc: any): any {
             return [
               new types.Location(doc.uri, new types.Range(2, 0, 0, 0)),
@@ -636,7 +632,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DefinitionProvider>{
+        {
           provideDefinition(doc: any): any {
             return new types.Location(
               URI.parse("file:///b"),
@@ -650,7 +646,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DefinitionProvider>{
+        {
           provideDefinition(doc: any): any {
             // duplicate result will get removed
             return new types.Location(
@@ -665,7 +661,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DefinitionProvider>{
+        {
           provideDefinition(doc: any): any {
             return [
               new types.Location(
@@ -758,7 +754,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDeclarationProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DeclarationProvider>{
+        {
           provideDeclaration(doc: any): any {
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
           },
@@ -769,7 +765,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDeclarationProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DeclarationProvider>{
+        {
           provideDeclaration(doc: any): any {
             // duplicate result will get removed
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
@@ -781,7 +777,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDeclarationProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DeclarationProvider>{
+        {
           provideDeclaration(doc: any): any {
             return [
               new types.Location(doc.uri, new types.Range(2, 0, 0, 0)),
@@ -890,7 +886,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerTypeDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.TypeDefinitionProvider>{
+        {
           provideTypeDefinition(doc: any): any {
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
           },
@@ -901,7 +897,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerTypeDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.TypeDefinitionProvider>{
+        {
           provideTypeDefinition(doc: any): any {
             // duplicate result will get removed
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
@@ -913,7 +909,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerTypeDefinitionProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.TypeDefinitionProvider>{
+        {
           provideTypeDefinition(doc: any): any {
             return [
               new types.Location(doc.uri, new types.Range(2, 0, 0, 0)),
@@ -1022,7 +1018,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerImplementationProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.ImplementationProvider>{
+        {
           provideImplementation(doc: any): any {
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
           },
@@ -1033,7 +1029,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerImplementationProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.ImplementationProvider>{
+        {
           provideImplementation(doc: any): any {
             // duplicate result will get removed
             return new types.Location(doc.uri, new types.Range(1, 0, 0, 0));
@@ -1045,7 +1041,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerImplementationProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.ImplementationProvider>{
+        {
           provideImplementation(doc: any): any {
             return [
               new types.Location(doc.uri, new types.Range(2, 0, 0, 0)),
@@ -1128,7 +1124,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerReferenceProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.ReferenceProvider>{
+        {
           provideReferences() {
             return [
               new types.Location(
@@ -1165,7 +1161,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDocumentHighlightProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DocumentHighlightProvider>{
+        {
           provideDocumentHighlights() {
             return [
               new types.DocumentHighlight(
@@ -1204,7 +1200,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDocumentSymbolProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DocumentSymbolProvider>{
+        {
           provideDocumentSymbols(): any {
             return [
               new types.SymbolInformation(
@@ -1245,7 +1241,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDocumentSymbolProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DocumentSymbolProvider>{
+        {
           provideDocumentSymbols(): any {
             return [
               new types.SymbolInformation(
@@ -1262,7 +1258,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDocumentSymbolProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DocumentSymbolProvider>{
+        {
           provideDocumentSymbols(): any {
             const root = new types.DocumentSymbol(
               "DocumentSymbol",
@@ -1316,7 +1312,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         extHost.registerCompletionItemProvider(
           nullExtensionDescription,
           defaultSelector,
-          <vscode.CompletionItemProvider>{
+          {
             provideCompletionItems(_doc, _pos, _tok, context): any {
               actualContext = context;
               return [];
@@ -1347,7 +1343,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerCompletionItemProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.CompletionItemProvider>{
+        {
           provideCompletionItems(): any {
             const a = new types.CompletionItem("item1");
             a.documentation = new types.MarkdownString("hello_md_string");
@@ -1413,10 +1409,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
     assert.strictEqual(range.end.line, 0);
     assert.strictEqual(range.end.character, 4);
     assert.ok(fourth.insertText instanceof types.SnippetString);
-    assert.strictEqual(
-      (<types.SnippetString>fourth.insertText).value,
-      "foo$0bar",
-    );
+    assert.strictEqual(fourth.insertText.value, "foo$0bar");
   });
 
   testApiCmd("Suggest, return CompletionList !array", async function () {
@@ -1424,11 +1417,11 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerCompletionItemProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.CompletionItemProvider>{
+        {
           provideCompletionItems(): any {
             const a = new types.CompletionItem("item1");
             const b = new types.CompletionItem("item2");
-            return new types.CompletionList(<any>[a, b], true);
+            return new types.CompletionList([a, b], true);
           },
         },
         [],
@@ -1454,7 +1447,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerCompletionItemProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.CompletionItemProvider>{
+        {
           provideCompletionItems(): any {
             const a = new types.CompletionItem("item1");
             const b = new types.CompletionItem("item2");
@@ -1492,7 +1485,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         extHost.registerCompletionItemProvider(
           nullExtensionDescription,
           defaultSelector,
-          <vscode.CompletionItemProvider>{
+          {
             provideCompletionItems(): any {
               const a = new types.CompletionItem("item1");
               a.preselect = true;
@@ -1534,7 +1527,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         extHost.registerCompletionItemProvider(
           nullExtensionDescription,
           defaultSelector,
-          <vscode.CompletionItemProvider>{
+          {
             provideCompletionItems(): any {
               const a = new types.CompletionItem("item1");
               a.commitCharacters = ["a", "b"];
@@ -1571,7 +1564,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         extHost.registerCompletionItemProvider(
           nullExtensionDescription,
           defaultSelector,
-          <vscode.CompletionItemProvider>{
+          {
             provideCompletionItems(): any {
               return [
                 new types.CompletionItem(
@@ -1885,7 +1878,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerCodeLensProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.CodeLensProvider>{
+        {
           provideCodeLenses(): any {
             return [
               new types.CodeLens(new types.Range(0, 0, 1, 1), {
@@ -1925,7 +1918,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerCodeLensProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.CodeLensProvider>{
+        {
           provideCodeLenses(): any {
             return [
               new types.CodeLens(new types.Range(0, 0, 1, 1)),
@@ -1975,7 +1968,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerDocumentLinkProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.DocumentLinkProvider>{
+        {
           provideDocumentLinks(): any {
             return [
               new types.DocumentLink(
@@ -2014,7 +2007,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         extHost.registerDocumentLinkProvider(
           nullExtensionDescription,
           defaultSelector,
-          <vscode.DocumentLinkProvider>{
+          {
             provideDocumentLinks(): any {
               return [
                 new types.DocumentLink(new types.Range(0, 0, 0, 20), undefined),
@@ -2057,7 +2050,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
         extHost.registerDocumentLinkProvider(
           nullExtensionDescription,
           defaultSelector,
-          <vscode.DocumentLinkProvider>{
+          {
             provideDocumentLinks(): any {
               const link = new types.DocumentLink(
                 new types.Range(0, 0, 0, 20),
@@ -2083,9 +2076,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
 
   test("Color provider", function () {
     disposables.push(
-      extHost.registerColorProvider(nullExtensionDescription, defaultSelector, <
-        vscode.DocumentColorProvider
-      >{
+      extHost.registerColorProvider(nullExtensionDescription, defaultSelector, {
         provideDocumentColors(): vscode.ColorInformation[] {
           return [
             new types.ColorInformation(
@@ -2169,9 +2160,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
 
   test('"TypeError: e.onCancellationRequested is not a function" calling hover provider in Insiders #54174', function () {
     disposables.push(
-      extHost.registerHoverProvider(nullExtensionDescription, defaultSelector, <
-        vscode.HoverProvider
-      >{
+      extHost.registerHoverProvider(nullExtensionDescription, defaultSelector, {
         provideHover(): any {
           return new types.Hover("fofofofo");
         },
@@ -2199,7 +2188,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerInlayHintsProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.InlayHintsProvider>{
+        {
           provideInlayHints() {
             return [new types.InlayHint(new types.Position(0, 1), "Foo")];
           },
@@ -2227,7 +2216,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerInlayHintsProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.InlayHintsProvider>{
+        {
           provideInlayHints() {
             const part = new types.InlayHintLabelPart("Bar");
             part.tooltip = "part_tooltip";
@@ -2248,7 +2237,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerInlayHintsProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.InlayHintsProvider>{
+        {
           provideInlayHints() {
             const hint = new types.InlayHint(
               new types.Position(0, 1),
@@ -2299,7 +2288,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerInlayHintsProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.InlayHintsProvider>{
+        {
           provideInlayHints() {
             return [new types.InlayHint(new types.Position(0, 1), "Foo")];
           },
@@ -2310,7 +2299,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerInlayHintsProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.InlayHintsProvider>{
+        {
           provideInlayHints() {
             throw new Error();
           },
@@ -2340,7 +2329,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerSelectionRangeProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.SelectionRangeProvider>{
+        {
           provideSelectionRanges() {
             return [
               new types.SelectionRange(
@@ -2581,7 +2570,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerSelectionRangeProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.SelectionRangeProvider>{
+        {
           provideSelectionRanges(_doc, positions) {
             const [first] = positions;
             return [
@@ -2617,7 +2606,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
       extHost.registerSelectionRangeProvider(
         nullExtensionDescription,
         defaultSelector,
-        <vscode.SelectionRangeProvider>{
+        {
           provideSelectionRanges(_doc, positions) {
             const [first, second] = positions;
             return [

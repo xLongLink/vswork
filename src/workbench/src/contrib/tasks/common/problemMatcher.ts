@@ -434,7 +434,7 @@ abstract class AbstractLineMatcher implements ILineMatcher {
         value = Strings.trim(value)!;
       }
       (data as Record<string, string | undefined>)[property] =
-        data[property]! + endOfLine + value;
+        data[property] + endOfLine + value;
     }
   }
 
@@ -1793,8 +1793,7 @@ class ProblemPatternRegistryImpl implements IProblemPatternRegistry {
         // We get all statically know extension during startup in one batch
         try {
           delta.removed.forEach((extension) => {
-            const problemPatterns =
-              extension.value as Config.NamedProblemPatterns;
+            const problemPatterns = extension.value;
             for (const pattern of problemPatterns) {
               if (this.patterns[pattern.name]) {
                 delete this.patterns[pattern.name];
@@ -1802,8 +1801,7 @@ class ProblemPatternRegistryImpl implements IProblemPatternRegistry {
             }
           });
           delta.added.forEach((extension) => {
-            const problemPatterns =
-              extension.value as Config.NamedProblemPatterns;
+            const problemPatterns = extension.value;
             const parser = new ProblemPatternParser(
               new ExtensionRegistryReporter(extension.collector),
             );
@@ -2078,7 +2076,7 @@ export class ProblemMatcherParser extends Parser {
       fileLocation = FileLocationKind.Relative;
       filePrefix = "${workspaceFolder}";
     } else if (Types.isString(description.fileLocation)) {
-      kind = FileLocationKind.fromString(<string>description.fileLocation);
+      kind = FileLocationKind.fromString(description.fileLocation);
       if (kind) {
         fileLocation = kind;
         if (
@@ -2091,7 +2089,7 @@ export class ProblemMatcherParser extends Parser {
         }
       }
     } else if (Types.isStringArray(description.fileLocation)) {
-      const values = <string[]>description.fileLocation;
+      const values = description.fileLocation;
       if (values.length > 0) {
         kind = FileLocationKind.fromString(values[0]);
         if (values.length === 1 && kind === FileLocationKind.Absolute) {
@@ -2135,7 +2133,7 @@ export class ProblemMatcherParser extends Parser {
     }
 
     if (Types.isString(description.base)) {
-      const variableName = <string>description.base;
+      const variableName = description.base;
       if (variableName.length > 1 && variableName[0] === "$") {
         const base = ProblemMatcherRegistry.get(variableName.substring(1));
         if (base) {
@@ -2198,7 +2196,7 @@ export class ProblemMatcherParser extends Parser {
     value: string | Config.IProblemPattern | Config.MultiLineProblemPattern,
   ): Types.SingleOrMany<IProblemPattern> | null {
     if (Types.isString(value)) {
-      const variableName: string = <string>value;
+      const variableName: string = value;
       if (variableName.length > 1 && variableName[0] === "$") {
         const result = ProblemPatternRegistry.get(variableName.substring(1));
         if (!result) {

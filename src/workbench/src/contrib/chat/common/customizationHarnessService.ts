@@ -1077,7 +1077,7 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
             : PromptsStorage.local;
         result.push({
           uri: item.uri,
-          type: item.type as PromptsType.prompt | PromptsType.skill,
+          type: item.type,
           name: item.pluginUri
             ? getCanonicalPluginCommandId(
                 { uri: item.pluginUri, label: item.pluginLabel },

@@ -3665,7 +3665,7 @@ export class SearchView extends ViewPane {
       resourceInput ??
       (isSearchTreeMatch(element)
         ? element.parent().resource
-        : (<ISearchTreeFileMatch>element).resource);
+        : element.resource);
     let editor: IEditorPane | undefined;
 
     const options = {
@@ -3744,7 +3744,7 @@ export class SearchView extends ViewPane {
   openEditorWithMultiCursor(element: FileMatchOrMatch): Promise<void> {
     const resource = isSearchTreeMatch(element)
       ? element.parent().resource
-      : (<ISearchTreeFileMatch>element).resource;
+      : element.resource;
     return this.editorService
       .openEditor({
         resource: resource,

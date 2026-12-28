@@ -628,7 +628,7 @@ function assertTask(actual: Tasks.Task, expected: Tasks.Task) {
       );
     } else {
       assertGroup(
-        actual.configurationProperties.group as Tasks.TaskGroup,
+        actual.configurationProperties.group,
         expected.configurationProperties.group as Tasks.TaskGroup,
       );
     }
@@ -732,14 +732,14 @@ function assertProblemPatterns(
 ) {
   assert.strictEqual(typeof actual, typeof expected);
   if (Array.isArray(actual)) {
-    const actuals = <IProblemPattern[]>actual;
+    const actuals = actual;
     const expecteds = <IProblemPattern[]>expected;
     assert.strictEqual(actuals.length, expecteds.length);
     for (let i = 0; i < actuals.length; i++) {
       assertProblemPattern(actuals[i], expecteds[i]);
     }
   } else {
-    assertProblemPattern(<IProblemPattern>actual, <IProblemPattern>expected);
+    assertProblemPattern(actual, <IProblemPattern>expected);
   }
 }
 
@@ -2138,7 +2138,7 @@ suite("Task configuration conversions", () => {
         () => {
           test("name", () => {
             const result = TaskParser.from(
-              [{} as ICustomTask],
+              [{}],
               globals,
               parseContext,
               taskConfigSource,
@@ -2152,7 +2152,7 @@ suite("Task configuration conversions", () => {
           });
           test("command", () => {
             const result = TaskParser.from(
-              [{ taskName: "task" } as ICustomTask],
+              [{ taskName: "task" }],
               globals,
               parseContext,
               taskConfigSource,

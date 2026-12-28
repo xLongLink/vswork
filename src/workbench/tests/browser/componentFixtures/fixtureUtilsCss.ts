@@ -199,7 +199,7 @@ function getIconsStyleSheetCached(): CSSStyleSheet {
   if (!iconsStyleSheetCache) {
     iconsStyleSheetCache = new CSSStyleSheet();
     const iconsSheet = getIconsStyleSheet(undefined);
-    iconsStyleSheetCache.replaceSync(iconsSheet.getCSS() as string);
+    iconsStyleSheetCache.replaceSync(iconsSheet.getCSS());
     iconsSheet.dispose();
   }
   return iconsStyleSheetCache;

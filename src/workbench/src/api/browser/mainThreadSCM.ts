@@ -102,7 +102,7 @@ function getIconFromIconDto(
   } else if (isUriComponents(iconDto)) {
     return URI.revive(iconDto);
   } else {
-    const icon = iconDto as { light: UriComponents; dark: UriComponents };
+    const icon = iconDto;
     return { light: URI.revive(icon.light), dark: URI.revive(icon.dark) };
   }
 }

@@ -301,7 +301,7 @@ export function setup(logger: Logger): void {
         async () =>
           (
             await navigator.permissions.query({
-              name: "camera" as PermissionName,
+              name: "camera",
             })
           ).state === "granted",
       );
@@ -320,7 +320,7 @@ export function setup(logger: Logger): void {
             url: child.location.href,
             camera: (
               await child.navigator.permissions.query({
-                name: "camera" as PermissionName,
+                name: "camera",
               })
             ).state,
           };

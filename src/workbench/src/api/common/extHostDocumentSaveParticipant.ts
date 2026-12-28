@@ -120,10 +120,7 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
         );
         this._logService.error(err);
 
-        if (
-          !(err instanceof Error) ||
-          (<Error>err).message !== "concurrent_edits"
-        ) {
+        if (!(err instanceof Error) || err.message !== "concurrent_edits") {
           const errors = this._badListeners.get(listener);
           this._badListeners.set(listener, !errors ? 1 : errors + 1);
 
@@ -194,10 +191,7 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
     }).then((values) => {
       const dto: IWorkspaceEditDto = { edits: [] };
       for (const value of values) {
-        if (
-          Array.isArray(value) &&
-          (<vscode.TextEdit[]>value).every((e) => e instanceof TextEdit)
-        ) {
+        if (Array.isArray(value) && value.every((e) => e instanceof TextEdit)) {
           for (const { newText, newEol, range } of value) {
             dto.edits.push({
               resource: document.uri,

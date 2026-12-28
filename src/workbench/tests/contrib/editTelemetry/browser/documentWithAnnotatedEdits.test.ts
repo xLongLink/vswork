@@ -58,7 +58,7 @@ suite("Documents with Annotated Edits", () => {
 
       context.document.apply(StringEdit.insert(0, "last"), source);
       await timeout(0);
-      await globalThis.gc!({ type: "major", execution: "async" });
+      await globalThis.gc({ type: "major", execution: "async" });
 
       assert.deepStrictEqual(
         {

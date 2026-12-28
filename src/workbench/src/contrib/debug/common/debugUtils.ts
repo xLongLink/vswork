@@ -426,17 +426,14 @@ function convertPaths(
             break;
           case "disassemble":
             {
-              const di = <DebugProtocol.DisassembleResponse>response;
+              const di: DebugProtocol.DisassembleResponse = response;
               di.body?.instructions.forEach((di) =>
                 fixSourcePath(false, di.location),
               );
             }
             break;
           case "locations":
-            fixSourcePath(
-              false,
-              (<DebugProtocol.LocationsResponse>response).body?.source,
-            );
+            fixSourcePath(false, response.body?.source);
             break;
           default:
             break;

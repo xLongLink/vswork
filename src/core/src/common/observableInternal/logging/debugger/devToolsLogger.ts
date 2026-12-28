@@ -238,7 +238,7 @@ export class DevToolsLogger implements IObservableLogger {
       onUnexpectedError(new BugIndicatingError("No info found"));
       return undefined;
     }
-    return info as IAutorunInfo;
+    return info;
   }
 
   private _getInfo(

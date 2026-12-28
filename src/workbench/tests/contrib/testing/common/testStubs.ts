@@ -158,7 +158,7 @@ export const makeSimpleStubTree = (ids: StubTreeIds): TestTestCollection => {
       const item = new TestTestItem(new TestId([...path, id]), id);
       parent.children.add(item);
       if (children[id]) {
-        add(item, children[id]!, [...path, id]);
+        add(item, children[id], [...path, id]);
       }
     }
   };

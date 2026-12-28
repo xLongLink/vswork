@@ -8863,7 +8863,7 @@ suite("Sessions - SessionsList", () => {
         )
         .map(
           (header) =>
-            header.querySelector(".session-section-label")!.textContent!,
+            header.querySelector(".session-section-label")!.textContent,
         );
     }
 
@@ -8876,7 +8876,7 @@ suite("Sessions - SessionsList", () => {
         )
         .map(
           (header) =>
-            header.querySelector(".session-section-label")!.textContent!,
+            header.querySelector(".session-section-label")!.textContent,
         );
     }
 
@@ -37070,7 +37070,7 @@ suite("Sessions - SessionsList", () => {
         instantiationService.createInstance(ChatModel, undefined, {
           initialLocation: ChatAgentLocation.Chat,
           canUseTools: true,
-          resource: session.mainChat.get()!.resource,
+          resource: session.mainChat.get().resource,
         }),
       );
       chatService.addSession(model);

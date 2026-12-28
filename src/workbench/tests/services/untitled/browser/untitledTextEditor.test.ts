@@ -9,10 +9,7 @@ import sinon from "sinon";
 import { URI } from "@vswork/core/common/uri.js";
 import { join } from "@vswork/core/common/path.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  IUntitledTextEditorService,
-  UntitledTextEditorService,
-} from "../../../../src/services/untitled/common/untitledTextEditorService.js";
+import { IUntitledTextEditorService } from "../../../../src/services/untitled/common/untitledTextEditorService.js";
 import {
   workbenchInstantiationService,
   TestServiceAccessor,
@@ -34,8 +31,6 @@ import { isReadable, isReadableStream } from "@vswork/core/common/stream.js";
 import {
   readableToBuffer,
   streamToBuffer,
-  VSBufferReadable,
-  VSBufferReadableStream,
 } from "@vswork/core/common/buffer.js";
 import { LanguageDetectionLanguageEventSource } from "../../../../src/services/languageDetection/common/languageDetectionWorkerService.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -61,9 +56,7 @@ suite("Untitled text editors", () => {
       disposables,
     );
     accessor = instantiationService.createInstance(TestServiceAccessor);
-    disposables.add(
-      accessor.untitledTextEditorService as UntitledTextEditorService,
-    );
+    disposables.add(accessor.untitledTextEditorService);
   });
 
   teardown(() => {
@@ -351,10 +344,10 @@ suite("Untitled text editors", () => {
     const backup = (await untitled.getModel().backup(CancellationToken.None))
       .content;
     if (isReadableStream(backup)) {
-      const value = await streamToBuffer(backup as VSBufferReadableStream);
+      const value = await streamToBuffer(backup);
       assert.strictEqual(value.toString(), "Hello World");
     } else if (isReadable(backup)) {
-      const value = readableToBuffer(backup as VSBufferReadable);
+      const value = readableToBuffer(backup);
       assert.strictEqual(value.toString(), "Hello World");
     } else {
       assert.fail("Missing untitled backup");
@@ -953,9 +946,7 @@ suite("UntitledTextEditorWorkingCopyEditorHandler", () => {
       disposables,
     );
     const accessor = instantiationService.createInstance(TestServiceAccessor);
-    disposables.add(
-      accessor.untitledTextEditorService as UntitledTextEditorService,
-    );
+    disposables.add(accessor.untitledTextEditorService);
     handler = disposables.add(
       instantiationService.createInstance(
         UntitledTextEditorWorkingCopyEditorHandler,

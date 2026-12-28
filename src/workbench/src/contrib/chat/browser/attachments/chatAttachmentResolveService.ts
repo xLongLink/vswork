@@ -199,7 +199,7 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
     // Otherwise, we need to check if the contents are already open in another editor
     const openUntitledEditors = this.editorService.editors.filter(
       (editor) => editor instanceof UntitledTextEditorInput,
-    ) as UntitledTextEditorInput[];
+    );
     for (const canidate of openUntitledEditors) {
       const model = await canidate.resolve();
       const contents = model.textEditorModel?.getValue();

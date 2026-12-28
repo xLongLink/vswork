@@ -149,7 +149,7 @@ export abstract class AbstractExpressionDataSource<
     const children = await this.doGetChildren(element);
     return Promise.all(
       children.map(async (r) => {
-        const vizOrTree = vm.getVisualizedExpression(r as IExpression);
+        const vizOrTree = vm.getVisualizedExpression(r);
         if (typeof vizOrTree === "string") {
           const viz = await this.debugVisualizer.getVisualizedNodeFor(
             vizOrTree,

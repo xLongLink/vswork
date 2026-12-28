@@ -558,11 +558,12 @@ async function testCompletion(
   const position = editor.document.positionAt(offset);
 
   // Executing the command `vscode.executeCompletionItemProvider` to simulate triggering completion
-  const actualCompletions = (await vscode.commands.executeCommand(
-    "vscode.executeCompletionItemProvider",
-    docUri,
-    position,
-  )) as vscode.CompletionList;
+  const actualCompletions =
+    await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      docUri,
+      position,
+    );
 
   const matches = actualCompletions.items.filter((completion) => {
     return completion.label === expected.label;

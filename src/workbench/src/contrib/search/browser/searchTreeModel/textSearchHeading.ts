@@ -164,7 +164,7 @@ export abstract class TextSearchHeadingImpl<QueryType extends ITextSearchQuery>
 
     const fileMatches: ISearchTreeFileMatch[] = matches.filter((m) =>
       isSearchTreeFileMatch(m),
-    ) as ISearchTreeFileMatch[];
+    );
 
     const { byFolder, other } = this.groupFilesByFolder(fileMatches);
     byFolder.forEach((matches) => {
@@ -176,9 +176,7 @@ export abstract class TextSearchHeadingImpl<QueryType extends ITextSearchQuery>
     });
 
     if (other.length) {
-      this.getFolderMatch(other[0].resource)?.remove(
-        <ISearchTreeFileMatch[]>other,
-      );
+      this.getFolderMatch(other[0].resource)?.remove(other);
     }
   }
 

@@ -14,7 +14,6 @@ import {
   MainThreadTreeViewsShape,
   ExtHostTreeViewsShape,
   MainContext,
-  CheckboxUpdate,
   TreeChildrenGroupDto,
 } from "../common/extHost.protocol.js";
 import {
@@ -387,7 +386,7 @@ export class MainThreadTreeViews
       treeView.onDidChangeCheckboxState((items) => {
         this._proxy.$changeCheckboxState(
           treeViewId,
-          <CheckboxUpdate[]>items.map((item) => {
+          items.map((item) => {
             return {
               treeItemHandle: item.handle,
               newState: item.checkbox?.isChecked ?? false,

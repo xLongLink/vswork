@@ -142,13 +142,13 @@ suite("getModelPickerAccessibilityProvider", () => {
     assert.strictEqual(
       provider.getRole({
         kind: ActionListItemKind.Action,
-      } as IActionListItem<IActionWidgetDropdownAction>),
+      }),
       "menuitemradio",
     );
     assert.strictEqual(
       provider.getRole({
         kind: ActionListItemKind.Separator,
-      } as IActionListItem<IActionWidgetDropdownAction>),
+      }),
       "separator",
     );
     assert.strictEqual(provider.getWidgetRole(), "menu");
@@ -195,7 +195,7 @@ suite("getModelPickerAccessibilityProvider", () => {
         label: "Claude Opus 4.7",
         badge: "Copilot",
         description: "15x",
-      } as IActionListItem<IActionWidgetDropdownAction>),
+      }),
       "Claude Opus 4.7, Copilot, 15x",
     );
   });
@@ -208,7 +208,7 @@ suite("getModelPickerAccessibilityProvider", () => {
         label: "Claude Sonnet 4.6",
         description: "Copilot",
         ariaDescription: "Medium cost",
-      } as IActionListItem<IActionWidgetDropdownAction>),
+      }),
       "Claude Sonnet 4.6, Medium cost",
     );
   });
@@ -223,7 +223,7 @@ suite("getModelPickerAccessibilityProvider", () => {
         model_relocated:
           "Now serves from a [new region](https://aka.ms/region).",
       },
-    } as ILanguageModelChatMetadata;
+    };
     const provider = getModelPickerAccessibilityProvider();
 
     assert.strictEqual(

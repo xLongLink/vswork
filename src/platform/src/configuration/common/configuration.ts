@@ -365,7 +365,7 @@ export function addToValueTree(
 
   if (typeof curr === "object" && curr !== null) {
     try {
-      (curr as IStringDictionary<unknown>)[last] = value; // workaround https://github.com/microsoft/vscode/issues/13606
+      curr[last] = value; // workaround https://github.com/microsoft/vscode/issues/13606
     } catch (e) {
       conflictReporter(
         `Ignoring ${key} as ${segments.join(".")} is ${JSON.stringify(curr)}`,
@@ -406,7 +406,7 @@ function doRemoveFromValueTree(
     const value = valueTreeRecord[first];
     if (typeof value === "object" && value !== null && !Array.isArray(value)) {
       doRemoveFromValueTree(value, segments);
-      if (Object.keys(value as object).length === 0) {
+      if (Object.keys(value).length === 0) {
         delete valueTreeRecord[first];
       }
     }
@@ -441,7 +441,7 @@ export function getConfigurationValue<T>(
       }
       current = (current as IStringDictionary<unknown>)[component];
     }
-    return current as T;
+    return current;
   }
 
   const path = settingPath.split(".");

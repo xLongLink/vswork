@@ -438,11 +438,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
           $(
             "tr",
             undefined,
-            $(
-              "td.tiw-metadata-key",
-              undefined,
-              "standard token type" as string,
-            ),
+            $("td.tiw-metadata-key", undefined, "standard token type"),
             $(
               "td.tiw-metadata-value",
               undefined,
@@ -470,11 +466,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
           $(
             "tr",
             undefined,
-            $(
-              "td.tiw-metadata-key",
-              undefined,
-              "semantic token type" as string,
-            ),
+            $("td.tiw-metadata-key", undefined, "semantic token type"),
             $("td.tiw-metadata-value", undefined, semanticTokenInfo.type),
           ),
         ),
@@ -553,7 +545,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
           $(
             "tr",
             undefined,
-            $("td.tiw-metadata-key", undefined, "textmate token" as string),
+            $("td.tiw-metadata-key", undefined, "textmate token"),
             $(
               "td.tiw-metadata-value",
               undefined,
@@ -574,7 +566,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
         $(
           "tr",
           undefined,
-          $("td.tiw-metadata-key", undefined, "textmate scopes" as string),
+          $("td.tiw-metadata-key", undefined, "textmate scopes"),
           $("td.tiw-metadata-value.tiw-metadata-scopes", undefined, ...scopes),
         ),
       );
@@ -614,11 +606,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
             "tr",
             undefined,
             $("td.tiw-metadata-key", undefined, "foreground"),
-            $(
-              "td.tiw-metadata-value",
-              undefined,
-              "No theme selector" as string,
-            ),
+            $("td.tiw-metadata-value", undefined, "No theme selector"),
           ),
         );
       }
@@ -638,7 +626,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
           $(
             "td.tiw-metadata-key",
             undefined,
-            `tree-sitter token ${lastTokenInfo.id}` as string,
+            `tree-sitter token ${lastTokenInfo.id}`,
           ),
           $("td.tiw-metadata-value", undefined, `${lastTokenInfo.text}`),
         ),
@@ -659,7 +647,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
         $(
           "tr",
           undefined,
-          $("td.tiw-metadata-key", undefined, "tree-sitter tree" as string),
+          $("td.tiw-metadata-key", undefined, "tree-sitter tree"),
           $("td.tiw-metadata-value.tiw-metadata-scopes", undefined, ...scopes),
         ),
       );
@@ -725,7 +713,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
           $(
             "tr",
             undefined,
-            $("td.tiw-metadata-key", undefined, "contrast ratio" as string),
+            $("td.tiw-metadata-key", undefined, "contrast ratio"),
             $(
               "td.tiw-metadata-value",
               undefined,
@@ -743,7 +731,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
             $(
               "td.tiw-metadata-key",
               undefined,
-              "Contrast ratio cannot be precise for background colors that use transparency" as string,
+              "Contrast ratio cannot be precise for background colors that use transparency",
             ),
             $("td.tiw-metadata-value"),
           ),
@@ -776,7 +764,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
         $(
           "tr",
           undefined,
-          $("td.tiw-metadata-key", undefined, "font style" as string),
+          $("td.tiw-metadata-key", undefined, "font style"),
           $("td.tiw-metadata-value", undefined, ...fontStyleLabels),
         ),
       );

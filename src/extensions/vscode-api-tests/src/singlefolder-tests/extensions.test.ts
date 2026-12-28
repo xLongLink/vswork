@@ -18,6 +18,6 @@ suite("vscode server cli", () => {
       this.skip();
     }
 
-    assert.ok(vscode.extensions.getExtension(extension!));
+    assert.ok(vscode.extensions.getExtension(extension));
   });
 });

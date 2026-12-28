@@ -27,10 +27,7 @@ import { Range } from "@vswork/editor/common/core/range.js";
 import { ResourceTextEdit } from "@vswork/editor/browser/services/bulkEditService.js";
 import { ResourceNotebookCellEdit } from "../../../../src/contrib/bulkEdit/browser/bulkCellEdits.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
-import {
-  ITextBuffer,
-  ValidAnnotatedEditOperation,
-} from "@vswork/editor/common/model.js";
+import { ValidAnnotatedEditOperation } from "@vswork/editor/common/model.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 
@@ -255,7 +252,7 @@ suite("CellOperations", () => {
         assert.strictEqual(cell1.getText(), "var b = 1;");
         assert.strictEqual(viewModel.cellAt(2)?.getText(), "var b = 1;");
 
-        (cell1.textBuffer as ITextBuffer).applyEdits(
+        cell1.textBuffer.applyEdits(
           [
             new ValidAnnotatedEditOperation(
               null,

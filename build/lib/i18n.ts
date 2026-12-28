@@ -675,7 +675,7 @@ export function createXlfFilesForExtensions(): ThroughStream {
       ).pipe(
         through(
           function (file: File) {
-            const buffer: Buffer = file.contents as Buffer;
+            const buffer: Buffer = file.contents;
             const basename = path.basename(file.path);
             if (basename === "package.nls.json") {
               const json: l10nJsonFormat = JSON.parse(buffer.toString("utf8"));
@@ -875,7 +875,7 @@ export function prepareI18nPackFiles(
       if (project === setupProject) {
         return;
       }
-      const contents = xlf.contents!.toString();
+      const contents = xlf.contents.toString();
       log(`Found ${project}: ${resource}`);
       const parsePromise = getL10nFilesFromXlf(contents);
       parsePromises.push(parsePromise);
@@ -948,7 +948,7 @@ export function prepareIslFiles(language: Language): ThroughStream {
   return through(
     function (this: ThroughStream, xlf: File) {
       const stream = this;
-      const parsePromise = XLF.parse(xlf.contents!.toString());
+      const parsePromise = XLF.parse(xlf.contents.toString());
       parsePromises.push(parsePromise);
       parsePromise
         .then((resolvedFiles) => {

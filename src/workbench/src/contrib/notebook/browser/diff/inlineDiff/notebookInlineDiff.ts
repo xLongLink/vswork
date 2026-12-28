@@ -142,7 +142,7 @@ export class NotebookInlineDiffDecorationContribution
     );
     if (this.notebookEditor.textModel) {
       const onContentChange = Event.debounce(
-        this.notebookEditor.textModel!.onDidChangeContent,
+        this.notebookEditor.textModel.onDidChangeContent,
         (_, event) => event,
         100,
         undefined,

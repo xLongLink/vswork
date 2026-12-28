@@ -299,7 +299,7 @@ export class ChatToolInvocationPart
           return {
             id,
             title: todo.title,
-            status: todo.status as "not-started" | "in-progress" | "completed",
+            status: todo.status,
           };
         },
       );

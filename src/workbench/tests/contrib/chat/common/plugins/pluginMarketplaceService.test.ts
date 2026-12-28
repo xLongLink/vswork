@@ -722,9 +722,8 @@ suite("PluginMarketplaceService", () => {
         invalid: null,
       },
     });
-    const { extraValues, effectiveValues } = readConfiguredMarketplaces(
-      configService as unknown as IConfigurationService,
-    );
+    const { extraValues, effectiveValues } =
+      readConfiguredMarketplaces(configService);
     const refs = parseMarketplaceReferences(extraValues);
     assert.strictEqual(refs.length, 3);
     assert.deepStrictEqual(
@@ -793,9 +792,7 @@ suite("PluginMarketplaceService", () => {
       },
     });
     const refs = parseMarketplaceReferences(
-      readConfiguredMarketplaces(
-        configService as unknown as IConfigurationService,
-      ).effectiveValues,
+      readConfiguredMarketplaces(configService).effectiveValues,
     );
     assert.strictEqual(refs.length, 1);
     assert.strictEqual(refs[0].autoUpdate, true);
@@ -905,9 +902,7 @@ suite("PluginMarketplaceService", () => {
     const configService = new TestConfigurationService({
       [ChatConfiguration.ExtraMarketplaces]: roundTripped,
     });
-    const { extraValues } = readConfiguredMarketplaces(
-      configService as unknown as IConfigurationService,
-    );
+    const { extraValues } = readConfiguredMarketplaces(configService);
     const refs = parseMarketplaceReferences(extraValues);
 
     assert.strictEqual(
@@ -980,9 +975,9 @@ suite("PluginMarketplaceService", () => {
     assert.ok(httpsWithGit);
     assert.ok(httpsWithoutGit);
     assert.ok(scp);
-    assert.strictEqual(httpsWithGit!.canonicalId, shorthand!.canonicalId);
-    assert.strictEqual(httpsWithoutGit!.canonicalId, shorthand!.canonicalId);
-    assert.strictEqual(scp!.canonicalId, shorthand!.canonicalId);
+    assert.strictEqual(httpsWithGit.canonicalId, shorthand.canonicalId);
+    assert.strictEqual(httpsWithoutGit.canonicalId, shorthand.canonicalId);
+    assert.strictEqual(scp.canonicalId, shorthand.canonicalId);
 
     // All four forms should collapse to a single entry when deduplicated.
     const deduped = parseMarketplaceReferences([

@@ -52,9 +52,9 @@ it("renders isolated progress widgets with live checkbox/source updates, localiz
       "dark",
     ],
   ] as const) {
-    const theme = JSON5.parse(
+    const theme: { colors: Record<string, string> } = JSON5.parse(
       await readFile(fileURLToPath(new URL(relPath, import.meta.url)), "utf8"),
-    ) as { colors: Record<string, string> };
+    );
     const tokens = [
       "editor.foreground",
       "editor.background",

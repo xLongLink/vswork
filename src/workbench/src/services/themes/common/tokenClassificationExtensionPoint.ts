@@ -212,7 +212,7 @@ export class TokenClassificationExtensionPoints {
 
     tokenTypeExtPoint.setHandler((extensions, delta) => {
       for (const extension of delta.added) {
-        const extensionValue = <ITokenTypeExtensionPoint[]>extension.value;
+        const extensionValue = extension.value;
         const collector = extension.collector;
 
         if (!extensionValue || !Array.isArray(extensionValue)) {
@@ -237,7 +237,7 @@ export class TokenClassificationExtensionPoints {
         }
       }
       for (const extension of delta.removed) {
-        const extensionValue = <ITokenTypeExtensionPoint[]>extension.value;
+        const extensionValue = extension.value;
         for (const contribution of extensionValue) {
           tokenClassificationRegistry.deregisterTokenType(contribution.id);
         }
@@ -245,7 +245,7 @@ export class TokenClassificationExtensionPoints {
     });
     tokenModifierExtPoint.setHandler((extensions, delta) => {
       for (const extension of delta.added) {
-        const extensionValue = <ITokenModifierExtensionPoint[]>extension.value;
+        const extensionValue = extension.value;
         const collector = extension.collector;
 
         if (!extensionValue || !Array.isArray(extensionValue)) {
@@ -273,7 +273,7 @@ export class TokenClassificationExtensionPoints {
         }
       }
       for (const extension of delta.removed) {
-        const extensionValue = <ITokenModifierExtensionPoint[]>extension.value;
+        const extensionValue = extension.value;
         for (const contribution of extensionValue) {
           tokenClassificationRegistry.deregisterTokenModifier(contribution.id);
         }
@@ -281,9 +281,7 @@ export class TokenClassificationExtensionPoints {
     });
     tokenStyleDefaultsExtPoint.setHandler((extensions, delta) => {
       for (const extension of delta.added) {
-        const extensionValue = <ITokenStyleDefaultExtensionPoint[]>(
-          extension.value
-        );
+        const extensionValue = extension.value;
         const collector = extension.collector;
 
         if (!extensionValue || !Array.isArray(extensionValue)) {
@@ -353,9 +351,7 @@ export class TokenClassificationExtensionPoints {
         }
       }
       for (const extension of delta.removed) {
-        const extensionValue = <ITokenStyleDefaultExtensionPoint[]>(
-          extension.value
-        );
+        const extensionValue = extension.value;
         for (const contribution of extensionValue) {
           for (const selectorString in contribution.scopes) {
             const tmScopes = contribution.scopes[selectorString];

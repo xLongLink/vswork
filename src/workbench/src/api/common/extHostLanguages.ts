@@ -61,7 +61,7 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
       source,
       languageId,
     );
-    return result as vscode.SyntaxHighlightingResult;
+    return result;
   }
 
   async getLanguages(): Promise<string[]> {

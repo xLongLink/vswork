@@ -753,12 +753,12 @@ export namespace ThemableDecorationAttachmentRenderOptions {
         ? pathOrURIToURI(options.contentIconPath)
         : undefined,
       border: options.border,
-      borderColor: <string | types.ThemeColor>options.borderColor,
+      borderColor: options.borderColor,
       fontStyle: options.fontStyle,
       fontWeight: options.fontWeight,
       textDecoration: options.textDecoration,
-      color: <string | types.ThemeColor>options.color,
-      backgroundColor: <string | types.ThemeColor>options.backgroundColor,
+      color: options.color,
+      backgroundColor: options.backgroundColor,
       margin: options.margin,
       width: options.width,
       height: options.height,
@@ -774,13 +774,13 @@ export namespace ThemableDecorationRenderOptions {
       return options;
     }
     return {
-      backgroundColor: <string | types.ThemeColor>options.backgroundColor,
+      backgroundColor: options.backgroundColor,
       outline: options.outline,
-      outlineColor: <string | types.ThemeColor>options.outlineColor,
+      outlineColor: options.outlineColor,
       outlineStyle: options.outlineStyle,
       outlineWidth: options.outlineWidth,
       border: options.border,
-      borderColor: <string | types.ThemeColor>options.borderColor,
+      borderColor: options.borderColor,
       borderRadius: options.borderRadius,
       borderSpacing: options.borderSpacing,
       borderStyle: options.borderStyle,
@@ -789,14 +789,14 @@ export namespace ThemableDecorationRenderOptions {
       fontWeight: options.fontWeight,
       textDecoration: options.textDecoration,
       cursor: options.cursor,
-      color: <string | types.ThemeColor>options.color,
+      color: options.color,
       opacity: options.opacity,
       letterSpacing: options.letterSpacing,
       gutterIconPath: options.gutterIconPath
         ? pathOrURIToURI(options.gutterIconPath)
         : undefined,
       gutterIconSize: options.gutterIconSize,
-      overviewRulerColor: <string | types.ThemeColor>options.overviewRulerColor,
+      overviewRulerColor: options.overviewRulerColor,
       before: options.before
         ? ThemableDecorationAttachmentRenderOptions.from(options.before)
         : undefined,
@@ -844,13 +844,13 @@ export namespace DecorationRenderOptions {
         ? ThemableDecorationRenderOptions.from(options.dark)
         : undefined,
 
-      backgroundColor: <string | types.ThemeColor>options.backgroundColor,
+      backgroundColor: options.backgroundColor,
       outline: options.outline,
-      outlineColor: <string | types.ThemeColor>options.outlineColor,
+      outlineColor: options.outlineColor,
       outlineStyle: options.outlineStyle,
       outlineWidth: options.outlineWidth,
       border: options.border,
-      borderColor: <string | types.ThemeColor>options.borderColor,
+      borderColor: options.borderColor,
       borderRadius: options.borderRadius,
       borderSpacing: options.borderSpacing,
       borderStyle: options.borderStyle,
@@ -859,14 +859,14 @@ export namespace DecorationRenderOptions {
       fontWeight: options.fontWeight,
       textDecoration: options.textDecoration,
       cursor: options.cursor,
-      color: <string | types.ThemeColor>options.color,
+      color: options.color,
       opacity: options.opacity,
       letterSpacing: options.letterSpacing,
       gutterIconPath: options.gutterIconPath
         ? pathOrURIToURI(options.gutterIconPath)
         : undefined,
       gutterIconSize: options.gutterIconSize,
-      overviewRulerColor: <string | types.ThemeColor>options.overviewRulerColor,
+      overviewRulerColor: options.overviewRulerColor,
       before: options.before
         ? ThemableDecorationAttachmentRenderOptions.from(options.before)
         : undefined,
@@ -2800,16 +2800,19 @@ export namespace TestResults {
     const snapshot: vscode.TestResultSnapshot = {
       ...TestItem.toPlain(item.item),
       parent,
-      taskStates: item.tasks.map((t) => ({
-        state: t.state as number as types.TestResultState,
-        duration: t.duration,
-        messages: t.messages
-          .filter(
-            (m): m is ITestErrorMessage.Serialized =>
-              m.type === TestMessageType.Error,
-          )
-          .map(TestMessage.to),
-      })),
+      taskStates: item.tasks.map((t) => {
+        const state: number = t.state;
+        return {
+          state,
+          duration: t.duration,
+          messages: t.messages
+            .filter(
+              (m): m is ITestErrorMessage.Serialized =>
+                m.type === TestMessageType.Error,
+            )
+            .map(TestMessage.to),
+        };
+      }),
       children: [],
     };
 
@@ -5554,7 +5557,7 @@ export namespace IconPath {
     } else if (isUriComponents(value)) {
       return URI.revive(value);
     } else {
-      const icon = value as { light: UriComponents; dark: UriComponents };
+      const icon = value;
       return {
         light: URI.revive(icon.light),
         dark: URI.revive(icon.dark),

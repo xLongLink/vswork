@@ -85,13 +85,13 @@ suite("MobileMultiDiffView", () => {
       "opening the view should not mount every file section",
     );
 
-    const scrollWrapper = container.querySelector(
+    const scrollWrapper = container.querySelector<HTMLElement>(
       ".mobile-overlay-scroll",
-    ) as HTMLElement | null;
+    );
     assert.ok(scrollWrapper, "scroll wrapper should exist");
-    const virtualContent = container.querySelector(
+    const virtualContent = container.querySelector<HTMLElement>(
       ".mobile-multi-diff-virtual-content",
-    ) as HTMLElement | null;
+    );
     assert.ok(virtualContent, "virtual content should exist");
 
     let appendChildCount = 0;
@@ -193,17 +193,17 @@ suite("MobileMultiDiffView", () => {
       ),
     );
 
-    const section = container.querySelector(
+    const section = container.querySelector<HTMLElement>(
       ".mobile-multi-diff-file-section",
-    ) as HTMLElement | null;
+    );
     assert.ok(section, "file section should exist");
-    const header = section.querySelector(
+    const header = section.querySelector<HTMLElement>(
       ".mobile-multi-diff-file-header",
-    ) as HTMLElement | null;
+    );
     assert.ok(header, "file header should exist");
-    const chevron = header.querySelector(
+    const chevron = header.querySelector<HTMLElement>(
       ".mobile-multi-diff-file-chevron",
-    ) as HTMLElement | null;
+    );
     assert.ok(chevron, "file header chevron should exist");
     assert.strictEqual(
       mainWindow.getComputedStyle(header).height,
@@ -301,15 +301,15 @@ suite("MobileMultiDiffView", () => {
       "loaded file should not render every diff row",
     );
 
-    const bodyInner = container.querySelector(
+    const bodyInner = container.querySelector<HTMLElement>(
       ".mobile-multi-diff-file-content-inner",
-    ) as HTMLElement | null;
+    );
     assert.ok(bodyInner, "loaded file should render a stable body wrapper");
     assertEntryOrder(container);
 
-    const scrollWrapper = container.querySelector(
+    const scrollWrapper = container.querySelector<HTMLElement>(
       ".mobile-overlay-scroll",
-    ) as HTMLElement | null;
+    );
     assert.ok(scrollWrapper, "scroll wrapper should exist");
     scrollWrapper.scrollTop = 1200;
     scrollWrapper.dispatchEvent(new Event("scroll"));
@@ -405,9 +405,9 @@ suite("MobileMultiDiffView", () => {
       "opening should not immediately prefetch the next large file",
     );
 
-    const scrollWrapper = container.querySelector(
+    const scrollWrapper = container.querySelector<HTMLElement>(
       ".mobile-overlay-scroll",
-    ) as HTMLElement | null;
+    );
     assert.ok(scrollWrapper, "scroll wrapper should exist");
     scrollWrapper.scrollTop = 5000;
     scrollWrapper.dispatchEvent(new Event("scroll"));
@@ -488,9 +488,9 @@ suite("MobileMultiDiffView", () => {
       "opening the view should start loading the first file",
     );
 
-    const scrollWrapper = container.querySelector(
+    const scrollWrapper = container.querySelector<HTMLElement>(
       ".mobile-overlay-scroll",
-    ) as HTMLElement | null;
+    );
     assert.ok(scrollWrapper, "scroll wrapper should exist");
     scrollWrapper.scrollTop = scrollWrapper.scrollHeight;
     scrollWrapper.dispatchEvent(new Event("scroll"));
@@ -555,17 +555,19 @@ suite("MobileMultiDiffView", () => {
     );
     await animationFrames(2);
 
-    const scrollWrapper = container.querySelector(
+    const scrollWrapper = container.querySelector<HTMLElement>(
       ".mobile-overlay-scroll",
-    ) as HTMLElement | null;
+    );
     assert.ok(scrollWrapper, "scroll wrapper should exist");
     scrollWrapper.scrollTop = scrollWrapper.scrollHeight;
     scrollWrapper.dispatchEvent(new Event("scroll"));
     await animationFrames(2);
 
     const placeholderContent = Array.from(
-      container.querySelectorAll(".mobile-multi-diff-file-content-placeholder"),
-    ) as HTMLElement[];
+      container.querySelectorAll<HTMLElement>(
+        ".mobile-multi-diff-file-content-placeholder",
+      ),
+    );
     const bottomFileContent = placeholderContent.find(
       (content) =>
         Number((content.parentElement as HTMLElement).dataset.index) ===
@@ -585,9 +587,9 @@ suite("MobileMultiDiffView", () => {
       "the placeholder should reserve the file body height",
     );
 
-    const emptyState = bottomFileContent.querySelector(
+    const emptyState = bottomFileContent.querySelector<HTMLElement>(
       ".mobile-diff-empty-state",
-    ) as HTMLElement | null;
+    );
     assert.ok(emptyState, "the placeholder should contain a loading message");
     assert.ok(
       emptyState.textContent?.includes("Loading"),

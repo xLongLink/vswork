@@ -449,7 +449,7 @@ suite("SessionWorktreeCleanupEditor", () => {
     ];
     const details = Object.fromEntries(
       rows.map((row) => {
-        const title = row.querySelector("a")!.textContent!;
+        const title = row.querySelector("a")!.textContent;
         const label = row.parentElement!.getAttribute("aria-label")!;
         return [
           title,
@@ -921,8 +921,8 @@ suite("SessionWorktreeCleanupEditor", () => {
     const worktree: ISessionWorktree = {
       ...original,
       unlinkedWorktree: {
-        ...original.unlinkedWorktree!,
-        worktree: URI.parse(original.unlinkedWorktree!.worktree)
+        ...original.unlinkedWorktree,
+        worktree: URI.parse(original.unlinkedWorktree.worktree)
           .with({ scheme: "vscode-remote", authority: "ssh-remote+host" })
           .toString(),
       },
@@ -1827,7 +1827,7 @@ suite("SessionWorktreeCleanupEditor", () => {
     ].map((worktree, index) => ({
       ...worktree,
       unlinkedWorktree: {
-        ...worktree.unlinkedWorktree!,
+        ...worktree.unlinkedWorktree,
         worktree: URI.file(
           `/repos/app.worktrees/unavailable-${index}`,
         ).toString(),
@@ -1962,7 +1962,7 @@ suite("SessionWorktreeCleanupEditor", () => {
         return {
           ...worktree,
           unlinkedWorktree: {
-            ...worktree.unlinkedWorktree!,
+            ...worktree.unlinkedWorktree,
             branch: index === 0 ? "component-explorer-1" : "custom/agents/task",
           },
           cleanupStatus: { state },
@@ -2013,7 +2013,7 @@ suite("SessionWorktreeCleanupEditor", () => {
 
   test("does not resurrect a failed batch row after its branch becomes unsupported", async () => {
     const initial = createUnlinkedWorktree("eligible");
-    const owner = { ...initial.unlinkedWorktree! };
+    const owner = { ...initial.unlinkedWorktree };
     const worktree = { ...initial, unlinkedWorktree: owner };
     let publish: ((worktrees: readonly ISessionWorktree[]) => void) | undefined;
     const { editor, container } = createEditor({

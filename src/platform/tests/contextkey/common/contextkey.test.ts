@@ -465,15 +465,15 @@ suite("ContextKeyExpr", () => {
     )!;
     assert.strictEqual(expr.serialize(), "A && B1 || A && B2");
     assert.strictEqual(
-      expr.negate()!.serialize(),
+      expr.negate().serialize(),
       "!A || !A && !B1 || !A && !B2 || !B1 && !B2",
     );
     assert.strictEqual(
-      expr.negate()!.negate()!.serialize(),
+      expr.negate().negate().serialize(),
       "A && B1 || A && B2",
     );
     assert.strictEqual(
-      expr.negate()!.negate()!.negate()!.serialize(),
+      expr.negate().negate().negate().serialize(),
       "!A || !A && !B1 || !A && !B2 || !B1 && !B2",
     );
   });

@@ -544,11 +544,9 @@ class ExtHostTreeView<T> extends Disposable {
 
   private _focusedHandle: TreeItemHandle | undefined = undefined;
   get focusedElement(): T | undefined {
-    return <T | undefined>(
-      (this._focusedHandle
-        ? this.getExtensionElement(this._focusedHandle)
-        : undefined)
-    );
+    return this._focusedHandle
+      ? this.getExtensionElement(this._focusedHandle)
+      : undefined;
   }
 
   private _onDidExpandElement: Emitter<vscode.TreeViewExpansionEvent<T>> =
@@ -715,7 +713,7 @@ class ExtHostTreeView<T> extends Disposable {
         changed.push("<root>");
         continue;
       }
-      const node = this._nodes.get(el as T);
+      const node = this._nodes.get(el);
       if (node) {
         changed.push(node.item.handle);
       }

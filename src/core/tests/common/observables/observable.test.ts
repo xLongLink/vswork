@@ -1325,7 +1325,7 @@ suite("observables", () => {
       const log = new Log();
       const myObservable = new LoggingObservableValue(
         "myObservable",
-        { state: "initializing" as "initializing" | "ready" | "error" },
+        { state: "initializing" },
         log,
       );
 
@@ -1366,7 +1366,7 @@ suite("observables", () => {
       const log = new Log();
       const myObservable = new LoggingObservableValue(
         "myObservable",
-        { state: "ready" as "initializing" | "ready" | "error" },
+        { state: "ready" },
         log,
       );
 
@@ -1406,7 +1406,7 @@ suite("observables", () => {
       const log = new Log();
       const myObservable = new LoggingObservableValue(
         "myObservable",
-        { state: "initializing" as "initializing" | "ready" | "error" },
+        { state: "initializing" },
         log,
       );
 

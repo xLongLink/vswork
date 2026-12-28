@@ -58,7 +58,7 @@ class CacheEntry<T> {
         return this.maxAgeCache(run, cache.ttl!);
       case "stale-while-revalidate":
         // cache.ttl must be defined when no strategy is specified
-        return this.swrCache(run, cache.ttl!);
+        return this.swrCache(run, cache.ttl);
       default:
         return this.fetchAsync(run);
     }

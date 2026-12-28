@@ -84,11 +84,11 @@ class PackageJSON extends TreeItem {
     this.contextValue = "packageJSON";
     if (relativePath) {
       this.resourceUri = Uri.file(
-        path.join(folder!.resourceUri!.fsPath, relativePath, packageName),
+        path.join(folder.resourceUri!.fsPath, relativePath, packageName),
       );
     } else {
       this.resourceUri = Uri.file(
-        path.join(folder!.resourceUri!.fsPath, packageName),
+        path.join(folder.resourceUri!.fsPath, packageName),
       );
     }
     this.iconPath = ThemeIcon.File;

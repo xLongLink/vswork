@@ -799,7 +799,7 @@ export class IndexTreeModel<
     result: ITreeNode<T, TFilterData>[],
     revealed = true,
   ): boolean {
-    let visibility: TreeVisibility;
+    let visibility: TreeVisibility | undefined;
 
     if (node !== this.root) {
       visibility = this._filterNode(node, parentVisibility);
@@ -845,7 +845,7 @@ export class IndexTreeModel<
       node.visible =
         visibility! === TreeVisibility.Recurse
           ? hasVisibleDescendants
-          : visibility! === TreeVisibility.Visible;
+          : visibility === TreeVisibility.Visible;
       node.visibility = visibility!;
     }
 

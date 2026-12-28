@@ -674,7 +674,7 @@ function asObjectTreeOptions<TInput, T, TFilterData>(
         getId(el) {
           return options.identityProvider!.getId(el.element as T);
         },
-        getGroupId: options.identityProvider!.getGroupId
+        getGroupId: options.identityProvider.getGroupId
           ? (el) => {
               return options.identityProvider!.getGroupId!(el.element as T);
             }
@@ -762,19 +762,19 @@ function asObjectTreeOptions<TInput, T, TFilterData>(
           ? undefined
           : typeof options.expandOnlyOnTwistieClick !== "function"
             ? options.expandOnlyOnTwistieClick
-            : (((e: IAsyncDataTreeNode<TInput, T>) =>
+            : (e: IAsyncDataTreeNode<TInput, T>) =>
                 (options.expandOnlyOnTwistieClick as (e: T) => boolean)(
                   e.element as T,
-                )) as (e: unknown) => boolean),
+                ),
       twistieAdditionalCssClass:
         typeof options.twistieAdditionalCssClass === "undefined"
           ? undefined
-          : (((e: IAsyncDataTreeNode<TInput, T>) =>
+          : (e: IAsyncDataTreeNode<TInput, T>) =>
               (
                 options.twistieAdditionalCssClass as (
                   e: T,
                 ) => string | undefined
-              )(e.element as T)) as (e: unknown) => string | undefined),
+              )(e.element as T),
       defaultFindVisibility: (e: IAsyncDataTreeNode<TInput, T>) => {
         if (e.hasChildren && e.stale) {
           return TreeVisibility.Visible;
@@ -783,9 +783,7 @@ function asObjectTreeOptions<TInput, T, TFilterData>(
         } else if (typeof options.defaultFindVisibility === "undefined") {
           return TreeVisibility.Recurse;
         } else {
-          return (options.defaultFindVisibility as (e: T) => TreeVisibility)(
-            e.element as T,
-          );
+          return options.defaultFindVisibility(e.element as T);
         }
       },
       stickyScrollDelegate: options.stickyScrollDelegate as
@@ -979,8 +977,7 @@ export class AsyncDataTree<
     const fn = this.tree.expandOnlyOnTwistieClick;
     return (element) =>
       fn(
-        this.nodes.get((element === this.root.element ? null : element) as T) ||
-          null,
+        this.nodes.get(element === this.root.element ? null : element) || null,
       );
   }
 
@@ -2002,7 +1999,7 @@ export class AsyncDataTree<
           getId(node: IAsyncDataTreeNode<TInput, T>): { toString(): string } {
             return options.diffIdentityProvider!.getId(node.element as T);
           },
-          getGroupId: options.diffIdentityProvider!.getGroupId
+          getGroupId: options.diffIdentityProvider.getGroupId
             ? (
                 node: IAsyncDataTreeNode<TInput, T>,
               ): number | NotSelectableGroupIdType => {

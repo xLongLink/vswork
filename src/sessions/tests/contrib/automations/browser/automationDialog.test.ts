@@ -1755,7 +1755,7 @@ suite("Automation dialog creation", () => {
             tooltip: "Disabled by your repository settings",
           },
           trigger: {
-            triggers: existing.cloudTrigger!.triggers,
+            triggers: existing.cloudTrigger.triggers,
             requireActorWritePermission: true,
           },
         },

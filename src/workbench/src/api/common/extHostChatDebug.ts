@@ -23,7 +23,6 @@ import {
 import {
   ChatDebugGenericEvent,
   ChatDebugHookResult,
-  ChatDebugLogLevel,
   ChatDebugMessageContentType,
   ChatDebugMessageSection,
   ChatDebugModelTurnEvent,
@@ -447,11 +446,7 @@ export class ExtHostChatDebug
         return evt;
       }
       case "generic": {
-        const evt = new ChatDebugGenericEvent(
-          dto.name,
-          dto.level as ChatDebugLogLevel,
-          created,
-        );
+        const evt = new ChatDebugGenericEvent(dto.name, dto.level, created);
         evt.id = dto.id;
         evt.sessionResource = sessionResource;
         evt.parentEventId = dto.parentEventId;

@@ -130,9 +130,7 @@ export function parseMarketplaceReferences(
     if (typeof value === "string") {
       parsed = parseMarketplaceReference(value);
     } else if (value && typeof value === "object") {
-      parsed = parseMarketplaceObjectEntry(
-        value as IExtraMarketplaceObjectEntry,
-      );
+      parsed = parseMarketplaceObjectEntry(value);
     }
     if (parsed) {
       const existing = byCanonicalId.get(parsed.canonicalId);

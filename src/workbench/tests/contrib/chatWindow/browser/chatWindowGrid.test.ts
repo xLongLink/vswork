@@ -746,7 +746,7 @@ suite("Chat window grid", () => {
     })();
     const setEmpty = (value: boolean) => {
       empty = value;
-      onDidModelChange.fire({ kind: 0 } as IGroupModelChangeEvent);
+      onDidModelChange.fire({ kind: 0 });
     };
     return { part, setEmpty };
   }
@@ -875,7 +875,7 @@ suite("Chat window grid", () => {
         terminalEditors = [];
         onDidModelChange.fire({
           kind: GroupModelChangeKind.EDITOR_CLOSE,
-        } as IGroupModelChangeEvent);
+        });
         return true;
       }
     })();
@@ -4535,10 +4535,7 @@ suite("Chat window grid", () => {
               (forced
                 ? saved === size[untouched]
                 : Math.abs(
-                    saved -
-                      grid.partGrid!.getCellSize(cell as ChatWindowGridCell)[
-                        untouched
-                      ],
+                    saved - grid.partGrid!.getCellSize(cell)[untouched],
                   ) <= 1)
             );
           }),

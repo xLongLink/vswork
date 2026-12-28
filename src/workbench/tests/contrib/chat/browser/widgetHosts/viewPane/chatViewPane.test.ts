@@ -60,10 +60,8 @@ import {
 import { IChatWidgetViewModelChangeEvent } from "../../../../../../src/contrib/chat/browser/chat.js";
 import {
   IChatViewDropTargetProvider,
-  IChatViewHostNewChatOptions,
   IChatViewHostService,
   IChatViewHostShownSession,
-  IChatViewNewChatTarget,
 } from "../../../../../../src/contrib/chat/browser/chatViewHost.js";
 import { ChatWidget } from "../../../../../../src/contrib/chat/browser/widget/chatWidget.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -219,9 +217,10 @@ suite("ChatViewPane sessions refresh", () => {
     const cancellable = (name: string) => ({
       value: { cancel: () => calls.push(`cancel ${name}`) },
     });
-    const newChat = Reflect.get(ChatViewPane.prototype, "newChat") as (
-      this: object,
-    ) => Promise<boolean>;
+    const newChat: (this: object) => Promise<boolean> = Reflect.get(
+      ChatViewPane.prototype,
+      "newChat",
+    );
     const taken = await newChat.call({
       loadSessionCts: cancellable("load"),
       _applyModelCts: cancellable("restore"),
@@ -231,9 +230,10 @@ suite("ChatViewPane sessions refresh", () => {
 
   test("focusing the input of a Chat view that shows only the sessions focuses its sessions, else the chat", () => {
     const focused: string[] = [];
-    const focusInput = Reflect.get(ChatViewPane.prototype, "focusInput") as (
-      this: object,
-    ) => void;
+    const focusInput: (this: object) => void = Reflect.get(
+      ChatViewPane.prototype,
+      "focusInput",
+    );
     const host = (sessionsOnly: boolean) => ({
       chatViewHostService: { sessionsOnly: constObservable(sessionsOnly) },
       sessionsControl: { focus: () => focused.push("sessions") },
@@ -1418,8 +1418,7 @@ suite("ChatViewPane session transitions", () => {
       upcastPartial<IViewsService>({
         openView: (async () => rig.pane) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
-        getViewWithId: (<T>() =>
-          rig.pane as T) as IViewsService["getViewWithId"],
+        getViewWithId: <T>() => rig.pane as T,
       }),
     );
     instantiationService.stub(
@@ -1508,8 +1507,7 @@ suite("ChatViewPane session transitions", () => {
       upcastPartial<IViewsService>({
         openView: (async () => rig.pane) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
-        getViewWithId: (<T>() =>
-          rig.pane as T) as IViewsService["getViewWithId"],
+        getViewWithId: <T>() => rig.pane as T,
         isViewVisible: () => true,
       }),
     );
@@ -1591,8 +1589,7 @@ suite("ChatViewPane session transitions", () => {
       upcastPartial<IViewsService>({
         openView: (async () => rig.pane) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
-        getViewWithId: (<T>() =>
-          rig.pane as T) as IViewsService["getViewWithId"],
+        getViewWithId: <T>() => rig.pane as T,
         isViewVisible: () => true,
       }),
     );
@@ -1682,8 +1679,7 @@ suite("ChatViewPane session transitions", () => {
       upcastPartial<IViewsService>({
         openView: (async () => rig.pane) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
-        getViewWithId: (<T>() =>
-          rig.pane as T) as IViewsService["getViewWithId"],
+        getViewWithId: <T>() => rig.pane as T,
       }),
     );
     instantiationService.stub(
@@ -1749,8 +1745,7 @@ suite("ChatViewPane session transitions", () => {
       upcastPartial<IViewsService>({
         openView: (async () => rig.pane) as IViewsService["openView"],
         onDidChangeViewVisibility: Event.None,
-        getViewWithId: (<T>() =>
-          rig.pane as T) as IViewsService["getViewWithId"],
+        getViewWithId: <T>() => rig.pane as T,
       }),
     );
     instantiationService.stub(
@@ -1886,13 +1881,7 @@ suite("ChatViewPane session transitions", () => {
       const loading = rig.pane.loadSession(nextResource);
       await timeout(150);
 
-      const taken = await (
-        Reflect.get(ChatViewPane.prototype, "newChat") as (
-          this: object,
-          target: IChatViewNewChatTarget,
-          options: IChatViewHostNewChatOptions,
-        ) => Promise<boolean>
-      ).call(
+      const taken = await Reflect.get(ChatViewPane.prototype, "newChat").call(
         rig.pane,
         { folder: URI.file("/repo") },
         { ownChat: true, preserveFocus: true },
@@ -1942,11 +1931,11 @@ suite("ChatViewPane session transitions", () => {
       acquireDefaultNewSession: () => acquisitions.shift()!.acquired.p,
       updateViewState: () => {},
     });
-    const run = Reflect.get(ChatViewPane.prototype, "newChat") as (
+    const run: (
       this: object,
       target: { folder: URI },
       options: { ownChat: boolean; preserveFocus: boolean },
-    ) => Promise<boolean>;
+    ) => Promise<boolean> = Reflect.get(ChatViewPane.prototype, "newChat");
     const first = run.call(
       rig.pane,
       { folder: URI.file("/a") },

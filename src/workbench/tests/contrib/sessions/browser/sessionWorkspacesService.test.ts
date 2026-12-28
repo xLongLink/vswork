@@ -742,15 +742,13 @@ suite("SessionWorkspacesService", () => {
         moved: !extUri.isEqual(renamed.uri, owned.uri),
         renamed: service.getRecencies().get(renamed.uri),
         older: service.getRecencies().get(older.uri),
-        stored: (
-          Object.values(
-            JSON.parse(
-              storage.get(
-                "sessions.workspacesLastUsed",
-                StorageScope.APPLICATION,
-              )!,
-            ),
-          ) as number[]
+        stored: Object.values<number>(
+          JSON.parse(
+            storage.get(
+              "sessions.workspacesLastUsed",
+              StorageScope.APPLICATION,
+            )!,
+          ),
         ).sort((a, b) => a - b),
       },
       {

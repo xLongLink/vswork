@@ -84,5 +84,5 @@ export interface UtilityNodeJSProcess extends NodeJS.Process {
 export function isUtilityProcess(
   process: NodeJS.Process,
 ): process is UtilityNodeJSProcess {
-  return !!(process as UtilityNodeJSProcess).parentPort;
+  return !!process.parentPort;
 }

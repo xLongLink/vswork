@@ -1490,7 +1490,7 @@ export function buildSessionsListModel(
       const wasNested = previousSnapshot.nestedSessionResources.has(resource);
       const persistedCollapsed = collapsedSessionResources.has(resource);
       return {
-        element: session as SessionListItem,
+        element: session,
         collapsible: chats.length > 0,
         collapsed: resolveCollapsed(
           session,
@@ -1613,7 +1613,7 @@ export function buildSessionsListModel(
   ): IObjectTreeElement<SessionListItem> => {
     if (isShortcutSection(section.id)) {
       return {
-        element: section as SessionListItem,
+        element: section,
         children: [],
         collapsible: false,
       };
@@ -1728,7 +1728,7 @@ export function buildSessionsListModel(
       defaultCollapsed = savedCollapsed ?? false;
     }
     return {
-      element: section as SessionListItem,
+      element: section,
       collapsible:
         !sessionInboxSections.some((id) => id === section.id) ||
         section.sessions.length > 0,

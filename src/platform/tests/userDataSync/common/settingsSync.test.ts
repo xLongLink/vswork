@@ -557,7 +557,7 @@ suite("SettingsSync - Auto", () => {
       } catch (e) {
         assert.ok(e instanceof UserDataSyncError);
         assert.deepStrictEqual(
-          (<UserDataSyncError>e).code,
+          e.code,
           UserDataSyncErrorCode.LocalInvalidContent,
         );
       }
@@ -572,7 +572,7 @@ suite("SettingsSync - Auto", () => {
       } catch (e) {
         assert.ok(e instanceof UserDataSyncError);
         assert.deepStrictEqual(
-          (<UserDataSyncError>e).code,
+          e.code,
           UserDataSyncErrorCode.LocalInvalidContent,
         );
       }

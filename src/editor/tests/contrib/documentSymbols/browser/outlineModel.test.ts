@@ -367,7 +367,7 @@ suite("OutlineModel", function () {
         "c1",
         new OutlineElement(
           "c1",
-          model.children.get("g1")!,
+          model.children.get("g1"),
           fakeSymbolInformation(new Range(1, 1, 11, 1)),
         ),
       );
@@ -379,7 +379,7 @@ suite("OutlineModel", function () {
         "c2",
         new OutlineElement(
           "c2",
-          model.children.get("g2")!,
+          model.children.get("g2"),
           fakeSymbolInformation(new Range(1, 1, 7, 1)),
         ),
       );
@@ -390,7 +390,7 @@ suite("OutlineModel", function () {
         "c2.1",
         new OutlineElement(
           "c2.1",
-          model.children.get("g2")!.children.get("c2")!,
+          model.children.get("g2")!.children.get("c2"),
           fakeSymbolInformation(new Range(1, 3, 2, 19)),
         ),
       );
@@ -401,7 +401,7 @@ suite("OutlineModel", function () {
         "c2.2",
         new OutlineElement(
           "c2.2",
-          model.children.get("g2")!.children.get("c2")!,
+          model.children.get("g2")!.children.get("c2"),
           fakeSymbolInformation(new Range(4, 1, 6, 10)),
         ),
       );

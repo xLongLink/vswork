@@ -433,7 +433,7 @@ export class XtermTerminal
     interface ITerminalWithCore extends RawXtermTerminal {
       _core: IXtermCore;
     }
-    this._core = (this.raw as ITerminalWithCore)._core as IXtermCore;
+    this._core = (this.raw as ITerminalWithCore)._core;
 
     // Skip global service listeners for detached terminals to avoid
     // accumulating listeners when many detached instances exist concurrently.

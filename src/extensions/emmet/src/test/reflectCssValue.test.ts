@@ -11,7 +11,7 @@ import { reflectCssValue as reflectCssValueImpl } from "../reflectCssValue";
 function reflectCssValue(): Thenable<boolean> {
   const result = reflectCssValueImpl();
   assert.ok(result);
-  return result!;
+  return result;
 }
 
 suite("Tests for Emmet: Reflect CSS Value command", () => {

@@ -99,7 +99,7 @@ CommandsRegistry.registerCommand(
     }[]
   > => {
     const notebookKernelService = accessor.get(INotebookKernelService);
-    const uri = URI.revive(args.uri as UriComponents);
+    const uri = URI.revive(args.uri);
     const kernels = notebookKernelService.getMatchingKernel({
       uri,
       notebookType: args.viewType,

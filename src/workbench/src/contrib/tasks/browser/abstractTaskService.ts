@@ -645,7 +645,7 @@ export abstract class AbstractTaskService
             this._taskRunStartTimes.set(e.taskId, Date.now());
             break;
           case TaskEventKind.ProcessEnded: {
-            const processEndedEvent = e as ITaskProcessEndedEvent;
+            const processEndedEvent = e;
             const startTime = this._taskRunStartTimes.get(e.taskId);
             if (!startTime) {
               break;
@@ -2672,7 +2672,7 @@ export abstract class AbstractTaskService
       delete identifier._key;
       Object.keys(identifier).forEach(
         (key) =>
-          ((toCustomize as unknown as Record<string, unknown>)![key] =
+          ((toCustomize as unknown as Record<string, unknown>)[key] =
             identifier[key]),
       );
       if (
@@ -3250,7 +3250,7 @@ export abstract class AbstractTaskService
       if (active && active.same) {
         this._handleInstancePolicy(
           executeResult.task,
-          executeResult.task.runOptions!.instancePolicy,
+          executeResult.task.runOptions.instancePolicy,
         );
       } else {
         throw new TaskError(
@@ -4517,7 +4517,7 @@ export abstract class AbstractTaskService
       this._notificationService.error(error.message);
       showOutput = false;
     } else if (Types.isString(err)) {
-      this._notificationService.error(<string>err);
+      this._notificationService.error(err);
     } else {
       this._notificationService.error(
         nls.localize(
@@ -4530,7 +4530,7 @@ export abstract class AbstractTaskService
       this._showOutput(
         undefined,
         undefined,
-        Types.isString(err) ? (err as string) : undefined,
+        Types.isString(err) ? err : undefined,
       );
     }
   }
@@ -5523,9 +5523,9 @@ export abstract class AbstractTaskService
             return Promise.resolve(undefined);
           }
           content = pickTemplateResult.content;
-          const editorConfig = this._configurationService.getValue() as {
+          const editorConfig = this._configurationService.getValue<{
             editor: { insertSpaces: boolean; tabSize: number };
-          };
+          }>();
           if (editorConfig.editor.insertSpaces) {
             content = content.replace(
               /(\n)(\t+)/g,
@@ -6245,19 +6245,19 @@ export abstract class AbstractTaskService
         { resource: folder.uri },
       );
       const globalConfig = {
-        windows: <ICommandUpgrade>this._configurationService.getValue(
+        windows: this._configurationService.getValue<ICommandUpgrade>(
           TasksSchemaProperties.Windows,
           {
             resource: folder.uri,
           },
         ),
-        osx: <ICommandUpgrade>this._configurationService.getValue(
+        osx: this._configurationService.getValue<ICommandUpgrade>(
           TasksSchemaProperties.Osx,
           {
             resource: folder.uri,
           },
         ),
-        linux: <ICommandUpgrade>this._configurationService.getValue(
+        linux: this._configurationService.getValue<ICommandUpgrade>(
           TasksSchemaProperties.Linux,
           {
             resource: folder.uri,

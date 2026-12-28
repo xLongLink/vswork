@@ -973,7 +973,7 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
           ConfigurationTarget.Workspace,
         );
 
-        const task = <Task[]>await tasks.fetchTasks();
+        const task = await tasks.fetchTasks();
 
         if (task && task.length > 0) {
           const grp = task[0].group;

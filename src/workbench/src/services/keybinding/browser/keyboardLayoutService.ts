@@ -58,7 +58,6 @@ import {
   IKeyboardLayoutInfo,
   IKeyboardLayoutService,
   IKeyboardMapping,
-  IMacLinuxKeyboardMapping,
   IWindowsKeyboardMapping,
 } from "@vswork/platform/keyboardLayout/common/keyboardLayout.js";
 
@@ -418,7 +417,7 @@ export class BrowserKeyboardMapperFactoryBase extends Disposable {
 
     return new MacLinuxKeyboardMapper(
       isUSStandard,
-      <IMacLinuxKeyboardMapping>rawMapping,
+      rawMapping,
       mapAltGrToCtrlAlt,
       OS,
     );

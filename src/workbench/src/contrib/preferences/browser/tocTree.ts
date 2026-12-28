@@ -96,7 +96,7 @@ export class TOCTreeModel {
 
     const childCount = group.children
       .filter((child) => child instanceof SettingsTreeGroupElement)
-      .reduce((acc, cur) => acc + (<SettingsTreeGroupElement>cur).count!, 0);
+      .reduce((acc, cur) => acc + cur.count!, 0);
 
     group.count = childCount + this.getGroupCount(group);
   }

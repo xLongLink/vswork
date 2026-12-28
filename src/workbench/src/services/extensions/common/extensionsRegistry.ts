@@ -292,7 +292,7 @@ export const schema: IJSONSchema = {
       type: "object",
       properties: {
         // extensions will fill in
-      } as any as { [key: string]: any },
+      },
       default: {},
     },
     preview: {

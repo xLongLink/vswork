@@ -1251,7 +1251,7 @@ suite("Modal Editor Group", () => {
     const foundGroup = parts.getGroup(modalGroup.id);
 
     assert.ok(foundGroup);
-    assert.strictEqual(foundGroup!.id, modalGroup.id);
+    assert.strictEqual(foundGroup.id, modalGroup.id);
 
     await modalPart.close();
   });

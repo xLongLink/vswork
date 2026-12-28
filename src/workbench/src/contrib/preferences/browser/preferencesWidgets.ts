@@ -504,7 +504,7 @@ export class SettingsTargetsWidget extends Widget {
     if (this.settingsTarget instanceof URI) {
       this.folderSettings.action.checked = true;
       this.folderSettings.folder = this.contextService.getWorkspaceFolder(
-        this.settingsTarget as URI,
+        this.settingsTarget,
       );
     } else {
       this.folderSettings.action.checked = false;

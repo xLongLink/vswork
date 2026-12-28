@@ -355,7 +355,7 @@ export class KeybindingsEditor
     const focusedElement = this.keybindingsTable.getFocusedElements()[0];
     return focusedElement &&
       focusedElement.templateId === KEYBINDING_ENTRY_TEMPLATE_ID
-      ? <IKeybindingItemEntry>focusedElement
+      ? focusedElement
       : null;
   }
 
@@ -1044,7 +1044,7 @@ export class KeybindingsEditor
     for (let index = 0; index < this.tableEntries.length; index++) {
       const entry = this.tableEntries[index];
       if (entry.templateId === KEYBINDING_ENTRY_TEMPLATE_ID) {
-        const keybindingItemEntry = <IKeybindingItemEntry>entry;
+        const keybindingItemEntry = entry;
         if (
           keybindingItemEntry.keybindingItem.command ===
           unassignedKeybinding.keybindingItem.command
@@ -1099,7 +1099,7 @@ export class KeybindingsEditor
     }
 
     if (e.element.templateId === KEYBINDING_ENTRY_TEMPLATE_ID) {
-      const keybindingItemEntry = <IKeybindingItemEntry>e.element;
+      const keybindingItemEntry = e.element;
       this.selectEntry(keybindingItemEntry);
       this.contextMenuService.showContextMenu({
         getAnchor: () => e.anchor,
@@ -1249,12 +1249,9 @@ class Delegate implements ITableVirtualDelegate<IKeybindingItemEntry> {
   getHeight(element: IKeybindingItemEntry) {
     if (element.templateId === KEYBINDING_ENTRY_TEMPLATE_ID) {
       const commandIdMatched =
-        (<IKeybindingItemEntry>element).keybindingItem.commandLabel &&
-        (<IKeybindingItemEntry>element).commandIdMatches;
-      const commandDefaultLabelMatched = !!(<IKeybindingItemEntry>element)
-        .commandDefaultLabelMatches;
-      const extensionIdMatched = !!(<IKeybindingItemEntry>element)
-        .extensionIdMatches;
+        element.keybindingItem.commandLabel && element.commandIdMatches;
+      const commandDefaultLabelMatched = !!element.commandDefaultLabelMatches;
+      const extensionIdMatched = !!element.extensionIdMatches;
       if (commandIdMatched && commandDefaultLabelMatched) {
         return 60;
       }

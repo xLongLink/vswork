@@ -2189,14 +2189,14 @@ suite("Sessions - Floating Details", () => {
       });
     store.add(toDisposable(() => open.restore()));
     const host = { beforeFocus: () => calls.push("reveal") };
-    const openPane = Reflect.get(
-      DesktopAuxiliaryBarPart.prototype,
-      "openPaneComposite",
-    ) as (
+    const openPane: (
       this: typeof host,
       id: string,
       focus: boolean,
-    ) => ReturnType<DesktopAuxiliaryBarPart["openPaneComposite"]>;
+    ) => ReturnType<DesktopAuxiliaryBarPart["openPaneComposite"]> = Reflect.get(
+      DesktopAuxiliaryBarPart.prototype,
+      "openPaneComposite",
+    );
     await openPane.call(host, "files", false);
     await openPane.call(host, "files", true);
     assert.deepStrictEqual(calls, ["open:false", "reveal", "open:true"]);

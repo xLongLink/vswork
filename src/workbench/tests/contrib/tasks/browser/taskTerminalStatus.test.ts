@@ -130,12 +130,12 @@ suite("Task Terminal Status", () => {
       ),
     );
     testTerminal = store.add(
-      instantiationService.createInstance(TestTerminal) as any,
-    );
+      instantiationService.createInstance(TestTerminal),
+    ) as unknown as ITerminalInstance;
     testTask = instantiationService.createInstance(TestTask) as unknown as Task;
     problemCollector = store.add(
-      instantiationService.createInstance(TestProblemCollector) as any,
-    );
+      instantiationService.createInstance(TestProblemCollector),
+    ) as unknown as AbstractProblemCollector;
   });
   test("Should add failed status when there is an exit code on task end", () => {
     taskTerminalStatus.addTerminal(testTask, testTerminal, problemCollector);

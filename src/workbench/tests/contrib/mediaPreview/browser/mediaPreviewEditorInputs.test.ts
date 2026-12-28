@@ -472,7 +472,7 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
         "acquireVsCodeApi",
         "document",
         "window",
-        document.querySelector("script")!.textContent!,
+        document.querySelector("script")!.textContent,
       )(
         () => ({
           postMessage: (message: (typeof messages)[number]) =>

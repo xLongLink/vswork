@@ -384,10 +384,7 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(
       vscode.AuthenticationSession | undefined
     > {
       const cleanOptions: vscode.AuthenticationProviderSessionOptions = {};
-      const existing = await super.getSessions(
-        IDP_SCOPES as string[],
-        cleanOptions,
-      );
+      const existing = await super.getSessions(IDP_SCOPES, cleanOptions);
       return existing.length ? existing[0] : undefined;
     }
 

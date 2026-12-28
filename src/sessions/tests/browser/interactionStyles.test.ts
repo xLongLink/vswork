@@ -121,7 +121,7 @@ suite("Sessions Interaction Styles", () => {
         "summary.agent-sessions-interactive.agent-sessions-interactive-bordered.hovered",
       ),
     );
-    const openDetails = append(root, $("details")) as HTMLDetailsElement;
+    const openDetails = append(root, $<HTMLDetailsElement>("details"));
     openDetails.open = true;
     const openSummary = append(
       openDetails,

@@ -229,7 +229,7 @@ suite("FileBackedInstalledPluginsStore", () => {
 
     const serialized = fileService.getFile(installedJson);
     assert.ok(serialized);
-    const parsed = JSON.parse(serialized!);
+    const parsed = JSON.parse(serialized);
     assert.deepStrictEqual(parsed, {
       version: 1,
       installed: [

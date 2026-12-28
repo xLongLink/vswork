@@ -383,7 +383,7 @@ class TestBrowserViewModel extends Disposable {
     const thisTest = this;
     this.model = {
       id: url,
-      network: network as IBrowserViewModel["network"],
+      network: network,
       get url() {
         return thisTest._url;
       },

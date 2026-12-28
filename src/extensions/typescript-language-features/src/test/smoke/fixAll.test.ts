@@ -53,7 +53,7 @@ suite.skip("TypeScript Fix All", () => {
       vscode.CodeActionKind.SourceFixAll,
     );
 
-    await vscode.workspace.applyEdit(fixes![0].edit!);
+    await vscode.workspace.applyEdit(fixes[0].edit!);
 
     assert.strictEqual(
       editor.document.getText(),
@@ -87,7 +87,7 @@ suite.skip("TypeScript Fix All", () => {
       vscode.CodeActionKind.SourceFixAll,
     );
 
-    await vscode.workspace.applyEdit(fixes![0].edit!);
+    await vscode.workspace.applyEdit(fixes[0].edit!);
     assert.strictEqual(
       editor.document.getText(),
       joinLines(
@@ -126,7 +126,7 @@ suite.skip("TypeScript Fix All", () => {
       vscode.CodeActionKind.Source.append("removeUnused"),
     );
 
-    await vscode.workspace.applyEdit(fixes![0].edit!);
+    await vscode.workspace.applyEdit(fixes[0].edit!);
     assert.strictEqual(
       editor.document.getText(),
       joinLines(`export const _ = 1;`, `function used() {`, `}`, `used();`),
@@ -149,7 +149,7 @@ suite.skip("TypeScript Fix All", () => {
       vscode.CodeActionKind.Source.append("removeUnused"),
     );
 
-    await vscode.workspace.applyEdit(fixes![0].edit!);
+    await vscode.workspace.applyEdit(fixes[0].edit!);
     assert.strictEqual(
       editor.document.getText(),
       joinLines(`export const _ = 1;`, ``),

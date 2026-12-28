@@ -1001,8 +1001,7 @@ suite("ChatSessionOperationLog", () => {
       assert.ok(
         Object.values(parsed).some(
           (v) =>
-            typeof v === "string" &&
-            (v as string).includes("entry exceeded size budget"),
+            typeof v === "string" && v.includes("entry exceeded size budget"),
         ),
       );
     });

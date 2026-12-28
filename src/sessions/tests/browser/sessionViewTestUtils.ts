@@ -532,12 +532,12 @@ export function renderTestPanes(
   const sessions = visible.length ? visible : [undefined];
   const panes = sessions.map((session, index) => {
     const id = slots?.[index]?.id ?? session?.sessionId ?? "initial";
-    const existing = known!.get(id);
+    const existing = known.get(id);
     if (existing && existing.session === session) {
       return existing.pane;
     }
     const pane = createTestPane(session, id);
-    known!.set(id, { session, pane });
+    known.set(id, { session, pane });
     return pane;
   });
   const activeIndex = sessions.indexOf(active);

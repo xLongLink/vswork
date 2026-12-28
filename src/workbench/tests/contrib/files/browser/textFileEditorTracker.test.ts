@@ -152,7 +152,7 @@ suite("Files - TextFileEditorTracker", () => {
     disposables.add(model);
 
     model.textEditorModel.setValue("Super Good");
-    assert.strictEqual(snapshotToString(model.createSnapshot()!), "Super Good");
+    assert.strictEqual(snapshotToString(model.createSnapshot()), "Super Good");
 
     await model.save();
 
@@ -163,7 +163,7 @@ suite("Files - TextFileEditorTracker", () => {
 
     await timeout(0); // due to event updating model async
 
-    assert.strictEqual(snapshotToString(model.createSnapshot()!), "Hello Html");
+    assert.strictEqual(snapshotToString(model.createSnapshot()), "Hello Html");
 
     await cleanup();
   });

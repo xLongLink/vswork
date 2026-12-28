@@ -517,8 +517,8 @@ suite("NativeExtensionsScanerService Test", () => {
     );
 
     assert.ok(actual !== null);
-    assert.deepStrictEqual(actual!.identifier, { id: "pub.name" });
-    assert.deepStrictEqual(actual!.manifest.displayName, "Hello World EN");
+    assert.deepStrictEqual(actual.identifier, { id: "pub.name" });
+    assert.deepStrictEqual(actual.manifest.displayName, "Hello World EN");
   });
 
   test("scan extension falls back to default nls replacements", async () => {
@@ -556,8 +556,8 @@ suite("NativeExtensionsScanerService Test", () => {
     );
 
     assert.ok(actual !== null);
-    assert.deepStrictEqual(actual!.identifier, { id: "pub.name" });
-    assert.deepStrictEqual(actual!.manifest.displayName, "Hello World");
+    assert.deepStrictEqual(actual.identifier, { id: "pub.name" });
+    assert.deepStrictEqual(actual.manifest.displayName, "Hello World");
   });
 
   test("scan single extension with manifest metadata retains manifest metadata", async () => {

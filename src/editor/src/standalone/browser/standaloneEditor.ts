@@ -136,7 +136,7 @@ export function onDidCreateDiffEditor(
 ): IDisposable {
   const codeEditorService = StandaloneServices.get(ICodeEditorService);
   return codeEditorService.onDiffEditorAdd((editor) => {
-    listener(<IDiffEditor>editor);
+    listener(editor);
   });
 }
 
@@ -719,30 +719,30 @@ export function createMonacoEditorAPI(): typeof monaco.editor {
     onDidCreateDiffEditor: <any>onDidCreateDiffEditor,
     createDiffEditor: <any>createDiffEditor,
 
-    addCommand: <any>addCommand,
+    addCommand: addCommand,
     addEditorAction: <any>addEditorAction,
-    addKeybindingRule: <any>addKeybindingRule,
-    addKeybindingRules: <any>addKeybindingRules,
+    addKeybindingRule: addKeybindingRule,
+    addKeybindingRules: addKeybindingRules,
 
     createModel: <any>createModel,
     setModelLanguage: <any>setModelLanguage,
     setModelMarkers: <any>setModelMarkers,
     getModelMarkers: <any>getModelMarkers,
     removeAllMarkers: removeAllMarkers,
-    onDidChangeMarkers: <any>onDidChangeMarkers,
+    onDidChangeMarkers: onDidChangeMarkers,
     getModels: <any>getModels,
     getModel: <any>getModel,
     onDidCreateModel: <any>onDidCreateModel,
     onWillDisposeModel: <any>onWillDisposeModel,
     onDidChangeModelLanguage: <any>onDidChangeModelLanguage,
 
-    createWebWorker: <any>createWebWorker,
-    colorizeElement: <any>colorizeElement,
-    colorize: <any>colorize,
+    createWebWorker: createWebWorker,
+    colorizeElement: colorizeElement,
+    colorize: colorize,
     colorizeModelLine: <any>colorizeModelLine,
-    tokenize: <any>tokenize,
-    defineTheme: <any>defineTheme,
-    setTheme: <any>setTheme,
+    tokenize: tokenize,
+    defineTheme: defineTheme,
+    setTheme: setTheme,
     remeasureFonts: remeasureFonts,
     registerCommand: registerCommand,
 
@@ -786,8 +786,8 @@ export function createMonacoEditorAPI(): typeof monaco.editor {
     FontInfo: <any>FontInfo,
     TextModelResolvedOptions: <any>TextModelResolvedOptions,
     FindMatch: <any>FindMatch,
-    ApplyUpdateResult: <any>ApplyUpdateResult,
-    EditorZoom: <any>EditorZoom,
+    ApplyUpdateResult: ApplyUpdateResult,
+    EditorZoom: EditorZoom,
 
     createMultiFileDiffEditor: <any>createMultiFileDiffEditor,
 

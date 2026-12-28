@@ -8,7 +8,6 @@ import { DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   constObservable,
-  IObservable,
   ISettableObservable,
   observableValue,
 } from "@vswork/core/common/observable.js";
@@ -138,7 +137,7 @@ suite("ChatWindowsRestoration", () => {
     instantiationService.stub(ILogService, new NullLogService());
     const restoration = disposables.add(
       instantiationService.createInstance(ChatWindowsRestoration, {
-        provider: providerObs as IObservable<IChatWindowProvider | undefined>,
+        provider: providerObs,
         windows,
         open: async (chat: URI, openOptions: IChatWindowOpenOptions) => {
           if (options.failOpen?.includes(chat.toString())) {

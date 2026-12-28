@@ -3604,7 +3604,7 @@ export function activeTurnToProgress(
           } else {
             parts.push(
               completedToolCallToSerialized(
-                tc as ICompletedToolCall,
+                tc,
                 undefined,
                 sessionResource,
                 connectionAuthority,
@@ -5282,7 +5282,7 @@ export function toolCallStateToInvocation(
             : undefined;
           return {
             uri: resource,
-            editKind: edit.kind as ChatExternalEditKind,
+            editKind: edit.kind,
             originalUri: originalResource,
             modifiedContentUri: modifiedContent,
             originalContentUri: originalContent,

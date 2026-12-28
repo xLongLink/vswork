@@ -29,7 +29,7 @@ suite("vscode API - workspace", () => {
   let root: vscode.Uri;
 
   suiteSetup(function () {
-    root = vscode.workspace.workspaceFolders![0]!.uri;
+    root = vscode.workspace.workspaceFolders![0].uri;
   });
 
   teardown(async function () {
@@ -1478,7 +1478,7 @@ suite("vscode API - workspace", () => {
     const status = await vscode.workspace.applyEdit(we);
     assert.ok(status);
     assert.strictEqual(
-      vscode.window.activeTextEditor!.document.getText(),
+      vscode.window.activeTextEditor.document.getText(),
       "SOME TEXT",
     );
   });

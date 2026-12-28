@@ -49,7 +49,7 @@ class SimpleSnippetService implements ISnippetsService {
   declare readonly _serviceBrand: undefined;
   constructor(readonly snippets: Snippet[]) {}
   getSnippets(languageId?: string, resourceUri?: URI) {
-    return Promise.resolve(this.getSnippetsSync(languageId!, resourceUri));
+    return Promise.resolve(this.getSnippetsSync(languageId, resourceUri));
   }
   getSnippetsSync(languageId?: string, resourceUri?: URI): Snippet[] {
     // Filter snippets based on resourceUri if provided
@@ -173,7 +173,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 1),
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.incomplete, undefined);
         assert.strictEqual(result.suggestions.length, 2);
@@ -202,7 +202,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 6) /* hello| */,
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.incomplete, undefined);
         assert.strictEqual(result.suggestions.length, 0);
@@ -213,7 +213,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 7) /* hello |*/,
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.incomplete, undefined);
         assert.strictEqual(result.suggestions.length, 2);
@@ -249,7 +249,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 4),
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.incomplete, undefined);
         assert.strictEqual(result.suggestions.length, 1);
@@ -327,7 +327,7 @@ suite("SnippetsService", function () {
           model,
           new Position(1, 3),
           defaultCompletionContext,
-        )!
+        )
         .then((result) => {
           assert.strictEqual(result.incomplete, undefined);
           assert.strictEqual(result.suggestions.length, 2);
@@ -387,7 +387,7 @@ suite("SnippetsService", function () {
           model,
           new Position(1, 5),
           defaultCompletionContext,
-        )!
+        )
         .then((result) => {
           assert.strictEqual(result.incomplete, undefined);
           assert.strictEqual(result.suggestions.length, 2);
@@ -451,7 +451,7 @@ suite("SnippetsService", function () {
           model,
           new Position(1, 6),
           defaultCompletionContext,
-        )!
+        )
         .then((result) => {
           assert.strictEqual(result.incomplete, undefined);
           assert.strictEqual(result.suggestions.length, 2);
@@ -537,7 +537,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 7),
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.suggestions.length, 1);
       });
@@ -583,7 +583,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 4),
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.suggestions.length, 1);
         assert.strictEqual(
@@ -639,7 +639,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 1),
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.suggestions.length, 1);
       });
@@ -707,7 +707,7 @@ suite("SnippetsService", function () {
         model,
         new Position(1, 1),
         defaultCompletionContext,
-      )!
+      )
       .then((result) => {
         assert.strictEqual(result.suggestions.length, 2);
         const [first, second] = result.suggestions;
@@ -766,7 +766,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 2),
       defaultCompletionContext,
-    )!;
+    );
     let completions = await asCompletionModel(
       model,
       new Position(1, 2),
@@ -779,7 +779,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 3),
       defaultCompletionContext,
-    )!;
+    );
     completions = await asCompletionModel(model, new Position(1, 3), provider);
     assert.strictEqual(result.suggestions.length, 1);
     assert.strictEqual(completions.items.length, 1);
@@ -788,7 +788,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 3),
       defaultCompletionContext,
-    )!;
+    );
     completions = await asCompletionModel(model, new Position(1, 3), provider);
     assert.strictEqual(result.suggestions.length, 1);
     assert.strictEqual(completions.items.length, 1);
@@ -826,7 +826,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 158),
       defaultCompletionContext,
-    )!;
+    );
     const completions = await asCompletionModel(
       model,
       new Position(1, 158),
@@ -865,7 +865,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 2),
       defaultCompletionContext,
-    )!;
+    );
     assert.strictEqual(result.suggestions.length, 0);
 
     const completions = await asCompletionModel(
@@ -953,7 +953,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 158),
       defaultCompletionContext,
-    )!;
+    );
     assert.strictEqual(result.suggestions.length, 1);
 
     const completions = await asCompletionModel(
@@ -1436,7 +1436,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 8),
       defaultCompletionContext,
-    )!;
+    );
     assert.strictEqual(result.suggestions.length, 1);
 
     const completions = await asCompletionModel(
@@ -1476,7 +1476,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 3),
       defaultCompletionContext,
-    )!;
+    );
     assert.strictEqual(result.suggestions.length, 1);
 
     const completions = await asCompletionModel(
@@ -1525,7 +1525,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 3),
       defaultCompletionContext,
-    )!;
+    );
     assert.strictEqual(result.suggestions.length, 1);
     let [first] = result.suggestions;
     assert.strictEqual(
@@ -1547,7 +1547,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 2),
       defaultCompletionContext,
-    )!;
+    );
     completions = await asCompletionModel(model, new Position(1, 2), provider);
 
     assert.strictEqual(result.suggestions.length, 1);
@@ -1593,7 +1593,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 3),
       defaultCompletionContext,
-    )!;
+    );
     assert.strictEqual(result.suggestions.length, 1);
     let [first] = result.suggestions;
     assert.strictEqual(
@@ -1624,7 +1624,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 3),
       defaultCompletionContext,
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 1);
     [first] = result.suggestions;
@@ -1648,7 +1648,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 1),
       defaultCompletionContext,
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 1);
     [first] = result.suggestions;
@@ -1699,7 +1699,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 9),
       defaultCompletionContext,
-    )!;
+    );
     const completions = await asCompletionModel(
       model,
       new Position(1, 9),
@@ -1767,7 +1767,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 5),
       defaultCompletionContext,
-    )!;
+    );
     const completions = await asCompletionModel(
       model,
       new Position(1, 5),
@@ -1819,7 +1819,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 4),
       defaultCompletionContext,
-    )!;
+    );
     const completions = await asCompletionModel(
       model,
       new Position(1, 4),
@@ -1882,7 +1882,7 @@ suite("SnippetsService", function () {
         triggerKind: CompletionTriggerKind.TriggerCharacter,
         triggerCharacter: `'`,
       },
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 0);
     model.dispose();
@@ -1940,7 +1940,7 @@ suite("SnippetsService", function () {
         triggerKind: CompletionTriggerKind.TriggerCharacter,
         triggerCharacter: `'`,
       },
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 1);
 
@@ -2010,7 +2010,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 8),
       { triggerKind: CompletionTriggerKind.Invoke },
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 1);
     assert.strictEqual(
@@ -2078,7 +2078,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 5),
       { triggerKind: CompletionTriggerKind.Invoke },
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 1);
     assert.strictEqual(
@@ -2139,7 +2139,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 7),
       { triggerKind: CompletionTriggerKind.Invoke },
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 1);
     assert.strictEqual(
@@ -2187,7 +2187,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 15),
       { triggerKind: CompletionTriggerKind.Invoke },
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 0);
     model.dispose();
@@ -2240,7 +2240,7 @@ suite("SnippetsService", function () {
       model,
       new Position(1, 3),
       { triggerKind: CompletionTriggerKind.Invoke },
-    )!;
+    );
 
     assert.strictEqual(result.suggestions.length, 3);
 
@@ -2253,7 +2253,7 @@ suite("SnippetsService", function () {
         triggerKind: CompletionTriggerKind.TriggerCharacter,
         triggerCharacter: ".",
       },
-    )!;
+    );
 
     assert.strictEqual(result2.suggestions.length, 1);
     assert.strictEqual(result2.suggestions[0].insertText, "div.");

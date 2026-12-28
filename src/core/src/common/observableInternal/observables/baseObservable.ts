@@ -85,8 +85,7 @@ export abstract class ConvenientObservable<
     fnOrUndefined?: (value: T, reader: IReader) => TNew,
     debugLocation: DebugLocation = DebugLocation.ofCaller(),
   ): IObservable<TNew> {
-    const owner =
-      fnOrUndefined === undefined ? undefined : (fnOrOwner as DebugOwner);
+    const owner = fnOrUndefined === undefined ? undefined : fnOrOwner;
     const fn =
       fnOrUndefined === undefined
         ? (fnOrOwner as (value: T, reader: IReader) => TNew)

@@ -12,10 +12,7 @@ import {
   transformAndReviveIncomingURIs,
 } from "@vswork/core/common/uriIpc.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
-import {
-  FileOperationError,
-  FileOperationResult,
-} from "../../files/common/files.js";
+import { FileOperationError } from "../../files/common/files.js";
 import { ILogService } from "../../log/common/log.js";
 import { RemoteAgentConnectionContext } from "../../remote/common/remoteAgentEnvironment.js";
 import {
@@ -84,10 +81,7 @@ function fromIpcError(error: unknown): unknown {
       error.name.slice(fileOperationErrorNamePrefix.length),
     );
     if (Number.isInteger(result)) {
-      const revived = new FileOperationError(
-        error.message,
-        result as FileOperationResult,
-      );
+      const revived = new FileOperationError(error.message, result);
       revived.stack = error.stack;
       return revived;
     }

@@ -1218,7 +1218,7 @@ suite("Release notes navigation", () => {
       function current(): string[] {
         return links
           .filter((link) => link.getAttribute("aria-current") === "location")
-          .map((link) => link.textContent!);
+          .map((link) => link.textContent);
       }
 
       test("tracks major sections in both directions without moving focus or changing the URL", async () => {

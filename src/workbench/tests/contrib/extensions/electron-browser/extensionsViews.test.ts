@@ -1342,7 +1342,7 @@ suite("ExtensionsViews Tests", () => {
       ),
       uuid: generateUuid(),
     };
-    return <IGalleryExtension>galleryExtension;
+    return galleryExtension;
   }
 
   function aPage<T>(

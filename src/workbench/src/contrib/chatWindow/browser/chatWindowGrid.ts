@@ -489,7 +489,7 @@ function withLineSharesOf(
     // Chrome keeps its size, which its view holds it to
     const chrome = line.data.reduce(
       (sum, child, index) =>
-        kept[index] !== undefined && isChrome(child) ? sum + kept[index]! : sum,
+        kept[index] !== undefined && isChrome(child) ? sum + kept[index] : sum,
       0,
     );
     const keptTotal = kept.reduce<number>(
@@ -524,7 +524,7 @@ function withLineSharesOf(
           visible: undefined,
         }
       : kept[index] !== undefined
-        ? { ...child, size: kept[index]! }
+        ? { ...child, size: kept[index] }
         : child,
   );
   // The least room a cell of the row or column needs along it: of a row or column across it, that of its largest cell
@@ -1181,8 +1181,8 @@ export class ChatWindowGrid extends Disposable {
     );
     const siblings = representatives.every((id) => id !== undefined)
       ? representatives.map((id) => ({
-          id: id!,
-          height: grid.getCellSize(id!).height,
+          id: id,
+          height: grid.getCellSize(id).height,
         }))
       : [];
     const total = siblings.reduce((sum, sibling) => sum + sibling.height, 0);

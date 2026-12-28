@@ -267,8 +267,8 @@ export class NotebookDiffViewModel
   }
   private updateDiffEditorItems() {
     this.diffEditorItems = [];
-    const originalSourceUri = this.model.original.resource!;
-    const modifiedSourceUri = this.model.modified.resource!;
+    const originalSourceUri = this.model.original.resource;
+    const modifiedSourceUri = this.model.modified.resource;
     this._hasUnchangedCells = false;
     this.items.forEach((item) => {
       switch (item.type) {

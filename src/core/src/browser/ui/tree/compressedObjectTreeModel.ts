@@ -547,7 +547,7 @@ function mapOptions<T, TFilterData>(
       getId(node: ICompressedTreeNode<T>): { toString(): string } {
         return options.identityProvider!.getId(compressedNodeUnwrapper(node));
       },
-      getGroupId: options.identityProvider!.getGroupId
+      getGroupId: options.identityProvider.getGroupId
         ? (node: ICompressedTreeNode<T>): number | NotSelectableGroupIdType => {
             return options.identityProvider!.getGroupId!(
               compressedNodeUnwrapper(node),

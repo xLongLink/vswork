@@ -963,9 +963,9 @@ suite("ContextView", () => {
       const owner = $(".owner");
       owner.tabIndex = -1;
       owner.style.cssText = `position: absolute; top: 20px; left: 20px; width: 200px; height: 40px; overflow: hidden; transform: scale(0.97); ${style}`;
-      const input = $("input") as HTMLInputElement;
+      const input = $<HTMLInputElement>("input");
       owner.appendChild(input);
-      const outside = $("button.outside") as HTMLButtonElement;
+      const outside = $<HTMLButtonElement>("button.outside");
       outside.textContent = "outside";
       mainWindow.document.body.append(owner, outside);
       disposables.push(() => {
@@ -983,7 +983,7 @@ suite("ContextView", () => {
         getAnchor: () => ({ x: 20, y: 200 }),
         render: (container, context) => {
           contexts.push(context);
-          item = $("button.item") as HTMLButtonElement;
+          item = $<HTMLButtonElement>("button.item");
           item.textContent = "item";
           container.appendChild(item);
           return null;
@@ -1220,9 +1220,9 @@ suite("ContextView", () => {
 
       contextView.show(delegate);
 
-      const host = mainWindow.document.body.querySelector(
+      const host = mainWindow.document.body.querySelector<HTMLElement>(
         ":scope > .shadow-root-host",
-      ) as HTMLElement | null;
+      );
       assert.deepStrictEqual(
         {
           errors: unexpectedErrors.length,
@@ -1526,7 +1526,7 @@ suite("ContextView", () => {
         contextView.show({
           getAnchor: () => ({ x: 20, y: 200 }),
           render: (container) => {
-            item = container.appendChild($("button.item")) as HTMLButtonElement;
+            item = container.appendChild($<HTMLButtonElement>("button.item"));
             return toDisposable(() => disposed.push("popover"));
           },
           focus: () => item!.focus(),

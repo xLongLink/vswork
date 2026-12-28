@@ -346,7 +346,7 @@ export class OTelSqliteStore {
     if (typeof val === "boolean") {
       return val ? 1 : 0;
     }
-    return val as string | number;
+    return val;
   }
 
   /**

@@ -193,7 +193,7 @@ suite("Chat update required view", () => {
         focused:
           mainWindow.document.activeElement ===
           container.querySelector(".chat-update-required-content"),
-        administrator: container.textContent!.includes(
+        administrator: container.textContent.includes(
           "Contact your administrator",
         ),
       };

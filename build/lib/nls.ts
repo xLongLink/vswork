@@ -266,7 +266,7 @@ const _nls = (() => {
 
     const { javascript, sourcemap, nlsKeys, nlsMessages } = patch(
       typescript,
-      javascriptFile.contents!.toString(),
+      javascriptFile.contents.toString(),
       javascriptFile.sourceMap,
       options,
     );

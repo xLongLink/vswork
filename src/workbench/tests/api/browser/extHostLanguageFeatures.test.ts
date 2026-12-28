@@ -2376,7 +2376,7 @@ suite("ExtHostLanguageFeatures", function () {
           new (class implements vscode.CompletionItemProvider {
             provideCompletionItems(): any {
               return new types.CompletionList(
-                [<any>new types.CompletionItem("hello")],
+                [new types.CompletionItem("hello")],
                 true,
               );
             }

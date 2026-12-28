@@ -146,7 +146,7 @@ function invokeVerifyProc(
   assert.ok(electronSession.certificateVerifyProc);
 
   let result: number | undefined;
-  electronSession.certificateVerifyProc!(
+  electronSession.certificateVerifyProc(
     {
       errorCode: 0,
       verificationResult: "OK",

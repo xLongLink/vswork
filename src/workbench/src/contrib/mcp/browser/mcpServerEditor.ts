@@ -625,8 +625,9 @@ export class McpServerEditor extends EditorPane {
       }),
     );
 
-    if ((<IMcpServerEditorOptions | undefined>this.options)?.tab) {
-      template.navbar.switch((<IMcpServerEditorOptions>this.options).tab!);
+    const editorOptions: IMcpServerEditorOptions | undefined = this.options;
+    if (editorOptions?.tab) {
+      template.navbar.switch(editorOptions.tab);
     }
 
     if (template.navbar.currentId) {

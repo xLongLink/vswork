@@ -378,7 +378,7 @@ suite("AskQuestionsTool - invoke", () => {
         context: { sessionResource: URI.parse("test://session") },
         chatRequestId: "request-1",
         toolId: "vscode_askQuestions",
-      } as never,
+      },
       undefined as never,
       { report: () => {} },
       CancellationToken.None,

@@ -101,7 +101,7 @@ suite("Text input actions", () => {
   test("the menu for an ordinary input opens in its parent and leaves nothing behind when closed", () => {
     const delegates = createProvider();
     const owner = appendToBody($(".owner"));
-    const input = owner.appendChild($("input")) as HTMLInputElement;
+    const input = owner.appendChild($<HTMLInputElement>("input"));
     input.focus();
     rightClick(input);
 
@@ -115,7 +115,7 @@ suite("Text input actions", () => {
       new MockKeybindingService(),
     );
     handler.showContextMenu(delegates[0]);
-    const host = owner.querySelector(".shadow-root-host") as HTMLElement | null;
+    const host = owner.querySelector<HTMLElement>(".shadow-root-host");
     const open = {
       hostInOwner: !!host,
       popoverOpen: !!host?.matches(":popover-open"),

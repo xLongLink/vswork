@@ -1126,7 +1126,7 @@ export class CanvasService extends Disposable implements ICanvasService {
         locations.delete(leaving);
         locations.set(leaving, active);
         if (locations.size > MAX_REMEMBERED_LOCATIONS) {
-          locations.delete(locations.keys().next().value!);
+          locations.delete(locations.keys().next().value);
         }
       }
       presentation.restoreActive =

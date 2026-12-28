@@ -710,20 +710,20 @@ export class McpLanguageFeatures
               savedId,
               model.uri,
               mcpConfigurationSection,
-              inConfig!.target,
+              inConfig.target,
             ],
             tooltip: localize("edit.savedValue.tooltip", "Edit saved value"),
           }),
           createMarkdownCommandLink({
             id: McpCommandIds.RemoveStoredInput,
             text: localize("clear", "Clear"),
-            arguments: [inConfig!.scope, savedId],
+            arguments: [inConfig.scope, savedId],
             tooltip: localize("clear.savedValue.tooltip", "Clear saved value"),
           }),
           createMarkdownCommandLink({
             id: McpCommandIds.RemoveStoredInput,
             text: localize("clearAll", "Clear All"),
-            arguments: [inConfig!.scope],
+            arguments: [inConfig.scope],
             tooltip: localize(
               "clearAll.savedValues.tooltip",
               "Clear all saved values",

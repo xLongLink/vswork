@@ -525,7 +525,7 @@ suite("AgentFeedbackEditorWidgetContribution", () => {
             id: "feedback-1",
             text: "Please change this",
             sessionResource: session,
-            resourceUri: editor.getModel()!.uri,
+            resourceUri: editor.getModel().uri,
             range: {
               startLineNumber: 1,
               startColumn: 1,
@@ -682,7 +682,7 @@ suite("AgentFeedbackEditorWidgetContribution", () => {
                 id: "feedback-1",
                 text: "Original comment",
                 sessionResource: session,
-                resourceUri: editor.getModel()!.uri,
+                resourceUri: editor.getModel().uri,
                 range: {
                   startLineNumber: 1,
                   startColumn: 1,

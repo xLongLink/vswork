@@ -138,12 +138,12 @@ check("cli: most crates have a source", cliWithSource.length > 300);
 const clap = cliPkgs.find((p) => p.name === "clap");
 check(
   "cli: clap present with version + registry source",
-  !!clap && /^\d/.test(clap!.version) && !!clap!.source,
+  !!clap && /^\d/.test(clap.version) && !!clap.source,
 );
 const jiff = cliPkgs.find((p) => p.name === "jiff");
 check(
   "cli: jiff present with version + registry source",
-  !!jiff && /^\d/.test(jiff!.version) && !!jiff!.source,
+  !!jiff && /^\d/.test(jiff.version) && !!jiff.source,
 );
 
 const win32Pkgs = parseCargoLock(fs.readFileSync(win32LockPath, "utf8"));
@@ -151,9 +151,9 @@ console.log(
   `  src/desktop/packaging/win32/Cargo.lock: ${win32Pkgs.length} packages parsed`,
 );
 const slog = win32Pkgs.find((p) => p.name === "slog");
-check("win32: slog present with version", !!slog && /^\d/.test(slog!.version));
+check("win32: slog present with version", !!slog && /^\d/.test(slog.version));
 const term = win32Pkgs.find((p) => p.name === "term");
-check("win32: term present with version", !!term && /^\d/.test(term!.version));
+check("win32: term present with version", !!term && /^\d/.test(term.version));
 
 // Sanity: no parsed package has a quote/bracket leaking into its fields.
 check(

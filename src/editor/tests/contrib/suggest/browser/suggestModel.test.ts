@@ -679,7 +679,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
     );
 
     return withOracle((model, editor) => {
-      editor.getModel()!.setValue("fo");
+      editor.getModel().setValue("fo");
       editor.setPosition({ lineNumber: 1, column: 3 });
 
       return assertEvent(
@@ -712,7 +712,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
     );
 
     return withOracle((model, editor) => {
-      editor.getModel()!.setValue("fo");
+      editor.getModel().setValue("fo");
       editor.setPosition({ lineNumber: 1, column: 3 });
 
       return assertEvent(
@@ -763,7 +763,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
     );
 
     return withOracle((model, editor) => {
-      editor.getModel()!.setValue("foo");
+      editor.getModel().setValue("foo");
       editor.setPosition({ lineNumber: 1, column: 4 });
 
       return assertEvent(
@@ -817,7 +817,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
     );
 
     return withOracle((model, editor) => {
-      editor.getModel()!.setValue("foo");
+      editor.getModel().setValue("foo");
       editor.setPosition({ lineNumber: 1, column: 4 });
 
       return assertEvent(
@@ -1048,8 +1048,9 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
           super._insertSuggestion(item, flags);
         }
       }
-      const ctrl = <TestCtrl>(
-        editor.registerAndInstantiateContribution(TestCtrl.ID, TestCtrl)
+      const ctrl: TestCtrl = editor.registerAndInstantiateContribution(
+        TestCtrl.ID,
+        TestCtrl,
       );
       editor.registerAndInstantiateContribution(
         SnippetController2.ID,

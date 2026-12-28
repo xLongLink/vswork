@@ -484,9 +484,9 @@ function renderStream(
   const previousOutputParent = getPreviousMatchingContentGroup(outputElement);
   // If the previous output item for the same cell was also a stream, append this output to the previous
   if (previousOutputParent) {
-    const existingContent = previousOutputParent.querySelector(
+    const existingContent = previousOutputParent.querySelector<HTMLElement>(
       `[output-item-id="${outputInfo.id}"]`,
-    ) as HTMLElement | null;
+    );
     if (existingContent) {
       appendOutput(outputInfo, existingContent, outputOptions);
     } else {
@@ -504,9 +504,9 @@ function renderStream(
     previousOutputParent.scrollTop =
       scrollTop !== undefined ? scrollTop : previousOutputParent.scrollHeight;
   } else {
-    const existingContent = outputElement.querySelector(
+    const existingContent = outputElement.querySelector<HTMLElement>(
       `[output-item-id="${outputInfo.id}"]`,
-    ) as HTMLElement | null;
+    );
     let contentParent = existingContent?.parentElement;
     if (existingContent && contentParent) {
       appendOutput(outputInfo, existingContent, outputOptions);

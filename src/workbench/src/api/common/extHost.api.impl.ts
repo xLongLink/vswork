@@ -3743,9 +3743,7 @@ export function createApiFactoryAndRegisterActors(
       },
       getCustomAgents(token: vscode.CancellationToken) {
         checkProposedApiEnabled(extension, "chatPromptFiles");
-        return extHostChatAgents2.provideCustomAgents(token) as Thenable<
-          readonly vscode.ChatCustomAgent[]
-        >;
+        return extHostChatAgents2.provideCustomAgents(token);
       },
       onDidChangeCustomAgents: (listener, thisArgs?, disposables?) => {
         checkProposedApiEnabled(extension, "chatPromptFiles");
@@ -3757,9 +3755,7 @@ export function createApiFactoryAndRegisterActors(
       },
       getInstructions(token: vscode.CancellationToken) {
         checkProposedApiEnabled(extension, "chatPromptFiles");
-        return extHostChatAgents2.provideInstructions(token) as Thenable<
-          readonly vscode.ChatInstruction[]
-        >;
+        return extHostChatAgents2.provideInstructions(token);
       },
       onDidChangeInstructions: (listener, thisArgs?, disposables?) => {
         checkProposedApiEnabled(extension, "chatPromptFiles");
@@ -3771,9 +3767,7 @@ export function createApiFactoryAndRegisterActors(
       },
       getSkills(token: vscode.CancellationToken) {
         checkProposedApiEnabled(extension, "chatPromptFiles");
-        return extHostChatAgents2.provideSkills(token) as Thenable<
-          readonly vscode.ChatSkill[]
-        >;
+        return extHostChatAgents2.provideSkills(token);
       },
       onDidChangeSkills: (listener, thisArgs?, disposables?) => {
         checkProposedApiEnabled(extension, "chatPromptFiles");
@@ -3785,9 +3779,7 @@ export function createApiFactoryAndRegisterActors(
       },
       getSlashCommands(token: vscode.CancellationToken) {
         checkProposedApiEnabled(extension, "chatPromptFiles");
-        return extHostChatAgents2.provideSlashCommands(token) as Thenable<
-          readonly vscode.ChatSlashCommand[]
-        >;
+        return extHostChatAgents2.provideSlashCommands(token);
       },
       onDidChangeSlashCommands: (listener, thisArgs?, disposables?) => {
         checkProposedApiEnabled(extension, "chatPromptFiles");
@@ -3799,9 +3791,7 @@ export function createApiFactoryAndRegisterActors(
       },
       getHooks(token: vscode.CancellationToken) {
         checkProposedApiEnabled(extension, "chatPromptFiles");
-        return extHostChatAgents2.provideHooks(token) as Thenable<
-          readonly vscode.ChatHook[]
-        >;
+        return extHostChatAgents2.provideHooks(token);
       },
       onDidChangeHooks: (listener, thisArgs?, disposables?) => {
         checkProposedApiEnabled(extension, "chatPromptFiles");
@@ -3813,9 +3803,7 @@ export function createApiFactoryAndRegisterActors(
       },
       getPlugins(token: vscode.CancellationToken) {
         checkProposedApiEnabled(extension, "chatPromptFiles");
-        return extHostChatAgents2.providePlugins(token) as Thenable<
-          readonly vscode.ChatPlugin[]
-        >;
+        return extHostChatAgents2.providePlugins(token);
       },
       onDidChangePlugins: (listener, thisArgs?, disposables?) => {
         checkProposedApiEnabled(extension, "chatPromptFiles");

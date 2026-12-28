@@ -1551,7 +1551,7 @@ suite("SpotlightOverlay", () => {
 
     // With the link focused, Shift+Tab should cycle to the last button (Next),
     // proving the link participates in the trap rather than being skipped.
-    link!.focus();
+    link.focus();
     const event = new KeyboardEvent("keydown", {
       shiftKey: true,
       bubbles: true,
@@ -1617,10 +1617,7 @@ suite("SpotlightOverlay", () => {
 
   test("dispose removes the overlay from the DOM", () => {
     const container = createContainer();
-    const overlay = new SpotlightOverlay(
-      container,
-      FakeResizeObserver as unknown as typeof ResizeObserver,
-    );
+    const overlay = new SpotlightOverlay(container, FakeResizeObserver);
     const target = createTarget(container, 0, 0, 50, 50);
     overlay.show(target, content());
 

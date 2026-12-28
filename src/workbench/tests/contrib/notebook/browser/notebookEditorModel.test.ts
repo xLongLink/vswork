@@ -469,10 +469,7 @@ suite("NotebookFileWorkingCopyModel", function () {
 
     resolveSerializer(serializer);
     await model.getNotebookSerializer();
-    const result = await model.save?.(
-      {} as IFileStatWithMetadata,
-      {} as CancellationToken,
-    );
+    const result = await model.save?.({}, {} as CancellationToken);
 
     assert.strictEqual(result!.name, "savedFile");
   });

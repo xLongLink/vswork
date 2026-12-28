@@ -2844,7 +2844,7 @@ export class ActionListWidget<T> extends Disposable {
     }
     if (preserveSubmenu && preservedItem) {
       this._currentSubmenuWidget!.updateItems(
-        this._createSubmenuItems(preservedItem.submenuActions!),
+        this._createSubmenuItems(preservedItem.submenuActions),
       );
     }
     if (this._visibleMenuItems.length !== previousVisibleCount) {
@@ -4051,7 +4051,7 @@ export class ActionListWidget<T> extends Disposable {
     let submenuWidget: ActionListWidget<IAction> | undefined;
 
     if (hasSubmenuActions) {
-      const submenuItems = this._createSubmenuItems(element.submenuActions!);
+      const submenuItems = this._createSubmenuItems(element.submenuActions);
 
       const submenuDelegate: IActionListDelegate<IAction> = {
         onHide: () => {},

@@ -297,7 +297,7 @@ export class FoldingModel implements IDisposable {
           TrackedRangeStickiness.GrowsOnlyWhenTypingAfter,
         ),
       )
-      .filter((str) => str !== null) as string[];
+      .filter((str) => str !== null);
 
     this._regions = newRegions;
     this._onDidFoldingRegionChanges.fire();

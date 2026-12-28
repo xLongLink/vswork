@@ -396,22 +396,20 @@ export function isSessionSection(
   return (
     !isSessionGroupItem(item) &&
     "sessions" in item &&
-    Array.isArray((item as ISessionSection).sessions)
+    Array.isArray(item.sessions)
   );
 }
 
 export function isSessionShowMore(
   item: SessionListItem,
 ): item is ISessionShowMore {
-  return "showMore" in item && (item as ISessionShowMore).showMore === true;
+  return "showMore" in item && item.showMore === true;
 }
 
 export function isSessionPlaceholder(
   item: SessionListItem,
 ): item is ISessionPlaceholder {
-  return (
-    "placeholder" in item && (item as ISessionPlaceholder).placeholder === true
-  );
+  return "placeholder" in item && item.placeholder === true;
 }
 
 export function isSessionItem(item: SessionListItem): item is ISession {

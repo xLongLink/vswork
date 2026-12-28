@@ -489,7 +489,7 @@ suite("ListViewInfoAccessor", () => {
         const notebookEditor = new (class extends mock<INotebookEditor>() {
           override getViewIndexByModelIndex(index: number) {
             return listViewInfoAccessor.getViewIndex(
-              viewModel.viewCells[index]!,
+              viewModel.viewCells[index],
             );
           }
           override getCellRangeFromViewRange(

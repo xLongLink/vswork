@@ -119,8 +119,8 @@ export class PreferencesContribution
             options,
           }): EditorInputWithOptions => {
             // Explicit target, e.g. when opened from the preferences service
-            const target = (options as ISettingsEditorOptions | undefined)
-              ?.target;
+            const settingsOptions: ISettingsEditorOptions | undefined = options;
+            const target = settingsOptions?.target;
             if (target !== undefined) {
               return {
                 editor: this.preferencesService.createSplitJsonEditorInput(

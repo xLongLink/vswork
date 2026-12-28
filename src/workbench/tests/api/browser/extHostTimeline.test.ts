@@ -425,13 +425,13 @@ suite("ExtHostTimeline", function () {
       () => (((copy.iconPath as ThemeIcon).color as ThemeColor).id = "changed"),
     );
 
-    const tooltip = item.tooltip as vscode.MarkdownString;
+    const tooltip = item.tooltip;
     assert.deepStrictEqual(
       {
         tooltip: tooltip.value,
         isTrusted: tooltip.isTrusted,
         accessibilityInformation: item.accessibilityInformation,
-        color: (item.iconPath as ThemeIcon).color?.id,
+        color: item.iconPath.color?.id,
         copiedTooltip: (copy.tooltip as vscode.MarkdownString).value,
         ownerIsFrozen:
           Object.isFrozen(item) ||

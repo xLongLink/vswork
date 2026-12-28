@@ -175,7 +175,7 @@ export class InputEditorCommandArgumentHint extends Disposable {
       return;
     }
 
-    const decoration = this.getArgumentHintDecoration(editor.getModel()!);
+    const decoration = this.getArgumentHintDecoration(editor.getModel());
     editor.setDecorationsByType(
       decorationDescription,
       commandArgumentHintDecorationType,

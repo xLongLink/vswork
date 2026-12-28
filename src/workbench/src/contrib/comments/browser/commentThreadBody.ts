@@ -192,7 +192,7 @@ export class CommentThreadBody<
         this._commentsElement,
         dom.EventType.KEY_DOWN,
         (e) => {
-          const event = new StandardKeyboardEvent(e as KeyboardEvent);
+          const event = new StandardKeyboardEvent(e);
           if (
             (event.equals(KeyCode.UpArrow) ||
               event.equals(KeyCode.DownArrow)) &&

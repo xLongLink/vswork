@@ -2658,7 +2658,7 @@ export class ChatQuestionCarouselPart
       typeof previousAnswer === "object" &&
       previousAnswer !== null &&
       hasKey(previousAnswer, { selectedValues: true })
-        ? (previousAnswer as IChatMultiSelectAnswer)
+        ? previousAnswer
         : undefined;
     const previousFreeform = this.typedWords(
       question,
@@ -3275,7 +3275,7 @@ export class ChatQuestionCarouselPart
         }
         freeformValue = answer.freeformValue;
       } else {
-        const singleAnswer = answer as IChatSingleSelectAnswer;
+        const singleAnswer = answer;
         if (singleAnswer.selectedValue !== undefined) {
           selectedValues.add(singleAnswer.selectedValue);
         }

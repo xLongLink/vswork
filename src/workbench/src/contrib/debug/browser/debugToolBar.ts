@@ -621,7 +621,7 @@ export function createDisconnectMenuItemAction(
   );
   const item = instantiationService.createInstance(
     DropdownWithPrimaryActionViewItem,
-    action as MenuItemAction,
+    action,
     dropdownAction,
     secondary,
     "debug-stop-actions",

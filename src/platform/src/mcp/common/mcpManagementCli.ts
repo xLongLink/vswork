@@ -63,7 +63,7 @@ export class McpManagementCli {
     }
 
     const { name, inputs, ...rest } = parsed;
-    return { name, inputs, config: rest as IMcpServerConfiguration };
+    return { name, inputs, config: rest };
   }
 }
 

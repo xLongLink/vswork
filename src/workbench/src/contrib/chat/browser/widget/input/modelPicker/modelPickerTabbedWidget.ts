@@ -2599,7 +2599,7 @@ export class TabbedModelPicker extends Disposable {
       speedVariants: this._speedVariants.get(model.identifier),
       comparisonVariants: isCheckedAttempt
         ? {
-            list: context.comparison!.getVariants(model.identifier),
+            list: context.comparison.getVariants(model.identifier),
             onAdd: (configuration, label, baseConfiguration) => {
               context.comparison!.addVariant(
                 model.identifier,

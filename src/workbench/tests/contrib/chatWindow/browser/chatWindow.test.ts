@@ -263,14 +263,14 @@ suite("Chat window", () => {
         index: 0,
         sticky: false,
         groupId: 0,
-      } as IEditorCloseEvent);
+      });
       this.onCloseEditor.fire({
         editor,
         context,
         index: 0,
         sticky: false,
         groupId: 0,
-      } as IEditorCloseEvent);
+      });
     }
     /** As a group closes all its editors without asking, such as as it moves to another part: the active one last. */
     forceCloseAll() {

@@ -163,12 +163,12 @@ export function object<T, R extends object>(
   options?: ObjectOptions<R>,
 ): TransformObject<T, R> {
   // Sort entries with key properties first for fast key checking
-  const entries = (
-    Object.entries(schema) as [string, Transform<T, R[keyof R]>][]
-  ).sort(([, a], [, b]) => a.kind - b.kind);
+  const entries = Object.entries<Transform<T, R[keyof R]>>(schema).sort(
+    ([, a], [, b]) => a.kind - b.kind,
+  );
   return {
     kind: TransformKind.Object,
-    children: entries as SchemaEntries,
+    children: entries,
     sealed: options?.sealed,
     extract: (from: T) => {
       if (isUndefinedOrNull(from)) {

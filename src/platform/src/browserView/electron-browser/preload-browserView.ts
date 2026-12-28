@@ -387,7 +387,7 @@ function findCommonVisibleAncestor(
     el.assignedSlot ??
     el.parentElement ??
     (el.parentNode instanceof ShadowRoot ? el.parentNode.host : null);
-  const filteredNodes = candidates.filter((c) => !!c) as Node[];
+  const filteredNodes = candidates.filter((c) => !!c);
   const unique = [
     ...new Set(
       filteredNodes

@@ -165,11 +165,7 @@ Registry.as<IEditorPaneRegistry>(
   ),
   [
     // Note: Using the class directly since we use a singleton pattern
-    new SyncDescriptor(
-      AICustomizationManagementEditorInput as unknown as {
-        new (): AICustomizationManagementEditorInput;
-      },
-    ),
+    new SyncDescriptor(AICustomizationManagementEditorInput),
   ],
 );
 
@@ -242,7 +238,7 @@ function extractURI(context: AICustomizationContext): URI {
   if (URI.isUri(context.uri)) {
     return context.uri;
   }
-  return URI.parse(context.uri as string);
+  return URI.parse(context.uri);
 }
 
 /**

@@ -516,8 +516,8 @@ suite("Sessions policy update explanation", () => {
           (button) => button.textContent,
         ),
         focused: mainWindow.document.activeElement?.textContent,
-        instructions: overlay.textContent!.includes("Update Instructions"),
-        administrator: overlay.textContent!.includes(
+        instructions: overlay.textContent.includes("Update Instructions"),
+        administrator: overlay.textContent.includes(
           "Contact your administrator",
         ),
       };

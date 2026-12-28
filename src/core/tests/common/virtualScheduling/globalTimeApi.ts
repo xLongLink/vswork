@@ -95,8 +95,7 @@ export function pushGlobalTimeApi(api: TimeApi): IDisposable {
   }
 
   if (api.requestAnimationFrame) {
-    globalThis.requestAnimationFrame =
-      api.requestAnimationFrame as unknown as AsGlobal<"requestAnimationFrame">;
+    globalThis.requestAnimationFrame = api.requestAnimationFrame;
   }
   if (api.cancelAnimationFrame) {
     globalThis.cancelAnimationFrame =

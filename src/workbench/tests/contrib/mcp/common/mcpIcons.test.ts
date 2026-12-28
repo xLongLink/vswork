@@ -63,7 +63,7 @@ suite("MCP Icons", () => {
 
       assert.strictEqual(result.length, 2);
       assert.strictEqual(
-        (result[0].src as URI).toString(true),
+        result[0].src.toString(true),
         "data:image/png;base64,AAA",
       );
       assert.deepStrictEqual(
@@ -172,11 +172,11 @@ suite("MCP Icons", () => {
 
       assert.ok(result);
       assert.strictEqual(
-        result!.dark.toString(),
+        result.dark.toString(),
         "https://example.com/dark.png",
       );
       assert.strictEqual(
-        result!.light?.toString(),
+        result.light?.toString(),
         "https://example.com/light.png",
       );
     });
@@ -207,11 +207,8 @@ suite("MCP Icons", () => {
       const result = icons.getUrl(60);
 
       assert.ok(result);
-      assert.strictEqual(
-        result!.dark.toString(),
-        "https://example.com/any.png",
-      );
-      assert.strictEqual(result!.light, undefined);
+      assert.strictEqual(result.dark.toString(), "https://example.com/any.png");
+      assert.strictEqual(result.light, undefined);
     });
 
     test("getUrl reuses light icons when dark theme assets are missing", () => {
@@ -236,11 +233,11 @@ suite("MCP Icons", () => {
 
       assert.ok(result);
       assert.strictEqual(
-        result!.dark.toString(),
+        result.dark.toString(),
         "https://example.com/light.png",
       );
       assert.strictEqual(
-        result!.light?.toString(),
+        result.light?.toString(),
         "https://example.com/light.png",
       );
     });

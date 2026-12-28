@@ -309,7 +309,7 @@ export class TerminalInitialHintContribution
           if (decoration) {
             decoration.style.width =
               ((this._xterm.raw.cols - this._xterm.raw.buffer.active.cursorX) /
-                this._xterm!.raw.cols) *
+                this._xterm.raw.cols) *
                 100 +
               "%";
           }
@@ -383,14 +383,14 @@ class TerminalInitialHintWidget extends Disposable {
     clickHandler: () => void,
   ): { before: HTMLAnchorElement; after: HTMLSpanElement } {
     const [beforeText, afterText] = text.split(keybindingLabel);
-    const before = $("a", undefined, beforeText) as HTMLAnchorElement;
+    const before = $<HTMLAnchorElement>("a", undefined, beforeText);
     this._toDispose.add(
       dom.addDisposableListener(before, dom.EventType.CLICK, clickHandler),
     );
-    const after = $(
+    const after = $<HTMLSpanElement>(
       "span.terminal-initial-hint-prose",
       undefined,
-    ) as HTMLSpanElement;
+    );
     const afterLink = $("a", undefined, afterText);
     this._toDispose.add(
       dom.addDisposableListener(afterLink, dom.EventType.CLICK, clickHandler),
@@ -578,7 +578,7 @@ class TerminalInitialHintWidget extends Disposable {
       const { hintElement, ariaLabel } = result;
 
       this._domNode = $(".terminal-initial-hint");
-      this._domNode!.style.paddingLeft = "4px";
+      this._domNode.style.paddingLeft = "4px";
 
       this._domNode.append(hintElement);
       this._ariaLabel = ariaLabel.concat(

@@ -359,14 +359,14 @@ export class PromptTimelineRulerRail
     if (edited) {
       // Only append the sides that exist so a pure-add turn is fully green and a
       // pure-delete turn fully red; the min-width floor keeps a lopsided split visible.
-      if (stat!.added > 0) {
+      if (stat.added > 0) {
         append(entry.bar, $("span.seg-add")).style.flexGrow = String(
-          stat!.added,
+          stat.added,
         );
       }
-      if (stat!.removed > 0) {
+      if (stat.removed > 0) {
         append(entry.bar, $("span.seg-del")).style.flexGrow = String(
-          stat!.removed,
+          stat.removed,
         );
       }
     }
@@ -655,7 +655,7 @@ export class PromptTimelineRulerRail
         entry.bar.style.transform = "";
         continue;
       }
-      const d = entry.baseCenter - center!;
+      const d = entry.baseCenter - center;
       const m = Math.exp(-(d * d) / (2 * FAN_SIGMA * FAN_SIGMA));
       // Spread neighbours away from the focus (dock feel) and grow the focused bar the most.
       entry.button.style.transform = `translateY(${FAN_SPREAD * Math.tanh(d / FAN_SIGMA)}px)`;

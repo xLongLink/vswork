@@ -135,9 +135,7 @@ export class RunTaskTool implements IToolImpl {
         timeout(3000),
       ]);
       const result: ITaskSummary | undefined =
-        raceResult && typeof raceResult === "object"
-          ? (raceResult as ITaskSummary)
-          : undefined;
+        raceResult && typeof raceResult === "object" ? raceResult : undefined;
 
       const resources = this._tasksService.getTerminalsForTasks(
         dependencyTasks ?? task,

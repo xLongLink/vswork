@@ -151,9 +151,7 @@ function parseOrderState(
   }
   try {
     const state: unknown = JSON.parse(raw);
-    return state && typeof state === "object"
-      ? (state as Partial<ISerializedState>)
-      : undefined;
+    return state && typeof state === "object" ? state : undefined;
   } catch {
     return undefined;
   }

@@ -29,10 +29,7 @@ import {
   ILocalExtension,
   IQueryOptions,
 } from "@vswork/platform/extensionManagement/common/extensionManagement.js";
-import {
-  IExtensionContributions,
-  IExtensionManifest,
-} from "@vswork/platform/extensions/common/extensions.js";
+import { IExtensionManifest } from "@vswork/platform/extensions/common/extensions.js";
 import {
   IContextMenuMenuDelegate,
   IContextMenuService,
@@ -125,7 +122,7 @@ function anExtension(id: string, options: ITestExtensionOptions): IExtension {
     publisher: "pub",
     version: "1.0.0",
     engines: { vscode: "*" },
-    contributes: options.contributes as IExtensionContributions,
+    contributes: options.contributes,
   };
   return new (class extends mock<IExtension>() {
     override readonly identifier = { id };
@@ -429,7 +426,7 @@ suite("AgentsWindowExtensionsWidget", () => {
         publisher: "pub",
         version: "1.0.0",
         engines: { vscode: "*" },
-        contributes: contributes as IExtensionContributions,
+        contributes: contributes,
       });
 
     assert.deepStrictEqual(

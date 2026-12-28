@@ -25,7 +25,7 @@ suite("RawDebugSession", () => {
 
     const session = new RawDebugSession(
       debugAdapter,
-      dbgr as any as IDebugger,
+      dbgr,
       "sessionId",
       "name",
       new (mock<IExtensionHostDebugService>())(),
@@ -48,7 +48,7 @@ suite("RawDebugSession", () => {
       configuration: {
         type: "some-other-type",
       },
-    } as DebugProtocol.StartDebuggingRequestArguments);
+    });
     const response =
       await debugAdapter.waitForResponseFromClient("startDebugging");
     assert.strictEqual(response.command, "startDebugging");
@@ -64,7 +64,7 @@ suite("RawDebugSession", () => {
       configuration: {
         type: "some-other-type",
       },
-    } as DebugProtocol.StartDebuggingRequestArguments);
+    });
     const response =
       await debugAdapter.waitForResponseFromClient("startDebugging");
     assert.strictEqual(response.command, "startDebugging");

@@ -417,7 +417,7 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
         document.uri,
         file,
         diagnostic,
-        tsCodeFix as Proto.CodeFixAction,
+        tsCodeFix,
       );
     }
     return results;

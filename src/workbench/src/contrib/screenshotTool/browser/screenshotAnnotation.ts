@@ -563,7 +563,7 @@ export class ScreenshotAnnotationEditor {
     append(toolbar, $("div.toolbar-separator"));
 
     // 6. Undo button
-    const undoBtn = append(toolbar, $("button.tool-btn")) as HTMLButtonElement;
+    const undoBtn = append(toolbar, $<HTMLButtonElement>("button.tool-btn"));
     undoBtn.appendChild(renderIcon(Codicon.discard));
     undoBtn.title = localize("undo", "Undo");
     undoBtn.setAttribute("aria-label", localize("undo", "Undo"));
@@ -573,7 +573,7 @@ export class ScreenshotAnnotationEditor {
     this.undoBtn = undoBtn;
 
     // 7. Redo button
-    const redoBtn = append(toolbar, $("button.tool-btn")) as HTMLButtonElement;
+    const redoBtn = append(toolbar, $<HTMLButtonElement>("button.tool-btn"));
     redoBtn.appendChild(renderIcon(Codicon.redo));
     redoBtn.title = localize("redo", "Redo");
     redoBtn.setAttribute("aria-label", localize("redo", "Redo"));
@@ -644,7 +644,7 @@ export class ScreenshotAnnotationEditor {
       this.container,
       $("div.annotation-canvas-container"),
     );
-    this.canvas = append(canvasContainer, $("canvas")) as HTMLCanvasElement;
+    this.canvas = append(canvasContainer, $<HTMLCanvasElement>("canvas"));
     const ctx = this.canvas.getContext("2d");
     if (!ctx) {
       throw new Error("Failed to get 2D canvas context");
@@ -896,8 +896,8 @@ export class ScreenshotAnnotationEditor {
     for (const color of colors) {
       const swatch = append(
         swatches,
-        $("button.annotation-color-swatch"),
-      ) as HTMLButtonElement;
+        $<HTMLButtonElement>("button.annotation-color-swatch"),
+      );
       const isTransparent = color === "transparent";
       swatch.classList.toggle("transparent", isTransparent);
       swatch.classList.toggle("light-swatch", LIGHT_SWATCH_COLORS.has(color));
@@ -933,8 +933,8 @@ export class ScreenshotAnnotationEditor {
     for (const value of values) {
       const button = append(
         buttons,
-        $("button.annotation-size-button"),
-      ) as HTMLButtonElement;
+        $<HTMLButtonElement>("button.annotation-size-button"),
+      );
       button.textContent = `${value}`;
       button.setAttribute(
         "aria-label",
@@ -969,8 +969,8 @@ export class ScreenshotAnnotationEditor {
     label.textContent = localize("opacity", "Opacity");
     const input = append(
       group,
-      $("input.annotation-opacity-slider"),
-    ) as HTMLInputElement;
+      $<HTMLInputElement>("input.annotation-opacity-slider"),
+    );
     input.type = "range";
     input.min = "20";
     input.max = "100";

@@ -219,7 +219,7 @@ export class ExtensionMcpDiscovery extends Disposable implements IMcpDiscovery {
     >,
     extensionCollections: DisposableMap<string>,
   ) {
-    const whenClause = ContextKeyExpr.deserialize(coll.when!);
+    const whenClause = ContextKeyExpr.deserialize(coll.when);
     if (!whenClause) {
       // Invalid when clause, treat as always false
       return;

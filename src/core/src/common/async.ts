@@ -370,8 +370,8 @@ export class ThrottlerByKey<TKey> implements IDisposable {
 
     entry.count++;
     return entry.throttler.queue(task).finally(() => {
-      if (--entry!.count === 0) {
-        entry!.throttler.dispose();
+      if (--entry.count === 0) {
+        entry.throttler.dispose();
         this.throttlers.delete(key);
       }
     });

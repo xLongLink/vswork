@@ -1072,7 +1072,7 @@ suite("Automations modal table", () => {
       {
         calls: runs.length,
         enabled: enabled(),
-        starting: container.textContent!.includes("Starting run..."),
+        starting: container.textContent.includes("Starting run..."),
       },
       { calls: 1, enabled: false, starting: true },
     );

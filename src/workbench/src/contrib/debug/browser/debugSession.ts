@@ -2127,7 +2127,7 @@ export class DebugSession implements IDebugSession {
             // Second retrieves the rest of the call stack. For performance reasons #25605
             // Second call is only done if there's few threads that stopped in this event.
             const promises = this.model.refreshTopOfCallstack(
-              <Thread>thread,
+              thread,
               /* fetchFullStack= */ !hasLotsOfThreads,
             );
             const focus = async () => {

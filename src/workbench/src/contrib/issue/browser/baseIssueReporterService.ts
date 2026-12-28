@@ -1020,7 +1020,7 @@ export class BaseIssueReporterService extends Disposable {
 
         const issueTitle = (<HTMLInputElement>(
           this.getElementById("issue-title")
-        ))!.value;
+        )).value;
         const { issueDescription } = this.issueReporterModel.getData();
         if (!this.hasBeenSubmitted && (issueTitle || issueDescription)) {
           // fire and forget
@@ -1356,7 +1356,7 @@ export class BaseIssueReporterService extends Disposable {
     const makeOption = (issueType: IssueType, description: string) =>
       $("option", { value: issueType.valueOf() }, escape(description));
 
-    const typeSelect = this.getElementById("issue-type")! as HTMLSelectElement;
+    const typeSelect = this.getElementById<HTMLSelectElement>("issue-type")!;
     const { issueType } = this.issueReporterModel.getData();
     reset(
       typeSelect,
@@ -1390,9 +1390,8 @@ export class BaseIssueReporterService extends Disposable {
   }
 
   public setSourceOptions(): void {
-    const sourceSelect = this.getElementById(
-      "issue-source",
-    )! as HTMLSelectElement;
+    const sourceSelect =
+      this.getElementById<HTMLSelectElement>("issue-source")!;
     const {
       issueType,
       fileOnExtension,
@@ -1482,9 +1481,9 @@ export class BaseIssueReporterService extends Disposable {
       "issue-description-subtitle",
     )!;
     const extensionSelector = this.getElementById("extension-selection")!;
-    const downloadExtensionDataLink = <HTMLAnchorElement>(
-      this.getElementById("extension-data-download")!
-    );
+    const downloadExtensionDataLink = this.getElementById<HTMLAnchorElement>(
+      "extension-data-download",
+    )!;
 
     const titleTextArea = this.getElementById("issue-title-container")!;
     const descriptionTextArea = this.getElementById("description")!;
@@ -1576,7 +1575,7 @@ export class BaseIssueReporterService extends Disposable {
 
     if (fileOnExtension && selectedExtension?.data) {
       const data = selectedExtension?.data;
-      (extensionDataTextArea as HTMLElement).innerText = data.toString();
+      extensionDataTextArea.innerText = data.toString();
       (extensionDataTextArea as HTMLTextAreaElement).readOnly = true;
       show(extensionDataBlock);
     }
@@ -2197,7 +2196,7 @@ export class BaseIssueReporterService extends Disposable {
         "tr",
         undefined,
         $("th", undefined, "Extension"),
-        $("th", undefined, "Author (truncated)" as string),
+        $("th", undefined, "Author (truncated)"),
         $("th", undefined, "Version"),
       ),
       ...extensions.map((extension) =>

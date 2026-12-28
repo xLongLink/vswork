@@ -1586,7 +1586,7 @@ export class LanguageModelToolsService
               HookType.PreToolUse,
             );
 
-        const existing = preparedInvocation.confirmationMessages!;
+        const existing = preparedInvocation.confirmationMessages;
         if (preparedInvocation.toolSpecificData?.kind === "terminal") {
           // Terminal tools render message as hover only; use disclaimer for visible text
           const existingDisclaimerText = existing.disclaimer
@@ -2433,7 +2433,7 @@ export class LanguageModelToolsService
     if (sessionAutoApprove) {
       if (!(
         toolIdsThatCannotBeAutoApproved.has(toolId) &&
-        getChatSessionType(chatSessionResource!) !== localChatSessionType
+        getChatSessionType(chatSessionResource) !== localChatSessionType
       )) {
         return {
           type: ToolConfirmKind.ConfirmationNotNeeded,

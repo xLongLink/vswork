@@ -176,16 +176,14 @@ suite("ExtHostBulkEdits.applyWorkspaceEdit", () => {
     );
     assert.strictEqual(workspaceEditSequence?.length, 2);
     assert.strictEqual(
-      (<IWorkspaceTextEditDto>workspaceEditSequence![0].edit.edits[0])
-        .versionId,
+      (<IWorkspaceTextEditDto>workspaceEditSequence[0].edit.edits[0]).versionId,
       1337,
     );
     assert.strictEqual(
-      (<IWorkspaceTextEditDto>workspaceEditSequence![1].edit.edits[0])
-        .versionId,
+      (<IWorkspaceTextEditDto>workspaceEditSequence[1].edit.edits[0]).versionId,
       undefined,
     );
-    assert.strictEqual(workspaceEditSequence![0].undoStopBefore, false);
-    assert.strictEqual(workspaceEditSequence![1].undoStopBefore, true);
+    assert.strictEqual(workspaceEditSequence[0].undoStopBefore, false);
+    assert.strictEqual(workspaceEditSequence[1].undoStopBefore, true);
   });
 });

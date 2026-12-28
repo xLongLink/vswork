@@ -99,7 +99,7 @@ export async function showMobileDialogSheet(
 
       if (options.checkbox) {
         const row = append(body, $("label.mobile-content-sheet-checkbox"));
-        const checkbox = append(row, $("input")) as HTMLInputElement;
+        const checkbox = append(row, $<HTMLInputElement>("input"));
         checkbox.type = "checkbox";
         checkbox.checked = !!options.checkbox.checked;
         focusTargets.push(checkbox);

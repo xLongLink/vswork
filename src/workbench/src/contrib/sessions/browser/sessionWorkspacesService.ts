@@ -1654,9 +1654,7 @@ export class SessionWorkspacesService
               {
                 uri,
                 name,
-                folders: folders.map((folder) =>
-                  URI.revive(folder as UriComponents),
-                ),
+                folders: folders.map((folder) => URI.revive(folder)),
                 owned: !!owned,
                 ...(missing.has(key)
                   ? {

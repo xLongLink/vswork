@@ -1052,8 +1052,7 @@ suite("ChatModelsViewModel", () => {
     const copilotVendor = results.find(
       (r) =>
         isLanguageModelProviderEntry(r) &&
-        (r as ILanguageModelProviderEntry).vendorEntry.vendor.vendor ===
-          "copilot",
+        r.vendorEntry.vendor.vendor === "copilot",
     ) as ILanguageModelProviderEntry;
     assert.ok(copilotVendor);
     assert.strictEqual(copilotVendor.collapsed, true);
@@ -1285,9 +1284,7 @@ suite("ChatModelsViewModel", () => {
   test("should always place copilot vendor at the top when multiple vendors exist", async () => {
     // Test with default setup (copilot and openai)
     let results = viewModel.filter("");
-    let vendors = results.filter(
-      isLanguageModelProviderEntry,
-    ) as ILanguageModelProviderEntry[];
+    let vendors = results.filter(isLanguageModelProviderEntry);
     assert.strictEqual(vendors[0].vendorEntry.vendor.vendor, "copilot");
 
     // Add more vendors to ensure sorting works correctly
@@ -1351,9 +1348,7 @@ suite("ChatModelsViewModel", () => {
 
     // Test with all filters and searches
     results = viewModel.filter("");
-    vendors = results.filter(
-      isLanguageModelProviderEntry,
-    ) as ILanguageModelProviderEntry[];
+    vendors = results.filter(isLanguageModelProviderEntry);
     assert.strictEqual(vendors.length, 4);
     assert.strictEqual(vendors[0].vendorEntry.vendor.vendor, "copilot");
     // Other vendors should be alphabetically sorted: anthropic, azure, openai
@@ -1363,18 +1358,14 @@ suite("ChatModelsViewModel", () => {
 
     // Test with text search
     results = viewModel.filter("GPT");
-    vendors = results.filter(
-      isLanguageModelProviderEntry,
-    ) as ILanguageModelProviderEntry[];
+    vendors = results.filter(isLanguageModelProviderEntry);
     if (vendors.length > 1) {
       assert.strictEqual(vendors[0].vendorEntry.vendor.vendor, "copilot");
     }
 
     // Test with capability filter
     results = viewModel.filter("@capability:tools");
-    vendors = results.filter(
-      isLanguageModelProviderEntry,
-    ) as ILanguageModelProviderEntry[];
+    vendors = results.filter(isLanguageModelProviderEntry);
     if (vendors.length > 1) {
       assert.strictEqual(vendors[0].vendorEntry.vendor.vendor, "copilot");
     }

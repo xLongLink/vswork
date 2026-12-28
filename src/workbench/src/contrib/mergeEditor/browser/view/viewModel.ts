@@ -435,7 +435,7 @@ class AttachedHistory extends Disposable {
           // Thus we also need to remove all history elements after the last version id.
           while (
             this.attachedHistory.length > 0 &&
-            this.attachedHistory[this.attachedHistory.length - 1]!.altId >
+            this.attachedHistory[this.attachedHistory.length - 1].altId >
               this.previousAltId
           ) {
             this.attachedHistory.pop();

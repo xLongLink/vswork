@@ -50,10 +50,7 @@ import {
   TestExtensionService,
 } from "../../common/workbenchTestServices.js";
 import { MainThreadChatAgents2 } from "../../../src/api/browser/mainThreadChatAgents2.js";
-import {
-  IChatUsageDto,
-  IExtensionChatAgentMetadata,
-} from "../../../src/api/common/extHost.protocol.js";
+import { IChatUsageDto } from "../../../src/api/common/extHost.protocol.js";
 
 suite("MainThreadChatAgents2", function () {
   const AGENT_ID = "test-agent";
@@ -200,7 +197,7 @@ suite("MainThreadChatAgents2", function () {
       1,
       new ExtensionIdentifier("test.ext"),
       AGENT_ID,
-      { hasFollowups: false } as IExtensionChatAgentMetadata,
+      { hasFollowups: false },
       undefined,
     );
     agentImpl = capturedImpl!;

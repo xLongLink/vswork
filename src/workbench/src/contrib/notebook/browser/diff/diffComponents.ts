@@ -1651,15 +1651,15 @@ abstract class SingleSideDiffElement extends AbstractElementRenderer {
     const modifiedTextModel = modifiedRef.object.textEditorModel;
     this._register(modifiedRef);
 
-    this._editor!.setModel(modifiedTextModel);
+    this._editor.setModel(modifiedTextModel);
 
     const editorViewState =
       this.cell.getSourceEditorViewState() as editorCommon.IDiffEditorViewState | null;
     if (editorViewState) {
-      this._editor!.restoreViewState(editorViewState);
+      this._editor.restoreViewState(editorViewState);
     }
 
-    const contentHeight = this._editor!.getContentHeight();
+    const contentHeight = this._editor.getContentHeight();
     this.cell.editorHeight = contentHeight;
     const height = `${this.calculateDiagonalFillHeight()}px`;
     if (this._diagonalFill!.style.height !== height) {
@@ -2823,7 +2823,7 @@ export class ModifiedElement extends AbstractElementRenderer {
         if (state.editorHeight && this._editor) {
           this._editorContainer.style.height = `${this.cell.layoutInfo.editorHeight}px`;
           this._editor.layout({
-            width: this._editor!.getViewWidth(),
+            width: this._editor.getViewWidth(),
             height: this.cell.layoutInfo.editorHeight,
           });
         }

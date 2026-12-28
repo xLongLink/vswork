@@ -173,7 +173,7 @@ suite("Sticky Scroll Tests", () => {
                     },
                   },
                 ],
-              } as DocumentSymbol,
+              },
             ],
           } as DocumentSymbol,
           {
@@ -211,7 +211,7 @@ suite("Sticky Scroll Tests", () => {
                   startColumn: 1,
                   endColumn: 1,
                 },
-              } as DocumentSymbol,
+              },
             ],
           } as DocumentSymbol,
         ];
@@ -566,9 +566,9 @@ suite("Sticky Scroll Tests", () => {
                       endColumn: 1,
                     },
                     children: [],
-                  } as DocumentSymbol,
+                  },
                 ],
-              } as DocumentSymbol,
+              },
             ],
           } as DocumentSymbol,
         ];

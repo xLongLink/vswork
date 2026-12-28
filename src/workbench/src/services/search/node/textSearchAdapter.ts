@@ -9,7 +9,6 @@ import {
   IFileMatch,
   IProgressMessage,
   ITextQuery,
-  ITextSearchMatch,
   ISerializedFileMatch,
   ISerializedSearchSuccess,
   resultIsMatch,
@@ -70,7 +69,7 @@ function fileMatchToSerialized(match: IFileMatch): ISerializedFileMatch {
     results: match.results,
     numMatches: (match.results || []).reduce((sum, r) => {
       if (resultIsMatch(r)) {
-        const m = <ITextSearchMatch>r;
+        const m = r;
         return sum + m.rangeLocations.length;
       } else {
         return sum + 1;

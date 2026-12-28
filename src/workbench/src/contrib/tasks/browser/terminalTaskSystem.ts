@@ -1703,7 +1703,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       );
 
       if (error) {
-        return Promise.reject(new Error((<TaskError>error).message));
+        return Promise.reject(new Error(error.message));
       }
       if (!terminal) {
         return Promise.reject(
@@ -2115,7 +2115,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
         shellLaunchConfig.args = [];
       }
       const shellArgs = Array.isArray(shellLaunchConfig.args)
-        ? <string[]>shellLaunchConfig.args.slice(0)
+        ? shellLaunchConfig.args.slice(0)
         : [shellLaunchConfig.args];
       const toAdd: string[] = [];
       const basename = path.posix
@@ -2454,8 +2454,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       this._logService.trace(`No terminals to reconnect to so returning`);
     } else {
       for (const terminal of reconnectedInstances) {
-        const data = getReconnectionData(terminal) as
-          IReconnectionTaskData | undefined;
+        const data = getReconnectionData(terminal);
         if (data) {
           const terminalData = {
             lastTask: data.lastTask,
@@ -2862,7 +2861,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       if (CustomTask.is(task)) {
         definition = task._source.config.element as Record<string, unknown>;
       } else {
-        definition = Objects.deepClone(task.defines) as Record<string, unknown>;
+        definition = Objects.deepClone(task.defines);
         delete definition._key;
         delete definition.type;
       }

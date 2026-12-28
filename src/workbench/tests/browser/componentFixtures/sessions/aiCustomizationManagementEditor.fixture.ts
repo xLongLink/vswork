@@ -124,7 +124,6 @@ import {
   AICustomizationManagementSection,
   AICustomizationScope,
   AICustomizationScopes,
-  AICustomizationSource,
   AICustomizationSources,
 } from "../../../../src/contrib/chat/common/aiCustomizationWorkspaceService.js";
 import {
@@ -623,7 +622,7 @@ function createFixtureAgentHostItemProvider(
             type: file.type,
             name: file.name ?? "",
             description: file.description,
-            source: file.storage as AICustomizationSource,
+            source: file.storage,
             groupKey:
               file.storage === PromptsStorage.builtIn
                 ? undefined
@@ -5785,9 +5784,9 @@ async function renderEditor(
   }
 
   if (options.customizationSearchQuery) {
-    const input = ctx.container.querySelector(
+    const input = ctx.container.querySelector<HTMLInputElement>(
       ".prompts-content-container input",
-    ) as HTMLInputElement | null;
+    );
     if (input) {
       input.value = options.customizationSearchQuery;
       input.dispatchEvent(
@@ -5805,9 +5804,9 @@ async function renderEditor(
   }
 
   if (options.mcpSearchQuery) {
-    const input = ctx.container.querySelector(
+    const input = ctx.container.querySelector<HTMLInputElement>(
       ".mcp-content-container input",
-    ) as HTMLInputElement | null;
+    );
     if (input) {
       await new Promise((resolve) => {
         setTimeout(resolve, 100);
@@ -5837,9 +5836,9 @@ async function renderEditor(
   }
 
   if (options.toolsSearchQuery) {
-    const input = ctx.container.querySelector(
+    const input = ctx.container.querySelector<HTMLInputElement>(
       ".tools-content-container input",
-    ) as HTMLInputElement | null;
+    );
     if (input) {
       input.value = options.toolsSearchQuery;
       input.dispatchEvent(

@@ -974,7 +974,7 @@ export class BrowserViewMainService
           ),
           click: () => {
             void this.openNew(
-              params.srcURL!,
+              params.srcURL,
               {
                 host: view.host,
                 owner: view.owner,
@@ -998,7 +998,7 @@ export class BrowserViewMainService
         new MenuItem({
           label: localize("browser.contextMenu.copyImageUrl", "Copy Image URL"),
           click: () => {
-            clipboard.writeText(params.srcURL!);
+            clipboard.writeText(params.srcURL);
           },
         }),
       );

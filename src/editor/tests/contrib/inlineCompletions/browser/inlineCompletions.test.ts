@@ -73,7 +73,7 @@ suite("Inline Completions", () => {
             model.textModel,
             model._textModelVersionId,
             { get: () => 0, update: () => 0, default: () => 0 },
-            observableValue("testCursorPosition", editor.getPosition()!),
+            observableValue("testCursorPosition", editor.getPosition()),
             "github.copilot.enable",
           ),
         );

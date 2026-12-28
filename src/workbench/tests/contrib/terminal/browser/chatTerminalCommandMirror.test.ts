@@ -9,7 +9,6 @@ import { importAMDNodeModule } from "@vswork/core/amdX.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import type { IEditorOptions } from "@vswork/editor/common/config/editorOptions.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import type { ITerminalCommand } from "@vswork/platform/terminal/common/capabilities/capabilities.js";
@@ -123,7 +122,7 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
         editor: {
           fastScrollSensitivity: 2,
           mouseWheelScrollSensitivity: 1,
-        } as Partial<IEditorOptions>,
+        },
         files: {},
         terminal: {
           integrated: defaultTerminalConfig,
@@ -237,7 +236,7 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
     test("content from marker to cursor", async () => {
       const source = await createXterm();
       await write(source, "before\r\n");
-      const startMarker = source.raw.registerMarker(0)!;
+      const startMarker = source.raw.registerMarker(0);
       await write(source, "output line 1\r\noutput line 2");
 
       const vt = await source.getRangeAsVT(startMarker, undefined, true);
@@ -258,7 +257,7 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
       const source = await createXterm();
       await write(source, "line 1\r\nline 2");
 
-      const startMarker = source.raw.registerMarker(0)!;
+      const startMarker = source.raw.registerMarker(0);
       startMarker.dispose();
 
       const vt = await source.getRangeAsVT(startMarker, undefined, true);
@@ -267,7 +266,7 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
 
     test("incremental mirroring appends correctly", async () => {
       const source = await createXterm();
-      const marker = source.raw.registerMarker(0)!;
+      const marker = source.raw.registerMarker(0);
       await write(source, "initial\r\n");
 
       // First mirror with initial content
@@ -366,7 +365,7 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
       // we use the efficient append path rather than full rewrite.
 
       const source = await createXterm();
-      const marker = source.raw.registerMarker(0)!;
+      const marker = source.raw.registerMarker(0);
 
       // Build up content incrementally, simulating streaming output
       const writes: string[] = [];
@@ -1056,7 +1055,7 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
         editor: {
           fastScrollSensitivity: 2,
           mouseWheelScrollSensitivity: 1,
-        } as Partial<IEditorOptions>,
+        },
         files: {},
         terminal: {
           integrated: defaultTerminalConfig,
@@ -1121,9 +1120,9 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
     async function createWrappedCommand(
       source: XtermTerminal,
     ): Promise<ITerminalCommand> {
-      const executedMarker = source.raw.registerMarker(0)!;
+      const executedMarker = source.raw.registerMarker(0);
       await write(source, "x".repeat(100) + "\r\n");
-      const endMarker = source.raw.registerMarker(0)!;
+      const endMarker = source.raw.registerMarker(0);
       return { executedMarker, endMarker } as unknown as ITerminalCommand;
     }
 
@@ -1265,7 +1264,7 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
         editor: {
           fastScrollSensitivity: 2,
           mouseWheelScrollSensitivity: 1,
-        } as Partial<IEditorOptions>,
+        },
         files: {},
         terminal: {
           integrated: defaultTerminalConfig,

@@ -13,7 +13,6 @@ import {
   MainThreadEditorTabsShape,
   TabInputKind,
   TabModelOperationKind,
-  TextInputDto,
 } from "../../../src/api/common/extHost.protocol.js";
 import { ExtHostEditorTabs } from "../../../src/api/common/extHostEditorTabs.js";
 import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
@@ -321,7 +320,7 @@ suite("ExtHostEditorTabs", function () {
     const apiTab1 = all[0];
     assert.ok(apiTab1.input instanceof TextTabInput);
     assert.strictEqual(tabDto.input.kind, TabInputKind.TextInput);
-    const dtoResource = (tabDto.input as TextInputDto).uri;
+    const dtoResource = tabDto.input.uri;
     assert.strictEqual(
       apiTab1.input.uri.toString(),
       URI.revive(dtoResource).toString(),
@@ -405,7 +404,7 @@ suite("ExtHostEditorTabs", function () {
     const activeTab1 = extHostEditorTabs.tabGroups.activeTabGroup?.activeTab;
     assert.ok(activeTab1?.input instanceof TextTabInput);
     assert.strictEqual(tabDtoAAA.input.kind, TabInputKind.TextInput);
-    const dtoAAAResource = (tabDtoAAA.input as TextInputDto).uri;
+    const dtoAAAResource = tabDtoAAA.input.uri;
     assert.strictEqual(
       activeTab1?.input?.uri.toString(),
       URI.revive(dtoAAAResource)?.toString(),
@@ -422,7 +421,7 @@ suite("ExtHostEditorTabs", function () {
     const activeTab2 = extHostEditorTabs.tabGroups.activeTabGroup?.activeTab;
     assert.ok(activeTab2?.input instanceof TextTabInput);
     assert.strictEqual(tabDtoBBB.input.kind, TabInputKind.TextInput);
-    const dtoBBBResource = (tabDtoBBB.input as TextInputDto).uri;
+    const dtoBBBResource = tabDtoBBB.input.uri;
     assert.strictEqual(
       activeTab2?.input?.uri.toString(),
       URI.revive(dtoBBBResource)?.toString(),

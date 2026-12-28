@@ -710,7 +710,7 @@ export function serializeHookCommand(
   if (
     cmd.env &&
     typeof cmd.env === "object" &&
-    Object.keys(cmd.env as Record<string, unknown>).length > 0
+    Object.keys(cmd.env).length > 0
   ) {
     result.env = cmd.env;
   }

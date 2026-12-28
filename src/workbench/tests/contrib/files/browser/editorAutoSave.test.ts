@@ -67,7 +67,7 @@ suite("EditorAutoSave", () => {
       isSoundEnabled(signal: unknown) {
         return false;
       },
-    } as any);
+    });
     instantiationService.stub(
       IFilesConfigurationService,
       disposables.add(

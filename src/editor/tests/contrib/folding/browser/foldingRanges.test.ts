@@ -31,14 +31,13 @@ suite("FoldingRanges", () => {
     collapsed: boolean | undefined = undefined,
     source: FoldSource = FoldSource.provider,
     type: string | undefined = undefined,
-  ) =>
-    <FoldRange>{
-      startLineNumber: from,
-      endLineNumber: to,
-      type: type,
-      isCollapsed: collapsed || false,
-      source,
-    };
+  ) => ({
+    startLineNumber: from,
+    endLineNumber: to,
+    type: type,
+    isCollapsed: collapsed || false,
+    source,
+  });
   const assertEqualRanges = (
     range1: FoldRange,
     range2: FoldRange,
